@@ -24,6 +24,7 @@ servers:
 tags:
 - name: Configuration & Reset
 - name: Dispatch & Triggers
+- name: ISRE Composition
 - name: Info & Health
 - name: Integrations
 - name: MQTT Bridge
@@ -941,6 +942,58 @@ paths:
         '101':
           description: Switching Protocols — WebSocket handshake
       operationId: websocket_ws
+  /api/isre-composition:
+    get:
+      tags:
+      - ISRE Composition
+      summary: ISRE composition records in commit order, deltas expanded (?from=&to=&limit=)
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Object'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      operationId: get_api_isre_composition
+  /api/isre-composition/stats:
+    get:
+      tags:
+      - ISRE Composition
+      summary: 'ISRE composition store: segments, bytes, budget, warnings, taxonomy'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Object'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      operationId: get_api_isre_composition_stats
+  /api/isre-composition/export:
+    post:
+      tags:
+      - ISRE Composition
+      summary: Export a re-isre-bundle/1 (JSON Lines) and mark its segments exported
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      operationId: post_api_isre_composition_export
 components:
   responses:
     NotFound:

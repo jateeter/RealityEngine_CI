@@ -210,6 +210,9 @@ SUMMARIES: dict[str, str] = {
     "PUT:/api/mqtt/mappings":                                  "Replace MQTT sensor mapping registry",
     "POST:/api/mqtt/enable":                                   "Enable MQTT bridge",
     "POST:/api/mqtt/disable":                                  "Disable MQTT bridge",
+    "GET:/api/isre-composition":                               "ISRE composition records in commit order, deltas expanded (?from=&to=&limit=)",
+    "GET:/api/isre-composition/stats":                         "ISRE composition store: segments, bytes, budget, warnings, taxonomy",
+    "POST:/api/isre-composition/export":                       "Export a re-isre-bundle/1 (JSON Lines) and mark its segments exported",
 }
 
 # Paths that carry path parameters → parameter definitions

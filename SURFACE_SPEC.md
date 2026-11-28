@@ -3027,6 +3027,17 @@ alias for the same handler.
 | SSE | `/api/events` | ✓ | ✓ | ✓ |
 | WebSocket | `/ws` | ✓ | ✓ | ✓ |
 
+### ISRE Composition
+
+The PE half of K-lines (RealityEngine_CI#603): the records, their store and the
+controls are specified in "The PE half: ISRE composition", below.
+
+| Method | Path | CPP | LSP | Scala |
+|--------|------|-----|-----|-------|
+| GET | `/api/isre-composition` | ✓ | ✓ | ✓ |
+| GET | `/api/isre-composition/stats` | ✓ | ✓ | ✓ |
+| POST | `/api/isre-composition/export` | ✓ | ✓ | ✓ |
+
 ---
 
 ## K-lines and runtime snapshots
@@ -3673,7 +3684,7 @@ is never evicted.
 - `GET /api/isre-composition/stats` reports both, with the taxonomy version
   in use (`"taxonomy": "re-source-kinds/2"`, or `null` when it is missing).
 
-**Routes (PE):**
+**Routes (PE)** (listed in the PE route table, "ISRE Composition"):
 ```
 GET  /api/isre-composition?from=<commit>&to=<commit>&limit=   records in commit order, deltas expanded
 GET  /api/isre-composition/stats                               segments, bytes, budget, warnings
