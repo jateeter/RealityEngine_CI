@@ -469,7 +469,10 @@ declare -A ROUTES=(
   [escalation-dispatch]="pe:POST /api/push|pe:GET /api/metrics|pe:GET /api/dispatch/ledger"
   [arbiter]="GET /api/arbitration|pe:GET /api/sources/contention|pe:POST /api/sensors/probe"
   [metrics-parity]="pe:GET /api/metrics"
-  [snapshots]="POST /api/runtime/snapshot|POST /api/runtime/restore"
+  # Probed with routes an empty body leaves untouched: `POST /api/runtime/snapshot`
+  # with `{}` captures one, which the follower's store then holds and the
+  # voters' do not, so the stage's stored lists differ on the probe alone.
+  [snapshots]="GET /api/runtime/snapshots|POST /api/runtime/restore|POST /api/runtime/snapshots/nearest"
   [kline-boundaries]="GET /api/klines|GET /api/klines/open|pe:GET /api/isre-composition"
   [mqtt-yuma]="pe:POST /api/mqtt/enable|pe:GET /api/mqtt/status|pe:POST /api/mqtt/disable"
 )

@@ -252,6 +252,10 @@ grep -q 'followers.py" align-width "$OUT/voters-registry.json" "$F_URL"' "$LANE"
   && ok "the lane levels the follower's width before each joint run" \
   || bad "the lane runs joint stages on lane-history width differences"
 
+grep -q '^  \[snapshots\]=.*POST /api/runtime/snapshot|' "$LANE" \
+  && bad "the lane probes the capture route, which stores a snapshot on the follower" \
+  || ok "the lane probes the snapshot stage without capturing"
+
 # ── the lane: unavailable is exit 3, never a pass ────────────────────────────
 lane() { "$LANE" --out "$TMP/lane" --no-build "$@" >"$TMP/lane.out" 2>&1; echo $?; }
 expect "the lane with no universe is unavailable" 3 \
