@@ -219,7 +219,12 @@ path) and the PE. The follower lane below covers both.
   (`--skip-trajectory`), each invoked as `regression-test.sh` invokes it. Since
   2026-11-01 it also runs `escalation-dispatch` (`--expect-escalation` on the
   regression and full corpora), `arbiter`, `metrics-parity`
-  (`verify-metrics-parity.sh`) and, last, `mqtt-yuma`. The last tests each PE's
+  (`verify-metrics-parity.sh`) and, last, `mqtt-yuma`. Since 2026-11-28 it also
+  runs `snapshots` and `kline-boundaries` before `mqtt-yuma` (#287, #603): the
+  follower's snapshots restore across every runtime, and its K-lines and ISRE
+  composition records are held to the voters'. `kline-boundaries` runs only on
+  a K-line corpus (regression, extension or full) and is `not-compared` with
+  its reason otherwise; its fresh-engine restart check spawns the follower too. The last tests each PE's
   bridge against the live broker (`--mqtt-broker-url`, default Yuma, `none` to
   skip), is `not-compared` with its reason when the broker doesn't answer a TCP
   connect within 10s, and disables every bridge it enabled. An

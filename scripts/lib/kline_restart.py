@@ -74,6 +74,11 @@ def launch(runtime: str, repo: Path, port: int, machines: str, dimension: int) -
                 "--eval", "(ql:quickload :reality-engine-lsp)",
                 "--eval", "(reality-engine-lsp:start-reality-from-environment)",
                 "--eval", "(loop (sleep 3600))"]
+    # The followers, as follower-conformance.sh builds them; both read the same environment.
+    if runtime == "rust":
+        return [str(repo / "target" / "release" / "reality-engine")]
+    if runtime == "go":
+        return [str(repo / "bin" / "reality-engine")]
     raise ValueError(f"no launch for {runtime}")
 
 

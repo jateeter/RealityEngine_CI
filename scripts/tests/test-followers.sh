@@ -227,11 +227,34 @@ grep -q '"re_url": url, "pe_url": pe_url,' "$LANE" \
   && ! grep -q '"pe_participation": "unsupported"' "$LANE" \
   && ok "the lane registers the follower with its PE" \
   || bad "the lane registers the follower without its PE"
-for stage in machine-set engine-process export engine-config arbitration-retention trajectory pe-step-contract reset-contract escalation-dispatch arbiter metrics-parity mqtt-yuma; do
+for stage in machine-set engine-process export engine-config arbitration-retention trajectory pe-step-contract reset-contract escalation-dispatch arbiter metrics-parity snapshots kline-boundaries mqtt-yuma; do
   grep -qE "^STAGES=.*|^ +.*\b$stage\b" "$LANE" \
     && grep -qE "^    $stage\) " "$LANE" \
     && ok "the lane runs $stage" || bad "the lane does not run $stage"
 done
+
+# The snapshot and K-line stages hold the follower, not only the voters: each
+# script takes the joint registry's role-less follower as one more instance (#287, #603).
+for script in regression-snapshots.py regression-kline-boundaries.py; do
+  grep -q 'extra = \[i for i in voters(' "$CI_DIR/scripts/$script" \
+    && grep -qE 'for i in extra\]' "$CI_DIR/scripts/$script" \
+    && ok "$script compares a follower in the joint registry" \
+    || bad "$script drops a follower in the joint registry"
+done
+grep -qE '^  \*\) SKIP\[kline-boundaries\]=' "$LANE" \
+  && ok "the lane skips kline-boundaries off a K-line corpus, never runs it as a pass" \
+  || bad "the lane runs kline-boundaries on any corpus"
+grep -qE 'if runtime == "(rust|go)":' "$CI_DIR/scripts/lib/kline_restart.py" \
+  && ok "the K-line restart check can launch a follower" \
+  || bad "the K-line restart check cannot launch a follower"
+
+grep -q 'followers.py" align-width "$OUT/voters-registry.json" "$F_URL"' "$LANE" \
+  && ok "the lane levels the follower's width before each joint run" \
+  || bad "the lane runs joint stages on lane-history width differences"
+
+grep -q '^  \[snapshots\]=.*POST /api/runtime/snapshot|' "$LANE" \
+  && bad "the lane probes the capture route, which stores a snapshot on the follower" \
+  || ok "the lane probes the snapshot stage without capturing"
 
 # ── the lane: unavailable is exit 3, never a pass ────────────────────────────
 lane() { "$LANE" --out "$TMP/lane" --no-build "$@" >"$TMP/lane.out" 2>&1; echo $?; }
