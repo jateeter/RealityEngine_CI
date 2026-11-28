@@ -3795,7 +3795,9 @@ to prove.
 - `machineOverrides`: the per-machine values that can be retuned at runtime, by
   machine name.
 - `clocks`: the instance clock (`{instance, lamport, step}`) at the span's two
-  ends.
+  ends, as each step committed: `instance` is the instance that committed the
+  step, which is not always the one capturing it (a capture right after a
+  restore, below; RealityEngine_CI#904).
 - `arbitration`: the retained arbitration steps inside the span when
   `arbitrationRetention` is on, otherwise `null`.
 
@@ -3849,7 +3851,7 @@ under "Retained step shape". Everything else is compared, the digest included.
 
 | Method | Path | Does |
 |---|---|---|
-| POST | `/api/runtime/snapshot` | capture a K-line over the retained steps (the trajectory histories' `historyLimit`, whose active lists are kept with them). Body `{scope?, from?, to?}`: scope defaults to `"corpus"`, span to the newest committed step alone. Returns `{id, digest, span}` |
+| POST | `/api/runtime/snapshot` | capture a K-line over the retained steps (the trajectory histories' `historyLimit`, whose active lists are kept with them). Body `{scope?, from?, to?}`: scope defaults to `"corpus"`, span to the newest committed step alone; right after a restore, both default to the restored snapshot's (#904). Returns `{id, digest, span}` |
 | GET | `/api/runtime/snapshots` | list `{id, digest, scope, span, machines}`, oldest first by `clocks.to.lamport` |
 | GET | `/api/runtime/snapshot/:id` | one snapshot body, in full |
 | POST | `/api/runtime/restore` | `{id}` or `{snapshot: <body>}`: re-establish it (below). Returns `{digest, step}` |
@@ -3867,7 +3869,8 @@ five 2026-11-27, `nearest` with phase 3, #900).
   restore by `{id}`.
 - **Retention.** For every retained step (`historyLimit`) an engine keeps the
   active list after it, its contributions and its clock, whether or not
-  `klineCapture` is on. The first step after boot or a reset starts from every
+  `klineCapture` is on. The clock is the one the step committed under, its
+  instance included. The first step after boot or a reset starts from every
   machine at its initial events.
 - **Restore** answers `step`: `span.to` for a corpus scope, and the newest
   committed step for a narrowed one.
@@ -3885,12 +3888,41 @@ five 2026-11-27, `nearest` with phase 3, #900).
   outside `sharedCells` and the final active list.
 - **`qdrant:<url>`** is the phase 3 store (#900, below).
 
+**A restore is capturable (owner, 2026-11-28; RealityEngine_CI#904), on any
+instance, a sandbox replica included.**
+- **Restore then capture is an identity.** Until the next committed step, a
+  capture returns the restored snapshot's K-line and arbitration, with the
+  engine's corpus, controls and overrides. Those are the snapshot's own once it
+  is restored, so the body comes back byte for byte, with the same digest and id.
+  - The request's scope and span default to the restored snapshot's.
+  - Naming them is the same only if they are the restored ones. Any other
+    scope or span is 410
+    `{"error": "no step is retained since the restore; only the restored snapshot is capturable"}`.
+  - This holds for a narrowed restore as for a corpus one.
+- **Instances are told apart by the clocks.** A captured snapshot's clocks keep
+  the instance and lamport of the steps they stamp, so the snapshot names the
+  instance that committed them.
+  - Restored on another instance, such as a sandbox replica re-establishing its
+    source's near-miss, and captured again, the snapshot still names the source.
+    The replica never stamps the source's steps as its own.
+  - The id and digest leave out `instance` and `lamport`, so the same state has
+    the same id on both instances. Each keeps it in its own store, and a Qdrant
+    point belongs to its instance (`INSTANCE_UUID:<id>`).
+- **Any restore is a retention boundary**, narrowed or corpus. The steps
+  retained before it are dropped, and the restored state is the base of the next
+  step.
+  - So the first step after the restore has the restored state as its
+    `activeBefore`, with the restoring instance's own clock.
+  - A capture never spans a restore: a span crossing one would join two states
+    that never followed each other.
+
 **Restore re-establishes `activeAfter`**, the controls and the overrides.
 - For a corpus-scope snapshot it also replaces the trajectory history with the
   snapshot's pairs and sets the step count to `span.to`, so the next push
   commits step `span.to + 1`.
-- A narrowed scope touches only M's machines and leaves the history and step
-  count alone.
+- A narrowed scope touches only M's machines and leaves the trajectory history
+  and step count alone. Its snapshot retention is a boundary all the same
+  (above).
 - Restore commits no step, so `lamport` does not tick.
 
 | Status | Body | When |
@@ -3898,6 +3930,7 @@ five 2026-11-27, `nearest` with phase 3, #900).
 | 200 | `{"digest", "step"}` | restored |
 | 409 | `{"error": "corpus mismatch", "expected", "actual"}` | the fingerprint differs from the resident corpus |
 | 410 | `{"error": "step N is no longer retained"}` | capture asked for a span outside the retained steps |
+| 410 | `{"error": "no step is retained since the restore; only the restored snapshot is capturable"}` | capture right after a restore asked for another scope or span (#904) |
 | 422 | `{"error": …}` | malformed body, unknown `format`, or a digest that does not match the body |
 | 503 | `{"error": "snapshots are disabled"}` | the store is off |
 
@@ -3980,6 +4013,9 @@ route affected.
    regression suite.
 6. A regression stage exercises 1–4 beside the arbiter and arbitration-retention
    stages.
+7. **Restore then capture** (#904): a capture right after a restore is the
+   restored snapshot byte for byte, from and into every runtime, its clocks
+   naming the instance that committed the steps; a narrowed restore too.
 
 ---
 

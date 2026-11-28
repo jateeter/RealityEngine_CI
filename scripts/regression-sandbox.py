@@ -11,7 +11,9 @@ Per voter, after `kline-boundaries` has left abandoned K-lines in its store:
   up         a replica of its runtime: a sandbox lane UUID, its own state,
              store, registry and port, the same corpus (refused on a fingerprint
              mismatch), the bundle imported read-only;
-  replay     a sample of near-misses, each restored from its activeBefore and
+  replay     a sample of near-misses, each restored from its activeBefore (a
+             capture right after it is the restored K-line, still naming the
+             source instance in its clocks, #904) and
              replayed faithfully (its OSREs must reproduce and it must be
              abandoned again), then with the failing cell flipped;
   down       and the source's store is byte-identical to before the replica ran.
@@ -82,7 +84,7 @@ def main() -> int:
             report["reason"] = reason
         args.out.write_text(json.dumps(report, indent=2) + "\n")
         for vid, r in report["runtimes"].items():
-            print(f"  {vid}: {json.dumps({k: r.get(k) for k in ('replayed', 'reproduced', 'completedWhenVaried', 'replicaKlines', 'sourceUnchanged')})}")
+            print(f"  {vid}: {json.dumps({k: r.get(k) for k in ('replayed', 'recaptured', 'reproduced', 'completedWhenVaried', 'replicaKlines', 'sourceUnchanged')})}")
         for f in failures:
             print(f"  FAIL {f}")
         print(f"sandbox: {result.upper()}" + (f" ({reason})" if reason else ""))
@@ -144,6 +146,7 @@ def main() -> int:
             imported = list((replica_store / "imported").rglob("*.jsonl"))
             after = tree_digest(source_store) if source_store.is_dir() else None
             r.update(replica=meta["replica"], replayed=len(ledger),
+                     recaptured=sum(1 for e in ledger if e["faithful"].get("recaptured")),
                      reproduced=sum(1 for e in ledger if e["faithful"].get("reproduced")),
                      abandonedAgain=sum(1 for e in ledger if e["faithful"].get("abandoned")),
                      completedWhenVaried=sum(1 for e in ledger if (e.get("varied") or {}).get("completed")),
@@ -152,6 +155,9 @@ def main() -> int:
                 failures.append(f"{iid}: no near-miss was replayed")
             if r["reproduced"] != len(ledger):
                 failures.append(f"{iid}: {len(ledger) - r['reproduced']} of {len(ledger)} near-misses did not reproduce")
+            if r["recaptured"] != len(ledger):
+                failures.append(f"{iid}: {len(ledger) - r['recaptured']} of {len(ledger)} restores did not capture back "
+                                "as the restored K-line, the source's clocks included (#904)")
             if own == 0:
                 failures.append(f"{iid}: the replica recorded no K-line of its own")
             if not imported or any(os.access(f, os.W_OK) for f in imported):
