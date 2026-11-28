@@ -14,6 +14,10 @@ Every voter is reset and driven with the same explicit input vectors through
               numbers and OSRE, to the engine that was never reset;
   cross       a snapshot from any runtime restores into every runtime, which
               then commits the source's next steps exactly (all pairs);
+  recapture   (#904) a capture right after a restore is the restored snapshot,
+              byte for byte, on every runtime and from every runtime: its clocks
+              still name the instance that committed the steps, not the one that
+              restored them. A narrowed restore captures back the same way;
   self        re-establishing activeBefore for a scope (a narrowed snapshot one
               step earlier) and presenting the span's ISREs reproduces its OSREs
               outside sharedCells and ends in its activeAfter, on every runtime;
@@ -180,17 +184,22 @@ def run(vs: list[Voter], steps: int, report: dict) -> None:
     last = steps - 1
     scope = names[:3]
     digests: dict[str, dict[str, str]] = {"one step": {v.id: snaps[v.id]["digest"] for v in vs}}
-    for label, body in ((f"span {last - 9}..{last}", {"from": last - 9, "to": last}),
-                        (f"scope of {len(scope)}", {"scope": scope, "from": last - 9, "to": last})):
+    bodies = ((f"span {last - 9}..{last}", {"from": last - 9, "to": last}),
+              (f"scope of {len(scope)}", {"scope": scope, "from": last - 9, "to": last}))
+    for label, _ in bodies:
         digests[label] = {}
-        for v in vs:
-            # Restore the drive's state first: the following steps moved the engine on.
-            v.restore(snaps[v.id])
+    for v in vs:
+        # Drive again: the following steps moved the engine on, and a restore
+        # retains only the restored snapshot itself (#904).
+        v.reset()
+        v.drive(pre)
+        for label, body in bodies:
             status, s = v.snapshot(body)
             digests[label][v.id] = s.get("digest") if status == 200 else f"status {status}"
     report["digests"] = digests
     for label, d in digests.items():
-        vs[0].check(len(set(d.values())) == 1, f"digest, {label}: not equal 3-of-3 {d}")
+        vs[0].check(len(set(d.values())) == 1 and all(x.startswith("sha256:") for x in d.values()),
+                    f"digest, {label}: not equal 3-of-3 {d}")
 
     # Round trip and cross-runtime: every source into every target.
     cross: dict[str, dict[str, bool]] = {}
@@ -208,6 +217,22 @@ def run(vs: list[Voter], steps: int, report: dict) -> None:
             dst.check(same, f"restored from {src.id}, the next {len(post)} steps differ from {src.id}'s")
     report["cross"] = cross
 
+    # Restore then capture is an identity (#904), from and into every runtime;
+    # the clocks keep the instance that committed the steps.
+    recapture: dict[str, dict[str, Any]] = {}
+    for src in vs:
+        recapture[src.id] = {}
+        want = jcs.dumps(snaps[src.id])
+        for dst in vs:
+            dst.reset()
+            dst.restore(snaps[src.id])
+            status, again = dst.snapshot({})
+            same = status == 200 and jcs.dumps(again) == want
+            recapture[src.id][dst.id] = same if status == 200 else status
+            dst.check(same, f"a capture right after restoring {src.id}'s snapshot is not that snapshot "
+                            f"({status} {str(again)[:160] if status != 200 else again.get('digest')})")
+    report["recapture"] = recapture
+
     # Self-verification on every runtime, over the scope.
     selfv: dict[str, dict] = {}
     m, n = last - 6, last
@@ -219,6 +244,10 @@ def run(vs: list[Voter], steps: int, report: dict) -> None:
         _, full = v.snapshot({"from": m, "to": n})
         ok_start = start["kline"]["activeAfter"] == target["kline"]["activeBefore"]
         status, _ = v.restore(start)
+        # A narrowed restore captures back as itself (#904), its scope the default.
+        rs, again = v.snapshot({})
+        narrowed_back = rs == 200 and again.get("digest") == start["digest"]
+        v.check(narrowed_back, f"a capture right after a narrowed restore is not the restored snapshot ({rs})")
         shared = set(target["kline"]["sharedCells"])
         outputs = {c["index"] for p in target["kline"]["pairs"] for c in p["osre"]["nonZero"]}
         reproduced = True
@@ -230,8 +259,8 @@ def run(vs: list[Voter], steps: int, report: dict) -> None:
             reproduced &= got == want
         _, end = v.snapshot({"scope": scope})
         ends = end["kline"]["activeAfter"] == target["kline"]["activeAfter"]
-        selfv[v.id] = {"restored": status == 200, "startIsActiveBefore": ok_start, "osreReproduced": reproduced,
-                       "endsInActiveAfter": ends}
+        selfv[v.id] = {"restored": status == 200, "capturedBack": narrowed_back, "startIsActiveBefore": ok_start,
+                       "osreReproduced": reproduced, "endsInActiveAfter": ends}
         v.check(status == 200 and ok_start and reproduced and ends, f"self-verification: {selfv[v.id]}")
     report["selfVerification"] = selfv
 
@@ -443,6 +472,8 @@ def main() -> int:
         print(f"  digest, {label}: {'equal 3-of-3' if len(set(d.values())) == 1 else d}")
     for src, row in report.get("cross", {}).items():
         print(f"  restore from {src}: " + ", ".join(f"{dst} {'ok' if ok else 'DIFFERS'}" for dst, ok in row.items()))
+    for src, row in report.get("recapture", {}).items():
+        print(f"  restore {src}, capture: " + ", ".join(f"{dst} {'identical' if ok is True else ok}" for dst, ok in row.items()))
     for vid, s in report.get("selfVerification", {}).items():
         print(f"  self-verification {vid}: {s}")
     for vid, r in report.get("refusals", {}).items():

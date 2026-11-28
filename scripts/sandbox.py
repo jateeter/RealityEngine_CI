@@ -336,9 +336,18 @@ def restore_body(k: dict, fingerprint: str, machines: int) -> dict:
 
 def replay_once(url: str, k: dict, fingerprint: str, machines: int, outputs: list[tuple[int, int]],
                 vary: dict[int, float] | None) -> dict:
-    status, r = http("POST", f"{url}/api/runtime/restore", {"snapshot": restore_body(k, fingerprint, machines)})
+    body = restore_body(k, fingerprint, machines)
+    status, r = http("POST", f"{url}/api/runtime/restore", {"snapshot": body})
     if status != 200:
         return {"restored": False, "error": f"restore -> {status} {str(r)[:160]}"}
+    # The restore is capturable on the replica (#904): it captures back as the
+    # restored K-line, whose clocks still name the source instance.
+    status, cap = http("POST", f"{url}/api/runtime/snapshot", {})
+    recaptured = False
+    if status == 200:
+        _, got = http("GET", f"{url}/api/runtime/snapshot/{cap['id']}")
+        recaptured = isinstance(got, dict) and got.get("kline") == body["kline"]
+        http("DELETE", f"{url}/api/runtime/snapshot/{cap['id']}")
     _, clock = http("GET", f"{url}/api/engine/clock")
     since = int(clock["commit"]) + 1
     shared = set(k.get("sharedCells") or [])
@@ -365,7 +374,7 @@ def replay_once(url: str, k: dict, fingerprint: str, machines: int, outputs: lis
         klines += page.get("klines", [])
         cursor = page.get("next")
     focal = [x for x in klines if x["focal"] == k["focal"] and x.get("outcome") != "interrupted"]
-    return {"restored": True, "reproduced": reproduced,
+    return {"restored": True, "recaptured": recaptured, "reproduced": reproduced,
             "klines": [{"id": x["id"], "outcome": x["outcome"], "focal": x["focal"]} for x in focal],
             "completed": any(x["outcome"] == "completed" for x in focal),
             "abandoned": any(x["outcome"] == "abandoned" for x in focal)}
