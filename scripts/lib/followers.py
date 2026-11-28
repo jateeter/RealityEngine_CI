@@ -26,6 +26,9 @@ Usable as a module and as a CLI:
         print "unsupported" when the route declares it, else "supported"
     followers.py verdict <voters_exit> <joint_exit> [unsupported-surface...]
         print the follower's verdict for one stage
+    followers.py align-width <voters.json> <follower re_url>
+        bring the follower's width up to the voters' (`align_width()`); print
+        what it did; exit 1 when it cannot
 """
 
 from __future__ import annotations
@@ -116,6 +119,57 @@ def split_registry(document: dict[str, Any]) -> tuple[dict[str, Any], dict[str, 
     return voters_doc, {**document, "instances": joint}, [i["id"] for i in followers(instances)]
 
 
+def _call(method: str, url: str, body: Any = None, timeout: int = 60) -> Any:
+    data = json.dumps(body).encode() if body is not None else None
+    req = request.Request(url, data=data, method=method, headers={"Content-Type": "application/json"})
+    with request.urlopen(req, timeout=timeout) as response:
+        raw = response.read()
+    return json.loads(raw) if raw else None
+
+
+def _width(re_url: str) -> int:
+    return int(_call("GET", f"{re_url.rstrip('/')}/api/config")["eventDimension"])
+
+
+def align_width(voters_registry: dict[str, Any], follower_re: str, limit: int = 64) -> tuple[bool, str]:
+    """Bring the follower's universal width up to the voters'.
+
+    A width never shrinks: every engine gives an added machine fresh cells
+    above the current width and keeps them when the machine is deleted. A
+    stage that adds a machine and deletes it again (snapshots' corpus-mismatch
+    refusal) does so on the voters twice in the lane -- once alone, once in
+    the joint run -- and on the follower once, so before a joint run the
+    voters can be wider than the follower on lane history alone. The follower
+    goes through the same history: the first machine by name, as that stage
+    picks it, added and deleted until the widths meet. Wider than the voters,
+    or overshooting them, is not aligned: the joint run then reports it.
+    """
+    urls = [i["re_url"] for i in voters(voters_registry.get("instances", [])) if i.get("re_url")]
+    widths = {_width(u) for u in urls}
+    if len(widths) != 1:
+        return False, f"the voters' widths differ: {sorted(widths)}"
+    target = widths.pop()
+    base = follower_re.rstrip("/")
+    now = _width(base)
+    if now > target:
+        return False, f"the follower is wider ({now}) than the voters ({target})"
+    rounds = 0
+    while now < target and rounds < limit:
+        listing = _call("GET", f"{base}/api/machines")
+        first = sorted(listing["machines"], key=lambda m: m["name"].encode())[0]
+        full = _call("GET", f"{base}/api/machines/{first['id']}")["machine"]
+        added = _call("POST", f"{base}/api/machines", full) or {}
+        added_id = added.get("id") or (added.get("machine") or {}).get("id")
+        if not added_id:
+            return False, f"adding a copy of {first['name']!r} answered no id"
+        _call("DELETE", f"{base}/api/machines/{added_id}")
+        rounds += 1
+        now = _width(base)
+    if now != target:
+        return False, f"after {rounds} add/delete round(s) the follower is at {now}, the voters at {target}"
+    return True, f"aligned at {target}" + (f" after {rounds} add/delete round(s)" if rounds else "")
+
+
 def main(argv: list[str]) -> int:
     if len(argv) >= 4 and argv[0] == "split":
         document = json.loads(Path(argv[1]).read_text(encoding="utf-8"))
@@ -127,6 +181,10 @@ def main(argv: list[str]) -> int:
     if len(argv) == 4 and argv[0] == "probe":
         print(UNSUPPORTED if declared_unsupported(argv[1], argv[2], argv[3]) else "supported")
         return 0
+    if len(argv) == 3 and argv[0] == "align-width":
+        ok, said = align_width(json.loads(Path(argv[1]).read_text(encoding="utf-8")), argv[2])
+        print(said)
+        return 0 if ok else 1
     if len(argv) >= 3 and argv[0] == "verdict":
         print(follower_verdict(int(argv[1]), int(argv[2]), argv[3:]))
         return 0

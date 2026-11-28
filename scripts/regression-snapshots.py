@@ -445,6 +445,10 @@ def main() -> int:
         if i.get("runtime") in VOTERS and i["runtime"] not in by_runtime and i.get("re_url"):
             by_runtime[i["runtime"]] = i
     missing = [rt for rt in VOTERS if rt not in by_runtime]
+    # The follower lane's joint registry lists a follower without its role
+    # (follower-conformance.sh): it is held to the voters as one more instance.
+    extra = [i for i in voters(doc.get("instances", []))
+             if i.get("runtime") not in VOTERS and i.get("re_url")]
     report: dict[str, Any] = {"stage": "snapshots", "issue": "RealityEngine_CI#287", "notEvaluated": NOT_EVALUATED}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     if missing:
@@ -452,7 +456,7 @@ def main() -> int:
         args.out.write_text(json.dumps(report, indent=2) + "\n")
         print(f"snapshots: SKIP {report['reason']}")
         return 0
-    vs = [Voter(by_runtime[rt]) for rt in VOTERS]
+    vs = [Voter(by_runtime[rt]) for rt in VOTERS] + [Voter(i) for i in extra]
     try:
         run(vs, max(12, args.steps), report)
     except RuntimeError as exc:

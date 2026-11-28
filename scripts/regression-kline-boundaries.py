@@ -463,9 +463,11 @@ def run(voters_: list[Voter], steps: int, machines: Path | None, corpus: dict[st
                                     "openAtReset": len(opened), "openAtToggle": len(toggled),
                                     "schema": schema, "failures": v.failures}
 
-    base = VOTERS[0]
+    # Every instance against the first voter: the voters, then any follower the
+    # lane's joint registry adds (follower-conformance.sh).
+    base = voters_[0].runtime
     agreement: dict[str, Any] = {}
-    for rt in VOTERS[1:]:
+    for rt in [v.runtime for v in voters_[1:]]:
         key_diff = sorted(set(keys[base]) ^ set(keys[rt]))
         rec_diff = sum(1 for a, b in zip(views[base], views[rt]) if a != b) + abs(len(views[base]) - len(views[rt]))
         comp_diff = sum(1 for a, b in zip(comps[base], comps[rt]) if a != b) + abs(len(comps[base]) - len(comps[rt]))
@@ -490,7 +492,8 @@ def main() -> int:
     parser.add_argument("--corpus", type=Path, action="append",
                         help="a machines/ directory the universe loaded from; repeat for each root")
     parser.add_argument("--repo", action="append", default=[], metavar="RUNTIME=DIR",
-                        help="a voter's repository, for the fresh-engine restart check (cpp=..., lsp=..., scala=...)")
+                        help="an instance's repository, for the fresh-engine restart check "
+                             "(cpp=..., lsp=..., scala=...; rust=... or go=... for a follower)")
     parser.add_argument("--kline-store", type=Path,
                         help="the voters' K-line store parent (default: beside the instance clock directory)")
     parser.add_argument("--sensor-quiesce-s", type=float, default=120.0,
@@ -505,6 +508,9 @@ def main() -> int:
         if rt in VOTERS and rt not in by_runtime and i.get("re_url") and i.get("pe_url"):
             by_runtime[rt] = i
     missing = [rt for rt in VOTERS if rt not in by_runtime]
+    # A follower in the lane's joint registry, listed without its role.
+    extra = [i for i in voters(document.get("instances", []))
+             if i.get("runtime") not in VOTERS and i.get("re_url") and i.get("pe_url")]
     report: dict[str, Any] = {"stage": "kline-boundaries", "issue": "RealityEngine_CI#603", "steps": args.steps,
                               "notEvaluated": NOT_EVALUATED}
     args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -515,7 +521,8 @@ def main() -> int:
         print(f"kline-boundaries: SKIP {report['reason']}")
         return 0
 
-    vs = [Voter(by_runtime[rt], args.step_window_ms) for rt in VOTERS]
+    vs = [Voter(by_runtime[rt], args.step_window_ms) for rt in VOTERS] + \
+         [Voter(i, args.step_window_ms) for i in extra]
     try:
         corpus = load_corpus(args.corpus)
         if corpus is None:

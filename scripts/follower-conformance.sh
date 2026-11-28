@@ -7,8 +7,10 @@
 # three voters: the RE parity stages (machine-set, engine-process, export,
 # engine-config --no-step, arbitration-retention) and the stages that push
 # through each instance's PE (trajectory, pe-step-contract, reset-contract,
-# escalation-dispatch, arbiter, metrics-parity), and mqtt-yuma, which tests each
-# PE's bridge against a live broker.
+# escalation-dispatch, arbiter, metrics-parity), the runtime snapshot and
+# K-line stages (snapshots, kline-boundaries: RealityEngine_CI#287, #603, the
+# RE and PE halves), and mqtt-yuma, which tests each PE's bridge against a live
+# broker.
 # A follower is a conformance follower (docs/QUORUM_CONTRACT.md section 1): it
 # never votes, and it is never written into the universe's instance registry.
 # The lane writes its own copies under --out.
@@ -467,22 +469,32 @@ declare -A ROUTES=(
   [escalation-dispatch]="pe:POST /api/push|pe:GET /api/metrics|pe:GET /api/dispatch/ledger"
   [arbiter]="GET /api/arbitration|pe:GET /api/sources/contention|pe:POST /api/sensors/probe"
   [metrics-parity]="pe:GET /api/metrics"
+  [snapshots]="POST /api/runtime/snapshot|POST /api/runtime/restore"
+  [kline-boundaries]="GET /api/klines|GET /api/klines/open|pe:GET /api/isre-composition"
   [mqtt-yuma]="pe:POST /api/mqtt/enable|pe:GET /api/mqtt/status|pe:POST /api/mqtt/disable"
 )
 # mqtt-yuma runs last: it leaves each PE holding the broker's sensors, which
 # every instance then holds alike.
 STAGES=(machine-set engine-process export engine-config arbitration-retention
         trajectory pe-step-contract reset-contract
-        escalation-dispatch arbiter metrics-parity mqtt-yuma)
+        escalation-dispatch arbiter metrics-parity snapshots kline-boundaries mqtt-yuma)
 
 # escalation-dispatch requires a RED escalation on the corpora that carry the
 # escalation trio, as regression-test.sh does.
+# A stage that cannot run here is skipped with its reason (SKIP), never run:
+# a stage script that answers not-applicable exits 0 on both runs, which would
+# read as `agrees`.
+declare -A SKIP=()
 EXPECT_ESCALATION=()
+UNIVERSE_CORPUS=""
 if [ -f "$CI_DIR/.universe-engine-selection" ]; then
-  case "$(sed -n 's/^MACHINE_CORPUS=//p' "$CI_DIR/.universe-engine-selection" | tail -1)" in
-    regression|extension|full) EXPECT_ESCALATION=(--expect-escalation) ;;
-  esac
+  UNIVERSE_CORPUS="$(sed -n 's/^MACHINE_CORPUS=//p' "$CI_DIR/.universe-engine-selection" | tail -1)"
 fi
+case "$UNIVERSE_CORPUS" in
+  regression|extension|full) EXPECT_ESCALATION=(--expect-escalation) ;;
+  # The K-line boundaries are the corpus's, as regression-test.sh gates them.
+  *) SKIP[kline-boundaries]="corpus '${UNIVERSE_CORPUS:-unknown}' is not a K-line corpus (regression, extension or full)" ;;
+esac
 
 # The broker is tested if it is there and skipped, with the reason, if it does
 # not answer a TCP connect within 10s (regression-test.sh's rule).
@@ -501,6 +513,7 @@ except Exception as exc:
 PY
 )"; then MQTT_SKIP="broker $MQTT_BROKER_URL not responding within 10s ($why)"; fi ;;
 esac
+[ -z "$MQTT_SKIP" ] || SKIP[mqtt-yuma]="$MQTT_SKIP"
 
 # mqtt_yuma <registry> <report>: test-mqtt-yuma.sh on every PE the instance data
 # names, then disable every bridge it enabled and delete the mqtt: sensors it
@@ -552,6 +565,16 @@ run_stage() {  # run_stage <stage> <registry> <report>
       --machines "$CI_DIR/../RealityEngine_Machines" --lane local --out "$report" ;;
     metrics-parity) RE_REGISTRY_URL="file://$registry" \
       bash "$CI_DIR/scripts/verify-metrics-parity.sh" ;;
+    # The two below as regression-test.sh runs them, with the follower's own
+    # repository beside the voters' for kline-boundaries' fresh-engine restart.
+    snapshots) python3 "$CI_DIR/scripts/regression-snapshots.py" \
+      --registry "$registry" --out "$report" ;;
+    kline-boundaries) python3 "$CI_DIR/scripts/regression-kline-boundaries.py" \
+      --registry "$registry" --machines "$CI_DIR/../RealityEngine_Machines" \
+      --corpus "$CORPUS" --corpus "$CI_DIR/../localAIStack/data/machines" \
+      --repo "cpp=$CI_DIR/../RealityEngine_CPP" --repo "lsp=$CI_DIR/../RealityEngine_LSP" \
+      --repo "scala=$CI_DIR/../RealityEngine_Scala" --repo "$RUNTIME=$F_REPO" \
+      --out "$report" ;;
     mqtt-yuma) mqtt_yuma "$registry" "$report" ;;
   esac
 }
@@ -559,9 +582,9 @@ run_stage() {  # run_stage <stage> <registry> <report>
 declare -A VERDICT
 for stage in "${STAGES[@]}"; do
   say "$stage"
-  if [ "$stage" = mqtt-yuma ] && [ -n "$MQTT_SKIP" ]; then
+  if [ -n "${SKIP[$stage]:-}" ]; then
     VERDICT[$stage]=not-compared
-    echo "skipped: $MQTT_SKIP"
+    echo "skipped: ${SKIP[$stage]}"
     continue
   fi
   unsupported=()
@@ -579,6 +602,10 @@ for stage in "${STAGES[@]}"; do
     > "$OUT/$stage.voters.log" 2>&1 || voters_exit=$?
   joint_exit=0
   if [ "$voters_exit" -eq 0 ] && [ ${#unsupported[@]} -eq 0 ]; then
+    # The voters ran this stage's history twice by now and the follower once;
+    # a width a stage grew is brought level first (followers.py align-width).
+    python3 "$LIB/followers.py" align-width "$OUT/voters-registry.json" "$F_URL" \
+      > "$OUT/$stage.align.log" 2>&1 || echo "width: $(tail -1 "$OUT/$stage.align.log")"
     run_stage "$stage" "$OUT/joint-registry.json" "$OUT/$stage.joint.json" \
       > "$OUT/$stage.joint.log" 2>&1 || joint_exit=$?
   fi
