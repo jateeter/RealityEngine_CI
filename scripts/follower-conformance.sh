@@ -570,8 +570,13 @@ run_stage() {  # run_stage <stage> <registry> <report>
       bash "$CI_DIR/scripts/verify-metrics-parity.sh" ;;
     # The two below as regression-test.sh runs them, with the follower's own
     # repository beside the voters' for kline-boundaries' fresh-engine restart.
+    # --corpus and --repo are for snapshots' Qdrant leg (#900): a fresh RE per
+    # runtime, the follower's included, on the run's https Qdrant.
     snapshots) python3 "$CI_DIR/scripts/regression-snapshots.py" \
-      --registry "$registry" --out "$report" ;;
+      --registry "$registry" --corpus "$CORPUS" \
+      --repo "cpp=$CI_DIR/../RealityEngine_CPP" --repo "lsp=$CI_DIR/../RealityEngine_LSP" \
+      --repo "scala=$CI_DIR/../RealityEngine_Scala" --repo "$RUNTIME=$F_REPO" \
+      --out "$report" ;;
     kline-boundaries) python3 "$CI_DIR/scripts/regression-kline-boundaries.py" \
       --registry "$registry" --machines "$CI_DIR/../RealityEngine_Machines" \
       --corpus "$CORPUS" --corpus "$CI_DIR/../localAIStack/data/machines" \
