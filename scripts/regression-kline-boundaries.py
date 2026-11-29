@@ -38,9 +38,12 @@ and `isreCapture` (PE, /api/config) turned on for the stage and restored after:
              data/machines for the localai/* machines; a machine no file
              declares, such as localAI's runtime topology machines, against
              its registration, GET /api/machines/:id): the focal sequence is the machine's,
-             every path event is one of its events, the path starts at an
-             initial event, its steps never decrease, a completed path ends at
-             an event with no successors, and `open.step`/`close.step` bound it;
+             every path event is one of its events, its steps never decrease,
+             and `open.step`/`close.step` bound it. Where it starts and ends is
+             not checked against the CES: a K-line is bounded by a temporal
+             window over the interesting flow of ISREs into the dFSAs, not
+             aligned with a CES's initial or final events, so it may start at
+             any active event and end at any event (owner, 2026-11-28);
   taxonomy   every composition record names re-source-kinds/2.
 
 Across voters:
@@ -307,15 +310,15 @@ def corpus_check(corpus: dict[str, dict], k: dict, registered=None) -> str | Non
     for p in path:
         if p.get("event") not in events:
             return f"path event {p.get('event')!r} is not in {k['focal']['sequence']!r}"
-    if not events[path[0]["event"]].get("isInitial"):
-        return f"path starts at {path[0]['event']!r}, not an initial event"
     steps = [p.get("step") for p in path]
     if any(b < a for a, b in zip(steps, steps[1:])):
         return f"path steps decrease: {steps}"
     if steps[0] < k["open"]["step"] or steps[-1] > k["close"]["step"]:
         return f"path steps {steps[0]}..{steps[-1]} outside open {k['open']['step']} .. close {k['close']['step']}"
-    if k["outcome"] == "completed" and events[path[-1]["event"]].get("nextEventIds"):
-        return f"completed at {path[-1]['event']!r}, which has successors"
+    # No boundary rule. A K-line is bounded by a temporal window over the
+    # interesting flow of ISREs into the dFSAs, not by the CES: it may start at
+    # any active event and end at any event, initial, final or neither
+    # (owner, 2026-11-28).
     return None
 
 

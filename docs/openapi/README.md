@@ -38,6 +38,7 @@ them; do not treat them as stale copies of `cpp-re.yaml` and `cpp-pe.yaml`.
 |---|---|
 | `RealityEngine_CI/SURFACE_SPEC.md` | Canonical route authority — every path and method. The master lives here; the runtime repositories hold pointers to it, which `scripts/check-surface-specs.sh` enforces. |
 | `scripts/openapi/overlays/{cpp,lsp,scala}.yaml` | Runtime overlays — `info.title`, `info.version`, `servers` |
+| `scripts/openapi/operations.yaml` | Runtime-neutral typing for operations the generator's defaults type too loosely (K-lines, ISRE composition, snapshots, the instance clock): the whole operation body, its components, and an `info.description` addendum, applied to every runtime. Type a route here, not in a runtime repository's copy: `--propagate` overwrites those. An entry SURFACE_SPEC no longer routes is an error. |
 | `scripts/openapi/generate.py` | Generator — parses SURFACE_SPEC.md, applies overlay, writes YAML |
 | `scripts/openapi/validate.py` | Validator — checks a document against the OpenAPI specification |
 

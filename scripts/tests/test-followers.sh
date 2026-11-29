@@ -137,6 +137,38 @@ expect "501 with participation unsupported is unsupported" unsupported "$(probe 
 expect "a bare 501 is not a declaration" supported "$(probe 5876)"
 expect "a 404 is not a declaration" supported "$(probe 5874)"
 
+# ── a non-GET probe is never sent: it reads the follower's record ─────────────
+REC="$TMP/rec"; mkdir -p "$REC/json/conformance" "$REC/md/conformance"
+cat > "$REC/json/conformance/surface-status.json" <<'JSON'
+{"routes": {"PE POST /api/push": {"status": "implemented"},
+            "PE POST /api/sensors/:sensorId": {"status": "implemented-error"},
+            "RE-phase2 POST /api/klines/export": {"status": "declared-unsupported"}}}
+JSON
+cat > "$REC/md/conformance/SURFACE_STATUS.md" <<'MD'
+## RE
+
+| Route | Group | Status | Issue |
+|---|---|---|---|
+| `POST /api/engine/process` | Engine | implemented | #13 |
+
+## PE
+
+| Route | Group | Status | Issue |
+|---|---|---|---|
+| `POST /api/reset` | Reset | unsupported | #8 |
+MD
+# An unresolvable host: a probe sent anyway fails, so the record alone answers.
+nprobe() { python3 "$LIB" probe "https://follower.invalid" "$1" "$2" "$REC/$3" "$4"; }
+expect "a recorded implemented POST is supported" supported "$(nprobe POST /api/push json pe)"
+expect "a :param route matches its concrete probe path" supported "$(nprobe POST /api/sensors/probe json pe)"
+expect "a recorded unsupported route is unsupported, read from RE-phase2" unsupported "$(nprobe POST /api/klines/export json re)"
+expect "Go's markdown record is read by layer" supported "$(nprobe POST /api/engine/process md re)"
+expect "Go's markdown unsupported is unsupported" unsupported "$(nprobe POST /api/reset md pe)"
+expect "a route the record lacks is unrecorded, never supported" unrecorded "$(nprobe POST /api/mqtt/enable md pe)"
+python3 "$LIB" probe "https://follower.invalid" POST /api/push >/dev/null 2>&1 \
+  && bad "a non-GET probe without a record was sent" \
+  || ok "a non-GET probe without a record is refused, not sent"
+
 # ── quorum_composition() ignores a follower ──────────────────────────────────
 composition() {
   python3 - "$CI_DIR/scripts/$1" <<'PY'
@@ -252,9 +284,9 @@ grep -q 'followers.py" align-width "$OUT/voters-registry.json" "$F_URL"' "$LANE"
   && ok "the lane levels the follower's width before each joint run" \
   || bad "the lane runs joint stages on lane-history width differences"
 
-grep -q '^  \[snapshots\]=.*POST /api/runtime/snapshot|' "$LANE" \
-  && bad "the lane probes the capture route, which stores a snapshot on the follower" \
-  || ok "the lane probes the snapshot stage without capturing"
+grep -q 'followers.py" probe "$base" "$method" "$path" "$F_REPO" "$layer"' "$LANE" \
+  && ok "the lane probes non-GET routes from the follower's record, never live" \
+  || bad "the lane probes non-GET routes live, mutating the follower"
 
 grep -A4 '^    snapshots) python3' "$LANE" | grep -q -- '--repo "$RUNTIME=$F_REPO"' \
   && grep -q 'runtimes = list(dict.fromkeys(v.runtime for v in vs))' "$CI_DIR/scripts/regression-snapshots.py" \
