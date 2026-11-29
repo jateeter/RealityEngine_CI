@@ -2771,6 +2771,41 @@ a value inside its TTL: registration declares it inactive whatever flag the
 caller asks for, the first value makes it active, and the TTL lapsing —
 observed at the next reset — makes it inactive again.
 
+#### CESs are disjoint
+
+*Owner, 2026-11-29 (RealityEngine_CI#911). Specified, not yet enforced.*
+
+**A machine is interned only if its CESs are disjoint.** A machine whose CESs
+are not disjoint is invalid and does not exist in the operational environment.
+Its K-lines would read one path in two expressions ("A K-line's path is a word
+of its CES's regular expression").
+
+A machine's CESs are disjoint when:
+- **every Reality Event belongs to exactly one CES:** no event id appears in two
+  of the machine's `sequences`;
+- **every `nextEventIds` entry names an event of its own CES:** this is the
+  closed-CES rule (owner, 2026-11-27).
+
+Two CESs whose events share an element pattern are still disjoint: they are
+two expressions over the same input region, each with its own events. An ISRE
+that matches both advances both, and each keeps its own K-line.
+
+**Enforcement.**
+- **At boot:** a machine that fails the check is not loaded. The engine logs it
+  with the reason and reports it among the load's refused machines. The rest of
+  the corpus loads.
+- **At runtime:** a POST that would intern it (`POST /api/machines`,
+  `POST /api/machines/json/import`, and Manager's corpus load) answers 422
+  `{"error": "CESs are not disjoint", "machine": "<name>", "events": ["<id>", …]}`.
+  Nothing is interned, and no test source is registered.
+- **In the corpus:** RealityEngine_Machines fails a corpus gate on any machine
+  that violates it, so the check lands there first.
+
+Measured 2026-11-29, over `RealityEngine_Machines/machines` and
+`localAIStack/data/machines` (1,571 machines): no event id is shared between
+two CESs of a machine, and no next-active reference crosses CESs. In 224
+machines, two CESs share an element pattern, which is allowed (above).
+
 ### Signals
 
 | Method | Path | CPP | LSP | Scala |
@@ -3206,9 +3241,14 @@ cycle within the closed CES.
 2026-11-29:*
 1. *Interest is the histogram between the resting state and the K-line's
    ISRE/OSRE trajectory.*
-2. *The span limit is finite, and loops are excluded.*
+2. *The span limit is finite.*
 3. *Flow windows are phase 2.*
 4. *An open K-line completes before a changed window applies to it.*
+5. *Loops do not close a K-line. A K-line's contributions from one CES form a
+   regular expression, because every CES is one, so `a(b+c)ac` loops back
+   inside the K-line. A K-line extracted from a machine whose CESs are disjoint
+   is valid. A machine whose CESs are not disjoint is invalid and is never
+   interned ("Machine ingestion").*
 
 **The K-line definition needs no boundary from the CES.** `K-line(M, m..n)`
 carries `active(M, before m)` and `active(M, after n)`, so a K-line over any
@@ -3252,7 +3292,7 @@ they answered, never of the clock.
 | reason | when | path starts at |
 |---|---|---|
 | `departure` | an initial event matches and activates at least one successor (any initial event, when a sequence has several) | that initial event |
-| `entry` | a non-initial event is active before step `k` (in `active(before k)`) and no K-line holds it, and no loop released it (below) | that event, held from `k` |
+| `entry` | a non-initial event is active before step `k` (in `active(before k)`) and no K-line holds it | that event, held from `k` |
 | `continuation` | the K-line holding these events closed `windowed` at `k - 1` | the held events, carried |
 
 - **`entry` closes a gap, not only a rule.** Today the open is a departure only
@@ -3272,40 +3312,64 @@ they answered, never of the clock.
 
 **Closings** (`outcome`): `completed`, `abandoned`, `subsumed` and
 `interrupted` keep their meanings in the table below, with two
-generalizations, and there are two new outcomes:
+generalizations, and there is one new outcome:
 - **`completed`** is the first match of **any** final event the K-line holds.
   When several match on one step, the smallest event id closes it, and sustain
   follows that event.
 - **`abandoned` and `subsumed`** already close at a non-final event. A K-line
   that ends at an intermediate event is a near-miss, kept with its `difference`.
-- **`looped`**, new: loops are excluded (below).
 - **`windowed`**, new: the K-line has spanned `klineMaxSpan` steps and still
   holds events. It closes at `n`, and a `continuation` K-line opens at `n + 1`
   with the same held set and `continues` set to its id. The two are contiguous:
   the continuation's `activeBefore` equals the predecessor's `activeAfter`.
 
-**Loops are excluded.** A K-line's path never holds an event twice. Cycles are
-allowed inside a closed CES (owner, 2026-11-27), but a cycle is not part of a
-K-line. It is the flow returning to where it has been, not new flow.
-- A held event that matches and activates an event already on the K-line's path
-  closes the K-line `looped` at that step. The re-activation is a loop: a dwell
-  (an event listing itself), a cycle through intermediate events, or a
-  milestone that stays active and matches again. The matching event is the
-  path's last entry, and the re-activated events are released.
-- **Released events are held by no K-line while they stay active.** No entry
-  opens for them. Their flow is excluded until they clear. An event they
-  activate that is not on the closed path is new flow, so it opens an `entry`
-  K-line at the next step.
-- A sustain is not a loop. A completed K-line's final event that keeps
+**A K-line's path is a word of its CES's regular expression.** Every CES is a
+regular expression over its Reality Events (owner, 2026-11-27), so the
+contributions one CES makes to a K-line form a regular expression too. A loop
+is repetition inside that expression, and it never closes a K-line.
+- **The path:**
+  - an episode that completes is a word of the focal CES's language;
+  - one that closes otherwise is a prefix of such a word;
+  - an `entry`, `windowed` or `continuation` K-line is a factor of one.
+
+  Each consecutive pair of path events is an edge of the CES's next-active
+  graph, or two events matched on one step of a fork.
+- **Loops stay inside the K-line.** A dwell (an event listing itself), a cycle
+  through intermediate events, and a milestone that stays active and matches
+  again are each a further path entry. So is a return to an initial event:
+  `a(b+c)ac` reads `a`, then `b` or `c`, then `a` again, then `c`, all one
+  K-line.
+- **Re-entering an initial event** needs one rule, because an initial event is
+  always armed, so its activation is refused:
+  - A held event whose matched successor list names an initial event holds
+    that initial event, though nothing is activated. Holding is K-line
+    bookkeeping, not activation.
+  - When the held initial event next matches, it advances the K-line that
+    holds it. That match opens no departure.
+  - An initial event that lists **itself** is still no re-entry ("Paths that
+    dwell, fork or merge"). Its own match is the departure rule's to read.
+  - When two K-lines hold the same initial event, the merge rule applies: the
+    older holds it.
+  - **Departure** is therefore restated: an initial event's match opens a
+    K-line only when no K-line holds that initial event.
+- **A sustain is not a loop.** A completed K-line's final event that keeps
   matching extends `sustain.through`, as before.
-- With loops excluded, every path is bounded by its sequence's events. `L`, the
-  longest path in the ring's `W = L × (klineFeedbackHops + 1)`, is again always
-  defined: the longest acyclic path in the resident corpus.
+
+**Valid K-lines need disjoint CESs.** As long as the CESs of a machine `M` are
+disjoint, they are valid, and the K-lines extracted from them are valid: each
+path event belongs to one CES, so each K-line's word is read in exactly one
+expression. A machine whose CESs are not disjoint is invalid. It is never
+interned, so it does not exist in the operational environment ("Machine
+ingestion", "CESs are disjoint").
 
 **The span limit.** `klineMaxSpan` (engine scope) is finite: a whole number in
-`[1, 65536]`, default `256`. It bounds a window that loop exclusion does not:
-- an acyclic path longer than the limit;
-- a flow window whose input never settles, such as a persisting sensor value.
+`[1, 65536]`, default `256`. A loop can repeat for as long as the flow drives
+it, so the span limit, not the CES, gives such a window its end (`windowed`,
+then `continuation`). It also bounds a flow window whose input never settles,
+such as a persisting sensor value. `L` in the ring's
+`W = L × (klineFeedbackHops + 1)` is `klineMaxSpan`, the longest any window can
+be. It no longer depends on the corpus's longest path, which a loop leaves
+unbounded.
 
 **A window changed at runtime does not cut an open K-line.** `klineMaxSpan`,
 `klineQuietSteps` and `klineFlowCapture` apply to K-lines that open after the
@@ -3327,8 +3391,8 @@ sequence's path. A flow window follows one **machine**'s input and answer:
   window's rest reference. The quiet tail is part of the window.
 - **Span:** bounded by `klineMaxSpan` (`windowed`, then `continuation`).
 - **Path:** every event match of any of the machine's sequences, in
-  `(step, sequence, event)` order. A flow window's path is the machine's flow,
-  so loop exclusion applies to its episodes, not to it.
+  `(step, sequence, event)` order. It spans the machine's disjoint CESs, so
+  it is the interleaving of their words, not a word of one.
 - **`episodes`** lists the ids of the episode K-lines that opened inside it. It
   is the edge set joining the two populations.
 - **Why:** it captures flow that no event matched, such as an ISRE that moves
@@ -3340,7 +3404,7 @@ sequence's path. A flow window follows one **machine**'s input and answer:
 **The corpus may evolve toward alignment.** The evidence that a new CES would
 bracket a flow is the windows the CES does not bracket today:
 - `entry` and `continuation` openings;
-- `looped`, `windowed` and `quiescent` closings;
+- `windowed` and `quiescent` closings;
 - flow windows that contain no episode.
 
 Their interest histograms show how far each such flow moved from rest.
@@ -3360,14 +3424,17 @@ parity").
    beside the `/1` schemas, which stay for the archive.
 2. **Phase 1 on the three voters**, compared 3-of-3 in `kline-boundaries`:
    - the interest histogram;
-   - `entry`, `looped`, `windowed` and `continuation`;
+   - `entry`, `windowed` and `continuation`;
+   - re-entry into an initial event;
    - the generalized `completed`;
    - `klineMaxSpan`, applied at open.
 
    The stage adds five checks:
    - capture turned on mid-drive opens `entry` K-lines for the paths in flight;
    - a restore followed by a drive does the same;
-   - a dwelling sequence closes `looped` and opens no entry for the dwell;
+   - a looping path (a dwell, and a return to an initial event, as in
+     `a(b+c)ac`) stays one K-line, and every completed path is a word of its
+     CES;
    - a path longer than a small `klineMaxSpan` closes `windowed`, and its
      continuation is contiguous;
    - a `klineMaxSpan` changed mid-drive leaves the open K-lines' `window`
@@ -3382,8 +3449,8 @@ The config table gains each control in the change that lands it on the voters.
 **The default window is one episode of one sequence: the complete path, from
 departure to its end** (owner, 2026-10-24). Its **focal** machine and sequence
 are the ones that took the path. The table gives the episode's boundaries;
-"Windows" above adds `entry` and `continuation` openings, the `looped` and
-`windowed` closes, and the interest histogram.
+"Windows" above adds `entry` and `continuation` openings, re-entry into an
+initial event, the `windowed` close, and the interest histogram.
 
 | boundary | when | at step |
 |---|---|---|
@@ -3555,12 +3622,12 @@ reconstruct it afterwards.
   2. Apply the boundaries above: open, advance, milestone, close, sustain, and
      sustain-end. Under "Windows" the order within a sequence is:
      1. open an `entry` for each non-initial event in `active(before k)` that no
-        K-line holds and no loop released;
-     2. advance and close every held K-line, entries included: `completed`,
-        then `looped`, then `abandoned` or `subsumed`, with `windowed` tested
-        last;
+        K-line holds;
+     2. advance and close every held K-line, entries included, a held initial
+        event's match advancing the K-line that holds it: `completed`, then
+        `abandoned` or `subsumed`, with `windowed` tested last;
      3. open the continuations;
-     4. open the departures;
+     4. open the departures, from initial events no K-line holds;
      5. add step `k` to each open K-line's interest histogram.
 
      Flow windows (phase 2) are applied per machine, after its sequences.
@@ -3693,7 +3760,7 @@ does (RealityEngine_CI#296).
 - `"format": "re-kline/2"`;
 - `"kind": "episode" | "flow"`; a flow K-line's `focal.sequence` is `null`;
 - `"open"` gains `"reason": "departure" | "entry" | "continuation"`;
-- `"outcome"` gains `"looped"`, `"windowed"` and, for flow K-lines,
+- `"outcome"` gains `"windowed"` and, for flow K-lines,
   `"quiescent"`;
 - `"interest": {"rest": r | null, "isre": [[d, steps], …], "osre": [[d, steps], …]}`,
   the histogram between rest and the trajectory;
