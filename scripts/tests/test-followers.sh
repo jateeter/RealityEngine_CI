@@ -256,6 +256,11 @@ grep -q '^  \[snapshots\]=.*POST /api/runtime/snapshot|' "$LANE" \
   && bad "the lane probes the capture route, which stores a snapshot on the follower" \
   || ok "the lane probes the snapshot stage without capturing"
 
+grep -A4 '^    snapshots) python3' "$LANE" | grep -q -- '--repo "$RUNTIME=$F_REPO"' \
+  && grep -q 'runtimes = list(dict.fromkeys(v.runtime for v in vs))' "$CI_DIR/scripts/regression-snapshots.py" \
+  && ok "snapshots' Qdrant leg holds the follower's store too" \
+  || bad "snapshots' Qdrant leg covers the voters only"
+
 # ── the lane: unavailable is exit 3, never a pass ────────────────────────────
 lane() { "$LANE" --out "$TMP/lane" --no-build "$@" >"$TMP/lane.out" 2>&1; echo $?; }
 expect "the lane with no universe is unavailable" 3 \

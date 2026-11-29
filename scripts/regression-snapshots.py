@@ -325,6 +325,25 @@ def jcs_id(body: Any) -> str:
     return body["digest"].removeprefix("sha256:") if isinstance(body, dict) else ""
 
 
+def runs(seq: list[tuple[Any, Any]]) -> list[tuple[Any, frozenset]]:
+    """Consecutive entries with one key, as (key, the set of their values)."""
+    out: list[tuple[Any, frozenset]] = []
+    for key, value in seq:
+        if out and out[-1][0] == key:
+            out[-1] = (key, out[-1][1] | {value})
+        else:
+            out.append((key, frozenset({value})))
+    return out
+
+
+def same_runs(a: list[tuple[float, Any]], b: list[tuple[float, Any]]) -> bool:
+    """The same ranking up to ties: the scores equal as numbers, run by run, and
+    each run of one score holding the same snapshots."""
+    ra, rb = runs(a), runs(b)
+    return len(ra) == len(rb) and all(abs(x[0] - y[0]) <= 1e-12 * max(1.0, abs(x[0])) and x[1] == y[1]
+                                      for x, y in zip(ra, rb))
+
+
 def same_ranking(a: Any, b: Any) -> bool:
     """The same ids in the same order, the scores equal as numbers."""
     if not isinstance(a, list) or not isinstance(b, list) or len(a) != len(b):
@@ -340,7 +359,7 @@ def qdrant_leg(vs: list[Voter], args: argparse.Namespace, registry: dict, report
         why = "no https Qdrant in this run (the registry's qdrant service is not on the TLS lane; --qdrant names one)"
     elif os.environ.get("RE_TLS", "off") != "on":
         why = "the Qdrant leg runs on the TLS lane only (RE_TLS=on)"
-    elif not args.corpus or len(args.repo) < len(VOTERS):
+    elif not args.corpus or not {v.runtime for v in vs} <= {r.split("=", 1)[0] for r in args.repo}:
         why = "the Qdrant leg needs --corpus and --repo for every runtime"
     elif "_memory" not in report:
         why = "the voters' memory answers were not recorded"
@@ -357,7 +376,10 @@ def qdrant_leg(vs: list[Voter], args: argparse.Namespace, registry: dict, report
     out: dict[str, Any] = {"collection": collection, "runtimes": {}}
     try:
         width = vs[0].width()
-        for rt in VOTERS:
+        # Every instance's runtime: the voters, then a follower the lane's joint
+        # registry adds, each on its own fresh RE in the one collection.
+        runtimes = list(dict.fromkeys(v.runtime for v in vs))
+        for rt in runtimes:
             uuid = instance_uuids.allocate("sandbox", f"snapshots-qdrant/{rt}", os.getpid())
             name = f"snapshots-qdrant-{rt}"
             kline_restart.pki("issue", name, "--kind", "both", "--dns", "localhost", "--ip", "127.0.0.1",
@@ -394,25 +416,48 @@ def qdrant_leg(vs: list[Voter], args: argparse.Namespace, registry: dict, report
             for b in report["_spans"]:
                 st, x = http("POST", f"{u}/api/runtime/snapshot", b)
                 ids.append(x.get("id") if st == 200 and isinstance(x, dict) else f"status {st}: {str(x)[:120]}")
-            res["ids"] = ids == mem["ids"]
+            # The replica boots from --corpus alone, while the universe's voters
+            # may hold more (localAI's localai/* machines), so the corpus
+            # fingerprint -- and with it every id -- can differ. A replica
+            # snapshot is paired with the memory voter's of the same span; the
+            # store's answers are compared through that pairing, and the
+            # replicas' ids are compared with each other below.
+            res["ids"] = all(isinstance(i, str) and not i.startswith("status") for i in ids) \
+                and len(ids) == len(mem["ids"])
+            pair = dict(zip(ids, mem["ids"]))
+            r["ids"] = ids
+            r["sameIdsAsMemory"] = ids == mem["ids"]
             _, listing = http("GET", f"{u}/api/runtime/snapshots")
-            res["list"] = [x["id"] for x in (listing or {}).get("snapshots", [])] == mem["list"]
+            r["machines"] = sorted({x.get("machines") for x in (listing or {}).get("snapshots", [])}, key=str)
+            # Ties (equal clocks.to, equal score) are ordered by id, and paired
+            # snapshots' ids differ, so tied entries compare as a set.
+            entries = (listing or {}).get("snapshots", [])
+            to_of = {x["id"]: (x.get("span") or {}).get("to") for x in entries}
+            inv = {m: i for i, m in pair.items()}
+            res["list"] = runs([(to_of.get(x["id"]), pair.get(x["id"])) for x in entries]) == \
+                runs([(to_of.get(inv.get(m)), m) for m in mem["list"]])
             res["get"] = all(isinstance(g := http("GET", f"{u}/api/runtime/snapshot/{i}")[1], dict)
                              and jcs.snapshot_digest(g) == g.get("digest") for i in ids)
             res["restore"] = http("POST", f"{u}/api/runtime/restore", {"id": ids[0]})[0] == 200
             st, n = http("POST", f"{u}/api/runtime/snapshots/nearest", {"isre": mem["query"], "limit": 5})
-            res["nearest"] = st == 200 and same_ranking([[x["id"], x["score"]] for x in n["snapshots"]], mem["nearest"])
-            out["runtimes"][rt] = res
+            res["nearest"] = st == 200 and same_runs([(x["score"], pair.get(x["id"])) for x in n["snapshots"]],
+                                                     [(x[1], x[0]) for x in mem["nearest"]]) \
+                if isinstance(mem["nearest"], list) else False
+            out["runtimes"][rt] = {**res, "sameIdsAsMemory": r["sameIdsAsMemory"], "machines": r["machines"]}
             for k, ok in res.items():
                 if not ok:
                     failures.append(f"qdrant {rt}: {k} differs from the memory-store voter ({ids if k == 'ids' else ''})")
-        # One collection, three instances: each sees its own.
+        # The replicas boot alike, so they capture alike: the same ids on every runtime.
+        replica_ids = {rt: r.get("ids") for rt, r in replicas.items()}
+        if len({json.dumps(v) for v in replica_ids.values()}) != 1:
+            failures.append(f"qdrant: the replicas' snapshot ids differ across runtimes {replica_ids}")
+        # One collection, one instance per runtime: each sees its own.
         st, cnt = http("POST", f"{qurl}/collections/{collection}/points/count", {"exact": True})
         total = cnt["result"]["count"] if st == 200 else None
         own = {rt: len((http("GET", f"{r['url']}/api/runtime/snapshots")[1] or {}).get("snapshots", []))
                for rt, r in replicas.items()}
         out["isolation"] = {"points": total, "listed": own}
-        if total != 3 * len(report["_spans"]) or any(n != len(report["_spans"]) for n in own.values()):
+        if total != len(replicas) * len(report["_spans"]) or any(n != len(report["_spans"]) for n in own.values()):
             failures.append(f"qdrant: isolation, {total} points in the collection, each lists {own}")
     finally:
         for p in procs.values():
