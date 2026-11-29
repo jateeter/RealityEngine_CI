@@ -3152,7 +3152,7 @@ Each history the engines keep is a K-line, or one half of one:
 | Arbitration retention (`/api/arbitration?step=N`) | records attached to a K-line's pairs by step number. They explain how each OSRE cell was resolved, and are carried beside a K-line, not inside its identity |
 | Retention windows | a K-line span. A window is positioned by `m..n`, not by "the latest k", so its anchor can move to any range of steps |
 | Snapshots (below) | a K-line plus the context needed to re-establish it |
-| The K-line store (below) | the instance's population of closed K-lines, one record per episode, bounded by the corpus's own boundaries rather than by a window |
+| The K-line store (below) | the instance's population of closed K-lines, one record per window over the ISRE flow ("Windows"); by default an episode, bounded by the corpus's own events rather than by a caller's span |
 
 A new history surface states its K-line scope and span, and keeps the active
 lists if it keeps any pairs.
@@ -3164,6 +3164,15 @@ this, a K-line's span `m..n` was whatever a caller asked for, and the engines
 retained only a sliding window of the latest steps. A sliding window has no
 boundaries of its own. This section takes the boundaries from the corpus, so
 that a K-line is a quantum the machines themselves define.*
+
+*Generalized 2026-11-29 (owner; RealityEngine_CI#911): **a K-line is bounded by a
+temporal window over the interesting flow of ISREs into the dFSAs**, "Windows"
+below. A window that opens at a CES's initial event and closes at its final
+event, the episode, is the usual case and stays the default. It is not a
+requirement: a window may open at any active event and close at any event.
+New CESs may evolve toward the alignment, but no theoretic need imposes it.
+"Windows" is specified, not yet implemented. Until it lands, the engines
+record episodes only, as `re-kline/1`.*
 
 **The boundaries already exist in the transition rule.** All three runtimes
 apply the same rule to every critical event sequence: C++
@@ -3186,13 +3195,138 @@ apply the same rule to every critical event sequence: C++
 Measured on the corpus (2026-10-24), every one of the 5,075 sequences has
 exactly one initial event and exactly one event without successors. The
 longest path from initial to final is 7 events in the full corpus, and 6 in the
-regression corpus.
+regression corpus. **These are measurements of that corpus, not rules**
+(owner, 2026-11-27): a CES may have several initial and several final events,
+every `isInitial` event is always armed, and next-active lists may branch and
+cycle within the closed CES.
 
-#### The K-line is the episode
+#### Windows: what bounds a K-line
 
-**A K-line is one episode of one sequence: the complete path, from departure
-to its end** (owner, 2026-10-24). Its **focal** machine and sequence are the
-ones that took the path.
+*Owner, 2026-11-28 and 2026-11-29 (RealityEngine_CI#911).*
+
+**The K-line definition needs no boundary from the CES.** `K-line(M, m..n)`
+carries `active(M, before m)` and `active(M, after n)`, so a K-line over any
+span replays and resumes ("Self-verification"). Where it starts and ends is a
+choice of **window**: a run of steps over which the ISRE flow into a set of
+dFSAs is interesting. The CES's initial and final events are the usual edges of
+that flow, which is why the episode below is the default window. They are not
+its definition.
+
+**Interest.** The ISRE presented at step `k` is interesting to a sequence when,
+after step `k` commits, the sequence is **off rest**:
+- *rest* is only its initial events active, with no final event sustaining;
+- *off rest* is a held non-initial event, or a final event that matched at `k`.
+
+Under the transition rule, a sequence leaves rest only when an ISRE matches one
+of its events, so interest is a property of the ISRE flow into that dFSA, never
+of the clock. A window is a run of interesting steps. A K-line's window is
+tracked through its **held set** ("Paths that dwell, fork or merge"), so two
+departures in flight in one sequence are two windows.
+
+**Openings** (`open.reason`):
+
+| reason | when | path starts at |
+|---|---|---|
+| `departure` | an initial event matches and activates at least one successor (any initial event, when a sequence has several) | that initial event |
+| `entry` | a non-initial event is active before step `k` (in `active(before k)`) and no K-line holds it | that event, held from `k` |
+| `continuation` | the K-line holding these events closed `windowed` at `k - 1` | the held events, carried |
+
+- **`entry` closes a gap, not only a rule.** Today the open is a departure only,
+  so a path already in flight when capture first observes it is never recorded.
+  That happens when capture is turned on mid-drive, after a restore (a restore is
+  a reset for capture), and in a sandbox replica or a fresh engine booted from a
+  snapshot. An entry K-line opens at step `k`, holding the event, and step `k`
+  is then applied to it as to any held K-line. If the event matches, it is the
+  first path entry and the path advances. If it fails, the K-line closes
+  `abandoned` at `k` with its `difference`, which is a near-miss like any
+  other. Its `activeBefore` is `active(before k)`, the state capture found.
+- **A path is held by exactly one K-line.** An entry never opens for an event a
+  departure or continuation already holds, and the merge rule (the older holds
+  it) applies to entries as to departures.
+
+**Closings** (`outcome`): `completed`, `abandoned`, `subsumed` and
+`interrupted` keep their meanings in the table below, with two
+generalizations, and there is one new outcome:
+- **`completed`** is the first match of **any** final event the K-line holds.
+  When several match on one step, the smallest event id closes it, and sustain
+  follows that event.
+- **`abandoned` and `subsumed`** already close at a non-final event. A K-line
+  that ends at an intermediate event is a near-miss, kept with its `difference`.
+- **`windowed`**, new: the K-line has spanned `klineMaxSpan` steps and still
+  holds events. It closes at `n`, and a `continuation` K-line opens at `n + 1`
+  with the same held set and `continues` set to its id. The two are contiguous:
+  the continuation's `activeBefore` equals the predecessor's `activeAfter`.
+
+**Why `windowed` is needed.** Cycles are allowed inside a closed CES, so a path
+can loop through intermediate events, or dwell on a non-initial event, and never
+reach a final event. Today such a K-line never closes, its pairs grow without
+bound, and the start-state ring's `L` (the longest path) has no value. A span
+limit gives every window an end that the flow did not have to supply.
+
+**The span limit.** `klineMaxSpan` (engine scope), a whole number in
+`[0, 65536]`. The default `0` means unbounded, today's behaviour. The ring's
+`W = L × (klineFeedbackHops + 1)` takes `L` as `klineMaxSpan` when it is set,
+else the longest acyclic initial-to-final path in the resident corpus. A
+contributor whose start state has left the ring is recorded with
+`feedbackTruncated: true`, never silently dropped.
+
+**Flow windows** (`kind: "flow"`), phase 2. An episode window follows one
+sequence's path. A flow window follows one **machine's** input:
+- **Open** at the first step after rest where `ISRE_k|input(M)` differs from
+  `ISRE_(k-1)|input(M)` in any cell, or any of the machine's sequences leaves
+  rest. Its focal is `{machine, sequence: null}`.
+- **Close `quiescent`** at the `klineQuietSteps`-th consecutive step (engine
+  scope, default 3, in `[1, 1024]`) with an unchanged input projection and every
+  sequence at rest. The quiet tail is part of the window. A flow window
+  is also bounded by `klineMaxSpan` (`windowed`, then `continuation`).
+- **Path:** every event match of any of the machine's sequences, in
+  `(step, sequence, event)` order. **`episodes`** lists the ids of the episode
+  K-lines that opened inside it. It is the edge set joining the two
+  populations.
+- **Why:** it captures flow that no event matched, such as an ISRE that moves
+  through a machine's region and never satisfies an initial event. Those
+  near-misses are invisible to an episode.
+- **Capture:** `klineFlowCapture` (engine scope, default `false`). It lands
+  after phase 1, compared 3-of-3 the same way.
+
+**The corpus may evolve toward alignment.** Windows the CES does not bracket
+are the evidence that a new CES would:
+- `entry` and `continuation` openings;
+- `windowed` and `quiescent` closings;
+- flow windows that contain no episode.
+
+`GET /api/klines/stats` counts them (`byOpenReason`, `byOutcome`, `byKind`), and
+the machine factory may read them to propose a CES whose initial and final
+events bracket a recurring flow. Nothing requires one: an unaligned window is a
+valid K-line.
+
+**Determinism.** Every window rule is a function of the corpus, the ISRE flow
+and the engine controls only. Engines given the same stimulus and controls open
+and close the same windows, so windows join the parity comparison ("Identity,
+clock and parity").
+
+**Order of work.**
+1. **Schemas:** RealityEngine_Machines adds `re-kline/2` and `re-kline-bundle/2`
+   beside the `/1` schemas, which stay for the archive.
+2. **Phase 1 on the three voters**, compared 3-of-3 in `kline-boundaries`:
+   `entry`, `windowed` and `continuation`, the generalized `completed`, and
+   `klineMaxSpan`. The stage adds three checks:
+   - capture turned on mid-drive opens `entry` K-lines for the paths in flight;
+   - a restore followed by a drive does the same;
+   - a dwelling or cyclic sequence under a small `klineMaxSpan` closes
+     `windowed`, and each continuation is contiguous with its predecessor.
+3. **Phase 1 on the followers** (Rust, Go), held to what the voters agree on.
+4. **Phase 2, flow windows**, in the same order.
+
+The config table gains each control in the change that lands it on the voters.
+
+#### The episode window (the default)
+
+**The default window is one episode of one sequence: the complete path, from
+departure to its end** (owner, 2026-10-24). Its **focal** machine and sequence
+are the ones that took the path. The table gives the episode's boundaries;
+"Windows" above adds `entry` and `continuation` openings and the `windowed`
+close.
 
 | boundary | when | at step |
 |---|---|---|
@@ -3328,7 +3462,9 @@ in "The PE half: ISRE composition" below. The RE's K-line record carries no
 - **Cross-runtime parity.** The boundaries come from the corpus, so engines
   given the same stimulus must open and close the same K-lines. The comparison
   key is `(focal machine, sequence, open.step, close.step, outcome, path event
-  ids)`, plus `scope` and `contributions`. `id`, `instance`, `lamport` and
+  ids)`, plus `scope` and `contributions`. Under `re-kline/2` it adds `kind`,
+  `open.reason`, and `continues` and `episodes` resolved to the named K-lines'
+  `(focal, open.step)`, never their ids. `id`, `instance`, `lamport` and
   `commit` are excluded, as everywhere else. The PE half is compared on its own
   terms (below).
 
@@ -3360,7 +3496,15 @@ reconstruct it afterwards.
   1. Read each sequence's transition result: matched, activated, asserted, and
      cleared.
   2. Apply the boundaries above: open, advance, milestone, close, sustain, and
-     sustain-end.
+     sustain-end. Under "Windows" the order within a sequence is:
+     1. open an `entry` for each non-initial event in `active(before k)` that no
+        K-line holds;
+     2. advance and close every held K-line, entries included, with `windowed`
+        tested last;
+     3. open the continuations;
+     4. open the departures.
+
+     Flow windows (phase 2) are applied per machine, after its sequences.
   3. For each K-line that closed, resolve its contributors from the arbitration
      records and the ring, take its start state from the ring, project it, and
      **append it durably to the store**.
@@ -3405,6 +3549,11 @@ reconstruct it afterwards.
     routes always answer from it.
   - `klineFeedbackHops` (default 3).
   - `klineStoreMaxBytes` (see below).
+  - With "Windows": `klineMaxSpan` (default `0`, unbounded), and in phase 2
+    `klineFlowCapture` (default `false`) and `klineQuietSteps` (default 3).
+    Changing any of them at runtime is a capture restart: open K-lines close
+    `interrupted` (`reason: "controls"`), and the next step opens afresh,
+    by `entry` where a path is already in flight.
 
   All are set through `/api/engine/config` at runtime, without a restart.
 
@@ -3482,6 +3631,21 @@ does (RealityEngine_CI#296).
   "outputs": { "outputVector": …, "mergedOutputVector": … } }
 ```
 
+**`re-kline/2`** ("Windows") is `re-kline/1` with these changes, and nothing else:
+- `"format": "re-kline/2"`;
+- `"kind": "episode" | "flow"`; a flow K-line's `focal.sequence` is `null`;
+- `"open"` gains `"reason": "departure" | "entry" | "continuation"`;
+- `"outcome"` gains `"windowed"` and, for flow K-lines, `"quiescent"`;
+- `"reason"` gains `"controls"`;
+- `"continues": null | "<kline id>"`, the K-line a continuation carries on;
+- `"episodes": [ "<kline id>", … ]`, flow K-lines only, else `[]`.
+
+A `re-kline/1` record reads as `kind: "episode"`, `open.reason: "departure"`,
+`continues: null`, `episodes: []`. A store writes one format, sealing its
+segment when the format changes, as for a fingerprint change. A bundle carries
+one record format, so the bundle becomes `re-kline-bundle/2` with it. The
+archive keeps each bundle as exported.
+
 - **`difference`** (an `abandoned` K-line only) names the first comparison that
   failed, with no score invented: `expected` is the event the path held,
   `elementIndex` its first element in index order whose comparison failed,
@@ -3515,7 +3679,9 @@ Bodies:
 - `GET /api/klines/:id` → the record, or 404 `{"error": "no K-line <id>"}`.
 - `GET /api/klines/stats` → `{"byOutcome": {<outcome>: n}, "byMachine":
   {<name>: {<outcome>: n}}, "segments": n, "bytes": n, "budget": n,
-  "warnings": ["…"]}`.
+  "warnings": ["…"]}`. Under `re-kline/2` it adds `"byOpenReason":
+  {<reason>: n}` and `"byKind": {<kind>: n}`.
+- Under `re-kline/2`, `GET /api/klines` also takes `kind=` and `openReason=`.
 - With `klineCapture` off, every route still answers from the store; capture
   alone stops.
 
