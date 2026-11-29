@@ -3249,6 +3249,10 @@ cycle within the closed CES.
    inside the K-line. A K-line extracted from a machine whose CESs are disjoint
    is valid. A machine whose CESs are not disjoint is invalid and is never
    interned ("Machine ingestion").*
+6. *A K-line may span machines, as in the RS flip-flop chain, and any
+   combination of machines continues its evolution. A loop that terminates the
+   K-line for a machine is the feedback, for example RS2's output back into
+   RS1.*
 
 **The K-line definition needs no boundary from the CES.** `K-line(M, m..n)`
 carries `active(M, before m)` and `active(M, after n)`, so a K-line over any
@@ -3378,6 +3382,69 @@ record carries those values as `window`. The open-table checkpoint carries them
 too, so a K-line closed `interrupted/shutdown` at boot reports the window it
 had.
 
+**K-lines span machines: chains.** A K-line's evolution doesn't stop at its
+machine's output region. When one machine's output feeds another's input, as
+RS1's output feeds RS2 in an RS flip-flop chain, the flow continues there. Any
+combination of the machines it reaches continues the same K-line. The
+per-CES K-lines above are the **members** of a **chain**, and the chain is the
+K-line across machines.
+- **Feed.** Machine `A` feeds machine `B` at step `k` when a contribution of `A`
+  at `k - 1` asserted a cell inside `B`'s input region (OSRE(m), "What a K-line
+  is"). `B` receives `A`'s output only through the PE's fold. A feed therefore
+  names a candidate, as a contributor does, and never claims the fold kept it.
+- **Join.** A K-line that opens on `B` at step `k`, by departure or entry, joins
+  chain `C` when both hold:
+  - an open or sustaining member of `C` on another machine fed `B` at `k`;
+  - `C` has never had a member on that CES.
+
+  Where several chains qualify, it joins the one whose root opened first, then
+  the one with the smaller root id. `fedBy` lists every member that fed it, in
+  record order.
+- **Root.** A K-line that no chain feeds is the root of its own chain. Every
+  member carries `chain`, its root's id, so a K-line alone is a chain of one.
+- **Feedback ends a machine's part.** Flow that returns to a machine already in
+  the chain is a loop across machines, and it terminates the K-line for that
+  machine. RS2 feeding back into RS1 ends RS1's member. A machine is
+  *downstream* of `A` in `C` when it is reached from `A` through `C`'s feeds,
+  passing through at least one other machine. At step `k`, take an open member
+  `X` of `C` on machine `A`. If a member of `C` on a machine downstream of `A`
+  fed `A` at `k`:
+  - `X` closes **`fed-back`** at `k`, the step that presented the returned
+    flow;
+  - a K-line opens on `A` at `k + 1` with `open.reason: "feedback"`. It holds
+    `X`'s held events, `continues` is `X`'s id, and `fedBy` names the feeding
+    members. It is contiguous with `X`, as a continuation is, and it is the
+    root of a new chain;
+  - a K-line that opens on `A` while it is fed by a member downstream of `A`'s
+    closed member also roots a new chain, with `fedBy`.
+- **One rule for loops, at two levels.** Within one CES, a loop is regular
+  repetition and stays inside the member. Across machines, a loop ends that
+  machine's member. A chain therefore never holds a CES twice, its machine
+  graph is acyclic, and a chain has at most one member per CES of the corpus.
+- **Self-feed is not feedback.** A machine whose output overlaps its own input
+  feeds itself on every step it asserts. That is the machine holding its own
+  state, not flow returning through the chain. Today's corpus has one such
+  machine.
+- **Persisting outputs keep feeding.** Outputs persist by default (owner,
+  2026-11-27), so an upstream member feeds every step its output stays applied,
+  including through its sustain. A chain is **complete** when every member has
+  closed and no sustaining member still feeds.
+- **Precedence at one step:** `completed`, then `abandoned` or `subsumed`, then
+  `fed-back`, then `windowed`. The first that applies closes the member.
+- **Scope and chain read the same feed relation in two directions.**
+  Contributors (backward, up to `klineFeedbackHops`) still fix each member's
+  scope `M` and projection. The chain is forward: where the flow went. A
+  member's `fedBy` are among its hop-1 contributors.
+- **Measured** on 2026-11-29 over the 1,571 machines of the Machines corpus and
+  localAI's:
+  - 1,434 feed edges, with 908 machines fed by another;
+  - 23 cross-machine feedback cycles, involving 214 machines;
+  - one self-feeding machine.
+
+  The corpus RS machines are not chained: RS Flip Flop and RS2 both read
+  `[3910:3912]` and write separate outputs. The RS chain check therefore uses a
+  wired fixture.
+
 **Flow windows** (`kind: "flow"`), phase 2. An episode window follows one
 sequence's path. A flow window follows one **machine**'s input and answer:
 - **Rest reference:** the pair at the step the machine last **settled**. That
@@ -3403,9 +3470,11 @@ sequence's path. A flow window follows one **machine**'s input and answer:
 
 **The corpus may evolve toward alignment.** The evidence that a new CES would
 bracket a flow is the windows the CES does not bracket today:
-- `entry` and `continuation` openings;
-- `windowed` and `quiescent` closings;
-- flow windows that contain no episode.
+- `entry`, `continuation` and `feedback` openings;
+- `windowed`, `fed-back` and `quiescent` closings;
+- flow windows that contain no episode;
+- chains that recur across the same machines, which a machine combining them
+  could bracket.
 
 Their interest histograms show how far each such flow moved from rest.
 `GET /api/klines/stats` counts them (`byOpenReason`, `byOutcome`, `byKind`).
@@ -3427,9 +3496,13 @@ parity").
    - `entry`, `windowed` and `continuation`;
    - re-entry into an initial event;
    - the generalized `completed`;
-   - `klineMaxSpan`, applied at open.
+   - `klineMaxSpan`, applied at open;
+   - chains: join, `fed-back` and `feedback`.
 
-   The stage adds five checks:
+   The stage adds seven checks:
+   - a wired RS1 → RS2 fixture forms one chain;
+   - RS2's output fed back into RS1 closes RS1's member `fed-back`, and opens
+     a contiguous `feedback` K-line rooting a new chain;
    - capture turned on mid-drive opens `entry` K-lines for the paths in flight;
    - a restore followed by a drive does the same;
    - a looping path (a dwell, and a return to an initial event, as in
@@ -3449,8 +3522,9 @@ The config table gains each control in the change that lands it on the voters.
 **The default window is one episode of one sequence: the complete path, from
 departure to its end** (owner, 2026-10-24). Its **focal** machine and sequence
 are the ones that took the path. The table gives the episode's boundaries;
-"Windows" above adds `entry` and `continuation` openings, re-entry into an
-initial event, the `windowed` close, and the interest histogram.
+"Windows" above adds `entry`, `continuation` and `feedback` openings, re-entry
+into an initial event, the `windowed` and `fed-back` closes, chains across
+machines, and the interest histogram.
 
 | boundary | when | at step |
 |---|---|---|
@@ -3587,7 +3661,8 @@ in "The PE half: ISRE composition" below. The RE's K-line record carries no
   given the same stimulus must open and close the same K-lines. The comparison
   key is `(focal machine, sequence, open.step, close.step, outcome, path event
   ids)`, plus `scope` and `contributions`. Under `re-kline/2` it adds `kind`,
-  `open.reason`, `interest`, `window`, and `continues` and `episodes` resolved to the named K-lines'
+  `open.reason`, `interest`, `window`, and `continues`, `episodes`, `chain` and
+  `fedBy` resolved to the named K-lines'
   `(focal, open.step)`, never their ids. `id`, `instance`, `lamport` and
   `commit` are excluded, as everywhere else. The PE half is compared on its own
   terms (below).
@@ -3626,7 +3701,8 @@ reconstruct it afterwards.
      2. advance and close every held K-line, entries included, a held initial
         event's match advancing the K-line that holds it: `completed`, then
         `abandoned` or `subsumed`, with `windowed` tested last;
-     3. open the continuations;
+     3. open the continuations and `feedback` K-lines of the previous step's
+        `windowed` and `fed-back` closes;
      4. open the departures, from initial events no K-line holds;
      5. add step `k` to each open K-line's interest histogram.
 
@@ -3759,19 +3835,23 @@ does (RealityEngine_CI#296).
 **`re-kline/2`** ("Windows") is `re-kline/1` with these changes, and nothing else:
 - `"format": "re-kline/2"`;
 - `"kind": "episode" | "flow"`; a flow K-line's `focal.sequence` is `null`;
-- `"open"` gains `"reason": "departure" | "entry" | "continuation"`;
-- `"outcome"` gains `"windowed"` and, for flow K-lines,
+- `"open"` gains `"reason": "departure" | "entry" | "continuation" | "feedback"`;
+- `"chain": "<root kline id>"` and `"fedBy": [ "<kline id>", … ]` ("K-lines
+  span machines: chains"); a root's `chain` is its own id;
+- `"outcome"` gains `"fed-back"`, `"windowed"` and, for flow K-lines,
   `"quiescent"`;
 - `"interest": {"rest": r | null, "isre": [[d, steps], …], "osre": [[d, steps], …]}`,
   the histogram between rest and the trajectory;
 - `"window": {"maxSpan": n, "quietSteps": q | null}`, the window the K-line
   opened under (`quietSteps` for flow K-lines only);
-- `"continues": null | "<kline id>"`, the K-line a continuation carries on;
+- `"continues": null | "<kline id>"`, the K-line a continuation or `feedback`
+  K-line carries on;
 - `"episodes": [ "<kline id>", … ]`, flow K-lines only, else `[]`.
 
 A `re-kline/1` record reads as `kind: "episode"`, `open.reason: "departure"`,
-`continues: null`, `episodes: []`, with `interest` and `window` absent: it was
-recorded before either existed, and neither is reconstructed. A store writes one format, sealing its
+`continues: null`, `episodes: []`, `chain` its own id and `fedBy: []`, with
+`interest` and `window` absent. It was recorded before any of these existed,
+and none is reconstructed. A store writes one format, sealing its
 segment when the format changes, as for a fingerprint change. A bundle carries
 one record format, so the bundle becomes `re-kline-bundle/2` with it. The
 archive keeps each bundle as exported.
@@ -3811,7 +3891,9 @@ Bodies:
   {<name>: {<outcome>: n}}, "segments": n, "bytes": n, "budget": n,
   "warnings": ["…"]}`. Under `re-kline/2` it adds `"byOpenReason":
   {<reason>: n}` and `"byKind": {<kind>: n}`.
-- Under `re-kline/2`, `GET /api/klines` also takes `kind=` and `openReason=`.
+- Under `re-kline/2`, `GET /api/klines` also takes `kind=`, `openReason=` and
+  `chain=<root id>`. The last lists a chain's members in record order. A chain
+  is complete once every member is closed.
 - With `klineCapture` off, every route still answers from the store; capture
   alone stops.
 
