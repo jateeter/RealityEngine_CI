@@ -6,6 +6,9 @@ generate.py — build runtime-specific OpenAPI 3.1.0 YAML from SURFACE_SPEC.md
 Routes are sourced from SURFACE_SPEC.md (authoritative).
 Operation bodies (summaries, schemas, parameters) are sourced from a rich
 operations catalogue embedded below; unknown routes get a documented skeleton.
+Operations typed beyond that catalogue (K-lines, ISRE composition, snapshots,
+the instance clock) take their whole body from operations.yaml beside this
+script, for every runtime.
 
 Usage:
   python3 scripts/openapi/generate.py \\
@@ -721,11 +724,33 @@ def parse_surface_spec(spec_path: str) -> dict[str, list[tuple[str, str, str]]]:
 # ---------------------------------------------------------------------------
 # OpenAPI path-item builder
 # ---------------------------------------------------------------------------
-# Routes whose 200 is `application/x-ndjson`, with the bundle format they answer.
-NDJSON_RESPONSES: dict[tuple[str, str], str] = {
-    ("POST", "/api/klines/export"): "re-kline-bundle/1",
-    ("POST", "/api/isre-composition/export"): "re-isre-bundle/1",
-}
+OPERATIONS_FILE = Path(__file__).with_name("operations.yaml")
+
+
+def apply_operations(surface: str, paths: dict, components: dict,
+                     operations_root: dict) -> str:
+    """Apply operations.yaml's runtime-neutral typing for one surface.
+
+    Replaces each listed operation's generated body, merges the components and
+    returns the text to append to info.description. A listed operation that
+    SURFACE_SPEC.md does not route, or a component that would replace a
+    generated one, is an error rather than a silent no-op.
+    """
+    entry = operations_root.get(surface) or {}
+    for key, op in (entry.get("operations") or {}).items():
+        method, path = key.split(" ", 1)
+        if method.lower() not in paths.get(path, {}):
+            sys.exit(f"operations.yaml: {surface} {key} is not a route in SURFACE_SPEC.md")
+        # The tag stays SURFACE_SPEC.md's heading, as for every generated route.
+        paths[path][method.lower()] = {"tags": paths[path][method.lower()]["tags"], **op}
+    for kind, named in (entry.get("components") or {}).items():
+        bucket = components.setdefault(kind, {})
+        for name, value in named.items():
+            if name in bucket and bucket[name] != value:
+                sys.exit(f"operations.yaml: {surface} components/{kind}/{name} "
+                         "would replace a generated component")
+            bucket[name] = value
+    return entry.get("description-append", "")
 
 
 def build_paths(routes: list[tuple[str, str, str]],
@@ -815,22 +840,6 @@ def build_paths(routes: list[tuple[str, str, str]],
             op["responses"] = {
                 "101": {"description": "Switching Protocols — WebSocket handshake"},
             }
-        elif (method, path) in NDJSON_RESPONSES:
-            # A bundle is JSON Lines (SURFACE_SPEC "A bundle is JSON Lines",
-            # owner 2026-11-26): a header line, then the stored record lines
-            # byte for byte, each ending in "\n". Not one JSON document.
-            op["responses"] = {
-                "200": {
-                    "description": (
-                        f"A {NDJSON_RESPONSES[(method, path)]} bundle: line 1 the header "
-                        "(format, source, corpus, controls, count, sha256), then `count` "
-                        "record lines exactly as stored, every line ending in `\\n`. "
-                        "`sha256` is over the record lines as they appear."
-                    ),
-                    "content": {"application/x-ndjson": {"schema": {"type": "string"}}},
-                },
-                "500": {"$ref": "#/components/responses/InternalError"},
-            }
         else:
             schema = response_schema(method, path)
             op["responses"] = {
@@ -854,7 +863,8 @@ def build_paths(routes: list[tuple[str, str, str]],
 # Full spec assembler
 # ---------------------------------------------------------------------------
 def assemble(surface: str, routes: list[tuple[str, str, str]],
-             overlay: dict, spec_path: str) -> dict:
+             overlay: dict, spec_path: str,
+             operations_root: dict | None = None) -> dict:
     is_re  = (surface == "re")
     is_mgr = (surface == "manager")
 
@@ -871,6 +881,7 @@ def assemble(surface: str, routes: list[tuple[str, str, str]],
 
     tags = sorted({tag for tag, _, _ in routes})
     paths = build_paths(routes, sse_paths)
+    append = apply_operations(surface, paths, components, operations_root or {})
 
     # Derive operationIds (must be unique)
     for path, methods in paths.items():
@@ -901,6 +912,9 @@ def assemble(surface: str, routes: list[tuple[str, str, str]],
         "paths": paths,
         "components": components,
     }
+    if append.strip():
+        spec["info"]["description"] = (spec["info"]["description"].rstrip("\n")
+                                       + "\n\n" + append.rstrip("\n"))
     return spec
 
 
@@ -914,16 +928,20 @@ def main() -> None:
     ap.add_argument("--out-re",  required=True, help="Output path for RE spec")
     ap.add_argument("--out-pe",  required=True, help="Output path for PE spec")
     ap.add_argument("--out-manager", help="Output path for the Manager (external) spec")
+    ap.add_argument("--operations", default=str(OPERATIONS_FILE),
+                    help="Runtime-neutral operation typing (default: operations.yaml beside this script)")
     args = ap.parse_args()
 
     routes = parse_surface_spec(args.spec)
     with open(args.overlay) as f:
         overlay_root = yaml.safe_load(f) or {}
+    with open(args.operations) as f:
+        operations_root = yaml.safe_load(f) or {}
 
     for surface in ("re", "pe"):
         out_path = args.out_re if surface == "re" else args.out_pe
         overlay = overlay_root.get(surface, {})
-        spec = assemble(surface, routes[surface], overlay, args.spec)
+        spec = assemble(surface, routes[surface], overlay, args.spec, operations_root)
         Path(out_path).parent.mkdir(parents=True, exist_ok=True)
         with open(out_path, "w") as f:
             yaml.dump(spec, f, allow_unicode=True, sort_keys=False,
