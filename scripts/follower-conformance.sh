@@ -457,6 +457,9 @@ python3 "$LIB/followers.py" split "$OUT/follower-registry.json" \
 # The routes are the ones without which the stage measures nothing; a route the
 # stage only reads on the side (engine-process's /api/runtime/vector-space) is
 # not one, and the width is passed in instead. `pe:` marks a PE route.
+# Only a GET is asked live. Any other method is read from the follower's own
+# recorded surface status (followers.py probe): the probe never sends it, so it
+# never pushes, resets, captures or enables anything on the follower.
 declare -A ROUTES=(
   [machine-set]="GET /api/machines"
   [engine-process]="POST /api/engine/process|GET /api/engine/config/transitionsInhibited"
@@ -469,10 +472,7 @@ declare -A ROUTES=(
   [escalation-dispatch]="pe:POST /api/push|pe:GET /api/metrics|pe:GET /api/dispatch/ledger"
   [arbiter]="GET /api/arbitration|pe:GET /api/sources/contention|pe:POST /api/sensors/probe"
   [metrics-parity]="pe:GET /api/metrics"
-  # Probed with routes an empty body leaves untouched: `POST /api/runtime/snapshot`
-  # with `{}` captures one, which the follower's store then holds and the
-  # voters' do not, so the stage's stored lists differ on the probe alone.
-  [snapshots]="GET /api/runtime/snapshots|POST /api/runtime/restore|POST /api/runtime/snapshots/nearest"
+  [snapshots]="POST /api/runtime/snapshot|GET /api/runtime/snapshots|POST /api/runtime/restore|POST /api/runtime/snapshots/nearest"
   [kline-boundaries]="GET /api/klines|GET /api/klines/open|pe:GET /api/isre-composition"
   [mqtt-yuma]="pe:POST /api/mqtt/enable|pe:GET /api/mqtt/status|pe:POST /api/mqtt/disable"
 )
@@ -598,12 +598,15 @@ for stage in "${STAGES[@]}"; do
   unsupported=()
   IFS='|' read -r -a routes <<< "${ROUTES[$stage]}"
   for route in "${routes[@]}"; do
-    base="$F_URL"
-    case "$route" in pe:*) base="$F_PE_URL"; route="${route#pe:}" ;; esac
+    base="$F_URL" layer=re
+    case "$route" in pe:*) base="$F_PE_URL" layer=pe; route="${route#pe:}" ;; esac
     read -r method path <<< "$route"
-    if [ "$(python3 "$LIB/followers.py" probe "$base" "$method" "$path")" = unsupported ]; then
-      unsupported+=("$method $path")
-    fi
+    said="$(python3 "$LIB/followers.py" probe "$base" "$method" "$path" "$F_REPO" "$layer")" \
+      || unavailable "the essential-route probe failed on $method $path"
+    case "$said" in
+      unsupported) unsupported+=("$method $path") ;;
+      unrecorded) unavailable "$REPO_NAME's recorded surface has no $layer $method $path; re-record it" ;;
+    esac
   done
   voters_exit=0
   run_stage "$stage" "$OUT/voters-registry.json" "$OUT/$stage.voters.json" \

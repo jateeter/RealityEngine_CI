@@ -986,11 +986,12 @@ paths:
               additionalProperties: true
       responses:
         '200':
-          description: Success
+          description: 'A re-isre-bundle/1 bundle: line 1 the header (format, source, corpus, controls, count, sha256), then
+            `count` record lines exactly as stored, every line ending in `\n`. `sha256` is over the record lines as they appear.'
           content:
-            application/json:
+            application/x-ndjson:
               schema:
-                $ref: '#/components/schemas/Success'
+                type: string
         '500':
           $ref: '#/components/responses/InternalError'
       operationId: post_api_isre_composition_export

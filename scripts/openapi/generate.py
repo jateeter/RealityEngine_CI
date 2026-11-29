@@ -721,6 +721,13 @@ def parse_surface_spec(spec_path: str) -> dict[str, list[tuple[str, str, str]]]:
 # ---------------------------------------------------------------------------
 # OpenAPI path-item builder
 # ---------------------------------------------------------------------------
+# Routes whose 200 is `application/x-ndjson`, with the bundle format they answer.
+NDJSON_RESPONSES: dict[tuple[str, str], str] = {
+    ("POST", "/api/klines/export"): "re-kline-bundle/1",
+    ("POST", "/api/isre-composition/export"): "re-isre-bundle/1",
+}
+
+
 def build_paths(routes: list[tuple[str, str, str]],
                 is_sse_path: set[str]) -> dict:
     """Build the OpenAPI `paths` dict from a list of (tag, method, path) tuples."""
@@ -807,6 +814,22 @@ def build_paths(routes: list[tuple[str, str, str]],
             )
             op["responses"] = {
                 "101": {"description": "Switching Protocols — WebSocket handshake"},
+            }
+        elif (method, path) in NDJSON_RESPONSES:
+            # A bundle is JSON Lines (SURFACE_SPEC "A bundle is JSON Lines",
+            # owner 2026-11-26): a header line, then the stored record lines
+            # byte for byte, each ending in "\n". Not one JSON document.
+            op["responses"] = {
+                "200": {
+                    "description": (
+                        f"A {NDJSON_RESPONSES[(method, path)]} bundle: line 1 the header "
+                        "(format, source, corpus, controls, count, sha256), then `count` "
+                        "record lines exactly as stored, every line ending in `\\n`. "
+                        "`sha256` is over the record lines as they appear."
+                    ),
+                    "content": {"application/x-ndjson": {"schema": {"type": "string"}}},
+                },
+                "500": {"$ref": "#/components/responses/InternalError"},
             }
         else:
             schema = response_schema(method, path)

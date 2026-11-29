@@ -22,8 +22,12 @@ Usable as a module and as a CLI:
     followers.py split <registry.json> <voters.json> <joint.json>
         write the voters-only registry and the joint one (followers presented
         as ordinary instances); print the follower ids
-    followers.py probe <re_url> <METHOD> <path>
-        print "unsupported" when the route declares it, else "supported"
+    followers.py probe <url> <METHOD> <path> [<follower repo> <re|pe>]
+        print "unsupported" when the route declares it, else "supported". A GET
+        is asked live; any other method is never sent (an empty body pushes,
+        resets, captures or enables on the follower) and is read from the
+        follower's own recorded surface status instead (`recorded_status()`),
+        printing "unrecorded" when the record has no such route
     followers.py verdict <voters_exit> <joint_exit> [unsupported-surface...]
         print the follower's verdict for one stage
     followers.py align-width <voters.json> <follower re_url>
@@ -34,6 +38,7 @@ Usable as a module and as a CLI:
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any, Iterable
@@ -104,6 +109,84 @@ def declared_unsupported(re_url: str, method: str, path: str, timeout: int = 30)
         except ValueError:
             return False
         return isinstance(payload, dict) and payload.get("participation") == "unsupported"
+
+
+# Statuses a follower records for a route that is there. Anything else
+# (declared-unsupported, missing, unsupported) is a surface it does not serve.
+PRESENT = ("implemented", "implemented-bad-envelope", "implemented-error")
+UNRECORDED = "unrecorded"
+
+
+def surface_record(repo: str | Path) -> dict[str, str]:
+    """A follower's recorded route status, keyed `<LAYER> <METHOD> <path>` (LAYER
+    RE, RE-phase2 or PE; the path as SURFACE_SPEC writes it, `:param` included).
+
+    Each follower records it by probing its own binary in its own tests, at the
+    commit the lane builds: Rust `conformance/surface-status.json`
+    (`SURFACE_RECORD=1 cargo test --test surface`), Go
+    `conformance/SURFACE_STATUS.md` (`go run ./cmd/refresh-surface`, a stale
+    file failing `internal/surface`'s test).
+    """
+    repo = Path(repo)
+    as_json = repo / "conformance" / "surface-status.json"
+    if as_json.is_file():
+        routes = json.loads(as_json.read_text(encoding="utf-8")).get("routes", {})
+        return {k: (v or {}).get("status", "") for k, v in routes.items()}
+    as_md = repo / "conformance" / "SURFACE_STATUS.md"
+    out: dict[str, str] = {}
+    if as_md.is_file():
+        layer = None
+        for line in as_md.read_text(encoding="utf-8").splitlines():
+            heading = re.match(r"^## (\S+)\s*$", line)
+            if heading:
+                layer = heading.group(1)
+                continue
+            row = re.match(r"^\| `([A-Z]+) (\S+)` \|[^|]*\| ([^|]+?) \|", line)
+            if row and layer:
+                out[f"{layer} {row.group(1)} {row.group(2)}"] = row.group(3).strip()
+    return out
+
+
+def recorded_status(record: dict[str, str], layer: str, method: str, path: str) -> str | None:
+    """The recorded status of concrete METHOD PATH on LAYER (`re` or `pe`), or None.
+
+    The spec path matches segment by segment, a `:param` matching any one
+    segment; where several match, the one with a literal segment at the first
+    position they differ wins, as the engines route.
+    """
+    layers = ("RE", "RE-phase2") if layer.lower() == "re" else ("PE",)
+    want = [s for s in path.split("/") if s]
+    best: tuple[list[bool], str] | None = None
+    for key, status in record.items():
+        parts = key.split(" ", 2)
+        if len(parts) != 3 or parts[0] not in layers or parts[1] != method:
+            continue
+        spec = [s for s in parts[2].split("/") if s]
+        if len(spec) != len(want) or any(not a.startswith(":") and a != b for a, b in zip(spec, want)):
+            continue
+        rank = [not a.startswith(":") for a in spec]
+        if best is None or rank > best[0]:
+            best = (rank, status)
+    return None if best is None else best[1]
+
+
+def probe(url: str, method: str, path: str, repo: str | None = None, layer: str = "re") -> str:
+    """`unsupported`, `supported` or `unrecorded` for one essential route.
+
+    Only a GET reaches the follower. The probe used to POST `{}` to every
+    non-GET route, which pushed a step (`POST /api/push`), reset the PE,
+    captured a snapshot or enabled the MQTT bridge on the follower before the
+    joint run (owner, 2026-11-28: the probe must not mutate). Those routes are
+    read from the follower's recorded surface instead.
+    """
+    if method == "GET":
+        return UNSUPPORTED if declared_unsupported(url, method, path) else "supported"
+    if not repo:
+        raise ValueError(f"{method} {path}: a non-GET probe reads the follower's record; pass its repo")
+    status = recorded_status(surface_record(repo), layer, method, path)
+    if status is None:
+        return UNRECORDED
+    return "supported" if status in PRESENT else UNSUPPORTED
 
 
 def split_registry(document: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any], list[str]]:
@@ -178,8 +261,12 @@ def main(argv: list[str]) -> int:
         Path(argv[3]).write_text(json.dumps(joint, indent=2))
         print("\n".join(ids))
         return 0
-    if len(argv) == 4 and argv[0] == "probe":
-        print(UNSUPPORTED if declared_unsupported(argv[1], argv[2], argv[3]) else "supported")
+    if len(argv) in (4, 6) and argv[0] == "probe":
+        try:
+            print(probe(*argv[1:4], *argv[4:6]))
+        except ValueError as exc:
+            print(f"followers.py probe: {exc}", file=sys.stderr)
+            return 2
         return 0
     if len(argv) == 3 and argv[0] == "align-width":
         ok, said = align_width(json.loads(Path(argv[1]).read_text(encoding="utf-8")), argv[2])
