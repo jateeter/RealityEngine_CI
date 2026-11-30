@@ -1876,7 +1876,7 @@ release's `re-init`, for example `cpp-1`).
 |--------|------|
 | `200` | The same envelope already holds a clone of the same machine; the existing clone is returned, so a retried dispatch is idempotent. |
 | `400 {"error": ..., "reason": <code>}` | The machine is not cloneable; `reason` is the rule-table code. |
-| `400` | `asset` or `envelope` is missing. |
+| `400` | Exactly one of `asset` and `envelope` is given. With neither, the request is a replica clone (below). |
 | `404` | No such machine. |
 | `409` | The envelope holds a clone of a different machine; the template is at `clone.maxActive`; the band has no free block; or the engine was launched without an `INSTANCE_ID`. |
 
@@ -1884,7 +1884,8 @@ A machine id naming a clone is refused `400` with `reason: "clone"`.
 
 The checks run in this order, and the first that fails decides the answer, so
 the voting engines refuse a request alike:
-1. `asset` or `envelope` missing or empty: `400`;
+1. exactly one of `asset` and `envelope` given: `400`. Neither is a replica
+   clone (below), which takes only step 2;
 2. no such machine: `404`;
 3. the machine is a clone (`reason: "clone"`) or not cloneable (its rule code): `400`;
 4. no `INSTANCE_ID`: `409`;
@@ -1895,6 +1896,49 @@ the voting engines refuse a request alike:
 A clone changes only through recycle. `PUT`, `PATCH` and `DELETE` on
 `/api/machines/:id` naming a clone are refused `409`, because each would leave
 its block held by a machine that no longer exists.
+
+#### Replica clone: no asset, no envelope *(owner, 2026-11-30; #935)*
+
+The clone route also serves a sandbox replica ("Sandboxed learning
+deployment"). The dispatch drivers are optional: with **neither `asset` nor
+`envelope`**, `POST /api/engine/clone/machine/:machineId` is a replica clone.
+A dispatch clone needs them because it acts on a frame: the stack frame,
+built by localAssetStorageStack's lifecycle service, that holds the asset the
+agent works on. A replica acts on no frame, so a sandbox has no such
+prerequisite.
+It clones the machine for another instance, not for this one:
+- **Nothing happens on the source.** Nothing is registered, no block is
+  allocated, no envelope slot is taken, and `clone.maxActive` does not count
+  it. The source's resident corpus, and so its fingerprint, is unchanged.
+- **No cloneable gate.** Rules 1–4 decide whether a machine may carry an
+  agentic action in the clone space. A replica needs whichever machines its
+  K-lines touched, of any kind. `INSTANCE_ID` is not needed either.
+- **Verbatim.** The answer is the machine's **declared** form, the one the
+  corpus fingerprint hashes ("Corpus fingerprint"), regions unchanged. It is
+  a valid `POST /api/machines` body and a valid corpus file, so the replica
+  interns it as it stands, and its own declared form is the same object. A
+  clone already in the clone space answers its declared form as resident.
+
+`200`:
+
+```json
+{
+  "replica": true,
+  "machineId": "machine-AGX001_aquaculture-water-quality-stability",
+  "engineInstance": "cpp-1",
+  "name": "AGX001_aquaculture-water-quality-stability",
+  "sha256": "<hex>",
+  "declared": { "…": "the machine as declared" }
+}
+```
+
+`sha256` is the machine's line hash in `sha256/resident-declared-v1`. The only
+refusal is `404` for no such machine.
+
+A machine that **holds an asset**, a clone in the clone space made for a
+frame, adds `"asset": {"assetId": "…", "envelopeId": "…", "cloneOf": "…",
+"cloneId": "…", "generation": n}`, so the sandbox can take a simulacrum of the
+asset too ("Assets in a sandbox"). Every other machine omits `asset`.
 
 #### `POST /api/engine/recycle/machine/:cloneId?generation=:generation`
 
@@ -4282,8 +4326,41 @@ initialization context for a sandboxed learning deployment**, a replica of an
 instance used for experimentation (owner decision 2).
 
 - **A replica is a new instance.** It gets its own UUID, allocated in a
-  `sandbox/<id>` lane, never the source's UUID. It boots the same corpus (the
-  fingerprints must match) with the bundle's controls.
+  `sandbox/<id>` lane, never the source's UUID. It boots the bundle's scoped
+  corpus (below) with the bundle's controls.
+- **A sandbox is three new instances** (owner, 2026-11-30, RealityEngine_CI#935):
+  one replica per voting runtime (C++, LSP and Scala), each booted from the same
+  bundle and the same scoped corpus. Every experiment runs on all three and is
+  compared 3-of-3, as any other stage is.
+- **The replica's corpus is the K-lines', not the source's** (owner, 2026-11-30,
+  #935). It is a machine corpus that agrees with every CES the bundle's K-lines
+  affect, and nothing else:
+  - **Affected:** for each K-line in the bundle, its focal machine, every
+    machine in its `scope`, and every machine in its `contributors`. A chain's
+    `fedBy` members are among the contributors. A CES belongs to one machine,
+    and a machine is interned whole, so the corpus is those machines, each with
+    all of its CESs.
+  - **Agrees:** each machine is the source's own **declared** form, the one its
+    fingerprint hashes ("Corpus fingerprint"), whether a file declared it or it
+    was ingested at runtime (`POST /api/machines`). A replica booted from files
+    on disk would miss runtime machines and could carry a file edited since the
+    source loaded it.
+  - **Asked of the source** (owner, 2026-11-30): the definitions are a request
+    made of the source instance, a **replica clone** of each affected machine
+    (`POST /api/engine/clone/machine/:machineId` with no asset and no
+    envelope, "Replica clone"), which answers it in a form the replica
+    interns as it stands.
+  - **Checked by a scoped fingerprint:** `sha256/resident-declared-v1` computed
+    over exactly the affected machines, from the line hashes the replica
+    clones answer.
+    The replica holds only those, so its own fingerprint after its first, empty
+    step must equal the scoped one, or it refuses to start. The bundle header's
+    whole-corpus fingerprint stays as a record of where the K-lines came from.
+    It is not the replica's.
+  - **Why:** the source's resident set is larger than any file manifest. Every
+    run ingests machines at runtime (46 resident against 44 declared in files on
+    the regression corpus), so a whole-corpus match could never hold. It was
+    also never needed: a K-line verifies against the CESs it touched.
 - **Seeding.** The replica imports a bundle exported from the source instance:
   every `abandoned` K-line in the selection, plus the `completed` K-lines that
   share their focal sequence, for contrast.
@@ -4315,9 +4392,54 @@ its own: `scripts/sandbox.py` (`export`, `up`, `replay`, `down`) and
   - an instance registry written as a sandbox one and checked with
     `check-registry --sandbox`.
 
-  It has no PE, and no provider variable reaches it. It compares its fingerprint
-  with the bundle's after its first, empty step, because an engine computes the
-  fingerprint with its first step, and refuses to start on a mismatch.
+  It has no PE, and no provider variable reaches it. Its deployed corpus is a
+  scratch directory holding the machines the source answered, one file each,
+  every file exactly the `declared` object. It compares its fingerprint with the
+  **scoped** fingerprint after its first, empty step, because an engine
+  computes the fingerprint with its first step, and refuses to start on a
+  mismatch.
+- **Cloning the corpus.** The harness resolves each affected machine's id on
+  the source (`GET /api/machines`, by name), asks a replica clone of each, and
+  writes each `declared` object to the replica's corpus directory. It
+  recomputes every line hash with `scripts/lib/jcs.py` and refuses an answer
+  whose `declared` does not reproduce its `sha256`. The scoped fingerprint is
+  then the fingerprint of those lines. The route already exists on every
+  engine; making its drivers optional is the only engine change.
+- **Assets in a sandbox** (owner, 2026-11-30). A sandbox needs no asset. When
+  an affected machine holds one (its replica clone answers `asset`), a
+  **simulacrum** of the asset is cloned with it:
+  - **What the asset is to the K-line.** An asset reaches a clone only through
+    its frame's lanes: the lifecycle service writes the frame's observations
+    into the clone's reserved cells (2–7: in workflow, re-pinned, approved,
+    rework, running, head stale) through a sensor source on the PE. Those
+    values are already in the K-line's recorded ISRE pairs, so a faithful
+    replay needs nothing more.
+  - **What the simulacrum adds** is the asset behind those values, so that an
+    experiment can vary it. It is a read-only copy, taken when the sandbox is
+    built, with the lifecycle service's engine role:
+    - the asset (`GET /assets/:id`): its pinned revision, hash, case,
+      dependencies and authority;
+    - its frame (`GET /frames/:id`, and `/history`): the continuations up to
+      and including the K-lines' steps;
+    - the lane allocation of the clone (`GET /lanes`, for `cloneId` and
+      `generation`);
+    - the pinned document revisions, through the engine role.
+  - It is stored under the sandbox's state, `assets/<assetId>/`, each file
+    with its sha256, and read-only, like the imported bundle.
+  - **Isolation holds.** A replica never calls the lifecycle service, a POD or
+    an agent. A varied experiment varies the lane values the simulacrum
+    implies, presented as ISRE, never the live frame. No continuation, receipt
+    or allocation is created on the live stack.
+  - **No lifecycle reachable,** or an asset it no longer holds: the sandbox is
+    still built, and the report names each asset whose simulacrum could not
+    be taken. Faithful replays still run, because the lane values are in the
+    K-line; experiments on that asset do not.
+- **Which bundle.** The regression stage exports a bundle from every voter. The
+  three must name the same affected machines, give the same scoped
+  fingerprint from their replica clones, and hold the same records
+  once instance facts are removed, or the stage fails with all three named
+  (no voter is the reference). The sandbox is then built from one of them.
+  The replays on its three replicas must agree.
 - **Re-establishing a near-miss** restores a narrowed `re-snapshot/1` built from
   the record: its `scope`, and its `activeBefore` as `activeAfter`, with a
   digest computed by `scripts/lib/jcs.py`. It then presents the record's ISRE
