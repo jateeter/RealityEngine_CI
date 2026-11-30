@@ -3478,6 +3478,19 @@ record folds the repetition into a **run** rather than writing it out:
   no runs, is folded by the same rule before it is compared.
 - **Span.** `klineMaxSpan` counts steps, not entries: a run does not extend a
   window.
+- **The count bounds the star** (owner, 2026-11-29). Keeping the count is right,
+  but it puts an upper bound on `b*`. A run lies inside one window, so `repeat`
+  is at most `klineMaxSpan − 1`, and the star a K-line records is
+  `b{1,klineMaxSpan}`, not unbounded `b*`. At the default of 256 that bound is
+  small, and it stays small while the span limit is kept low.
+  - A longer repetition is not lost: the K-line closes `windowed`, and its
+    `continuation` opens with the run's remaining steps as its first entry. The
+    star is read across the continuation chain (`continues`), one window at a
+    time.
+  - Raising `klineMaxSpan` (up to 65536) raises the bound for K-lines opened
+    after the change, at the cost of the ring's `W` growing with it.
+  - So no single record proves a word of unbounded `b*`. That needs the
+    continuation chain, and a reader that joins runs across `continues`.
 - **Scope and chain read the same feed relation in two directions.**
   Contributors (backward, up to `klineFeedbackHops`) still fix each member's
   scope `M` and projection. The chain is forward: where the flow went. A
