@@ -36,7 +36,8 @@ run live against REs launched from the PR branches: all 11 pass 3-of-3, and
 the fixture K-lines agree record for record.
 
 **Full regression, 2026-11-30** (local run `20261130T165046Z`, main, the
-default standard-deployment corpus (44 machines), `--follower rust,go`):
+regression corpus (44 machines, `config/regression-corpus.txt`),
+`--follower rust,go`):
 
 - **K-line half: passes 3-of-3.** Each voter has 5263 K-lines. Parity keys
   and K-line records differ in 0 cases, for both cpp–lsp and cpp–scala.
@@ -45,19 +46,21 @@ default standard-deployment corpus (44 machines), `--follower rust,go`):
 - **The stage still fails, on its PE half only.** The LSP PE's ISRE
   compositions differ from C++ and Scala at `.sources` (120 of 151, from
   step 0); C++ and Scala agree. This is outside the window rules and is
-  tracked in #906.
+  tracked in #906. Root cause: a stale sensor wrote nothing instead of zeros
+  (LSP#219).
 - **Followers:** rust-1 and go-1 agree on all 13 compared stages.
-  `kline-boundaries` is `not-compared` for both, because the follower lane
-  compares it only on a K-line corpus (regression, extension or full), and
-  this run used standard-deployment.
+  `kline-boundaries` is `not-compared` for both. The follower lane read
+  the boot label (`standard-deployment`) rather than the regression
+  manifest, so it skipped the stage (fixed in #937).
 - **Sandbox:** the `sandbox` stage fails a corpus fingerprint check, because
   the stages before it intern machines at runtime, the K-line fixtures among
   them. This is filed as #935.
 
 **Still to do:**
-- #906: the LSP PE's `sources`, so the stage passes.
-- A run with `--machine-corpus regression --follower rust,go`, so the
-  follower lane compares the stage for Rust and Go (#842).
+- LSP#219 (#906), so the stage passes, and #937, so the follower lane
+  compares it.
+- A regression run with `--follower rust,go` after both merge, so the stage
+  is compared for Rust and Go (#842).
 
 ## Work items
 
