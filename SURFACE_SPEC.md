@@ -4282,8 +4282,35 @@ initialization context for a sandboxed learning deployment**, a replica of an
 instance used for experimentation (owner decision 2).
 
 - **A replica is a new instance.** It gets its own UUID, allocated in a
-  `sandbox/<id>` lane, never the source's UUID. It boots the same corpus (the
-  fingerprints must match) with the bundle's controls.
+  `sandbox/<id>` lane, never the source's UUID. It boots the bundle's scoped
+  corpus (below) with the bundle's controls.
+- **A sandbox is three new instances** (owner, 2026-11-30, RealityEngine_CI#935):
+  one replica per voting runtime (C++, LSP and Scala), each booted from the same
+  bundle and the same scoped corpus. Every experiment runs on all three and is
+  compared 3-of-3, as any other stage is.
+- **The replica's corpus is the K-lines', not the source's** (owner, 2026-11-30,
+  #935). It is a machine corpus that agrees with every CES the bundle's K-lines
+  affect, and nothing else:
+  - **Affected:** for each K-line in the bundle, its focal machine, every
+    machine in its `scope`, and every machine in its `contributors`. A chain's
+    `fedBy` members are among the contributors. A CES belongs to one machine,
+    and a machine is interned whole, so the corpus is those machines, each with
+    all of its CESs.
+  - **Agrees:** each machine is the source's own **declared** form, the one its
+    fingerprint hashes ("Corpus fingerprint"), whether a file declared it or it
+    was ingested at runtime (`POST /api/machines`). A replica booted from files
+    on disk would miss runtime machines and could carry a file edited since the
+    source loaded it.
+  - **Checked by a scoped fingerprint:** `sha256/resident-declared-v1` computed
+    over exactly the affected machines. The replica holds only those, so its
+    own fingerprint after its first, empty step must equal the bundle's scoped
+    one, or it refuses to start. The source's whole-corpus fingerprint stays in
+    the header as a record of where the K-lines came from. It is not the
+    replica's.
+  - **Why:** the source's resident set is larger than any file manifest. Every
+    run ingests machines at runtime (46 resident against 44 declared in files on
+    the regression corpus), so a whole-corpus match could never hold. It was
+    also never needed: a K-line verifies against the CESs it touched.
 - **Seeding.** The replica imports a bundle exported from the source instance:
   every `abandoned` K-line in the selection, plus the `completed` K-lines that
   share their focal sequence, for contrast.
@@ -4315,9 +4342,34 @@ its own: `scripts/sandbox.py` (`export`, `up`, `replay`, `down`) and
   - an instance registry written as a sandbox one and checked with
     `check-registry --sandbox`.
 
-  It has no PE, and no provider variable reaches it. It compares its fingerprint
-  with the bundle's after its first, empty step, because an engine computes the
-  fingerprint with its first step, and refuses to start on a mismatch.
+  It has no PE, and no provider variable reaches it. It boots from a scratch
+  corpus directory holding the bundle's declared machines, one file each. It
+  compares its fingerprint with the bundle's **scoped** fingerprint after its
+  first, empty step, because an engine computes the fingerprint with its first
+  step, and refuses to start on a mismatch.
+- **The scoped corpus in the bundle.** `POST /api/klines/export` takes
+  `"scopedCorpus": true` (default `false`, so an archive export is unchanged).
+  With it:
+  - the header gains `"scope": {"algorithm": "sha256/resident-declared-v1",
+    "fingerprint": "<hex>", "machines": ["<name>", …]}`, the affected machines
+    of the selected K-lines, ordered by name;
+  - after the record and event lines, one `re-machine-declared/1` line per
+    affected machine, `{"format": "re-machine-declared/1", "name": "<name>",
+    "sha256": "<hex>", "declared": { … }}`, ordered by name. `sha256` is the
+    machine's line hash from the fingerprint, and `declared` is the declared
+    form exactly as hashed;
+  - `count` and `sha256` cover these lines too, as they cover every line after
+    the header.
+
+  The harness recomputes the scoped fingerprint from the `declared` lines with
+  `scripts/lib/jcs.py`, and refuses a bundle whose lines do not reproduce it.
+  The engines change only in the export: the declared forms are already held,
+  because the fingerprint is computed from them.
+- **Which bundle.** The regression stage exports a bundle from every voter. The
+  three must hold the same scoped corpus (`scope` equal) and the same records
+  once instance facts are removed, or the stage fails with all three named
+  (no voter is the reference). The sandbox is then built from one of them.
+  The replays on its three replicas must agree.
 - **Re-establishing a near-miss** restores a narrowed `re-snapshot/1` built from
   the record: its `scope`, and its `activeBefore` as `activeAfter`, with a
   digest computed by `scripts/lib/jcs.py`. It then presents the record's ISRE
