@@ -30,9 +30,10 @@ and `isreCapture` (PE, /api/config) turned on for the stage and restored after:
              spawned engines recover the same K-lines (lib/kline_restart.py).
              The voters are never restarted; each fresh engine takes a sandbox
              UUID and is brought down after (owner, 2026-11-27);
-  schema     every record validates against re-kline/1 and
-             re-isre-composition/1 (RealityEngine_Machines schemas/, with its
-             ajv), when --machines names a checkout that has them installed;
+  schema     every record validates against its format, re-kline/2 (or a
+             stored re-kline/1) and re-isre-composition/1 (RealityEngine_Machines
+             schemas/, with its ajv), when --machines names a checkout that has
+             them installed;
   corpus     every record agrees with the corpus the universe booted from
              (--corpus, repeatable: its declared files, and localAIStack's
              data/machines for the localai/* machines; a machine no file
@@ -46,11 +47,27 @@ and `isreCapture` (PE, /api/config) turned on for the stage and restored after:
              any active event and end at any event (owner, 2026-11-28);
   taxonomy   every composition record names re-source-kinds/2.
 
+  windows    re-kline/2, phase 1 (#911; lib/kline_windows.py): with
+             RealityEngine_Machines tests/fixtures/kline POSTed to each voter
+             and driven with explicit vectors, a non-disjoint machine answers
+             422, RS1 -> RS2 forms one chain, RS2's answer closes RS1's member
+             fed-back and opens a contiguous feedback K-line rooting a new
+             chain, a loop (a b b a c) stays one K-line whose path walks its
+             CES, a self-feeding machine is one member with one run, a path
+             longer than klineMaxSpan closes windowed with a contiguous
+             continuation, a klineMaxSpan changed mid-drive leaves the open
+             K-line's window, and capture turned on mid-drive and a restore
+             each open an entry for the path in flight. The voters' fixture
+             K-lines must agree record for record.
+
 Across voters:
 
   klines       the same K-lines by the parity key (focal, sequence, open.step,
-               close.step, outcome, path), and the same records once id,
-               instance, lamport, commit, kline and subsumedBy are removed;
+               close.step, outcome, kind, open.reason, path with repeat), and
+               the same records once id, instance, lamport, commit, kline and
+               subsumedBy are removed and chain, continues, fedBy and episodes
+               are resolved to the named K-lines' (focal, open.step); a stored
+               re-kline/1 record is folded into runs first;
   composition  the same records by re.step, on sources (cells, kind, provider,
                class) and folds (source id removed).
 
@@ -81,6 +98,7 @@ from followers import voters  # noqa: E402
 from reset_contract import reset_pair  # noqa: E402
 from step_observer import DEFAULT_WINDOW_MS, StepNotResolved, StepNotRetained, StepObserver  # noqa: E402
 import kline_restart  # noqa: E402
+import kline_windows  # noqa: E402
 
 VOTERS = ("cpp", "lsp", "scala")
 TAXONOMY = "re-source-kinds/2"
@@ -137,8 +155,13 @@ def strip(x: Any) -> Any:
 
 
 def parity_key(k: dict) -> str:
+    """SURFACE_SPEC "Identity, clock and parity": under re-kline/2 the key adds
+    kind, open.reason and each entry's repeat (the rest of the record, interest
+    and window included, is compared whole, references resolved)."""
+    k = kline_windows.fold_runs(k)
     return json.dumps([k["focal"]["machine"], k["focal"]["sequence"], k["open"]["step"], k["close"]["step"],
-                       k["outcome"], [[p.get("event"), p.get("step")] for p in k.get("path", [])]])
+                       k["outcome"], k.get("kind", "episode"), k["open"].get("reason", "departure"),
+                       [[p.get("event"), p.get("step"), p.get("repeat", 0)] for p in k.get("path", [])]])
 
 
 def record_order(k: dict) -> tuple:
@@ -306,6 +329,10 @@ def corpus_check(corpus: dict[str, dict], k: dict, registered=None) -> str | Non
     events = {e.get("id"): e for e in seq.get("events", [])}
     path = k.get("path", [])
     if not path:
+        # An entry, continuation or feedback K-line that failed at its first
+        # step has no path entry (re-kline/2); a departure always has one.
+        if k["open"].get("reason", "departure") != "departure" and k["open"]["step"] == k["close"]["step"]:
+            return None
         return "empty path"
     for p in path:
         if p.get("event") not in events:
@@ -313,7 +340,8 @@ def corpus_check(corpus: dict[str, dict], k: dict, registered=None) -> str | Non
     steps = [p.get("step") for p in path]
     if any(b < a for a, b in zip(steps, steps[1:])):
         return f"path steps decrease: {steps}"
-    if steps[0] < k["open"]["step"] or steps[-1] > k["close"]["step"]:
+    last = max(p.get("step") + p.get("repeat", 0) for p in path)  # a run covers step..step+repeat
+    if steps[0] < k["open"]["step"] or last > k["close"]["step"]:
         return f"path steps {steps[0]}..{steps[-1]} outside open {k['open']['step']} .. close {k['close']['step']}"
     # No boundary rule. A K-line is bounded by a temporal window over the
     # interesting flow of ISREs into the dFSAs, not by the CES: it may start at
@@ -327,7 +355,9 @@ def validate(machines: Path | None, kl: list[dict], comp: list[dict]) -> dict:
         return {"notEvaluated": "no RealityEngine_Machines checkout with ajv installed (--machines)"}
     with tempfile.TemporaryDirectory() as tmp:
         records = Path(tmp) / "records.json"
-        records.write_text(json.dumps({"re-kline": kl, "re-isre-composition": comp}))
+        records.write_text(json.dumps({"re-kline": [k for k in kl if k.get("format") != "re-kline/2"],
+                                       "re-kline-v2": [k for k in kl if k.get("format") == "re-kline/2"],
+                                       "re-isre-composition": comp}))
         script = Path(tmp) / "validate.mjs"
         script.write_text(VALIDATOR)
         done = subprocess.run(["node", str(script), str(machines), str(records)],
@@ -454,7 +484,7 @@ def run(voters_: list[Voter], steps: int, machines: Path | None, corpus: dict[st
                 v.check(False, f"schema {kind}: {res['invalid']} invalid, first {res['first'][:1]}")
             if isinstance(res, dict) and res.get("error"):
                 v.check(False, f"schema {kind}: {res['error']}")
-        views[v.runtime] = [strip(k) for k in kl]
+        views[v.runtime] = [strip(k) for k in kline_windows.resolve_refs([kline_windows.fold_runs(k) for k in kl])]
         keys[v.runtime] = [parity_key(k) for k in kl]
         comps[v.runtime] = [composition_view(r) for r in comp]
         outcomes: dict[str, int] = {}
@@ -483,6 +513,13 @@ def run(voters_: list[Voter], steps: int, machines: Path | None, corpus: dict[st
                                      "compositionsDiffer": comp_diff, "firstKeys": key_diff[:3],
                                      "firstRecords": first_records, "firstCompositions": first_comps}
     report["agreement"] = agreement
+
+    # Windows, phase 1 (#911): the eight fixture checks, on every instance.
+    fixtures = kline_windows.load_fixtures(machines)
+    if fixtures is None:
+        report["windowsNotEvaluated"] = ["windows: no RealityEngine_Machines tests/fixtures/kline (--machines)"]
+    else:
+        report["windows"] = kline_windows.run_checks(voters_, fixtures, http)
     return report
 
 
@@ -536,7 +573,8 @@ def main() -> int:
             restart = {"repos": {k: Path(v) for k, v in (r.split("=", 1) for r in args.repo)}, "store": store,
                        "machines": str(args.corpus[0]) if args.corpus else "", "logs": args.out.parent}
         report.update(run(vs, args.steps, args.machines, corpus, args.sensor_quiesce_s, restart))
-        report["notEvaluated"] = report.get("notEvaluated", NOT_EVALUATED) + report.pop("restartNotEvaluated", [])
+        report["notEvaluated"] = (report.get("notEvaluated", NOT_EVALUATED) + report.pop("restartNotEvaluated", [])
+                                  + report.pop("windowsNotEvaluated", []))
     finally:
         for v in vs:
             v.restore()
@@ -554,6 +592,8 @@ def main() -> int:
               f"openAtReset={r['openAtReset']} openAtToggle={r['openAtToggle']}")
     if report.get("stimulus", {}).get("waitedFor"):
         print(f"  stimulus: waited for live sensor values to lapse: {report['stimulus']['waitedFor']}")
+    for rid, checks in report.get("windows", {}).get("checks", {}).items():
+        print(f"  {rid:8} windows: " + " ".join(f"{k}={'ok' if ok else 'FAIL'}" for k, ok in checks.items()))
     for pair, a in report.get("agreement", {}).items():
         print(f"  {pair}: parity keys {a['parityKeyDiffer']}, records {a['recordsDiffer']}, "
               f"compositions {a['compositionsDiffer']} differ")

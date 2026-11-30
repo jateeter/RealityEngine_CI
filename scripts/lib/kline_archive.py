@@ -11,7 +11,7 @@ does:
     ~/.reality-engine/kline-archive   (the default)
 
     <root>/catalog.jsonl                         one line per archived bundle, append-only
-    <root>/<participant uuid>/klines/<first>-<last>-<sha8>.jsonl   re-kline-bundle/1 (an RE)
+    <root>/<participant uuid>/klines/<first>-<last>-<sha8>.jsonl   re-kline-bundle/1 or /2 (an RE)
     <root>/<participant uuid>/isre/<first>-<last>-<sha8>.jsonl     re-isre-bundle/1 (a PE)
 
 A bundle is kept exactly as its engine exported it: the header line, then each
@@ -51,9 +51,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 KINDS = {
     # kind: (format, export path, cursor field, record format, commit of a record)
-    "klines": ("re-kline-bundle/1", "/api/klines/export", "since", "re-kline/1",
-               lambda r: (r.get("close") or {}).get("commit")),
-    "isre": ("re-isre-bundle/1", "/api/isre-composition/export", "from", "re-isre-composition/1",
+    # A K-line bundle is /1 or, from the windows (RealityEngine_CI#911), /2;
+    # each bundle carries one record format, archived as exported.
+    "klines": (("re-kline-bundle/1", "re-kline-bundle/2"), "/api/klines/export", "since",
+               ("re-kline/1", "re-kline/2"), lambda r: (r.get("close") or {}).get("commit")),
+    "isre": (("re-isre-bundle/1",), "/api/isre-composition/export", "from", ("re-isre-composition/1",),
              lambda r: (r.get("re") or {}).get("commit")),
 }
 
@@ -85,10 +87,12 @@ def split_bundle(text: str) -> tuple[dict, str]:
     return json.loads(head), body
 
 
-def verified(text: str, fmt: str) -> tuple[dict, str]:
+def verified(text: str, fmt: str | tuple[str, ...]) -> tuple[dict, str]:
+    """The header and body of a bundle whose format is FMT (or one of FMT)."""
     header, body = split_bundle(text)
-    if header.get("format") != fmt:
-        raise ValueError(f"expected {fmt}, got {header.get('format')!r}")
+    accepted = (fmt,) if isinstance(fmt, str) else fmt
+    if header.get("format") not in accepted:
+        raise ValueError(f"expected {' or '.join(accepted)}, got {header.get('format')!r}")
     digest = hashlib.sha256(body.encode("utf-8")).hexdigest()
     if header.get("sha256") != digest:
         raise ValueError(f"sha256 {header.get('sha256')} does not match the body ({digest})")
@@ -165,14 +169,14 @@ def archive_one(base: Path, entries: list[dict], instance: dict, kind: str) -> d
     if str((header.get("source") or {}).get("instance") or "").lower() != participant:
         raise ValueError(f"the bundle's source.instance is not {participant}")
     records = [json.loads(r) for r in body.split("\n") if r]
-    commits = [commit_of(r) for r in records if r.get("format") == record_format and commit_of(r) is not None]
+    commits = [commit_of(r) for r in records if r.get("format") in record_format and commit_of(r) is not None]
     if not commits:
         return {**line, "participant": participant, "result": "nothing new", "from": start}
     first, last = int(min(commits)), int(max(commits))
     rel = Path(participant) / kind / f"{first:012d}-{last:012d}-{header['sha256'][:8]}.jsonl"
     write_sealed(base / rel, text)
     entry = {
-        "kind": kind, "format": fmt, "participant": participant,
+        "kind": kind, "format": header["format"], "participant": participant,
         "instanceId": instance.get("id"), "runtime": instance.get("runtime"),
         "file": str(rel), "bytes": len(text.encode("utf-8")), "count": header["count"],
         "records": len(commits), "sha256": header["sha256"], "firstCommit": first, "lastCommit": last,

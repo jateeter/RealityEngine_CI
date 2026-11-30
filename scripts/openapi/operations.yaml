@@ -104,7 +104,7 @@ re:
         '500':
           $ref: '#/components/responses/InternalError'
     GET /api/klines:
-      summary: Stored K-lines (re-kline/1), oldest first by close.commit; a page holds whole commits (RealityEngine_CI#603)
+      summary: 'Stored K-lines (re-kline/2; a stored re-kline/1 as recorded), oldest first by close.commit; a page holds whole commits (RealityEngine_CI#603, #911)'
       parameters:
       - name: outcome
         in: query
@@ -116,6 +116,33 @@ re:
           - abandoned
           - subsumed
           - interrupted
+          - fed-back
+          - windowed
+          - quiescent
+      - name: kind
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - episode
+          - flow
+      - name: openReason
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - departure
+          - entry
+          - continuation
+          - feedback
+      - name: chain
+        in: query
+        required: false
+        schema:
+          type: string
+        description: A chain's root K-line id; lists the chain's members in record order.
       - name: machine
         in: query
         required: false
@@ -143,7 +170,7 @@ re:
         description: Default 100, capped at 1000.
       responses:
         '200':
-          description: '{"klines": [re-kline/1 record], "next": commit | null}'
+          description: '{"klines": [re-kline/2 record], "next": commit | null}'
           content:
             application/json:
               schema:
@@ -164,7 +191,7 @@ re:
         '500':
           $ref: '#/components/responses/InternalError'
     GET /api/klines/{id}:
-      summary: One stored K-line (re-kline/1), its sustain folded in
+      summary: One stored K-line (re-kline/2, or a stored re-kline/1), its sustain folded in
       parameters:
       - name: id
         in: path
