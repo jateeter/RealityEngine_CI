@@ -33,9 +33,29 @@ Stage: CI#921 and #924.
 
 **Verified so far:** each engine's own tests, and the stage's fixture checks
 run live against REs launched from the PR branches: all 11 pass 3-of-3, and
-the fixture K-lines agree record for record. **Still to do:** the full
-`kline-boundaries` stage on a regression-corpus universe with the PEs,
-followed by the follower lane for Rust and Go (#842).
+the fixture K-lines agree record for record.
+
+**Full regression, 2026-11-30** (local run `20261130T165046Z`, main, the
+regression corpus, `--follower rust,go`):
+
+- **K-line half: passes 3-of-3.** Each voter has 5263 K-lines. Parity keys
+  and K-line records differ in 0 cases, for both cpp–lsp and cpp–scala.
+- **Window checks:** all 11 pass on cpp, lsp and scala, with 0 fixture
+  differences.
+- **The stage still fails, on its PE half only.** The LSP PE's ISRE
+  compositions differ from C++ and Scala at `.sources` (120 of 151, from
+  step 0); C++ and Scala agree. This is outside the window rules and is
+  tracked in #906.
+- **Followers:** rust-1 and go-1 agree on all 13 compared stages, but
+  `kline-boundaries` is `not-compared` for both until the follower lane
+  compares it (Rust#90, GO#46).
+- **Sandbox:** the `sandbox` stage fails a corpus fingerprint check, because
+  the stages before it intern machines at runtime, the K-line fixtures among
+  them. This is filed as #935.
+
+**Still to do:**
+- #906: the LSP PE's `sources`, so the stage passes.
+- Rust#90 and GO#46: the follower comparison of the stage (#842).
 
 ## Work items
 
