@@ -9,8 +9,10 @@ as context for a sandboxed replica of an instance, used for experimentation.
            re-kline-bundle/1 file
   up       boot a replica of the source's runtime: a new instance (a `sandbox`
            lane UUID, never the source's) with its own state directory, store,
-           instance registry and port; the same corpus, refused on a fingerprint
-           mismatch; the bundle's controls; the bundle imported read-only under
+           instance registry and port; its corpus is the K-lines' affected machines
+           (focal, scope, contributors), each a replica clone from the source
+           (#935), refused unless its fingerprint is that scoped corpus's; any
+           runtime (--runtime); the bundle's controls; the bundle imported read-only under
            klines/<replica uuid>/imported/<source uuid>/
   replay   re-establish near-misses on the replica: restore each K-line's
            activeBefore for its scope (a narrowed snapshot built from the
@@ -32,7 +34,7 @@ replica.json, registry.json, klines/, isre/, replica.log, experiments.jsonl.
 
 Usage:
   sandbox.py export --registry FILE|URL --from ID --out BUNDLE
-  sandbox.py up     --registry FILE|URL --from ID --bundle BUNDLE --corpus DIR [--repo DIR] [--name NAME]
+  sandbox.py up     --registry FILE|URL --from ID --bundle BUNDLE [--corpus DIR] [--runtime RT] [--repo DIR] [--name NAME]
   sandbox.py replay --name NAME [--kline ID ...] [--sample N] [--vary CELL=VALUE]
   sandbox.py down   --name NAME
 """
@@ -40,6 +42,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -155,8 +158,70 @@ def cmd_export(args: argparse.Namespace) -> int:
 # the caller's launch, then admit (the same corpus or refused, the bundle's
 # controls, the bundle imported read-only, a sandbox registry, replica.json).
 
-def prepare(registry: str, source_id: str, bundle: Path, name: str | None) -> dict:
-    """Checks made before anything starts; the replica's state directory and UUID."""
+def affected_machines(records: list[dict]) -> list[str]:
+    """Every machine a CES of the bundle's K-lines belongs to: each K-line's focal
+    machine, its scope and its contributors (SURFACE_SPEC "Sandboxed learning
+    deployment"; owner, 2026-11-30). A chain's fedBy members are contributors."""
+    names: set[str] = set()
+    for r in records:
+        if r.get("format") not in ("re-kline/1", "re-kline/2"):
+            continue
+        names.add(r["focal"]["machine"])
+        names.update(r.get("scope") or [])
+        names.update(c["machine"] for c in r.get("contributors") or [] if c.get("machine"))
+    return sorted(names, key=str.encode)
+
+
+def scoped_fingerprint(lines: list[tuple[str, str]]) -> str:
+    """sha256/resident-declared-v1 over (name, line hash) pairs, as the engines compute it."""
+    ordered = sorted(lines, key=lambda nh: (nh[0].encode(), nh[1]))
+    return hashlib.sha256("".join(f"{n}\t{h}\n" for n, h in ordered).encode("utf-8")).hexdigest()
+
+
+def clone_corpus(re_url: str, names: list[str], out: Path) -> dict:
+    """The replica's deployed corpus: a replica clone of each affected machine from
+    the source (POST /api/engine/clone/machine/:id with no asset and no envelope),
+    each answer's declared form written as a corpus file after its line hash is
+    re-checked. Nothing is registered on the source."""
+    status, listed = http("GET", f"{re_url}/api/machines")
+    if status != 200:
+        raise SystemExit(f"GET /api/machines -> {status}")
+    rows = listed.get("machines", []) if isinstance(listed, dict) else listed or []
+    ids: dict[str, list[str]] = {}
+    for m in rows:
+        if isinstance(m, dict) and m.get("name") in names:
+            ids.setdefault(m["name"], []).append(m["id"])
+    missing = [n for n in names if n not in ids]
+    if missing:
+        raise SystemExit(f"the source no longer holds {len(missing)} affected machine(s), e.g. {missing[:3]}")
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    lines: list[tuple[str, str]] = []
+    machines: list[dict] = []
+    assets: list[dict] = []
+    for i, (name, mid) in enumerate((n, mid) for n in names for mid in sorted(ids[n])):
+        status, r = http("POST", f"{re_url}/api/engine/clone/machine/{parse.quote(mid, safe='')}")
+        if status != 200 or not isinstance(r, dict) or r.get("replica") is not True:
+            raise SystemExit(f"replica clone of {mid} -> {status} {str(r)[:160]}")
+        digest = hashlib.sha256(jcs.dumps(r["declared"]).encode("utf-8")).hexdigest()
+        if digest != r["sha256"]:
+            raise SystemExit(f"replica clone of {mid}: the declared form hashes to {digest}, the source says {r['sha256']}")
+        safe = "".join(c if c.isalnum() or c in "-_." else "_" for c in name)[:120]
+        (out / f"{i:04d}-{safe}.json").write_text(json.dumps({"version": "1.0.0", "machine": r["declared"]}, indent=1)
+                                                  + "\n", encoding="utf-8")
+        lines.append((r["name"], r["sha256"]))
+        machines.append({"name": r["name"], "id": mid, "sha256": r["sha256"]})
+        if r.get("asset"):
+            assets.append(r["asset"])
+    return {"algorithm": "sha256/resident-declared-v1", "fingerprint": scoped_fingerprint(lines),
+            "machines": machines, "assets": assets, "dir": str(out)}
+
+
+def prepare(registry: str, source_id: str, bundle: Path, name: str | None, runtime: str | None = None,
+            clone: bool = True) -> dict:
+    """Checks made before anything starts; the replica's state directory and UUID;
+    and, with CLONE, its scoped corpus cloned from the source (#935)."""
     if os.environ.get("RE_TLS", "off") != "on":
         raise SystemExit("a replica runs on the TLS lane only (RE_TLS=on); it is never plaintext")
     source = instance_of(load_registry(registry), source_id)
@@ -171,9 +236,14 @@ def prepare(registry: str, source_id: str, bundle: Path, name: str | None) -> di
     if (state / "replica.json").exists():
         raise SystemExit(f"replica {name} exists ({state}); stop it first (down --name {name}), or name another")
     state.mkdir(parents=True, exist_ok=True)
+    scope = None
+    if clone:
+        scope = clone_corpus(source["re_url"].rstrip("/"), affected_machines(records), state / "corpus" / "machines")
+        (state / "corpus" / "scope.json").write_text(json.dumps(scope, indent=2) + "\n", encoding="utf-8")
     replica = instance_uuids.allocate("sandbox", f"{name}/{source_id}", os.getpid())
-    return {"name": name, "state": state, "runtime": source["runtime"], "source": source, "sourceId": source_id,
-            "sourceUuid": src_uuid, "header": header, "records": len(records), "replica": replica}
+    return {"name": name, "state": state, "runtime": runtime or source["runtime"], "source": source,
+            "sourceId": source_id, "sourceUuid": src_uuid, "header": header, "records": len(records),
+            "replica": replica, "scope": scope}
 
 
 def wait_up(url: str, alive: Any, seconds: int) -> bool:
@@ -201,9 +271,13 @@ def admit(plan: dict, url: str, bundle: Path, extra: dict) -> dict:
                             headers={"content-type": "application/json"})
     with request.urlopen(probe, timeout=60) as r:
         mine_fp = json.loads(r.read().decode("utf-8").split("\n", 1)[0])["corpus"]["fingerprint"]
-    if mine_fp != header["corpus"]["fingerprint"]:
-        raise SystemExit(f"corpus mismatch: the bundle was captured on {header['corpus']['fingerprint']}, "
-                         f"the replica holds {mine_fp}")
+    # The scoped corpus when the plan cloned one (#935): the replica holds exactly the
+    # K-lines' affected machines. Without one (a release install's plan), the bundle's.
+    scope = plan.get("scope")
+    want = scope["fingerprint"] if scope else header["corpus"]["fingerprint"]
+    if mine_fp != want:
+        raise SystemExit(f"corpus mismatch: the replica must hold {'the scoped corpus ' if scope else ''}{want}, "
+                         f"it holds {mine_fp}")
     # The bundle's controls; capture stays on, so the replica records what it does.
     for control, value in (header.get("controls") or {}).items():
         if control != "klineCapture":
@@ -228,7 +302,8 @@ def admit(plan: dict, url: str, bundle: Path, extra: dict) -> dict:
         raise SystemExit(f"the replica's registry failed check-registry --sandbox: {check.stderr.strip()}")
     meta = {"name": plan["name"], "runtime": plan["runtime"], "url": url, "replica": replica,
             "source": {"id": plan["sourceId"], "instance_uuid": plan["sourceUuid"]}, "bundle": str(target),
-            "bundleSha256": header["sha256"], "fingerprint": mine_fp, "records": plan["records"], **extra}
+            "bundleSha256": header["sha256"], "fingerprint": mine_fp, "records": plan["records"],
+            "scope": {k: scope[k] for k in ("fingerprint", "machines", "assets")} if scope else None, **extra}
     (state / "replica.json").write_text(json.dumps(meta, indent=2) + "\n")
     return meta
 
@@ -254,7 +329,9 @@ def mark_stopped(name: str) -> Path:
 def cmd_up(args: argparse.Namespace) -> int:
     import re_tls  # noqa: E402
     re_tls.install_lane_opener()
-    runtime = instance_of(load_registry(args.registry), args.source)["runtime"]
+    # A sandbox is three replicas, one per voting runtime, from one bundle (#935): the
+    # replica's runtime need not be its source's.
+    runtime = getattr(args, "runtime", None) or instance_of(load_registry(args.registry), args.source)["runtime"]
     repo = Path(args.repo) if args.repo else CI.parent / {"cpp": "RealityEngine_CPP", "lsp": "RealityEngine_LSP",
                                                           "scala": "RealityEngine_Scala"}[runtime]
     # No replica of a stale artifact (scripts/verify-build-provenance.py, as startUniverse.sh
@@ -266,8 +343,19 @@ def cmd_up(args: argparse.Namespace) -> int:
         if gate.returncode != 0:
             raise SystemExit(f"engine build provenance failed for {repo}: rebuild it, pass --repo, "
                              "or set RE_SKIP_PROVENANCE=1 to override deliberately")
-    plan = prepare(args.registry, args.source, Path(args.bundle), args.name)
+    plan = prepare(args.registry, args.source, Path(args.bundle), args.name, runtime=runtime)
     state, replica, name = plan["state"], plan["replica"], plan["name"]
+    # The replica's deployed corpus is the scoped one cloned from the source. What sits
+    # beside a corpus's machines/ (schemas, domains: the arbitration registry the
+    # engines read at boot) is the source corpus's, linked, so the replica arbitrates
+    # as its source did. --corpus names that source corpus's machines/ directory.
+    corpus = plan["scope"]["dir"]
+    if args.corpus:
+        root = Path(args.corpus).resolve().parent
+        for sibling in root.iterdir():
+            link = Path(corpus).parent / sibling.name
+            if sibling.name != "machines" and sibling.is_dir() and not link.exists():
+                link.symlink_to(sibling, target_is_directory=True)
     _, cfg = http("GET", f"{plan['source']['re_url'].rstrip('/')}/api/config")
     dimension = int((cfg or {}).get("eventDimension") or 7680)
     cert_name = f"sandbox-{name}"
@@ -279,20 +367,20 @@ def cmd_up(args: argparse.Namespace) -> int:
     env.update({"INSTANCE_UUID": replica, "INSTANCE_ID": f"sandbox-{name}",
                 "INSTANCE_CLOCK_DIR": str(instance_uuids.clock_dir()),
                 "INSTANCE_KLINE_DIR": str(state / "klines"), "INSTANCE_ISRE_DIR": str(state / "isre"),
-                "MACHINES_DIR": args.corpus, "VECTOR_DIMENSION": str(dimension),
+                "MACHINES_DIR": corpus, "VECTOR_DIMENSION": str(dimension),
                 "REALITY_ENGINE_PORT": str(port), "PORT": str(port), "RE_KLINE_CAPTURE": "1",
                 "RE_SNAPSHOT_STORE": "memory",
                 "RE_TLS_CERT": mine["chain"], "RE_TLS_KEY": mine["key"],
                 "RE_TLS_CA": harness["ca"], "RE_TLS_CRL": harness["crl"]})
     log = open(state / "replica.log", "w")
-    proc = subprocess.Popen(kline_restart.launch(runtime, repo, port, args.corpus, dimension), env=env, cwd=repo,
+    proc = subprocess.Popen(kline_restart.launch(runtime, repo, port, corpus, dimension), env=env, cwd=repo,
                             stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
     url = f"https://127.0.0.1:{port}"
     if not wait_up(url, lambda: proc.poll() is None, kline_restart.BOOT_SECONDS):
         stop(proc.pid)
         raise SystemExit(f"the replica did not come up; see {state / 'replica.log'}")
     try:
-        meta = admit(plan, url, Path(args.bundle), {"pid": proc.pid, "corpus": args.corpus, "certificate": cert_name})
+        meta = admit(plan, url, Path(args.bundle), {"pid": proc.pid, "corpus": corpus, "certificate": cert_name})
     except SystemExit:
         stop(proc.pid)
         discard(plan)
@@ -437,9 +525,11 @@ def cmd_replay(args: argparse.Namespace) -> int:
         for k in near:
             outputs = [(regions[n]["output"]["offset"], regions[n]["output"]["length"])
                        for n in k["scope"] if regions.get(n) and regions[n].get("output")]
-            faithful = replay_once(url, k, header["corpus"]["fingerprint"], len(regions), outputs, None)
+            # The replica's own corpus, admitted equal to the scoped one (#935).
+            fingerprint = meta.get("fingerprint") or header["corpus"]["fingerprint"]
+            faithful = replay_once(url, k, fingerprint, len(regions), outputs, None)
             vary = vary_arg if vary_arg is not None else default_vary(k)
-            varied = replay_once(url, k, header["corpus"]["fingerprint"], len(regions), outputs, vary) if vary else None
+            varied = replay_once(url, k, fingerprint, len(regions), outputs, vary) if vary else None
             entry = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "replica": meta["replica"],
                      "causedBy": {"kline": k["id"], "source": meta["source"]["instance_uuid"],
                                   "bundleSha256": meta["bundleSha256"]},
@@ -465,7 +555,9 @@ def main() -> int:
     e.set_defaults(func=cmd_export)
     u = sub.add_parser("up"); u.add_argument("--registry", required=True)
     u.add_argument("--from", dest="source", required=True); u.add_argument("--bundle", required=True)
-    u.add_argument("--corpus", required=True, help="the machines/ directory the source booted from")
+    u.add_argument("--corpus", help="the machines/ directory the source booted from; its siblings (schemas, "
+                   "domains) are linked beside the cloned corpus")
+    u.add_argument("--runtime", choices=("cpp", "lsp", "scala"), help="the replica's runtime (default: the source's)")
     u.add_argument("--repo"); u.add_argument("--name"); u.set_defaults(func=cmd_up)
     r = sub.add_parser("replay"); r.add_argument("--name", required=True)
     r.add_argument("--kline", action="append"); r.add_argument("--sample", type=int, default=8)
