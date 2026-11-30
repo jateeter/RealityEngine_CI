@@ -218,6 +218,72 @@ def clone_corpus(re_url: str, names: list[str], out: Path) -> dict:
             "machines": machines, "assets": assets, "dir": str(out)}
 
 
+def lifecycle_endpoint() -> dict | None:
+    """The lifecycle service a simulacrum is asked of, as startUniverse.sh --assets
+    records it: LIFECYCLE_URL / LIFECYCLE_ENGINE_TOKEN_FILE / LIFECYCLE_CA, else
+    config/integrations.json, the secrets home and the stack's runtime/registry.json."""
+    url = os.environ.get("LIFECYCLE_URL")
+    if not url:
+        try:
+            url = json.loads((CI / "config" / "integrations.json").read_text())["assetStorage"]["lifecycleUrl"]
+        except (OSError, KeyError, TypeError, json.JSONDecodeError):
+            return None
+    secrets = Path(os.environ.get("RE_SECRETS_DIR") or Path.home() / ".reality-engine" / "secrets")
+    token_file = Path(os.environ.get("LIFECYCLE_ENGINE_TOKEN_FILE") or secrets / "RealityEngine_CI" / "lifecycle-engine-token")
+    ca = os.environ.get("LIFECYCLE_CA")
+    if not ca:
+        try:
+            ca = json.loads((CI.parent / "localAssetStorageStack" / "runtime" / "registry.json").read_text())["ca"]
+        except (OSError, KeyError, json.JSONDecodeError):
+            ca = None
+    if not token_file.is_file():
+        return None
+    return {"url": url.rstrip("/") + "/", "token": token_file.read_text().strip(), "ca": ca}
+
+
+def take_simulacra(assets: list[dict], out: Path) -> dict:
+    """A read-only simulacrum of each asset the replica clones hold (owner, 2026-11-30:
+    "if there is an asset involved a simula of it too must be cloned"): the lifecycle's
+    GET /frames/:assetId/simulacrum for the clone, written under OUT/<assetId>/ with its
+    sha256, read-only. The replica never calls the lifecycle; an asset whose simulacrum
+    cannot be taken is named, and the sandbox is still built: its lanes are already in
+    the K-lines' ISRE pairs, so faithful replays still run."""
+    import ssl  # noqa: E402
+    taken: list[dict] = []
+    missing: list[dict] = []
+    if not assets:
+        return {"taken": taken, "missing": missing}
+    lc = lifecycle_endpoint()
+    for a in assets:
+        aid, clone = a.get("assetId"), a.get("cloneId")
+        if lc is None:
+            missing.append({"assetId": aid, "cloneId": clone, "why": "no lifecycle service known (start it with --assets)"})
+            continue
+        q = {"cloneId": clone}
+        if a.get("generation") is not None:
+            q["generation"] = str(a["generation"])
+        url = f"{lc['url']}frames/{parse.quote(aid, safe='')}/simulacrum?{parse.urlencode(q)}"
+        ctx = ssl.create_default_context(cafile=lc["ca"]) if lc.get("ca") else ssl.create_default_context()
+        try:
+            req = request.Request(url, headers={"authorization": f"Bearer {lc['token']}"})
+            with request.urlopen(req, timeout=60, context=ctx) as r:
+                raw = r.read()
+            json.loads(raw)
+        except Exception as exc:  # noqa: BLE001 -- an unreachable lifecycle is named, not fatal
+            missing.append({"assetId": aid, "cloneId": clone, "why": str(exc)[:200]})
+            continue
+        d = out / "".join(c if c.isalnum() or c in "-_." else "_" for c in aid)
+        d.mkdir(parents=True, exist_ok=True)
+        f = d / "simulacrum.json"
+        f.write_bytes(raw)
+        digest = hashlib.sha256(raw).hexdigest()
+        (d / "simulacrum.json.sha256").write_text(digest + "\n")
+        for x in (f, d / "simulacrum.json.sha256"):
+            os.chmod(x, 0o444)
+        taken.append({"assetId": aid, "cloneId": clone, "file": str(f), "sha256": digest})
+    return {"taken": taken, "missing": missing}
+
+
 def prepare(registry: str, source_id: str, bundle: Path, name: str | None, runtime: str | None = None,
             clone: bool = True) -> dict:
     """Checks made before anything starts; the replica's state directory and UUID;
@@ -229,7 +295,10 @@ def prepare(registry: str, source_id: str, bundle: Path, name: str | None, runti
     src_uuid = str(header["source"]["instance"]).lower()
     if src_uuid != str(source.get("instance_uuid", "")).lower():
         raise SystemExit(f"the bundle came from {src_uuid}, not {source_id} ({source.get('instance_uuid')})")
-    name = name or f"{source_id}-{header['sha256'][:8]}"
+    # A sandbox is three replicas from one bundle, so a replica of another runtime
+    # carries it in its default name.
+    other = f"-{runtime}" if runtime and runtime != source.get("runtime") else ""
+    name = name or f"{source_id}-{header['sha256'][:8]}{other}"
     if not all(c.isalnum() or c in "-_." for c in name):
         raise SystemExit(f"a replica name is letters, digits, '-', '_' and '.' only: {name!r}")
     state = state_of(name)
@@ -239,6 +308,7 @@ def prepare(registry: str, source_id: str, bundle: Path, name: str | None, runti
     scope = None
     if clone:
         scope = clone_corpus(source["re_url"].rstrip("/"), affected_machines(records), state / "corpus" / "machines")
+        scope["simulacra"] = take_simulacra(scope["assets"], state / "assets")
         (state / "corpus" / "scope.json").write_text(json.dumps(scope, indent=2) + "\n", encoding="utf-8")
     replica = instance_uuids.allocate("sandbox", f"{name}/{source_id}", os.getpid())
     return {"name": name, "state": state, "runtime": runtime or source["runtime"], "source": source,
@@ -303,7 +373,8 @@ def admit(plan: dict, url: str, bundle: Path, extra: dict) -> dict:
     meta = {"name": plan["name"], "runtime": plan["runtime"], "url": url, "replica": replica,
             "source": {"id": plan["sourceId"], "instance_uuid": plan["sourceUuid"]}, "bundle": str(target),
             "bundleSha256": header["sha256"], "fingerprint": mine_fp, "records": plan["records"],
-            "scope": {k: scope[k] for k in ("fingerprint", "machines", "assets")} if scope else None, **extra}
+            "scope": {k: scope.get(k) for k in ("fingerprint", "machines", "assets", "simulacra")} if scope else None,
+            **extra}
     (state / "replica.json").write_text(json.dumps(meta, indent=2) + "\n")
     return meta
 

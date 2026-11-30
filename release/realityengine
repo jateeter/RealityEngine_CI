@@ -23,7 +23,7 @@
 #                                              do not mix); up and upgrade run it when needed
 #   realityengine sandbox export --from ID --out FILE
 #                                              an instance's near-miss K-lines, as a bundle (#605)
-#   realityengine sandbox up --from ID --bundle FILE [--name NAME]
+#   realityengine sandbox up --from ID --bundle FILE [--name NAME] [--runtime cpp|lsp|scala] [--whole-corpus]
 #                                              a replica of instance ID, seeded from the bundle,
 #                                              on a network of its own (TLS installs only)
 #   realityengine sandbox replay --name NAME [--kline ID] [--sample N] [--vary CELL=VALUE]
@@ -791,13 +791,15 @@ sandbox_cmd() {
   # shellcheck disable=SC2086  # the sandbox arguments, split on purpose (no spaces in paths)
   set -- ${ARGS_REST:-}
   verb="${1:-}"; [ $# -gt 0 ] && shift
-  from=""; bundle=""; out=""; name=""; rest=""
+  from=""; bundle=""; out=""; name=""; runtime=""; whole=""; rest=""
   while [ $# -gt 0 ]; do
     case "$1" in
       --from) from="$2"; shift 2 ;;   --from=*) from="${1#*=}"; shift ;;
       --bundle) bundle="$2"; shift 2 ;; --bundle=*) bundle="${1#*=}"; shift ;;
       --out) out="$2"; shift 2 ;;     --out=*) out="${1#*=}"; shift ;;
       --name) name="$2"; shift 2 ;;   --name=*) name="${1#*=}"; shift ;;
+      --runtime) runtime="$2"; shift 2 ;; --runtime=*) runtime="${1#*=}"; shift ;;
+      --whole-corpus) whole="--whole-corpus"; shift ;;
       *) rest="$rest $1"; shift ;;
     esac
   done
@@ -817,23 +819,29 @@ sandbox_cmd() {
       mkdir -p "$sb/incoming"
       inc="incoming/$(date +%Y%m%dT%H%M%S)-$(basename "$bundle")"
       cp "$bundle" "$sb/$inc"
-      if [ -n "$name" ]; then
-        line="$(sandbox_run none sandbox-prepare --from "$from" --bundle "/install/state/sandbox/$inc" --name "$name" | tail -1)"
-      else
-        line="$(sandbox_run none sandbox-prepare --from "$from" --bundle "/install/state/sandbox/$inc" | tail -1)"
-      fi
+      # Prepare on the install's network: it clones the K-lines' affected machines
+      # from the source, a replica clone each (#935, #943), unless --whole-corpus.
+      set -- --from "$from" --bundle "/install/state/sandbox/$inc"
+      [ -n "$name" ] && set -- "$@" --name "$name"
+      [ -n "$runtime" ] && set -- "$@" --runtime "$runtime"
+      [ -n "$whole" ] && set -- "$@" "$whole"
+      line="$(sandbox_run "$proj" sandbox-prepare "$@" | tail -1)"
       case "$line" in NAME=*) name="${line#NAME=}" ;; *) die "Preparing the replica failed." ;; esac
       d="$sb/$name"
       image="$(sed -n 's/^IMAGE=//p' "$d/replica.launch")"
       port="$(sed -n 's/^PORT=//p' "$d/replica.launch")"
       ctr="$proj-sandbox-$name"; net="$proj-sandbox-$name"
       labels="--label org.realityengine.sandbox=$name --label org.realityengine.sandbox.project=$proj"
+      # The cloned corpus over the install corpus's machines/; its domains, schemas
+      # and semantics stay the install's. Without one (--whole-corpus), the install's.
+      scoped=""
+      [ -d "$d/corpus/machines" ] && scoped="-v $d/corpus/machines:/app/corpus/machines:ro"
       # shellcheck disable=SC2086  # the labels, split on purpose
       docker network create $labels "$net" >/dev/null || die "Cannot create the network $net."
       # shellcheck disable=SC2086
       set -- docker run -d --name "$ctr" --network "$net" --network-alias "sandbox-$name" $labels \
         --env-file "$d/replica.env" \
-        -v "${proj}_corpus-boot:/app/corpus:ro" \
+        -v "${proj}_corpus-boot:/app/corpus:ro" $scoped \
         -v "$d/klines:/var/lib/reality-engine/klines" -v "$d/clock:/var/lib/reality-engine/clock" \
         -v "$DIR/pki/issued/sandbox-$name:/run/re-tls/instance:ro" \
         -v "$DIR/pki/ca/ca.crt:/run/re-tls/ca.crt:ro" -v "$DIR/pki/ca/ca.crl:/run/re-tls/ca.crl:ro" \
