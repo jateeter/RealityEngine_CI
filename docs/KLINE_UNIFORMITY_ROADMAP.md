@@ -17,13 +17,25 @@ and operational (owner, 2026-11-29).
 
 ## Where every engine stands
 
+All five engines record `re-kline/2` windows, phases 1 and 2, as of
+2026-11-29. Manager's TypeScript PE is out of scope (observational only).
+
 | | C++ | LSP | Scala | Rust | Go |
 |---|---|---|---|---|---|
 | `re-kline/1` episodes, store, routes, bundles | ✓ | ✓ | ✓ | ✓ | ✓ |
 | PE half (`re-isre-composition/1`) | ✓ | ✓ | ✓ | ✓ | ✓ |
-| CES disjointness refused at boot and on POST | — | — | — | — | — |
-| `re-kline/2`: interest, `entry`, `windowed`/`continuation`, initial re-entry, generalized `completed`, `klineMaxSpan`, runs, chains | — | — | — | — | — |
-| Phase 2: flow windows | — | — | — | — | — |
+| CES disjointness refused at boot and on POST | ✓ #221 | ✓ #215 | ✓ #235 | ✓ #91 | ✓ #47 |
+| `re-kline/2`, phase 1 | ✓ #221 | ✓ #215 | ✓ #235 | ✓ #91 | ✓ #47 |
+| Phase 2: flow windows | ✓ #223 | ✓ #217 | ✓ #236 | ✓ #92 | ✓ #48 |
+
+Contracts: Machines#357 and #358. Readings: CI#920 (1-13) and #922 (14-21).
+Stage: CI#921 and #924.
+
+**Verified so far:** each engine's own tests, and the stage's fixture checks
+run live against REs launched from the PR branches: all 11 pass 3-of-3, and
+the fixture K-lines agree record for record. **Still to do:** the full
+`kline-boundaries` stage on a regression-corpus universe with the PEs,
+followed by the follower lane for Rust and Go (#842).
 
 ## Work items
 
