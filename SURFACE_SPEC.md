@@ -2780,15 +2780,30 @@ are not disjoint is invalid and does not exist in the operational environment.
 Its K-lines would read one path in two expressions ("A K-line's path is a word
 of its CES's regular expression").
 
-A machine's CESs are disjoint when:
-- **every Reality Event belongs to exactly one CES:** no event id appears in two
-  of the machine's `sequences`;
-- **every `nextEventIds` entry names an event of its own CES:** this is the
-  closed-CES rule (owner, 2026-11-27).
+**What is shared and what is not** (owner, 2026-11-29). A CES is a set of
+Reality Events. A **Reality Event** (its elements, comparators and thresholds,
+the pattern it matches) may be shared: the same event may appear in several of
+a machine's CESs. What makes it a member of one CES is its **role** there, and
+the role is unique to that CES:
+- its next-active list (`nextEventIds`);
+- its initial and final attributes;
+- its outputs, when it is a final event.
 
-Two CESs whose events share an element pattern are still disjoint: they are
-two expressions over the same input region, each with its own events. An ISRE
-that matches both advances both, and each keeps its own K-line.
+A role is named by `(sequence, event id)`. The same event id in two CESs is two
+roles, each with its own meta information, and neither reads the other's.
+
+A machine's CESs are disjoint when:
+- **every role belongs to exactly one CES:** within one of the machine's
+  `sequences`, an event id appears once, so each role has one set of meta
+  information;
+- **every `nextEventIds` entry names a role of its own CES:** this is the
+  closed-CES rule (owner, 2026-11-27). A next-active list that reaches into
+  another CES would give one role meta information in two expressions.
+
+A shared Reality Event is therefore no violation. An ISRE that matches it
+advances each CES that holds a role for it, by that CES's own next-active list,
+and each keeps its own K-line. Path entries, held events and the open table are
+keyed by role, `(sequence, event id)`, never by event id alone.
 
 **Enforcement.**
 - **At boot:** a machine that fails the check is not loaded. The engine logs it
@@ -2804,7 +2819,8 @@ that matches both advances both, and each keeps its own K-line.
 Measured 2026-11-29, over `RealityEngine_Machines/machines` and
 `localAIStack/data/machines` (1,571 machines): no event id is shared between
 two CESs of a machine, and no next-active reference crosses CESs. In 224
-machines, two CESs share an element pattern, which is allowed (above).
+machines, two CESs share an element pattern, which is a shared Reality Event
+and allowed (above). No machine repeats an event id within one CES.
 
 ### Signals
 
@@ -3361,8 +3377,9 @@ is repetition inside that expression, and it never closes a K-line.
 
 **Valid K-lines need disjoint CESs.** As long as the CESs of a machine `M` are
 disjoint, they are valid, and the K-lines extracted from them are valid: each
-path event belongs to one CES, so each K-line's word is read in exactly one
-expression. A machine whose CESs are not disjoint is invalid. It is never
+path entry is a role, which belongs to one CES, so each K-line's word is read
+in exactly one expression. The Reality Event behind a role may be shared with
+another CES; its role there is another path. A machine whose CESs are not disjoint is invalid. It is never
 interned, so it does not exist in the operational environment ("Machine
 ingestion", "CESs are disjoint").
 
