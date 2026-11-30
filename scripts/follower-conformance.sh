@@ -492,6 +492,16 @@ EXPECT_ESCALATION=()
 UNIVERSE_CORPUS=""
 if [ -f "$CI_DIR/.universe-engine-selection" ]; then
   UNIVERSE_CORPUS="$(sed -n 's/^MACHINE_CORPUS=//p' "$CI_DIR/.universe-engine-selection" | tail -1)"
+  # A manifest-backed corpus (regression, extension, ...) boots as
+  # MACHINE_CORPUS=standard-deployment with the manifest naming the set
+  # (regression-test.sh: config/<name>-corpus.txt, MACHINE_CORPUS_BOOT), so the
+  # boot label alone reads a regression universe as standard-deployment. The
+  # manifest's name is the corpus. By basename, not run-all-tests.sh's
+  # booted_corpus_name: a regression run stamps the main checkout's
+  # config/<name>-corpus.txt while CI_DIR is the run's worktree.
+  _manifest="$(sed -n 's/^MACHINE_CORPUS_MANIFEST=//p' "$CI_DIR/.universe-engine-selection" | tail -1)"
+  _manifest="$(basename "${_manifest:-none}")"
+  case "$_manifest" in *-corpus.txt) UNIVERSE_CORPUS="${_manifest%-corpus.txt}" ;; esac
 fi
 case "$UNIVERSE_CORPUS" in
   regression|extension|full) EXPECT_ESCALATION=(--expect-escalation) ;;
