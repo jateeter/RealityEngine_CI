@@ -3650,6 +3650,47 @@ reading of the owner's rules above. The owner may overrule any of them.*
     export, from where that one ended, returns the `/2` records as
     `re-kline-bundle/2`.
 
+#### Readings for flow windows (phase 2) *(2026-11-29)*
+
+*Implementation readings of "Flow windows" above, numbered after the phase 1
+readings. The owner may overrule any of them.*
+
+14. **A machine at rest.** A machine is at rest after step `k` when every event
+    of it active after `k` is an initial event and no event without successors
+    matched at `k`. This reads the engine's state, not the episode tracker's
+    sustain records, so it holds whatever `klineCapture` recorded before.
+15. **The settled pair.** A machine's rest pair is the zero pair at boot, reset
+    and capture start, and the close step's `(ISRE|M, OSRE|M)` after each
+    `quiescent` close. A flow K-line's `interest.rest` is the step its rest
+    pair came from, or `null` for the zero pair.
+16. **Opening.** While `klineFlowCapture` is on, a machine with no open flow
+    K-line opens one at step `k` when `isre(k)` or `osre(k)` against its rest
+    pair is non-zero, or the machine is not at rest after `k`.
+    - `open.reason` is `departure`, or `continuation` for the K-line that
+      carries on a `windowed` flow K-line at `n + 1` (reading 3);
+    - `focal.sequence` is `null`, `chain` is its own id and `fedBy` is `[]`;
+    - `window` is `{maxSpan, quietSteps}` as the controls stood at open.
+17. **Quiet steps and the close.** A step `k` inside the window is quiet when
+    the machine is at rest after `k` and its pair equals step `k - 1`'s,
+    compared exactly. The K-line closes `quiescent` at the `quietSteps`-th
+    consecutive quiet step; a step that is not quiet resets the count.
+    `quiescent` is tested before `windowed`.
+18. **The path** holds every event that matched at each step of the window, of
+    every sequence of the machine, ordered by `(sequence, event)` within the
+    step. Each entry carries `"sequence"` beside `event`; `milestone` and
+    `outputs` are as for an episode.
+19. **`episodes`** lists the episode K-lines of the same machine whose
+    `open.step` lies in the window, in record order.
+20. **Record order.** On one step, a machine's flow K-line ticks after the
+    boundaries of that machine's episode K-lines. In record order it sorts
+    after them: `focal.sequence: null` sorts after every sequence id.
+21. **Interruptions and the control.** A reset, a machine's removal and a
+    shutdown close an open flow K-line `interrupted`, as for an episode.
+    Turning `klineFlowCapture` off stops new flow K-lines; an open one runs to
+    its close under the window it opened with (decision 4). The rest of the
+    record is an episode's: scope and contributors from the focal machine's
+    input, `difference` and `subsumedBy` `null`, `sustain` ended at the close.
+
 #### The episode window (the default)
 
 **The default window is one episode of one sequence: the complete path, from
