@@ -65,6 +65,13 @@ written into SURFACE_SPEC before any engine code:
    that are non-zero. A dense ring at the corpus's 16,944 cells would hold
    about 270 MB.
 
+9. **`fedBy`** lists every member, of any chain, that fed the K-line's machine
+   at its open step.
+10. **A continuation is the same member:** it keeps its predecessor's chain,
+    and has `fedBy: []`.
+11. **A join** needs a feeding member on another machine, a CES new to the
+    chain, and no feeder downstream of the joining machine.
+
 The owner may overrule any of these. Each one is marked in the spec as an
 implementation reading.
 
