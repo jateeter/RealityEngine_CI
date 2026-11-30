@@ -94,6 +94,10 @@ def load_registry(source: str) -> dict:
     return json.loads(Path(source).read_text(encoding="utf-8"))
 
 
+# A near-miss bundle is re-kline-bundle/1 or, from the windows (#911), /2.
+KLINE_BUNDLES = ("re-kline-bundle/1", "re-kline-bundle/2")
+
+
 def instance_of(registry: dict, iid: str) -> dict:
     for i in registry.get("instances", []):
         if i.get("id") == iid:
@@ -102,7 +106,7 @@ def instance_of(registry: dict, iid: str) -> dict:
 
 
 def read_bundle(path: Path) -> tuple[dict, list[dict]]:
-    header, body = kline_archive.verified(path.read_text(encoding="utf-8"), "re-kline-bundle/1")
+    header, body = kline_archive.verified(path.read_text(encoding="utf-8"), KLINE_BUNDLES)
     return header, [json.loads(line) for line in body.split("\n") if line]
 
 
@@ -129,7 +133,7 @@ def cmd_export(args: argparse.Namespace) -> int:
                           headers={"content-type": "application/json"})
     with request.urlopen(req, timeout=300) as r:
         text = r.read().decode("utf-8")
-    header, _ = kline_archive.verified(text, "re-kline-bundle/1")
+    header, _ = kline_archive.verified(text, KLINE_BUNDLES)
     Path(args.out).write_text(text, encoding="utf-8")
     print(json.dumps({"bundle": args.out, "source": header["source"], "count": header["count"],
                       "machines": len(machines), "sha256": header["sha256"]}))
@@ -397,7 +401,7 @@ def cmd_replay(args: argparse.Namespace) -> int:
     meta = json.loads((state / "replica.json").read_text())
     url = meta["url"]
     header, records = read_bundle(Path(meta["bundle"]))
-    near = [r for r in records if r.get("format") == "re-kline/1" and r.get("outcome") == "abandoned"
+    near = [r for r in records if r.get("format") in ("re-kline/1", "re-kline/2") and r.get("outcome") == "abandoned"
             and r.get("difference")]
     if args.kline:
         near = [r for r in near if r["id"] in set(args.kline)]
