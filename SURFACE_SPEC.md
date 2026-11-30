@@ -1902,6 +1902,10 @@ its block held by a machine that no longer exists.
 The clone route also serves a sandbox replica ("Sandboxed learning
 deployment"). The dispatch drivers are optional: with **neither `asset` nor
 `envelope`**, `POST /api/engine/clone/machine/:machineId` is a replica clone.
+A dispatch clone needs them because it acts on a frame: the stack frame,
+built by localAssetStorageStack's lifecycle service, that holds the asset the
+agent works on. A replica acts on no frame, so a sandbox has no such
+prerequisite.
 It clones the machine for another instance, not for this one:
 - **Nothing happens on the source.** Nothing is registered, no block is
   allocated, no envelope slot is taken, and `clone.maxActive` does not count
@@ -1930,6 +1934,11 @@ It clones the machine for another instance, not for this one:
 
 `sha256` is the machine's line hash in `sha256/resident-declared-v1`. The only
 refusal is `404` for no such machine.
+
+A machine that **holds an asset**, a clone in the clone space made for a
+frame, adds `"asset": {"assetId": "…", "envelopeId": "…", "cloneOf": "…",
+"cloneId": "…", "generation": n}`, so the sandbox can take a simulacrum of the
+asset too ("Assets in a sandbox"). Every other machine omits `asset`.
 
 #### `POST /api/engine/recycle/machine/:cloneId?generation=:generation`
 
@@ -4396,6 +4405,35 @@ its own: `scripts/sandbox.py` (`export`, `up`, `replay`, `down`) and
   whose `declared` does not reproduce its `sha256`. The scoped fingerprint is
   then the fingerprint of those lines. The route already exists on every
   engine; making its drivers optional is the only engine change.
+- **Assets in a sandbox** (owner, 2026-11-30). A sandbox needs no asset. When
+  an affected machine holds one (its replica clone answers `asset`), a
+  **simulacrum** of the asset is cloned with it:
+  - **What the asset is to the K-line.** An asset reaches a clone only through
+    its frame's lanes: the lifecycle service writes the frame's observations
+    into the clone's reserved cells (2–7: in workflow, re-pinned, approved,
+    rework, running, head stale) through a sensor source on the PE. Those
+    values are already in the K-line's recorded ISRE pairs, so a faithful
+    replay needs nothing more.
+  - **What the simulacrum adds** is the asset behind those values, so that an
+    experiment can vary it. It is a read-only copy, taken when the sandbox is
+    built, with the lifecycle service's engine role:
+    - the asset (`GET /assets/:id`): its pinned revision, hash, case,
+      dependencies and authority;
+    - its frame (`GET /frames/:id`, and `/history`): the continuations up to
+      and including the K-lines' steps;
+    - the lane allocation of the clone (`GET /lanes`, for `cloneId` and
+      `generation`);
+    - the pinned document revisions, through the engine role.
+  - It is stored under the sandbox's state, `assets/<assetId>/`, each file
+    with its sha256, and read-only, like the imported bundle.
+  - **Isolation holds.** A replica never calls the lifecycle service, a POD or
+    an agent. A varied experiment varies the lane values the simulacrum
+    implies, presented as ISRE, never the live frame. No continuation, receipt
+    or allocation is created on the live stack.
+  - **No lifecycle reachable,** or an asset it no longer holds: the sandbox is
+    still built, and the report names each asset whose simulacrum could not
+    be taken. Faithful replays still run, because the lane values are in the
+    K-line; experiments on that asset do not.
 - **Which bundle.** The regression stage exports a bundle from every voter. The
   three must name the same affected machines, give the same scoped
   fingerprint from their replica clones, and hold the same records
