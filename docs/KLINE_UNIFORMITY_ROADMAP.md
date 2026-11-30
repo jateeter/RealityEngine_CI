@@ -35,32 +35,28 @@ Stage: CI#921 and #924.
 run live against REs launched from the PR branches: all 11 pass 3-of-3, and
 the fixture K-lines agree record for record.
 
-**Full regression, 2026-11-30** (local run `20261130T165046Z`, main, the
-regression corpus (44 machines, `config/regression-corpus.txt`),
-`--follower rust,go`):
+**Done, 2026-11-30.** Local run `20261130T184402Z` on main, with CI 558fbc1
+(#937, #938) and LSP 5d8eb7a (LSP#219), the regression corpus
+(`config/regression-corpus.txt`), and `--follower rust,go`:
 
-- **K-line half: passes 3-of-3.** Each voter has 5263 K-lines. Parity keys
-  and K-line records differ in 0 cases, for both cpp–lsp and cpp–scala.
-- **Window checks:** all 11 pass on cpp, lsp and scala, with 0 fixture
-  differences.
-- **The stage still fails, on its PE half only.** The LSP PE's ISRE
-  compositions differ from C++ and Scala at `.sources` (120 of 151, from
-  step 0); C++ and Scala agree. This is outside the window rules and is
-  tracked in #906. Root cause: a stale sensor wrote nothing instead of zeros
-  (LSP#219).
-- **Followers:** rust-1 and go-1 agree on all 13 compared stages.
-  `kline-boundaries` is `not-compared` for both. The follower lane read
-  the boot label (`standard-deployment`) rather than the regression
-  manifest, so it skipped the stage (fixed in #937).
-- **Sandbox:** the `sandbox` stage fails a corpus fingerprint check, because
-  the stages before it intern machines at runtime, the K-line fixtures among
-  them. This is filed as #935.
+- **`kline-boundaries` passes 3-of-3.** Each voter has 5263 K-lines. Parity
+  keys, K-line records and ISRE compositions differ in 0 cases, for both
+  cpp–lsp and cpp–scala.
+- **Window checks:** all 11 pass on cpp, lsp and scala, phases 1 and 2.
+- **Followers:** rust-1 and go-1 agree on all 14 stages, `kline-boundaries`
+  included (#842).
 
-**Still to do:**
-- LSP#219 (#906), so the stage passes, and #937, so the follower lane
-  compares it.
-- A regression run with `--follower rust,go` after both merge, so the stage
-  is compared for Rust and Go (#842).
+Every "Done when" condition below holds.
+
+The earlier run, `20261130T165046Z`, failed on two things:
+- the LSP PE's stale sensor (#906, fixed by LSP#219);
+- a follower lane that skipped the stage (fixed by #937).
+
+**Outside this roadmap:** the `sandbox` stage still fails its corpus
+fingerprint check (#935). The windows stage's own part of that failure is
+fixed (#938). The rest is the replica's corpus, which the owner decided on
+2026-11-30: three new instances, each holding a corpus scoped to the CESs the
+K-lines affect. The specification for it is #941.
 
 ## Work items
 
