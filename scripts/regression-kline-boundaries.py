@@ -62,7 +62,10 @@ and `isreCapture` (PE, /api/config) turned on for the stage and restored after:
              alone opens a flow K-line with no episode that quiet steps close
              quiescent, and a path through the machine lies inside a flow
              K-line that lists the episode and names each entry's sequence.
-             The voters' fixture K-lines must agree record for record.
+             The voters' fixture K-lines must agree record for record. These
+             run first, before the drive: a corpus fingerprint is its engine's
+             last captured step's, so the drive's capture leaves it naming the
+             resident corpus without the fixtures (#935).
 
 Across voters:
 
@@ -419,6 +422,16 @@ def restart_checks(voters_: list[Voter], restart: dict | None, report: dict) -> 
 def run(voters_: list[Voter], steps: int, machines: Path | None, corpus: dict[str, dict] | None,
         quiesce_s: float = 120.0, restart: dict | None = None) -> dict:
     report: dict[str, Any] = {"runtimes": {}, "corpusMachines": len(corpus) if corpus is not None else None}
+    # Windows (#911): the fixture checks first, on every instance. They intern
+    # their fixtures and remove them, but an engine's corpus fingerprint is that of
+    # its last captured step, so checks run last would leave every K-line export
+    # (the sandbox stage's bundle) naming a corpus that held the fixtures (#935).
+    # The corpus drive below captures after them, on the resident corpus.
+    fixtures = kline_windows.load_fixtures(machines)
+    if fixtures is None:
+        report["windowsNotEvaluated"] = ["windows: no RealityEngine_Machines tests/fixtures/kline (--machines)"]
+    else:
+        report["windows"] = kline_windows.run_checks(voters_, fixtures, http)
     for v in voters_:
         v.capture(True)
         v.reset()
@@ -518,12 +531,6 @@ def run(voters_: list[Voter], steps: int, machines: Path | None, corpus: dict[st
                                      "firstRecords": first_records, "firstCompositions": first_comps}
     report["agreement"] = agreement
 
-    # Windows, phase 1 (#911): the eight fixture checks, on every instance.
-    fixtures = kline_windows.load_fixtures(machines)
-    if fixtures is None:
-        report["windowsNotEvaluated"] = ["windows: no RealityEngine_Machines tests/fixtures/kline (--machines)"]
-    else:
-        report["windows"] = kline_windows.run_checks(voters_, fixtures, http)
     return report
 
 

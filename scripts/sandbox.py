@@ -126,8 +126,16 @@ def cmd_export(args: argparse.Namespace) -> int:
             raise SystemExit(f"GET /api/klines -> {status}")
         machines |= {k["focal"]["machine"] for k in page.get("klines", [])}
         cursor = page.get("next")
+    # Only machines the source holds now. A K-line is valid only against its corpus,
+    # and a near-miss on a machine since removed (a stage's fixture, say) can be
+    # neither re-established nor held by a replica booted from the source's corpus.
+    status, listed = http("GET", f"{re_url}/api/machines")
+    if status != 200:
+        raise SystemExit(f"GET /api/machines -> {status}")
+    rows = listed.get("machines", []) if isinstance(listed, dict) else listed or []
+    machines &= {m.get("name") for m in rows if isinstance(m, dict)}
     if not machines:
-        raise SystemExit(f"{args.source} holds no abandoned K-line to export")
+        raise SystemExit(f"{args.source} holds no abandoned K-line on a resident machine to export")
     req = request.Request(f"{re_url}/api/klines/export", method="POST",
                           data=json.dumps({"outcome": ["abandoned", "completed"], "machines": sorted(machines)}).encode(),
                           headers={"content-type": "application/json"})
