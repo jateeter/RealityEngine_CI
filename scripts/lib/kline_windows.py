@@ -1,5 +1,5 @@
-"""K-line windows (re-kline/2), phase 1: the stage's comparison helpers and its
-eight fixture checks (SURFACE_SPEC "Windows: what bounds a K-line", order of
+"""K-line windows (re-kline/2), phases 1 and 2: the stage's comparison helpers,
+its eight fixture checks and the flow-window checks (SURFACE_SPEC "Windows: what bounds a K-line", order of
 work, and "Readings that pin the rules"; RealityEngine_CI#911).
 
 The fixtures are RealityEngine_Machines tests/fixtures/kline/, never corpus
@@ -32,6 +32,13 @@ def strip(x: Any) -> Any:
         return [strip(v) for v in x]
     return x
 REF_LISTS = ("fedBy", "episodes")
+
+
+def seq_key(r: dict) -> tuple:
+    """A record's focal sequence for sorting: a flow K-line's null sorts after
+    every sequence id (reading 20)."""
+    sq = r["focal"].get("sequence")
+    return (sq is None, sq or "")
 
 
 def jcs(x: Any) -> str:
@@ -180,7 +187,13 @@ def load_fixtures(machines: Path | None) -> dict[str, dict] | None:
     bad = d / "invalid" / "KLFX-NOT-DISJOINT.json"
     if bad.is_file():
         out["KLFX-NOT-DISJOINT"] = json.loads(bad.read_text(encoding="utf-8"))
-    return out if len(out) == len(FIXTURES) + 1 else None
+    if len(out) != len(FIXTURES) + 1:
+        return None
+    # Phase 2's fixture, checked when the Machines checkout has it.
+    flow = d / "KLFX-FLOW.json"
+    if flow.is_file():
+        out["KLFX-FLOW"] = json.loads(flow.read_text(encoding="utf-8"))
+    return out
 
 
 def _find(recs: list[dict], machine: str, *, outcome: str | None = None, reason: str | None = None,
@@ -207,7 +220,8 @@ def _word(r: dict | None) -> list[str]:
 
 def run_checks(voters_: list[Any], fixtures: dict[str, dict], http: Http) -> dict:
     """The eight checks, on every voter, then the voters' fixture K-lines compared."""
-    rs, loop, self_, long_ = 17800, 17810, 17820, 17830
+    rs, loop, self_, long_, flow = 17800, 17810, 17820, 17830, 17838
+    has_flow = "KLFX-FLOW" in fixtures
     report: dict[str, Any] = {"checks": {}, "agreement": {}}
     seen: dict[str, list[dict]] = {}
     for v in voters_:
@@ -217,7 +231,7 @@ def run_checks(voters_: list[Any], fixtures: dict[str, dict], http: Http) -> dic
         checks["refusesNotDisjoint"] = status == 422 and isinstance(body, dict) and \
             body.get("error") == "CESs are not disjoint"
         v.check(checks["refusesNotDisjoint"], f"windows: a non-disjoint machine answered {status} {str(body)[:120]}")
-        rig.add(fixtures, FIXTURES)
+        rig.add(fixtures, FIXTURES + (("KLFX-FLOW",) if has_flow else ()))
         v.reset()
         rig.control("klineCapture", True)
         since = v.commit() + 1
@@ -249,9 +263,16 @@ def run_checks(voters_: list[Any], fixtures: dict[str, dict], http: Http) -> dic
                 v.check(status == 200, f"windows: POST /api/runtime/restore -> {status}")
                 restored_at = rig.drive([{long_ + 1: 1}, {long_: 1}, {long_ + 1: 1}, {}])[0]
                 http("DELETE", f"{v.re}/api/runtime/snapshot/{sid}")
+            # 9-10. Phase 2: flow windows, quiescent without and with an episode.
+            flow_steps: list[int] = []
+            if has_flow:
+                rig.control("klineFlowCapture", True)
+                flow_steps = rig.drive([{flow: 1}] + [{}] * 4 + [{flow: 1, flow + 1: 1}, {flow: 1}] + [{}] * 4)
+                rig.control("klineFlowCapture", False)
             recs = rig.fixture_klines(since)
         finally:
             http("DELETE", f"{v.re}/api/engine/config/klineMaxSpan")
+            http("DELETE", f"{v.re}/api/engine/config/klineFlowCapture")
             rig.remove_all()
 
         x = _find(recs, "KLFX RS1", outcome="fed-back", open_step=base)
@@ -281,12 +302,24 @@ def run_checks(voters_: list[Any], fixtures: dict[str, dict], http: Http) -> dic
         checks["entryMidDrive"] = bool(_find(recs, "KLFX Long", reason="entry", open_step=entry_at))
         checks["entryAfterRestore"] = bool(restored_at is not None
                                            and _find(recs, "KLFX Long", reason="entry", open_step=restored_at))
+        if has_flow and flow_steps:
+            f0 = flow_steps[0]
+            fa = _find(recs, "KLFX Flow", outcome="quiescent", open_step=f0)
+            fb = _find(recs, "KLFX Flow", outcome="quiescent", open_step=f0 + 5)
+            fe = _find(recs, "KLFX Flow", outcome="completed", open_step=f0 + 5)
+            checks["flowQuiescent"] = bool(fa and fa.get("kind") == "flow" and fa["focal"]["sequence"] is None
+                                           and fa["close"]["step"] == f0 + 4 and fa["episodes"] == [] and fa["path"] == []
+                                           and fa["window"]["quietSteps"] == 3)
+            checks["flowEpisodes"] = bool(fb and fe and fb["close"]["step"] == f0 + 10 and fb["episodes"] == [fe["id"]]
+                                          and _word(fb) == ["f1@0", "f2@1"]
+                                          and all(p.get("sequence") == "flow-seq" for p in fb["path"])
+                                          and fb["interest"]["rest"] == f0 + 4)
         for name, ok in checks.items():
             v.check(ok, f"windows: {name} not as specified")
         report["checks"][v.id] = checks
         # Each voter was reset before its drive, so step numbers agree.
         seen[v.runtime] = [strip(r) for r in sorted(resolve_refs(recs),
-                                                    key=lambda r: (r["focal"]["machine"], r["focal"]["sequence"],
+                                                    key=lambda r: (r["focal"]["machine"], seq_key(r),
                                                                    r["open"]["step"], r["close"]["step"]))]
     first = voters_[0].runtime
     for rt in [v.runtime for v in voters_[1:]]:

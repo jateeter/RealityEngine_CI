@@ -791,7 +791,9 @@ default is wrong rather than different.
 | `includePerceptualSpace` | `engine` | `true` | `true` | the perceptual-space vector in a step response |
 | `klineCapture` | `engine` | `false` | `true` | K-line capture at each committed step ("Managing K-lines during operation"); `false`: capture is off at boot unless configured, and switched at runtime (owner, 2026-11-27) |
 | `klineFeedbackHops` | `engine` | `3` | `true` | contributor hops a closing K-line follows; a whole number in `[0, 16]` |
+| `klineFlowCapture` | `engine` | `false` | `true` | phase 2: whether new flow K-lines open ("Flow windows"); turning it off lets open ones run to their close |
 | `klineMaxSpan` | `engine` | `256` | `true` | the span limit, in steps: a window that reaches it closes `windowed` and a continuation carries on ("Windows"); a whole number in `[1, 65536]`, applied to K-lines that open after it changes |
+| `klineQuietSteps` | `engine` | `3` | `true` | phase 2: the consecutive quiet steps that close a flow K-line `quiescent`; a whole number in `[1, 1024]`, applied at open |
 | `klineStoreMaxBytes` | `engine` | `2147483648` | `true` | the K-line store's sealed-segment budget, in bytes; a whole number in `[0, 9007199254740991]` |
 | `machineJsonSummary` | `engine` | `false` | `true` | `GET /api/machines/json/:name` answers the machine's list form instead of its full form (below; #886) |
 | `phaseDetail` | `engine` | `false` | `true` | step phase timing: when on, `/api/metrics` reports the five declared step phases (below) |
