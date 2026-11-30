@@ -414,6 +414,16 @@ run an experiment by hand: `docs/SANDBOX_EXPERIMENTS.md`.
   - It runs only once its fingerprint, read after its first, empty step,
     equals the **scoped** fingerprint.
   - The bundle is imported read-only.
+  - **Assets** (owner, 2026-11-30; lass#41): when a replica clone answers
+    `asset` (a clone made for a frame), `take_simulacra` asks the lifecycle's
+    read-only `GET /frames/:assetId/simulacrum` with the engine role. It writes
+    `<state>/assets/<assetId>/simulacrum.json` with its sha256, read-only.
+    - The lifecycle is found from `LIFECYCLE_URL`, `LIFECYCLE_ENGINE_TOKEN_FILE`
+      and `LIFECYCLE_CA`, else from `config/integrations.json`, the secrets home
+      and the stack's `runtime/registry.json`.
+    - An asset it can't take is named (`assetsMissing`), not failed: its lanes
+      are already in the K-lines' ISRE.
+    - A replica never calls the lifecycle.
 - **Replay:** a spread of 8 near-misses, the earliest of each focal sequence
   taken a machine at a time (`sandbox.sample_near_misses`), each faithfully
   and then with the failing cell flipped. Then `down`.

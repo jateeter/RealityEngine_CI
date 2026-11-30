@@ -195,7 +195,11 @@ def main() -> int:
                      reproduced=sum(1 for e in ledger if e["faithful"].get("reproduced")),
                      abandonedAgain=sum(1 for e in ledger if e["faithful"].get("abandoned")),
                      completedWhenVaried=sum(1 for e in ledger if (e.get("varied") or {}).get("completed")),
-                     replicaKlines=own, imported=len(imported))
+                     replicaKlines=own, imported=len(imported),
+                     # Assets: a simulacrum of each the replica clones hold (#935, lass#41).
+                     # A missing one is named, not failed: its lanes are in the K-lines.
+                     assetsTaken=len((((meta.get("scope") or {}).get("simulacra")) or {}).get("taken") or []),
+                     assetsMissing=(((meta.get("scope") or {}).get("simulacra")) or {}).get("missing") or [])
             report["runtimes"].setdefault(f"replica-{rt}", r)
             if not ledger:
                 failures.append(f"replica {rt}: no near-miss was replayed")
