@@ -3621,6 +3621,24 @@ reading of the owner's rules above. The owner may overrule any of them.*
    1,024 steps by default. An engine keeps each ring step's ISRE and OSRE as
    their non-zero cells. Dense, the corpus's 16,944 cells would take about
    270 MB per engine. The records are unchanged.
+9. **`fedBy` names every feeder.** A K-line's `fedBy` lists every member, of
+   any chain, that fed its machine at its open step (reading 4), in record
+   order, whether or not it joined that member's chain. A root that no member
+   fed has `fedBy: []`.
+10. **A continuation is the same member.** A continuation keeps its
+    predecessor's `chain`, takes its place as that chain's member on its CES,
+    and has `fedBy: []`. Only a `feedback` K-line roots a new chain from a
+    carried path.
+11. **When a K-line may join.** A K-line that opens on machine `B`, CES `s`,
+    at step `k` joins chain `C` only when all of these hold:
+    - an open or sustaining member `Y` of `C`, on a machine other than `B`, fed
+      `B` at `k`;
+    - `C` has never had a member on `(B, s)`;
+    - no such `Y` is downstream of `B` in `C`: flow that left `B` and came back
+      is the loop "Feedback ends a machine's part" ends, never a join.
+
+    Several CESs of one machine may therefore join one chain when the flow
+    reaches them from upstream, and a chain still holds each CES at most once.
 
 #### The episode window (the default)
 
