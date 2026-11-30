@@ -490,6 +490,36 @@ def default_vary(k: dict) -> dict[int, float]:
     return {d["cell"]: 0.0 if d["value"] >= t else 1.0}
 
 
+def near_misses(records: list[dict]) -> list[dict]:
+    return [r for r in records if r.get("format") in ("re-kline/1", "re-kline/2") and r.get("outcome") == "abandoned"
+            and r.get("difference")]
+
+
+def sample_near_misses(records: list[dict], n: int) -> list[dict]:
+    """A spread, not the first few: the earliest near-miss of each focal sequence, taken a
+    machine at a time, so N near-misses cover as many machines as they can. The order is
+    the bytes of the names, the same on every runtime."""
+    first: dict[tuple[str, str], dict] = {}
+    for r in sorted(near_misses(records), key=lambda r: (r["open"]["step"], r["id"])):
+        first.setdefault((r["focal"]["machine"], r["focal"]["sequence"]), r)
+    by_machine: dict[str, list[dict]] = {}
+    for (machine, _sequence), r in sorted(first.items(), key=lambda kv: (kv[0][0].encode(), kv[0][1].encode())):
+        by_machine.setdefault(machine, []).append(r)
+    spread: list[dict] = []
+    while len(spread) < n and any(by_machine.values()):
+        for machine in sorted(by_machine, key=str.encode):
+            if by_machine[machine] and len(spread) < n:
+                spread.append(by_machine[machine].pop(0))
+    return spread
+
+
+def sample_key(r: dict) -> list:
+    """A near-miss as the voters agree on it: no id, instance or clock."""
+    d = r.get("difference") or {}
+    return [r["focal"]["machine"], r["focal"]["sequence"], r["open"]["step"], r["close"]["step"],
+            d.get("cell"), d.get("expected")]
+
+
 def cmd_replay(args: argparse.Namespace) -> int:
     import re_tls  # noqa: E402
     re_tls.install_lane_opener()
@@ -497,26 +527,10 @@ def cmd_replay(args: argparse.Namespace) -> int:
     meta = json.loads((state / "replica.json").read_text())
     url = meta["url"]
     header, records = read_bundle(Path(meta["bundle"]))
-    near = [r for r in records if r.get("format") in ("re-kline/1", "re-kline/2") and r.get("outcome") == "abandoned"
-            and r.get("difference")]
     if args.kline:
-        near = [r for r in near if r["id"] in set(args.kline)]
+        near = [r for r in near_misses(records) if r["id"] in set(args.kline)]
     else:
-        # A spread, not the first few: the earliest near-miss of each focal sequence, taken a
-        # machine at a time, so N near-misses cover as many machines as they can. The order is
-        # the bytes of the names, the same on every runtime.
-        first: dict[tuple[str, str], dict] = {}
-        for r in sorted(near, key=lambda r: (r["open"]["step"], r["id"])):
-            first.setdefault((r["focal"]["machine"], r["focal"]["sequence"]), r)
-        by_machine: dict[str, list[dict]] = {}
-        for (machine, sequence), r in sorted(first.items(), key=lambda kv: (kv[0][0].encode(), kv[0][1].encode())):
-            by_machine.setdefault(machine, []).append(r)
-        spread: list[dict] = []
-        while len(spread) < args.sample and any(by_machine.values()):
-            for machine in sorted(by_machine, key=str.encode):
-                if by_machine[machine] and len(spread) < args.sample:
-                    spread.append(by_machine[machine].pop(0))
-        near = spread
+        near = sample_near_misses(records, args.sample)
     _, listing = http("GET", f"{url}/api/machines")
     regions = {m["name"]: m.get("perceptualMapping") for m in (listing or {}).get("machines", [])}
     vary_arg = {int(c): float(v) for c, v in (x.split("=", 1) for x in args.vary)} if args.vary else None

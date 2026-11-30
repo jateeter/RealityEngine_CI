@@ -392,26 +392,47 @@ checks runtime snapshots on every voter, 3-of-3 (#287, phase 2):
 - Measured on the snapshot branches, 2026-11-27: PASS in 7 s. With the Qdrant
   leg, on a TLS Qdrant v1.20.0 verifying client certificates: PASS in 23 s.
 `regression-sandbox.py` (stage `sandbox`, after kline-boundaries) checks the
-sandboxed learning deployment on every voter, 3-of-3 (#605). How to run an
-experiment by hand: `docs/SANDBOX_EXPERIMENTS.md`.
-- **Per voter:** `sandbox.py export` its near-misses, then `up` a replica.
-  - The replica has a `sandbox` lane UUID, its own state, store, registry,
+sandboxed learning deployment, 3-of-3 (#605; scoped corpus #935, #943). How to
+run an experiment by hand: `docs/SANDBOX_EXPERIMENTS.md`.
+- **Every voter exports** its near-misses (`sandbox.py export`). The three must
+  agree on what the sandbox replays:
+  - the near-miss sample;
+  - the affected machines (each K-line's focal machine, `scope` and
+    `contributors`);
+  - the scoped fingerprint from each voter's replica clones.
+
+  Bundle sizes may differ, because each store keeps its instance's whole
+  history, so they are reported, not compared.
+- **One sandbox of three new instances** is built from one bundle: a replica of
+  each voting runtime (`up --runtime`), one at a time.
+  - Each replica's corpus is cloned from the source: a replica clone
+    (`POST /api/engine/clone/machine/:id` with no asset and no envelope) of
+    each affected machine, every line hash re-checked with `lib/jcs.py`.
+  - The source corpus's `schemas`/`domains` are linked beside it.
+  - Each replica has a `sandbox` lane UUID, its own state, store, registry,
     port and certificate.
-  - It runs only after a fingerprint check made after its first, empty step.
+  - It runs only once its fingerprint, read after its first, empty step,
+    equals the **scoped** fingerprint.
   - The bundle is imported read-only.
 - **Replay:** a spread of 8 near-misses, the earliest of each focal sequence
-  taken a machine at a time, each faithfully and then with the failing cell
-  flipped. Then `down`.
+  taken a machine at a time (`sandbox.sample_near_misses`), each faithfully
+  and then with the failing cell flipped. Then `down`.
 - **Pass needs:**
   - every faithful replay reproduces its OSREs and is abandoned again;
-  - the replica recorded K-lines of its own;
-  - the source's K-line store and the instance registry are byte-identical;
-  - the voters agree on every outcome.
+  - every replica recorded K-lines of its own;
+  - no voter's K-line store or the instance registry changes;
+  - the three replicas agree on every outcome.
+- **The release CLI** (`realityengine sandbox`, `release/init/reinit.py`) still
+  boots the install's corpus: `prepare(..., clone=False)` until #943 lands
+  there.
 - **TLS lane only:** without `RE_TLS=on` it reports not-evaluable.
 - `scripts/lib/jcs.py` is RFC 8785 plus the `re-snapshot/1` digest, for a
   restore body the harness builds itself.
-- Measured 2026-11-27 on the regression corpus: PASS, about 100 s, with 8 of 8
-  reproduced and 240 replica K-lines per runtime.
+- Measured 2026-11-30 on the regression corpus, with the replica clone on the
+  voters' feature branches: PASS. The scoped corpus had 11 machines,
+  fingerprint `1214595f…` on all three voters. Each replica reproduced and
+  recaptured 8 of 8, completed 2 when varied, and recorded 103 K-lines of its
+  own. (2026-11-27, whole corpus: 8 of 8, 240 replica K-lines per runtime.)
 
 ## Push response shape
 

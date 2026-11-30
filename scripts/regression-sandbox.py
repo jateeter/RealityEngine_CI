@@ -8,9 +8,11 @@ source stores are unchanged, and the replica's own K-lines are in its own store.
 After `kline-boundaries` has left abandoned K-lines in the voters' stores:
   export     from every voter, its near-misses and the completed K-lines of the
              same focal machines as one bundle (scripts/sandbox.py export). The
-             three must agree: the same K-lines by the parity key, the same
-             affected machines (focal, scope, contributors), and the same scoped
-             fingerprint from each voter's replica clones (#935);
+             three must agree on what the sandbox replays: the same near-miss
+             sample, the same affected machines (focal, scope, contributors), and
+             the same scoped fingerprint from each voter's replica clones (#935).
+             A store keeps its instance's whole history, so bundle sizes may
+             differ and are reported, not compared;
   up         one sandbox of three new instances, from one bundle: a replica of
              each voting runtime, one at a time, each with a sandbox lane UUID,
              its own state, store, registry and port, its corpus the scoped one
@@ -112,9 +114,9 @@ def main() -> int:
     registry_file = Path(args.registry) if Path(args.registry).is_file() else None
     registry_before = hashlib.sha256(registry_file.read_bytes()).hexdigest() if registry_file else None
     try:
-        # A. Every voter exports; the three bundles must agree (no reference voter):
-        #    the same K-lines by the parity key, the same affected machines, and the
-        #    same scoped fingerprint from each voter's replica clones (#935).
+        # A. Every voter exports; the three must agree on what the sandbox replays
+        #    (no reference voter): the near-miss sample, the affected machines, and
+        #    the scoped fingerprint from each voter's replica clones (#935).
         bundles: dict[str, Path] = {}
         agreed: dict[str, dict[str, Any]] = {}
         before: dict[str, str | None] = {}
@@ -140,14 +142,15 @@ def main() -> int:
             except (SystemExit, ValueError, OSError) as exc:
                 failures.append(f"{iid}: replica clone: {exc}")
                 continue
-            keys = sorted(json.dumps([k["focal"]["machine"], k["focal"]["sequence"], k["open"]["step"],
-                                      k["close"]["step"], k["outcome"]]) for k in klines)
-            agreed[rt] = {"keys": hashlib.sha256("\n".join(keys).encode()).hexdigest(), "affected": affected,
-                          "fingerprint": scope["fingerprint"]}
+            # What the sandbox replays must agree. The whole bundle need not: each voter's
+            # store keeps its instance's history across universes (re-kline/1 records from
+            # before the windows, runs cut short), so its count is reported, not compared.
+            sample = [sandbox.sample_key(k) for k in sandbox.sample_near_misses(records, args.sample)]
+            agreed[rt] = {"sample": sample, "affected": affected, "fingerprint": scope["fingerprint"]}
             r.update(klines=len(klines), affectedMachines=len(affected), scopedFingerprint=scope["fingerprint"],
                      assets=len(scope["assets"]))
         if len(agreed) == len(VOTERS):
-            for field in ("keys", "affected", "fingerprint"):
+            for field in ("sample", "affected", "fingerprint"):
                 if len({json.dumps(v[field]) for v in agreed.values()}) != 1:
                     failures.append(f"the voters' bundles differ in {field}: "
                                     + json.dumps({rt: v[field] if field != "affected" else len(v[field])

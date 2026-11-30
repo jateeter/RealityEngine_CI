@@ -1534,7 +1534,10 @@ def cmd_sandbox_export(args) -> int:
 def cmd_sandbox_prepare(args) -> int:
     """Checks, a sandbox UUID, a certificate from the install's CA, and the launch the CLI runs."""
     sb = sandbox_module()
-    plan = sb.prepare(str(INTERNAL_REGISTRY), args.source, pathlib.Path(args.bundle), args.name)
+    # The release replica still boots the install's corpus and checks the bundle's
+    # whole-corpus fingerprint; the scoped corpus cloned from the source (#935) is
+    # native-lane only until the release container mounts it (RealityEngine_CI#943).
+    plan = sb.prepare(str(INTERNAL_REGISTRY), args.source, pathlib.Path(args.bundle), args.name, clone=False)
     name, replica, rt = plan["name"], plan["replica"], plan["runtime"]
     if rt not in ("cpp", "lsp", "scala", "rust"):
         raise SystemExit(f"no replica launch for runtime {rt}")
