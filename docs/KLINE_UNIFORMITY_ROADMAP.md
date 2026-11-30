@@ -72,6 +72,10 @@ written into SURFACE_SPEC before any engine code:
 11. **A join** needs a feeding member on another machine, a CES new to the
     chain, and no feeder downstream of the joining machine.
 
+12. **Order on one step:** continuations and `feedback` K-lines, then entries,
+    then departures, each by the smallest event id held.
+13. **An export stops at the format change**, so each bundle has one format.
+
 The owner may overrule any of these. Each one is marked in the spec as an
 implementation reading.
 

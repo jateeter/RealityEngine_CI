@@ -3639,6 +3639,15 @@ reading of the owner's rules above. The owner may overrule any of them.*
 
     Several CESs of one machine may therefore join one chain when the flow
     reaches them from upstream, and a chain still holds each CES at most once.
+12. **K-lines that open on one step of one sequence** are taken in
+    processing order (continuations and `feedback` K-lines, then entries, then
+    departures), and within each by the smallest event id they hold. That is
+    their record order, and the order their open boundaries tick.
+13. **An export that spans the format change stops at it.** A bundle carries one
+    record format. An export whose range holds `re-kline/1` and `re-kline/2`
+    records returns the `/1` records as `re-kline-bundle/1`, and the next
+    export, from where that one ended, returns the `/2` records as
+    `re-kline-bundle/2`.
 
 #### The episode window (the default)
 
