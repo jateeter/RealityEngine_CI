@@ -227,7 +227,7 @@ def run_checks(voters_: list[Any], fixtures: dict[str, dict], http: Http) -> dic
             # 5. A loop, a dwell and a return to the initial event: a b b a c.
             rig.drive([{loop: 1, loop + 1: 1}, {loop: 1}, {loop: 1}, {loop: 1, loop + 1: 1}, {loop + 1: 1}])
             # 6. Self-feed: one member, one run.
-            rig.drive([{self_: 1}] + [{self_: 1, self_ + 1: 1}] * 3 + [{}])
+            self_steps = rig.drive([{self_: 1}] + [{self_: 1, self_ + 1: 1}] * 3 + [{}])
             # 7-8. A small span, changed mid-drive.
             rig.control("klineMaxSpan", 3)
             rig.drive([{long_: 1, long_ + 1: 1}])
@@ -265,7 +265,11 @@ def run_checks(voters_: list[Any], fixtures: dict[str, dict], http: Http) -> dic
         checks["loop"] = bool(lp and _word(lp) == ["loop-a@0", "loop-b@1x2", "loop-a@3", "loop-c@4"]
                               and path_word_ok(lp, fixtures["KLFX-LOOP"]["machine"]) is None
                               and sum(1 for r in recs if r["focal"]["machine"] == "KLFX Loop") == 1)
-        sf = [r for r in recs if r["focal"]["machine"] == "KLFX Self-feed"]
+        # Opened during its own drive: later, capture restarting and the restore
+        # each find its final event still active and unheld, and open an entry
+        # that completes at once, as reading 5's rule says.
+        sf = [r for r in recs if r["focal"]["machine"] == "KLFX Self-feed"
+              and self_steps[0] <= r["open"]["step"] <= self_steps[-1]]
         checks["selfFeed"] = bool(len(sf) == 1 and sf[0]["outcome"] == "completed" and sf[0]["fedBy"] == []
                                   and _word(sf[0]) == ["self-a@0", "self-b@1x3", "self-c@4"])
         w = _find(recs, "KLFX Long", outcome="windowed")
