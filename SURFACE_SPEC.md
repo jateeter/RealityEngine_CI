@@ -4301,12 +4301,15 @@ instance used for experimentation (owner decision 2).
     was ingested at runtime (`POST /api/machines`). A replica booted from files
     on disk would miss runtime machines and could carry a file edited since the
     source loaded it.
+  - **Asked of the source** (owner, 2026-11-30): the definitions are a request
+    made of the source instance, which answers each machine in a form the
+    replica interns as it stands (`POST /api/machines/declared`, below).
   - **Checked by a scoped fingerprint:** `sha256/resident-declared-v1` computed
-    over exactly the affected machines. The replica holds only those, so its
-    own fingerprint after its first, empty step must equal the bundle's scoped
-    one, or it refuses to start. The source's whole-corpus fingerprint stays in
-    the header as a record of where the K-lines came from. It is not the
-    replica's.
+    over exactly the affected machines, which the source states in its answer.
+    The replica holds only those, so its own fingerprint after its first, empty
+    step must equal the scoped one, or it refuses to start. The bundle header's
+    whole-corpus fingerprint stays as a record of where the K-lines came from.
+    It is not the replica's.
   - **Why:** the source's resident set is larger than any file manifest. Every
     run ingests machines at runtime (46 resident against 44 declared in files on
     the regression corpus), so a whole-corpus match could never hold. It was
@@ -4342,31 +4345,37 @@ its own: `scripts/sandbox.py` (`export`, `up`, `replay`, `down`) and
   - an instance registry written as a sandbox one and checked with
     `check-registry --sandbox`.
 
-  It has no PE, and no provider variable reaches it. It boots from a scratch
-  corpus directory holding the bundle's declared machines, one file each. It
-  compares its fingerprint with the bundle's **scoped** fingerprint after its
-  first, empty step, because an engine computes the fingerprint with its first
-  step, and refuses to start on a mismatch.
-- **The scoped corpus in the bundle.** `POST /api/klines/export` takes
-  `"scopedCorpus": true` (default `false`, so an archive export is unchanged).
-  With it:
-  - the header gains `"scope": {"algorithm": "sha256/resident-declared-v1",
-    "fingerprint": "<hex>", "machines": ["<name>", …]}`, the affected machines
-    of the selected K-lines, ordered by name;
-  - after the record and event lines, one `re-machine-declared/1` line per
-    affected machine, `{"format": "re-machine-declared/1", "name": "<name>",
-    "sha256": "<hex>", "declared": { … }}`, ordered by name. `sha256` is the
-    machine's line hash from the fingerprint, and `declared` is the declared
-    form exactly as hashed;
-  - `count` and `sha256` cover these lines too, as they cover every line after
-    the header.
-
-  The harness recomputes the scoped fingerprint from the `declared` lines with
-  `scripts/lib/jcs.py`, and refuses a bundle whose lines do not reproduce it.
-  The engines change only in the export: the declared forms are already held,
-  because the fingerprint is computed from them.
+  It has no PE, and no provider variable reaches it. Its deployed corpus is a
+  scratch directory holding the machines the source answered, one file each,
+  every file exactly the `declared` object. It compares its fingerprint with the
+  **scoped** fingerprint after its first, empty step, because an engine
+  computes the fingerprint with its first step, and refuses to start on a
+  mismatch.
+- **`POST /api/machines/declared`** on the source: `{"names": ["<name>", …]}`
+  answers
+  `{"format": "re-machine-declared/1", "scope": {"algorithm": "sha256/resident-declared-v1", "fingerprint": "<hex>"}, "machines": [{"name": "<name>", "sha256": "<hex>", "declared": { … }}, …]}`,
+  ordered by name.
+  - `declared` is the machine's declared form exactly as the engine's corpus
+    fingerprint hashes it: what its corpus file or `POST /api/machines` body
+    declared, with nothing ingestion assigns. It is a valid `POST
+    /api/machines` body, so it can be interned as it stands, and interning it
+    leaves the same declared form.
+  - `sha256` is that machine's line hash in the fingerprint, and
+    `scope.fingerprint` is the fingerprint of exactly the named machines.
+  - **Read-only:** nothing is registered, moved or reassessed on the source.
+    It is not the clone space's `POST /api/engine/clone/machine/:machineId`,
+    which registers a new machine with its regions moved into a clone block,
+    for cloneable machines only. A replica needs each machine verbatim, regions
+    included.
+  - A name the source does not hold is 404, `{"error": "not resident",
+    "names": [...]}`, and nothing is answered.
+  - The harness recomputes `scope.fingerprint` from the `declared` objects
+    with `scripts/lib/jcs.py` and refuses an answer that does not reproduce it.
+  - The engines already hold the declared forms, because the fingerprint is
+    computed from them, so this route is the only engine change.
 - **Which bundle.** The regression stage exports a bundle from every voter. The
-  three must hold the same scoped corpus (`scope` equal) and the same records
+  three must name the same affected machines, answer the same scoped
+  fingerprint from `POST /api/machines/declared`, and hold the same records
   once instance facts are removed, or the stage fails with all three named
   (no voter is the reference). The sandbox is then built from one of them.
   The replays on its three replicas must agree.
