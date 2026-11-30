@@ -1876,7 +1876,7 @@ release's `re-init`, for example `cpp-1`).
 |--------|------|
 | `200` | The same envelope already holds a clone of the same machine; the existing clone is returned, so a retried dispatch is idempotent. |
 | `400 {"error": ..., "reason": <code>}` | The machine is not cloneable; `reason` is the rule-table code. |
-| `400` | `asset` or `envelope` is missing. |
+| `400` | Exactly one of `asset` and `envelope` is given. With neither, the request is a replica clone (below). |
 | `404` | No such machine. |
 | `409` | The envelope holds a clone of a different machine; the template is at `clone.maxActive`; the band has no free block; or the engine was launched without an `INSTANCE_ID`. |
 
@@ -1884,7 +1884,8 @@ A machine id naming a clone is refused `400` with `reason: "clone"`.
 
 The checks run in this order, and the first that fails decides the answer, so
 the voting engines refuse a request alike:
-1. `asset` or `envelope` missing or empty: `400`;
+1. exactly one of `asset` and `envelope` given: `400`. Neither is a replica
+   clone (below), which takes only step 2;
 2. no such machine: `404`;
 3. the machine is a clone (`reason: "clone"`) or not cloneable (its rule code): `400`;
 4. no `INSTANCE_ID`: `409`;
@@ -1895,6 +1896,40 @@ the voting engines refuse a request alike:
 A clone changes only through recycle. `PUT`, `PATCH` and `DELETE` on
 `/api/machines/:id` naming a clone are refused `409`, because each would leave
 its block held by a machine that no longer exists.
+
+#### Replica clone: no asset, no envelope *(owner, 2026-11-30; #935)*
+
+The clone route also serves a sandbox replica ("Sandboxed learning
+deployment"). The dispatch drivers are optional: with **neither `asset` nor
+`envelope`**, `POST /api/engine/clone/machine/:machineId` is a replica clone.
+It clones the machine for another instance, not for this one:
+- **Nothing happens on the source.** Nothing is registered, no block is
+  allocated, no envelope slot is taken, and `clone.maxActive` does not count
+  it. The source's resident corpus, and so its fingerprint, is unchanged.
+- **No cloneable gate.** Rules 1–4 decide whether a machine may carry an
+  agentic action in the clone space. A replica needs whichever machines its
+  K-lines touched, of any kind. `INSTANCE_ID` is not needed either.
+- **Verbatim.** The answer is the machine's **declared** form, the one the
+  corpus fingerprint hashes ("Corpus fingerprint"), regions unchanged. It is
+  a valid `POST /api/machines` body and a valid corpus file, so the replica
+  interns it as it stands, and its own declared form is the same object. A
+  clone already in the clone space answers its declared form as resident.
+
+`200`:
+
+```json
+{
+  "replica": true,
+  "machineId": "machine-AGX001_aquaculture-water-quality-stability",
+  "engineInstance": "cpp-1",
+  "name": "AGX001_aquaculture-water-quality-stability",
+  "sha256": "<hex>",
+  "declared": { "…": "the machine as declared" }
+}
+```
+
+`sha256` is the machine's line hash in `sha256/resident-declared-v1`. The only
+refusal is `404` for no such machine.
 
 #### `POST /api/engine/recycle/machine/:cloneId?generation=:generation`
 
@@ -4302,10 +4337,13 @@ instance used for experimentation (owner decision 2).
     on disk would miss runtime machines and could carry a file edited since the
     source loaded it.
   - **Asked of the source** (owner, 2026-11-30): the definitions are a request
-    made of the source instance, which answers each machine in a form the
-    replica interns as it stands (`POST /api/machines/declared`, below).
+    made of the source instance, a **replica clone** of each affected machine
+    (`POST /api/engine/clone/machine/:machineId` with no asset and no
+    envelope, "Replica clone"), which answers it in a form the replica
+    interns as it stands.
   - **Checked by a scoped fingerprint:** `sha256/resident-declared-v1` computed
-    over exactly the affected machines, which the source states in its answer.
+    over exactly the affected machines, from the line hashes the replica
+    clones answer.
     The replica holds only those, so its own fingerprint after its first, empty
     step must equal the scoped one, or it refuses to start. The bundle header's
     whole-corpus fingerprint stays as a record of where the K-lines came from.
@@ -4351,31 +4389,16 @@ its own: `scripts/sandbox.py` (`export`, `up`, `replay`, `down`) and
   **scoped** fingerprint after its first, empty step, because an engine
   computes the fingerprint with its first step, and refuses to start on a
   mismatch.
-- **`POST /api/machines/declared`** on the source: `{"names": ["<name>", …]}`
-  answers
-  `{"format": "re-machine-declared/1", "scope": {"algorithm": "sha256/resident-declared-v1", "fingerprint": "<hex>"}, "machines": [{"name": "<name>", "sha256": "<hex>", "declared": { … }}, …]}`,
-  ordered by name.
-  - `declared` is the machine's declared form exactly as the engine's corpus
-    fingerprint hashes it: what its corpus file or `POST /api/machines` body
-    declared, with nothing ingestion assigns. It is a valid `POST
-    /api/machines` body, so it can be interned as it stands, and interning it
-    leaves the same declared form.
-  - `sha256` is that machine's line hash in the fingerprint, and
-    `scope.fingerprint` is the fingerprint of exactly the named machines.
-  - **Read-only:** nothing is registered, moved or reassessed on the source.
-    It is not the clone space's `POST /api/engine/clone/machine/:machineId`,
-    which registers a new machine with its regions moved into a clone block,
-    for cloneable machines only. A replica needs each machine verbatim, regions
-    included.
-  - A name the source does not hold is 404, `{"error": "not resident",
-    "names": [...]}`, and nothing is answered.
-  - The harness recomputes `scope.fingerprint` from the `declared` objects
-    with `scripts/lib/jcs.py` and refuses an answer that does not reproduce it.
-  - The engines already hold the declared forms, because the fingerprint is
-    computed from them, so this route is the only engine change.
+- **Cloning the corpus.** The harness resolves each affected machine's id on
+  the source (`GET /api/machines`, by name), asks a replica clone of each, and
+  writes each `declared` object to the replica's corpus directory. It
+  recomputes every line hash with `scripts/lib/jcs.py` and refuses an answer
+  whose `declared` does not reproduce its `sha256`. The scoped fingerprint is
+  then the fingerprint of those lines. The route already exists on every
+  engine; making its drivers optional is the only engine change.
 - **Which bundle.** The regression stage exports a bundle from every voter. The
-  three must name the same affected machines, answer the same scoped
-  fingerprint from `POST /api/machines/declared`, and hold the same records
+  three must name the same affected machines, give the same scoped
+  fingerprint from their replica clones, and hold the same records
   once instance facts are removed, or the stage fails with all three named
   (no voter is the reference). The sandbox is then built from one of them.
   The replays on its three replicas must agree.
