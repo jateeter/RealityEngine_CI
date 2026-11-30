@@ -3421,16 +3421,46 @@ K-line across machines.
   repetition and stays inside the member. Across machines, a loop ends that
   machine's member. A chain therefore never holds a CES twice, its machine
   graph is acyclic, and a chain has at most one member per CES of the corpus.
-- **Self-feed is not feedback.** A machine whose output overlaps its own input
-  feeds itself on every step it asserts. That is the machine holding its own
-  state, not flow returning through the chain. Today's corpus has one such
-  machine.
+- **Self-feed is regular repetition, compressed** (owner, 2026-11-29). A
+  machine whose output overlaps its own input feeds itself on every step it
+  asserts. Seen from the K-line, `abc` and `ab*c` can't be told apart: the
+  persisting output presents `b` again, and nothing in the pair says whether
+  `b` happened once or the self-feed repeated it. So self-feed is a Kleene star
+  inside the member:
+  - it is **not feedback**: no other machine lies on the loop, so it never
+    closes a member `fed-back`;
+  - it **is a loop**, read like a dwell: the member stays open, and the path
+    stays a word of its CES's expression;
+  - the K-line **records it compressed** ("Runs" below), so a `b` held for any
+    number of steps costs one entry.
+
+  Today's corpus has one such machine.
 - **Persisting outputs keep feeding.** Outputs persist by default (owner,
   2026-11-27), so an upstream member feeds every step its output stays applied,
   including through its sustain. A chain is **complete** when every member has
   closed and no sustaining member still feeds.
 - **Precedence at one step:** `completed`, then `abandoned` or `subsumed`, then
   `fed-back`, then `windowed`. The first that applies closes the member.
+
+**Runs: how a K-line represents `b*`.** A self-feed, a dwell, and a milestone
+that stays active and matches again each repeat one step of the path. The
+record folds the repetition into a **run** rather than writing it out:
+- **Rule.** Step `k` folds into the entry for step `k − 1` when, apart from the
+  step number, it is identical to it: the same path events, matched in the same
+  order, and the same pair (`ISRE_k|M`, `OSRE_k|M` and the contributions),
+  compared exactly. A path entry and its pair fold together or not at all.
+- **Representation.** The entry gains `"repeat": r`, the number of further
+  identical steps it stands for (`0` when there are none). An entry at step `k`
+  with `repeat: r` covers steps `k` to `k + r`. It is `b` followed by `r` more
+  `b`, a word of `b*`.
+- **Lossless.** The count is kept, so the record still replays and resumes step
+  by step, and `close.step − open.step` is still the number of steps covered.
+  The interest histogram already counts steps, so it is unchanged.
+- **Canonical.** The folded form is the only form. Every engine folds the same
+  steps, so parity compares runs as recorded. A `re-kline/1` record, which has
+  no runs, is folded by the same rule before it is compared.
+- **Span.** `klineMaxSpan` counts steps, not entries: a run does not extend a
+  window.
 - **Scope and chain read the same feed relation in two directions.**
   Contributors (backward, up to `klineFeedbackHops`) still fix each member's
   scope `M` and projection. The chain is forward: where the flow went. A
@@ -3499,7 +3529,7 @@ parity").
    - `klineMaxSpan`, applied at open;
    - chains: join, `fed-back` and `feedback`.
 
-   The stage adds seven checks:
+   The stage adds eight checks:
    - a wired RS1 → RS2 fixture forms one chain;
    - RS2's output fed back into RS1 closes RS1's member `fed-back`, and opens
      a contiguous `feedback` K-line rooting a new chain;
@@ -3508,6 +3538,9 @@ parity").
    - a looping path (a dwell, and a return to an initial event, as in
      `a(b+c)ac`) stays one K-line, and every completed path is a word of its
      CES;
+   - a self-feeding machine held over several steps stays one member, closes
+     nothing `fed-back`, and records the repetition as one run with its
+     `repeat` count;
    - a path longer than a small `klineMaxSpan` closes `windowed`, and its
      continuation is contiguous;
    - a `klineMaxSpan` changed mid-drive leaves the open K-lines' `window`
@@ -3661,7 +3694,8 @@ in "The PE half: ISRE composition" below. The RE's K-line record carries no
   given the same stimulus must open and close the same K-lines. The comparison
   key is `(focal machine, sequence, open.step, close.step, outcome, path event
   ids)`, plus `scope` and `contributions`. Under `re-kline/2` it adds `kind`,
-  `open.reason`, `interest`, `window`, and `continues`, `episodes`, `chain` and
+  `open.reason`, `interest`, `window`, each entry's `repeat`, and `continues`,
+  `episodes`, `chain` and
   `fedBy` resolved to the named K-lines'
   `(focal, open.step)`, never their ids. `id`, `instance`, `lamport` and
   `commit` are excluded, as everywhere else. The PE half is compared on its own
@@ -3846,7 +3880,9 @@ does (RealityEngine_CI#296).
   opened under (`quietSteps` for flow K-lines only);
 - `"continues": null | "<kline id>"`, the K-line a continuation or `feedback`
   K-line carries on;
-- `"episodes": [ "<kline id>", … ]`, flow K-lines only, else `[]`.
+- `"episodes": [ "<kline id>", … ]`, flow K-lines only, else `[]`;
+- each `path` and `pairs` entry gains `"repeat": r` ("Runs"), the further
+  identical steps it covers.
 
 A `re-kline/1` record reads as `kind: "episode"`, `open.reason: "departure"`,
 `continues: null`, `episodes: []`, `chain` its own id and `fedBy: []`, with
