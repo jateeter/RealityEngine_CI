@@ -3580,6 +3580,75 @@ parity").
 
 The config table gains each control in the change that lands it on the voters.
 
+#### Readings that pin the rules *(2026-11-29)*
+
+*Written so that five engines compute the same K-lines
+(`docs/KLINE_UNIFORMITY_ROADMAP.md`, W0). Each one is an implementation
+reading of the owner's rules above. The owner may overrule any of them.*
+
+1. **The interest projection.** In "Interest", `ISRE_k|M` is the focal
+   machine's input region and `OSRE_k|M` its output region. The histogram is
+   built step by step while the K-line is open, before its scope is resolved
+   at close, so it depends neither on contributor resolution nor on the ring
+   surviving a shutdown. A flow K-line (phase 2) uses its machine's regions.
+2. **The rest reference.** For an episode window, `r = open.step - 1` when
+   that step was committed since the last boot, reset or capture start.
+   Otherwise `r` is `null` and `R` is the zero pair: there is no recorded
+   step to depart from. The same rule gives a continuation and a `feedback`
+   K-line their `r`, the predecessor's close step.
+3. **Continuations and `feedback` K-lines open at the start of step `n + 1`**,
+   before that step's entries and advances, holding the carried events. Step
+   `n + 1` is then applied to them as to any held K-line. Its first match is
+   their first path entry, and a failure closes them `abandoned` at `n + 1`.
+4. **Feed.** Machine `A` feeds machine `B` at step `k` when an operation of `A`
+   in step `k - 1`'s `mergeBatch` has a region that overlaps `B`'s input
+   region. The feeding member is the K-line that asserted for `(A, sequence)`
+   at `k - 1`, for a sequence that operation names (a milestone, a
+   completion, or a sustain). It is the relation contributors read at hop 1.
+5. **Entry after release.** A K-line that completes releases its other held
+   events. They stay active with no holder, so each opens an `entry` at the
+   next step, by the rule as written. No engine treats this as a special case.
+6. **Order of event ids.** "The smallest event id" is byte order of the UTF-8
+   id, as record order is everywhere else.
+7. **Runs fold whole steps.** Step `k` folds into the run that ends at
+   `k - 1` when its path entries (`event`, `milestone` and `outputs`, in
+   order) and its pair (`isre`, `osre` and `contributions`) equal that run's.
+   Every path entry of the step takes the same `repeat`. An open K-line
+   matches at least one held event on every step it covers, except the step
+   an `abandoned` or `subsumed` K-line closes at, whose path group is empty.
+   An empty group never folds into a non-empty one.
+8. **The ring is sparse.** `W` is `klineMaxSpan × (klineFeedbackHops + 1)`,
+   1,024 steps by default. An engine keeps each ring step's ISRE and OSRE as
+   their non-zero cells. Dense, the corpus's 16,944 cells would take about
+   270 MB per engine. The records are unchanged.
+9. **`fedBy` names every feeder.** A K-line's `fedBy` lists every member, of
+   any chain, that fed its machine at its open step (reading 4), in record
+   order, whether or not it joined that member's chain. A root that no member
+   fed has `fedBy: []`.
+10. **A continuation is the same member.** A continuation keeps its
+    predecessor's `chain`, takes its place as that chain's member on its CES,
+    and has `fedBy: []`. Only a `feedback` K-line roots a new chain from a
+    carried path.
+11. **When a K-line may join.** A K-line that opens on machine `B`, CES `s`,
+    at step `k` joins chain `C` only when all of these hold:
+    - an open or sustaining member `Y` of `C`, on a machine other than `B`, fed
+      `B` at `k`;
+    - `C` has never had a member on `(B, s)`;
+    - no such `Y` is downstream of `B` in `C`: flow that left `B` and came back
+      is the loop "Feedback ends a machine's part" ends, never a join.
+
+    Several CESs of one machine may therefore join one chain when the flow
+    reaches them from upstream, and a chain still holds each CES at most once.
+12. **K-lines that open on one step of one sequence** are taken in
+    processing order (continuations and `feedback` K-lines, then entries, then
+    departures), and within each by the smallest event id they hold. That is
+    their record order, and the order their open boundaries tick.
+13. **An export that spans the format change stops at it.** A bundle carries one
+    record format. An export whose range holds `re-kline/1` and `re-kline/2`
+    records returns the `/1` records as `re-kline-bundle/1`, and the next
+    export, from where that one ended, returns the `/2` records as
+    `re-kline-bundle/2`.
+
 #### The episode window (the default)
 
 **The default window is one episode of one sequence: the complete path, from
@@ -3760,15 +3829,19 @@ reconstruct it afterwards.
      cleared.
   2. Apply the boundaries above: open, advance, milestone, close, sustain, and
      sustain-end. Under "Windows" the order within a sequence is:
-     1. open an `entry` for each non-initial event in `active(before k)` that no
+     1. open the continuations and `feedback` K-lines of the previous step's
+        `windowed` and `fed-back` closes, holding the events carried;
+     2. open an `entry` for each non-initial event in `active(before k)` that no
         K-line holds;
-     2. advance and close every held K-line, entries included, a held initial
-        event's match advancing the K-line that holds it: `completed`, then
-        `abandoned` or `subsumed`, with `windowed` tested last;
-     3. open the continuations and `feedback` K-lines of the previous step's
-        `windowed` and `fed-back` closes;
+     3. advance and close every held K-line, entries, continuations and
+        `feedback` K-lines included, a held initial event's match advancing the
+        K-line that holds it: `completed`, then `abandoned` or `subsumed`, then
+        `fed-back`, with `windowed` tested last;
      4. open the departures, from initial events no K-line holds;
      5. add step `k` to each open K-line's interest histogram.
+
+     Continuations and `feedback` K-lines open first so that step `n + 1` is
+     applied to what they carry (reading 3, below).
 
      Flow windows (phase 2) are applied per machine, after its sequences.
   3. For each K-line that closed, resolve its contributors from the arbitration
