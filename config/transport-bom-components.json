@@ -1037,6 +1037,30 @@
         "healthkit-to-pim",
         "iphone-to-pim"
       ]
+    },
+    {
+      "id": "energy-test-only-sunspec-peer",
+      "name": "Energy test-only SunSpec 203 TLS peer and adapter",
+      "kind": "source",
+      "repo": "RealityEngine_Machines",
+      "links": [
+        "energy-test-only-sunspec-peer"
+      ],
+      "lanes": {
+        "native": {
+          "source": "RealityEngine_Machines",
+          "artifacts": [
+            "machine_factory/domains/energyInfrastructure/tools/sunspec_tls_peer.py",
+            "machine_factory/domains/energyInfrastructure/tools/run_sunspec_peer_probe.py"
+          ]
+        },
+        "docker": {
+          "none": "isolated TEST_ONLY native software peer; no Docker service"
+        },
+        "release": {
+          "none": "isolated TEST_ONLY native software peer; no release service"
+        }
+      }
     }
   ]
 }

@@ -4626,6 +4626,44 @@
           ]
         }
       }
+    },
+    {
+      "id": "energy-test-only-sunspec-peer",
+      "from": "Energy factory read-only SunSpec client",
+      "to": "isolated simulated SunSpec 203 peer",
+      "protocol": "Modbus MBAP over TLS (selected read-only subset)",
+      "lanes": [
+        "native"
+      ],
+      "owner": "RealityEngine_Machines",
+      "issue": "RealityEngine_Machines#273",
+      "status": "compliant",
+      "mtls": true,
+      "note": "TEST_ONLY disposable loopback peer, ephemeral port and isolated CA issued by re_pki.py; not a production Energy service or full Modbus Security conformance. Uses localAIStack core/lane_tls.py contexts. Only unit 1, zero-based address 0, 107 registers, function 03; writes refused. Certificate pins restrict both peers. Revoked client, missing client certificate, unapproved client, wrong server pin, TLS 1.2, AES-128 and plaintext refused. Received bytes reach BEDES electrical projection; synthetic clock/data and unknown asset truth remain explicit. No native Sources, runtime DI nodes, real hardware qualification or integrated acceptance-case PASS. Machines tools/run_sunspec_peer_probe.py reproduces with --test-only and explicit sibling roots.",
+      "probe": {
+        "native": {
+          "profileId": "re-transport-2026.11",
+          "at": "2026-11-30T06:44:16.078710+00:00",
+          "run": "energy-sunspec-peer-test-only",
+          "verdict": "compliant",
+          "mtls": true,
+          "scope": "ISOLATED_TEST_ONLY_SOFTWARE_PEER_NOT_DEPLOYMENT",
+          "endpoints": [
+            {
+              "path": "MBAP/unit1/address0/count107",
+              "version": "TLSv1.3",
+              "cipher": "TLS_AES_256_GCM_SHA384",
+              "group": "X25519MLKEM768",
+              "mtls": "handshake-and-bilateral-certificate-pins",
+              "tls12": "refused",
+              "nonProfileSuite": "refused",
+              "plaintext": "refused",
+              "noClientCertificate": "refused",
+              "revokedClient": "refused"
+            }
+          ]
+        }
+      }
     }
   ]
 }
