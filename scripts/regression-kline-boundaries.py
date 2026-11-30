@@ -57,8 +57,12 @@ and `isreCapture` (PE, /api/config) turned on for the stage and restored after:
              longer than klineMaxSpan closes windowed with a contiguous
              continuation, a klineMaxSpan changed mid-drive leaves the open
              K-line's window, and capture turned on mid-drive and a restore
-             each open an entry for the path in flight. The voters' fixture
-             K-lines must agree record for record.
+             each open an entry for the path in flight. Phase 2, when the
+             checkout has KLFX-FLOW: with klineFlowCapture on, a cell moving
+             alone opens a flow K-line with no episode that quiet steps close
+             quiescent, and a path through the machine lies inside a flow
+             K-line that lists the episode and names each entry's sequence.
+             The voters' fixture K-lines must agree record for record.
 
 Across voters:
 
@@ -165,7 +169,7 @@ def parity_key(k: dict) -> str:
 
 
 def record_order(k: dict) -> tuple:
-    return (k["close"]["step"], k["focal"]["machine"], k["focal"]["sequence"], k["open"]["step"], parity_key(k))
+    return (k["close"]["step"], k["focal"]["machine"], kline_windows.seq_key(k), k["open"]["step"], parity_key(k))
 
 
 def composition_view(r: dict) -> dict:
@@ -458,13 +462,13 @@ def run(voters_: list[Voter], steps: int, machines: Path | None, corpus: dict[st
             if k["outcome"] == "interrupted":
                 by_reason.setdefault(k.get("reason"), []).append(k)
         # Reset: every K-line open after the drive closed interrupted/reset.
-        opened = sorted((o["focal"]["machine"], o["focal"]["sequence"], o["open"]["step"]) for o in open_at_reset[v.id])
-        reset_closed = sorted((k["focal"]["machine"], k["focal"]["sequence"], k["open"]["step"])
+        opened = sorted((o["focal"]["machine"], kline_windows.seq_key(o), o["open"]["step"]) for o in open_at_reset[v.id])
+        reset_closed = sorted((k["focal"]["machine"], kline_windows.seq_key(k), k["open"]["step"])
                               for k in by_reason.get("reset", []))
         v.check(opened == reset_closed,
                 f"reset closed {len(reset_closed)} K-lines interrupted/reset; {len(opened)} were open")
-        toggled = sorted((o["focal"]["machine"], o["focal"]["sequence"], o["open"]["step"]) for o in open_at_toggle[v.id])
-        shut = sorted((k["focal"]["machine"], k["focal"]["sequence"], k["open"]["step"])
+        toggled = sorted((o["focal"]["machine"], kline_windows.seq_key(o), o["open"]["step"]) for o in open_at_toggle[v.id])
+        shut = sorted((k["focal"]["machine"], kline_windows.seq_key(k), k["open"]["step"])
                       for k in by_reason.get("shutdown", []))
         v.check(toggled == shut,
                 f"capture on closed {len(shut)} K-lines interrupted/shutdown; the checkpoint held {len(toggled)}")
