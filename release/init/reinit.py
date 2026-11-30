@@ -1534,10 +1534,14 @@ def cmd_sandbox_export(args) -> int:
 def cmd_sandbox_prepare(args) -> int:
     """Checks, a sandbox UUID, a certificate from the install's CA, and the launch the CLI runs."""
     sb = sandbox_module()
-    # The release replica still boots the install's corpus and checks the bundle's
-    # whole-corpus fingerprint; the scoped corpus cloned from the source (#935) is
-    # native-lane only until the release container mounts it (RealityEngine_CI#943).
-    plan = sb.prepare(str(INTERNAL_REGISTRY), args.source, pathlib.Path(args.bundle), args.name, clone=False)
+    # The replica's corpus is the K-lines' affected machines, each a replica clone
+    # from the source (#935, #943): prepare writes them to <state>/corpus/machines,
+    # which the CLI mounts over the install corpus's machines/, so its domains,
+    # schemas and semantics stay the install's. --whole-corpus keeps the install's
+    # corpus and the bundle's whole-corpus fingerprint, for a source that cannot be
+    # cloned (no longer running, or no replica clone).
+    plan = sb.prepare(str(INTERNAL_REGISTRY), args.source, pathlib.Path(args.bundle), args.name,
+                      runtime=args.runtime, clone=not args.whole_corpus)
     name, replica, rt = plan["name"], plan["replica"], plan["runtime"]
     if rt not in ("cpp", "lsp", "scala", "rust"):
         raise SystemExit(f"no replica launch for runtime {rt}")
@@ -1564,7 +1568,7 @@ def cmd_sandbox_prepare(args) -> int:
     write(state / "replica.args", "".join(f"{resolve(str(a), env)}\n" for a in re_def.get("command", [])))
     write(state / "replica.launch", f"IMAGE={image}\nRUNTIME={rt}\nPORT={RE_PORT}\n")
     write_json(state / "plan.json", {k: plan[k] for k in ("name", "runtime", "sourceId", "sourceUuid", "records",
-                                                           "replica")} | {"bundle": args.bundle})
+                                                           "replica", "scope")} | {"bundle": args.bundle})
     print(f"NAME={name}")
     return 0
 
@@ -1652,6 +1656,10 @@ def main(argv: list[str]) -> int:
     sp.add_argument("--from", dest="source", required=True)
     sp.add_argument("--bundle", required=True)
     sp.add_argument("--name", default=None)
+    sp.add_argument("--runtime", choices=("cpp", "lsp", "scala"), default=None,
+                    help="the replica's runtime (default: the source's); a sandbox is one of each")
+    sp.add_argument("--whole-corpus", action="store_true",
+                    help="boot the install's corpus, checked against the bundle's whole-corpus fingerprint")
     sc = sub.add_parser("sandbox-check")
     sc.add_argument("--name", required=True)
     sc.add_argument("--host-url", default=None)

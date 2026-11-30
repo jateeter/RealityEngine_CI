@@ -199,10 +199,12 @@ startUniverse.sh — engine-selectable CI orchestrator
   --no-mcp-http                 Skip RealityEngine MCP Streamable HTTP service startup
   --no-openapi-swagger          Skip OpenAPI/Swagger portal startup
   --warn-only                   Warn on sibling repo version mismatch instead of failing startup
-  --sandbox-from=<id> --bundle=<file>
+  --sandbox-from=<id> --bundle=<file> [--sandbox-runtime=cpp|lsp|scala]
                                 Start nothing; boot a sandboxed replica of instance <id>
-                                of the running universe from a re-kline-bundle/1 of its
-                                near-misses (scripts/sandbox.py up; TLS lane; #605).
+                                of the running universe from a bundle of its near-misses,
+                                on the K-lines' affected machines cloned from <id>; of
+                                its runtime, or --sandbox-runtime's (scripts/sandbox.py up;
+                                TLS lane; #605, #935).
   --kline-capture[=on|off]      Boot every engine with K-line capture on, both halves
                                 (RE klineCapture, PE isreCapture). Default off, or
                                 RE_KLINE_CAPTURE. Either way it is switched at runtime
@@ -256,6 +258,7 @@ for arg in "$@"; do
     --kline-capture=*)     KLINE_CAPTURE="${arg#*=}" ;;
     --sandbox-from=*)      SANDBOX_FROM="${arg#*=}" ;;
     --bundle=*)            SANDBOX_BUNDLE="${arg#*=}" ;;
+    --sandbox-runtime=*)   SANDBOX_RUNTIME="${arg#*=}" ;;
     --dry-run)             DRY_RUN=true ;;
     --help|-h)             print_usage; exit 0 ;;
     *)                     echo "Unknown argument: $arg"; print_usage; exit 2 ;;
@@ -263,9 +266,12 @@ for arg in "$@"; do
 done
 
 # A sandboxed replica of one instance of the running universe (#605): no universe
-# is started or touched. The replica is an RE of the source's runtime with a
-# sandbox lane UUID, its own state and registry, the same corpus and the
-# bundle's near-misses imported read-only (scripts/sandbox.py).
+# is started or touched. The replica is an RE of the source's runtime, or of
+# --sandbox-runtime (a sandbox is one replica of each voter, #935), with a sandbox
+# lane UUID, its own state and registry, the K-lines' affected machines cloned
+# from the source as its corpus (the running corpus's domains, schemas and
+# semantics beside them), and the bundle's near-misses imported read-only
+# (scripts/sandbox.py).
 if [ -n "${SANDBOX_FROM:-}" ]; then
     [ -n "${SANDBOX_BUNDLE:-}" ] || { echo "--sandbox-from needs --bundle=<re-kline-bundle/1 file>" >&2; exit 2; }
     [ "${RE_TLS:-off}" = on ] || { echo "a replica runs on the TLS lane only: RE_TLS=on" >&2; exit 2; }
@@ -280,7 +286,7 @@ if [ -n "${SANDBOX_FROM:-}" ]; then
     export RE_HARNESS_TLS_CERT="${RE_HARNESS_TLS_CERT:-$(_pki chain)}"
     export RE_HARNESS_TLS_KEY="${RE_HARNESS_TLS_KEY:-$(_pki key)}"
     exec python3 "$CI_DIR/scripts/sandbox.py" up --registry "$_registry" --from "$SANDBOX_FROM" \
-        --bundle "$SANDBOX_BUNDLE" --corpus "$_corpus/machines"
+        --bundle "$SANDBOX_BUNDLE" --corpus "$_corpus/machines" ${SANDBOX_RUNTIME:+--runtime "$SANDBOX_RUNTIME"}
 fi
 
 case "$RE_ENGINE"          in ai|cpp|lsp)              ;; *) echo "Bad --re-engine=$RE_ENGINE"; exit 2 ;; esac

@@ -229,7 +229,10 @@ def prepare(registry: str, source_id: str, bundle: Path, name: str | None, runti
     src_uuid = str(header["source"]["instance"]).lower()
     if src_uuid != str(source.get("instance_uuid", "")).lower():
         raise SystemExit(f"the bundle came from {src_uuid}, not {source_id} ({source.get('instance_uuid')})")
-    name = name or f"{source_id}-{header['sha256'][:8]}"
+    # A sandbox is three replicas from one bundle, so a replica of another runtime
+    # carries it in its default name.
+    other = f"-{runtime}" if runtime and runtime != source.get("runtime") else ""
+    name = name or f"{source_id}-{header['sha256'][:8]}{other}"
     if not all(c.isalnum() or c in "-_." for c in name):
         raise SystemExit(f"a replica name is letters, digits, '-', '_' and '.' only: {name!r}")
     state = state_of(name)

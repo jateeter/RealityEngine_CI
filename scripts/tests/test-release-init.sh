@@ -334,8 +334,8 @@ PY
 }
 mkdir -p "$TLSI/state/sandbox/incoming"
 bundle "$TLSI/state/sandbox/incoming/b.jsonl" "$SRC_UUID"
-REINIT_INSTALL="$TLSI" reinit sandbox-prepare --from cpp-1 --bundle "$TLSI/state/sandbox/incoming/b.jsonl" --name t1
-assert_eq "$RC" 0 "sandbox-prepare accepts cpp-1's own bundle"
+REINIT_INSTALL="$TLSI" reinit sandbox-prepare --from cpp-1 --bundle "$TLSI/state/sandbox/incoming/b.jsonl" --name t1 --whole-corpus
+assert_eq "$RC" 0 "sandbox-prepare --whole-corpus accepts cpp-1's own bundle"
 assert_contains "$OUT" "NAME=t1" "and prints the replica's name for the CLI"
 SB="$TLSI/state/sandbox/t1"
 RENV="$(cat "$SB/replica.env" 2>/dev/null)"
@@ -357,6 +357,20 @@ assert_eq "$RC" 1 "a bundle from another instance is refused"
 assert_contains "$OUT" "not cpp-1" "naming the instance"
 REINIT_INSTALL="$TLSI" reinit sandbox-prepare --from cpp-1 --bundle "$TLSI/state/sandbox/incoming/b.jsonl" --name "../x"
 assert_eq "$RC" 1 "a replica name is never a path"
+# By default the replica's corpus is cloned from the source (#935, #943): a source
+# that cannot be reached refuses the replica rather than booting the install's corpus.
+REINIT_INSTALL="$TLSI" reinit sandbox-prepare --from cpp-1 --bundle "$TLSI/state/sandbox/incoming/b.jsonl" --name t4
+assert_eq "$RC" 1 "by default sandbox-prepare clones the K-lines' machines, so an unreachable source is refused"
+assert_contains "$OUT" "GET /api/machines" "naming the request that failed"
+[ ! -f "$TLSI/state/sandbox/t4/plan.json" ]; assert_eq "$?" 0 "and leaves no plan behind"
+AFFECTED="$(python3 -c '
+import importlib.util, sys
+spec = importlib.util.spec_from_file_location("sb", sys.argv[1]); sb = importlib.util.module_from_spec(spec); spec.loader.exec_module(sb)
+recs = [{"format": "re-kline/2", "focal": {"machine": "F"}, "scope": ["F", "S"], "contributors": [{"machine": "C"}]},
+        {"format": "re-kline-event/1", "kline": "x"}]
+print(",".join(sb.affected_machines(recs)), sb.scoped_fingerprint([("b", "2"), ("a", "1")]) == sb.scoped_fingerprint([("a", "1"), ("b", "2")]))
+' "$CI_DIR/scripts/sandbox.py")"
+assert_eq "$AFFECTED" "C,F,S True" "the affected machines are focal, scope and contributors, and the scoped fingerprint is order-free"
 REINIT_INSTALL="$INSTALL" reinit sandbox-prepare --from cpp-1 --bundle "$TLSI/state/sandbox/incoming/b.jsonl" --name t3
 assert_eq "$RC" 1 "an install with TLS off has no replicas"
 assert_contains "$OUT" "TLS only" "and says why"

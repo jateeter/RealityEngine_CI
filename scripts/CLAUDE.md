@@ -422,9 +422,17 @@ run an experiment by hand: `docs/SANDBOX_EXPERIMENTS.md`.
   - every replica recorded K-lines of its own;
   - no voter's K-line store or the instance registry changes;
   - the three replicas agree on every outcome.
-- **The release CLI** (`realityengine sandbox`, `release/init/reinit.py`) still
-  boots the install's corpus: `prepare(..., clone=False)` until #943 lands
-  there.
+- **The release CLI** (`realityengine sandbox up`, `release/init/reinit.py`)
+  works the same way:
+  - `sandbox-prepare` runs on the install's network and clones the affected
+    machines into `<state>/sandbox/<name>/corpus/machines`;
+  - the replica container mounts that directory over the install corpus's
+    `machines/`, so its domains, schemas and semantics stay the install's;
+  - `--runtime` picks the replica's runtime;
+  - `--whole-corpus` keeps the install's corpus and the bundle's whole-corpus
+    fingerprint, for a source that can no longer be cloned (#943).
+
+  `startUniverse.sh --sandbox-from` takes `--sandbox-runtime=` too.
 - **TLS lane only:** without `RE_TLS=on` it reports not-evaluable.
 - `scripts/lib/jcs.py` is RFC 8785 plus the `re-snapshot/1` digest, for a
   restore body the harness builds itself.
