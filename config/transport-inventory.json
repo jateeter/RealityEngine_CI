@@ -4664,6 +4664,44 @@
           ]
         }
       }
+    },
+    {
+      "id": "energy-test-only-projection-worker",
+      "from": "Energy factory observation collector",
+      "to": "isolated Node BEDES projection worker",
+      "protocol": "Bounded length-prefixed JSON over pinned mTLS",
+      "lanes": [
+        "native"
+      ],
+      "owner": "RealityEngine_Machines",
+      "issue": "RealityEngine_Machines#279",
+      "status": "compliant",
+      "mtls": true,
+      "note": "Isolated TEST_ONLY loopback projection link; no deployment or AC40 acceptance claim. CI PKI, bilateral leaf pins, source/profile scope pins and 64 KiB framing. No stdin/plaintext fallback. Wrong pin, unapproved or revoked client, missing certificate, TLS 1.2, AES-128, plaintext, oversized input and worker loss refused. CRLs loaded at worker startup. Reproduce with tools/run_projection_tls_probe.py.",
+      "probe": {
+        "native": {
+          "profileId": "re-transport-2026.11",
+          "at": "2026-12-01T05:21:54.400353+00:00",
+          "run": "energy-projection-tls-test-only",
+          "verdict": "compliant",
+          "mtls": true,
+          "scope": "ISOLATED_TEST_ONLY_SOFTWARE_PEER_NOT_DEPLOYMENT",
+          "endpoints": [
+            {
+              "path": "projection/frame",
+              "version": "TLSv1.3",
+              "cipher": "TLS_AES_256_GCM_SHA384",
+              "group": "X25519MLKEM768",
+              "mtls": "handshake-and-bilateral-certificate-pins",
+              "tls12": "refused",
+              "nonProfileSuite": "refused",
+              "plaintext": "refused",
+              "noClientCertificate": "refused",
+              "revokedClient": "refused"
+            }
+          ]
+        }
+      }
     }
   ]
 }
