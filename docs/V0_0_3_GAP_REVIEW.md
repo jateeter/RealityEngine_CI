@@ -53,6 +53,17 @@ application map is `/Users/johnt/workspace/GitHub/CLAUDE.md`.
 
 ## 3. Scope drift and contradictions: owner decisions needed
 
+**Rulings, 2026-12-02** (owner). These are recorded in `ReleaseRoadmap.md` and
+`OWASP_ACS_ROADMAP.md` (A15, A16).
+- **Item 1:** the ACS Guardian is in v0.0.3, folded into K7/K8.
+- **Item 2:** K14 stands, so Manager hosts no ACS orchestrator or endpoint.
+  Manager#382–#388 are re-homed.
+- **Item 3:** energyInfrastructure moved to Machines `release-v0.0.4`.
+- **Item 4:** CI#851 closed, localOpenClawStack#108 moved to
+  localLangChainStack#16, CI#592 closed.
+- **Items 5 and 6:** item 5 is still open. For item 6, the task table and the
+  v0.0.1 reconciliation are in `ReleaseRoadmap.md`.
+
 1. **ACS Guardian epic (CI#928),** added 2026-11-29/30. About 20 issues:
    Manager#382–#388, CI#929–#934, verdict signing on every engine (CPP#224,
    LSP#218, Scala#237, Rust#94, Go#49), lass#40, localAI#197, Machines#369.
@@ -123,6 +134,18 @@ starts when Phase 2 is frozen.
   Rust#81, and Go#2 where the load baseline covers it.
 
 **Exit:** the milestone holds only in-scope issues, each with a phase.
+
+**Progress, 2026-12-02:**
+- Items 1–4 of § 3 are ruled and applied.
+- CI#728 and #732 are closed on evidence.
+- CI#730, #611 and Rust#81 have status comments that narrow what's left.
+- The v0.0.3 task table (V1–V15) and the v0.0.1 reconciliation are in
+  `ReleaseRoadmap.md`.
+- Still open in Phase 0:
+  - the on-hold rulings (#562, #677, #678, #681);
+  - #611's scope;
+  - confirming B2, B6 and D6;
+  - Go#2, whose remaining routes need checking against its acceptance.
 
 ### Phase 1: release gate and quick fixes
 

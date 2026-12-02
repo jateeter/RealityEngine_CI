@@ -407,6 +407,8 @@ constructing it.
 | K1–K3, K12 | Specification, engine surfaces, A2A extension, conformance kit | CI | A9–A12, B1 | open |
 | K4–K11, K13 | Implementation in each engine's PE (voters, then followers) | each engine | K1–K3, K7, K12 | open |
 | K14 | Operator surface and OpenClaw migration | Manager/CI | K2, K4 | open |
+| A15 | The ACS Guardian epic (#928) is in v0.0.3, folded into K7 (policy, governance port) and K8 (chain, signing), not a separate track. K14 stands: no ACS orchestrator or endpoint in Manager | owner | — | decided 2026-12-02 |
+| A16 | New OpenClaw/ACP work migrates to A2A or closes: #851 (ACP admission proxy) closed for K5 + K7, localOpenClawStack#108 moved to localLangChainStack#16 (K10), #592 closed | owner | — | decided 2026-12-02 |
 | A13 | v0.0.3 compatible service: LangGraph over A2A with LangChain, in the new `localLangChainStack` | owner | — | decided 2026-11-23 |
 | A14 | Serving path: open-source `langgraph` + A2A Python SDK, on the Agent Server's resource model | owner | — | decided 2026-11-23; dependency check, licence inventory and telemetry-off check open in localLangChainStack#2 before release-v0.0.3 |
 | L1 | `localLangChainStack` in the focus set, build control, regression and release | CI | repository created | open: #847; the stack's own work is localLangChainStack#2–#9 |

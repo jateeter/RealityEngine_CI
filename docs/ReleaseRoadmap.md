@@ -1042,6 +1042,65 @@ kept as it stood.
 
   New automated failures and host-update notices are triaged as they come.
 
+- **Scope rulings** (owner, 2026-12-02; from the gap review
+  [`V0_0_3_GAP_REVIEW.md`](V0_0_3_GAP_REVIEW.md), #952):
+  - **The ACS Guardian (#928) is in, folded into the A2A framework's K7 and
+    K8.** It is not a separate track (`OWASP_ACS_ROADMAP.md` A15).
+  - **K14 stands:** no ACS orchestrator or ACS endpoint goes in Manager.
+    Manager#382–#388 are re-homed into K7/K8.
+  - **energyInfrastructure is out.** Machines#264 and EI04–EI24 moved to
+    Machines `release-v0.0.4`.
+  - **New OpenClaw/ACP work migrates to A2A or closes**
+    (`OWASP_ACS_ROADMAP.md` A16):
+    - #851 is closed: the A2A ingress handler (K5) behind the governance port
+      (K7) does admission. This supersedes the 2026-11-23 proxy decision.
+    - localOpenClawStack#108 moved to localLangChainStack#16 (K10).
+    - #592 is closed as done and overtaken.
+  - Still to rule: the on-hold issues #562, #677, #678 and #681, and whether
+    #611's stale-detection script stays in scope.
+
+**`release-v0.0.3` task table** (2026-12-02). Order and exit conditions:
+[`V0_0_3_GAP_REVIEW.md`](V0_0_3_GAP_REVIEW.md) § 5. An item is done on
+evidence, not on a merge.
+
+| ID | Task | Tracking | Phase | Status |
+|---|---|---|---|---|
+| V1 | Scope rulings and milestone cleanup | #952 | 0 | in progress: four rulings recorded 2026-12-02; on-hold items open |
+| V2 | Followers block the release: verdict, exit status, `release-manifest.py` refusal, tests | #842 | 1 | open: condition holds (`20261130T223843Z`), enforcement missing |
+| V3 | Voter defects repeated on all three engines | #674, #691, #692, #693, #697 and their engine issues | 1 | open |
+| V4 | Memory under autopush and full-corpus load | CPP#204, Scala#222, LSP#191 | 1 | open |
+| V5 | Install, uninstall and rollback deficiencies of v0.0.2 | #810, #817, #819, #825–#831, #834, #835 | 1 | open |
+| V6 | Go follower: surface, conformance validation, packaging | Go#2, #9, #14; #838 | 1 | open |
+| V7 | Rust follower: the three remaining surface rows, load baseline | Rust#81, #14 | 1 | open: K-lines and snapshots done |
+| V8 | A2A specification and kit frozen: K1–K3, K7, K8 (with the Guardian), K12, `acs-a2a` | #841, #928 | 2 | open: K1/K3 draft only |
+| V9 | A2A framework in every PE: K4–K11, voters then followers and the TypeScript PE | issues to file in Phase 2 | 3 | not filed |
+| V10 | localLangChainStack in the suite; OpenClaw migration (L1, L2, K14) | #847, localLangChainStack#2–#6, #8, #16 | 3 | open |
+| V11 | Asset workflow and IFRS chain | #715, Machines#240, #229, #231, localAI#160–#163, lass#8, lass#37 | 4 | open |
+| V12 | Transport: release gate on the shared PKI; remaining links | #729, #730, #668, #854 | 4 | open: #728 and #732 closed 2026-12-02 |
+| V13 | Parity discrepancies and full-corpus drift | #677, #678, #681, #686 | 4 | open: on hold pending owner |
+| V14 | Remaining leftovers | gap review § 4 | 4 | open |
+| V15 | Certifying run with followers blocking and `acs-a2a` passing; cut and notes | — | 5 | open |
+
+**Carried from the `release-v0.0.1` task table** (2026-12-02). The table above
+it is kept as it stood.
+- **Confirmed done by the v0.0.2 certification** (`releases/release-v0.0.2.md`):
+  - B1 and B4: images built natively for arm64 from the image catalog;
+  - C1–C4 and C6: release compose, instance registry and UUIDs in containers,
+    installer, persistence, dynamic loading, all on the clean-Mac install;
+  - C5: `INSTALL.md` updated for v0.0.2 (#824);
+  - D3: localAI reaches every engine;
+  - D4: the PIM mirror and the bridge on the install (#808).
+- **Carried as v0.0.3 tasks:**
+  - B3 → #707;
+  - D1 → V4;
+  - D2 → Manager#248, #250;
+  - D5 → #317;
+  - D7: the deployment suite, which v0.0.2 did not certify → V14;
+  - F5: operator guide and released-set smoke → V15.
+- **Still to confirm against the v0.0.2 images:** B2 (self-contained images),
+  B6 (image hygiene) and D6 (release asset checks). Each is confirmed and ticked
+  or carried into V14.
+
 **Gates for `release-v0.0.2`** (owner, 2026-10-29 and 2026-10-30):
 
 - CI#663: Ollama and OpenClaw always updated to current; minimum floors kept,
