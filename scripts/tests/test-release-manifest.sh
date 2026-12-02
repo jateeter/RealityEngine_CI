@@ -375,6 +375,11 @@ add_followers "$TMP/nf-nogo" "$AGREE" -
 refuses "a release without a required follower" "follower go-1: not run" \
   --run-dir "$TMP/green" --images "$TMP/images.json" "${HK[@]}" --native-run-dir "$TMP/nf-nogo" --version release-v9.9.9
 
+make_run "$TMP/nf-old" "completed" "$SHA_A" "$SHA_A" local
+gen --run-dir "$TMP/green" --images "$TMP/images.json" "${HK[@]}" --native-run-dir "$TMP/nf-old" \
+  --version release-v0.0.2 --out "$TMP/old-release.json"
+assert_eq "$CODE" "0" "a release before v0.0.3 is not re-judged by the follower gate (#793 held then)"
+
 make_run "$TMP/native-red" "failed" "$SHA_A" "$SHA_A" local
 refuses "a native lane that did not complete" "native: run native-red status is 'failed'" \
   --run-dir "$TMP/green" --images "$TMP/images.json" "${HK[@]}" --native-run-dir "$TMP/native-red" --version release-v9.9.9
