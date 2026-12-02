@@ -61,7 +61,12 @@ application map is `/Users/johnt/workspace/GitHub/CLAUDE.md`.
 - **Item 3:** energyInfrastructure moved to Machines `release-v0.0.4`.
 - **Item 4:** CI#851 closed, localOpenClawStack#108 moved to
   localLangChainStack#16, CI#592 closed.
-- **Items 5 and 6:** item 5 is still open. For item 6, the task table and the
+- **Item 5 (2026-12-02):**
+  - #562 moved to `release-v0.0.4`.
+  - #678 is ruled: a canonical pick order and a field comparison (#955).
+  - #681 is closed.
+  - #677 is still open.
+- **Item 6:** For item 6, the task table and the
   v0.0.1 reconciliation are in `ReleaseRoadmap.md`.
 
 1. **ACS Guardian epic (CI#928),** added 2026-11-29/30. About 20 issues:
