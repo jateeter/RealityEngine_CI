@@ -65,7 +65,7 @@ application map is `/Users/johnt/workspace/GitHub/CLAUDE.md`.
   - #562 moved to `release-v0.0.4`.
   - #678 is ruled: a canonical pick order and a field comparison (#955).
   - #681 is closed.
-  - #677 is still open.
+  - #677 is ruled: option C, the listing is a catalog of files (#956).
 - **Item 6:** the task table and the
   v0.0.1 reconciliation are in `ReleaseRoadmap.md`.
 

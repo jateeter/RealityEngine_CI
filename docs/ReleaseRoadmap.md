@@ -1063,8 +1063,11 @@ kept as it stood.
       timestamps, clocks and engine-specific content left out. The work is
       #955, RealityEngine_LSP#223 and RealityEngine_Scala#242.
     - #681 is closed, settled by #678.
-  - Still to rule: #677 (`json/list`, a 2-1 split), and whether #611's
-    stale-detection script stays in scope.
+    - #677, option C: `GET /api/machines/json/list` is a catalog of files
+      (`filename`, `relFile` and the semantics fields by path key). The five
+      fields the engines split on are removed. The work is #956, CPP#229,
+      LSP#224, Scala#243, Rust#97 and GO#52.
+  - Still to rule: whether #611's stale-detection script stays in scope.
 
 **`release-v0.0.3` task table** (2026-12-02). Order and exit conditions:
 [`V0_0_3_GAP_REVIEW.md`](V0_0_3_GAP_REVIEW.md) § 5. An item is done on
@@ -1084,7 +1087,7 @@ evidence, not on a merge.
 | V10 | localLangChainStack in the suite; OpenClaw migration (L1, L2, K14) | #847, localLangChainStack#2–#6, #8, #16 | 3 | open |
 | V11 | Asset workflow and IFRS chain | #715, Machines#240, #229, #231, localAI#160–#163, lass#8, lass#37 | 4 | open |
 | V12 | Transport: release gate on the shared PKI; remaining links | #729, #730, #668, #854 | 4 | open: #728 and #732 closed 2026-12-02 |
-| V13 | Parity discrepancies and full-corpus drift | #677, #678, #686 | 4 | open: #678 ruled 2026-12-02 (#955, LSP#223, Scala#242); #677 pending owner |
+| V13 | Parity discrepancies and full-corpus drift | #677, #678, #686 | 4 | open: #678 and #677 ruled 2026-12-02, PRs open (#955, #956 and the engine PRs); #686 open |
 | V14 | Remaining leftovers | gap review § 4 | 4 | open |
 | V15 | Certifying run with followers blocking and `acs-a2a` passing; cut and notes | — | 5 | open |
 
