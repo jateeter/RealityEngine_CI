@@ -33,9 +33,20 @@ four RE-only parity stages, `regression-arbitration-retention.py` and both
 same. Followers are judged only by the follower lane, `follower-conformance.sh
 --follower rust|go` (`rust-conformance.sh` is kept as the Rust name), which runs
 each stage on the voters and then jointly. `regression-test.sh --follower
-rust,go` runs it once per follower. Its verdicts are
-`agrees`, `differs`, `unsupported` and `not-compared`; see
+rust,go` runs it once per follower (the local default; hosted runs rust). Its
+verdicts are `agrees`, `differs`, `unsupported` and `not-compared`; see
 `docs/RUST_VALIDATION_WORKFLOW.md`.
+
+**A follower that does not agree blocks** (#842, owner 2026-11-22).
+`lib/follower_gate.py` is the one reading of the verdicts:
+- **A run** fails as `follower:<id>` on `differs`, `unsupported`, or a lane
+  exit other than 0. `not-compared` is not the follower's failure: either the
+  voters split, which fails their own stage, or the lane skipped the stage.
+- **A release** (`release-manifest.py`, native lane) is strict:
+  - rust-1 and go-1 must both have run;
+  - every stage must be `agrees`.
+- **The TypeScript PE is not gated here.** The owner decides its deviations
+  case by case.
 
 ## The CES contract
 

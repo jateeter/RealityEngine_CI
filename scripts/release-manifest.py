@@ -245,6 +245,11 @@ REQUIRED_STAGES = (
     "healthkit-bridge",
 )
 CERTIFYING_LANE = "local-containerized"
+# The followers run only beside native engines, so the native lane carries
+# their verdicts. A release needs every one of them to agree on every stage it
+# ran (#842, owner 2026-11-22; lib/follower_gate.py).
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
+import follower_gate  # noqa: E402
 NATIVE_LANE = "local"
 DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
@@ -296,6 +301,10 @@ def lane_evidence(run_dir: Path, omissions: dict[str, str]) -> dict[str, Any]:
         "engineSpec": run.get("engineSpec", ""),
         "stageResults": results,
         "omissions": {k: v for k, v in omissions.items() if k in results},
+        "followers": {
+            fid: {"stages": block.get("stages") or {}, "laneExit": block.get("laneExit")}
+            for fid, block in follower_gate.collect(run_dir).items()
+        },
     }
 
 
@@ -390,6 +399,11 @@ def eligibility(manifest: dict[str, Any]) -> list[str]:
     native = certified.get("native")
     if native:
         problems += lane_problems("native", native, NATIVE_LANE)
+        # Followers block the release (#842): each required follower agrees
+        # on every stage of the native run.
+        for fid, why in follower_gate.problems(native.get("followers") or {}, strict=True,
+                                               required=follower_gate.RELEASE_FOLLOWERS):
+            problems.append(f"native: follower {fid}: {why} (#842)")
         drift = native.get("drift") or {}
         for name, entry in sorted(drift.items()):
             if not entry.get("reason"):

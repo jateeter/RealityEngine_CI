@@ -323,7 +323,24 @@ refuses "a failed stage report" "report mcp-smoke is failed" \
 refuses "a release without the native lane" "the native lane is missing" \
   --run-dir "$TMP/green" --images "$TMP/images.json" "${HK[@]}" --version release-v9.9.9
 
+# The followers run beside the native engines; a release needs each to agree
+# on every stage it ran (#842).
+add_followers() {  # add_followers <run dir> <rust stages json> <go stages json|-> [rust exit] [go exit]
+  local dir="$1"
+  : > "$dir/reports/follower-results.tsv"
+  mkdir -p "$dir/reports/follower-rust"
+  echo "{\"follower\":\"rust-1\",\"stages\":$2}" > "$dir/reports/follower-rust/summary.json"
+  printf 'rust-1\t%s\n' "${4:-0}" >> "$dir/reports/follower-results.tsv"
+  if [ "$3" != "-" ]; then
+    mkdir -p "$dir/reports/follower-go"
+    echo "{\"follower\":\"go-1\",\"stages\":$3}" > "$dir/reports/follower-go/summary.json"
+    printf 'go-1\t%s\n' "${5:-0}" >> "$dir/reports/follower-results.tsv"
+  fi
+}
+AGREE='{"trajectory":"agrees","export":"agrees","reset-contract":"agrees"}'
+
 make_run "$TMP/native" "completed" "$SHA_A" "$SHA_A" local
+add_followers "$TMP/native" "$AGREE" "$AGREE"
 gen --run-dir "$TMP/green" --images "$TMP/images.json" "${HK[@]}" --native-run-dir "$TMP/native" \
   --version release-v9.9.9 --out "$TMP/release.json"
 assert_eq "$CODE" "0" "a release with both lanes generates"
@@ -332,11 +349,38 @@ OUT="$(python3 "$TOOL" check --manifest "$TMP/release.json" 2>&1)"; CODE=$?
 assert_eq "$CODE" "0" "check accepts the release"
 assert_contains "$OUT" "native run native" "check names both lanes"
 
+echo "followers block the release (#842)"
+make_run "$TMP/nf-differs" "completed" "$SHA_A" "$SHA_A" local
+add_followers "$TMP/nf-differs" '{"trajectory":"differs","export":"agrees"}' "$AGREE" 1
+refuses "a follower that differs" "follower rust-1: trajectory: differs" \
+  --run-dir "$TMP/green" --images "$TMP/images.json" "${HK[@]}" --native-run-dir "$TMP/nf-differs" --version release-v9.9.9
+
+make_run "$TMP/nf-unsup" "completed" "$SHA_A" "$SHA_A" local
+add_followers "$TMP/nf-unsup" "$AGREE" '{"trajectory":"agrees","export":"unsupported"}'
+refuses "a follower that is unsupported on a stage" "follower go-1: export: unsupported" \
+  --run-dir "$TMP/green" --images "$TMP/images.json" "${HK[@]}" --native-run-dir "$TMP/nf-unsup" --version release-v9.9.9
+
+make_run "$TMP/nf-unavail" "completed" "$SHA_A" "$SHA_A" local
+add_followers "$TMP/nf-unavail" "$AGREE" '{}' 0 3
+refuses "a follower lane that was unavailable" "follower go-1: follower lane exit 3 (unavailable)" \
+  --run-dir "$TMP/green" --images "$TMP/images.json" "${HK[@]}" --native-run-dir "$TMP/nf-unavail" --version release-v9.9.9
+
+make_run "$TMP/nf-nocompare" "completed" "$SHA_A" "$SHA_A" local
+add_followers "$TMP/nf-nocompare" '{"trajectory":"agrees","mqtt-yuma":"not-compared"}' "$AGREE"
+refuses "a follower stage nobody compared" "follower rust-1: mqtt-yuma: not-compared" \
+  --run-dir "$TMP/green" --images "$TMP/images.json" "${HK[@]}" --native-run-dir "$TMP/nf-nocompare" --version release-v9.9.9
+
+make_run "$TMP/nf-nogo" "completed" "$SHA_A" "$SHA_A" local
+add_followers "$TMP/nf-nogo" "$AGREE" -
+refuses "a release without a required follower" "follower go-1: not run" \
+  --run-dir "$TMP/green" --images "$TMP/images.json" "${HK[@]}" --native-run-dir "$TMP/nf-nogo" --version release-v9.9.9
+
 make_run "$TMP/native-red" "failed" "$SHA_A" "$SHA_A" local
 refuses "a native lane that did not complete" "native: run native-red status is 'failed'" \
   --run-dir "$TMP/green" --images "$TMP/images.json" "${HK[@]}" --native-run-dir "$TMP/native-red" --version release-v9.9.9
 
 make_run "$TMP/native-drift" "completed" "$SHA_A" "$SHA_A" local "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+add_followers "$TMP/native-drift" "$AGREE" "$AGREE"
 refuses "a native lane at other commits, undecided" "RepoB ran at eeeeeeeeeeee, not the pin" \
   --run-dir "$TMP/green" --images "$TMP/images.json" "${HK[@]}" --native-run-dir "$TMP/native-drift" --version release-v9.9.9
 gen --run-dir "$TMP/green" --images "$TMP/images.json" "${HK[@]}" --native-run-dir "$TMP/native-drift" \
