@@ -66,7 +66,7 @@ application map is `/Users/johnt/workspace/GitHub/CLAUDE.md`.
   - #678 is ruled: a canonical pick order and a field comparison (#955).
   - #681 is closed.
   - #677 is still open.
-- **Item 6:** For item 6, the task table and the
+- **Item 6:** the task table and the
   v0.0.1 reconciliation are in `ReleaseRoadmap.md`.
 
 1. **ACS Guardian epic (CI#928),** added 2026-11-29/30. About 20 issues:
