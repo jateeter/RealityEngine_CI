@@ -426,6 +426,7 @@ FOLLOWER_RESULT_LINES = {
     "machine-set": "machine-set-parity",
     "export": "export-parity",
     "engine-process": "engine-process-parity",
+    "machine-output": "machine-output-parity",
     "pe-step-contract": "pe-step-contract",
     "escalation-dispatch": "escalation-dispatch",
     "arbitration-retention": "arbitration-retention",

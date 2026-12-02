@@ -593,6 +593,9 @@ jobs:
       - name: Run conformance follower unit tests
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-followers.sh
+      - name: Run machine output parity unit tests
+        working-directory: RealityEngine_CI
+        run: bash scripts/tests/test-machine-output-parity.sh
 
       - name: Run parity source census unit tests
         working-directory: RealityEngine_CI
