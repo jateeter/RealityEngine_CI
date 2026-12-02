@@ -1636,6 +1636,36 @@ step this way. `regression-arbitration-retention.py` is the acceptance stage.
 | GET | `/api/buses/semantic` | ✓ | ✓ | ✓ |
 | GET | `/api/buses/semantic/:id` | ✓ | ✓ | ✓ |
 
+#### The corpus file catalog: `GET /api/machines/json/list`
+
+It lists the machine files of the corpus on disk, recursively, `domains/`
+included. It is a catalog of **files** and never opens one (owner ruling,
+2026-12-02, RealityEngine_CI#677, option C):
+
+```json
+{ "machines": [
+  { "filename": "AGX001_aquaculture-water-quality-stability.json",
+    "relFile": "domains/agriculture/AGX001_aquaculture-water-quality-stability.json",
+    "semanticsIri": "…", "semanticsHash": "…" } ] }
+```
+
+| key | value |
+|---|---|
+| `filename` | the file's base name |
+| `relFile` | its path under the machines directory, `/`-separated (the corpus-addressing contract) |
+| `semanticsIri`, `semanticsHash` | the corpus semantics manifest entry's `iri` and `sha256`, present only when the manifest has the file |
+
+**The manifest lookup is by path:** `relFile` without `.json`, with a leading
+`domains/` removed, and prefixed `core/` when it has none
+(`domains/agriculture/X.json` → `agriculture/X`, `X.json` → `core/X`). Never
+by machine name, which would need the file opened.
+
+**There are no other keys.** `name`, `description`, `version`, `metadata` and
+`sequenceCount` were removed from every runtime. C++ and LSP filled them with
+placeholders (the stem, `""`, `"1.0.0"`, `{}`, `0`), and Scala read the file, so
+the engines split 2-1 on all five. A machine's own fields come from
+`GET /api/machines` (loaded) or `GET /api/machines/json/:name` (on disk).
+
 ### Cloneable machines
 
 Owner design, 2026-11-06 (localAssetStorageStack#8, RealityEngine_CI#713). A
