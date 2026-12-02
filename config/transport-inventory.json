@@ -4702,6 +4702,86 @@
           ]
         }
       }
+    },
+    {
+      "id": "energy-test-only-lsp-worker",
+      "from": "Energy TEST_ONLY authenticated observation owner",
+      "to": "isolated native Lisp candidate worker",
+      "protocol": "Bounded native frame and live owner RPC over pinned mTLS",
+      "lanes": [
+        "native"
+      ],
+      "owner": "RealityEngine_Machines",
+      "issue": "RealityEngine_Machines#279",
+      "status": "compliant",
+      "mtls": true,
+      "note": "ISOLATED TEST_ONLY software workers; not a deployed engine/operating service or full participant-identity qualification. Worker initiates TLS to the owner, verifying CA/IP/server leaf pin; owner verifies the worker leaf pin. Owner sends only verified signed-acquisition projections and answers live durable-authority checks. No stdio/plaintext frame fallback or automatic replay. Native wrong-pin/revoked-client tests and owner-listener adversarial certificate/TLS/plaintext fixtures refuse access. CRLs load on context startup; dynamic owner revocation is checked at use. Reproduce Machines tools/run_authenticated_voter_workers.py with --test-only and explicit sibling/compiler/PKI/work paths. No integrated acceptance-case PASS.",
+      "probe": {
+        "native": {
+          "profileId": "re-transport-2026.11",
+          "at": "2026-12-02T16:37:20.552395+00:00",
+          "run": "energy-authenticated-native-workers-test-only",
+          "verdict": "compliant",
+          "mtls": true,
+          "scope": "ISOLATED_TEST_ONLY_SOFTWARE_PEER_NOT_DEPLOYMENT",
+          "endpoints": [
+            {
+              "path": "native-owner-rpc/lsp",
+              "version": "TLSv1.3",
+              "cipher": "TLS_AES_256_GCM_SHA384",
+              "group": "X25519MLKEM768",
+              "mtls": "handshake-and-bilateral-certificate-pins",
+              "tls12": "refused",
+              "nonProfileSuite": "refused",
+              "plaintext": "refused",
+              "noClientCertificate": "refused",
+              "revokedClient": "refused",
+              "unauthorizedClient": "refused",
+              "wrongServerPin": "refused"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "energy-test-only-scala-worker",
+      "from": "Energy TEST_ONLY authenticated observation owner",
+      "to": "isolated native Scala candidate worker",
+      "protocol": "Bounded native frame and live owner RPC over pinned mTLS",
+      "lanes": [
+        "native"
+      ],
+      "owner": "RealityEngine_Machines",
+      "issue": "RealityEngine_Machines#279",
+      "status": "compliant",
+      "mtls": true,
+      "note": "ISOLATED TEST_ONLY software workers; not a deployed engine/operating service or full participant-identity qualification. Worker initiates TLS to the owner, verifying CA/IP/server leaf pin; owner verifies the worker leaf pin. Owner sends only verified signed-acquisition projections and answers live durable-authority checks. No stdio/plaintext frame fallback or automatic replay. Native wrong-pin/revoked-client tests and owner-listener adversarial certificate/TLS/plaintext fixtures refuse access. CRLs load on context startup; dynamic owner revocation is checked at use. Reproduce Machines tools/run_authenticated_voter_workers.py with --test-only and explicit sibling/compiler/PKI/work paths. No integrated acceptance-case PASS.",
+      "probe": {
+        "native": {
+          "profileId": "re-transport-2026.11",
+          "at": "2026-12-02T16:37:20.552395+00:00",
+          "run": "energy-authenticated-native-workers-test-only",
+          "verdict": "compliant",
+          "mtls": true,
+          "scope": "ISOLATED_TEST_ONLY_SOFTWARE_PEER_NOT_DEPLOYMENT",
+          "endpoints": [
+            {
+              "path": "native-owner-rpc/scala",
+              "version": "TLSv1.3",
+              "cipher": "TLS_AES_256_GCM_SHA384",
+              "group": "X25519",
+              "mtls": "handshake-and-bilateral-certificate-pins",
+              "tls12": "refused",
+              "nonProfileSuite": "refused",
+              "plaintext": "refused",
+              "noClientCertificate": "refused",
+              "revokedClient": "refused",
+              "unauthorizedClient": "refused",
+              "wrongServerPin": "refused"
+            }
+          ]
+        }
+      }
     }
   ]
 }

@@ -1340,6 +1340,60 @@
           "none": "isolated TEST_ONLY native software peer; no release service"
         }
       }
+    },
+    {
+      "id": "energy-test-only-lsp-worker",
+      "name": "Energy TEST_ONLY authenticated Lisp native worker",
+      "kind": "source",
+      "repo": "RealityEngine_Machines",
+      "links": [
+        "energy-test-only-lsp-worker"
+      ],
+      "lanes": {
+        "native": {
+          "source": "RealityEngine_Machines",
+          "artifacts": [
+            "machine_factory/domains/energyInfrastructure/tools/tls_native_worker.py",
+            "machine_factory/domains/energyInfrastructure/tools/voter_bridge/worker.lisp",
+            "machine_factory/domains/energyInfrastructure/tools/voter_gate/gate.lisp",
+            "machine_factory/domains/energyInfrastructure/tools/run_authenticated_voter_workers.py",
+            "machine_factory/domains/energyInfrastructure/tools/build_voter_workers.py"
+          ]
+        },
+        "docker": {
+          "none": "isolated TEST_ONLY native worker; no Docker service"
+        },
+        "release": {
+          "none": "isolated TEST_ONLY native worker; no released service"
+        }
+      }
+    },
+    {
+      "id": "energy-test-only-scala-worker",
+      "name": "Energy TEST_ONLY authenticated Scala native worker",
+      "kind": "source",
+      "repo": "RealityEngine_Machines",
+      "links": [
+        "energy-test-only-scala-worker"
+      ],
+      "lanes": {
+        "native": {
+          "source": "RealityEngine_Machines",
+          "artifacts": [
+            "machine_factory/domains/energyInfrastructure/tools/tls_native_worker.py",
+            "machine_factory/domains/energyInfrastructure/tools/voter_bridge/Worker.scala",
+            "machine_factory/domains/energyInfrastructure/tools/voter_gate/ObservationGate.scala",
+            "machine_factory/domains/energyInfrastructure/tools/run_authenticated_voter_workers.py",
+            "machine_factory/domains/energyInfrastructure/tools/build_voter_workers.py"
+          ]
+        },
+        "docker": {
+          "none": "isolated TEST_ONLY native worker; no Docker service"
+        },
+        "release": {
+          "none": "isolated TEST_ONLY native worker; no released service"
+        }
+      }
     }
   ],
   "linksServed": {
@@ -1619,6 +1673,12 @@
     ],
     "energy-test-only-projection-worker": [
       "energy-test-only-projection-worker"
+    ],
+    "energy-test-only-lsp-worker": [
+      "energy-test-only-lsp-worker"
+    ],
+    "energy-test-only-scala-worker": [
+      "energy-test-only-scala-worker"
     ]
   },
   "unpinned": [
