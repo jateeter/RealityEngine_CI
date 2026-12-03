@@ -117,6 +117,9 @@ export RE_FREE_PORTS
 SCALA_PE_BASE="${SCALA_PE_BASE:-5000}"
 CPP_PE_BASE="${CPP_PE_BASE:-5300}"
 LSP_PE_BASE="${LSP_PE_BASE:-5600}"
+# The followers (RealityEngine_CI#963): never voters, started after them.
+RUST_PE_BASE="${RUST_PE_BASE:-5800}"
+GO_PE_BASE="${GO_PE_BASE:-5850}"
 MQTT_BROKER_URL_OVERRIDE=""
 MQTT_MAPPINGS_OVERRIDE=""
 OPENCLAW="${OPENCLAW:-auto}"       # auto | yes | no
@@ -178,6 +181,10 @@ startUniverse.sh — engine-selectable CI orchestrator
   --engines=SPEC                Multi-engine native mode.  SPEC is a comma-separated list of
                                 <runtime>:<count> pairs, e.g. --engines=scala:2,cpp:1
                                 Spawns N native instances of each runtime on distinct ports.
+                                Runtimes: scala, cpp, lsp (voters); rust, go (followers,
+                                role follower, never a vote; started after the voters by
+                                scripts/engine-instance.sh, which also adds or removes one
+                                in a running universe — RealityEngine_CI#963).
                                 Infrastructure (Loki/Qdrant/Redis) still starts via Docker.
                                 Registry served at http://<HOST_IP>:5999/re-registry.json (an OS-assigned
                                 port under --free-ports; the address in use is
@@ -2009,6 +2016,8 @@ if [ "$MULTI_ENGINE_MODE" = true ]; then
             scala) _pf_base_pe=$SCALA_PE_BASE; _pf_base_re=$(( SCALA_PE_BASE + 1 )) ;;
             cpp)   _pf_base_pe=$CPP_PE_BASE;   _pf_base_re=$(( CPP_PE_BASE + 1 )); _pf_has_cpp=true ;;
             lsp)   _pf_base_pe=$LSP_PE_BASE;   _pf_base_re=$(( LSP_PE_BASE + 1 )); _pf_has_lsp=true ;;
+            rust)  _pf_base_pe=$RUST_PE_BASE;  _pf_base_re=$(( RUST_PE_BASE + 1 )) ;;
+            go)    _pf_base_pe=$GO_PE_BASE;    _pf_base_re=$(( GO_PE_BASE + 1 )) ;;
             *) continue ;;
         esac
         for (( _pf_i=1; _pf_i<=_pf_ct; _pf_i++ )); do
@@ -2201,7 +2210,7 @@ if [ "$DRY_RUN" = true ]; then
         echo ""
         echo "  Instances that would spawn:"
         IFS=',' read -ra _dr_specs <<< "$ENGINES"
-        _dr_idx_s=0; _dr_idx_c=0; _dr_idx_l=0
+        _dr_idx_s=0; _dr_idx_c=0; _dr_idx_l=0; _dr_idx_r=0; _dr_idx_g=0
         for _dr_spec in "${_dr_specs[@]}"; do
             _dr_rt=$(echo "$_dr_spec" | cut -d: -f1 | tr -d ' ')
             _dr_ct=$(echo "$_dr_spec" | cut -d: -f2 | tr -d ' ')
@@ -2210,6 +2219,8 @@ if [ "$DRY_RUN" = true ]; then
                 scala) _dr_base_pe=$SCALA_PE_BASE; _dr_base_re=$(( SCALA_PE_BASE + 1 )) ;;
                 cpp)   _dr_base_pe=$CPP_PE_BASE;   _dr_base_re=$(( CPP_PE_BASE + 1 ))   ;;
                 lsp)   _dr_base_pe=$LSP_PE_BASE;   _dr_base_re=$(( LSP_PE_BASE + 1 ))   ;;
+                rust)  _dr_base_pe=$RUST_PE_BASE;  _dr_base_re=$(( RUST_PE_BASE + 1 ))  ;;
+                go)    _dr_base_pe=$GO_PE_BASE;    _dr_base_re=$(( GO_PE_BASE + 1 ))    ;;
                 *) continue ;;
             esac
             for (( _dr_i=1; _dr_i<=_dr_ct; _dr_i++ )); do
@@ -2217,6 +2228,8 @@ if [ "$DRY_RUN" = true ]; then
                     scala) _dr_idx_s=$((_dr_idx_s+1)); _dr_idx=$_dr_idx_s ;;
                     cpp)   _dr_idx_c=$((_dr_idx_c+1)); _dr_idx=$_dr_idx_c ;;
                     lsp)   _dr_idx_l=$((_dr_idx_l+1)); _dr_idx=$_dr_idx_l ;;
+                    rust)  _dr_idx_r=$((_dr_idx_r+1)); _dr_idx=$_dr_idx_r ;;
+                    go)    _dr_idx_g=$((_dr_idx_g+1)); _dr_idx=$_dr_idx_g ;;
                 esac
                 # The preview duplicates the deterministic arithmetic rather
                 # than calling allocate_ports, because a dry run must not claim
@@ -2233,11 +2246,16 @@ if [ "$DRY_RUN" = true ]; then
                     scala) _dr_dir="$SCALA_DIR" ;;
                     cpp)   _dr_dir="$CPP_DIR" ;;
                     lsp)   _dr_dir="$LSP_DIR" ;;
-                    *)     _dr_dir="?" ;;
+                    *)     _dr_dir="" ;;
                 esac
-                printf "    %-16s RE=%-6s PE=%-6s start.sh=%s\n" \
-                    "${_dr_rt}-${_dr_idx}" "$HOST_IP:$_dr_re" "$HOST_IP:$_dr_pe" \
-                    "$_dr_dir/start.sh"
+                if [ -n "$_dr_dir" ]; then
+                    printf "    %-16s RE=%-6s PE=%-6s start.sh=%s\n" \
+                        "${_dr_rt}-${_dr_idx}" "$HOST_IP:$_dr_re" "$HOST_IP:$_dr_pe" \
+                        "$_dr_dir/start.sh"
+                else
+                    printf "    %-16s RE=%-6s PE=%-6s follower via scripts/engine-instance.sh\n" \
+                        "${_dr_rt}-${_dr_idx}" "$HOST_IP:$_dr_re" "$HOST_IP:$_dr_pe"
+                fi
             done
         done
         printf "  %-28s %s\n" "Registry" "$(lane_tls_scheme)://$HOST_IP:${REGISTRY_PORT}/re-registry.json"
@@ -2559,6 +2577,7 @@ if [ "$MULTI_ENGINE_MODE" = true ]; then
 
     # Parse --engines=scala:2,cpp:1 and spawn each set of instances
     INSTANCE_IDX_SCALA=0; INSTANCE_IDX_CPP=0; INSTANCE_IDX_LSP=0
+    _FOLLOWER_SPAWNS=()
     IFS=',' read -ra _ENGINE_SPECS <<< "$ENGINES"
     for _spec in "${_ENGINE_SPECS[@]}"; do
         _runtime=$(echo "$_spec" | cut -d: -f1 | tr -d ' ')
@@ -2583,9 +2602,28 @@ if [ "$MULTI_ENGINE_MODE" = true ]; then
                     INSTANCE_IDX_LSP=$(( INSTANCE_IDX_LSP + 1 ))
                     spawn_lsp_instance "lsp-${INSTANCE_IDX_LSP}" "$INSTANCE_IDX_LSP"
                 done ;;
+            rust|go)
+                # Followers (RealityEngine_CI#963), started once every voter is
+                # up: a follower takes the voters' width and never votes.
+                for (( _i=1; _i<=_count; _i++ )); do
+                    _FOLLOWER_SPAWNS+=("$_runtime")
+                done ;;
             *)
                 die "Unknown runtime in --engines spec: '$_runtime'" ;;
         esac
+    done
+
+    # The followers: built through CI, started and registered with role
+    # follower by the launch hook, the same code Manager's settings call and the
+    # follower lane uses (lib/follower-instance.sh). Every comparison drops them
+    # (lib/followers.py voters()), so they change no 3-of-3 result.
+    for _f_runtime in ${_FOLLOWER_SPAWNS[@]+"${_FOLLOWER_SPAWNS[@]}"}; do
+        info "Spawning a $_f_runtime follower (scripts/engine-instance.sh)"
+        RE_TLS="${RE_TLS:-off}" RE_FREE_PORTS="$RE_FREE_PORTS" \
+            "$CI_DIR/scripts/engine-instance.sh" add "$_f_runtime" --corpus "$MACHINES_DIR/machines" \
+            > "/tmp/engine-instance-${_f_runtime}.out" 2> "/tmp/engine-instance-${_f_runtime}.log" \
+            || die "$_f_runtime follower did not start — log: /tmp/engine-instance-${_f_runtime}.log"
+        ok "$(cat "/tmp/engine-instance-${_f_runtime}.out")"
     done
 
     # Generate nginx upstreams from registry (for Docker TLS proxy if running)

@@ -229,8 +229,8 @@ def instances_from_registry(url: str) -> list[Json]:
         raise SystemExit(f"instance registry {url} returned {status}")
     out = []
     for entry in payload.get("instances", []):
-        if entry.get("status") != "running":
-            continue
+        if entry.get("status") != "running" or entry.get("role") == "follower":
+            continue  # a follower is never a vote (QUORUM_CONTRACT.md §1, #963)
         out.append({"id": entry["id"], "re": entry["re_url"], "pe": entry["pe_url"]})
     return out
 

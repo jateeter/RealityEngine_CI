@@ -177,6 +177,8 @@ def load_instances(registry_path: Path) -> list[dict[str, str]]:
     document = json.loads(registry_path.read_text(encoding="utf-8"))
     out = []
     for instance in document.get("instances", []):
+        if instance.get("role") == "follower":
+            continue  # never a vote (QUORUM_CONTRACT.md §1, #963)
         # The registry writes snake_case: re_url / pe_url. This read camelCase,
         # which yielded empty strings and produced `unknown url type:
         # '/api/arbitration'` on the first real run. It passed locally because

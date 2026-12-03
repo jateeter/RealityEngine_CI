@@ -37,6 +37,16 @@ rust,go` runs it once per follower (the local default; hosted runs rust). Its
 verdicts are `agrees`, `differs`, `unsupported` and `not-compared`; see
 `docs/RUST_VALIDATION_WORKFLOW.md`.
 
+**A universe can publish followers** (#963). `startUniverse.sh
+--engines=…,rust:N,go:N` and the launch hook `engine-instance.sh add rust|go` /
+`remove <id>` (what Manager's Visualizer Settings call) register them in the
+published instance registry with `role: follower`. All three start a follower
+through `lib/follower-instance.sh`, the single copy of its build and launch.
+So every comparison stage, Python or shell, drops `role: follower` from the
+instance data it is handed (`test-engine-instance.sh` holds them to it), and
+the follower lane leaves the universe's own followers out of its joint run.
+Stopping one removes its K-line store until release-v0.0.3.
+
 **A follower that does not agree blocks** (#842, owner 2026-11-22).
 `lib/follower_gate.py` is the one reading of the verdicts:
 - **A run** fails as `follower:<id>` on `differs`, `unsupported`, or a lane

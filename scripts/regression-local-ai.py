@@ -162,7 +162,7 @@ def load_instances(registry: Path) -> list[dict[str, str]]:
     return [
         {"id": i.get("id", ""), "runtime": i.get("runtime", ""), "pe_url": i.get("pe_url", "")}
         for i in payload.get("instances", [])
-        if i.get("pe_url")
+        if i.get("pe_url") and i.get("role") != "follower"  # never a vote (QUORUM_CONTRACT.md §1, #963)
     ]
 
 

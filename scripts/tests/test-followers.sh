@@ -308,7 +308,10 @@ grep -q 'go-1 unavailable' "$TMP/lane.out" && ok "go-1's unavailable names go-1"
 expect "go-1 on a TLS lane with no universe is unavailable" 3 \
   "$(RE_TLS=on RE_PKI_DIR="$TMP/pki" lane --follower go --registry "$TMP/none.json")"
 ! grep -q 'cannot yet' "$TMP/lane.out" && ok "go-1 is not refused for TLS on a TLS lane" || bad "go-1 is still refused for TLS on a TLS lane"
-grep -q 'FRONTED=true' "$LANE" && grep -q 'tls_front.py' "$LANE" \
+# The launch is lib/follower-instance.sh's, shared with --engines and the
+# launch hook (#963): go is fronted there, and the lane starts it through it.
+FI="$CI_DIR/scripts/lib/follower-instance.sh"
+grep -q 'FOLLOWER_FRONTED=true' "$FI" && grep -q 'tls_front.py' "$FI" && grep -q 'follower_start' "$LANE" \
   && ok "the lane fronts go-1's listeners with tls_front.py" || bad "the lane does not front go-1"
 python3 "$CI_DIR/scripts/tests/test_tls_front.py" >"$TMP/front.out" 2>&1 \
   && ok "tls_front.py holds the profile and refuses what it must" || { bad "tls_front.py tests failed"; cat "$TMP/front.out"; }

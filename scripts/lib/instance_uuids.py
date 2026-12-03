@@ -38,6 +38,7 @@ from one universe to the next.
                                              except those whose lock is held or whose
                                              UUID is leased (stopUniverse.sh's default
                                              until release-v0.0.3, owner 2026-12-02)
+    instance_uuids.py purge-kline <uuid>       the same for one instance's store
     instance_uuids.py docker-env <id>        allocate docker/<id> and write the env
                                              file its compose service loads;
                                              <id>/pe for its PE (<id>.pe.env)
@@ -343,7 +344,7 @@ def kline_parent() -> Path:
     return Path(os.environ.get("INSTANCE_KLINE_DIR") or clock_dir().parent / "klines")
 
 
-def purge_klines(parent: Path | None = None) -> tuple[list[str], list[str]]:
+def purge_klines(parent: Path | None = None, only: str | None = None) -> tuple[list[str], list[str]]:
     """Remove every instance's K-line store under `parent` except those in use.
 
     Owner ruling 2026-12-02: until release-v0.0.3 the K-line store is removed by
@@ -351,6 +352,8 @@ def purge_klines(parent: Path | None = None) -> tuple[list[str], list[str]]:
     held or its UUID is leased by a starting universe (another universe may be
     running, #637). Only UUID-named directories are touched; the archive
     ($RE_KLINE_ARCHIVE_DIR) and the ISRE stores are not. Returns (removed, kept).
+    `only` limits it to one instance's store: a follower stopped on its own
+    (scripts/engine-instance.sh remove, RealityEngine_CI#963).
     """
     import shutil
     parent = parent or kline_parent()
@@ -366,6 +369,8 @@ def purge_klines(parent: Path | None = None) -> tuple[list[str], list[str]]:
     removed, kept = [], []
     for entry in sorted(parent.iterdir()):
         if not entry.is_dir() or entry.is_symlink() or not UUID_DIR.match(entry.name):
+            continue
+        if only is not None and entry.name != only:
             continue
         if entry.name in busy:
             kept.append(entry.name)
@@ -394,6 +399,13 @@ def main(argv: list[str]) -> int:
         return 0
     if len(argv) in (1, 2) and argv[0] == "purge-klines":
         removed, kept = purge_klines(Path(argv[1]) if len(argv) == 2 else None)
+        for uuid in removed:
+            print("removed", uuid)
+        for uuid in kept:
+            print("kept", uuid, "(in use)")
+        return 0
+    if len(argv) == 2 and argv[0] == "purge-kline":
+        removed, kept = purge_klines(only=argv[1])
         for uuid in removed:
             print("removed", uuid)
         for uuid in kept:
