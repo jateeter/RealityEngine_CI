@@ -225,4 +225,17 @@ registry_set_field "$ID" pid_fronts "$fronts" || finish 1 "$ID: its front pids c
 # `remove` stops it.
 STARTED_PIDS=()
 registry_set_allocation "$([ "$RE_FREE_PORTS" = true ] && echo free || echo deterministic)" 100 || true
-finish 0 "$ID started as a follower: RE $FS_RE_URL, PE $FS_PE_URL" "$(registry_get "$ID")"
+
+# localAI's slice (#969): localAIStack declared its machines and sensors in the
+# engines its instance registry listed when its API started. This instance
+# joined after, so it is brought into the slice as the voters hold it. The
+# instance stays registered either way; the result is in the message.
+SLICE_DIR="${RE_FOLLOWER_LOG_DIR:-/tmp}/$ID-localai-slice"
+slice_rc=0
+follower_localai_slice "$ID" "$RUNTIME" "$FS_RE_URL" "$FS_PE_URL" "$UUID" "$REGISTRY_FILE" "$SLICE_DIR" "$HOST_IP" >&2 || slice_rc=$?
+case "$slice_rc" in
+    0) slice_note="; localAI's slice as the voters hold it" ;;
+    2) slice_note="; no localAI is running, so it holds no localai/* slice" ;;
+    *) slice_note="; its localAI slice differs from the voters' (see $SLICE_DIR)" ;;
+esac
+finish 0 "$ID started as a follower: RE $FS_RE_URL, PE $FS_PE_URL$slice_note" "$(registry_get "$ID")"

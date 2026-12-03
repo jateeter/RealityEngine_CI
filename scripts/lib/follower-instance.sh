@@ -29,6 +29,8 @@
 #       Returns 1, having stopped whatever it started, when either half does
 #       not answer /api/health. Processes are detached (nohup), so a caller
 #       that wants them gone on exit stops them itself.
+#   follower_localai_slice ID RUNTIME RE_URL PE_URL UUID REGISTRY OUT_DIR [HOST]
+#       bring a follower into localAIStack's slice as the voters hold it (#969)
 
 follower_spec() {
     case "$1" in
@@ -211,4 +213,153 @@ follower_start() {
     # Recorded for the transport probe: the hop behind a front.
     FS_RE_LISTEN="$re_listen"; FS_PE_LISTEN="$pe_listen"
     return 0
+}
+
+# follower_localai_slice ID RUNTIME RE_URL PE_URL UUID REGISTRY OUT_DIR [HOST]
+#   Brings a follower into localAIStack's slice (`localai/*` machines and
+#   sensors) as the voters hold it (#969). localAIStack declares its slice in
+#   every engine its instance registry names, once, from its API's startup
+#   hooks. A follower that joins later (the follower lane, the launch hook
+#   engine-instance.sh add) is in no registry localAI read, so without this it
+#   lacks the slice and every comparison reports that stimulus as an engine
+#   difference. This runs the same hooks, in the same order, inside the localAI
+#   API container ($LOCALAI_CONTAINER, default localai_api), against an
+#   instance registry naming the follower alone; then aligns the follower PE's
+#   localai/* sources with the voters' (REGISTRY lists them). Reports land in
+#   OUT_DIR. HOST is the address localAI's containers reach the follower at on
+#   the lane, the host IP its certificate names (default: RE_URL's host; the
+#   follower lane publishes its URLs at 127.0.0.1, which a container cannot
+#   reach). The caller exports PYTHONPATH to scripts/lib (re_tls) and, on a
+#   RE_TLS=on lane, has run lane_tls_init.
+#   Returns 0 when the follower's slice equals a voter's, 1 when it differs or
+#   a step failed, 2 when no localAI container runs (no slice to bring).
+follower_localai_slice() {
+    local id="$1" runtime="$2" re_url="$3" pe_url="$4" uuid="$5" registry="$6" out="$7" host="${8:-}"
+    local container="${LOCALAI_CONTAINER:-localai_api}" rc=0
+    if ! docker ps --format '{{.Names}}' 2>/dev/null | grep -qx "$container"; then
+        echo "  no $container container; $id holds no localai/* slice" >&2
+        return 2
+    fi
+    mkdir -p "$out"
+    echo "  registering localAIStack's machines and sensors in $id" >&2
+    python3 - "$out/localai-follower-registry.json" "$re_url" "$pe_url" "$uuid" "$id" "$runtime" "$host" <<'PY' || return 1
+import json, sys, urllib.parse
+dst, re_url, pe_url, uuid, fid, runtime, host_ip = sys.argv[1:]
+re, pe = urllib.parse.urlsplit(re_url), urllib.parse.urlsplit(pe_url)
+port, pe_port, scheme = re.port, pe.port, re.scheme
+# On the lane localAI verifies the follower by name: its certificate names the
+# host IP. Off the lane the container reaches the host directly.
+host = f"{scheme}://{host_ip or re.hostname}" if scheme == "https" else f"{scheme}://host.docker.internal"
+json.dump({"instances": [{"id": fid, "runtime": runtime, "role": "follower",
+                          "re_url": f"{host}:{port}", "pe_url": f"{host}:{pe_port}",
+                          "instance_uuid": uuid, "status": "running"}]},
+          open(dst, "w"))
+PY
+    docker cp "$out/localai-follower-registry.json" "$container:/tmp/$id-follower-registry.json" >/dev/null || return 1
+    # main.py's lifespan sequence (localAIStack services/api/main.py).
+    # LOCALAI_INSTANCE_UUID is cleared for this process only. Since localAIStack#140
+    # localAI is a clock participant that holds an exclusive lock on <uuid>.lock
+    # for the life of its API process, so a second process with the same UUID is
+    # refused at every write ("lock is held by another live process") and the
+    # follower got no localai/* slice. Cleared, the process mints a clock of its
+    # own, not persisted. The slice's writes then carry that participant, not the
+    # universe localAI's, which no follower stage measures yet (clock-causality
+    # is voters-only).
+    if ! docker exec -w /app -e "RE_REGISTRY_URL=file:///tmp/$id-follower-registry.json" \
+        -e LOCALAI_INSTANCE_UUID= \
+        "$container" python -c '
+import json
+from core import reality_bridge as r
+steps = {"sensors": r.register_sensors(), "rag_machine": r.import_machine_if_missing(),
+         "session_machines": r.import_session_machines(), "health_machine": r.import_health_machines(),
+         "carekit_machine": r.import_carekit_machine(), "domain_machines": r.import_domain_machines(),
+         "topology": r.bind_graph_topology()}
+print(json.dumps(steps))
+  ' > "$out/localai-slice.json" 2> "$out/localai-slice.log"; then
+      echo "follower_localai_slice: the localAI registration failed; see $out/localai-slice.log" >&2
+      rc=1
+    fi
+    # The machines arrived after the follower's PE interned at boot. Whether the voters
+    # interned them depends on the universe's history, not on a rule: a fresh
+    # universe's PE bootstrap runs before localAI registers them, while a later
+    # bootstrap (the visualizer's Load Machines does one) interns them too. So
+    # the follower follows what the voters hold: it interns them only when a voter holds
+    # localai/* test sources.
+    if python3 - "$registry" <<'PY'
+import json, sys, urllib.request
+import re_tls; re_tls.install_lane_opener()
+voter = next(i for i in json.load(open(sys.argv[1]))["instances"] if i.get("role") != "follower")
+sources = json.load(urllib.request.urlopen(voter["pe_url"] + "/api/sources", timeout=30))["sources"]
+sys.exit(0 if any(s.get("type") == "test" and str(s.get("name", "")).startswith("localai/")
+                  for s in sources) else 1)
+PY
+    then
+      if ! python3 - "$pe_url" > "$out/localai-bootstrap.json" <<'PY'
+import sys, urllib.request
+import re_tls; re_tls.install_lane_opener()
+req = urllib.request.Request(sys.argv[1] + "/api/sources/bootstrap-from-machines", data=b"{}",
+                             headers={"Content-Type": "application/json"}, method="POST")
+sys.stdout.write(urllib.request.urlopen(req, timeout=120).read().decode())
+PY
+      then
+        echo "follower_localai_slice: $id's PE bootstrap failed" >&2; rc=1
+      fi
+    fi
+    # The bootstrap interns every localAI machine; the voters hold only what their
+    # history interned (27 of rust-1's 43 localai/* sources on 20261104T232450Z,
+    # where trajectory then differed at cell 7452, agent_activity_classifier's
+    # input, on that stimulus alone). So the follower drops each localai/* source
+    # the voters do not hold. One the voters hold and the follower lacks cannot be
+    # copied (no route creates a test source with its interned sequence) and is named.
+    python3 - "$registry" "$pe_url" "$out/localai-reconcile.json" "$id" <<'PY' ||
+import json, sys, urllib.request
+import re_tls; re_tls.install_lane_opener()
+registry, pe_url, report, fid = sys.argv[1:]
+def localai(pe):
+    sources = json.load(urllib.request.urlopen(pe + "/api/sources", timeout=30))["sources"]
+    return {(s.get("type"), s.get("name", "")): s for s in sources
+            if str(s.get("name", "")).startswith("localai/")}
+voters = [i for i in json.load(open(registry))["instances"] if i.get("role") != "follower"]
+held = {v["id"]: set(localai(v["pe_url"])) for v in voters}
+theirs = set.intersection(*held.values())
+split = sorted({k for keys in held.values() for k in keys} - theirs)
+ours = localai(pe_url)
+dropped = []
+for key in sorted(set(ours) - theirs):
+    req = urllib.request.Request(f"{pe_url}/api/sources/{ours[key]['id']}", method="DELETE")
+    urllib.request.urlopen(req, timeout=30).read()
+    dropped.append(list(key))
+missing = sorted(theirs - set(ours))
+json.dump({"dropped": dropped, "missing": [list(k) for k in missing],
+           "votersSplit": [list(k) for k in split]}, open(report, "w"), indent=2)
+print(f"  {fid}: dropped {len(dropped)} localai/* source(s) the voters do not hold")
+for key in missing:
+    print(f"  {fid} lacks {key[0]} {key[1]}, which every voter holds")
+for key in split:
+    print(f"  the voters do not agree on {key[0]} {key[1]}; {fid} keeps it only if all hold it")
+PY
+      { echo "follower_localai_slice: aligning $id's localai/* sources with the voters failed" >&2; rc=1; }
+    python3 - "$registry" "$re_url" "$pe_url" "$out/localai-slice.json" "$id" <<'PY' || rc=1
+import json, sys, urllib.request
+import re_tls; re_tls.install_lane_opener()
+registry, re_url, pe_url, steps, fid = sys.argv[1:]
+def slice_of(re, pe):
+    get = lambda u: json.load(urllib.request.urlopen(u, timeout=30))
+    machines = get(re + "/api/machines")
+    machines = machines.get("machines", machines) if isinstance(machines, dict) else machines
+    sources = get(pe + "/api/sources")["sources"]
+    return (sorted(m["name"] for m in machines if str(m.get("name", "")).startswith("localai/")),
+            sorted((s.get("type"), s.get("name", "")) for s in sources
+                   if str(s.get("name", "")).startswith("localai/")))
+voter = next(i for i in json.load(open(registry))["instances"] if i.get("role") != "follower")
+theirs, ours = slice_of(voter["re_url"], voter["pe_url"]), slice_of(re_url, pe_url)
+# The hooks log to stdout; their results are the last line.
+lines = open(steps).read().strip().splitlines()
+print(f"  steps {lines[-1] if lines else '(none)'}")
+print(f"  {voter['id']}: {len(theirs[0])} machines, {len(theirs[1])} sources; "
+      f"{fid}: {len(ours[0])} machines, {len(ours[1])} sources"
+      + ("" if theirs == ours else " — the slices differ; stages will report it"))
+sys.exit(0 if theirs == ours else 1)
+PY
+    return "$rc"
 }
