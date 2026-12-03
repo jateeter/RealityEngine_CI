@@ -85,6 +85,50 @@ never the whole catalog.
 The step also carries `corpus: {algorithm, fingerprint}` (the K-line store's
 fingerprint) whatever capture says, so a starter can compute the shared key.
 
+### Runtime edits are re-deployments
+
+*Owner, 2026-12-03.* **A runtime edit of a resident machine is a
+re-deployment of that machine.** That includes:
+- inserting, mutating or removing a CES in it;
+- any `PUT` or `PATCH /api/machines/:id`;
+- a change to its output merge.
+
+Three rules follow:
+- **It happens in a single step transition.** The RE applies the new form at a
+  step boundary: step `k` runs entirely under the old form, step `k + 1`
+  entirely under the new. It never applies mid-step. The edit's reply names
+  `k + 1`, the step from which the new form applies.
+- **The step reports it as a fact.** The first step under the new form carries
+  `redeployed: [{"machine": "<name>", "from": "<hex>", "to": "<hex>"}]`. Each
+  entry is the machine's declared-form digest before and after the edit, and
+  the list is ordered by name. It is `[]` on any other step. The re-deployed
+  form is the machine's declared form, so the step's corpus fingerprint moves
+  with it.
+- **The announcement is asynchronous, and nothing waits for it.** After the
+  transition commits, the RE announces `machine.redeployed` (the same entries,
+  with the step) to its recipients. Delivery never blocks a step, and a slow or
+  absent recipient never delays one.
+  - The announcement goes on a new RE event channel. `/api/engine/stream`
+    stays bare steps, as the C++ signature requires.
+  - A recipient that misses it recovers from the step's `redeployed` list and
+    fingerprint.
+
+**The PE's on-demand cache is a required recipient** (owner, 2026-12-03). On
+`machine.redeployed` it drops the entries for the named machines.
+
+The announcement can arrive after the PE has already received step `k + 1`. So
+the PE also checks each step's `redeployed` list before using the cache for
+that step's merge operations. The announcement clears the cache; the step's
+fact makes sure the clearing is correct even when the announcement is late.
+
+Other parts of the system hold state about the machine and are candidate
+recipients. Their behaviour is for the SURFACE_SPEC change to settle, not this
+plan:
+- K-line capture: a re-deployed machine's open K-lines;
+- lifecycle frames: their continuations name the machine as a template
+  (continuation rule 7);
+- Manager's views.
+
 **Rollout.** The REs add the fields first. The PEs read them when present and
 fall back to their copy of the catalog when absent, for one window, as the PEs accepted both spellings during the
 `initialEventIds` rename. The copy is removed when every RE in the lane sends them.
@@ -112,21 +156,24 @@ fields come from a **cache filled on demand**:
 - **Entries:** one per machine that has appeared in a governed merge
   operation. It is filled by `GET /api/machines/:id` the first time that
   machine needs one.
-- **Invalidation:** the cache is emptied when the step's corpus fingerprint
-  changes. The fingerprint changes whenever a resident machine's declared
-  object does ("Corpus fingerprint"), so an edited binding is never served
-  stale.
+- **Invalidation:** an entry is dropped when its machine is re-deployed:
+  - on the `machine.redeployed` announcement;
+  - or, if that arrives late, on the step's `redeployed` list
+    ("Runtime edits are re-deployments").
+
+  A removed machine's entry goes the same way. Only the named machines' entries
+  are dropped, so an edited binding is never served stale.
 - **Status:**
   - `machineCatalogSize` reports its entries;
   - `machineCatalogRefreshedAt` reports its last fill;
-  - `machineCatalogCold` is true until the first fill after a fingerprint
-    change;
+  - `machineCatalogCold` is true until the first fill;
   - `droppedCatalogCold` counts governed operations whose fill failed.
 
   The SURFACE_SPEC change restates their meaning; the names stay.
 
 It holds only machines that fire with governance, never the corpus. A
-machine's entry costs one request per corpus change, not one per push.
+machine's entry costs one request per re-deployment of that machine, not one
+per push.
 
 **Ledger and frame are joined through the existing PATCH.** When a step runs
 in the lifecycle, instantiation records it on the firing's dispatch record
@@ -245,8 +292,8 @@ RealityEngine_Manager:
 
 | Repository | Work |
 |---|---|
-| RealityEngine_CI | SURFACE_SPEC: the three RE facts, the PE starter surface, the cache's status fields restated. Regression: the new fields compared 3-of-3; the dispatch ledger compared as today; the starter ledger compared; #715 extended to a started frame; a sandbox replica refused as a starter. `startUniverse.sh --assets` writes the starter keys, and `--sandbox-from` writes none. This plan, and the continuations document |
-| RealityEngine_CPP, RealityEngine_LSP, RealityEngine_Scala | RE: the three facts. PE: read them; remove the copy; feed the envelope builders from the on-demand cache; add the starter. Closes RealityEngine_CPP#234 (#235 and #236 stay, for the RE's own catalog route and the broadcasts) |
+| RealityEngine_CI | SURFACE_SPEC: the three RE facts, re-deployment at a step boundary with its step fact and `machine.redeployed` announcement, the PE starter surface, the cache's status fields restated. Regression: the new fields compared 3-of-3; the dispatch ledger compared as today; the starter ledger compared; #715 extended to a started frame; a sandbox replica refused as a starter; a re-deployment applied at one step boundary on every voter, with the cache cleared. `startUniverse.sh --assets` writes the starter keys, and `--sandbox-from` writes none. This plan, and the continuations document |
+| RealityEngine_CPP, RealityEngine_LSP, RealityEngine_Scala | RE: the three facts; re-deployment at a step boundary, its `redeployed` step fact and its asynchronous announcement. PE: read them; clear the cache on the announcement and the step fact; remove the copy; feed the envelope builders from the on-demand cache; add the starter. Closes RealityEngine_CPP#234 (#235 and #236 stay, for the RE's own catalog route and the broadcasts) |
 | RealityEngine_Rust, RealityEngine_GO | the same, held to what the voters agree on (followers, `QUORUM_CONTRACT.md`) |
 | localAssetStorageStack | starter principals, refusing sandbox-lane UUIDs, K-line frames with their K-line id and instance, the observation document, concurrences, deadlines, the K-line close reasons |
 | RealityEngine_Manager | instantiation of started frames, recorded on the dispatch record through its PATCH; `/api/frame-starter`; the settings section; ACS DEFER and ASK (#388); the TypeScript PE |
@@ -258,9 +305,10 @@ RealityEngine_Manager:
    capture on. Every K-line's frame writes its observation document to the pod
    in the initial deployment, so this sizes the lifecycle and pod load that
    frames must be provisioned for.
-2. The three RE facts, on the voters, compared 3-of-3.
+2. The three RE facts and re-deployment (step boundary, `redeployed`, the announcement), on the voters, compared 3-of-3.
 3. The PEs read them, with the catalog fallback.
-4. Remove the copy, and feed the envelope builders from the on-demand cache.
+4. Remove the copy, and feed the envelope builders from the on-demand cache,
+   which needs re-deployment's step fact and announcement from step 2.
    The dispatch ledger compares as before. This is where RealityEngine_CPP#234
    closes.
 5. The followers.
@@ -277,10 +325,10 @@ started.
 - **Frame volume** (order, step 1). Every K-line has a frame and its pod
   writes in the initial deployment, by decision. The measurement sizes the
   lifecycle for that; it does not reopen the decision.
-- **The fingerprint as the cache's invalidation.** This plan relies on a
-  runtime metadata edit (`PUT` or `PATCH /api/machines/:id`) moving the corpus
-  fingerprint on every voter. That must be checked before step 4. If it does
-  not, the cache also empties on the RE's machine-change routes.
+- **How each voter applies an edit today.** Re-deployment at a step boundary
+  is the rule now (owner, 2026-12-03). Step 2 has to find where each RE applies
+  `PUT` and `PATCH /api/machines/:id` and CES edits today, and move any that
+  applies mid-step to the boundary.
 - **A delegate whose oracle is unreachable** records the request as
   undelivered and starts nothing (fail-closed, as the ACS decisions of
   2026-11-29 require). Whether it should fall back to `self` is not decided;
