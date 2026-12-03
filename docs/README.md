@@ -15,6 +15,7 @@ reports and obsolete fixed-vector notes have been removed.
 | [INTEGRATION_ARCHITECTURE.md](INTEGRATION_ARCHITECTURE.md) | Provider-neutral PE integration, trigger dispatch, source mapping, and MCP architecture. |
 | [TRANSPORT_SECURITY.md](TRANSPORT_SECURITY.md) | Authoritative: TLS 1.3 on every link, the system PKI, the link inventory and how each is enforced. |
 | [CONTINUATIONS_APPROVAL_CHAIN.md](CONTINUATIONS_APPROVAL_CHAIN.md) | Authoritative: multi-step agentic processes (the IFRS approval chain) as continuations carried in the assetID frame. |
+| [PE_CATALOG_RETIREMENT.md](PE_CATALOG_RETIREMENT.md) | Plan, not applied: option A. The RE reports the fold's merge transformation and its K-line facts on each step, the PEs stop copying the machine catalog, and a PE starts K-line frames that the lifecycle governs. |
 | [MVP_ROADMAP.md](MVP_ROADMAP.md) | Route from the baseline tag to a tagged MVP release, and current gate status. |
 | [ReleaseRoadmap.md](ReleaseRoadmap.md) | Release 0.01 / MVP task tracker: downloadable Docker images for a full deployment on macOS 26+, and every task to the tagged release. |
 | [V0_0_3_GAP_REVIEW.md](V0_0_3_GAP_REVIEW.md) | Working review of `release-v0.0.3`: what each scope item still needs, scope drift needing owner decisions, and a phased plan. Not the scope of record. |
