@@ -1067,6 +1067,13 @@ kept as it stood.
       (`filename`, `relFile` and the semantics fields by path key). The five
       fields the engines split on are removed. The work is #956, CPP#229,
       LSP#224, Scala#243, Rust#97 and GO#52.
+  - **K-line store** (owner, 2026-12-02): an engine reads its K-line store
+    after the machine corpus has loaded, and only on demand. Until
+    `release-v0.0.3`, `stopUniverse.sh` removes the stores by default
+    (`--keep-klines` keeps them). Cause: a ~900 MB store read at boot kept
+    cpp-1 from answering its health check, so a full regression run could not
+    start. The work is #959, CPP#232, LSP#227 and Scala#246; Rust#98 and GO#53
+    are filed.
   - Still to rule: whether #611's stale-detection script stays in scope.
 
 **`release-v0.0.3` task table** (2026-12-02). Order and exit conditions:
