@@ -444,7 +444,8 @@ source "$CI_DIR/scripts/registry.sh"
 INSTANCE_CLOCK_DIR="${INSTANCE_CLOCK_DIR:-$(instance_clock_dir)}"
 # The K-line store (RE) and ISRE composition store (PE) parents, each holding
 # one directory per participant UUID (#603; SURFACE_SPEC "The K-line store").
-# Beside the clock, the engines' own default; never deleted by a stop.
+# Beside the clock, the engines' own default. Until release-v0.0.3 a stop
+# removes the K-line stores unless --keep-klines (owner, 2026-12-02).
 INSTANCE_KLINE_DIR="${INSTANCE_KLINE_DIR:-$(dirname "$INSTANCE_CLOCK_DIR")/klines}"
 INSTANCE_ISRE_DIR="${INSTANCE_ISRE_DIR:-$(dirname "$INSTANCE_CLOCK_DIR")/isre}"
 
