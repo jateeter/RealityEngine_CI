@@ -93,6 +93,18 @@ re-deployment of that machine.** That includes:
 - any `PUT` or `PATCH /api/machines/:id`;
 - a change to its output merge.
 
+**The PE does not see how a mutation comes about** (owner, 2026-12-03). A
+mutation made between steps originates in one of three places:
+1. an action started in Manager's UI;
+2. an API request;
+3. a direct call inside each engine.
+
+**Which workflow carries it is decided by its point of acceptance**, the place
+where the new mutation is accepted. That decision is open: it sets who
+validates the mutation, who sends it to each engine, and who announces it.
+Wherever it is accepted, the rules below hold. The PE relies only on what they
+give it: the step's fact and the announcement.
+
 Three rules follow:
 - **It happens in a single step transition.** The RE applies the new form at a
   step boundary: step `k` runs entirely under the old form, step `k + 1`
@@ -105,11 +117,12 @@ Three rules follow:
   form is the machine's declared form, so the step's corpus fingerprint moves
   with it.
 - **The announcement is asynchronous, and nothing waits for it.** After the
-  transition commits, the RE announces `machine.redeployed` (the same entries,
-  with the step) to its recipients. Delivery never blocks a step, and a slow or
+  transition commits, `machine.redeployed` (the same entries, with the step)
+  is announced to its recipients. Delivery never blocks a step, and a slow or
   absent recipient never delays one.
-  - The announcement goes on a new RE event channel. `/api/engine/stream`
-    stays bare steps, as the C++ signature requires.
+  - Who sends it follows the point of acceptance (above). If the engine sends
+    it, it goes on a new RE event channel; `/api/engine/stream` stays bare
+    steps, as the C++ signature requires.
   - A recipient that misses it recovers from the step's `redeployed` list and
     fingerprint.
 
@@ -325,6 +338,11 @@ started.
 - **Frame volume** (order, step 1). Every K-line has a frame and its pod
   writes in the initial deployment, by decision. The measurement sizes the
   lifecycle for that; it does not reopen the decision.
+- **The point of acceptance of a machine mutation**: Manager's UI, an API
+  request, or a direct call inside each engine. It decides who validates the
+  mutation, who sends it to each engine and who sends `machine.redeployed`.
+  The PE is a recipient either way, so steps 2 and 4 can proceed with the
+  engine as the sender and change sender later without touching the PE.
 - **How each voter applies an edit today.** Re-deployment at a step boundary
   is the rule now (owner, 2026-12-03). Step 2 has to find where each RE applies
   `PUT` and `PATCH /api/machines/:id` and CES edits today, and move any that
