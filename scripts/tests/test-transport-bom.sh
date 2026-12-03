@@ -7,10 +7,11 @@
 # never written. Breaks one thing per case and expects the generator to fail
 # naming it.
 #
-# Usage: bash scripts/tests/test-transport-bom.sh
+# Usage: bash scripts/tests/test-transport-bom.sh [sibling-workspace]
 set -uo pipefail
 
 CI_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+BOM_TEST_WORKSPACE="${1:-$(dirname "$CI_DIR")}"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 PASS=0
@@ -29,7 +30,7 @@ copy() {
 }
 
 echo "transport BOM"
-if python3 "$CI_DIR/scripts/transport-bom.py" --check >/dev/null 2>&1; then ok "the committed BOM is current"; else bad "the committed BOM is stale"; fi
+if python3 "$CI_DIR/scripts/transport-bom.py" --workspace "$BOM_TEST_WORKSPACE" --check >/dev/null 2>&1; then ok "the committed BOM is current"; else bad "the committed BOM is stale"; fi
 
 d="$(copy dropped)"
 python3 - "$d/config/transport-bom-components.json" <<'PY'
