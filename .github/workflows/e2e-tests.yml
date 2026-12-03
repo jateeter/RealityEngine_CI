@@ -827,6 +827,12 @@ jobs:
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-regression-stage-results.sh
 
+      # The run log and manifest never show a secret's value: TOKEN, SECRET,
+      # PASSWORD and API_KEY assignments are redacted in the command echo.
+      - name: Run command-echo redaction unit tests
+        working-directory: RealityEngine_CI
+        run: bash scripts/tests/test-redact-cmd.sh
+
       - name: Run trajectory parity unit tests
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-trajectory-parity.sh

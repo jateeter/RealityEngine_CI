@@ -518,6 +518,22 @@ LOCALAI_QDRANT_VOLUME="$(localai_qdrant_volume "$RUN_ID")"
 log() { printf '%s\n' "$*"; }
 step() { printf '\n== %s ==\n' "$*"; }
 
+# A command as the run log and the manifest show it: every NAME=value argument
+# whose name says it is a secret (TOKEN, SECRET, PASSWORD, PASSWD, API_KEY) has
+# its value replaced, so `env HEALTHKIT_BRIDGE_TOKEN=… cmd` never prints the
+# token. Only the echo changes; the command still runs with the real value.
+redact_cmd() {
+  local arg out="" sep="" re='^([A-Za-z_][A-Za-z0-9_]*(TOKEN|SECRET|PASSWORD|PASSWD|API_KEY)[A-Za-z0-9_]*)=.+$'
+  for arg in "$@"; do
+    if [[ "$arg" =~ $re ]]; then
+      arg="${BASH_REMATCH[1]}=<redacted>"
+    fi
+    out="$out$sep$arg"
+    sep=" "
+  done
+  printf '%s' "$out"
+}
+
 repo_path() {
   printf '%s/%s\n' "$WS" "$1"
 }
@@ -551,7 +567,7 @@ run_cmd() {
   local label="$1"; shift
   local log_file="$LOG_DIR/${label//[^A-Za-z0-9_.-]/_}.log"
   local status=0
-  log "+ $*"
+  log "+ $(redact_cmd "$@")"
   if [ "$EXECUTE" = false ]; then
     return 0
   fi
@@ -654,7 +670,7 @@ run_repo_cmd() {
   local log_rel="logs/${label//[^A-Za-z0-9_.-]/_}.log"
   local log_file="$RUN_DIR/$log_rel"
   local status
-  log "+ $*"
+  log "+ $(redact_cmd "$@")"
   if [ "$EXECUTE" = false ]; then
     return 0
   fi
@@ -671,7 +687,7 @@ run_repo_cmd() {
   fi
   status=$?
   set -e
-  record_command_result "$repo" "$phase" "$label" "$*" "$status" "$log_rel"
+  record_command_result "$repo" "$phase" "$label" "$(redact_cmd "$@")" "$status" "$log_rel"
   [ "$status" -eq 0 ] || dump_log_tail "$label" "$status" "$log_file"
   return "$status"
 }
