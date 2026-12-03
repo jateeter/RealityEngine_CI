@@ -37,7 +37,7 @@ def run(workspace,output):
     root=workspace/'RealityEngine_Machines/machine_factory/domains/energyInfrastructure'
     localai=workspace/'localAIStack'
     scripts={n:root/'tools'/n for n in ['verify_package.py','report_completion.py','check_ei05_advisories.py','run_integrated_accounting.py','run_factor_provider_security.py']}
-    pins={str(p):sha(p) for p in [Path(__file__).resolve(),*scripts.values(),CI/'scripts/lib/re_pki.py',CI/'config/transport-profile.json',localai/'services/api/core/lane_tls.py']}
+    pins={str(p):sha(p) for p in [Path(__file__).resolve(),*scripts.values(),CI/'scripts/lib/re_pki.py',CI/'scripts/check-transport-inventory.py',CI/'scripts/transport-bom.py',CI/'config/transport-inventory.json',CI/'config/transport-bom.json',CI/'config/transport-bom-components.json',CI/'config/transport-profile.json',localai/'services/api/core/lane_tls.py']}
     executables=[Path(sys.executable).resolve(),Path(_ssl.__file__).resolve()]
     for program in ['node','openssl']:
         selected=shutil.which(program)
@@ -58,12 +58,14 @@ def run(workspace,output):
         stages.append(result);return code in accepted
     integrity=stage('package',[sys.executable,scripts['verify_package.py']])
     diagnostics=stage('completion',[sys.executable,scripts['report_completion.py']])
+    inventory=stage('transport-inventory',[sys.executable,CI/'scripts/check-transport-inventory.py'])
+    bom=stage('transport-bom',[sys.executable,CI/'scripts/transport-bom.py','--check','--workspace',workspace])
     advisory=stage('advisory',[sys.executable,scripts['check_ei05_advisories.py']],accepted=(0,2))
     accounting=None
-    if integrity and diagnostics:
+    if integrity and diagnostics and inventory and bom:
         transport=stage('factor-transport',[sys.executable,scripts['run_factor_provider_security.py'],'--test-only','--ci-root',CI,'--localai-root',localai])
     else:transport=False
-    if integrity and diagnostics and transport:
+    if integrity and diagnostics and inventory and bom and transport:
         evidence=output/'accounting';evidence.mkdir(mode=0o700)
         stage('accounting',[sys.executable,scripts['run_integrated_accounting.py','run_factor_provider_security.py'],'--work-dir',evidence,'--ci-root',CI,'--localai-root',localai],timeout=600)
         record=evidence/'execution.json'

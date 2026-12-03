@@ -165,9 +165,13 @@ def markdown(bom: dict[str, Any]) -> str:
 
 
 def main() -> int:
+    global WS
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true", help="fail if the committed BOM differs from a fresh one")
+    ap.add_argument("--workspace", type=Path, help="Explicit sibling workspace for an isolated CI worktree")
     args = ap.parse_args()
+    if args.workspace is not None:
+        WS = args.workspace.resolve()
     spec = json.loads((CI_DIR / "config" / "transport-bom-components.json").read_text())
     inventory = json.loads((CI_DIR / "config" / "transport-inventory.json").read_text())
     bom, problems = build(spec, inventory)
