@@ -1394,6 +1394,33 @@
           "none": "isolated TEST_ONLY native worker; no released service"
         }
       }
+    },
+    {
+      "id": "energy-test-only-protection-peer",
+      "name": "Energy TEST_ONLY native command and signed protection peer",
+      "kind": "source",
+      "repo": "RealityEngine_Machines",
+      "links": [
+        "energy-test-only-protection-peer"
+      ],
+      "lanes": {
+        "native": {
+          "source": "RealityEngine_Machines",
+          "artifacts": [
+            "machine_factory/domains/energyInfrastructure/tools/protection_tls_peer.py",
+            "machine_factory/domains/energyInfrastructure/tools/run_native_protection_peer.py",
+            "machine_factory/domains/energyInfrastructure/tools/signed_protection_source.py",
+            "machine_factory/domains/energyInfrastructure/tools/protected_storage_adapter.py",
+            "machine_factory/domains/energyInfrastructure/tools/durable_protection.py"
+          ]
+        },
+        "docker": {
+          "none": "isolated TEST_ONLY software peer; no Docker service"
+        },
+        "release": {
+          "none": "isolated TEST_ONLY software peer; no released service"
+        }
+      }
     }
   ],
   "linksServed": {
@@ -1679,6 +1706,9 @@
     ],
     "energy-test-only-scala-worker": [
       "energy-test-only-scala-worker"
+    ],
+    "energy-test-only-protection-peer": [
+      "energy-test-only-protection-peer"
     ]
   },
   "unpinned": [
