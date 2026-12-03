@@ -215,16 +215,17 @@ Options:
                             the pattern every follower takes), through the
                             follower lane, scripts/follower-conformance.sh.
                             Each is reported in its own section and
-                            reports/follower-<name>/; never part of this run's
-                            stage verdicts or exit status (the release gate,
-                            #842, reads them). Default: rust under --profile
-                            local and hosted, so the daily run includes it: the
-                            release ships Rust from release-v0.0.2 (owner,
-                            2026-11-13/14). Go is opt-in (--follower rust,go)
-                            while it is in development for release-v0.0.3
-                            (RealityEngine_CI#836, #837). Without localAI
-                            (hosted) the lane skips its localAI slice. Refused
-                            under --profile local-containerized.
+                            reports/follower-<name>/. A follower never votes,
+                            but one that does not agree fails the run
+                            (#842, owner 2026-11-22): a stage it differs on
+                            or declares unsupported, or a lane that fails or
+                            is unavailable, is a run failure named
+                            follower:<id> (scripts/lib/follower_gate.py).
+                            Default: rust,go under --profile local, the
+                            release's followers (release-v0.0.3); rust under
+                            hosted, so the daily run includes it. Without
+                            localAI (hosted) the lane skips its localAI slice.
+                            Refused under --profile local-containerized.
   --no-follower             Run without the follower.
   --retain N                Keep latest N local run histories. Default: 20
   --compare RUN_ID          Compare against a previous run id. Default: latest completed run.
@@ -359,11 +360,12 @@ case "$PROFILE" in
     # Same corpus as hosted. --machine-corpus=full stays available here as an
     # explicit opt-in; it is no longer what an unflagged local run boots.
     [ "$MACHINE_CORPUS_SET" = true ] || MACHINE_CORPUS="regression"
-    # Rust is a follower in every native local regression run: the release
-    # ships its image from release-v0.0.2 (owner, 2026-11-13). It never votes,
-    # and --no-follower opts out. The containerized lane builds Rust's image
-    # instead (below).
-    if [ "$PROFILE" = local ] && [ "$FOLLOWER_SET" = false ]; then FOLLOWER=rust; fi
+    # Rust and Go are followers in every native local regression run: the
+    # release ships Rust from release-v0.0.2 (owner, 2026-11-13) and Go from
+    # release-v0.0.3, and a follower that does not agree blocks it (#842).
+    # Neither votes, and --no-follower opts out. The containerized lane builds
+    # Rust's image instead (below).
+    if [ "$PROFILE" = local ] && [ "$FOLLOWER_SET" = false ]; then FOLLOWER=rust,go; fi
     # Pin one model for every engine on this lane.
     #
     # The universe model is nemotron-3-nano:4b-mlx (docs/OLLAMA_INTEGRATION.md),
@@ -518,6 +520,22 @@ LOCALAI_QDRANT_VOLUME="$(localai_qdrant_volume "$RUN_ID")"
 log() { printf '%s\n' "$*"; }
 step() { printf '\n== %s ==\n' "$*"; }
 
+# A command as the run log and the manifest show it: every NAME=value argument
+# whose name says it is a secret (TOKEN, SECRET, PASSWORD, PASSWD, API_KEY) has
+# its value replaced, so `env HEALTHKIT_BRIDGE_TOKEN=… cmd` never prints the
+# token. Only the echo changes; the command still runs with the real value.
+redact_cmd() {
+  local arg out="" sep="" re='^([A-Za-z_][A-Za-z0-9_]*(TOKEN|SECRET|PASSWORD|PASSWD|API_KEY)[A-Za-z0-9_]*)=.+$'
+  for arg in "$@"; do
+    if [[ "$arg" =~ $re ]]; then
+      arg="${BASH_REMATCH[1]}=<redacted>"
+    fi
+    out="$out$sep$arg"
+    sep=" "
+  done
+  printf '%s' "$out"
+}
+
 repo_path() {
   printf '%s/%s\n' "$WS" "$1"
 }
@@ -551,7 +569,7 @@ run_cmd() {
   local label="$1"; shift
   local log_file="$LOG_DIR/${label//[^A-Za-z0-9_.-]/_}.log"
   local status=0
-  log "+ $*"
+  log "+ $(redact_cmd "$@")"
   if [ "$EXECUTE" = false ]; then
     return 0
   fi
@@ -654,7 +672,7 @@ run_repo_cmd() {
   local log_rel="logs/${label//[^A-Za-z0-9_.-]/_}.log"
   local log_file="$RUN_DIR/$log_rel"
   local status
-  log "+ $*"
+  log "+ $(redact_cmd "$@")"
   if [ "$EXECUTE" = false ]; then
     return 0
   fi
@@ -671,7 +689,7 @@ run_repo_cmd() {
   fi
   status=$?
   set -e
-  record_command_result "$repo" "$phase" "$label" "$*" "$status" "$log_rel"
+  record_command_result "$repo" "$phase" "$label" "$(redact_cmd "$@")" "$status" "$log_rel"
   [ "$status" -eq 0 ] || dump_log_tail "$label" "$status" "$log_file"
   return "$status"
 }
@@ -2222,6 +2240,19 @@ run_kline_boundaries() {
     --out "$REPORT_DIR/kline-boundaries.json"
 }
 
+# The representative pick and the fold of a machine transition, compared field
+# by field across runtimes (#678; owner ruling 2026-12-02: the pick walks
+# sequences by id, then events by id). Each corpus machine's own input
+# sequences through POST /api/machines/:id/process, from an engine reset.
+run_machine_output_parity() {
+  step "Machine transition pick and fold parity across runtimes (#678)"
+  local ci; ci="$(repo_root RealityEngine_CI)"
+  run_cmd "machine-output-parity" python3 "$ci/scripts/regression-machine-output-parity.py" \
+    --registry "$REGISTRY_FILE" \
+    --corpus "$(active_machines_dir)" \
+    --out "$REPORT_DIR/machine-output-parity.json"
+}
+
 run_engine_process_parity() {
   step "POST /api/engine/process parity across runtimes"
   local ci status=0; ci="$(repo_root RealityEngine_CI)"
@@ -2874,9 +2905,13 @@ STAGE_FAILURES=()
 # The followers (R3): each (rust-1, go-1) held against the voters through the
 # follower lane, on this run's universe, corpus, broker and worktree build, one
 # after another. Not a run_stage: each result goes to reports/follower-<name>/
-# and reports/follower-results.tsv, never to STAGE_FAILURES, so a follower can
-# neither fail nor pass a stage of this run (docs/QUORUM_CONTRACT.md section 1);
-# the release gate (#842) reads them. It runs before mcp: the MCP smoke
+# and reports/follower-results.tsv, never into a voters' stage, so a follower
+# can neither form nor break a quorum (docs/QUORUM_CONTRACT.md section 1). What
+# a follower decides is the gate (#842, owner 2026-11-22): after the lane,
+# lib/follower_gate.py reads the verdicts and each follower that differs, is
+# unsupported on a stage, or whose lane failed or was unavailable is added to
+# STAGE_FAILURES as follower:<id>. release-manifest.py reads the same verdicts
+# strictly. It runs before mcp: the MCP smoke
 # registers sources (cell 4200) on the voters that no reset removes and rust-1,
 # started later, never receives, so after it trajectory and reset-contract
 # differ on that residue alone (run 20261104T195423Z). The lane resets every
@@ -2887,7 +2922,7 @@ run_follower() {
   ci="$(repo_root RealityEngine_CI)"
   for f in ${FOLLOWERS[@]+"${FOLLOWERS[@]}"}; do
     id="$f-1"
-    step "Follower: $id against the voters (non-voting; not a stage of this run)"
+    step "Follower: $id against the voters (non-voting; blocks the run unless it agrees, #842)"
     out="$REPORT_DIR/follower-$f"
     status=0
     bash "$ci/scripts/follower-conformance.sh" --follower "$f" --repo "$(repo_root "$(follower_repo "$f")")" \
@@ -2899,6 +2934,18 @@ run_follower() {
     [ "$status" -ne 3 ] || tail -1 "$LOG_DIR/follower-$f.log" || true
     log "follower $id: lane exit $status (0 agrees, 1 differs, 3 unavailable); report $out/summary.json"
   done
+  [ "${#FOLLOWERS[@]}" -gt 0 ] || return 0
+  local gate fid
+  gate="$(python3 "$ci/scripts/lib/follower_gate.py" check "$RUN_DIR")" || true
+  if [ -n "$gate" ]; then
+    log "follower gate (#842): blocking"
+    printf '%s\n' "$gate" | sed 's/^/  /'
+    while IFS= read -r fid; do
+      STAGE_FAILURES+=("follower:$fid")
+    done < <(printf '%s\n' "$gate" | cut -f1 | sort -u)
+  else
+    log "follower gate (#842): every follower agrees"
+  fi
   return 0
 }
 
@@ -3012,6 +3059,8 @@ if [ "$LIVE_TESTS" = true ]; then
   # halves first, so it goes after the stages that want a universe nothing has
   # touched.
   run_stage "engine-process-parity" run_engine_process_parity
+  # Beside it, on the single-machine route: the pick and the fold (#678).
+  run_stage "machine-output-parity" run_machine_output_parity
   # The acceptance stage for #163/#166, wired now that the contract it asserts
   # is met. It was deliberately unwired while it failed by design — "a harness
   # stage that always fails is a harness stage everyone learns to ignore"

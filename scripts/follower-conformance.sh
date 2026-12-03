@@ -463,6 +463,7 @@ python3 "$LIB/followers.py" split "$OUT/follower-registry.json" \
 declare -A ROUTES=(
   [machine-set]="GET /api/machines"
   [engine-process]="POST /api/engine/process|GET /api/engine/config/transitionsInhibited"
+  [machine-output]="GET /api/machines|POST /api/machines/probe/process"
   [export]="GET /api/machines/probe/export"
   [engine-config]="GET /api/engine/config"
   [arbitration-retention]="GET /api/arbitration"
@@ -478,7 +479,7 @@ declare -A ROUTES=(
 )
 # mqtt-yuma runs last: it leaves each PE holding the broker's sensors, which
 # every instance then holds alike.
-STAGES=(machine-set engine-process export engine-config arbitration-retention
+STAGES=(machine-set engine-process machine-output export engine-config arbitration-retention
         trajectory pe-step-contract reset-contract
         escalation-dispatch arbiter metrics-parity snapshots kline-boundaries mqtt-yuma)
 
@@ -555,6 +556,8 @@ run_stage() {  # run_stage <stage> <registry> <report>
       --registry "$registry" --out "$report" ;;
     engine-process) python3 "$CI_DIR/scripts/regression-engine-process-parity.py" \
       --registry "$registry" --machines "$CORPUS" --universal-dimension "$WIDTH" --out "$report" ;;
+    machine-output) python3 "$CI_DIR/scripts/regression-machine-output-parity.py" \
+      --registry "$registry" --corpus "$CORPUS" --out "$report" ;;
     export) python3 "$CI_DIR/scripts/regression-export-parity.py" \
       --registry "$registry" --machines 24 --out "$report" ;;
     engine-config) python3 "$CI_DIR/scripts/regression-engine-config-parity.py" \

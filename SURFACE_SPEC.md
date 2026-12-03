@@ -325,6 +325,26 @@ where no step result is available to consult instead. The transition response
 therefore carries `mergedOutput` alongside `machineOutput`, the same pair the
 step already reports.
 
+**Which member is the representative is canonical** (owner ruling,
+2026-12-02, RealityEngine_CI#678). `machineOutput` (on the step,
+`outputVector`) is the **first asserting member** when the machine's sequences
+are walked **by sequence id** and, within each sequence, its events **by event
+id**. Ids compare as strings, code point by code point. Every runtime collects
+the asserted outputs in that order, so the pick is the same member everywhere.
+Before the ruling LSP walked sequences by name and Scala walked events in hash
+order, and the pick split 2-1 on six corpus machines while `mergedOutput`
+agreed on every step.
+
+**`machineOutput` is compared across runtimes, field by field.** The comparison
+leaves out what each runtime mints or measures for itself: ids, timestamps,
+clocks (`instance`, `lamport`, `commit`; `step` is compared) and the other
+engine-local keys of "The observable boundary" (`scripts/lib/parity_identity.py`,
+`strip_engine_identity`). Everything else is compared, `vector` and `metadata`
+included, and `mergedOutput` beside it. The regression stage
+`machine-output-parity` drives each corpus machine's declared input sequences
+through `POST /api/machines/:id/process` and holds it 3-of-3; the followers
+must agree (QUORUM_CONTRACT.md section 1, #842).
+
 `machineOutput.metadata` keeps `combinedFrom` and `sources`, which name the
 outputs that went *into* the fold. Beside a pick alone they read as a claim the
 value does not support — `combinedFrom: 3` over a value taken from one member —
@@ -1635,6 +1655,36 @@ step this way. `regression-arbitration-retention.py` is the acceptance stage.
 | DELETE | `/api/machines/:machineId/checkpoints/:cpId` | ✓ | ✓ | ✓ |
 | GET | `/api/buses/semantic` | ✓ | ✓ | ✓ |
 | GET | `/api/buses/semantic/:id` | ✓ | ✓ | ✓ |
+
+#### The corpus file catalog: `GET /api/machines/json/list`
+
+It lists the machine files of the corpus on disk, recursively, `domains/`
+included. It is a catalog of **files** and never opens one (owner ruling,
+2026-12-02, RealityEngine_CI#677, option C):
+
+```json
+{ "machines": [
+  { "filename": "AGX001_aquaculture-water-quality-stability.json",
+    "relFile": "domains/agriculture/AGX001_aquaculture-water-quality-stability.json",
+    "semanticsIri": "…", "semanticsHash": "…" } ] }
+```
+
+| key | value |
+|---|---|
+| `filename` | the file's base name |
+| `relFile` | its path under the machines directory, `/`-separated (the corpus-addressing contract) |
+| `semanticsIri`, `semanticsHash` | the corpus semantics manifest entry's `iri` and `sha256`, present only when the manifest has the file |
+
+**The manifest lookup is by path:** `relFile` without `.json`, with a leading
+`domains/` removed, and prefixed `core/` when it has none
+(`domains/agriculture/X.json` → `agriculture/X`, `X.json` → `core/X`). Never
+by machine name, which would need the file opened.
+
+**There are no other keys.** `name`, `description`, `version`, `metadata` and
+`sequenceCount` were removed from every runtime. C++ and LSP filled them with
+placeholders (the stem, `""`, `"1.0.0"`, `{}`, `0`), and Scala read the file, so
+the engines split 2-1 on all five. A machine's own fields come from
+`GET /api/machines` (loaded) or `GET /api/machines/json/:name` (on disk).
 
 ### Cloneable machines
 
@@ -4008,6 +4058,19 @@ does (RealityEngine_CI#296).
     machine/sequence and outcome.
   - A segment is **sealed** when it reaches 64 MiB, or when the corpus
     fingerprint changes. Its sha256 is recorded in `manifest.json`.
+- **Loading: after the corpus, and on demand** (owner ruling, 2026-12-02).
+  The engine opens the store only after its machine corpus is loaded, and reads
+  it only when something needs it: the first K-line route (`/api/klines`,
+  `/api/klines/:id`, `/stats`, `/open`, `/export`), the first captured step, or
+  a budget or control change. Boot reads no segment, so a large population never
+  delays `/api/health`. Reading a store of ~900 MB at boot outran the engines'
+  health waits, and a regression run could not start.
+- **Removed on stop until release-v0.0.3** (owner ruling, 2026-12-02).
+  `stopUniverse.sh` removes each native instance's store when the universe
+  stops, except a store whose instance lock is held or whose UUID a starting
+  universe leases. `--keep-klines` or `RE_KEEP_KLINES=1` keeps them. The archive
+  (`$RE_KLINE_ARCHIVE_DIR`) is never touched; export to it to keep history. The
+  Docker lane's and a release install's stores are not covered.
 - **Durability.** Records for step `n` are flushed (fsync) before step `n`'s
   completion is published.
 - **Lock.** The instance's existing lifetime lock on its UUID covers the store.
@@ -4027,7 +4090,8 @@ does (RealityEngine_CI#296).
     (`"klineStoreMaxBytes reached: <n> unexported sealed segment(s) are kept;
     export them to free space"`, or `isreStoreMaxBytes`). Health is a liveness
     probe, so it reads what the store last computed (at each budget check,
-    export, budget change and boot) and never waits on a step.
+    export and budget change) and never waits on a step. A store not yet read
+    since boot has computed nothing, so it carries no warning until then.
 
 #### Record
 

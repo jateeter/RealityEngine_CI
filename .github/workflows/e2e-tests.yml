@@ -593,6 +593,9 @@ jobs:
       - name: Run conformance follower unit tests
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-followers.sh
+      - name: Run machine output parity unit tests
+        working-directory: RealityEngine_CI
+        run: bash scripts/tests/test-machine-output-parity.sh
 
       - name: Run parity source census unit tests
         working-directory: RealityEngine_CI
@@ -827,6 +830,12 @@ jobs:
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-regression-stage-results.sh
 
+      # The run log and manifest never show a secret's value: TOKEN, SECRET,
+      # PASSWORD and API_KEY assignments are redacted in the command echo.
+      - name: Run command-echo redaction unit tests
+        working-directory: RealityEngine_CI
+        run: bash scripts/tests/test-redact-cmd.sh
+
       - name: Run trajectory parity unit tests
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-trajectory-parity.sh
@@ -890,7 +899,9 @@ jobs:
             docker plugin enable loki
 
       - name: Install native CPP dry-run prerequisites
-        run: sudo apt-get install -y libboost-dev
+        # Refresh the index first: the runner image ships a stale one, and a
+        # superseded package (libboost1.83-dev, 2026-12-03) 404s without it.
+        run: sudo apt-get update && sudo apt-get install -y libboost-dev
 
       - name: Run setup (env + certs)
         working-directory: RealityEngine_CI

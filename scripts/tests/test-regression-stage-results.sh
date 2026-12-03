@@ -118,30 +118,49 @@ report "$TMP/r6"
 check "$(grep -c '^- Arbiter conformance: `skipped`$' "$TMP/r6/summary.md")" 1 "a lane without contended cells reads skipped"
 check "$(grep -c '^- local-ai: `failed`$' "$TMP/r6/summary.md")" 1 "a non-zero exit stays failed whatever report it left"
 
-echo "a follower that differs never touches the verdict (R3)"
+echo "a follower that differs fails the run and blocks the release (#842)"
 make_run "$TMP/rf"
 printf '%s\t%s\t%s\n' service-inventory passed 0 trajectory-parity passed 0 > "$TMP/rf/reports/stage-results.tsv"
-mkdir -p "$TMP/rf/reports/follower-rust"
+mkdir -p "$TMP/rf/reports/follower-rust" "$TMP/rf/reports/follower-go"
 echo '{"follower":"rust-1","stages":{"trajectory":"differs","arbiter":"agrees","export":"not-compared"}}' \
   > "$TMP/rf/reports/follower-rust/summary.json"
-printf 'rust-1\t1\n' > "$TMP/rf/reports/follower-results.tsv"
+echo '{"follower":"go-1","stages":{"trajectory":"agrees","arbiter":"agrees","export":"not-compared"}}' \
+  > "$TMP/rf/reports/follower-go/summary.json"
+printf 'rust-1\t1\ngo-1\t0\n' > "$TMP/rf/reports/follower-results.tsv"
 report "$TMP/rf"
 check "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["failingSections"])' "$TMP/rf/reports/regression-status.json")" \
-  "[]" "a differing follower is not a failing section"
+  "['follower:rust-1']" "the differing follower is a failing section; the agreeing one is not"
 check "$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1]))["followers"]["rust-1"]; print(d["laneExit"], d["stages"]["trajectory"])' "$TMP/rf/reports/regression-status.json")" \
-  "1 differs" "the follower is recorded, apart"
-# Shown beside the voters (owner, 2026-11-18: Rust ships in release-v0.0.2,
-# non-voting): an indented line under the voters' result, never a top-level
-# `- <label>: `status`` line, which is all the issue filer reads.
-check "$(sed -n '/^## Results/,/^## Comparison/p' "$TMP/rf/summary.md" | grep -c '^- .*rust' || true)" "0" "## Results has no top-level follower line"
-check "$(sed -n '/^## Results/,/^## Comparison/p' "$TMP/rf/summary.md" | grep -A1 '^- ISRE/OSRE trajectory parity: `passed`$' | tail -1)" \
-  '  - Follower rust-1 (non-voting): `differs`' "the follower's verdict is shown under the voters' trajectory result"
-check "$(sed -n '/^## Results/,/^## Comparison/p' "$TMP/rf/summary.md" | grep -A1 '^- Arbiter conformance:' | tail -1)" \
-  '  - Follower rust-1 (non-voting): `agrees`' "and under the arbiter's"
-check "$(grep -c '^## Followers (non-voting)' "$TMP/rf/summary.md")" "1" "summary.md has its own follower section"
+  "1 differs" "the follower is recorded, apart from the voters' sections"
+check "$(sed -n '/^## Results/,/^## Comparison/p' "$TMP/rf/summary.md" | grep -c '^- Follower rust-1: `failed`$')" "1" \
+  "## Results has a top-level line for the blocking follower"
+check "$(sed -n '/^## Results/,/^## Comparison/p' "$TMP/rf/summary.md" | grep -c '^- Follower go-1: `passed`$')" "1" \
+  "and a passing one for the follower that agrees"
+check "$(sed -n '/^## Results/,/^## Comparison/p' "$TMP/rf/summary.md" | grep -A2 '^- ISRE/OSRE trajectory parity: `passed`$' | grep 'rust-1')" \
+  '  - Follower rust-1 (non-voting; blocks the release): `differs`' "the follower's verdict is shown under the voters' trajectory result"
+check "$(grep -c '^- ISRE/OSRE trajectory parity: `passed`$' "$TMP/rf/summary.md")" "1" \
+  "the voters' own result is untouched: a follower never breaks a quorum"
+check "$(grep -c '^## Followers (non-voting; block the release)' "$TMP/rf/summary.md")" "1" "summary.md has its own follower section"
 check "$(grep -c '  - trajectory differs' "$TMP/rf/summary.md")" "1" "each follower stage is listed"
-check "$(signature "$TMP/rf/summary.md")" "$(signature "$TMP/r1/summary.md" >/dev/null; make_run "$TMP/rf0"; printf '%s\t%s\t%s\n' service-inventory passed 0 trajectory-parity passed 0 > "$TMP/rf0/reports/stage-results.tsv"; report "$TMP/rf0"; signature "$TMP/rf0/summary.md")" \
-  "the issue filer's signature is the same with or without the follower"
+check "$(signature "$TMP/rf/summary.md")" "follower-rust-1" "the issue filer names the blocking follower"
+
+echo "the gate (lib/follower_gate.py)"
+GATE="$CI_DIR/scripts/lib/follower_gate.py"
+gate_case() {  # gate_case <dir> <rust summary stages json> <rust lane exit>
+  mkdir -p "$1/reports/follower-rust"
+  echo "{\"follower\":\"rust-1\",\"stages\":$2}" > "$1/reports/follower-rust/summary.json"
+  printf 'rust-1\t%s\n' "$3" > "$1/reports/follower-results.tsv"
+}
+gate_case "$TMP/g1" '{"trajectory":"agrees","export":"agrees"}' 0
+python3 "$GATE" check "$TMP/g1" >/dev/null; check "$?" "0" "every stage agrees: the run passes"
+gate_case "$TMP/g2" '{"trajectory":"agrees","export":"unsupported"}' 0
+python3 "$GATE" check "$TMP/g2" >/dev/null && st=0 || st=$?; check "$st" "1" "unsupported fails the run"
+gate_case "$TMP/g3" '{}' 3
+python3 "$GATE" check "$TMP/g3" >/dev/null && st=0 || st=$?; check "$st" "1" "an unavailable lane (exit 3) fails the run"
+gate_case "$TMP/g4" '{"trajectory":"agrees","export":"not-compared"}' 0
+python3 "$GATE" check "$TMP/g4" >/dev/null && st=0 || st=$?; check "$st" "0" "not-compared (voters split, or skipped) is not the follower's failure in a run"
+python3 "$GATE" check "$TMP/g4" --strict >/dev/null && st=0 || st=$?; check "$st" "1" "but is no agreement on record for a release"
+python3 "$GATE" check "$TMP/g1" --require rust-1,go-1 >/dev/null && st=0 || st=$?; check "$st" "1" "a release refuses a required follower that never ran"
 
 echo ""
 echo "native build-only leaves runtime ports and services untouched"

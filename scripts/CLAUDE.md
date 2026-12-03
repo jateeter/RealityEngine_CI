@@ -33,9 +33,20 @@ four RE-only parity stages, `regression-arbitration-retention.py` and both
 same. Followers are judged only by the follower lane, `follower-conformance.sh
 --follower rust|go` (`rust-conformance.sh` is kept as the Rust name), which runs
 each stage on the voters and then jointly. `regression-test.sh --follower
-rust,go` runs it once per follower. Its verdicts are
-`agrees`, `differs`, `unsupported` and `not-compared`; see
+rust,go` runs it once per follower (the local default; hosted runs rust). Its
+verdicts are `agrees`, `differs`, `unsupported` and `not-compared`; see
 `docs/RUST_VALIDATION_WORKFLOW.md`.
+
+**A follower that does not agree blocks** (#842, owner 2026-11-22).
+`lib/follower_gate.py` is the one reading of the verdicts:
+- **A run** fails as `follower:<id>` on `differs`, `unsupported`, or a lane
+  exit other than 0. `not-compared` is not the follower's failure: either the
+  voters split, which fails their own stage, or the lane skipped the stage.
+- **A release** (`release-manifest.py`, native lane) is strict:
+  - rust-1 and go-1 must both have run;
+  - every stage must be `agrees`.
+- **The TypeScript PE is not gated here.** The owner decides its deviations
+  case by case.
 
 ## The CES contract
 
@@ -94,6 +105,16 @@ notes are in `docs/CES_CONTRACT_RETIRED_RECORDER.md`.
   has trigger dispatch active. The per-machine check is dropped, with a
   warning, only when the 256-record ledger ring may have dropped the drive's
   own records: no record from before the drive survived it.
+- `regression-machine-output-parity.py` (stage `machine-output-parity`, beside
+  `engine-process-parity`): each corpus machine's declared input sequences
+  through `POST /api/machines/:id/process`, from an engine reset, on every
+  runtime. Each step's `machineOutput` (the pick) and `mergedOutput` (the fold)
+  are compared field by field with `strip_engine_identity`, which leaves out
+  ids, timestamps and clock facts; numbers to 1e-9. The pick's order is
+  canonical: sequences by id, then events by id (owner ruling 2026-12-02,
+  #678). Machines are matched by corpus `name`, never id. A split carries every
+  runtime's emission at its first differing step. The follower lane runs it as
+  `machine-output`.
 - `regression-universal-vectors.py`: single-step response contract checks. Not
   the parity gate (see the comment above `run_trajectory_parity` in
   `regression-test.sh`). It records **both halves of every observation** — the
