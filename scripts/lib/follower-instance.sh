@@ -39,7 +39,8 @@ follower_spec() {
         # Go cannot restrict TLS 1.3 suites, so on the lane each listener stays
         # on loopback behind lib/tls_front.py, which serves the profile on the
         # public port (RealityEngine_GO#6; TRANSPORT_SECURITY.md, Go services).
-        # It binds 127.0.0.1 off the lane too, so its URLs name loopback there.
+        # Off the lane there is no front: it binds every interface itself
+        # (RE_BIND_HOST, RealityEngine_GO; #968) and is published at the host.
         go)   FOLLOWER_REPO_NAME=RealityEngine_GO
               FOLLOWER_RE_BIN=bin/reality-engine
               FOLLOWER_PE_BIN=bin/perception-engine
@@ -142,11 +143,15 @@ follower_start() {
     fi
     # A fronted follower listens on loopback ports of its own; its front takes
     # the public one. Off the lane there is no front and it listens where asked.
-    local re_listen="$FS_PORT" pe_listen="$FS_PE_PORT"
+    local re_listen="$FS_PORT" pe_listen="$FS_PE_PORT" bind_env=()
     if lane_tls_enabled && [ "$FOLLOWER_FRONTED" = true ]; then
         re_listen="$(_follower_free_port)"; pe_listen="$(_follower_free_port)"
     elif [ "$FOLLOWER_FRONTED" = true ]; then
-        url_host=127.0.0.1
+        # A fronted runtime binds loopback by default. With no front off the
+        # lane it binds every interface, as rust-1 does, so localAI's
+        # containers reach it at the host address (#968). Go refuses a
+        # non-loopback bind with lane TLS on, so this never applies there.
+        bind_env=(RE_BIND_HOST=0.0.0.0)
     fi
     _follower_front() {  # PUBLIC UPSTREAM LOG
         # The front serves every interface, as rust-1 does: localAI's containers
@@ -163,7 +168,7 @@ follower_start() {
     }
 
     local re_log="$FS_LOG_DIR/$FS_ID.log" pe_log="$FS_LOG_DIR/$FS_ID-pe.log"
-    nohup env ${tls_env[@]+"${tls_env[@]}"} INSTANCE_ID="$FS_ID" INSTANCE_UUID="$FS_UUID" \
+    nohup env ${tls_env[@]+"${tls_env[@]}"} ${bind_env[@]+"${bind_env[@]}"} INSTANCE_ID="$FS_ID" INSTANCE_UUID="$FS_UUID" \
         INSTANCE_CLOCK_DIR="$clock_dir" INSTANCE_KLINE_DIR="$kline_dir" MACHINES_DIR="$FS_CORPUS" \
         VECTOR_DIMENSION="$FS_WIDTH" REALITY_ENGINE_PORT="$re_listen" \
         "$FS_REPO/$FOLLOWER_RE_BIN" > "$re_log" 2>&1 &
@@ -194,7 +199,7 @@ follower_start() {
         if [ -n "${FS_PE_UUID:-}" ]; then
             export PE_INSTANCE_UUID="$FS_PE_UUID" INSTANCE_CLOCK_DIR="$clock_dir"
         fi
-        exec nohup env ${tls_env[@]+"${tls_env[@]}"} INSTANCE_ID="$FS_ID" PERCEPTION_ENGINE_PORT="$pe_listen" \
+        exec nohup env ${tls_env[@]+"${tls_env[@]}"} ${bind_env[@]+"${bind_env[@]}"} INSTANCE_ID="$FS_ID" PERCEPTION_ENGINE_PORT="$pe_listen" \
             RE_URL="$scheme://127.0.0.1:$FS_PORT" MACHINES_DIR="$FS_CORPUS" \
             INSTANCE_ISRE_DIR="$isre_dir" VECTOR_DIMENSION="$FS_WIDTH" \
             "$FS_REPO/$FOLLOWER_PE_BIN"

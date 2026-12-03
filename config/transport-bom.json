@@ -237,7 +237,17 @@
           ]
         },
         "docker": {
-          "none": "no Go engine image yet (follower lane, native; release-v0.0.3, RealityEngine_GO#14)"
+          "compose": "RealityEngine_CI/docker-compose.yml",
+          "services": [
+            {
+              "service": "engine-go-re",
+              "build": "context: ../RealityEngine_GO"
+            },
+            {
+              "service": "engine-go-pe",
+              "build": "context: ../RealityEngine_GO"
+            }
+          ]
         },
         "release": {
           "none": "not in a release install until RealityEngine_GO#14"

@@ -135,7 +135,13 @@ python3 scripts/sandbox.py export --registry "$(cat .universe-registry-url)" --f
   `docker/lsp`), on 6100/6101, 6300/6301, 6600/6601 (PE/RE), registered as
   `scala-1`, `cpp-1`, `lsp-1`: plain HTTP by default, TLS 1.3 with mTLS under
   `RE_TLS=on` from the docker lane's own CA (#732; the Manager pair is not on
-  the lane yet). The TLS-proxied `reality-engine` +
+  the lane yet). The followers run beside them, registered with `role:
+  follower`: `rust-1` (`engine-rust-{re,pe}`, 6901/6900) and `go-1`
+  (`engine-go-{re,pe}`, 6951/6950; image `docker/go`, #968). Under `RE_TLS=on`
+  go-1's binaries stay on the container's loopback (public port + 10000)
+  behind `scripts/lib/tls_front.py` on the public port, as on the native lane
+  (RealityEngine_GO#6); off the lane they bind `0.0.0.0` (`RE_BIND_HOST`).
+  The TLS-proxied `reality-engine` +
   TypeScript PE pair stays Manager's and is not an engine instance (#363).
 - `startUniverse.sh --openclaw` delegates to `localOpenClawStack/scripts/start.sh`; keep hardening, immutable image pins, WebUI bootstrap, and live verification authoritative in that native stack entrypoint.
   - **The gateway runs natively by default (#592):** `--openclaw-runtime=native` passes `--native`, so the host's `openclaw` runs as the LaunchAgent `org.realityengine.openclaw-gateway` on 127.0.0.1:18789 with its home in `~/.realityengine/openclaw`; Open WebUI and the browser sidecar stay in Docker. `--openclaw-runtime=container` is the `openclaw-gateway` compose service. Startup cleanup unloads the LaunchAgent, and `stopUniverse.sh` stops it.

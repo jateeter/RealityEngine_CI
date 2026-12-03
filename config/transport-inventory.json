@@ -786,7 +786,8 @@
       "to": "Go RE and PE (follower lane), at their OpenSSL fronts",
       "protocol": "HTTP",
       "lanes": [
-        "native"
+        "native",
+        "docker"
       ],
       "owner": "RealityEngine_GO",
       "issue": "RealityEngine_GO#6",
@@ -822,6 +823,35 @@
               "plaintext": "refused"
             }
           ]
+        },
+        "docker": {
+          "profileId": "re-transport-2026.11",
+          "at": "2026-12-03T22:59:25Z",
+          "run": "",
+          "verdict": "compliant",
+          "mtls": true,
+          "endpoints": [
+            {
+              "path": "/api/health",
+              "version": "TLSv1.3",
+              "cipher": "TLS_AES_256_GCM_SHA384",
+              "group": "X25519MLKEM768",
+              "mtls": "handshake",
+              "tls12": "refused",
+              "nonProfileSuite": "refused",
+              "plaintext": "refused"
+            },
+            {
+              "path": "/api/state",
+              "version": "TLSv1.3",
+              "cipher": "TLS_AES_256_GCM_SHA384",
+              "group": "X25519MLKEM768",
+              "mtls": "handshake",
+              "tls12": "refused",
+              "nonProfileSuite": "refused",
+              "plaintext": "refused"
+            }
+          ]
         }
       }
     },
@@ -831,7 +861,8 @@
       "to": "the Go RE or PE listener on the host's loopback",
       "protocol": "HTTPS",
       "lanes": [
-        "native"
+        "native",
+        "docker"
       ],
       "owner": "RealityEngine_GO",
       "issue": "RealityEngine_GO#6",
@@ -854,6 +885,35 @@
         "native": {
           "profileId": "re-transport-2026.11",
           "at": "2026-11-24T19:16:58Z",
+          "run": "",
+          "verdict": "tls",
+          "mtls": true,
+          "endpoints": [
+            {
+              "path": "/api/health",
+              "version": "TLSv1.3",
+              "cipher": "TLS_AES_256_GCM_SHA384",
+              "group": "X25519MLKEM768",
+              "mtls": "handshake",
+              "tls12": "refused",
+              "nonProfileSuite": "accepted",
+              "plaintext": "refused"
+            },
+            {
+              "path": "/api/state",
+              "version": "TLSv1.3",
+              "cipher": "TLS_AES_256_GCM_SHA384",
+              "group": "X25519MLKEM768",
+              "mtls": "handshake",
+              "tls12": "refused",
+              "nonProfileSuite": "accepted",
+              "plaintext": "refused"
+            }
+          ]
+        },
+        "docker": {
+          "profileId": "re-transport-2026.11",
+          "at": "2026-12-03T22:59:34Z",
           "run": "",
           "verdict": "tls",
           "mtls": true,
@@ -3888,7 +3948,7 @@
       "issue": "OpenCommons-Health---Personal-Information-Management#86",
       "status": "compliant",
       "mtls": false,
-      "note": "The HealthKit \u2192 PIM \u2192 POD mirror leg (scripts/pim-mirror-leg.sh). With RE_TLS_CERT PIM serves https only, TLS 1.3 at the profile (src/laneTls.ts). It is a user-facing port (browser UI and the bridge), so it uses server TLS and the bridge authenticates with PIM_HEALTHKIT_BRIDGE_TOKEN. The bridge's PIMClient holds its session to TLS 1.3 and the phone trusts the install CA through its profile (localHealthkitBridge#52). Server TLS only by design (mtls false). Not `compliant` until the probe (#728) records it. A release install carries it too: PIM's HealthKit mirror routes (127.0.0.1:8090) (2026-11-12).",
+      "note": "The HealthKit → PIM → POD mirror leg (scripts/pim-mirror-leg.sh). With RE_TLS_CERT PIM serves https only, TLS 1.3 at the profile (src/laneTls.ts). It is a user-facing port (browser UI and the bridge), so it uses server TLS and the bridge authenticates with PIM_HEALTHKIT_BRIDGE_TOKEN. The bridge's PIMClient holds its session to TLS 1.3 and the phone trusts the install CA through its profile (localHealthkitBridge#52). Server TLS only by design (mtls false). Not `compliant` until the probe (#728) records it. A release install carries it too: PIM's HealthKit mirror routes (127.0.0.1:8090) (2026-11-12).",
       "probe": {
         "native": {
           "profileId": "re-transport-2026.11",
