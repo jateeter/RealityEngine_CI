@@ -37,6 +37,8 @@ python3 scripts/sandbox.py export --registry "$(cat .universe-registry-url)" --f
 
 ## Runtime Contract
 
+- Energy Infrastructure candidate verification is `scripts/energy-acceptance.py`: source-pinned package/completion, inventory/BOM, bounded advisory, actual isolated provider transport and simulated accounting execution. It preserves all 43 dispositions and cannot grant admission; see `docs/ENERGY_ACCEPTANCE_LANE.md`.
+
 - IFRS candidate connector verification is `scripts/verify-ifrs-workflows.py`: real local embedding/RAG services, transactional document sidecar, optional private OpenClaw gateway/model tool use, and explicit synthetic accounting cases. It uses isolated ports/state and stops only its child processes. Its connector receipt does not establish native parity or domain admission; those remain separate canonical gates.
 
 - Prefer `RE_REGISTRY_URL` for Manager, Machines, and CI e2e tests.
