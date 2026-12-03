@@ -32,13 +32,43 @@ class CoordinatorExecutionTests(unittest.TestCase):
         (tools/'run_factor_provider_security.py').write_text(f'raise SystemExit({transport_exit})\n')
         fixture=AcceptanceBoundaryTests().fixture()
         (tools/'run_integrated_accounting.py').write_text('import json,sys\nfrom pathlib import Path\nout=Path(sys.argv[sys.argv.index("--work-dir")+1])\n(out/"execution.json").write_text('+repr(json.dumps(fixture))+')\n')
+        (root/'assets').mkdir()
+        for name in lane.LIFECYCLE_SOURCES:
+            if not (tools/name).exists():(tools/name).write_text('# fixture\n')
+        for name in lane.LIFECYCLE_PROFILES:(root/'assets'/name).write_text('{}')
+        lifecycle_script='''import sys,json,hashlib
+from pathlib import Path
+out=Path(sys.argv[sys.argv.index('--output')+1]);out.mkdir()
+root=Path(__file__).resolve().parents[1]
+rows=[]
+for name in SCENARIOS:
+ p=out/name/'trace.json';p.parent.mkdir();p.write_text('[]')
+ rows.append({'scenario':name,'checks':{'fixture':True},'result':'PASS','traceSHA256':hashlib.sha256(p.read_bytes()).hexdigest()})
+record={'kind':'ACTUAL_TEST_ONLY_LIFECYCLE_CONTACT_RELAY_JOIN','result':'PASS','scenarios':rows,'domainAdmission':False,'physicalOperationPerformed':False,'fullAcceptanceCasesRun':0,'controlAction':'DENY','oracleReview':'PENDING_INDEPENDENT_REVIEW'}
+record['sourceSHA256']={name:hashlib.sha256((root/'tools'/name).read_bytes()).hexdigest() for name in SOURCES}
+record['profileSHA256']={name:hashlib.sha256((root/'assets'/name).read_bytes()).hexdigest() for name in PROFILES}
+(out/'report.json').write_text(json.dumps(record))
+'''.replace('SCENARIOS',repr(sorted(lane.LIFECYCLE_SCENARIOS))).replace('SOURCES',repr(lane.LIFECYCLE_SOURCES)).replace('PROFILES',repr(lane.LIFECYCLE_PROFILES))
+        (tools/'run_lifecycle_contact_scenarios.py').write_text(lifecycle_script)
         original=lane.subprocess.check_output
         def checked(args,**kwargs):return '0'*40 if args[0]=='git' else original(args,**kwargs)
         with patch.object(lane,'CI',ci),patch.object(lane.subprocess,'check_output',checked):return lane.run(workspace,base/'run')
     def test_complete_stage_sequence_is_incomplete_not_admission(self):
         result=self.exercise();self.assertEqual(result['result'],'INCOMPLETE_REQUIRES_REMAINING_CASES_AND_INDEPENDENT_ADMISSION')
-        self.assertEqual([s['stage'] for s in result['stages']],['package','completion','transport-inventory','transport-bom','advisory','factor-transport','accounting'])
+        self.assertEqual([s['stage'] for s in result['stages']],['package','completion','transport-inventory','transport-bom','advisory','lifecycle','factor-transport','accounting'])
+        self.assertEqual(result['supportingLifecycle']['fullAcceptanceCasesRun'],0)
         self.assertEqual(result['candidateExecution']['passedPendingReviewCaseIds'],['AC26']);self.assertFalse(result['authenticAdmissionVerified'])
+    def test_lifecycle_cannot_forge_cases_pins_counts_or_trace_bytes(self):
+        import json
+        self.exercise()
+        base=Path(self.temp.name);root=base/'workspace/RealityEngine_Machines/machine_factory/domains/energyInfrastructure';evidence=base/'run/lifecycle'
+        original=json.loads((evidence/'report.json').read_text())
+        for mutate in [lambda d:d.update(domainAdmission=True),lambda d:d.update(fullAcceptanceCasesRun=8),lambda d:d['scenarios'].pop(),lambda d:d['scenarios'][0]['checks'].update(fixture='true'),lambda d:d['sourceSHA256'].update(microgrid_lifecycle='0'*64)]:
+            record=deepcopy(original);mutate(record)
+            with self.assertRaises(ValueError):lane.summarize_lifecycle(record,root,evidence)
+        (evidence/original['scenarios'][0]['scenario']/'trace.json').write_text('["changed"]')
+        with self.assertRaises(ValueError):lane.summarize_lifecycle(original,root,evidence)
+
     def test_transport_failure_stops_accounting_without_a_false_pass(self):
         result=self.exercise(1);self.assertEqual(result['result'],'FAIL');self.assertIsNone(result['candidateExecution'])
 
