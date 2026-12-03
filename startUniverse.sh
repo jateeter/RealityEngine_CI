@@ -1908,6 +1908,23 @@ else
     die "Docker daemon not running — start Docker Desktop first"
 fi
 
+# A host IP inside a Docker network's subnet is unreachable from every
+# container: Docker routes that subnet to the network's bridge, so localAI
+# times out calling the engines at HOST_IP (#974; a phone hotspot's
+# 172.20.10.2 inside the reality-engine network's 172.20.0.0/16).
+if [ "$HOST_IP" != "127.0.0.1" ] && docker info > /dev/null 2>&1; then
+    _subnet_rc=0
+    _subnet_hits=$(python3 -I "$CI_DIR/scripts/lib/host_ip_docker_subnets.py" "$HOST_IP" 2>&1) || _subnet_rc=$?
+    case $_subnet_rc in
+        0) ;;
+        3)
+            _subnet_msg="HOST_IP $HOST_IP is inside a Docker network's subnet, so containers cannot reach the host there:\n$(printf '%s\n' "$_subnet_hits" | sed 's/^/    /')\n  Join another network, set HOST_IP_OVERRIDE to a host address outside these subnets,\n  or recreate the network on a subnet that does not hold $HOST_IP (#974)."
+            if [ "$DRY_RUN" = true ]; then warn "$_subnet_msg"; else die "$_subnet_msg"; fi ;;
+        *) warn "Could not check HOST_IP $HOST_IP against the Docker network subnets: $_subnet_hits" ;;
+    esac
+    unset _subnet_rc _subnet_hits _subnet_msg
+fi
+
 [ -f "$CI_DIR/.env" ] || die ".env not found — copy .env.example and configure"
 # shellcheck source=/dev/null
 source "$CI_DIR/.env"
