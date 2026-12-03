@@ -2240,6 +2240,19 @@ run_kline_boundaries() {
     --out "$REPORT_DIR/kline-boundaries.json"
 }
 
+# The representative pick and the fold of a machine transition, compared field
+# by field across runtimes (#678; owner ruling 2026-12-02: the pick walks
+# sequences by id, then events by id). Each corpus machine's own input
+# sequences through POST /api/machines/:id/process, from an engine reset.
+run_machine_output_parity() {
+  step "Machine transition pick and fold parity across runtimes (#678)"
+  local ci; ci="$(repo_root RealityEngine_CI)"
+  run_cmd "machine-output-parity" python3 "$ci/scripts/regression-machine-output-parity.py" \
+    --registry "$REGISTRY_FILE" \
+    --corpus "$(active_machines_dir)" \
+    --out "$REPORT_DIR/machine-output-parity.json"
+}
+
 run_engine_process_parity() {
   step "POST /api/engine/process parity across runtimes"
   local ci status=0; ci="$(repo_root RealityEngine_CI)"
@@ -3046,6 +3059,8 @@ if [ "$LIVE_TESTS" = true ]; then
   # halves first, so it goes after the stages that want a universe nothing has
   # touched.
   run_stage "engine-process-parity" run_engine_process_parity
+  # Beside it, on the single-machine route: the pick and the fold (#678).
+  run_stage "machine-output-parity" run_machine_output_parity
   # The acceptance stage for #163/#166, wired now that the contract it asserts
   # is met. It was deliberately unwired while it failed by design — "a harness
   # stage that always fails is a harness stage everyone learns to ignore"

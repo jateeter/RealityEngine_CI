@@ -105,6 +105,16 @@ notes are in `docs/CES_CONTRACT_RETIRED_RECORDER.md`.
   has trigger dispatch active. The per-machine check is dropped, with a
   warning, only when the 256-record ledger ring may have dropped the drive's
   own records: no record from before the drive survived it.
+- `regression-machine-output-parity.py` (stage `machine-output-parity`, beside
+  `engine-process-parity`): each corpus machine's declared input sequences
+  through `POST /api/machines/:id/process`, from an engine reset, on every
+  runtime. Each step's `machineOutput` (the pick) and `mergedOutput` (the fold)
+  are compared field by field with `strip_engine_identity`, which leaves out
+  ids, timestamps and clock facts; numbers to 1e-9. The pick's order is
+  canonical: sequences by id, then events by id (owner ruling 2026-12-02,
+  #678). Machines are matched by corpus `name`, never id. A split carries every
+  runtime's emission at its first differing step. The follower lane runs it as
+  `machine-output`.
 - `regression-universal-vectors.py`: single-step response contract checks. Not
   the parity gate (see the comment above `run_trajectory_parity` in
   `regression-test.sh`). It records **both halves of every observation** — the

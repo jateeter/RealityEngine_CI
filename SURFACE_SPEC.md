@@ -325,6 +325,26 @@ where no step result is available to consult instead. The transition response
 therefore carries `mergedOutput` alongside `machineOutput`, the same pair the
 step already reports.
 
+**Which member is the representative is canonical** (owner ruling,
+2026-12-02, RealityEngine_CI#678). `machineOutput` (on the step,
+`outputVector`) is the **first asserting member** when the machine's sequences
+are walked **by sequence id** and, within each sequence, its events **by event
+id**. Ids compare as strings, code point by code point. Every runtime collects
+the asserted outputs in that order, so the pick is the same member everywhere.
+Before the ruling LSP walked sequences by name and Scala walked events in hash
+order, and the pick split 2-1 on six corpus machines while `mergedOutput`
+agreed on every step.
+
+**`machineOutput` is compared across runtimes, field by field.** The comparison
+leaves out what each runtime mints or measures for itself: ids, timestamps,
+clocks (`instance`, `lamport`, `commit`; `step` is compared) and the other
+engine-local keys of "The observable boundary" (`scripts/lib/parity_identity.py`,
+`strip_engine_identity`). Everything else is compared, `vector` and `metadata`
+included, and `mergedOutput` beside it. The regression stage
+`machine-output-parity` drives each corpus machine's declared input sequences
+through `POST /api/machines/:id/process` and holds it 3-of-3; the followers
+must agree (QUORUM_CONTRACT.md section 1, #842).
+
 `machineOutput.metadata` keeps `combinedFrom` and `sources`, which name the
 outputs that went *into* the fold. Beside a pick alone they read as a claim the
 value does not support — `combinedFrom: 3` over a value taken from one member —
