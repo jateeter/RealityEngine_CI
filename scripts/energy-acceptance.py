@@ -36,7 +36,7 @@ def run(workspace,output):
     output.mkdir(mode=0o700,parents=False)
     root=workspace/'RealityEngine_Machines/machine_factory/domains/energyInfrastructure'
     localai=workspace/'localAIStack'
-    scripts={n:root/'tools'/n for n in ['verify_package.py','report_completion.py','check_ei05_advisories.py','run_integrated_accounting.py']}
+    scripts={n:root/'tools'/n for n in ['verify_package.py','report_completion.py','check_ei05_advisories.py','run_integrated_accounting.py','run_factor_provider_security.py']}
     pins={str(p):sha(p) for p in [Path(__file__).resolve(),*scripts.values(),CI/'scripts/lib/re_pki.py',CI/'config/transport-profile.json',localai/'services/api/core/lane_tls.py']}
     executables=[Path(sys.executable).resolve(),Path(_ssl.__file__).resolve()]
     for program in ['node','openssl']:
@@ -61,8 +61,11 @@ def run(workspace,output):
     advisory=stage('advisory',[sys.executable,scripts['check_ei05_advisories.py']],accepted=(0,2))
     accounting=None
     if integrity and diagnostics:
+        transport=stage('factor-transport',[sys.executable,scripts['run_factor_provider_security.py'],'--test-only','--ci-root',CI,'--localai-root',localai])
+    else:transport=False
+    if integrity and diagnostics and transport:
         evidence=output/'accounting';evidence.mkdir(mode=0o700)
-        stage('accounting',[sys.executable,scripts['run_integrated_accounting.py'],'--work-dir',evidence,'--ci-root',CI,'--localai-root',localai],timeout=600)
+        stage('accounting',[sys.executable,scripts['run_integrated_accounting.py','run_factor_provider_security.py'],'--work-dir',evidence,'--ci-root',CI,'--localai-root',localai],timeout=600)
         record=evidence/'execution.json'
         if record.is_file():
             try:accounting=summarize(json.loads(record.read_text()))

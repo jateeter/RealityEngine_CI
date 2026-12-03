@@ -1421,6 +1421,31 @@
           "none": "isolated TEST_ONLY software peer; no released service"
         }
       }
+    },
+    {
+      "id": "energy-test-only-factor-provider",
+      "name": "Energy TEST_ONLY HTTPS factor and boundary provider",
+      "kind": "source",
+      "repo": "RealityEngine_Machines",
+      "links": [
+        "energy-test-only-factor-provider"
+      ],
+      "lanes": {
+        "native": {
+          "source": "RealityEngine_Machines",
+          "artifacts": [
+            "machine_factory/domains/energyInfrastructure/tools/run_integrated_accounting.py",
+            "machine_factory/domains/energyInfrastructure/tools/run_factor_provider_security.py",
+            "machine_factory/domains/energyInfrastructure/tools/integrated_accounting_worker.mjs"
+          ]
+        },
+        "docker": {
+          "none": "isolated TEST_ONLY native peer; no Docker service"
+        },
+        "release": {
+          "none": "isolated TEST_ONLY native peer; no released service"
+        }
+      }
     }
   ],
   "linksServed": {
@@ -1709,6 +1734,9 @@
     ],
     "energy-test-only-protection-peer": [
       "energy-test-only-protection-peer"
+    ],
+    "energy-test-only-factor-provider": [
+      "energy-test-only-factor-provider"
     ]
   },
   "unpinned": [
