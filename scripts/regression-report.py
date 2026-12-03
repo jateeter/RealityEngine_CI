@@ -14,6 +14,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import run_history  # noqa: E402
+import follower_gate  # noqa: E402
 
 
 def load_json(path: Path, default: Any = None) -> Any:
@@ -389,30 +390,12 @@ def compare_runs(current: dict[str, Any], previous: dict[str, Any] | None, previ
 
 # Followers (R3, docs/RUST_VALIDATION_WORKFLOW.md): an engine held against the
 # voters that never votes (docs/QUORUM_CONTRACT.md section 1). Collected apart
-# from every status block, with no top-level `status`, so nothing that decides
-# this run (failingSections, the comparison, the issue filer's ## Results) can
-# see one.
+# from every voters' status block, so no follower forms or breaks a quorum. A
+# follower that does not agree fails the run (#842, owner 2026-11-22): the gate
+# (lib/follower_gate.py) adds it to failingSections as follower:<id> and gives
+# it a top-level ## Results line, which the issue filer keys on.
 def collect_followers(run_dir: Path) -> dict[str, Any]:
-    reports = run_dir / "reports"
-    exits: dict[str, int] = {}
-    tsv = reports / "follower-results.tsv"
-    if tsv.exists():
-        for line in tsv.read_text(encoding="utf-8").splitlines():
-            parts = line.split("\t")
-            if len(parts) == 2 and parts[1].lstrip("-").isdigit():
-                exits[parts[0]] = int(parts[1])
-    followers: dict[str, Any] = {}
-    for summary in sorted(reports.glob("follower-*/summary.json")):
-        doc = load_json(summary, {}) or {}
-        name = str(doc.get("follower") or summary.parent.name)
-        followers[name] = {
-            "stages": doc.get("stages", {}),
-            "laneExit": exits.get(name),
-            "report": rel(run_dir, summary),
-        }
-    for name, code in exits.items():
-        followers.setdefault(name, {"stages": {}, "laneExit": code, "report": ""})
-    return followers
+    return follower_gate.collect(run_dir)
 
 
 # Where a follower's stage verdict is shown beside the voters' result (owner,
@@ -447,16 +430,17 @@ def follower_result_lines(followers: dict[str, Any], result: str) -> list[str]:
         for name, block in followers.items():
             verdict = (block.get("stages") or {}).get(stage)
             if verdict:
-                lines.append(f"  - Follower {name} (non-voting): `{verdict}`")
+                lines.append(f"  - Follower {name} (non-voting; blocks the release): `{verdict}`")
     return lines
 
 
 def follower_markdown(followers: dict[str, Any]) -> list[str]:
     if not followers:
         return []
-    lines = ["", "## Followers (non-voting)", "",
-             "Held against the voters and shown beside their results above; never part of this run's verdict "
-             "(docs/QUORUM_CONTRACT.md section 1). Every stage the follower lane ran:", ""]
+    lines = ["", "## Followers (non-voting; block the release)", "",
+             "Held against the voters and shown beside their results above. A follower never votes "
+             "(docs/QUORUM_CONTRACT.md section 1), but one that does not agree fails this run and blocks "
+             "the release (#842). Every stage the follower lane ran:", ""]
     for name, block in followers.items():
         stages = block.get("stages") or {}
         counts: dict[str, int] = {}
@@ -505,6 +489,11 @@ def summary_markdown(run_dir: Path, status: dict[str, Any], comparison: dict[str
     for name, stage_status in unsectioned_stages(status.get("stages") or {}):
         lines.append(f"- {name}: `{stage_status}`")
         lines.extend(follower_result_lines(followers, name))
+    # The gate (#842): one top-level line per follower, in the shape the issue
+    # filer reads, so a blocking follower is filed under its own name.
+    blocking = follower_gate.failing_ids(follower_gate.problems(followers))
+    for name in sorted(followers):
+        lines.append(f"- Follower {name}: `{'failed' if name in blocking else 'passed'}`")
     lines.extend([
         "",
         "## Comparison",
@@ -571,6 +560,8 @@ def main() -> int:
         [name for name, block in current.items()
          if name != "manifest" and isinstance(block, dict) and block.get("status") == "failed"]
         + [name for name, st in unsectioned_stages(current.get("stages") or {}) if st == "failed"]
+        + [f"follower:{fid}" for fid in follower_gate.failing_ids(
+            follower_gate.problems(collect_followers(args.run_dir)))]
     )
     status_doc["followers"] = collect_followers(args.run_dir)
     write_json(args.run_dir / "reports" / "regression-status.json", status_doc)
