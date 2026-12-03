@@ -467,6 +467,8 @@ RealityEngine_Manager:
 
 ## Work by repository
 
+The order, owners and exit gates are in [`PE_CATALOG_RETIREMENT_ROADMAP.md`](PE_CATALOG_RETIREMENT_ROADMAP.md).
+
 | Repository | Work |
 |---|---|
 | RealityEngine_CI | SURFACE_SPEC: the three RE facts, re-deployment at a step boundary with its step fact, the per-machine notification cell and its clearer CES, CES binding to `mutation-bus` regions, the PE starter surface, the cache's status fields restated. Regression: the new fields compared 3-of-3; the dispatch ledger compared as today; the starter ledger compared; #715 extended to a started frame; a sandbox replica refused as a starter; a re-deployment swapped in at the same step on every voter from one notification cell, with no rebuild inside the step, cleared by the machine at the next step, with the cache cleared. `startUniverse.sh --assets` writes the starter keys, and `--sandbox-from` writes none. This plan, and the continuations document |
