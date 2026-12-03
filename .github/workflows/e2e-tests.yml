@@ -890,7 +890,9 @@ jobs:
             docker plugin enable loki
 
       - name: Install native CPP dry-run prerequisites
-        run: sudo apt-get install -y libboost-dev
+        # Refresh the index first: the runner image ships a stale one, and a
+        # superseded package (libboost1.83-dev, 2026-12-03) 404s without it.
+        run: sudo apt-get update && sudo apt-get install -y libboost-dev
 
       - name: Run setup (env + certs)
         working-directory: RealityEngine_CI
