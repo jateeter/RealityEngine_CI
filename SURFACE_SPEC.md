@@ -4008,6 +4008,19 @@ does (RealityEngine_CI#296).
     machine/sequence and outcome.
   - A segment is **sealed** when it reaches 64 MiB, or when the corpus
     fingerprint changes. Its sha256 is recorded in `manifest.json`.
+- **Loading: after the corpus, and on demand** (owner ruling, 2026-12-02).
+  The engine opens the store only after its machine corpus is loaded, and reads
+  it only when something needs it: the first K-line route (`/api/klines`,
+  `/api/klines/:id`, `/stats`, `/open`, `/export`), the first captured step, or
+  a budget or control change. Boot reads no segment, so a large population never
+  delays `/api/health`. Reading a store of ~900 MB at boot outran the engines'
+  health waits, and a regression run could not start.
+- **Removed on stop until release-v0.0.3** (owner ruling, 2026-12-02).
+  `stopUniverse.sh` removes each native instance's store when the universe
+  stops, except a store whose instance lock is held or whose UUID a starting
+  universe leases. `--keep-klines` or `RE_KEEP_KLINES=1` keeps them. The archive
+  (`$RE_KLINE_ARCHIVE_DIR`) is never touched; export to it to keep history. The
+  Docker lane's and a release install's stores are not covered.
 - **Durability.** Records for step `n` are flushed (fsync) before step `n`'s
   completion is published.
 - **Lock.** The instance's existing lifetime lock on its UUID covers the store.
@@ -4027,7 +4040,8 @@ does (RealityEngine_CI#296).
     (`"klineStoreMaxBytes reached: <n> unexported sealed segment(s) are kept;
     export them to free space"`, or `isreStoreMaxBytes`). Health is a liveness
     probe, so it reads what the store last computed (at each budget check,
-    export, budget change and boot) and never waits on a step.
+    export and budget change) and never waits on a step. A store not yet read
+    since boot has computed nothing, so it carries no warning until then.
 
 #### Record
 

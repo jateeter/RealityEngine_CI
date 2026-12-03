@@ -33,6 +33,11 @@ from one universe to the next.
                                              engine lock; exit 1 when none does
     instance_uuids.py live                   print "<uuid> <pid>" for every held lock
     instance_uuids.py clock-dir              print the clock directory
+    instance_uuids.py purge-klines [<parent>]
+                                             remove every instance's K-line store
+                                             except those whose lock is held or whose
+                                             UUID is leased (stopUniverse.sh's default
+                                             until release-v0.0.3, owner 2026-12-02)
     instance_uuids.py docker-env <id>        allocate docker/<id> and write the env
                                              file its compose service loads;
                                              <id>/pe for its PE (<id>.pe.env)
@@ -330,6 +335,46 @@ def check_registry(registry_file: str, sandbox: bool = False) -> list[str]:
     return failures
 
 
+UUID_DIR = __import__("re").compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+
+
+def kline_parent() -> Path:
+    """The K-line stores' parent: INSTANCE_KLINE_DIR, else beside the clock."""
+    return Path(os.environ.get("INSTANCE_KLINE_DIR") or clock_dir().parent / "klines")
+
+
+def purge_klines(parent: Path | None = None) -> tuple[list[str], list[str]]:
+    """Remove every instance's K-line store under `parent` except those in use.
+
+    Owner ruling 2026-12-02: until release-v0.0.3 the K-line store is removed by
+    default when a universe stops. A store is kept while its instance lock is
+    held or its UUID is leased by a starting universe (another universe may be
+    running, #637). Only UUID-named directories are touched; the archive
+    ($RE_KLINE_ARCHIVE_DIR) and the ISRE stores are not. Returns (removed, kept).
+    """
+    import shutil
+    parent = parent or kline_parent()
+    if not parent.is_dir():
+        return [], []
+    busy = set(live_locks())
+    try:
+        now = time.time()
+        table = json.loads(table_path().read_text())
+        busy |= {u for u, lease in table.get("leases", {}).items() if _lease_live(lease, now)}
+    except (OSError, ValueError):
+        pass
+    removed, kept = [], []
+    for entry in sorted(parent.iterdir()):
+        if not entry.is_dir() or entry.is_symlink() or not UUID_DIR.match(entry.name):
+            continue
+        if entry.name in busy:
+            kept.append(entry.name)
+            continue
+        shutil.rmtree(entry)
+        removed.append(entry.name)
+    return removed, kept
+
+
 def main(argv: list[str]) -> int:
     if len(argv) in (3, 4) and argv[0] == "allocate":
         owner = int(argv[3]) if len(argv) == 4 and argv[3] else None
@@ -346,6 +391,13 @@ def main(argv: list[str]) -> int:
         return 0
     if len(argv) == 2 and argv[0] == "docker-env":
         print(docker_env(argv[1]))
+        return 0
+    if len(argv) in (1, 2) and argv[0] == "purge-klines":
+        removed, kept = purge_klines(Path(argv[1]) if len(argv) == 2 else None)
+        for uuid in removed:
+            print("removed", uuid)
+        for uuid in kept:
+            print("kept", uuid, "(in use)")
         return 0
     if len(argv) == 1 and argv[0] == "clock-dir":
         print(clock_dir())

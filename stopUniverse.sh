@@ -12,6 +12,7 @@
 #                     [--engines-only]    stop all native instances; leave Docker up
 #                     [--keep-docker]     leave the Docker stacks running
 #                     [--keep-ollama]     leave the host Ollama running
+#                     [--keep-klines]     leave the instances' K-line stores
 #                     [--help]
 #
 # A full teardown stops everything the universe uses: the native instances, the
@@ -66,6 +67,13 @@ STOP_INSTANCE=""
 ENGINES_ONLY=false
 STOP_DOCKER=true    # --keep-docker leaves the Docker stacks running
 STOP_OLLAMA=true    # --keep-ollama leaves the host Ollama running
+# Until release-v0.0.3 a stop removes the instances' K-line stores (owner,
+# 2026-12-02): a store kept across universes grew to ~900 MB per voter and its
+# load at boot outran the engines' health waits. --keep-klines (or
+# RE_KEEP_KLINES=1) keeps them. The archive ($RE_KLINE_ARCHIVE_DIR) is never
+# touched; export to it first to keep history.
+PURGE_KLINES=true
+case "${RE_KEEP_KLINES:-}" in 1|true|yes) PURGE_KLINES=false ;; esac
 
 for arg in "$@"; do
   case "$arg" in
@@ -77,11 +85,12 @@ for arg in "$@"; do
     --stop-docker)   STOP_DOCKER=true ;;
     --keep-docker)   STOP_DOCKER=false ;;
     --keep-ollama)   STOP_OLLAMA=false ;;
+    --keep-klines)   PURGE_KLINES=false ;;
     --help|-h)
       cat <<'USAGE'
 Usage: ./stopUniverse.sh [--re-engine=ai|cpp|lsp] [--pe-engine=ai|cpp|lsp]
                          [--all] [--instance=<id>] [--engines-only]
-                         [--keep-docker] [--keep-ollama]
+                         [--keep-docker] [--keep-ollama] [--keep-klines]
 
 Without flags, stops everything the universe uses: the engines recorded in the
 instance registry and .universe-engine-selection, the CI, localAIStack and
@@ -92,6 +101,10 @@ release install (re-regression) and the host Ollama.
 --engines-only   Stop all native engine instances; leave everything else up
 --keep-docker    Leave the Docker stacks, the gateway and re-regression running
 --keep-ollama    Leave the host Ollama running (the app, brew service or serve)
+--keep-klines    Keep the instances' K-line stores. Until release-v0.0.3 a stop
+                 removes them by default (owner, 2026-12-02); a store whose
+                 instance is still running elsewhere is always kept, and the
+                 K-line archive is never touched. Also RE_KEEP_KLINES=1.
 --stop-docker    The default; accepted for older callers
 USAGE
       exit 0 ;;
@@ -634,6 +647,29 @@ if [ "${#REG_IDS[@]}" -gt 0 ]; then
 fi
 echo ""
 
+# ── K-line stores (owner, 2026-12-02: removed on stop until release-v0.0.3) ──
+# After the engines are down, so no store is open. instance_uuids.py keeps any
+# store whose instance lock is held or whose UUID a starting universe leases.
+purge_kline_stores() {
+  if [ "$PURGE_KLINES" != true ]; then
+    info "K-line stores: kept (--keep-klines)"
+    return 0
+  fi
+  local out
+  if ! out=$(python3 "$CI_DIR/scripts/lib/instance_uuids.py" purge-klines 2>&1); then
+    fail "K-line stores: purge failed: $out"
+    return 0
+  fi
+  local removed kept
+  removed=$(printf '%s\n' "$out" | grep -c '^removed ' || true)
+  kept=$(printf '%s\n' "$out" | grep -c '^kept ' || true)
+  if [ "$kept" -gt 0 ]; then
+    ok "K-line stores: removed $removed, kept $kept still in use (--keep-klines keeps them all)"
+  else
+    ok "K-line stores: removed $removed (--keep-klines keeps them)"
+  fi
+}
+
 # ── Per-instance stop ──────────────────────────────────────────────────────
 if [ -n "$STOP_INSTANCE" ]; then
   stop_instance "$STOP_INSTANCE"
@@ -657,6 +693,7 @@ if [ "$ENGINES_ONLY" = true ]; then
   _sweep_native_ports
   _verify_registered_pids_gone
   _report_unregistered_live_instances
+  purge_kline_stores
   rm -f "$CI_DIR/.universe-engine-selection"
   echo ""
   if [ "${#STOP_FAILURES[@]}" -gt 0 ]; then
@@ -717,6 +754,7 @@ fi
 _sweep_native_ports
 _verify_registered_pids_gone
 _report_unregistered_live_instances
+purge_kline_stores
 
 rm -f "$CI_DIR/.universe-engine-selection"
 echo ""

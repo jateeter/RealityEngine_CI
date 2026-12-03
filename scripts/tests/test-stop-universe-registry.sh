@@ -189,6 +189,44 @@ echo "no stamp: the header says the instance registry decides"
 set +e; out=$(run_stop); rc=$?; set -e
 check "$(grep -c 'no stamp in this checkout' <<<"$out")" 1 "the header says there is no stamp here"
 
+echo "K-line stores are removed on stop, except one in use (owner, 2026-12-02)"
+KL="$STATE/klines"
+FREE_U=01a00000-0000-7000-8000-000000000001
+LOCKED_U=01a00000-0000-7000-8000-000000000002
+LEASED_U=01a00000-0000-7000-8000-000000000003
+reset_klines() {
+  rm -rf "$KL"; mkdir -p "$KL/$FREE_U" "$KL/$LOCKED_U" "$KL/$LEASED_U" "$KL/not-a-uuid"
+  for u in "$FREE_U" "$LOCKED_U" "$LEASED_U"; do echo '{}' > "$KL/$u/manifest.json"; done
+  echo note > "$KL/README"
+}
+reset_klines
+# An engine still running elsewhere holds its instance lock.
+python3 -c 'import fcntl,sys,time; f=open(sys.argv[1],"w"); fcntl.lockf(f,fcntl.LOCK_EX); time.sleep(600)' \
+  "$STATE/clock/$LOCKED_U.lock" >/dev/null 2>&1 &
+echo "$!" >> "$LISTENERS"
+for _ in $(seq 1 50); do RE_INSTANCE_STATE_DIR="$STATE" INSTANCE_CLOCK_DIR="$STATE/clock" \
+  python3 "$CI_DIR/scripts/lib/instance_uuids.py" holder "$LOCKED_U" >/dev/null 2>&1 && break; sleep 0.1; done
+# A universe being started leases its UUID before its engine locks it.
+python3 -c 'import json,sys,time; json.dump({"instances":{},"leases":{sys.argv[2]:{"owner":int(sys.argv[3]),"at":time.time()}}},open(sys.argv[1],"w"))' \
+  "$STATE/instance-uuids.json" "$LEASED_U" "$$"
+printf '{"host":"127.0.0.1","instances":[],"services":{}}' > "$REG"
+set +e; out=$(run_stop_with --engines-only); rc=$?; set -e
+check "$rc" 0 "engines-only stop exits 0"
+check "$([ -d "$KL/$FREE_U" ] && echo kept || echo removed)" removed "an idle instance's store is removed"
+check "$([ -d "$KL/$LOCKED_U" ] && echo kept || echo removed)" kept "a store whose instance lock is held is kept"
+check "$([ -d "$KL/$LEASED_U" ] && echo kept || echo removed)" kept "a store whose UUID a starting universe leases is kept"
+check "$([ -d "$KL/not-a-uuid" ] && [ -f "$KL/README" ] && echo kept || echo removed)" kept "anything not a UUID store is left alone"
+check "$(grep -c 'K-line stores: removed 1, kept 2 still in use' <<<"$out")" 1 "the stop says what it removed and kept"
+
+reset_klines
+printf '{"host":"127.0.0.1","instances":[],"services":{}}' > "$REG"
+set +e; out=$(run_stop_with --engines-only --keep-klines); set -e
+check "$([ -d "$KL/$FREE_U" ] && echo kept || echo removed)" kept "--keep-klines keeps every store"
+reset_klines
+printf '{"host":"127.0.0.1","instances":[],"services":{}}' > "$REG"
+set +e; out=$(RE_KEEP_KLINES=1 run_stop_with --engines-only); set -e
+check "$([ -d "$KL/$FREE_U" ] && echo kept || echo removed)" kept "RE_KEEP_KLINES=1 keeps every store"
+
 echo ""
 echo "stop-universe-registry: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]
