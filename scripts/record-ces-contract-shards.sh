@@ -141,7 +141,8 @@ try:
 except Exception:
     sys.exit(0)
 print(" ".join(sorted({i.get("runtime") for i in d.get("instances", [])
-                       if i.get("status", "running") == "running" and i.get("runtime")})))
+                       if i.get("status", "running") == "running" and i.get("runtime")
+                       and i.get("role") != "follower"})))
 PY
 }
 quorum_present() { [ "$(quorum_runtimes)" = "cpp lsp scala" ]; }

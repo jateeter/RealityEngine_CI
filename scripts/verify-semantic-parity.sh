@@ -94,7 +94,7 @@ _TLS = tls_context()
 
 machine_name, machines_dir = sys.argv[1], sys.argv[2]
 registry = json.loads(os.environ["REGISTRY_JSON"])
-instances = registry.get("instances", [])
+instances = [i for i in registry.get("instances", []) if i.get("role") != "follower"]
 if not instances:
     print("semantic-parity: no registry instances")
     raise SystemExit(1)

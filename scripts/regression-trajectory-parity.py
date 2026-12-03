@@ -147,6 +147,8 @@ def load_instances(registry_url: str) -> list[dict[str, Any]]:
     entries = payload.get("instances", payload if isinstance(payload, list) else [])
     instances = []
     for entry in entries:
+        if entry.get("role") == "follower":
+            continue  # never a vote (QUORUM_CONTRACT.md §1, #963)
         re_url = entry.get("re_url") or entry.get("reUrl")
         pe_url = entry.get("pe_url") or entry.get("peUrl")
         if re_url and pe_url:

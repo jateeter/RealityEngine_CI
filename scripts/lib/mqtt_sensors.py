@@ -29,7 +29,9 @@ def call(method, url):
 
 
 def pes(path):
-    return [(i["id"], i["pe_url"].rstrip("/")) for i in json.load(open(path))["instances"] if i.get("pe_url")]
+    # A follower is never a vote (QUORUM_CONTRACT.md §1, #963).
+    return [(i["id"], i["pe_url"].rstrip("/")) for i in json.load(open(path))["instances"]
+            if i.get("pe_url") and i.get("role") != "follower"]
 
 
 def main():

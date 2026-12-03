@@ -197,6 +197,8 @@ for inst in reg.get('instances', []):
     print('id', inst['id'])
     for k in ('pid_re', 'pid_pe'):
         if inst.get(k): print('pid', int(inst[k]))
+    for p in inst.get('pid_fronts') or []:
+        print('pid', int(p))
     for k in ('re_port', 'pe_port'):
         if inst.get(k): print('port', int(inst[k]))
 shim = (reg.get('services') or {}).get('registry') or {}
@@ -362,6 +364,12 @@ stop_instance() {
   pid_pe=$(echo "$entry" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('pid_pe') or '')" 2>/dev/null || true)
   _term_and_wait "$pid_pe" "$id PE"
   _term_and_wait "$pid_re" "$id RE"
+  # A Go follower on the TLS lane serves through lib/tls_front.py fronts of its
+  # own (scripts/engine-instance.sh, RealityEngine_CI#963).
+  local pid_front
+  for pid_front in $(echo "$entry" | python3 -c "import json,sys; print(' '.join(str(p) for p in json.load(sys.stdin).get('pid_fronts') or []))" 2>/dev/null || true); do
+    _term_and_wait "$pid_front" "$id TLS front"
+  done
   registry_remove "$id" 2>/dev/null || true
   ok "Stopped instance: $id"
 }
