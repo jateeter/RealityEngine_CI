@@ -8,7 +8,7 @@ python3 scripts/energy-acceptance.py --test-only \
   --output /tmp/energy-acceptance-new-run
 ```
 
-The output path must not exist or resolve into a source checkout. The required Machines implementation is the `feat/energy-execution-progress-diagnostics` stack (Machines PR #411 and its parents). CI's own isolated PKI/profile and the explicitly selected workspace's localAI TLS code are passed to the domain helper. No sibling is cloned or installed automatically.
+The output path must not exist or resolve into a source checkout. The required Machines implementation is the `feat/energy-factor-provider-transport` stack (Machines PR #412 and its parents). CI's own isolated PKI/profile and the explicitly selected workspace's localAI TLS code are passed to the domain helper. No sibling is cloned or installed automatically.
 
 Exit 1 means a failed integrity/execution stage, changed captured source, forged/missing case coverage or executed case failure. Exit 2 means the bounded execution is incomplete and requires remaining cases, security/profile review and authentic independent admission. This entrypoint deliberately cannot return a domain admission pass. The original 43 required cases remain in scope, including blocked cases. Stage package PASS and pending-review software results must not be read as release approval.
 
