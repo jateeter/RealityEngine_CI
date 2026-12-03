@@ -515,6 +515,10 @@ jobs:
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-host-preflight.sh
 
+      - name: Run host IP vs Docker subnet unit tests
+        working-directory: RealityEngine_CI
+        run: bash scripts/tests/test-host-ip-docker-subnets.sh
+
       - name: Run install.sh release-constant unit tests
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-install-sh.sh
