@@ -7,6 +7,9 @@ import json
 import os
 from pathlib import Path
 import signal
+import shutil
+import ssl
+import _ssl
 import subprocess
 import sys
 
@@ -35,6 +38,13 @@ def run(workspace,output):
     localai=workspace/'localAIStack'
     scripts={n:root/'tools'/n for n in ['verify_package.py','report_completion.py','check_ei05_advisories.py','run_integrated_accounting.py']}
     pins={str(p):sha(p) for p in [Path(__file__).resolve(),*scripts.values(),CI/'scripts/lib/re_pki.py',CI/'config/transport-profile.json',localai/'services/api/core/lane_tls.py']}
+    executables=[Path(sys.executable).resolve(),Path(_ssl.__file__).resolve()]
+    for program in ['node','openssl']:
+        selected=shutil.which(program)
+        if not selected:raise ValueError('Required cached executable unavailable: '+program)
+        executables.append(Path(selected).resolve())
+    pins.update({str(p):sha(p) for p in executables})
+    runtime={'python':sys.version,'linkedOpenSSL':ssl.OPENSSL_VERSION,'node':json.loads(subprocess.check_output(['node','-p','JSON.stringify(process.versions)'],text=True))}
     stages=[]
     def stage(name,args,accepted=(0,),timeout=300):
         stdout=output/(name+'.json');stderr=output/(name+'.log')
@@ -60,7 +70,7 @@ def run(workspace,output):
     unchanged=all(Path(p).is_file() and sha(Path(p))==digest for p,digest in pins.items())
     failed=any(s['status']=='FAIL' for s in stages) or not unchanged or not integrity or not diagnostics or not advisory or accounting is None or accounting['counts']['EXECUTED_FAIL']>0
     # This lane deliberately cannot convert software checks into reviewer/admission approval.
-    report={'kind':'CI_ENERGY_BOUNDED_ACCEPTANCE_NOT_ADMISSION','at':datetime.now(timezone.utc).isoformat(),'result':'FAIL' if failed else 'INCOMPLETE_REQUIRES_REMAINING_CASES_AND_INDEPENDENT_ADMISSION','stages':stages,'candidateExecution':accounting,'inputPins':pins,'inputsUnchanged':unchanged,'ciCommit':subprocess.check_output(['git','-C',str(CI),'rev-parse','HEAD'],text=True).strip(),'machinesCommit':subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip(),'nativeQuorum':'NOT_STARTED_BY_THIS_RUNNER','followers':'NOT_RUN','authenticAdmissionVerified':False,'controlAction':'DENY','limitations':['Bounded actual accounting/provider execution; no all-conduit or full-domain acceptance','No active universe, shared service, volume, installation or trust-store changes','Advisory and independent review obligations remain explicit; exit 2 is not a release pass']}
+    report={'kind':'CI_ENERGY_BOUNDED_ACCEPTANCE_NOT_ADMISSION','at':datetime.now(timezone.utc).isoformat(),'result':'FAIL' if failed else 'INCOMPLETE_REQUIRES_REMAINING_CASES_AND_INDEPENDENT_ADMISSION','stages':stages,'candidateExecution':accounting,'inputPins':pins,'runtime':runtime,'inputsUnchanged':unchanged,'ciCommit':subprocess.check_output(['git','-C',str(CI),'rev-parse','HEAD'],text=True).strip(),'machinesCommit':subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip(),'nativeQuorum':'NOT_STARTED_BY_THIS_RUNNER','followers':'NOT_RUN','authenticAdmissionVerified':False,'controlAction':'DENY','limitations':['Bounded actual accounting/provider execution; no all-conduit or full-domain acceptance','No active universe, shared service, volume, installation or trust-store changes','Advisory and independent review obligations remain explicit; exit 2 is not a release pass']}
     (output/'report.json').write_text(json.dumps(report,indent=2)+'\n')
     return report
 
