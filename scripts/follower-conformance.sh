@@ -13,7 +13,16 @@
 # broker.
 # A follower is a conformance follower (docs/QUORUM_CONTRACT.md section 1): it
 # never votes, and it is never written into the universe's instance registry.
-# The lane writes its own copies under --out.
+# The lane writes its own copies under --out. That is deliberate (#963): the
+# lane's follower lives only for the run and is stopped when it ends, and every
+# stage it runs is given the voters alone and then the voters plus the follower,
+# so a published entry would be read by consumers mid-run (localAI would fan
+# out to it) and then vanish. What ran is reported, not hidden: the summary
+# names each follower with its verdicts (reports/follower-results.tsv). A
+# follower meant to stay up beside a universe is started with
+# `startUniverse.sh --engines=…,rust:N,go:N` or `scripts/engine-instance.sh add`,
+# which register it with role follower. All three start it through
+# lib/follower-instance.sh.
 #
 # Each stage runs twice, through the stage's own comparison
 # (scripts/lib/followers.py):
@@ -96,22 +105,23 @@ done
 # --- the follower ------------------------------------------------------------
 # RUNTIME names it in instance data and file names; ID is its one instance.
 case "$FOLLOWER" in
-  rust) RUNTIME=rust; ID=rust-1; REPO_NAME=RealityEngine_Rust
-        RE_BIN=target/release/reality-engine; PE_BIN=target/release/perception-engine
-        PORT="${PORT:-5801}"; PE_PORT="${PE_PORT:-5800}"; SERVES_TLS=true; FRONTED=false ;;
-  go)   RUNTIME=go; ID=go-1; REPO_NAME=RealityEngine_GO
-        RE_BIN=bin/reality-engine; PE_BIN=bin/perception-engine
+  rust) RUNTIME=rust; ID=rust-1
+        PORT="${PORT:-5801}"; PE_PORT="${PE_PORT:-5800}"; SERVES_TLS=true ;;
+  go)   RUNTIME=go; ID=go-1
         PORT="${PORT:-free}"; PE_PORT="${PE_PORT:-free}"
-        # Go cannot restrict TLS 1.3 suites, so on the lane each listener stays
-        # on loopback behind lib/tls_front.py, which serves the profile on the
-        # public port (RealityEngine_GO#6; TRANSPORT_SECURITY.md, Go services).
-        SERVES_TLS=true; FRONTED=true ;;
+        # Fronted on the lane by lib/tls_front.py (lib/follower-instance.sh).
+        SERVES_TLS=true ;;
   *) echo "follower-conformance.sh: --follower takes rust or go (got '$FOLLOWER')" >&2; exit 2 ;;
 esac
+# The build and launch are lib/follower-instance.sh's, shared with
+# startUniverse.sh --engines=…,rust:N,go:N and scripts/engine-instance.sh (#963).
+# shellcheck source=lib/follower-instance.sh
+source "$CI_DIR/scripts/lib/follower-instance.sh"
+follower_spec "$RUNTIME"
+REPO_NAME="$FOLLOWER_REPO_NAME"; FRONTED="$FOLLOWER_FRONTED"
 F_REPO="${F_REPO:-$CI_DIR/../$REPO_NAME}"
-free_port() { python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1]); s.close()'; }
-[ "$PORT" != free ] || PORT="$(free_port)"
-[ "$PE_PORT" != free ] || PE_PORT="$(free_port)"
+[ "$PORT" != free ] || PORT="$(_follower_free_port)"
+[ "$PE_PORT" != free ] || PE_PORT="$(_follower_free_port)"
 
 OUT="${OUT:-$CI_DIR/test-results/follower-$RUNTIME/$(date -u +%Y%m%dT%H%M%SZ)}"
 mkdir -p "$OUT"
@@ -160,15 +170,15 @@ for i in doc.get("instances", []):
 PY
 )"
 [ -n "$VOTER_URLS" ] || unavailable "the instance registry lists no voting engine"
+# The lane starts its own $ID under that id's durable UUID, whose clock lock an
+# instance the universe already runs as $ID holds (#963).
+if python3 -c 'import json,sys; sys.exit(0 if any(i.get("id") == sys.argv[2] for i in json.load(open(sys.argv[1])).get("instances", [])) else 1)' \
+    "$OUT/universe-registry.json" "$ID"; then
+  unavailable "the universe already runs $ID; stop it first (scripts/engine-instance.sh remove $ID)"
+fi
 
-if [ -z "$CORPUS" ]; then
-  stamp="$CI_DIR/.universe-engine-selection"
-  [ -f "$stamp" ] || unavailable "no .universe-engine-selection stamp; name the universe's corpus with --corpus"
-  field() { sed -n "s/^$1=//p" "$stamp" | tail -1; }
-  if [ "$(field POST_START_FULL_CORPUS)" = true ]; then root="$(field FULL_MACHINES_DIR)"
-  else root="$(field MACHINE_CORPUS_ACTIVE_DIR)"; fi
-  [ -n "$root" ] || unavailable "the stamp names no corpus; pass --corpus"
-  CORPUS="$root/machines"
+if [ -z "$CORPUS" ] && ! CORPUS="$(follower_universe_corpus "$CI_DIR")"; then
+  unavailable "$CORPUS"
 fi
 [ -d "$CORPUS" ] || unavailable "corpus directory $CORPUS does not exist"
 
@@ -186,113 +196,30 @@ done
 F_REPO="$(cd "$F_REPO" && pwd)"
 say "build: $F_REPO"
 if $BUILD; then
-  case "$RUNTIME" in
-    rust) (cd "$F_REPO" && cargo build --release --quiet) ;;
-    go) # shellcheck source=lib/go-toolchain.sh
-        source "$LIB/go-toolchain.sh"; go_build_engines "$F_REPO" ;;
-  esac || { echo "follower-conformance: $ID build failed" >&2; exit 1; }
+  follower_build "$RUNTIME" "$F_REPO" "$CI_DIR" || { echo "follower-conformance: $ID build failed" >&2; exit 1; }
 fi
-if [ "${RE_SKIP_PROVENANCE:-}" = 1 ]; then
-  echo "RE_SKIP_PROVENANCE=1: build provenance not checked; this result does not certify"
-else
-  python3 "$CI_DIR/scripts/verify-build-provenance.py" --repos "$RUNTIME" || exit 1
-fi
+follower_provenance "$RUNTIME" "$CI_DIR" || exit 1
 
 # --- start the follower as $ID ------------------------------------------------
 say "start $ID on :$PORT (RE) and :$PE_PORT (PE), corpus $CORPUS, eventDimension $WIDTH"
-listening() { python3 -c 'import socket,sys; socket.create_connection(("127.0.0.1", int(sys.argv[1])), 2).close()' "$1" 2>/dev/null; }
-if listening "$PORT"; then
-  unavailable "port $PORT is already serving; stop it or pass --port"
-fi
-if listening "$PE_PORT"; then
-  unavailable "port $PE_PORT is already serving; stop it or pass --pe-port"
-fi
 UUID="$(python3 "$LIB/instance_uuids.py" allocate native "$ID" $$)"
-CLOCK_DIR="$(python3 "$LIB/instance_uuids.py" clock-dir)"
-# The K-line and ISRE composition store parents (#603), beside the clock.
-KLINE_DIR="$(dirname "$CLOCK_DIR")/klines"; ISRE_DIR="$(dirname "$CLOCK_DIR")/isre"
-mkdir -p "$KLINE_DIR" "$ISRE_DIR"
 # The voters' host address: the follower's certificate names it, so localAI's
 # containers can reach it by it and verify the name.
 HOST_IP="$(python3 -c 'import json,sys,urllib.parse
 i=[x for x in json.load(open(sys.argv[1]))["instances"] if x.get("role")!="follower"][0]
 print(urllib.parse.urlsplit(i["re_url"]).hostname)' "$OUT/universe-registry.json")"
-TLS_ENV=()
-if lane_tls_enabled; then
-  lane_tls_issue_instance "$ID" "$UUID" "$HOST_IP" || { echo "follower-conformance: $ID's certificate could not be issued" >&2; exit 1; }
-  TLS_ENV=(RE_TLS_CERT="$INST_TLS_CERT" RE_TLS_KEY="$INST_TLS_KEY" RE_TLS_CA="$INST_TLS_CA" RE_TLS_CRL="$INST_TLS_CRL")
-fi
-# A fronted follower listens on loopback ports of its own; its front takes the
-# public one. Off the lane there is no front and it listens where asked.
-RE_LISTEN="$PORT"; PE_LISTEN="$PE_PORT"; FRONT_PIDS=()
-if lane_tls_enabled && [ "$FRONTED" = true ]; then
-  RE_LISTEN="$(free_port)"; PE_LISTEN="$(free_port)"
-fi
-front() {  # front PUBLIC UPSTREAM LOG: the profile on PUBLIC, relayed to UPSTREAM
-  # The front serves every interface, as rust-1 does: localAI's containers reach
-  # the follower at HOST_IP, which its certificate names (#892). The Go listener
-  # behind it stays on loopback.
-  env "${TLS_ENV[@]}" python3 "$LIB/tls_front.py" --listen "0.0.0.0:$1" --upstream "127.0.0.1:$2" > "$3" 2>&1 &
-  FRONT_PIDS+=("$!")
+# The lane reaches the follower on loopback; it is in no instance registry but
+# its own (the header says why).
+# shellcheck disable=SC2034  # follower_start reads them
+{
+  FS_ID="$ID" FS_RUNTIME="$RUNTIME" FS_REPO="$F_REPO" FS_CI_DIR="$CI_DIR" FS_CORPUS="$CORPUS"
+  FS_WIDTH="$WIDTH" FS_PORT="$PORT" FS_PE_PORT="$PE_PORT" FS_UUID="$UUID" FS_HOST="$HOST_IP"
+  FS_URL_HOST=127.0.0.1 FS_LOG_DIR="$OUT"
 }
-env ${TLS_ENV[@]+"${TLS_ENV[@]}"} INSTANCE_UUID="$UUID" INSTANCE_CLOCK_DIR="$CLOCK_DIR" INSTANCE_KLINE_DIR="$KLINE_DIR" MACHINES_DIR="$CORPUS" \
-  VECTOR_DIMENSION="$WIDTH" REALITY_ENGINE_PORT="$RE_LISTEN" \
-  "$F_REPO/$RE_BIN" > "$OUT/$ID.log" 2>&1 &
-F_PID=$!
-PE_PID=""
-trap 'kill "$F_PID" ${PE_PID:+"$PE_PID"} ${FRONT_PIDS[@]+"${FRONT_PIDS[@]}"} 2>/dev/null || true; wait "$F_PID" ${PE_PID:+"$PE_PID"} ${FRONT_PIDS[@]+"${FRONT_PIDS[@]}"} 2>/dev/null || true' EXIT
-[ "$RE_LISTEN" = "$PORT" ] || front "$PORT" "$RE_LISTEN" "$OUT/$ID-front.log"
-F_URL="$SCHEME://127.0.0.1:$PORT"
-started=false
-for _ in $(seq 1 600); do
-  kill -0 "$F_PID" 2>/dev/null || break
-  if "${CURL[@]}" -sf --max-time 2 -o /dev/null "$F_URL/api/health"; then started=true; break; fi
-  sleep 0.5
-done
-if ! $started; then
-  echo "follower-conformance: $ID did not start; see $OUT/$ID.log" >&2
-  tail -5 "$OUT/$ID.log" >&2 || true
-  exit 1
-fi
+trap 'follower_stop_pids ${FS_PE_PID:+"$FS_PE_PID"} ${FS_RE_PID:+"$FS_RE_PID"} ${FS_FRONT_PIDS[@]+"${FS_FRONT_PIDS[@]}"}' EXIT
+follower_start || exit 1
+F_URL="$FS_RE_URL"; F_PE_URL="$FS_PE_URL"; RE_LISTEN="$FS_RE_LISTEN"; PE_LISTEN="$FS_PE_LISTEN"
 grep -m2 'reality-engine:' "$OUT/$ID.log" || true
-
-# Its PE, driving its RE. It interns the RE's machines as it boots, so it is
-# started once the RE is answering. It gets the environment startUniverse.sh
-# gives the voters' PEs (scripts/lib/pe-env.sh): trigger dispatch, the
-# integrations configuration, ACP/OpenClaw, the HealthKit token when the
-# universe has one, localAI, and an MQTT client id of its own. escalation-dispatch,
-# metrics-parity and mqtt-yuma read it.
-# shellcheck source=scripts/lib/pe-env.sh
-source "$LIB/pe-env.sh"
-# shellcheck source=scripts/lib/healthkit-token.sh
-source "$LIB/healthkit-token.sh"
-HK_TOKEN="$(healthkit_token_read "$CI_DIR" 2>/dev/null || true)"
-(
-  pe_env_defaults "$CI_DIR/config/integrations.json"
-  [ -n "$HK_TOKEN" ] && export HEALTHKIT_BRIDGE_TOKEN="$HK_TOKEN"
-  export LOCAL_AI_API_URL="${LOCAL_AI_API_URL:-$SCHEME://localhost:4000}"
-  export LOCAL_AI_MACHINES_DIR="${LOCAL_AI_MACHINES_DIR:-$CI_DIR/../localAIStack/data/machines}"
-  export MQTT_CLIENT_ID; MQTT_CLIENT_ID="$(mqtt_client_id "$ID" "$UUID")"
-  export MQTT_BROKER_HOST=""
-  exec env ${TLS_ENV[@]+"${TLS_ENV[@]}"} PERCEPTION_ENGINE_PORT="$PE_LISTEN" RE_URL="$F_URL" MACHINES_DIR="$CORPUS" \
-    INSTANCE_ISRE_DIR="$ISRE_DIR" \
-    VECTOR_DIMENSION="$WIDTH" \
-    "$F_REPO/$PE_BIN"
-) > "$OUT/$ID-pe.log" 2>&1 &
-PE_PID=$!
-[ "$PE_LISTEN" = "$PE_PORT" ] || front "$PE_PORT" "$PE_LISTEN" "$OUT/$ID-pe-front.log"
-F_PE_URL="$SCHEME://127.0.0.1:$PE_PORT"
-started=false
-for _ in $(seq 1 600); do
-  kill -0 "$PE_PID" 2>/dev/null || break
-  if "${CURL[@]}" -sf --max-time 2 -o /dev/null "$F_PE_URL/api/health"; then started=true; break; fi
-  sleep 0.5
-done
-if ! $started; then
-  echo "follower-conformance: $ID's PE did not start; see $OUT/$ID-pe.log" >&2
-  tail -5 "$OUT/$ID-pe.log" >&2 || true
-  exit 1
-fi
 grep -m2 'perception-engine:' "$OUT/$ID-pe.log" || true
 
 # On the lane, probe the follower's listeners against the transport profile
@@ -438,12 +365,17 @@ else
   say "localAI slice: no $LOCALAI_CONTAINER container; $ID holds no localai/* slice"
 fi
 
-# The lane's own instance data: the universe's, plus the follower.
+# The lane's own instance data: the universe's voters, plus the follower. A
+# follower the universe itself publishes (--engines=…,rust:N,go:N or
+# engine-instance.sh, #963) is left out: the joint run strips every role, so it
+# would stand as one more voter there, unaligned (go-1's snapshots read rust-1's
+# width, 16944 against the voters' 16964).
 python3 - "$OUT/universe-registry.json" "$OUT/follower-registry.json" "$F_URL" "$F_PE_URL" "$UUID" "$ID" "$RUNTIME" <<'PY'
 import json, sys
 src, dst, url, pe_url, uuid, fid, runtime = sys.argv[1:]
 doc = json.load(open(src))
-doc.setdefault("instances", []).append({
+doc["instances"] = [i for i in doc.get("instances", []) if i.get("role") != "follower"]
+doc["instances"].append({
     "id": fid, "runtime": runtime, "role": "follower",
     "re_url": url, "pe_url": pe_url,
     "instance_uuid": uuid, "status": "running"})

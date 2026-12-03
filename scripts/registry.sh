@@ -6,6 +6,7 @@
 #   instance_uuid_allocate <lane> <id>  — the instance's durable UUID (#296)
 #   instance_uuid_docker_env <id>  — the same for a Docker-lane instance, as an env file
 #   instance_clock_dir     — where allocated instances keep their Lamport clock
+#   registry_set_field <id> <key> <json-value>  — set one field of a registered instance
 #   registry_remove <id>
 #   registry_list          — prints full JSON to stdout
 #   registry_get    <id>   — prints single instance JSON; exits 1 if not found
@@ -90,9 +91,10 @@ registry_set_allocation() {
     local mode="${1:-deterministic}" stride="${2:-100}"
     _registry_init
     python3 - "$REGISTRY_FILE" "$mode" "$stride" \
-             "${SCALA_PE_BASE:-5000}" "${CPP_PE_BASE:-5300}" "${LSP_PE_BASE:-5600}" <<'EOF'
+             "${SCALA_PE_BASE:-5000}" "${CPP_PE_BASE:-5300}" "${LSP_PE_BASE:-5600}" \
+             "${RUST_PE_BASE:-5800}" "${GO_PE_BASE:-5850}" <<'EOF'
 import json, sys
-path, mode, stride, scala_pe, cpp_pe, lsp_pe = sys.argv[1:]
+path, mode, stride, scala_pe, cpp_pe, lsp_pe, rust_pe, go_pe = sys.argv[1:]
 stride = int(stride)
 with open(path) as f:
     reg = json.load(f)
@@ -101,7 +103,8 @@ def pair(pe):
     pe = int(pe)
     return {'pe_base': pe, 're_base': pe + 1}
 
-templates = {'scala': pair(scala_pe), 'cpp': pair(cpp_pe), 'lsp': pair(lsp_pe)}
+templates = {'scala': pair(scala_pe), 'cpp': pair(cpp_pe), 'lsp': pair(lsp_pe),
+             'rust': pair(rust_pe), 'go': pair(go_pe)}
 
 # Effective bases, derived from the instances that actually came up: take the
 # lowest-index instance of each runtime and subtract the stride it was offset
@@ -240,6 +243,28 @@ entry = {
 if role:
     entry['role'] = role
 reg['instances'].append(entry)
+with open(path, 'w') as f:
+    json.dump(reg, f, indent=2)
+EOF
+}
+
+# registry_set_field <id> <key> <json-value>: set one field of an instance
+# already registered (a follower's pid_fronts, RealityEngine_CI#963). Exit 1
+# when the instance is not registered.
+registry_set_field() {
+    local id="$1" key="$2" value="$3"
+    [ -f "$REGISTRY_FILE" ] || return 1
+    python3 - "$REGISTRY_FILE" "$id" "$key" "$value" <<'EOF'
+import json, sys
+path, iid, key, value = sys.argv[1:]
+with open(path) as f:
+    reg = json.load(f)
+for inst in reg.get('instances', []):
+    if inst['id'] == iid:
+        inst[key] = json.loads(value)
+        break
+else:
+    sys.exit(1)
 with open(path, 'w') as f:
     json.dump(reg, f, indent=2)
 EOF

@@ -89,7 +89,7 @@ import urllib.request
 
 machine_name, machines_dir = sys.argv[1], sys.argv[2]
 registry = json.loads(os.environ["REGISTRY_JSON"])
-instances = [i for i in registry.get("instances", []) if i.get("re_url")]
+instances = [i for i in registry.get("instances", []) if i.get("re_url") and i.get("role") != "follower"]
 if not instances:
     print("audit-chain: no registry instances")
     raise SystemExit(1)

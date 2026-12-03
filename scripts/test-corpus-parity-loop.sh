@@ -283,7 +283,7 @@ curl -sf --max-time 3 "$REGISTRY_URL" >/dev/null 2>&1 || {
 }
 
 INSTANCE_COUNT="$(curl -sf --max-time 5 "$REGISTRY_URL" \
-  | python3 -c 'import json,sys; print(len(json.load(sys.stdin).get("instances", [])))')"
+  | python3 -c 'import json,sys; print(len([i for i in json.load(sys.stdin).get("instances", []) if i.get("role") != "follower"]))')"
 if [ "$INSTANCE_COUNT" -lt 2 ]; then
   fail "registry lists $INSTANCE_COUNT runtime(s); parity needs at least two"
   exit 1
@@ -323,6 +323,8 @@ except Exception:
 done < <(curl -sf --max-time 5 "$REGISTRY_URL" | python3 -c '
 import json, sys
 for i in json.load(sys.stdin).get("instances", []):
+    if i.get("role") == "follower":
+        continue
     print("\t".join([i["id"], i["re_url"].rstrip("/"), i["pe_url"].rstrip("/")]))')
 
 if [ "$UNHEALTHY" -gt 0 ]; then

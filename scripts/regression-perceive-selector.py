@@ -123,7 +123,8 @@ def read_instances(source: str) -> list[dict]:
             payload = json.loads(response.read().decode("utf-8"))
     else:
         payload = json.loads(Path(source).read_text(encoding="utf-8"))
-    return payload.get("instances", [])
+    # A follower is never a vote (QUORUM_CONTRACT.md §1, #963).
+    return [i for i in payload.get("instances", []) if i.get("role") != "follower"]
 
 
 def post(url: str, body: dict, timeout: int = 600) -> tuple[int, object]:

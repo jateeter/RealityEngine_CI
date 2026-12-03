@@ -394,6 +394,8 @@ if [[ -f "$REGISTRY_FILE" ]]; then
 import json, sys
 data = json.load(open(sys.argv[1]))
 for inst in data.get("instances", []):
+    if inst.get("role") == "follower":
+        continue  # never a vote (QUORUM_CONTRACT.md §1, #963)
     iid = inst.get("id", "")
     re  = inst.get("re_url", "")
     pe  = inst.get("pe_url", "")

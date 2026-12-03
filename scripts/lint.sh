@@ -11,6 +11,8 @@ TARGETS=(
   "$CI_DIR/statusUniverse.sh"
   "$CI_DIR/scripts/registry.sh"
   "$CI_DIR/scripts/allocate-ports.sh"
+  "$CI_DIR/scripts/engine-instance.sh"
+  "$CI_DIR/scripts/lib/follower-instance.sh"
   "$CI_DIR/scripts/detect-host-ip.sh"
   "$CI_DIR/scripts/gen-nginx-upstreams.sh"
   "$CI_DIR/scripts/lib/ci-e2e-specs.sh"

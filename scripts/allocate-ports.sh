@@ -5,6 +5,8 @@
 #   scala  RE=5001  PE=5000
 #   cpp    RE=5301  PE=5300
 #   lsp    RE=5601  PE=5600
+#   rust   RE=5801  PE=5800   (a follower, RealityEngine_CI#963)
+#   go     RE=5851  PE=5850   (a follower)
 #
 # Each additional instance of the same runtime gets +100 on both ports.
 #
@@ -93,7 +95,7 @@ allocate_ports() {
     # so that path is unchanged rather than conditionally changed.
     if [ "${RE_FREE_PORTS:-false}" = "true" ]; then
         case "$runtime" in
-            scala|cpp|lsp) ;;
+            scala|cpp|lsp|rust|go) ;;
             *) echo "allocate_ports: unknown runtime '$runtime'" >&2; return 1 ;;
         esac
         _claim_free_port || return 1
@@ -108,6 +110,8 @@ allocate_ports() {
         scala) base_pe="${SCALA_PE_BASE:-5000}"; base_re=$(( base_pe + 1 )) ;;
         cpp)   base_pe="${CPP_PE_BASE:-5300}";   base_re=$(( base_pe + 1 )) ;;
         lsp)   base_pe="${LSP_PE_BASE:-5600}";   base_re=$(( base_pe + 1 )) ;;
+        rust)  base_pe="${RUST_PE_BASE:-5800}";  base_re=$(( base_pe + 1 )) ;;
+        go)    base_pe="${GO_PE_BASE:-5850}";    base_re=$(( base_pe + 1 )) ;;
         *)     echo "allocate_ports: unknown runtime '$runtime'" >&2; return 1 ;;
     esac
 

@@ -110,6 +110,7 @@ def load_instances(registry_path: Path) -> list[dict[str, str]]:
         }
         for inst in data.get("instances", [])
         if inst.get("status", "running") == "running" and inst.get("pe_url") and inst.get("re_url")
+        and inst.get("role") != "follower"  # never a vote (QUORUM_CONTRACT.md §1, #963)
     ]
 
 

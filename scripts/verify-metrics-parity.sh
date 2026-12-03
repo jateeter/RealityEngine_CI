@@ -93,7 +93,7 @@ MQTT_REQUIRED = [
 
 registry = json.loads(os.environ["REGISTRY_JSON"])
 with_values = os.environ.get("WITH_VALUES") == "true"
-instances = [i for i in registry.get("instances", []) if i.get("pe_url")]
+instances = [i for i in registry.get("instances", []) if i.get("pe_url") and i.get("role") != "follower"]
 if not instances:
     print("metrics-parity: no PE instances in the registry")
     raise SystemExit(1)
