@@ -101,23 +101,21 @@ mutation made between steps originates in one of three places:
 
 **Which workflow carries it is decided by its point of acceptance**, the place
 where the new mutation is accepted. That decision is open: it sets who
-validates the mutation, who stages it on each engine, and who writes its
-notice to the ISRE bus. Wherever it is accepted, the rules below hold. The PE
-relies only on what they give it: the notice in the ISRE it composes, and the
-step's fact.
+validates the mutation and who hands it to each machine's Source (below).
+Wherever it is accepted, the rules below hold. The PE carries the mutation
+without interpreting it, and relies only on the notice in the ISRE it composes
+and on the step's fact.
 
 These rules follow:
-- **It happens in a single step transition.** The point of acceptance stages
-  the mutation on each engine it concerns. The RE applies it at the boundary
-  into the step whose ISRE carries its notice (below): step `k` runs entirely
-  under the old form, step `k + 1` entirely under the new. It never applies
-  mid-step.
+- **It happens in a single step transition.** The RE applies the mutation at
+  the boundary into the step whose ISRE carries its notice (below): step `k`
+  runs entirely under the old form, step `k + 1` entirely under the new. It
+  never applies mid-step.
 - **The announcement flows through the ISRE of step `k + 1`** (owner,
   2026-12-03). It travels on an **ISRE bus**, not on a separate event channel.
-  The point of acceptance writes the machine's notification cell as a PE
-  source, the way the lifecycle writes a frame's lanes. The PE composes it into
-  ISRE(k+1), and the RE reads it there. The writer never waits: the notice rides
-  the next step the PE composes.
+  The point of acceptance hands the mutation to the machine's Source (below).
+  The PE composes the notice into ISRE(k+1), and the RE reads it there. The
+  writer never waits: the notice rides the next step the PE composes.
 - **The step reports what was applied.** The first step under the new form
   carries `redeployed: [{"machine": "<name>", "from": "<hex>", "to": "<hex>"}]`.
   Each entry is the machine's declared-form digest before and after the edit,
@@ -134,22 +132,62 @@ notification cell `a`, and carries one CES that clears it**:
 R = a -> !a
 ```
 
-- **The mutation process writes `a`.** It writes 1.0 to the machine's cell,
-  once, as a PE source, and then withdraws that source. It never writes 0.0.
+- **The mutation process writes `a`** through the machine's Source (below):
+  1.0 on the machine's cell, presented once, after which the Source stops
+  writing. It never writes 0.0.
 - **The machine clears it.** The CES's single event is initial and final. It
   matches `a` (element value 1, threshold 0.5) and presents 0.0 on the same
   cell of the OSRE. The PE folds that OSRE term into the cell, so ISRE(k+2)
   holds 0.0. The PE never zeroes anything.
 - **The ISRE bus is the set of those cells**, one per machine. The 16-slot
   engine band with digests, proposed earlier, is withdrawn: the cell names the
-  machine, and the RE applies every mutation staged for that machine, in the
-  order it was accepted.
+  machine, and the RE applies every mutation the machine's Source delivered
+  with it, in the order they were accepted.
 - **Machines define their granular buses as well.** A machine may declare
   further notification cells through its own `mutation-bus` edge in
   `metadata.interconnections`, beside its published domain buses. Each such
   cell names another machine it consumes from or supervises, and is cleared by
   the same CES pattern. Its other CESs can recognise any of these cells like
   any other input.
+
+#### Every machine has one Source
+
+*Owner, 2026-12-03.* **Every machine logically has one Source, which the
+mutation process uses to start the announcement.** The Source is lightweight,
+and it may also carry the mutation itself into the machine.
+- **What it is.** A PE source of its own kind, `mutation`, one per machine,
+  over that machine's notification cell.
+  - It is logical: the PE materializes it the first time a mutation for the
+    machine arrives, so an untouched machine costs the PE nothing.
+  - Its id is derived from the machine's name, so every voter's PE names it
+    the same way.
+- **What it does.**
+  - It presents 1.0 on the notification cell in the next ISRE the PE composes,
+    and then stops writing. This is the measured writer rule ("write once,
+    withdraw") built into the source kind.
+  - It never presents 0.0. The machine's clearer does that.
+- **Injection.** The mutation process may hand the Source the mutation
+  itself: the machine's new declared form, or the CES edit, with its digest.
+  - The PE carries it, uninterpreted, in the perceive request of the step whose
+    ISRE carries the notice.
+  - The RE applies it at that boundary.
+  - Staging on the RE then needs no separate path: the mutation and its
+    announcement arrive in the same step, through the same Source.
+  - A mutation that arrives at the RE with no notice, or a notice with no
+    mutation and nothing staged, is reported as a divergence and not applied.
+- **Surface.**
+  - The PE takes a mutation for a machine at
+    `POST /api/machines/:id/mutation`, its body opaque to the PE.
+  - The RE's `POST /api/perceive` takes
+    `mutations: [{"machine", "digest", "body"}]` beside the vector, and applies
+    each one at the step boundary before it evaluates that ISRE.
+  - A mutation is announced by itself; nothing waits for its reply but the
+    writer's acknowledgement that the Source holds it.
+- **Parity.** Each voter's PE receives the mutation through its own Source for
+  that machine, so every voter applies it at the same step.
+- **Taxonomy.** The Source's kind is recorded in the PE's ISRE-composition
+  record. That is a taxonomy change, so it needs a new version,
+  `re-source-kinds/3`.
 
 **The machine** (`MutationNotifyClearer`, used for the measurement below; its
 notification cell is 100):
@@ -187,22 +225,17 @@ the source.
 
 **What the bus gives:**
 - **One step for every voter.** Every engine given the same ISRE applies its
-  staged mutation at the same step number, so re-deployment needs no separate
+  mutation at the same step number, so re-deployment needs no separate
   coordination for parity.
 - **K-lines record it.** The clearer is a CES of the machine, so the
   notification and its clearing are in the machine's own K-lines and its
   projected pairs. Replay presents them at the step they happened. Because the
   machine's output overlaps its input on this cell, it is self-feed, which K-lines
   record compressed, not as feedback ("K-lines span machines: chains").
-- **The PE sees it without a race, and without a mirror.**
-  - The PE's on-demand cache records each governed machine's notification cell
-    along with its binding, both read by `GET /api/machines/:id`.
-  - When the PE composes ISRE(k+1), it drops every cached entry whose cell
-    holds 1.0, before that step's merge operations use the cache.
-  - The PE knows no cell of a machine it has not cached, and doesn't need to.
-- **The notice's source kind** is recorded in the PE's ISRE-composition record
-  as its own kind. That is a taxonomy change, so it needs a new version,
-  `re-source-kinds/3`.
+- **The PE sees it without a race, and without a mirror.** The machine's
+  Source fires inside the PE, so when the PE composes ISRE(k+1) it knows which
+  machines it announced. It drops their cache entries before that step's merge
+  operations use the cache. It needs no table of cells.
 
 **The cost** is one ISRE element and one CES per machine: 1,555 elements for
 the full corpus.
@@ -210,7 +243,7 @@ the full corpus.
   `domains/region-allocation.json`, one element per machine.
 - A machine added at runtime takes the next free element.
 
-**What engines must support.** A machine's notification cell lies outside its
+**What engines must support.** Besides `mutations` on perceive, a machine's notification cell lies outside its
 contiguous input and output regions, but its clearer must read and write that
 cell. So a CES must be able to bind to the regions its `mutation-bus` edge
 declares, `busInputRegion` and `busOutputRegion` as published domain buses
@@ -219,8 +252,8 @@ measurement used the machine's main regions, to test the behaviour before the
 extension exists.
 
 **The PE's on-demand cache is a required recipient** (owner, 2026-12-03). Its
-entries are dropped from the notification cells the PE composes, as above. The
-step's `redeployed` list remains the record of what was applied.
+entries are dropped when the machine's Source fires, as above. The step's
+`redeployed` list remains the record of what was applied.
 
 Other parts of the system that hold state about the machine read the same
 notice, and their behaviour is for the SURFACE_SPEC change to settle:
@@ -232,13 +265,15 @@ notice, and their behaviour is for the SURFACE_SPEC change to settle:
   (continuation rule 7).
 - **Manager's views.**
 
-**The point of acceptance now has a concrete consequence.** Whichever of the
-three accepts the mutation must be able to write the machine's notification
-cell through each affected engine's PE:
-- Manager's UI and an API request that Manager or a PE serves reach a PE
-  directly;
-- an API request at the RE, or a direct call inside an engine, needs a path
-  from the RE to its PE that does not exist today.
+**The point of acceptance now has one destination.** Whichever of the three
+accepts the mutation hands it to the machine's Source on each affected
+engine's PE:
+- Manager's UI, and an API request that Manager or a PE serves, reach the
+  Source directly.
+- An API request at the RE, or a direct call inside an engine, still needs a
+  path from the RE to its PE's Source. That path doesn't exist today. With the
+  Source as the only way in, it is a single route
+  (`POST /api/machines/:id/mutation` on the PE), not a staging protocol.
 
 **Rollout.** The REs add the fields first. The PEs read them when present and
 fall back to their copy of the catalog when absent, for one window, as the PEs accepted both spellings during the
@@ -404,7 +439,7 @@ RealityEngine_Manager:
 | Repository | Work |
 |---|---|
 | RealityEngine_CI | SURFACE_SPEC: the three RE facts, re-deployment at a step boundary with its step fact, the per-machine notification cell and its clearer CES, CES binding to `mutation-bus` regions, the PE starter surface, the cache's status fields restated. Regression: the new fields compared 3-of-3; the dispatch ledger compared as today; the starter ledger compared; #715 extended to a started frame; a sandbox replica refused as a starter; a re-deployment applied at the same step on every voter from one notification cell, cleared by the machine at the next step, with the cache cleared. `startUniverse.sh --assets` writes the starter keys, and `--sandbox-from` writes none. This plan, and the continuations document |
-| RealityEngine_CPP, RealityEngine_LSP, RealityEngine_Scala | RE: the three facts; a CES bound to its machine's `mutation-bus` regions; staged mutations applied when the machine's notification cell is set; the `redeployed` step fact. PE: read them; clear the cache from the notification cells it composes; remove the copy; feed the envelope builders from the on-demand cache; add the starter. Closes RealityEngine_CPP#234 (#235 and #236 stay, for the RE's own catalog route and the broadcasts) |
+| RealityEngine_CPP, RealityEngine_LSP, RealityEngine_Scala | RE: the three facts; a CES bound to its machine's `mutation-bus` regions; `mutations` on perceive, applied at the boundary of the step whose ISRE carries the notice; the `redeployed` step fact. PE: read them; one logical `mutation` Source per machine (`POST /api/machines/:id/mutation`), presenting 1.0 once and carrying the mutation; clear the cache when it fires; remove the copy; feed the envelope builders from the on-demand cache; add the starter. Closes RealityEngine_CPP#234 (#235 and #236 stay, for the RE's own catalog route and the broadcasts) |
 | RealityEngine_Rust, RealityEngine_GO | the same, held to what the voters agree on (followers, `QUORUM_CONTRACT.md`) |
 | RealityEngine_Machines | the notification band in `domains/region-allocation.json`, one element per machine; the clearer CES `R = a -> !a` in every machine; the `mutation-bus` interconnection type, with `busInputRegion` and `busOutputRegion`; `re-source-kinds/3` with the notice's source kind |
 | localAssetStorageStack | starter principals, refusing sandbox-lane UUIDs, K-line frames with their K-line id and instance, the observation document, concurrences, deadlines, the K-line close reasons |
@@ -439,9 +474,10 @@ started.
   lifecycle for that; it does not reopen the decision.
 - **The point of acceptance of a machine mutation**: Manager's UI, an API
   request, or a direct call inside each engine. It decides who validates the
-  mutation, who stages it on each engine, and who writes its notification cell. The
-  notice is written through a PE, so an RE or in-engine acceptance needs an
-  RE-to-PE path that does not exist yet. The PE only reads the notice, so the
+  mutation, and who hands it to each machine's Source. The
+  mutation enters through the machine's Source on a PE, so an RE or in-engine
+  acceptance needs a route from the RE to that Source, which does not exist
+  yet. The PE only reads the notice, so the
   PE work does not wait on this decision.
 - **How each voter applies an edit today.** Re-deployment at a step boundary
   is the rule now (owner, 2026-12-03). Step 2 has to find where each RE applies
