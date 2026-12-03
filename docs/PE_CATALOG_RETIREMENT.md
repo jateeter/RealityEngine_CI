@@ -26,7 +26,8 @@ the catalog. The agentic side moves to the lifecycle service, which a PE starts
 and the lifecycle governs.
 
 The RE reports facts only. It resolves no agent, binding or dispatch (owner,
-2026-12-03).
+2026-12-03). The dispatch ledger stays and is supported, and every current
+OpenAPI route is kept (owner, 2026-12-03).
 
 ## Evidence, 2026-12-03
 
@@ -49,9 +50,12 @@ Measured on the native lane, `RE_TLS=on`.
 | Fallback merge batch | `initialEventIds`, `triggerConfig.rules` | Scala `VectorAggregator.mergeBatch`, taken only when the RE sends no `mergeBatch`; no current RE does |
 | Status | `machineCatalogCold`, `machineCatalogSize`, `machineCatalogRefreshedAt`, `droppedCatalogCold` | every PE |
 
-Under option A the fold needs one new fact. The dispatch fields are no longer
-needed at all: the lifecycle runs the agentic step, and its agent comes from the
-template machine by id (localOpenClawStack `scripts/clone-agents.mjs`).
+Under option A the fold needs one new fact. The agentic step moves to the
+lifecycle, and its agent comes from the template machine by id
+(localOpenClawStack `scripts/clone-agents.mjs`). The dispatch ledger stays, so
+its records keep their binding and `triggerConfig` fields. The PE reads those for
+a governed machine only, when it first needs them ("Kept, and fed on demand"),
+never the whole catalog.
 
 ## The surface change
 
@@ -89,19 +93,49 @@ fall back to their copy of the catalog when absent, for one window, as the PEs a
 
 - The catalog copy: the per-push fetch (C++ `do_push`, Rust, Go), the 60 s
   refreshers (Scala, LSP) and the read-through caches behind each PE's
-  `GET /api/machines`, which becomes a plain pass-through to its RE.
-- The five envelope builders and binding resolvers, and the Scala fallback
-  merge batch.
-- `TRIGGER_DISPATCH_MODE`, and the envelope's GraphQL `endpoint` block.
-- `machineCatalogCold`, `machineCatalogSize`, `machineCatalogRefreshedAt` and
-  `droppedCatalogCold` from trigger status.
-- **Proposed, for the owner to confirm in the SURFACE_SPEC change:** the
-  dispatch ledger routes (`/api/dispatch/ledger`, `/api/dispatch/records/:id`,
-  its PATCH and replay), which are settled 3-of-3 surfaces. Their job moves to
-  the frame's continuation log, and the PE keeps a starter ledger (below).
+  `GET /api/machines`. The route stays, as a plain pass-through to its RE.
+- The Scala fallback merge batch, which no current RE leaves it to build.
+
+Nothing else. **Every current OpenAPI route stays and is supported** (owner,
+2026-12-03): the dispatch ledger (`/api/dispatch/ledger`,
+`/api/dispatch/records/:id`, its PATCH and replay), trigger status with its
+fields, `TRIGGER_DISPATCH_MODE`, and the PE's `GET /api/machines`.
 
 Source bootstrap at boot still reads the RE's machine list once. It is not a
 copy kept on the push path.
+
+### The Perception Engine: kept, and fed on demand
+
+The envelope builders keep building the same records for the same governed
+merge operations, so the ledger's shape and parity don't change. Their machine
+fields come from a **cache filled on demand**:
+- **Entries:** one per machine that has appeared in a governed merge
+  operation. It is filled by `GET /api/machines/:id` the first time that
+  machine needs one.
+- **Invalidation:** the cache is emptied when the step's corpus fingerprint
+  changes. The fingerprint changes whenever a resident machine's declared
+  object does ("Corpus fingerprint"), so an edited binding is never served
+  stale.
+- **Status:**
+  - `machineCatalogSize` reports its entries;
+  - `machineCatalogRefreshedAt` reports its last fill;
+  - `machineCatalogCold` is true until the first fill after a fingerprint
+    change;
+  - `droppedCatalogCold` counts governed operations whose fill failed.
+
+  The SURFACE_SPEC change restates their meaning; the names stay.
+
+It holds only machines that fire with governance, never the corpus. A
+machine's entry costs one request per corpus change, not one per push.
+
+**Ledger and frame are joined through the existing PATCH.** When a step runs
+in the lifecycle, instantiation records it on the firing's dispatch record
+with `PATCH /api/dispatch/records/:id`:
+- `provider: "lifecycle"`, `adapter: "instantiation"`;
+- `externalRunId: "<frameId>/<continuationId>"`;
+- its status and attempts.
+
+The ledger therefore shows where each firing went.
 
 ### The Perception Engine: added
 
@@ -133,6 +167,19 @@ copy kept on the push path.
   - the edge step
   - `firing`
 
+  The shared key is what arbitration and verification compare across
+  instances.
+- **The K-line id**, `<instance>:<lamport>`, and the originating instance UUID
+  travel with every frame request and concurrence. A machine's actions are
+  scoped to the instance it operates in, so these trace any lifecycle key to
+  the instance that originated it. A firing with no K-line carries the instance
+  UUID and its edge step.
+- **Sandboxed replicas start nothing.** A PE whose instance UUID is in the
+  `sandbox` lane accepts only `frameStarter: "off"`, and
+  `startUniverse.sh --sandbox-from` writes no starter keys. A sandbox's own
+  frame management, if an experiment keeps one, is in memory, unauthenticated
+  and marked untrusted. It never reaches the lifecycle.
+
 - **What a starter does at each step**, from the step's `klines` delta and its
   merge operations:
   - opens a frame for each opened K-line;
@@ -146,7 +193,8 @@ copy kept on the push path.
   step's facts. The oracle records each as a concurrence or a divergence.
 - **`GET /api/frames/started`**: the role, the oracle, and counts of frames
   started, firings resumed, concurrences, divergences and undelivered requests.
-  It also lists the last starts, as the dispatch ledger did.
+  It also lists the last starts. This is a new route beside the dispatch
+  ledger, not a replacement for it.
 
 ### The lifecycle service
 
@@ -155,16 +203,21 @@ localAssetStorageStack:
   per-instance sole-use tokens keyed by instance UUID. A frame records its
   starter. Only that principal, or the shared starter for a shared frame, may
   resume a `starter` continuation.
+- **Refusing the sandbox.** A starter key or frame request from a
+  sandbox-lane instance UUID is refused, as `registry_add` refuses a sandbox
+  UUID in a production instance registry.
 - **Frames keyed by K-line.**
-  - `POST /frames` takes `case.delimiter: "kline"`, the frame key and the
-    K-line's identity.
-  - A second start with the same key answers the existing frame.
+  - `POST /frames` takes `case.delimiter: "kline"`, the shared key, the K-line
+    id and the originating instance UUID.
+  - A second start answers the existing frame. A `self` frame is matched by its
+    shared key and instance together; an oracle's by its shared key.
   - `continues`, `chain` and `fedBy` link frames.
   - `POST /frames/:id/concurrences` records a delegate's agreement or
-    divergence.
+    divergence, with the delegate's K-line id and instance.
 - **The observation document**: registered by the starter as an asset. It is
   revised at a firing and at the close, and closed with its K-line. It is kept
-  as long as the K-line record is.
+  as long as the K-line record is. In the initial deployment it is written to
+  the pod for every K-line, fired or not (owner, 2026-12-03).
 - **Continuation `deadline`**, the deny on expiry, and the ASK escalation
   (RealityEngine_Manager#388). The policy gate at establishment is
   localAssetStorageStack#40.
@@ -192,22 +245,23 @@ RealityEngine_Manager:
 
 | Repository | Work |
 |---|---|
-| RealityEngine_CI | SURFACE_SPEC: the three RE facts, the PE starter surface, the removals. Regression: the new fields compared 3-of-3; the starter ledger compared; #715 extended to a started frame. `startUniverse.sh --assets` writes the starter keys. This plan, and the continuations document |
-| RealityEngine_CPP, RealityEngine_LSP, RealityEngine_Scala | RE: the three facts. PE: read them; remove the copy, the envelope builders and the status fields; add the starter. Closes RealityEngine_CPP#234 (#235 and #236 stay, for the RE's own catalog route and the broadcasts) |
+| RealityEngine_CI | SURFACE_SPEC: the three RE facts, the PE starter surface, the cache's status fields restated. Regression: the new fields compared 3-of-3; the dispatch ledger compared as today; the starter ledger compared; #715 extended to a started frame; a sandbox replica refused as a starter. `startUniverse.sh --assets` writes the starter keys, and `--sandbox-from` writes none. This plan, and the continuations document |
+| RealityEngine_CPP, RealityEngine_LSP, RealityEngine_Scala | RE: the three facts. PE: read them; remove the copy; feed the envelope builders from the on-demand cache; add the starter. Closes RealityEngine_CPP#234 (#235 and #236 stay, for the RE's own catalog route and the broadcasts) |
 | RealityEngine_Rust, RealityEngine_GO | the same, held to what the voters agree on (followers, `QUORUM_CONTRACT.md`) |
-| localAssetStorageStack | starter principals, K-line frames, the observation document, concurrences, deadlines, the K-line close reasons |
-| RealityEngine_Manager | instantiation of started frames; `/api/frame-starter`; the settings section; ACS DEFER and ASK (#388); the TypeScript PE |
+| localAssetStorageStack | starter principals, refusing sandbox-lane UUIDs, K-line frames with their K-line id and instance, the observation document, concurrences, deadlines, the K-line close reasons |
+| RealityEngine_Manager | instantiation of started frames, recorded on the dispatch record through its PATCH; `/api/frame-starter`; the settings section; ACS DEFER and ASK (#388); the TypeScript PE |
 | localOpenClawStack | none: `clone-agents.mjs` already resolves a template's agent by machine id |
 
 ## Order
 
 1. Measure how many K-lines the regression and full corpora open per step with
-   capture on. A frame per K-line costs a pod write, a signed receipt and a log
-   entry, so this sets whether the lifecycle needs batching before frames are
-   switched on for the full corpus.
+   capture on. Every K-line's frame writes its observation document to the pod
+   in the initial deployment, so this sizes the lifecycle and pod load that
+   frames must be provisioned for.
 2. The three RE facts, on the voters, compared 3-of-3.
 3. The PEs read them, with the catalog fallback.
-4. Remove the copy and the envelope builders; this is where RealityEngine_CPP#234
+4. Remove the copy, and feed the envelope builders from the on-demand cache.
+   The dispatch ledger compares as before. This is where RealityEngine_CPP#234
    closes.
 5. The followers.
 6. Lifecycle starter principals, K-line frames and the observation document.
@@ -220,12 +274,13 @@ started.
 
 ## Open questions
 
-- **Frame volume** (order, step 1). Every K-line has a frame by decision. If
-  the measured rate is too high for the lifecycle, a frame could be built
-  without its pod writes until it first fires. That would be an owner decision,
-  not a default.
-- **The dispatch ledger routes' retirement** needs the owner's confirmation in
-  the SURFACE_SPEC change, because they are settled 3-of-3 surfaces.
+- **Frame volume** (order, step 1). Every K-line has a frame and its pod
+  writes in the initial deployment, by decision. The measurement sizes the
+  lifecycle for that; it does not reopen the decision.
+- **The fingerprint as the cache's invalidation.** This plan relies on a
+  runtime metadata edit (`PUT` or `PATCH /api/machines/:id`) moving the corpus
+  fingerprint on every voter. That must be checked before step 4. If it does
+  not, the cache also empties on the RE's machine-change routes.
 - **A delegate whose oracle is unreachable** records the request as
   undelivered and starts nothing (fail-closed, as the ACS decisions of
   2026-11-29 require). Whether it should fall back to `self` is not decided;

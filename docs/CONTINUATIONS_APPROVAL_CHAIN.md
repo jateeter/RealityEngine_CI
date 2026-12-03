@@ -225,6 +225,21 @@ starts a frame of its own on its edge: the machine asserted with `governance`
 at step `k` and not at `k - 1`. That frame lives until its last continuation
 closes.
 
+**Sandboxed K-lines are not framed** (owner, 2026-12-03). A sandboxed replica,
+one booted from near-miss K-lines with a UUID in the `sandbox` lane
+([`SURFACE_SPEC.md`](../SURFACE_SPEC.md), "Sandboxed learning deployment"),
+starts no lifecycle frame for any of its K-lines, near-misses included:
+- its PE's starter is `off` and can't be switched on against the lifecycle;
+- the lifecycle refuses a starter key or a frame request from a sandbox-lane
+  UUID, as `registry_add` refuses a sandbox UUID in a production instance
+  registry.
+
+A sandbox may manage frames of its own for an experiment. Such frame management
+is **not persistent and not authenticated**: it is held in memory, lost when
+the replica stops, and marks every frame untrusted. It is never trustable for an
+actionable interjection: nothing it holds resumes a continuation, dispatches an
+agent or reaches a production frame.
+
 ### The observation document
 
 A started frame's `documents` holds one observation document. The starter
@@ -243,6 +258,10 @@ is. It is closed when the K-line closes, and kept as long as the K-line record
 is: in the instance's K-line store, then in the historical archive. With no
 K-line, it lives with its frame.
 
+**In the initial deployment every K-line's observation document is written to
+the pod** (owner, 2026-12-03). The pod writes, pins and receipts are kept for
+every frame, fired or not, for the validation they give.
+
 ### Which PE starts a frame
 
 Each PE has a starter role, `frameStarter`, set at boot and switched at
@@ -250,15 +269,28 @@ runtime. Manager's Visualizer Settings carries the switch for each PE.
 
 | Role | Holds | Does |
 |---|---|---|
-| `self` | a **sole-use** lifecycle key, bound to its instance UUID | starts frames for its own K-lines, keyed by its own K-line id. The lifecycle refuses any other principal that starts or resumes them. |
-| `oracle` | the **shared** lifecycle key | starts one frame per shared key for the universe, from its own observation. It attaches each delegate's request for that key to the frame as a concurrence. A request that matches none of its own is recorded as a divergence, never as a frame. |
-| `delegate` | no lifecycle key | computes the shared key and sends each frame request to the oracle. It never reaches the lifecycle. |
+| `self` | a **sole-use** lifecycle key, bound to its instance UUID | starts frames for its own K-lines. The lifecycle refuses any other principal that starts or resumes them. |
+| `oracle` | the **shared** lifecycle key | starts one frame per shared key for the universe, from its own K-line. It attaches each delegate's request for that key to the frame as a concurrence, with the delegate's K-line id. A request that matches none of its own is recorded as a divergence, never as a frame. |
+| `delegate` | no lifecycle key | computes the shared key and sends each frame request, with its own K-line id, to the oracle. It never reaches the lifecycle. |
 
-- **The shared key** is computed the same way by every starter, from what all
+**A machine's actions are scoped to the instance it operates in** (owner,
+2026-12-03). The frame, its observation document, its continuations and the
+clones that run its steps belong to the instance whose K-line the frame
+follows, and each continuation's `next.engineId` is that instance. Every frame
+carries two identifiers:
+- **The K-line id**, `<instance>:<lamport>`, with the originating instance's
+  UUID. It traces every lifecycle key to the instance that originated it. A
+  concurrence carries the delegate's K-line id the same way.
+- **The shared key**, computed the same way by every starter from what all
   the engines in a universe agree on: the corpus fingerprint, the focal machine
-  and sequence, and the open step and reason. A K-line id
-  (`<instance>:<lamport>`) differs per instance, so it keys only a `self`
-  frame.
+  and sequence, and the open step and reason. Frames and concurrences from
+  different instances that carry one shared key are one K-line observed on
+  each. That is what arbitration and verification compare across instances in
+  a distributed deployment.
+
+A `self` frame is identified by its shared key and its instance together; an
+oracle's frame by its shared key.
+
 - **A universe with a delegate has exactly one oracle.** A `self` PE may run
   beside them; its frames are its own.
 - **Starting is off at boot**, as K-line capture is, and is switched on at
@@ -335,3 +367,14 @@ Owner, 2026-12-03 (option A, [`PE_CATALOG_RETIREMENT.md`](PE_CATALOG_RETIREMENT.
     switches it.
 11. **A governed step's deadline and escalation are the ACS DEFER and ASK
     dispositions** (RealityEngine_Manager#388), held by the lifecycle.
+12. **A machine's actions are scoped to the instance it operates in.** Every
+    frame carries its K-line id and originating instance, which trace any
+    lifecycle key to its instance, and the shared key, which arbitration and
+    verification compare across instances.
+13. **The initial deployment writes every K-line's observation document to
+    the pod**, for the validation it gives.
+14. **Sandboxed K-lines are not framed.** Frame management in a sandbox is not
+    persistent and not authenticated, and is never trusted for an actionable
+    interjection.
+15. **The dispatch ledger routes stay, and are supported.** Every current
+    OpenAPI route is kept.
