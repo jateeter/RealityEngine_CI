@@ -620,6 +620,108 @@ services:
       retries: 12
       start_period: 10s
 
+  # The Go engine, a conformance follower beside rust-1 (#968): registered as
+  # go-1 with role follower, never a vote. One image, built from
+  # ../RealityEngine_GO with this repository as the `ci` context (the TLS front
+  # and its profile). On the lane the Go listener stays on the container's
+  # loopback behind scripts/lib/tls_front.py on the service port
+  # (RealityEngine_GO#6); off it, Go binds every interface (RE_BIND_HOST).
+  engine-go-re:
+    <<: *engine-common
+    build:
+      context: ../RealityEngine_GO
+      dockerfile: ../RealityEngine_CI/docker/go/Dockerfile
+      additional_contexts:
+        ci: .
+    container_name: re-engine-go-re
+    environment:
+      <<: *engine-re-env
+      REALITY_ENGINE_PORT: "3000"
+    command: ["re"]
+    env_file:
+      - path: ${RE_INSTANCE_STATE_DIR:-${HOME}/.reality-engine}/docker/go-1.env
+        required: false
+      - path: ${RE_INSTANCE_STATE_DIR:-${HOME}/.reality-engine}/docker/go-1.tls.env
+        required: false
+    volumes:
+      - ${MACHINE_CORPUS_DIR:-${MACHINES_DIR:?MACHINES_DIR must be set — run via startUniverse.sh}}/machines:/app/machines:ro
+      - ${MACHINE_CORPUS_DIR:-${MACHINES_DIR:?MACHINES_DIR must be set — run via startUniverse.sh}}/semantics:/app/semantics:ro
+      - ${RE_INSTANCE_STATE_DIR:-${HOME}/.reality-engine}/clock-docker:/var/lib/reality-engine/clock
+      - ${RE_INSTANCE_STATE_DIR:-${HOME}/.reality-engine}/klines-docker:/var/lib/reality-engine/klines
+      - ${RE_INSTANCE_STATE_DIR:-${HOME}/.reality-engine}/docker/tls/go-1:/run/re-tls/instance:ro
+      - ${RE_INSTANCE_STATE_DIR:-${HOME}/.reality-engine}/docker/tls/ca.crt:/run/re-tls/ca.crt:ro
+      - ${RE_INSTANCE_STATE_DIR:-${HOME}/.reality-engine}/docker/tls/ca.crl:/run/re-tls/ca.crl:ro
+    ports:
+      - "6951:3000"
+    healthcheck:
+      # One URL, its scheme the lane's (as RE_URL's ${RE_LANE_SCHEME:-http}): https with the
+      # lane certificate under RE_TLS=on, plain http off the lane (#968).
+      test: ["CMD-SHELL", "s=http; set --; if [ -n \"$$RE_TLS_CERT\" ]; then s=https; set -- --ca-certificate=\"$$RE_TLS_CA\" --certificate=\"$$RE_TLS_CERT\" --private-key=\"$$RE_TLS_KEY\"; fi; wget -qO- \"$$@\" \"$$s://127.0.0.1:3000/api/health\""]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  engine-go-pe:
+    <<: *engine-common
+    build:
+      context: ../RealityEngine_GO
+      dockerfile: ../RealityEngine_CI/docker/go/Dockerfile
+      additional_contexts:
+        ci: .
+    container_name: re-engine-go-pe
+    environment:
+      - MQTT_CLIENT_ID=re-pe-docker-go-1
+      - MACHINES_DIR=/app/machines
+      - VECTOR_DIMENSION=${VECTOR_DIMENSION:-7680}
+      - PERCEPTION_ENGINE_PORT=3004
+      - RE_URL=${RE_LANE_SCHEME:-http}://engine-go-re:3000
+      - LOCAL_AI_API_URL=${RE_LANE_SCHEME:-http}://host.docker.internal:4000
+      - LOCAL_AI_MACHINES_DIR=/app/localai-machines
+      - INTEGRATIONS_CONFIG=/app/config/integrations.json
+      - ACP_ENABLED
+      - ACP_PLATFORM
+      - ACP_SURFACE
+      - ACP_GATEWAY_URL
+      - OPENCLAW_GATEWAY_URL
+      - ACP_SESSION_KEY
+      - OPENCLAW_ACP_SESSION
+      - ACP_TARGET_AGENT
+      - ACP_COMPLETION_SOURCE_MAPPING_ID
+      - HEALTHKIT_BRIDGE_TOKEN
+      - HEALTHKIT_CLIENT_CERTIFICATE_REQUIRED
+      - TRIGGERS_ENABLED
+      - TRIGGER_DISPATCH_MODE
+      - TRIGGER_GRAPHQL_URL
+    command: ["pe"]
+    env_file:
+      - path: ${RE_INSTANCE_STATE_DIR:-${HOME}/.reality-engine}/docker/go-1.pe.env
+        required: false
+      - path: ${RE_INSTANCE_STATE_DIR:-${HOME}/.reality-engine}/docker/go-1.tls.env
+        required: false
+    volumes:
+      - ${RE_INSTANCE_STATE_DIR:-${HOME}/.reality-engine}/clock-docker:/var/lib/reality-engine/clock
+      - ${RE_INSTANCE_STATE_DIR:-${HOME}/.reality-engine}/isre-docker:/var/lib/reality-engine/isre
+      - ${MACHINE_CORPUS_DIR:-${MACHINES_DIR:?MACHINES_DIR must be set — run via startUniverse.sh}}/machines:/app/machines:ro
+      - ./config:/app/config:ro
+      - ../localAIStack/data/machines:/app/localai-machines:ro
+      - ${RE_INSTANCE_STATE_DIR:-${HOME}/.reality-engine}/docker/tls/go-1:/run/re-tls/instance:ro
+      - ${RE_INSTANCE_STATE_DIR:-${HOME}/.reality-engine}/docker/tls/ca.crt:/run/re-tls/ca.crt:ro
+      - ${RE_INSTANCE_STATE_DIR:-${HOME}/.reality-engine}/docker/tls/ca.crl:/run/re-tls/ca.crl:ro
+    ports:
+      - "6950:3004"
+    depends_on:
+      engine-go-re:
+        condition: service_healthy
+    healthcheck:
+      # One URL, its scheme the lane's (as RE_URL's ${RE_LANE_SCHEME:-http}): https with the
+      # lane certificate under RE_TLS=on, plain http off the lane (#968).
+      test: ["CMD-SHELL", "s=http; set --; if [ -n \"$$RE_TLS_CERT\" ]; then s=https; set -- --ca-certificate=\"$$RE_TLS_CA\" --certificate=\"$$RE_TLS_CERT\" --private-key=\"$$RE_TLS_KEY\"; fi; wget -qO- \"$$@\" \"$$s://127.0.0.1:3004/api/health\""]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
   # Visualizer Backend (Node.js/Express) - accessed via TLS proxy at https://localhost:3001
   # Source: ../RealityEngine_Manager/visualizer/backend
   visualizer-backend:

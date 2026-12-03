@@ -313,6 +313,9 @@ expect "go-1 on a TLS lane with no universe is unavailable" 3 \
 FI="$CI_DIR/scripts/lib/follower-instance.sh"
 grep -q 'FOLLOWER_FRONTED=true' "$FI" && grep -q 'tls_front.py' "$FI" && grep -q 'follower_start' "$LANE" \
   && ok "the lane fronts go-1's listeners with tls_front.py" || bad "the lane does not front go-1"
+# Off the lane there is no front, so go-1 binds every interface itself (#968).
+grep -q 'bind_env=(RE_BIND_HOST=0.0.0.0)' "$FI" \
+  && ok "off the lane go-1 binds every interface (RE_BIND_HOST)" || bad "off the lane go-1 still binds loopback only"
 python3 "$CI_DIR/scripts/tests/test_tls_front.py" >"$TMP/front.out" 2>&1 \
   && ok "tls_front.py holds the profile and refuses what it must" || { bad "tls_front.py tests failed"; cat "$TMP/front.out"; }
 expect "an unknown follower is a usage error" 2 "$(lane --follower cobol)"
