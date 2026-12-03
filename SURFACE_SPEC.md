@@ -2415,10 +2415,19 @@ the input id as the output's identity is what made the two indistinguishable,
 and is why the corpus now spells the input `aihr-in-healthy` rather than
 `aihr-healthy` (RealityEngine_Machines#163).
 
-`metadata.descriptions` is **not** contractual. Scala emits it when a folded
-output carries a `description`; it is a convenience for a human reading a
-response, no consumer reads it, and it is filtered at the boundary rather than
-implemented by the other two — the rule under "The observable boundary".
+**`metadata` is exactly `arbiter`, `combinedFrom` and `sources`.** No runtime
+adds a key, voters and followers alike (owner ruling, 2026-12-03,
+RealityEngine_Scala#248). `arbiter` is `true`, `combinedFrom` is the number of
+outputs folded, and `sources` is as above.
+
+Scala used to add `descriptions` (the folded outputs' own `description`s), and
+its engine tagged the pick with `machineId`, `machineName`, `perceptionUsed`,
+`universalSpaceDimension` and `outputMergedToPerceptualSpace`. No consumer read
+any of them. The machine-output parity stage (RealityEngine_CI#955) compares the
+pick's metadata field by field, so those keys held it at 13 of 79 sequences, and
+every follower was `not-compared` there. The ruling is that Scala conforms to
+C++ and LSP, rather than this spec naming those keys runtime-specific. Rust and
+Go already emitted the three keys; the follower lane holds them to it.
 
 ##### `POST /api/sources/bootstrap-from-machines` is skip-if-present
 
