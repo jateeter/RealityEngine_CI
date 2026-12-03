@@ -15,4 +15,31 @@ class AcceptanceBoundaryTests(unittest.TestCase):
             data=self.fixture();mutate(data)
             with self.assertRaises(ValueError):lane.summarize(data)
 
+
+# Fixture helpers exercise coordinator process arguments and staging only;
+# their synthetic counts are never published as Energy acceptance evidence.
+class CoordinatorExecutionTests(unittest.TestCase):
+    def exercise(self,transport_exit=0):
+        import json,tempfile
+        from unittest.mock import patch
+        self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
+        base=Path(self.temp.name);workspace=base/'workspace';ci=base/'CI';root=workspace/'RealityEngine_Machines/machine_factory/domains/energyInfrastructure';tools=root/'tools';tools.mkdir(parents=True);(ci/'scripts/lib').mkdir(parents=True);(ci/'config').mkdir()
+        for name in ['transport-profile.json','transport-inventory.json','transport-bom.json','transport-bom-components.json']:(ci/'config'/name).write_text('{}')
+        (ci/'scripts/lib/re_pki.py').write_text('# fixture\n');tls=workspace/'localAIStack/services/api/core/lane_tls.py';tls.parent.mkdir(parents=True);tls.write_text('# fixture\n')
+        for name in ['check-transport-inventory.py','transport-bom.py']:(ci/'scripts'/name).write_text('print("fixture PASS")\n')
+        for name in ['verify_package.py','report_completion.py']:(tools/name).write_text('print("{}")\n')
+        (tools/'check_ei05_advisories.py').write_text('raise SystemExit(2)\n')
+        (tools/'run_factor_provider_security.py').write_text(f'raise SystemExit({transport_exit})\n')
+        fixture=AcceptanceBoundaryTests().fixture()
+        (tools/'run_integrated_accounting.py').write_text('import json,sys\nfrom pathlib import Path\nout=Path(sys.argv[sys.argv.index("--work-dir")+1])\n(out/"execution.json").write_text('+repr(json.dumps(fixture))+')\n')
+        original=lane.subprocess.check_output
+        def checked(args,**kwargs):return '0'*40 if args[0]=='git' else original(args,**kwargs)
+        with patch.object(lane,'CI',ci),patch.object(lane.subprocess,'check_output',checked):return lane.run(workspace,base/'run')
+    def test_complete_stage_sequence_is_incomplete_not_admission(self):
+        result=self.exercise();self.assertEqual(result['result'],'INCOMPLETE_REQUIRES_REMAINING_CASES_AND_INDEPENDENT_ADMISSION')
+        self.assertEqual([s['stage'] for s in result['stages']],['package','completion','transport-inventory','transport-bom','advisory','factor-transport','accounting'])
+        self.assertEqual(result['candidateExecution']['passedPendingReviewCaseIds'],['AC26']);self.assertFalse(result['authenticAdmissionVerified'])
+    def test_transport_failure_stops_accounting_without_a_false_pass(self):
+        result=self.exercise(1);self.assertEqual(result['result'],'FAIL');self.assertIsNone(result['candidateExecution'])
+
 if __name__=='__main__':unittest.main()

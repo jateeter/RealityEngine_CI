@@ -67,7 +67,7 @@ def run(workspace,output):
     else:transport=False
     if integrity and diagnostics and inventory and bom and transport:
         evidence=output/'accounting';evidence.mkdir(mode=0o700)
-        stage('accounting',[sys.executable,scripts['run_integrated_accounting.py','run_factor_provider_security.py'],'--work-dir',evidence,'--ci-root',CI,'--localai-root',localai],timeout=600)
+        stage('accounting',[sys.executable,scripts['run_integrated_accounting.py'],'--work-dir',evidence,'--ci-root',CI,'--localai-root',localai],timeout=600)
         record=evidence/'execution.json'
         if record.is_file():
             try:accounting=summarize(json.loads(record.read_text()))
