@@ -477,8 +477,8 @@ started.
   mutation, and who hands it to each machine's Source. The
   mutation enters through the machine's Source on a PE, so an RE or in-engine
   acceptance needs a route from the RE to that Source, which does not exist
-  yet. The PE only reads the notice, so the
-  PE work does not wait on this decision.
+  yet. The PE hosts the Source and carries the mutation without interpreting
+  it, so the PE work does not wait on this decision.
 - **How each voter applies an edit today.** Re-deployment at a step boundary
   is the rule now (owner, 2026-12-03). Step 2 has to find where each RE applies
   `PUT` and `PATCH /api/machines/:id` and CES edits today, and move any that
