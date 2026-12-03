@@ -45,7 +45,7 @@ check "  ok:false in the JSON" 'python3 -c "import json,sys; sys.exit(0 if json.
 
 # shellcheck source=../registry.sh
 source "$CI_DIR/scripts/registry.sh"
-registry_add cpp-1 cpp http://127.0.0.1:5301 http://127.0.0.1:5300 "" "" "" >/dev/null
+registry_add cpp-1 cpp https://127.0.0.1:5301 https://127.0.0.1:5300 "" "" "" >/dev/null
 set +e
 "$HOOK" remove cpp-1 >/dev/null 2>&1; code=$?
 set -e
@@ -88,10 +88,10 @@ echo "== no comparison stage counts a follower"
 python3 - "$T/with.json" "$T/without.json" <<'PY'
 import json, sys
 voters = [{"id": f"{r}-1", "runtime": r, "status": "running",
-           "re_url": f"http://127.0.0.1:{p + 1}", "pe_url": f"http://127.0.0.1:{p}"}
+           "re_url": f"https://127.0.0.1:{p + 1}", "pe_url": f"https://127.0.0.1:{p}"}
           for r, p in (("cpp", 5300), ("lsp", 5600), ("scala", 5000))]
 followers = [{"id": f"{r}-1", "runtime": r, "status": "running", "role": "follower",
-              "re_url": f"http://127.0.0.1:{p + 1}", "pe_url": f"http://127.0.0.1:{p}"}
+              "re_url": f"https://127.0.0.1:{p + 1}", "pe_url": f"https://127.0.0.1:{p}"}
              for r, p in (("rust", 5800), ("go", 5850))]
 json.dump({"host": "127.0.0.1", "instances": voters + followers}, open(sys.argv[1], "w"))
 json.dump({"host": "127.0.0.1", "instances": voters}, open(sys.argv[2], "w"))
