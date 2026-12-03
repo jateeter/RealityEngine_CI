@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import signal
 import shutil
@@ -21,12 +22,14 @@ def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def summarize(record):
+    if record.get('kind')!='CANDIDATE_SIMULATED_PROVIDER_INTEGRATION_EXECUTION_NOT_ADMISSION' or not re.fullmatch('[0-9a-f]{40}',record.get('sourceCommit','')) or not re.fullmatch('[0-9a-f]{64}',record.get('sourceManifestSHA256','')):
+        raise ValueError('Explicit candidate kind and source commitments required')
     rows=record['cases']
     if len(rows)!=43 or {r['caseId'] for r in rows}!={f'AC{i:02d}' for i in range(1,44)} or any(r['executionStatus'] not in STATUSES for r in rows):
         raise ValueError('All 43 distinct required case dispositions must be preserved')
     counts={s:sum(r['executionStatus']==s for r in rows) for s in STATUSES}
     if record['counts']!=counts or any(type(v) is not int for v in record['counts'].values()):raise ValueError('Forged execution counts')
-    if record.get('admissionVerified') is not False or record.get('physicalCertification') is not False or record.get('operatingControl')!='DENY':raise ValueError('Candidate report attempted to grant admission/control')
+    if record.get('admissionVerified') is not False or record.get('physicalCertification') is not False or record.get('caseBaselineUpdated') is not False or record.get('operatingControl')!='DENY':raise ValueError('Candidate report attempted to grant admission/control')
     return {'counts':counts,'passedPendingReviewCaseIds':[r['caseId'] for r in rows if r['executionStatus']==STATUSES[0]],'failedCaseIds':[r['caseId'] for r in rows if r['executionStatus']==STATUSES[1]],'blockedCaseIds':[r['caseId'] for r in rows if r['executionStatus']==STATUSES[2]],'authenticAdmissionVerified':False}
 
 

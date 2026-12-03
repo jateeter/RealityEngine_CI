@@ -21,3 +21,11 @@ Known gates: dated OpenSSL matches and pending Node disclosure (Machines #406); 
 ## Measured first execution
 
 At CI source `ccc595eba0fac0eda208fe1dea01bd67c73ffd17` with Machines source `eba6fe68a9db7a11efb4c369719d3e66dc2c9381`, package/completion stages and actual accounting execution passed; advisory returned QUALIFICATION_BLOCKED. Candidate counts were 5 pending-review passes, no failures and 38 blocked. The wrapper returned expected exit 2 (incomplete), not release approval. Raw evidence remains at `/tmp/ei-ci-acceptance.DaxrLC/run/report.json`, SHA256 `00b0a9846380aede10b8c6c06c05dfca1ac85b446973c90cdf0f32cce4345b9a`. Two focused orchestration boundary tests passed. No active universe, shared service or installation changed.
+
+## Factor-provider gate and coordinator correction
+
+The lane now checks transport inventory and BOM with an explicit sibling workspace before live factor-provider negatives and accounting. Inventory covers 65 links/40 components with no unresolved BOM entries; existing accepted deficiencies and 11 unpinned images remain unchanged in scope. The provider passed nine negative transport/identity probes and a fresh approved-client read after the refusals. These are isolated conduit measurements, not all-conduit AC40 or vulnerability clearance.
+
+An initial expanded-lane execution failed before accounting due to an accidental tuple script key. Its raw stdout/stderr and stage files remain retained at `/tmp/ei-ci-factor-acceptance.zJRGWx`. The source was corrected; four coordinator tests now include the full subprocess stage sequence with explicit fixture helpers and transport-failure gating. Fixture counts are never acceptance evidence.
+
+A separate corrected actual run at CI source `65b4e707d572bd606e7c36e626f91aae62d4499c` returned expected exit 2: package, completion, inventory, BOM, factor transport and accounting passed; the advisory stage remained QUALIFICATION_BLOCKED. Accounting retained five candidate passes, no failures and 38 blocked cases. Its raw report is `/tmp/ei-ci-factor-corrected.6kzQab/run/report.json`, SHA256 `2910845c1b51efc91e2effa0821e62ce6a8fcc710c24357fc4087145a644366a`. No failed evidence was erased or silently retried. Receipt checks also require the explicit candidate kind, source/manifest commitments and unmodified admission baseline.
