@@ -1,17 +1,25 @@
 # Continuations Through the Approval Chain
 
-Version 1.1.0, 2026-11-06.
+Version 1.2.0, 2026-12-03.
 Status: **authoritative** for how a multi-step agentic process, the IFRS
 approval chain first, runs as continuations carried in the assetID frame
-(owner decision, 2026-11-06; localAssetStorageStack#8, plan revision 3).
+(owner decision, 2026-11-06; localAssetStorageStack#8, plan revision 3), and,
+from 1.2.0, for how a Perception Engine starts that process from a K-line
+(owner decisions, 2026-12-03; "Frames started by a Perception Engine").
 
 | This document governs | Specified elsewhere |
 |---|---|
 | The continuation and its rules | The clone, recycle and block-generation routes the engines serve: [`SURFACE_SPEC.md`](../SURFACE_SPEC.md), "Cloneable machines" |
 | | The frame and its continuation log, held by the lifecycle service: localAssetStorageStack#13 |
+| Which PE starts a frame, the frame key, and the K-line a frame follows | The step fields the PE reads them from, and the per-repository work: [`PE_CATALOG_RETIREMENT.md`](PE_CATALOG_RETIREMENT.md) |
+| The deadline on a governed step and its escalation | The ACS dispositions that carry them: RealityEngine_Manager#388; the policy gate at frame establishment: localAssetStorageStack#40 |
 
-Not implemented: no runtime or service carries continuations yet. Nothing here
-is reported as working until the regression in RealityEngine_CI#715 passes.
+Implemented for the approval chain: the lifecycle service holds frames and
+continuations (localAssetStorageStack ROADMAP phases 4 to 10), and Manager's
+instantiation component runs the steps (RealityEngine_Manager#323, #346).
+Nothing here is reported as working until the regression in
+RealityEngine_CI#715 passes. "Frames started by a Perception Engine" and
+"Deadlines and escalation" are specified, not implemented (RealityEngine_CI#972).
 
 ## Context
 
@@ -176,6 +184,138 @@ the agent's `agentBinding.writeBack`, or the close of a document workflow
 `status` is one of `captured`, `parked`, `resumed`, `superseded`, `abandoned`
 or `closed`. The schema is defined with the frame (localAssetStorageStack#13).
 
+A continuation of a frame a PE started also carries `deadline` (null, or the
+time it expires, "Deadlines and escalation"), and its `resumableBy.role` may be
+`starter`: only the PE that started the frame resumes it.
+
+## Frames started by a Perception Engine
+
+*Owner, 2026-12-03.* An approval case's frame is built by a registrar from
+its documents. A frame can also be started by a Perception Engine, from what
+its Reality Engine reported in a step. **The PE instigates, and the lifecycle
+service governs the flow.** The RE reports facts and takes no part in the
+agentic side: it resolves no agent, binding or dispatch
+([`PE_CATALOG_RETIREMENT.md`](PE_CATALOG_RETIREMENT.md), option A).
+
+The agent comes from the template, as for any step: localOpenClawStack's
+`clone-agents.mjs` finds the template machine's own agent by its machine id.
+Nothing about the agent travels in the frame.
+
+### Every K-line has a frame
+
+A started frame follows one K-line ([`SURFACE_SPEC.md`](../SURFACE_SPEC.md),
+"K-lines and runtime snapshots"). Its `case.delimiter` is `kline`. It is built
+when the K-line opens, and its continuations follow the K-line's boundaries:
+
+| The K-line | Its frame |
+|---|---|
+| opens (`departure` or `entry`) | the frame is built with the K-line's observation document (below). `k0` is `parked`, resumable by `starter`, and names the focal machine as its template. It waits for a governed firing, not for Manager. |
+| advances, or passes a milestone | nothing is captured. The K-line record holds the path. |
+| fires: a final event asserts, and that step's merge operation carries `governance` and names this K-line | the starter resumes `k0`. This is the step's establishment, where localAssetStorageStack#40's policy gate applies. Manager then runs the step as any other: clone, dispatch, epilogue, successor. |
+| sustains (its final event keeps matching) | nothing is captured. A sustain is one firing, so a frame never dispatches twice for one K-line. |
+| closes `completed` | the observation document is closed. The frame closes when its last continuation does, or at once if no step was started. |
+| closes `windowed`, and a `continuation` K-line opens | the successor K-line's frame is built with `continues` naming this frame. This frame's open continuation is superseded and captured again in the successor frame, as the K-line's held events are carried. |
+| closes `fed-back`, and a `feedback` K-line opens | as for `windowed`. The successor frame roots a new chain. |
+| joins a chain (`chain`, `fedBy`) | the frame records the chain's root frame and the frames that fed it. No continuation passes between them: a chain is evidence, not control. |
+| closes `abandoned` or `subsumed` (a near-miss) | open continuations are superseded. The frame closes with the K-line's outcome and `difference` in its receipt. |
+| closes `interrupted` (`reset`, `machine-removed`, `shutdown`) | the escape path: open continuations are superseded, and a re-run is parked for the case's author with the reason, as for a failed step. A frame never closes silently. |
+
+**With K-line capture off there are no K-lines.** A governed firing then
+starts a frame of its own on its edge: the machine asserted with `governance`
+at step `k` and not at `k - 1`. That frame lives until its last continuation
+closes.
+
+**Sandboxed K-lines are not framed** (owner, 2026-12-03). A sandboxed replica,
+one booted from near-miss K-lines with a UUID in the `sandbox` lane
+([`SURFACE_SPEC.md`](../SURFACE_SPEC.md), "Sandboxed learning deployment"),
+starts no lifecycle frame for any of its K-lines, near-misses included:
+- its PE's starter is `off` and can't be switched on against the lifecycle;
+- the lifecycle refuses a starter key or a frame request from a sandbox-lane
+  UUID, as `registry_add` refuses a sandbox UUID in a production instance
+  registry.
+
+A sandbox may manage frames of its own for an experiment. Such frame management
+is **not persistent and not authenticated**: it is held in memory, lost when
+the replica stops, and marks every frame untrusted. It is never trustable for an
+actionable interjection: nothing it holds resumes a continuation, dispatches an
+agent or reaches a production frame.
+
+### The observation document
+
+A started frame's `documents` holds one observation document. The starter
+registers it as an asset in the pod, and it is what the agent acts on in place
+of a case's documents. It holds:
+- the K-line's identity: its id, its shared key (below), its focal machine and
+  sequence, its open step and reason, and its chain;
+- each governed firing: the step number and the merge operation as the step
+  carried it (`machineName`, `sequenceIds`, `values`, `provenance`,
+  `governance`);
+- the K-line's close: its outcome, reason and `difference`.
+
+**It lives with the K-line it was spawned in** (owner, 2026-12-03). A revision
+is written at each firing and at the close, each pinned as any frame document
+is. It is closed when the K-line closes, and kept as long as the K-line record
+is: in the instance's K-line store, then in the historical archive. With no
+K-line, it lives with its frame.
+
+**In the initial deployment every K-line's observation document is written to
+the pod** (owner, 2026-12-03). The pod writes, pins and receipts are kept for
+every frame, fired or not, for the validation they give.
+
+### Which PE starts a frame
+
+Each PE has a starter role, `frameStarter`, set at boot and switched at
+runtime. Manager's Visualizer Settings carries the switch for each PE.
+
+| Role | Holds | Does |
+|---|---|---|
+| `self` | a **sole-use** lifecycle key, bound to its instance UUID | starts frames for its own K-lines. The lifecycle refuses any other principal that starts or resumes them. |
+| `oracle` | the **shared** lifecycle key | starts one frame per shared key for the universe, from its own K-line. It attaches each delegate's request for that key to the frame as a concurrence, with the delegate's K-line id. A request that matches none of its own is recorded as a divergence, never as a frame. |
+| `delegate` | no lifecycle key | computes the shared key and sends each frame request, with its own K-line id, to the oracle. It never reaches the lifecycle. |
+
+**A machine's actions are scoped to the instance it operates in** (owner,
+2026-12-03). The frame, its observation document, its continuations and the
+clones that run its steps belong to the instance whose K-line the frame
+follows, and each continuation's `next.engineId` is that instance. Every frame
+carries two identifiers:
+- **The K-line id**, `<instance>:<lamport>`, with the originating instance's
+  UUID. It traces every lifecycle key to the instance that originated it. A
+  concurrence carries the delegate's K-line id the same way.
+- **The shared key**, computed the same way by every starter from what all
+  the engines in a universe agree on: the corpus fingerprint, the focal machine
+  and sequence, and the open step and reason. Frames and concurrences from
+  different instances that carry one shared key are one K-line observed on
+  each. That is what arbitration and verification compare across instances in
+  a distributed deployment.
+
+A `self` frame is identified by its shared key and its instance together; an
+oracle's frame by its shared key.
+
+- **A universe with a delegate has exactly one oracle.** A `self` PE may run
+  beside them; its frames are its own.
+- **Starting is off at boot**, as K-line capture is, and is switched on at
+  runtime.
+
+### Deadlines and escalation
+
+A governed firing carries `governance.slaSeconds`, `escalationPolicy` and
+`contact`. **The lifecycle holds the deadline**, because it governs the flow.
+The PE never runs a timer.
+
+The deadline and the escalation are the ACS DEFER and ASK dispositions
+(RealityEngine_Manager#388):
+- **Deadline.** The step's continuation is captured with a deadline, DEFER's
+  `resolution_timeout_ms`: `slaSeconds × 1000`, capped by the session's
+  exposure budget.
+- **At the deadline the decision is deny.** The step's pending action is not
+  taken. Its continuation is superseded under a `deadline-expired` receipt, and
+  its clone is recycled.
+- **Escalation is an ASK.** A continuation is parked for a distinct,
+  authenticated approver (GOV07) drawn from `contact`, and notified on the
+  channel `escalationPolicy` names. No agent ever holds that capability.
+
+A firing without `slaSeconds` carries no deadline.
+
 ## What this buys
 
 - **Blocks stay free during human waits,** so the bound on active clones
@@ -212,3 +352,29 @@ Owner, 2026-11-06 (localAssetStorageStack `ROADMAP.md`, D9–D11).
 6. **The process is tracked in Grafana.** A provisioned dashboard follows each
    asset from frame to continuation to clone, through review, to head close
    (`config/dashboards/asset-workflow.json`, RealityEngine_CI#723).
+
+Owner, 2026-12-03 (option A, [`PE_CATALOG_RETIREMENT.md`](PE_CATALOG_RETIREMENT.md)).
+
+7. **A PE instigates, and the lifecycle governs the flow.** The RE reports
+   facts and stays out of the agentic integration.
+8. **Every K-line has a frame**, and the frame's continuations follow the
+   K-line's boundaries.
+9. **The observation document lives with the K-line it was spawned in**, or
+   with its frame when there is no K-line.
+10. **The starter is configurable per PE: `delegate`, `oracle` or `self`.** The
+    oracle and a `self` PE hold lifecycle keys, the oracle's shared and a
+    `self` PE's sole use. A delegate holds none. Manager's settings panel
+    switches it.
+11. **A governed step's deadline and escalation are the ACS DEFER and ASK
+    dispositions** (RealityEngine_Manager#388), held by the lifecycle.
+12. **A machine's actions are scoped to the instance it operates in.** Every
+    frame carries its K-line id and originating instance, which trace any
+    lifecycle key to its instance, and the shared key, which arbitration and
+    verification compare across instances.
+13. **The initial deployment writes every K-line's observation document to
+    the pod**, for the validation it gives.
+14. **Sandboxed K-lines are not framed.** Frame management in a sandbox is not
+    persistent and not authenticated, and is never trusted for an actionable
+    interjection.
+15. **The dispatch ledger routes stay, and are supported.** Every current
+    OpenAPI route is kept.
