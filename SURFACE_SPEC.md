@@ -2083,6 +2083,11 @@ can split one edit across a step. B2 replaces all three with prepare and swap.
   sequence: its events' elements index the edge's `busInputRegion`, and its
   output vectors write the edge's `busOutputRegion`, instead of the machine's
   `perceptualMapping`. This is the one format extension re-deployment needs.
+  A bound CES is outside the machine's arbiter and fold: its outputs are a
+  merge entry of their own on the bus's output region, folded under `or` (a
+  single output is itself, whatever the machine's transformation), present
+  whether or not the machine's own CESs output anything. An unknown bus id is
+  refused at load.
   A runtime that cannot bind one refuses the machine at load, so the corpus
   adds clearers only after every voter binds them (roadmap B1 after B2).
 - **Granular buses.** A machine may declare further `mutation-bus` edges, with
