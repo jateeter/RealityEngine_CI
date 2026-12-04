@@ -3443,8 +3443,8 @@ POST /api/frames/requests   a delegate's frame request, served by the oracle
 GET  /api/frames/started    the starter's role and counts
 ```
 
-Specified, not yet implemented (roadmap phase C2). They join the PE route
-table as the voters implement them.
+Implemented by the voters on their C2 branches (CPP, LSP and Scala
+`option-a-starter`); they join the PE route table when those merge.
 
 **Controls**, through `PATCH /api/config` beside `isreCapture`, and at boot:
 
@@ -3457,9 +3457,18 @@ table as the voters implement them.
   `lifecycle-starter-shared.token`, both in `$RE_SECRETS_DIR/RealityEngine_CI/`
   (0600). A role whose key is missing is `409 {"error": "frameStarter <role>
   requires its key"}` and changes nothing. A `delegate` holds no key.
-- A PE whose instance UUID is in the `sandbox` lane accepts only `off`;
-  anything else is `409 {"error": "a sandbox replica starts no frames"}`.
+- A sandbox replica (`PE_SANDBOX=1`, set by `scripts/sandbox.py`) accepts only
+  `off`; anything else is `409 {"error": "a sandbox replica starts no
+  frames"}`. The lifecycle refuses a sandbox-lane UUID as well.
+- A `delegate` without `frameOracle` is `409 {"error": "a delegate needs
+  frameOracle"}`.
 - The answer adds `"frameStarter"` and `"frameOracle"`, the values in force.
+
+**The lifecycle's address**: `LIFECYCLE_URL`, else
+`$RE_SECRETS_DIR/RealityEngine_CI/lifecycle-starter.url`, read at use.
+`startUniverse.sh --assets` starts the asset storage stack after the engines,
+so it writes the address there with the keys; `stopUniverse.sh` removes the
+address and keeps the keys.
 
 **The shared key**, `re-frame-key/1`: the lower-case hex SHA-256 of these
 UTF-8 lines, each followed by `\n`:
@@ -3470,10 +3479,11 @@ UTF-8 lines, each followed by `\n`:
 5. its `open.step`, in decimal
 6. its `open.reason` (`departure` under `re-kline/1`)
 
-For a governed firing with no K-line (capture off), lines 3 to 6 are the merge
-entry's `machineName`, its `sequenceIds` sorted and joined by `,`, the step
-number, and `firing`. Equal on every voter for the same K-line, so it is what
-arbitration and verification compare.
+For a governed firing with no K-line (capture off), lines 3 to 6 are reserved
+as the merge entry's `machineName`, its `sequenceIds` sorted and joined by `,`,
+the step number, and `firing`; no starter opens such a frame yet, so a starter
+needs K-line capture on. The key is equal on every voter for the same K-line, so
+it is what arbitration and verification compare.
 
 Every frame request and concurrence also carries the K-line's `id`
 (`<instance>:<lamport>`) and the originating instance UUID: a machine's actions
@@ -3481,27 +3491,37 @@ are scoped to its instance, and these trace any frame to the instance that
 originated it.
 
 **What a starter does at each step**, from the step's `klines` delta and its
-merge entries, opens a frame per opened K-line, resumes `k0` on a governed
-firing, closes the frame at the K-line's close, and opens a successor frame
-where a K-line continues. A `delegate` sends the same facts to its oracle.
+merge entries, off the push path and in step order:
+- it opens a frame per opened K-line (`POST /klines/frames`, with the key, the
+  K-line and the step's `corpus`); a K-line that continues another is opened
+  with its `continues`, so the lifecycle links the two frames;
+- on a governed firing it records the merge entry
+  (`POST /klines/frames/:id/firings`), and at the frame's first firing resumes
+  `k0`;
+- it closes the frame at the K-line's close (`POST /klines/frames/:id/close`).
+
+A `delegate` sends its `opened` and `firing` events to its oracle instead.
 
 **`POST /api/frames/requests`** (served by an `oracle`), on lane mTLS from a
 delegate resolved through the instance registry:
 
 ```json
-{ "key": "<re-frame-key/1 hex>", "kline": "<id>" | null, "instance": "<uuid>",
-  "step": k, "event": "opened" | "firing" | "closed" | "continued",
-  "facts": { <the delta or merge entry the event came from> } }
+{ "key": "<re-frame-key/1 hex>", "kline": "<id>", "instance": "<uuid>",
+  "step": k, "event": "opened" | "firing" }
 ```
 
 It answers `{"success": true, "frame": "<frame id>" | null, "verdict":
-"concurrence" | "divergence" | "pending"}`. A key the oracle has not computed
-for that step is `pending`, settled when its own step arrives. A request from
-a sandbox-lane UUID is `403`.
+"concurrence" | "divergence" | "pending"}`. An `opened` request whose key the
+oracle has opened is recorded with the lifecycle
+(`POST /frames/:id/concurrences`), which gives the verdict. A key the oracle has
+not opened yet is `pending`, settled when its own step opens it. A `firing` is
+`pending`: the oracle's own firing governs. A PE that is not an oracle answers
+`409`. The lifecycle refuses a sandbox-lane UUID.
 
 **`GET /api/frames/started`**: `{"role", "oracle", "started", "resumed",
-"closed", "concurrences", "divergences", "undelivered", "last": [ … ]}`, the
-counts since boot and the last 64 starts, newest last. A delegate whose oracle
+"closed", "concurrences", "divergences", "undelivered", "pending", "errors",
+"last": [ … ]}`, the counts since boot and the last 64 starts, newest last.
+`errors` counts the lifecycle calls that did not answer as specified. A delegate whose oracle
 does not answer counts the request `undelivered` and starts nothing: it does not
 fall back to `self`.
 
