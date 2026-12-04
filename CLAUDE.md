@@ -189,7 +189,7 @@ python3 scripts/sandbox.py export --registry "$(cat .universe-registry-url)" --f
   Lane TLS only: the lifecycle is TLS-only, so `config/prometheus.yml` has no
   asset-workflow job.
 - **Conformance followers, never votes** (`docs/QUORUM_CONTRACT.md`): RealityEngine_Rust
-  (RE and PE), RealityEngine_GO (RE and PE, in development for v0.0.3) and,
+  (RE and PE), RealityEngine_GO (RE and PE, shipping in v0.0.3) and,
   since 2026-11-06, the TypeScript PE in RealityEngine_Manager (PE only).
   Quorum stays 3-of-3 among C++, LSP and Scala. Rust and Go must agree, and a
   deviation blocks the release (#842). The TypeScript PE is bound to Manager:
@@ -207,10 +207,11 @@ python3 scripts/sandbox.py export --registry "$(cat .universe-registry-url)" --f
   2026-11-22, #842, superseding 2026-11-18's "shown, not counted"). Tiers and
   cadence: `docs/RUST_VALIDATION_WORKFLOW.md`; the bounded exception:
   `docs/ENGINEERING_CONTRACT.md`.
-- **RealityEngine_GO, a Go RE and PE, is a third follower in development for
-  release-v0.0.3** (owner, 2026-11-22; `docs/GO_ENGINE_ROADMAP.md`). It has the
-  full RE/PE surface and K-lines, follows the same release gate as Rust, and
-  takes no CI exception. Its ports come from `--free-ports`, with 5850 (PE) and
+- **RealityEngine_GO, a Go RE and PE, is a third follower and ships in
+  release-v0.0.3** (owner, 2026-11-22; `docs/GO_ENGINE_ROADMAP.md`) as image
+  `re-go`, in the default install as `go-1` beside `rust-1` (owner, 2026-12-03;
+  #968). It has the full RE/PE surface and K-lines, follows the same release
+  gate as Rust, and takes no CI exception. Its ports come from `--free-ports`, with 5850 (PE) and
   5851 (RE) reserved where a fixed port is required.
 - **No parity or proof run against engines that are not built from current source.**
   `scripts/verify-build-provenance.py` gates this, and both `startUniverse.sh`

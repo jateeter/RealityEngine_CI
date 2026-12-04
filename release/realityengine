@@ -1,7 +1,7 @@
 #!/bin/bash
 # realityengine — install and run the RealityEngine suite from its release images.
 #
-#   realityengine install [--version release-v0.0.1] [--engines cpp:1,lsp:1,scala:1,rust:1]
+#   realityengine install [--version release-v0.0.1] [--engines cpp:1,lsp:1,scala:1,rust:1,go:1]
 #   realityengine up      [--engines SPEC]     re-configure for a spec and start
 #   realityengine down                         stop (data is kept)
 #   realityengine status                       what is installed and running
@@ -107,7 +107,10 @@ if [ -f "$CONF" ]; then
   [ "$LOCAL" = true ] || LOCAL="${CONF_LOCAL:-false}"
   REGISTRY="${CONF_REGISTRY:-$REGISTRY}"
 fi
-ENGINES="${ENGINES:-cpp:1,lsp:1,scala:1,rust:1}"
+# Go is in the default install from release-v0.0.3, a follower like Rust
+# (owner, 2026-12-03; #968). An existing install keeps the spec it was made
+# with (CONF_ENGINES above); `--engines` changes it.
+ENGINES="${ENGINES:-cpp:1,lsp:1,scala:1,rust:1,go:1}"
 
 # From the install directory: COMPOSE_FILE in its .env is relative, and compose
 # resolves it against the working directory.
