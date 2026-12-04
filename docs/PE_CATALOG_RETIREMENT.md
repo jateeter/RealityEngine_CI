@@ -62,8 +62,8 @@ never the whole catalog.
 ### The Reality Engine: three facts
 
 1. **`outputMergeTransformation` on each merge operation.** The folding
-   machine's declared transformation, as the RE applied it at that step. It
-   goes after `machineName`. Key order is part of the compared surface.
+   machine's declared transformation, as the RE applied it at that step. Key sets and
+   values are compared, not key order.
 2. **`klines` on each merge operation**: the ids of the K-lines whose final
    events asserted this output, ascending. `[]` when K-line capture is off.
 3. **`klines` on the step**, the step's K-line delta, or `null` with capture
