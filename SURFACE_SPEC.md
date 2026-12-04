@@ -2363,8 +2363,12 @@ that no PE needs a copy of the machine catalog to fold or to dispatch
 
 | key | value |
 |---|---|
-| `outputMergeTransformation` | the writing machine's output merge, as the RE applied it at this step, spelled as the machine file spells it. It **immediately follows `machineName`** |
-| `klines` | the ids of the K-lines whose final events asserted this output, ascending as UTF-8 bytes. `[]` when K-line capture is off. It is the **last key** of the entry |
+| `outputMergeTransformation` | the writing machine's output merge, as the RE applied it at this step, spelled as the machine file spells it |
+| `klines` | the ids of the K-lines whose final events asserted this output, ascending as UTF-8 bytes. `[]` when K-line capture is off |
+
+Key order inside an entry is not part of the contract: the voters serialize
+objects in different orders (C++ alphabetically), and the comparison is by key
+set and value (`regression-pe-step-contract.py`).
 
 - **The PE folds with the entry's `outputMergeTransformation`**
   (`ARBITER_CONTRACT.md` §4.4b). While a lane mixes REs that do and do not
