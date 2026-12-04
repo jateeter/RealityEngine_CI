@@ -2061,12 +2061,28 @@ can split one edit across a step. B2 replaces all three with prepare and swap.
 
 #### The notification cell and its clearer
 
-- **Each machine reserves one ISRE element, its notification cell `a`**, in a
-  band of `domains/region-allocation.json` reserved with exclusive ownership,
-  one element per machine. A machine added at runtime takes the next free
-  element.
-- **It declares the cell** with an interconnection of its own in
-  `metadata.interconnections`:
+- **Each machine reserves one ISRE element, its notification cell `a`**, in
+  the `mutation-notification` band (`[17408:19455]`, reserved with exclusive
+  ownership in `domains/domain-registry.json`), one element per machine.
+- **The engine adds the cell's edge and its clearer when it loads the
+  machine** (owner, 2026-12-04). Nothing is written into a machine file, so
+  declared forms and the corpus fingerprint do not move.
+  - The cell is the machine's entry, by name, in
+    `domains/mutation-bus-allocation.json` beside the machines directory
+    (`<MACHINES_DIR>/../domains/`), which the corpus keeps append-only.
+  - A machine the allocation does not name (one added at runtime) takes the
+    lowest cell of the band that neither the allocation nor an earlier runtime
+    addition holds.
+  - A machine whose file declares its own `notification` edge keeps it, and
+    nothing is added. A clone gets nothing.
+  - Without the allocation file, nothing is added, and a mutation to the
+    machine is refused (`409`, below).
+  - The added edge and clearer are served in the machine's views like declared
+    ones, each marked `"synthesized": true` (the clearer in its `metadata`).
+    They are not in its declared form, so a re-deployment's digests and the
+    corpus fingerprint never include them, and a prepared form gets the same
+    cell as the live one.
+- **The edge**, as the engine adds it (or as a file declares its own):
 
   ```json
   { "id": "mutation/<machine name>", "type": "mutation-bus", "role": "notification",
