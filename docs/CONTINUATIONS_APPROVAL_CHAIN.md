@@ -262,6 +262,25 @@ K-line, it lives with its frame.
 the pod** (owner, 2026-12-03). The pod writes, pins and receipts are kept for
 every frame, fired or not, for the validation they give.
 
+### Where frames live, and who prepares them *(owner, 2026-12-04)*
+
+- **Every machine instance has its own pod.** It is created when the instance
+  starts, and destroyed by organizational workflows, when the retention and
+  replay requirements on it are met. Retention most often follows
+  organizational policy and jurisdictional requirements (HIPAA, GDPR and the
+  like). The observation documents of an instance's K-lines are written to its
+  pod.
+- **Pod deployment is incremental.** Pods come into being as instances start,
+  not for the whole corpus at once, so frame volume follows the instances
+  deployed rather than the corpus.
+- **The preparer of a started frame** is the WebID associated with, or created
+  at, the pod's creation. It is configured from the organization's defined
+  roles. The fallback is the WebID of john.teeter@idaho.com.
+- **A continuation's template id** is derived from the spawning machine's
+  CES-defined templates: a `machine.ces.template` id. It must be
+  non-forgeable, so a template id cannot be minted by a caller to name a
+  template the machine does not define.
+
 ### Which PE starts a frame
 
 Each PE has a starter role, `frameStarter`, set at boot and switched at

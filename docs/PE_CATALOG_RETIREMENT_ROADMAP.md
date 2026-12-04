@@ -76,10 +76,11 @@ All three tracks build against this phase's text, so it lands first.
 | A1 | Done on the three voters (RealityEngine_CPP#239, RealityEngine_LSP#231, RealityEngine_Scala#251, drafts). 3-of-3 on the regression corpus by probe; the regression comparison is RealityEngine_CI#985 |
 | A2, A4 | Done together on the three voters, in the same PRs. Dispatch ledger and ISRE identical to main's on the same drive; C++ full-corpus push 1.24 s → 0.46 s. Not yet run: the parity loop and the Scala soak |
 | A3 | Done with B3: a Source that fires drops its machine's cache entry; until B1 the whole cache also drops when the corpus fingerprint moves |
-| A5, B4, C4 | Not started |
+| A5, B4 | Done on RealityEngine_Rust#100, RealityEngine_GO#56 and Manager#394 (the TypeScript PE's half), drafts. Rust and Go agree with the voters by probe; the TypeScript PE's ledger can't be compared because main's does not repeat itself on an identical drive (pre-existing) |
+| C4 | Waits on C2: there is no voter starter to follow yet |
 | B1 | Prepared on RealityEngine_Machines `option-a-b1-mutation-bus`, not mergeable: owner decisions needed (IFRS attested baselines bound to file bytes, `fold_placement`, the interconnection graph's isolated set) |
 | B2, B3 | Done on the three voters, in the same PRs; identical by probe. The `redeploy` regression stage is not written |
-| C1–C3 | Not started. localAssetStorageStack and Manager hold none of it yet; Manager#388 and lass#40 are open. C1 needs owner decisions: the pod and container for observation documents, the preparer identity of an engine-started frame, and the template id a continuation names when machine ids are minted per runtime. C2 also waits on the full-corpus volume decision |
+| C1–C3 | Not started. localAssetStorageStack and Manager hold none of it yet; Manager#388 and lass#40 are open. The owner settled C1's open points on 2026-12-04 (CONTINUATIONS_APPROVAL_CHAIN, "Where frames live, and who prepares them"): a pod per machine instance, created at instance startup; the preparer WebID from the pod's creation, by organizational role, falling back to john.teeter@idaho.com; a non-forgeable `machine.ces.template` template id; incremental pod deployment in place of framing the full corpus at once |
 
 ## Track A: catalog retirement
 
