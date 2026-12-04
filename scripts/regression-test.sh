@@ -440,8 +440,11 @@ done
 # The release ships Rust's image (re-rust, owner 2026-11-12), so the
 # containerized lane pins RealityEngine_Rust to build it; it is still a follower
 # there and never votes.
-if [ "$PROFILE" = local-containerized ] && [[ " ${REPOS[*]} " != *" RealityEngine_Rust "* ]]; then
-  REPOS+=(RealityEngine_Rust)
+# Go's image (re-go, #968) likewise.
+if [ "$PROFILE" = local-containerized ]; then
+  for repo in RealityEngine_Rust RealityEngine_GO; do
+    [[ " ${REPOS[*]} " == *" $repo "* ]] || REPOS+=("$repo")
+  done
 fi
 
 LOCAL_LANE=false

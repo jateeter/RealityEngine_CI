@@ -134,6 +134,22 @@
       ]
     },
     {
+      "name": "re-go",
+      "repo": "RealityEngine_GO",
+      "also_from": [
+        "RealityEngine_CI"
+      ],
+      "context": "RealityEngine_GO",
+      "dockerfile": "RealityEngine_CI/docker/go/Dockerfile",
+      "roles": [
+        "reality-engine",
+        "perception-engine"
+      ],
+      "build_contexts": {
+        "ci": "RealityEngine_CI"
+      }
+    },
+    {
       "name": "re-dokieli",
       "repo": "localAssetStorageStack",
       "context": "localAssetStorageStack/dokieli",
