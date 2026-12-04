@@ -342,6 +342,23 @@ then ok "provenance: go is an opt-in target with both binaries"
 else bad "provenance: go entry missing or not opt-in"
 fi
 
+# ── localAI's slice: one copy, used by the lane and the launch hook (#969) ────
+FI="$CI_DIR/scripts/lib/follower-instance.sh"
+expect "follower_localai_slice is defined once" 1 "$(grep -c '^follower_localai_slice()' "$FI")"
+grep -q '^follower_localai_slice "\$ID" "\$RUNTIME" "\$F_URL" "\$F_PE_URL" .* "\$HOST_IP"' "$CI_DIR/scripts/follower-conformance.sh" \
+  && ok "the follower lane brings its follower into localAI's slice through it" || bad "the lane does not call follower_localai_slice"
+grep -q '^follower_localai_slice "\$ID" "\$RUNTIME" "\$FS_RE_URL" "\$FS_PE_URL" "\$UUID" "\$REGISTRY_FILE" "\$SLICE_DIR" "\$HOST_IP" >&2' "$CI_DIR/scripts/engine-instance.sh" \
+  && ok "engine-instance.sh add brings a new follower into localAI's slice, off its JSON stdout" || bad "engine-instance.sh add does not call follower_localai_slice"
+expect "the lane keeps no copy of the registration hooks" 0 "$(grep -c 'import_session_machines' "$CI_DIR/scripts/follower-conformance.sh")"
+# Without a localAI container it returns 2 and touches nothing: a stub docker
+# lists no containers.
+mkdir -p "$TMP/nodocker"
+printf '#!/bin/sh\n[ "$1" = ps ] && exit 0\necho "unexpected docker $*" >&2; exit 9\n' > "$TMP/nodocker/docker"
+chmod +x "$TMP/nodocker/docker"
+slice_rc="$(PATH="$TMP/nodocker:$PATH" bash -c 'source "$1"; follower_localai_slice go-9 go https://127.0.0.1:1 https://127.0.0.1:2 u "$2/none.json" "$2/slice" 2>/dev/null; echo $?' _ "$FI" "$TMP")"
+expect "no localAI container: follower_localai_slice returns 2" 2 "$slice_rc"
+[ ! -e "$TMP/slice" ] && ok "no localAI container: nothing written" || bad "no localAI container: it wrote $TMP/slice"
+
 echo
 echo "followers: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]
