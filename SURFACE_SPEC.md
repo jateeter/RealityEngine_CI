@@ -2363,7 +2363,7 @@ that no PE needs a copy of the machine catalog to fold or to dispatch
 
 | key | value |
 |---|---|
-| `outputMergeTransformation` | the writing machine's output merge, as the RE applied it at this step, spelled as the machine file spells it |
+| `outputMergeTransformation` | the writing machine's output merge, as the RE applied it at this step, by its lower-case name (`or`, `and`, `xor`, `nor`, `nand`, `meet`, `join`, `strong-conjunction`, `strong-disjunction`, `discrete-median`), as `GET /api/machines/:id/output-merge` names it |
 | `klines` | the ids of the K-lines whose final events asserted this output, ascending as UTF-8 bytes. `[]` when K-line capture is off |
 
 Key order inside an entry is not part of the contract: the voters serialize
