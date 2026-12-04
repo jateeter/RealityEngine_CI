@@ -1,7 +1,7 @@
 # RealityEngine Canonical Surface Specification
 
-**Version:** 1.2.0  
-**Date:** 2026-11-06  
+**Version:** 1.3.0  
+**Date:** 2026-12-03  
 **Scope:** All production runtimes — CPP, LSP, Scala, and the TypeScript PE
 
 **This file is the single master.** It lives here, in `RealityEngine_CI`, and
@@ -2022,6 +2022,174 @@ corpora (`docs/ENGINEERING_CONTRACT.md`) and must agree on:
 In deployment, engine instances commonly carry different corpora, so two
 engines may disagree about what is cloneable, and that is not a fault.
 
+### Re-deployment *(owner, 2026-12-03; #972)*
+
+**A runtime edit of a resident machine is a re-deployment of that machine**:
+inserting, mutating or removing a CES, any `PUT` or `PATCH /api/machines/:id`,
+or a change to its output merge. It is applied in one step transition, as an
+atomic pointer swap, and announced through the ISRE of the next step. The
+design and its reasoning are in `docs/PE_CATALOG_RETIREMENT.md`, "Runtime edits
+are re-deployments"; this section is the contract.
+
+```
+PE   POST /api/machines/:id/mutation    {"form": {...}}   → the RE prepares it; announced at the next step
+RE   POST /api/machines/:id/prepare     {"form": {...}}   → held under its digest, off the step path
+RE   POST /api/machines/:id/swap        {"digest": "…"}   → synchronized and swapped in, between steps
+RE   GET  /api/machines/:id/prepared                      → the digests held
+```
+
+Specified, not yet implemented (roadmap phases B2 and B3). They join the route
+tables, and so the generated OpenAPI, as the voters implement them. Until then
+a runtime answers them `unsupported` ("An unimplemented route answers
+`unsupported`"). In each, `:id` is the machine's id or its corpus `name`, so a
+caller addresses the same machine on every voter without the per-runtime id.
+
+#### Today's edit paths *(phase 0 survey, 2026-12-03)*
+
+No voter applies a machine edit inside a step today (owner, 2026-12-03), and
+none re-deploys. The existing paths are the hooks the swap replaces:
+
+| Runtime | `PUT` / `PATCH /api/machines/:id` | Against the step |
+|---|---|---|
+| CPP | both remove the machine and add the edited one (`remove_machine`, `add_machine`): its activity restarts at rest and its open K-lines close `machine-removed` | holds `registryMutex` and `spaceRuntimeMutex`, the lock every step runs under, so the edit lands between two steps, whole |
+| Scala | both `removeMachine` and `addMachineToSystem` | the remove takes `stepLock` only to close K-lines; the registry change runs under `machinesLock`. A step can run between the remove and the add, and sees the machine absent |
+| LSP | `PUT` replaces the machine in place with a newly built one (`put-machine`), at rest, without closing K-lines; `PATCH` edits name, description and metadata in place and keeps activity | the engine actor serializes it with steps, so it lands between two steps, whole |
+
+So the voters disagree today on activity and K-lines after an edit, and Scala
+can split one edit across a step. B2 replaces all three with prepare and swap.
+`PUT /api/machines/:id/output-merge` is an edit too, and moves with them.
+
+#### The notification cell and its clearer
+
+- **Each machine reserves one ISRE element, its notification cell `a`**, in a
+  band of `domains/region-allocation.json` reserved with exclusive ownership,
+  one element per machine. A machine added at runtime takes the next free
+  element.
+- **It declares the cell** with an interconnection of its own in
+  `metadata.interconnections`:
+
+  ```json
+  { "id": "mutation/<machine name>", "type": "mutation-bus", "role": "notification",
+    "busInputRegion":  { "offset": a, "length": 1 },
+    "busOutputRegion": { "offset": a, "length": 1 } }
+  ```
+
+- **It carries one CES that clears it**, `R = a -> !a`: a single event,
+  initial and final, matching element value 1 at threshold 0.5 on the cell and
+  presenting `[0]` on the same cell of the OSRE. The PE folds that term into
+  the cell, so the ISRE after the notice's holds 0.0. **Nothing else ever
+  writes 0.0 on the cell**; the PE never zeroes it.
+- **A CES binds to bus regions** with `"bus": "<interconnection id>"` on the
+  sequence: its events' elements index the edge's `busInputRegion`, and its
+  output vectors write the edge's `busOutputRegion`, instead of the machine's
+  `perceptualMapping`. This is the one format extension re-deployment needs.
+  A runtime that cannot bind one refuses the machine at load, so the corpus
+  adds clearers only after every voter binds them (roadmap B1 after B2).
+- **Granular buses.** A machine may declare further `mutation-bus` edges, with
+  roles other than `notification`, for machines it consumes from or
+  supervises. Each is cleared by the same pattern, and its other CESs read the
+  cells like any input.
+- **Measured** on a C++ pair (2026-12-03), with the clearer on its main
+  regions: one write of 1.0 then a withdrawn source gives `1, 0, 0, …`; a held
+  source gives `1, 0, 1, 0, …`; a cell with no clearer keeps 1.0 forever.
+
+#### The `mutation` Source
+
+**Every machine logically has one Source, of kind `mutation`**, over its
+notification cell. A PE materializes it the first time a mutation for the
+machine arrives. Its id is `mutation-` followed by the first 16 hex digits of
+the SHA-256 of the machine's name as UTF-8, so every voter's PE names it the
+same. It is not created by `POST /api/sources`, and `DELETE` of it is refused
+with `409`.
+
+**`POST /api/machines/:id/mutation`** (PE). The body is the mutation, and the
+PE does not interpret it:
+
+```json
+{ "form": { <the machine's new declared form, as a machine file> } }
+```
+
+A CES insertion, change or removal is expressed as the whole new form; the
+point of acceptance composes it. The PE passes the body to its RE's
+`prepare`, and answers once the RE holds the prepared form, which is the only
+thing a writer waits for:
+- `202 {"success": true, "machine": "<name>", "digest": "<hex>", "source": "<source id>"}`;
+- the RE's refusal (`400`, `404`, `409`, `422`) relayed unchanged, and nothing
+  announced;
+- `409 {"error": "machine declares no notification cell"}` when it has no
+  `notification` edge, before the RE is asked.
+
+The Source queues the digest. It writes nothing until its injection (below).
+
+**`POST /api/machines/:id/prepare`** (RE). The new form is prepared beside the
+live one, off the step path: parsed, interned and checked as a load checks a
+machine (CESs disjoint, regions valid, the name unchanged). It is held under its
+digest, the machine's line hash in `sha256/resident-declared-v1`.
+- `200 {"success": true, "machine": "<name>", "from": "<live digest>", "digest": "<hex>"}`.
+- `400` unparseable, `404` unknown machine, `409` a clone (clones are not
+  re-deployed), `422` not disjoint, each changing nothing.
+- A form identical to the live one is `200` with `digest` equal to `from`, and
+  its swap is a no-op that is still reported.
+- Prepared forms are held until swapped or until a reset; preparing a digest
+  already held answers the same `200` and holds it once.
+  `GET /api/machines/:id/prepared` lists
+  them: `{"machine", "live": "<digest>", "prepared": ["<digest>", …]}` in
+  arrival order.
+
+**Injection: swap, then presentation.** A PE's push cycle for step `k` ends
+with the fold into ISRE(k+1). During that fold, after step `k` has committed:
+1. **Swap.** For each `mutation` Source with queued digests, in the order the
+   mutations were accepted, the PE calls `POST /api/machines/:id/swap
+   {"digest": "<hex>"}`. The RE:
+   - **synchronizes** the prepared form with the live machine: each event of
+     each CES takes its `active` attribute from the live machine, matched by
+     sequence id and event id. An event the live form held active stays
+     active; a CES or event the live form did not have starts at rest (only
+     its initial events active); a CES the form removed takes its activity
+     with it;
+   - **swaps** the machine's pointer to the synchronized form, atomically
+     against steps and reads, so a reader sees the old form or the new, never
+     a mixture;
+   - answers `200 {"success": true, "machine", "from", "to"}` once the new form
+     is live.
+
+   A digest with no prepared form is `409 {"error": "no prepared form
+   <digest>"}` and nothing is swapped; the PE counts it in the Source's
+   `swapsRefused` and does not announce that mutation.
+2. **Presentation.** Only when every swap of the fold has answered and the fold
+   is complete does the PE present ISRE(k+1), with 1.0 on each swapped
+   machine's notification cell. The Source then withdraws, writing nothing
+   until its next mutation.
+
+**The step reports what was swapped in.** Step `k + 1`, the first under the new
+form, carries `redeployed`: one `{"machine", "from", "to"}` per swap, ordered by
+machine name and then by acceptance. `[]` on every other step. The corpus
+fingerprint moves with the form, so `corpus` on step `k + 1` differs from step
+`k`'s.
+
+**K-lines across a swap.** For each CES, comparing the live and new forms'
+sequence JSON in RFC 8785 canonical form:
+- unchanged: its open K-lines continue across the swap;
+- changed or removed: its open K-lines close at step `k` with `interrupted`,
+  `reason: "machine-redeployed"`. Where synchronization kept one of its
+  events active, an `entry` K-line opens on it at `k + 1`, as for any path
+  capture finds already in flight.
+
+No K-line spans two forms of one CES, so replay stays self-verifying.
+
+**Parity.** Each voter's PE receives the mutation through its own Source, and
+every voter swaps at the boundary after the same step. Regression stage
+`redeploy` (roadmap B2) compares the swap step, `redeployed`, the clearer's
+1 → 0, the synchronized activity and the K-line closes, 3-of-3.
+
+**The PE's on-demand binding cache** ("Trigger status") drops a machine's
+entry when its Source presents, before that step's merge operations use the
+cache.
+
+**The point of acceptance** of a mutation (Manager's UI, an API request, or a
+call inside an engine) is not decided. Each ends at
+`POST /api/machines/:id/mutation` on every affected PE.
+
 ### Machine Graph
 
 | Method | Path | CPP | LSP | Scala |
@@ -2186,6 +2354,29 @@ corpus-declared too. Neither half of the key is minted.
 This is the same rule as active regions above, for the same reason, and it is
 the third field to need it after `activeRegions` (#197) and the engine-process
 join (#270).
+
+##### What each entry reports about its fold *(owner, 2026-12-03; #972)*
+
+Each entry carries two facts the RE already holds when it builds the step, so
+that no PE needs a copy of the machine catalog to fold or to dispatch
+(`docs/PE_CATALOG_RETIREMENT.md`):
+
+| key | value |
+|---|---|
+| `outputMergeTransformation` | the writing machine's output merge, as the RE applied it at this step, spelled as the machine file spells it. It **immediately follows `machineName`** |
+| `klines` | the ids of the K-lines whose final events asserted this output, ascending as UTF-8 bytes. `[]` when K-line capture is off. It is the **last key** of the entry |
+
+- **The PE folds with the entry's `outputMergeTransformation`**
+  (`ARBITER_CONTRACT.md` §4.4b). While a lane mixes REs that do and do not
+  send it, a PE takes the entry's value when present and its catalog's when
+  absent, and the catalog copy is removed only when every RE in the lane sends
+  it (roadmap phase A4).
+- **Compared:** `outputMergeTransformation` byte for byte. `klines` holds
+  instance-scoped ids, so it is compared by count and by what it names
+  (resolved to `(focal, open.step)`, as "Identity, clock and parity" resolves
+  `continues`), never by id.
+- The RE resolves no agent, binding or dispatch from these facts (owner,
+  2026-12-03). They are facts, not decisions.
 
 #### Lane range notation
 
@@ -2358,9 +2549,12 @@ the step object the last push produced** — the same shape `POST /api/push`
 returns under `step`, carrying the same keys:
 
 ```
-activeRegions  clock  eventBus  machineResults  mergeBatch  perceptualSpace
-perceptualSpaceIsDebugProjection  stepNumber  timestamp
+activeRegions  clock  corpus  eventBus  klines  machineResults  mergeBatch
+perceptualSpace  perceptualSpaceIsDebugProjection  redeployed  stepNumber
+timestamp
 ```
+
+(`corpus`, `klines` and `redeployed` from SURFACE_SPEC 1.3.0, #972.)
 
 **`timestamp` is part of that object and is required.** It is the field a
 timestamp-only `lastPush` used to be, so nothing a caller could previously read
@@ -2530,6 +2724,9 @@ what the cross-runtime parity stage was reporting as engine divergence.
 | `eventBus` | ✓ | ✓ | |
 | `machineResults` | — | ✓ | Per-machine detail; omitted when `compact` |
 | `clock` | ✓ | ✓ | The committed step's `{instance, lamport, commit, step}` (RealityEngine_CI#600, "The instance clock"). `instance`, `lamport` and `commit` are participant facts, left out of byte comparison; `step` is compared |
+| `corpus` | ✓ | ✓ | `{algorithm, fingerprint}`, the resident corpus fingerprint (`sha256/resident-declared-v1`) the step ran under, whatever K-line capture says. A frame starter's shared key is computed from it (#972) |
+| `klines` | ✓ | ✓ | The step's K-line delta, or `null` with capture off. See "The step's K-line delta" (#972) |
+| `redeployed` | ✓ | ✓ | `[{machine, from, to}]`, the re-deployments swapped in at the boundary before this step; `[]` otherwise. See "Re-deployment" (#972) |
 
 `compact: true` omits exactly `machineResults` — the heavy per-machine payload —
 and nothing else. A runtime that ignores `compact` does not satisfy the
@@ -3111,6 +3308,25 @@ the runtimes used different names, the name was chosen by what consumers read
 | `machineCatalogRefreshedAt` | int | Epoch ms of the last successful fetch; `0` = never |
 | `machineCatalogSize` | int | Machines in the catalog |
 
+**Once the catalog copy is removed** (roadmap phase A4, #972), the envelope
+builders take their machine fields from a cache filled on demand, and these
+keys keep their names with this meaning:
+- **The cache** holds one entry per machine that has appeared in a governed
+  merge entry, filled by `GET /api/machines/:id` on its RE the first time that
+  machine needs one, and never the corpus. An entry is dropped when the
+  machine's `mutation` Source presents ("Re-deployment"), or when the machine
+  is removed.
+- `machineCatalogSize`: entries in the cache.
+- `machineCatalogRefreshedAt`: epoch ms of the last fill; `0` = never.
+- `machineCatalogCold`: `true` until the first fill.
+- `droppedCatalogCold`: governed merge entries dropped because their fill
+  failed.
+- `droppedNoDispatch`: the fill succeeded and the machine declares no agent or
+  trigger.
+
+The ledger's records, their shape and every route above are unchanged (owner,
+2026-12-03).
+
 **`GET /api/dispatch/ledger`** → `{ "enabled", "mode", "records": [...] }`. Records are
 **oldest first**: the ledger is an append log. It is a diagnostic window, not an
 audit trail (§6 Q2): a ring of `TRIGGER_DISPATCH_LEDGER_LIMIT` records, default 256.
@@ -3183,6 +3399,80 @@ the TypeScript PE served, and it was pulled from the gateway. LSP had
 
 The TypeScript PE also keeps `/api/triggers/replay/:dispatchId` as a deprecated
 alias for the same handler.
+
+#### Frame starter
+
+*Owner, 2026-12-03; #972.* A PE may start the lifecycle frames of its K-lines. The rules (which PE
+starts, what each frame carries, how a frame continues and closes) are
+authoritative in `docs/CONTINUATIONS_APPROVAL_CHAIN.md` 1.2.0, "Frames started
+by a Perception Engine"; this is the PE's surface.
+
+```
+POST /api/frames/requests   a delegate's frame request, served by the oracle
+GET  /api/frames/started    the starter's role and counts
+```
+
+Specified, not yet implemented (roadmap phase C2). They join the PE route
+table as the voters implement them.
+
+**Controls**, through `PATCH /api/config` beside `isreCapture`, and at boot:
+
+| Control | Values | Boot |
+|---|---|---|
+| `frameStarter` | `off` (default), `self`, `oracle`, `delegate` | `PE_FRAME_STARTER` |
+| `frameOracle` | the oracle's instance id, for a `delegate`; `null` otherwise | `PE_FRAME_ORACLE` |
+
+- `self` needs `lifecycle-starter-<instance uuid>.token`, and `oracle` needs
+  `lifecycle-starter-shared.token`, both in `$RE_SECRETS_DIR/RealityEngine_CI/`
+  (0600). A role whose key is missing is `409 {"error": "frameStarter <role>
+  requires its key"}` and changes nothing. A `delegate` holds no key.
+- A PE whose instance UUID is in the `sandbox` lane accepts only `off`;
+  anything else is `409 {"error": "a sandbox replica starts no frames"}`.
+- The answer adds `"frameStarter"` and `"frameOracle"`, the values in force.
+
+**The shared key**, `re-frame-key/1`: the lower-case hex SHA-256 of these
+UTF-8 lines, each followed by `\n`:
+1. `re-frame-key/1`
+2. the step's `corpus.fingerprint`
+3. the K-line's focal machine name
+4. its focal sequence id
+5. its `open.step`, in decimal
+6. its `open.reason` (`departure` under `re-kline/1`)
+
+For a governed firing with no K-line (capture off), lines 3 to 6 are the merge
+entry's `machineName`, its `sequenceIds` sorted and joined by `,`, the step
+number, and `firing`. Equal on every voter for the same K-line, so it is what
+arbitration and verification compare.
+
+Every frame request and concurrence also carries the K-line's `id`
+(`<instance>:<lamport>`) and the originating instance UUID: a machine's actions
+are scoped to its instance, and these trace any frame to the instance that
+originated it.
+
+**What a starter does at each step**, from the step's `klines` delta and its
+merge entries, opens a frame per opened K-line, resumes `k0` on a governed
+firing, closes the frame at the K-line's close, and opens a successor frame
+where a K-line continues. A `delegate` sends the same facts to its oracle.
+
+**`POST /api/frames/requests`** (served by an `oracle`), on lane mTLS from a
+delegate resolved through the instance registry:
+
+```json
+{ "key": "<re-frame-key/1 hex>", "kline": "<id>" | null, "instance": "<uuid>",
+  "step": k, "event": "opened" | "firing" | "closed" | "continued",
+  "facts": { <the delta or merge entry the event came from> } }
+```
+
+It answers `{"success": true, "frame": "<frame id>" | null, "verdict":
+"concurrence" | "divergence" | "pending"}`. A key the oracle has not computed
+for that step is `pending`, settled when its own step arrives. A request from
+a sandbox-lane UUID is `403`.
+
+**`GET /api/frames/started`**: `{"role", "oracle", "started", "resumed",
+"closed", "concurrences", "divergences", "undelivered", "last": [ … ]}`, the
+counts since boot and the last 64 starts, newest last. A delegate whose oracle
+does not answer counts the request `undelivered` and starts nothing: it does not
+fall back to `self`.
 
 ### MQTT Bridge
 
@@ -4016,6 +4306,10 @@ reconstruct it afterwards.
   An observer woken for step `n` therefore finds every K-line that closed at
   `n` already stored.
 - **Runtime corpus changes.**
+  - A runtime edit of a resident machine is a re-deployment, and K-lines
+    cross it by the rules in "Re-deployment" (#972): an open K-line on an
+    unchanged CES continues; one on a changed or removed CES closes
+    `interrupted`, `reason: "machine-redeployed"`.
   - An added machine starts at rest.
   - A removed machine's open K-lines close `interrupted`, with
     `reason: "machine-removed"`.
@@ -4058,6 +4352,35 @@ reconstruct it afterwards.
     completes under the window it opened with (owner, 2026-11-29).
 
   All are set through `/api/engine/config` at runtime, without a restart.
+
+#### The step's K-line delta *(owner, 2026-12-03; #972)*
+
+The step reports the bookkeeping above instead of leaving a PE to poll
+`/api/klines/open`. It is the step's `klines` key, `null` with capture off:
+
+```
+"klines": {
+  "opened": [ { "id", "focal": {"machine", "sequence"}, "open": {"step", "reason"},
+                "chain", "continues", "fedBy" } ],
+  "closed": [ { "id", "outcome", "reason", "close": {"step"},
+                "difference", "subsumedBy" } ],
+  "sustainEnded": [ "<kline id>" ] }
+```
+
+- Each field means what it means in the record ("Record"). `open.reason`,
+  `chain`, `continues` and `fedBy` are `re-kline/2`'s; under `re-kline/1` they
+  read as that section says a `re-kline/1` record reads.
+- Each list is in record order, `(focal.machine, focal.sequence, open.step)`.
+- It is computed at the step's commit, before its completion point is
+  published, so it agrees with the store: every `closed` entry is already
+  stored.
+- **Compared** by the parity key, ids resolved to `(focal, open.step)`, as the
+  store is.
+- **Measured volume** (C++ RE, capture on, the corpus's own interned sources,
+  120 steps from boot, 2026-12-03): the regression corpus (28 machines) opens
+  19.5 K-lines a step (p95 28, max 30); the full corpus (1,552 machines) opens
+  836 a step (p50 818, p95 1,321, max 1,548) and writes 3.4 MB of store a
+  step. The delta is sized by that, not by the corpus.
 
 ### The K-line store: persistent, per engine instance
 
@@ -4127,7 +4450,7 @@ does (RealityEngine_CI#296).
   "corpus": { "algorithm": "sha256/resident-declared-v1", "fingerprint": "<hex>" },
   "focal": { "machine": "<name>", "sequence": "<id>" },
   "outcome": "completed" | "abandoned" | "subsumed" | "interrupted",
-  "reason": null | "reset" | "machine-removed" | "shutdown",
+  "reason": null | "reset" | "machine-removed" | "machine-redeployed" | "shutdown",
   "open":  { "step": m, "commit": …, "lamport": …, "instance": … },
   "close": { "step": n, "commit": …, "lamport": …, "instance": … },
   "path": [ { "event": "<id>", "step": k, "milestone": false, "outputs": [] }, … ],
@@ -4303,6 +4626,11 @@ what kind. They are joined on the RE's `(instance, commit)`.
 - **The PEs record `re-source-kinds/2`** (owner, 2026-11-27), which adds the
   `simulated` kind (class `measured`, as §4.4b maps `simulated` to `synthetic`)
   and the `openai` sensor provider (`generated`) to version 1.
+- **`re-source-kinds/3`** (#972, specified) adds the `mutation` kind (class
+  `deterministic`, no provider): a machine's `mutation` Source presenting its
+  notification cell ("Re-deployment"). It ships in `RealityEngine_Machines`
+  with its mapping from version 2 (roadmap B1). The PEs record it from B3,
+  and record version 2 until then.
 - **Deriving an entry.** `kind` is the source's kind (`test`, `sensor`,
   `simulated`). A `sensor`'s `provider` is the first `.`-separated segment of
   its `origin`, lowercased and mapped through `providerMapping`; an empty

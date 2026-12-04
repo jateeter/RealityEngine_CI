@@ -52,6 +52,23 @@ All three tracks build against this phase's text, so it lands first.
 **Exit:** the SURFACE_SPEC PR is merged, OpenAPI is regenerated
 (`scripts/audit-docs.sh`), and the two measurements are recorded.
 
+**Status, 2026-12-03:** done on branch `option-a-phase0`, pending merge.
+- SURFACE_SPEC 1.3.0 specifies the merge-entry facts, the step's `corpus`,
+  `klines` and `redeployed`, re-deployment, the frame starter, the cache's
+  status fields and `re-source-kinds/3`.
+- K-lines opened per step: regression 19.5, full corpus 836 (plan, "Open
+  questions"). The full-corpus figure makes C2's load gate an owner question.
+- Edit paths: none applies mid-step (owner), but Scala can run a step between
+  the remove and the add of one edit, and the voters differ on activity and
+  K-lines after an edit (SURFACE_SPEC, "Today's edit paths").
+- Decisions phase 0 made where the plan was silent, each open to the owner:
+  the RE's `prepare` route and `GET /api/machines/:id/prepared`; `:id`
+  accepting the corpus name; the Source id (`mutation-` + 16 hex of the name's
+  SHA-256); the `"bus"` key binding a CES to a `mutation-bus` edge; a machine
+  without a notification cell refused with `409`; "changed CES" meaning a
+  different RFC 8785 form of its sequence JSON; the `/api/frames/requests`
+  body and verdicts.
+
 ## Track A: catalog retirement
 
 **A1. The RE facts on the voters.**
