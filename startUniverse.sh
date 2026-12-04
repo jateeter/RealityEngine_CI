@@ -2862,6 +2862,26 @@ except Exception:
         if lane_tls_enabled; then
             _mgr_tls_env=(RE_TLS_CERT="$INST_TLS_CERT" RE_TLS_KEY="$INST_TLS_KEY" RE_TLS_CA="$INST_TLS_CA" RE_TLS_CRL="$INST_TLS_CRL")
         fi
+        # The OpenClaw gateway's home and token, with --openclaw: the localAI
+        # panel lists the gateway's agents from its config and asks the gateway
+        # which it serves (RealityEngine_Manager#298); instantiation below
+        # drives clone agents through the same two. The token is a file in the
+        # secrets home (0600), never a variable on the command line.
+        _oc_tok_file="" _oc_state="" _oc_home=""
+        if [ "$OPENCLAW" = yes ]; then
+            _oc_tok=$(ocs_gateway_token)
+            if [ "$OPENCLAW_RUNTIME" = container ]; then
+                _oc_state="$OCS_DIR/openclaw"; _oc_home=/home/node/.openclaw
+            else
+                _oc_state="${OPENCLAW_NATIVE_HOME:-$HOME/.realityengine/openclaw}"; _oc_home="$_oc_state"
+            fi
+            _mgr_tls_env+=(OPENCLAW_STATE_DIR="$_oc_state")
+            if [ -n "$_oc_tok" ]; then
+                _oc_tok_file="$(re_secrets_repo_dir RealityEngine_CI)/openclaw-gateway-token"
+                ( umask 077; printf '%s' "$_oc_tok" > "$_oc_tok_file" )
+                _mgr_tls_env+=(OPENCLAW_GATEWAY_TOKEN_FILE="$_oc_tok_file")
+            fi
+        fi
         # Workflow instantiation against the asset storage stack (--assets;
         # RealityEngine_Manager#323, docs/INSTANTIATION.md).
         if [ "$ASSETS" = yes ]; then
@@ -2872,16 +2892,8 @@ except Exception:
             # localOpenClawStack's clone-agents CLI. Otherwise the simulated
             # agent runs the steps.
             _oc_cli="$OCS_DIR/scripts/clone-agents.mjs"
-            _oc_tok=$(ocs_gateway_token)
-            if [ "$OPENCLAW" = yes ] && [ -f "$_oc_cli" ] && [ -n "$_oc_tok" ]; then
+            if [ "$OPENCLAW" = yes ] && [ -f "$_oc_cli" ] && [ -n "$_oc_tok_file" ]; then
                 _oc_port=$(grep -E '^OPENCLAW_GATEWAY_PORT=' "$OCS_DIR/.env" 2>/dev/null | tail -1 | cut -d= -f2- || true)
-                _oc_tok_file="$(re_secrets_repo_dir RealityEngine_CI)/openclaw-gateway-token"
-                ( umask 077; printf '%s' "$_oc_tok" > "$_oc_tok_file" )
-                if [ "$OPENCLAW_RUNTIME" = container ]; then
-                    _oc_state="$OCS_DIR/openclaw"; _oc_home=/home/node/.openclaw
-                else
-                    _oc_state="${OPENCLAW_NATIVE_HOME:-$HOME/.realityengine/openclaw}"; _oc_home="$_oc_state"
-                fi
                 _mgr_tls_env+=(INSTANTIATION_AGENT=openclaw
                     INSTANTIATION_OPENCLAW_URL="$(lane_tls_scheme)://127.0.0.1:${_oc_port:-18789}"
                     INSTANTIATION_OPENCLAW_TOKEN_FILE="$_oc_tok_file"
