@@ -2125,6 +2125,10 @@ thing a writer waits for:
   `notification` edge, before the RE is asked.
 
 The Source queues the digest. It writes nothing until its injection (below).
+In `GET /api/sources` it appears only while it presents: a sensor-shaped
+source with its id, `origin: "mutation"`, its cell as `region`, and
+`lastValue: [1]`. Its composition kind is `sensor` with provider `mutation`
+under `re-source-kinds/2`, and `mutation` from `re-source-kinds/3`.
 
 **`POST /api/machines/:id/prepare`** (RE). The new form is prepared beside the
 live one, off the step path: parsed, interned and checked as a load checks a
@@ -2138,8 +2142,10 @@ digest, the machine's line hash in `sha256/resident-declared-v1`.
 - Prepared forms are held until swapped or until a reset; preparing a digest
   already held answers the same `200` and holds it once.
   `GET /api/machines/:id/prepared` lists
-  them: `{"machine", "live": "<digest>", "prepared": ["<digest>", …]}` in
-  arrival order.
+  them: `{"machine", "id", "notificationCell": <cell> | null, "live":
+  "<digest>", "prepared": ["<digest>", …]}` in arrival order. It has no side
+  effects, so a PE asks it for the machine and its notification cell before
+  a mutation is prepared.
 
 **Injection: swap, then presentation.** A PE's push cycle for step `k` ends
 with the fold into ISRE(k+1). During that fold, after step `k` has committed:
