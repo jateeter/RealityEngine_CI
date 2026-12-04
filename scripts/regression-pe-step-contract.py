@@ -45,6 +45,11 @@ ALWAYS = {
     "eventBus",
     # The committed step's clock {instance, lamport, commit, step} (#600).
     "clock",
+    # SURFACE_SPEC 1.3.0 (#972): the corpus the step ran under, its K-line
+    # delta (null with capture off), and what was re-deployed before it.
+    "corpus",
+    "klines",
+    "redeployed",
 }
 FULL_ONLY = {"machineResults"}
 COMPACT_KEYS = ALWAYS

@@ -194,6 +194,7 @@ class Voter:
         self.pe = instance["pe_url"].rstrip("/")
         self.failures: list[str] = []
         self.observer = StepObserver(lambda url: http("GET", url), self.re, window_ms)
+        self.steps: list[dict] = []  # the drive's step objects, for the step facts (#972)
 
     def check(self, condition: bool, message: str) -> bool:
         if not condition:
@@ -227,6 +228,9 @@ class Voter:
             status, payload = http("POST", f"{self.pe}/api/push", {"compact": True})
             if not self.check(status == 200, f"push {index} -> {status}"):
                 return index
+            step = payload.get("step") if isinstance(payload, dict) else None
+            if isinstance(step, dict):
+                self.steps.append(step)
             try:
                 self.observer.observe_push(payload)
             except (StepNotResolved, StepNotRetained, RuntimeError) as exc:
@@ -419,6 +423,42 @@ def restart_checks(voters_: list[Voter], restart: dict | None, report: dict) -> 
                                 + json.dumps({rt: len(k) for rt, k in keys.items()}))
 
 
+def step_facts_view(steps: list[dict]) -> tuple[list[dict], list[str]]:
+    """The drive's step facts (SURFACE_SPEC 1.3.0, #972) with every K-line id
+    resolved to (focal machine, focal sequence, open.step): ids are
+    instance-scoped, so they are compared by what they name. Returns the view and
+    any shape problem (a missing key)."""
+    names: dict[str, list] = {}
+    for s in steps:
+        for o in ((s.get("klines") or {}).get("opened") or []):
+            names[o["id"]] = [o["focal"]["machine"], o["focal"]["sequence"], o["open"]["step"]]
+    name = lambda i: names.get(i, ["<not opened in the drive>"]) if i is not None else None
+    view, problems = [], []
+    for s in steps:
+        n = s.get("stepNumber")
+        for key in ("corpus", "klines", "redeployed"):
+            if key not in s:
+                problems.append(f"step {n}: no {key}")
+        d = s.get("klines") or {}
+        entries = []
+        for e in s.get("mergeBatch") or []:
+            for key in ("outputMergeTransformation", "klines"):
+                if key not in e:
+                    problems.append(f"step {n}: {e.get('machineName')}: no {key}")
+            entries.append([e.get("machineName"), e.get("outputMergeTransformation"),
+                            [name(k) for k in e.get("klines") or []]])
+        view.append({
+            "step": n,
+            "fingerprint": (s.get("corpus") or {}).get("fingerprint"),
+            "redeployed": s.get("redeployed"),
+            "opened": [dict(o, id=name(o["id"]), chain=name(o.get("chain")), continues=name(o.get("continues")),
+                            fedBy=[name(x) for x in o.get("fedBy") or []]) for o in d.get("opened") or []],
+            "closed": [dict(c, id=name(c["id"]), subsumedBy=name(c.get("subsumedBy"))) for c in d.get("closed") or []],
+            "sustainEnded": [name(x) for x in d.get("sustainEnded") or []],
+            "entries": entries})
+    return view, problems[:5]
+
+
 def run(voters_: list[Voter], steps: int, machines: Path | None, corpus: dict[str, dict] | None,
         quiesce_s: float = 120.0, restart: dict | None = None) -> dict:
     report: dict[str, Any] = {"runtimes": {}, "corpusMachines": len(corpus) if corpus is not None else None}
@@ -467,7 +507,11 @@ def run(voters_: list[Voter], steps: int, machines: Path | None, corpus: dict[st
     views: dict[str, list] = {}
     comps: dict[str, list] = {}
     keys: dict[str, list] = {}
+    facts: dict[str, list] = {}
     for v in voters_:
+        facts[v.runtime], problems = step_facts_view(v.steps)
+        for p in problems:
+            v.check(False, f"step facts: {p}")
         kl = sorted(v.klines(since[v.id]), key=record_order)
         comp = sorted(v.compositions(since[v.id]), key=lambda r: (r["re"]["commit"]))
         by_reason = {}
@@ -526,8 +570,11 @@ def run(voters_: list[Voter], steps: int, machines: Path | None, corpus: dict[st
                          for a, b in zip(views[base], views[rt]) if a != b][:3]
         first_comps = [{"step": a["step"], "paths": sorted(set(differing_paths(a, b)))[:4]}
                        for a, b in zip(comps[base], comps[rt]) if a != b][:3]
+        facts_diff = [a["step"] for a, b in zip(facts[base], facts[rt]) if a != b]
+        facts_diff += ["<length>"] * abs(len(facts[base]) - len(facts[rt]))
         agreement[f"{base}-{rt}"] = {"parityKeyDiffer": len(key_diff), "recordsDiffer": rec_diff,
-                                     "compositionsDiffer": comp_diff, "firstKeys": key_diff[:3],
+                                     "compositionsDiffer": comp_diff, "stepFactsDiffer": len(facts_diff),
+                                     "firstStepFacts": facts_diff[:3], "firstKeys": key_diff[:3],
                                      "firstRecords": first_records, "firstCompositions": first_comps}
     report["agreement"] = agreement
 
@@ -591,9 +638,9 @@ def main() -> int:
             v.restore()
     failures = [f for v in vs for f in v.failures]
     for pair, a in report.get("agreement", {}).items():
-        if a["parityKeyDiffer"] or a["recordsDiffer"] or a["compositionsDiffer"]:
+        if a["parityKeyDiffer"] or a["recordsDiffer"] or a["compositionsDiffer"] or a["stepFactsDiffer"]:
             failures.append(f"{pair}: {a['parityKeyDiffer']} parity keys, {a['recordsDiffer']} K-line records, "
-                            f"{a['compositionsDiffer']} composition records differ")
+                            f"{a['compositionsDiffer']} composition records, {a['stepFactsDiffer']} steps' facts differ")
     report["failures"] = failures
     report["result"] = "pass" if not failures else "fail"
     args.out.write_text(json.dumps(report, indent=2) + "\n")
@@ -607,7 +654,7 @@ def main() -> int:
         print(f"  {rid:8} windows: " + " ".join(f"{k}={'ok' if ok else 'FAIL'}" for k, ok in checks.items()))
     for pair, a in report.get("agreement", {}).items():
         print(f"  {pair}: parity keys {a['parityKeyDiffer']}, records {a['recordsDiffer']}, "
-              f"compositions {a['compositionsDiffer']} differ")
+              f"compositions {a['compositionsDiffer']}, step facts {a['stepFactsDiffer']} differ")
         for d in a.get("firstRecords", []) + a.get("firstCompositions", []):
             print(f"    e.g. {d}")
     for f in failures:
