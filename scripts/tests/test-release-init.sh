@@ -253,6 +253,8 @@ assert_contains "$GOY" "RE_TLS_CERT" "go-1's services take the instance certific
 assert_contains "$GOY" "RE_URL" "go-1's PE names its RE"
 reinit configure --install "$TMP/goonly" --engines go:1,rust:1 --version dev --skip-openclaw
 assert_eq "$RC" 1 "a spec of Go and Rust alone is refused"
+# The default install carries both followers from release-v0.0.3 (owner, 2026-12-03).
+assert_contains "$(grep '^ENGINES="${ENGINES:-' "$CI_DIR/release/realityengine")" "cpp:1,lsp:1,scala:1,rust:1,go:1" "the installer defaults to go-1 beside rust-1"
 
 # The asset storage stack and Rust (owner, 2026-11-12).
 ASSETSY="$(cat "$INSTALL/compose.assets.yml" 2>/dev/null)"
