@@ -191,7 +191,9 @@
           ]
         },
         "release": {
-          "none": "not in a release install until RealityEngine_GO#14"
+          "releaseImages": [
+            "re-go"
+          ]
         }
       },
       "links": [

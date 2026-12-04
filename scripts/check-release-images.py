@@ -39,7 +39,7 @@ RELEASE_REPOS = {
     "RealityEngine_Scala", "RealityEngine_Machines", "RealityEngine_Manager",
     "localAIStack", "localOpenClawStack",
     "OpenCommons-Health---Personal-Information-Management", "localHealthkitBridge",
-    "localAssetStorageStack", "RealityEngine_Rust",
+    "localAssetStorageStack", "RealityEngine_Rust", "RealityEngine_GO",
 }
 REGISTRY = "ghcr.io/jateeter"
 PLATFORM = "linux/arm64"

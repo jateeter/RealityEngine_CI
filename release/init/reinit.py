@@ -72,13 +72,15 @@ CI = OPT / "ci"                    # RealityEngine_CI files the install needs
 ASSETS = OPT / "assets"            # localAssetStorageStack: its provisioning scripts and CSS config
 OCS = OPT / "ocs"                  # localOpenClawStack at the release commit
 
-RUNTIMES = ("scala", "cpp", "lsp", "rust")
+RUNTIMES = ("scala", "cpp", "lsp", "rust", "go")
 # Conformance followers (RealityEngine_CI#607): in the install and its instance
-# registry with `role: follower`, never a vote (owner, 2026-11-12).
-FOLLOWERS = {"rust"}
+# registry with `role: follower`, never a vote (owner, 2026-11-12). Go is one
+# too (owner, 2026-11-22; #968), from its image re-go.
+FOLLOWERS = {"rust", "go"}
 # Host port bands, PE then RE, a stride of 10 per instance: up to 20 instances of
 # a type without overlap, and nothing near what macOS holds (5000, 7000).
-BAND = {"scala": 6100, "cpp": 6300, "lsp": 6600, "rust": 6900}
+# Go takes 7100: every band below is taken by another type's 20 instances.
+BAND = {"scala": 6100, "cpp": 6300, "lsp": 6600, "rust": 6900, "go": 7100}
 STRIDE = 10
 MAX_PER_RUNTIME = 20
 RE_PORT, PE_PORT = 3000, 3004          # inside every engine container
@@ -123,7 +125,7 @@ OLLAMA_FRONT_DOCKER = f"https://{GATEWAY_HOST}:{OLLAMA_FRONT_PORT}"
 def gateway_port() -> int:
     return int(os.environ.get("RE_PORT_OPENCLAW", HOST_PORTS["OPENCLAW"]))
 
-SPEC_RE = re.compile(r"^(scala|cpp|lsp|rust):([0-9]+)$")
+SPEC_RE = re.compile(r"^(scala|cpp|lsp|rust|go):([0-9]+)$")
 
 
 # ── helpers ──────────────────────────────────────────────────────────────────
@@ -151,7 +153,7 @@ def parse_spec(spec: str) -> list[tuple[str, int]]:
     for part in [p.strip() for p in spec.split(",") if p.strip()]:
         m = SPEC_RE.match(part)
         if not m:
-            raise SystemExit(f"bad engine spec {part!r}: expected <scala|cpp|lsp|rust>:<count>")
+            raise SystemExit(f"bad engine spec {part!r}: expected <scala|cpp|lsp|rust|go>:<count>")
         rt, n = m.group(1), int(m.group(2))
         if rt in counts:
             raise SystemExit(f"{rt} is listed twice in {spec!r}")
@@ -323,6 +325,15 @@ def engine_services(insts: list[dict], tls: bool = False) -> dict:
             re_svc_def["command"] = ["/app/bin/reality-engine"]
             re_svc_def["environment"]["REALITY_ENGINE_PORT"] = str(RE_PORT)
             pe_svc_def["command"] = ["/app/bin/perception-engine"]
+            pe_env.update({"PERCEPTION_ENGINE_PORT": str(PE_PORT), "RE_URL": re_url})
+        elif rt == "go":
+            # One image, both binaries, behind its entrypoint (docker/go/entrypoint.sh,
+            # #968): with TLS on the Go listener stays on the container's loopback
+            # and tls_front.py serves the port, as on the native lane; off it, Go
+            # binds every interface itself.
+            re_svc_def["command"] = ["re"]
+            re_svc_def["environment"]["REALITY_ENGINE_PORT"] = str(RE_PORT)
+            pe_svc_def["command"] = ["pe"]
             pe_env.update({"PERCEPTION_ENGINE_PORT": str(PE_PORT), "RE_URL": re_url})
         else:  # scala
             re_svc_def["environment"]["PORT"] = str(RE_PORT)
@@ -1543,7 +1554,7 @@ def cmd_sandbox_prepare(args) -> int:
     plan = sb.prepare(str(INTERNAL_REGISTRY), args.source, pathlib.Path(args.bundle), args.name,
                       runtime=args.runtime, clone=not args.whole_corpus)
     name, replica, rt = plan["name"], plan["replica"], plan["runtime"]
-    if rt not in ("cpp", "lsp", "scala", "rust"):
+    if rt not in ("cpp", "lsp", "scala", "rust", "go"):
         raise SystemExit(f"no replica launch for runtime {rt}")
     env = install_env()
     # The runtime's RE service as configure defines it, named for the replica.

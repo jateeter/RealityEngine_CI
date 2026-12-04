@@ -47,6 +47,7 @@ images, and both are the same release.
 | `RealityEngine_LSP` | Common Lisp RE + PE | image `re-lsp` |
 | `RealityEngine_Scala` | Scala/Akka RE + standalone PE | images `re-scala`, `re-scala-pe` |
 | `RealityEngine_Rust` | Rust RE + PE, a non-voting conformance follower (`docs/QUORUM_CONTRACT.md`) | image `re-rust`, from `release-v0.0.2` |
+| `RealityEngine_GO` | Go RE + PE, a non-voting conformance follower (`docs/QUORUM_CONTRACT.md`) | image `re-go`, built from `release-v0.0.3` candidates; installed only when the engine spec names `go:N` |
 | `RealityEngine_Machines` | machine corpus, schemas, contract tests | image `re-corpus` (the regression corpus, A8) |
 | `RealityEngine_Manager` | Visualizer, and the TypeScript PE (a non-voting conformance follower) | images `re-visualizer-backend`, `re-visualizer-frontend`, `re-ts-pe` |
 | `localAIStack` | local RAG/vector services and the RE bridge | image `re-localai-api` |

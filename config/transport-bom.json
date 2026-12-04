@@ -250,7 +250,14 @@
           ]
         },
         "release": {
-          "none": "not in a release install until RealityEngine_GO#14"
+          "releaseImages": [
+            {
+              "name": "re-go",
+              "image": "ghcr.io/jateeter/re-go:<release>",
+              "repo": "RealityEngine_GO",
+              "dockerfile": "RealityEngine_CI/docker/go/Dockerfile"
+            }
+          ]
         }
       }
     },
