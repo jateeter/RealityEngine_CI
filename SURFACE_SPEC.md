@@ -2877,6 +2877,23 @@ a value inside its TTL: registration declares it inactive whatever flag the
 caller asks for, the first value makes it active, and the TTL lapsing —
 observed at the next reset — makes it inactive again.
 
+**A stale sensor writes zeros** (RealityEngine_CI#906, RealityEngine_LSP#219).
+Between its TTL lapsing and the next reset, a sensor is still active but holds
+no live value. Assembly then writes its whole region with zeros. It never leaves
+the cells unwritten:
+- **Assembly:** the region is written, with zeros, so the sensor is still a
+  writer of every cell in it. C++ (`reality.cpp`'s sample path), LSP
+  (`sample-source`) and Scala all do this.
+- **The ISRE composition** (`re-isre-composition/1`) lists the stale sensor in
+  `sources` for those cells, as it lists any writer.
+- **The Source-vs-OSRE fold** treats those cells as written by the source, not
+  as unwritten cells that feedback fills.
+
+The values are the same either way, because an unwritten cell is also zero. The
+difference is who wrote the cell, and that is compared. Before LSP#219, LSP left
+the region unwritten, and `kline-boundaries` split 120 composition records
+cpp–lsp at `.sources`, while trajectory parity passed.
+
 #### CESs are disjoint
 
 *Owner, 2026-11-29 (RealityEngine_CI#911). Specified, not yet enforced.*
