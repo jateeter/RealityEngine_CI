@@ -69,6 +69,18 @@ All three tracks build against this phase's text, so it lands first.
   different RFC 8785 form of its sequence JSON; the `/api/frames/requests`
   body and verdicts.
 
+## Progress, 2026-12-04
+
+| Phase | State |
+|---|---|
+| A1 | Done on the three voters (RealityEngine_CPP#239, RealityEngine_LSP#231, RealityEngine_Scala#251, drafts). 3-of-3 on the regression corpus by probe; the regression comparison is RealityEngine_CI#985 |
+| A2, A4 | Done together on the three voters, in the same PRs. Dispatch ledger and ISRE identical to main's on the same drive; C++ full-corpus push 1.24 s → 0.46 s. Not yet run: the parity loop and the Scala soak |
+| A3 | Done with B3: a Source that fires drops its machine's cache entry; until B1 the whole cache also drops when the corpus fingerprint moves |
+| A5, B4, C4 | Not started |
+| B1 | Prepared on RealityEngine_Machines `option-a-b1-mutation-bus`, not mergeable: owner decisions needed (IFRS attested baselines bound to file bytes, `fold_placement`, the interconnection graph's isolated set) |
+| B2, B3 | Done on the three voters, in the same PRs; identical by probe. The `redeploy` regression stage is not written |
+| C1–C3 | Not started. localAssetStorageStack and Manager hold none of it yet; Manager#388 and lass#40 are open. C1 needs owner decisions: the pod and container for observation documents, the preparer identity of an engine-started frame, and the template id a continuation names when machine ids are minted per runtime. C2 also waits on the full-corpus volume decision |
+
 ## Track A: catalog retirement
 
 **A1. The RE facts on the voters.**
