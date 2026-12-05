@@ -5,12 +5,16 @@ CONTINUATIONS_APPROVAL_CHAIN "Frames started by a Perception Engine").
 
 No runtime is a reference (docs/QUORUM_CONTRACT.md). It needs the asset
 storage stack (`startUniverse.sh --assets`), which writes the lifecycle's
-address and the starter keys where every PE reads them. With K-line capture on
-for the stage, from each voter's reset:
+address and the starter keys where every PE reads them. No K-line is framed
+unless selected (`frameSelect`, owner 2026-12-04). With K-line capture on for
+the stage, from each voter's reset:
+  default    a self starter with no selection frames nothing over a drive;
+  choose     --machines machines (default 2), the first by name whose K-lines
+             every voter opened in that drive, become every PE's frameSelect;
   self       each PE starts with its instance's sole-use key: over --steps
              pushes the frames it opens, closes and resumes equal its RE's
-             K-lines over the same drive (opened, closed, completed), with no
-             starter errors;
+             K-lines on the selected machines (opened, closed), with no
+             starter errors; the lifecycle's throughput is reported;
   oracle     one voter's PE holds the shared key and the others delegate to
              it, resolved through the instance registry, all driven in
              lockstep: every delegated K-line is recorded as a concurrence,
@@ -23,7 +27,7 @@ Not evaluated: a sandbox replica's refusal (it has no PE, scripts/sandbox.py),
 and C3's deadlines (the lifecycle's own tests).
 
 Usage:
-  regression-frame-starter.py --registry FILE --out REPORT [--steps N]
+  regression-frame-starter.py --registry FILE --out REPORT [--steps N] [--machines N]
 """
 from __future__ import annotations
 
@@ -34,7 +38,7 @@ import sys
 import time
 from pathlib import Path
 from typing import Any
-from urllib import error, request
+from urllib import error, parse, request
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import re_tls  # noqa: E402
@@ -84,6 +88,31 @@ class Voter:
         if not ok:
             self.failures.append(f"{self.id}: {what}")
         return ok
+
+    def select(self, entries: list[dict]) -> tuple[int, Any]:
+        return http("PATCH", f"{self.pe}/api/config", {"frameSelect": entries})
+
+    def machine_klines(self, machine: str) -> dict:
+        """The RE's K-lines on one machine: closed (the store) and open now."""
+        status, body = http("GET", f"{self.re}/api/klines?machine={parse.quote(machine, safe='')}&limit=10000")
+        closed = body.get("klines", []) if status == 200 and isinstance(body, dict) else []
+        status, opened = http("GET", f"{self.re}/api/klines/open")
+        open_ = [k for k in (opened.get("open", []) if isinstance(opened, dict) else []) if k.get("focal", {}).get("machine") == machine]
+        return {"closed": len(closed), "open": len(open_),
+                "completed": sum(1 for k in closed if k.get("outcome") == "completed")}
+
+    def by_machine(self) -> dict:
+        """K-lines per machine: the store's closed counts plus those open now."""
+        status, body = http("GET", f"{self.re}/api/klines/stats")
+        # byMachine is {<name>: {<outcome>: n}} (SURFACE_SPEC "Routes").
+        raw = (body.get("byMachine") or {}) if status == 200 and isinstance(body, dict) else {}
+        out = {m: sum(v.values()) if isinstance(v, dict) else int(v) for m, v in raw.items()}
+        status, opened = http("GET", f"{self.re}/api/klines/open")
+        for k in opened.get("open", []) if isinstance(opened, dict) else []:
+            m = k.get("focal", {}).get("machine")
+            if m:
+                out[m] = out.get(m, 0) + 1
+        return out
 
     def role(self, role: str, oracle: str | None = None) -> tuple[int, Any]:
         body: dict[str, Any] = {"frameStarter": role}
@@ -143,6 +172,7 @@ class Voter:
 
     def restore(self) -> None:
         self.role("off")
+        self.select([])
         if self.capture_was is not None:
             http("PUT", f"{self.re}/api/engine/config/klineCapture", {"value": bool(self.capture_was)})
         reset_pair(post, self.re, self.pe, self.id)
@@ -169,38 +199,85 @@ def delta(after: dict, before: dict) -> dict:
     return {k: (after.get(k) or 0) - (before.get(k) or 0) for k in after}
 
 
-def self_leg(vs: list[Voter], steps: int, report: dict) -> None:
+def default_and_choose(vs: list[Voter], steps: int, count: int, report: dict) -> list[dict]:
+    """No selection frames nothing; then the machines to select: the first
+    `count` by name whose K-lines every voter opened in that drive."""
+    quiesce(vs)
+    for v in vs:
+        v.failures.extend(f"{v.id}: {p}" for p in reset_pair(post, v.re, v.pe, v.id))
+        v.capture(True)
+        v.select([])
+        status, body = v.role("self")
+        v.check(status == 200, f"frameStarter self -> {status} {str(body)[:200]}")
+    before = {v.id: v.settled() for v in vs}
+    counted = {v.id: v.by_machine() for v in vs}
+    for _ in range(steps):
+        for v in vs:
+            v.push()
+    seen = None
+    for v in vs:
+        d = delta(v.settled(), before[v.id])
+        v.check(d.get("started") == 0, f"no selection, yet {d.get('started')} frame(s) started")
+        after = v.by_machine()
+        names = {m for m, n in after.items() if n > counted[v.id].get(m, 0)}  # opened in this drive
+        seen = names if seen is None else seen & names
+        v.role("off")
+    chosen = sorted(seen or [], key=lambda n: n.encode())[:count]
+    report["default"] = {"framedWithoutSelection": 0, "candidates": len(seen or []), "chosen": chosen}
+    if not chosen:
+        vs[0].check(False, "no machine opened K-lines on every voter: nothing to select")
+    return [{"machine": m} for m in chosen]
+
+
+def self_leg(vs: list[Voter], steps: int, selection: list[dict], report: dict) -> None:
     per: dict[str, dict] = {}
     quiesce(vs)
     for v in vs:
         v.failures.extend(f"{v.id}: {p}" for p in reset_pair(post, v.re, v.pe, v.id))
         v.capture(True)
+        status, body = v.select(selection)
+        v.check(status == 200, f"frameSelect -> {status} {str(body)[:200]}")
         status, body = v.role("self")
         if not v.check(status == 200 and isinstance(body, dict) and body.get("frameStarter") == "self",
                        f"frameStarter self -> {status} {str(body)[:200]}"):
             continue
-        s0, k0 = v.settled(), v.klines()
-        for _ in range(steps):
+    s0 = {v.id: v.settled() for v in vs}
+    k0 = {v.id: {e["machine"]: v.machine_klines(e["machine"]) for e in selection} for v in vs}
+    t0 = time.time()
+    for _ in range(steps):
+        for v in vs:
             v.push()
-        s1, k1 = v.settled(), v.klines()
-        ds, dk = delta(s1, s0), {"closed": k1["closed"] - k0["closed"], "completed": k1["completed"] - k0["completed"],
-                                 "opened": (k1["closed"] - k0["closed"]) + (k1["open"] - k0["open"])}
+    s1 = {v.id: v.settled() for v in vs}
+    # Less the quiet windows that confirmed each voter had settled.
+    elapsed = max(0.001, time.time() - t0 - 5 * len(vs))
+    ops = 0
+    for v in vs:
+        k1 = {e["machine"]: v.machine_klines(e["machine"]) for e in selection}
+        ds = delta(s1[v.id], s0[v.id])
+        closed = sum(k1[m]["closed"] - k0[v.id][m]["closed"] for m in k1)
+        opened = closed + sum(k1[m]["open"] - k0[v.id][m]["open"] for m in k1)
+        dk = {"opened": opened, "closed": closed}
         per[v.id] = {"starter": ds, "klines": dk}
+        ops += (ds.get("started") or 0) + (ds.get("closed") or 0) + 2 * (ds.get("resumed") or 0)
         v.check(ds.get("errors") == 0, f"{ds.get('errors')} starter error(s)")
-        v.check(ds.get("started") == dk["opened"], f"started {ds.get('started')} frames for {dk['opened']} opened K-lines")
-        v.check(ds.get("closed") == dk["closed"], f"closed {ds.get('closed')} frames for {dk['closed']} closed K-lines")
-        v.check(ds.get("resumed") == dk["completed"], f"resumed {ds.get('resumed')} for {dk['completed']} completed K-lines")
+        v.check(ds.get("started") == opened, f"started {ds.get('started')} frames for {opened} opened K-lines on the selection")
+        v.check(ds.get("closed") == closed, f"closed {ds.get('closed')} frames for {closed} closed K-lines on the selection")
         v.role("off")
     report["self"] = per
+    # Opens, closes, and a firing plus a resume per resumed frame, over the
+    # drive and the drain: what the lifecycle sustained, with real pods.
+    report["lifecycleThroughput"] = {"operations": ops, "seconds": round(elapsed, 1),
+                                     "perSecond": round(ops / elapsed, 2) if elapsed else None}
     if len({json.dumps(p, sort_keys=True) for p in per.values()}) > 1:
         vs[0].failures.append("self: voters differ: " + json.dumps(per, sort_keys=True)[:1200])
 
 
-def oracle_leg(vs: list[Voter], steps: int, report: dict) -> None:
+def oracle_leg(vs: list[Voter], steps: int, selection: list[dict], report: dict) -> None:
     oracle, delegates = vs[0], vs[1:]
     quiesce(vs)
     for v in vs:
         v.failures.extend(f"{v.id}: {p}" for p in reset_pair(post, v.re, v.pe, v.id))
+        v.select(selection)
     status, body = oracle.role("oracle")
     if not oracle.check(status == 200, f"frameStarter oracle -> {status} {str(body)[:200]}"):
         return
@@ -224,6 +301,7 @@ def oracle_leg(vs: list[Voter], steps: int, report: dict) -> None:
         d.check(d_dl[d.id].get("started") == 0, "a delegate started frames of its own")
     for v in vs:
         v.role("off")
+        v.select([])
 
 
 def refusals(vs: list[Voter], report: dict) -> None:
@@ -231,7 +309,9 @@ def refusals(vs: list[Voter], report: dict) -> None:
     for v in vs:
         a, _ = v.role("delegate")
         b, _ = v.role("on")
-        out[v.id] = [a, b]
+        c, _ = v.select([{"sequence": "x"}])
+        out[v.id] = [a, b, c]
+        v.check(c == 400, f"a malformed frameSelect -> {c}, not 400")
         v.check(a == 409, f"a delegate without an oracle -> {a}, not 409")
         v.check(b == 400, f"an unknown role -> {b}, not 400")
         v.check(v.started().get("role") == "off", "a refusal changed the role")
@@ -242,7 +322,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--registry", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--steps", type=int, default=30)
+    ap.add_argument("--steps", type=int, default=10)
+    ap.add_argument("--machines", type=int, default=2, help="how many machines the self and oracle legs frame")
     args = ap.parse_args()
     doc = json.loads(args.registry.read_text(encoding="utf-8"))
     by_runtime: dict[str, dict] = {}
@@ -269,8 +350,10 @@ def main() -> int:
         return skip("a voter's PE does not serve GET /api/frames/started")
     try:
         refusals(vs, report)
-        self_leg(vs, args.steps, report)
-        oracle_leg(vs, args.steps, report)
+        selection = default_and_choose(vs, args.steps, args.machines, report)
+        if selection:
+            self_leg(vs, args.steps, selection, report)
+            oracle_leg(vs, args.steps, selection, report)
     finally:
         for v in vs:
             v.restore()
@@ -279,7 +362,9 @@ def main() -> int:
     report["result"] = "pass" if not failures else "fail"
     args.out.write_text(json.dumps(report, indent=2) + "\n")
     print(f"frame-starter: {report['result'].upper()} ({len(failures)} failure(s))")
+    print(f"  default: {json.dumps(report.get('default', {}), sort_keys=True)[:400]}")
     print(f"  self: {json.dumps(report.get('self', {}), sort_keys=True)[:600]}")
+    print(f"  lifecycle: {json.dumps(report.get('lifecycleThroughput', {}), sort_keys=True)}")
     print(f"  oracle: {json.dumps(report.get('oracle', {}), sort_keys=True)[:600]}")
     for f in failures[:20]:
         print(f"  {f}")

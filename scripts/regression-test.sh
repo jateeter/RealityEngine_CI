@@ -3109,8 +3109,10 @@ if [ "$LIVE_TESTS" = true ]; then
   # After the certifying stages and the follower (before mcp): it makes clones,
   # which the parity stages would see in GET /api/machines while they live, and
   # recycles them all before it ends.
-  run_stage "asset-workflow"    run_asset_workflow
+  # Before asset-workflow: its lane writes stay live past this stage's
+  # sensor quiesce and would drive the voters unequally (run 20261205T010401Z).
   run_stage "frame-starter"     run_frame_starter
+  run_stage "asset-workflow"    run_asset_workflow
   # With every lane service up, and before mqtt-yuma: it reads, writes nothing.
   run_stage "transport-probe"   run_transport_probe
   # After every stage that measures the universe. A live MQTT session leaves

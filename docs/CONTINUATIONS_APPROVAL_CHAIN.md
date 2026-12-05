@@ -201,7 +201,19 @@ The agent comes from the template, as for any step: localOpenClawStack's
 `clone-agents.mjs` finds the template machine's own agent by its machine id.
 Nothing about the agent travels in the frame.
 
-### Every K-line has a frame
+### A selected K-line has a frame
+
+**No K-line is framed by default** (owner, 2026-12-04). A dynamic
+configuration decides, during operation, which K-lines are tracked with a
+frame: each PE's `frameSelect` (SURFACE_SPEC "Frame starter"), a list of
+machines, each optionally narrowed to one sequence, set at runtime from
+Manager's Visualizer Settings. A K-line is framed when, at its open, its focal
+machine (and sequence) is selected; it keeps its frame to its close whatever
+the selection does after. The reason is volume: every corpus machine is
+governed, the regression corpus alone opens about 600 K-lines per engine in
+30 steps, and against real pods the lifecycle sustains a few frame
+operations a second (regression run 20261205T010401Z). This replaces
+"every K-line has a frame" (owner, 2026-12-03).
 
 A started frame follows one K-line ([`SURFACE_SPEC.md`](../SURFACE_SPEC.md),
 "K-lines and runtime snapshots"). Its `case.delimiter` is `kline`. It is built
@@ -258,9 +270,10 @@ is. It is closed when the K-line closes, and kept as long as the K-line record
 is: in the instance's K-line store, then in the historical archive. With no
 K-line, it lives with its frame.
 
-**In the initial deployment every K-line's observation document is written to
-the pod** (owner, 2026-12-03). The pod writes, pins and receipts are kept for
-every frame, fired or not, for the validation they give.
+**Every framed K-line's observation document is written to the pod** (owner,
+2026-12-03, narrowed to the selected K-lines on 2026-12-04). The pod writes,
+pins and receipts are kept for every frame, fired or not, for the validation
+they give.
 
 ### Where frames live, and who prepares them *(owner, 2026-12-04)*
 
@@ -376,8 +389,9 @@ Owner, 2026-12-03 (option A, [`PE_CATALOG_RETIREMENT.md`](PE_CATALOG_RETIREMENT.
 
 7. **A PE instigates, and the lifecycle governs the flow.** The RE reports
    facts and stays out of the agentic integration.
-8. **Every K-line has a frame**, and the frame's continuations follow the
-   K-line's boundaries.
+8. **A selected K-line has a frame**, and the frame's continuations follow the
+   K-line's boundaries. None is framed by default; `frameSelect` chooses
+   which, during operation (owner, 2026-12-04).
 9. **The observation document lives with the K-line it was spawned in**, or
    with its frame when there is no K-line.
 10. **The starter is configurable per PE: `delegate`, `oracle` or `self`.** The
@@ -390,8 +404,8 @@ Owner, 2026-12-03 (option A, [`PE_CATALOG_RETIREMENT.md`](PE_CATALOG_RETIREMENT.
     frame carries its K-line id and originating instance, which trace any
     lifecycle key to its instance, and the shared key, which arbitration and
     verification compare across instances.
-13. **The initial deployment writes every K-line's observation document to
-    the pod**, for the validation it gives.
+13. **Every framed K-line's observation document is written to the pod**,
+    for the validation it gives.
 14. **Sandboxed K-lines are not framed.** Frame management in a sandbox is not
     persistent and not authenticated, and is never trusted for an actionable
     interjection.
