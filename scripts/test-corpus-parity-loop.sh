@@ -271,18 +271,25 @@ fi
 # ── 2. Wait for the registry and confirm three RE/PE pairs ────────────────────
 # Resolved after the start above: under --free-ports the shim is not on 5999,
 # and startUniverse.sh has just recorded where it is.
+# shellcheck source=lib/lane-tls.sh
+source "$CI_DIR/scripts/lib/lane-tls.sh"
+CURL=(curl)
+if lane_tls_enabled; then
+  lane_tls_init native || { fail "RE_TLS=on but the lane PKI is unusable"; exit 1; }
+  CURL=("$(lane_curl)" --tlsv1.3 --cacert "$RE_HARNESS_TLS_CA" --cert "$RE_HARNESS_TLS_CERT" --key "$RE_HARNESS_TLS_KEY")
+fi
 REGISTRY_URL="$(registry_url)"
 info "Waiting for registry at $REGISTRY_URL"
 for _ in $(seq 1 60); do
-  curl -sf --max-time 3 "$REGISTRY_URL" >/dev/null 2>&1 && break
+  "${CURL[@]}" -sf --max-time 3 "$REGISTRY_URL" >/dev/null 2>&1 && break
   sleep 2
 done
-curl -sf --max-time 3 "$REGISTRY_URL" >/dev/null 2>&1 || {
+"${CURL[@]}" -sf --max-time 3 "$REGISTRY_URL" >/dev/null 2>&1 || {
   fail "registry never came up at $REGISTRY_URL"
   exit 1
 }
 
-INSTANCE_COUNT="$(curl -sf --max-time 5 "$REGISTRY_URL" \
+INSTANCE_COUNT="$("${CURL[@]}" -sf --max-time 5 "$REGISTRY_URL" \
   | python3 -c 'import json,sys; print(len([i for i in json.load(sys.stdin).get("instances", []) if i.get("role") != "follower"]))')"
 if [ "$INSTANCE_COUNT" -lt 2 ]; then
   fail "registry lists $INSTANCE_COUNT runtime(s); parity needs at least two"
@@ -298,7 +305,7 @@ ok "registry lists $INSTANCE_COUNT RE/PE pair(s)"
 UNHEALTHY=0
 while IFS=$'\t' read -r iid re_url pe_url; do
   for probe in "$re_url" "$pe_url"; do
-    curl -sf --max-time 5 "$probe/api/health" >/dev/null 2>&1 || {
+    "${CURL[@]}" -sf --max-time 5 "$probe/api/health" >/dev/null 2>&1 || {
       fail "$iid: $probe/api/health did not answer"
       UNHEALTHY=$((UNHEALTHY + 1))
     }
@@ -308,7 +315,7 @@ while IFS=$'\t' read -r iid re_url pe_url; do
   # runtime emits, so re_dim was 0 on every engine and this capacity check —
   # the one that would have caught the undersized space — never fired
   # (RealityEngine_CI#422).
-  re_dim="$(curl -sf --max-time 5 "$re_url/api/config" \
+  re_dim="$("${CURL[@]}" -sf --max-time 5 "$re_url/api/config" \
     | python3 -c 'import json,sys
 try:
     d = json.load(sys.stdin)
@@ -320,7 +327,7 @@ except Exception:
   else
     ok "$iid healthy — space $re_dim"
   fi
-done < <(curl -sf --max-time 5 "$REGISTRY_URL" | python3 -c '
+done < <("${CURL[@]}" -sf --max-time 5 "$REGISTRY_URL" | python3 -c '
 import json, sys
 for i in json.load(sys.stdin).get("instances", []):
     if i.get("role") == "follower":
