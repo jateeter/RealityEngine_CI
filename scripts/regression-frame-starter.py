@@ -124,18 +124,19 @@ class Voter:
         status, body = http("GET", f"{self.pe}/api/frames/started")
         return body if status == 200 and isinstance(body, dict) else {}
 
-    def settled(self, quiet_s: float = 5, limit_s: float = 600) -> dict:
-        """The starter's counts once its queue has drained: unchanged across a
-        quiet window. The starter works off the push path."""
-        deadline, prev = time.time() + limit_s, None
+    def settled(self, limit_s: float = 1800) -> dict:
+        """The starter's counts once its queue has drained (`queued` 0: no step
+        waiting or in progress). The starter works off the push path, and
+        against real pods a single firing or close can take seconds, so quiet
+        counters are not evidence of a drained queue (run 20261205T234153Z)."""
+        deadline = time.time() + limit_s
         while time.time() < deadline:
-            now = {k: self.started().get(k) for k in COUNTS}
-            if now == prev:
-                return now
-            prev = now
-            time.sleep(quiet_s)
-        self.check(False, f"the starter did not settle within {limit_s:.0f}s")
-        return prev or {}
+            body = self.started()
+            if body.get("queued") == 0:
+                return {k: body.get(k) for k in COUNTS}
+            time.sleep(1)
+        self.check(False, f"the starter's queue did not drain within {limit_s:.0f}s")
+        return {k: self.started().get(k) for k in COUNTS}
 
     def klines(self) -> dict:
         status, body = http("GET", f"{self.re}/api/klines/stats")
@@ -248,8 +249,7 @@ def self_leg(vs: list[Voter], steps: int, selection: list[dict], report: dict) -
         for v in vs:
             v.push()
     s1 = {v.id: v.settled() for v in vs}
-    # Less the quiet windows that confirmed each voter had settled.
-    elapsed = max(0.001, time.time() - t0 - 5 * len(vs))
+    elapsed = max(0.001, time.time() - t0)
     ops = 0
     for v in vs:
         k1 = {e["machine"]: v.machine_klines(e["machine"]) for e in selection}
