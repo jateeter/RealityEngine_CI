@@ -2590,6 +2590,18 @@ run_healthkit_bridge() {
 # compared 3-of-3, with Manager running every step. Both scripts are the
 # stack's own (scripts/smoke.js, scripts/chain-regression.js); this stage hands
 # them the universe's addresses and the harness's lane trust.
+run_frame_starter() {
+  step "Frames started by the PEs in the document lifecycle, 3-of-3 (#972)"
+  local ci; ci="$(repo_root RealityEngine_CI)"
+  # Each voter's PE as a self starter, then one oracle with two delegates,
+  # against the lifecycle --assets started (its address and the starter keys
+  # are in the secrets home). Not applicable without them. Every starter is
+  # set back to off and every voter reset when it ends.
+  run_cmd "frame-starter" python3 "$ci/scripts/regression-frame-starter.py" \
+    --registry "$REGISTRY_FILE" \
+    --out "$REPORT_DIR/frame-starter.json"
+}
+
 run_asset_workflow() {
   step "Asset workflow: smoke, and the IFRS chain on three engines"
   if [ "$CONTAINERIZED" = true ]; then
@@ -3098,6 +3110,7 @@ if [ "$LIVE_TESTS" = true ]; then
   # which the parity stages would see in GET /api/machines while they live, and
   # recycles them all before it ends.
   run_stage "asset-workflow"    run_asset_workflow
+  run_stage "frame-starter"     run_frame_starter
   # With every lane service up, and before mqtt-yuma: it reads, writes nothing.
   run_stage "transport-probe"   run_transport_probe
   # After every stage that measures the universe. A live MQTT session leaves

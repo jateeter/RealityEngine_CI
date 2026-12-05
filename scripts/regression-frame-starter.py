@@ -1,0 +1,290 @@
+#!/usr/bin/env python3
+"""Stage `frame-starter`: PEs start K-line frames in the document lifecycle,
+3-of-3 (RealityEngine_CI#972, option A C2; SURFACE_SPEC "Frame starter";
+CONTINUATIONS_APPROVAL_CHAIN "Frames started by a Perception Engine").
+
+No runtime is a reference (docs/QUORUM_CONTRACT.md). It needs the asset
+storage stack (`startUniverse.sh --assets`), which writes the lifecycle's
+address and the starter keys where every PE reads them. With K-line capture on
+for the stage, from each voter's reset:
+  self       each PE starts with its instance's sole-use key: over --steps
+             pushes the frames it opens, closes and resumes equal its RE's
+             K-lines over the same drive (opened, closed, completed), with no
+             starter errors;
+  oracle     one voter's PE holds the shared key and the others delegate to
+             it, resolved through the instance registry, all driven in
+             lockstep: every delegated K-line is recorded as a concurrence,
+             none as a divergence, nothing undelivered;
+  refusals   a delegate without an oracle is 409, and an unknown role 400.
+Across voters: the same counts. Every starter is set back to off, capture
+restored and every voter reset when it ends.
+
+Not evaluated: a sandbox replica's refusal (it has no PE, scripts/sandbox.py),
+and C3's deadlines (the lifecycle's own tests).
+
+Usage:
+  regression-frame-starter.py --registry FILE --out REPORT [--steps N]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+from pathlib import Path
+from typing import Any
+from urllib import error, request
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
+import re_tls  # noqa: E402
+
+re_tls.install_lane_opener()  # the lane CA and harness certificate when RE_TLS=on (#732)
+from followers import voters  # noqa: E402
+from reset_contract import reset_pair  # noqa: E402
+
+VOTERS = ("cpp", "lsp", "scala")
+COUNTS = ("started", "resumed", "closed", "concurrences", "divergences", "undelivered", "errors")
+NOT_EVALUATED = [
+    "a sandbox replica's refusal: a replica runs no PE (scripts/sandbox.py)",
+    "C3 deadlines and escalation: the lifecycle's own tests (localAssetStorageStack#45)",
+]
+
+
+def http(method: str, url: str, payload: Any = None, timeout: int = 120) -> tuple[int, Any]:
+    data = json.dumps(payload).encode() if payload is not None else None
+    req = request.Request(url, data=data, method=method,
+                          headers={"content-type": "application/json", "accept": "application/json"})
+    try:
+        with request.urlopen(req, timeout=timeout) as r:
+            raw, status = r.read(), r.status
+    except error.HTTPError as exc:
+        raw, status = exc.read(), exc.code
+    except Exception as exc:  # noqa: BLE001 -- a dead engine is a result, not a crash
+        return 0, str(exc)
+    try:
+        return status, json.loads(raw) if raw else None
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return status, raw.decode("utf-8", "replace")
+
+
+def post(url: str, body: Any = None) -> tuple[int, Any]:
+    return http("POST", url, body or {})
+
+
+class Voter:
+    def __init__(self, instance: dict):
+        self.id = instance.get("id", instance["runtime"])
+        self.re = instance["re_url"].rstrip("/")
+        self.pe = (instance.get("pe_url") or "").rstrip("/")
+        self.failures: list[str] = []
+        self.capture_was: Any = None
+
+    def check(self, ok: bool, what: str) -> bool:
+        if not ok:
+            self.failures.append(f"{self.id}: {what}")
+        return ok
+
+    def role(self, role: str, oracle: str | None = None) -> tuple[int, Any]:
+        body: dict[str, Any] = {"frameStarter": role}
+        if oracle:
+            body["frameOracle"] = oracle
+        return http("PATCH", f"{self.pe}/api/config", body)
+
+    def started(self) -> dict:
+        status, body = http("GET", f"{self.pe}/api/frames/started")
+        return body if status == 200 and isinstance(body, dict) else {}
+
+    def settled(self, quiet_s: float = 5, limit_s: float = 600) -> dict:
+        """The starter's counts once its queue has drained: unchanged across a
+        quiet window. The starter works off the push path."""
+        deadline, prev = time.time() + limit_s, None
+        while time.time() < deadline:
+            now = {k: self.started().get(k) for k in COUNTS}
+            if now == prev:
+                return now
+            prev = now
+            time.sleep(quiet_s)
+        self.check(False, f"the starter did not settle within {limit_s:.0f}s")
+        return prev or {}
+
+    def klines(self) -> dict:
+        status, body = http("GET", f"{self.re}/api/klines/stats")
+        out = body.get("byOutcome", {}) if status == 200 and isinstance(body, dict) else {}
+        status, opened = http("GET", f"{self.re}/api/klines/open")
+        n_open = len(opened.get("open", [])) if status == 200 and isinstance(opened, dict) else 0
+        return {"closed": sum(out.values()), "completed": out.get("completed", 0), "open": n_open}
+
+    def live_sensor_expiry(self) -> tuple[float, list[str]]:
+        """The latest wall-clock ms at which a sensor value this PE holds lapses
+        (as regression-kline-boundaries.py)."""
+        status, body = http("GET", f"{self.pe}/api/sources")
+        sources = body.get("sources", body) if isinstance(body, dict) else body
+        latest, names = 0.0, []
+        for src in sources if isinstance(sources, list) else []:
+            updated, ttl = src.get("lastUpdated"), src.get("ttlMs")
+            if src.get("type") == "sensor" and isinstance(updated, (int, float)) and isinstance(ttl, (int, float)):
+                if updated + ttl > time.time() * 1000:
+                    latest = max(latest, float(updated + ttl))
+                    names.append(src.get("sensorId") or src.get("id") or "?")
+        return latest, names
+
+    def push(self) -> None:
+        status, _ = post(f"{self.pe}/api/push", {"compact": True})
+        self.check(status == 200, f"push -> {status}")
+
+    def capture(self, on: bool) -> None:
+        if self.capture_was is None:
+            _, body = http("GET", f"{self.re}/api/engine/config")
+            controls = body.get("controls", []) if isinstance(body, dict) else []
+            self.capture_was = next((c.get("value") for c in controls if c.get("name") == "klineCapture"), False)
+        status, body = http("PUT", f"{self.re}/api/engine/config/klineCapture", {"value": on})
+        self.check(status == 200, f"PUT klineCapture {on} -> {status} {str(body)[:120]}")
+
+    def restore(self) -> None:
+        self.role("off")
+        if self.capture_was is not None:
+            http("PUT", f"{self.re}/api/engine/config/klineCapture", {"value": bool(self.capture_was)})
+        reset_pair(post, self.re, self.pe, self.id)
+
+
+def quiesce(vs: list[Voter], limit_s: float = 120) -> None:
+    """Wait until no PE holds a live sensor value, so every voter is driven
+    alike (as regression-kline-boundaries.py: a value an earlier stage wrote
+    would lapse at a different step on each voter)."""
+    deadline = time.time() + limit_s
+    while True:
+        live = {v.id: v.live_sensor_expiry() for v in vs}
+        latest = max(t for t, _ in live.values())
+        if latest == 0.0:
+            return
+        if latest / 1000 > deadline:
+            for v in vs:
+                v.check(not live[v.id][1], f"stimulus: sensor value(s) {live[v.id][1]} stay live past {limit_s:g}s")
+            return
+        time.sleep(min(5.0, max(0.25, latest / 1000 - time.time() + 0.25)))
+
+
+def delta(after: dict, before: dict) -> dict:
+    return {k: (after.get(k) or 0) - (before.get(k) or 0) for k in after}
+
+
+def self_leg(vs: list[Voter], steps: int, report: dict) -> None:
+    per: dict[str, dict] = {}
+    quiesce(vs)
+    for v in vs:
+        v.failures.extend(f"{v.id}: {p}" for p in reset_pair(post, v.re, v.pe, v.id))
+        v.capture(True)
+        status, body = v.role("self")
+        if not v.check(status == 200 and isinstance(body, dict) and body.get("frameStarter") == "self",
+                       f"frameStarter self -> {status} {str(body)[:200]}"):
+            continue
+        s0, k0 = v.settled(), v.klines()
+        for _ in range(steps):
+            v.push()
+        s1, k1 = v.settled(), v.klines()
+        ds, dk = delta(s1, s0), {"closed": k1["closed"] - k0["closed"], "completed": k1["completed"] - k0["completed"],
+                                 "opened": (k1["closed"] - k0["closed"]) + (k1["open"] - k0["open"])}
+        per[v.id] = {"starter": ds, "klines": dk}
+        v.check(ds.get("errors") == 0, f"{ds.get('errors')} starter error(s)")
+        v.check(ds.get("started") == dk["opened"], f"started {ds.get('started')} frames for {dk['opened']} opened K-lines")
+        v.check(ds.get("closed") == dk["closed"], f"closed {ds.get('closed')} frames for {dk['closed']} closed K-lines")
+        v.check(ds.get("resumed") == dk["completed"], f"resumed {ds.get('resumed')} for {dk['completed']} completed K-lines")
+        v.role("off")
+    report["self"] = per
+    if len({json.dumps(p, sort_keys=True) for p in per.values()}) > 1:
+        vs[0].failures.append("self: voters differ: " + json.dumps(per, sort_keys=True)[:1200])
+
+
+def oracle_leg(vs: list[Voter], steps: int, report: dict) -> None:
+    oracle, delegates = vs[0], vs[1:]
+    quiesce(vs)
+    for v in vs:
+        v.failures.extend(f"{v.id}: {p}" for p in reset_pair(post, v.re, v.pe, v.id))
+    status, body = oracle.role("oracle")
+    if not oracle.check(status == 200, f"frameStarter oracle -> {status} {str(body)[:200]}"):
+        return
+    for d in delegates:
+        status, body = d.role("delegate", oracle.id)
+        d.check(status == 200, f"frameStarter delegate of {oracle.id} -> {status} {str(body)[:200]}")
+    before = {v.id: v.settled() for v in vs}
+    for _ in range(steps):
+        for v in vs:
+            v.push()
+    after = {v.id: v.settled() for v in vs}
+    d_or = delta(after[oracle.id], before[oracle.id])
+    d_dl = {d.id: delta(after[d.id], before[d.id]) for d in delegates}
+    report["oracle"] = {"oracle": oracle.id, "oracleCounts": d_or, "delegates": d_dl}
+    oracle.check(d_or.get("errors") == 0, f"{d_or.get('errors')} oracle error(s)")
+    oracle.check(d_or.get("divergences") == 0, f"{d_or.get('divergences')} divergence(s)")
+    oracle.check(d_or.get("concurrences") == len(delegates) * (d_or.get("started") or 0),
+                 f"{d_or.get('concurrences')} concurrences for {d_or.get('started')} frames x {len(delegates)} delegates")
+    for d in delegates:
+        d.check(d_dl[d.id].get("undelivered") == 0, f"{d_dl[d.id].get('undelivered')} request(s) undelivered")
+        d.check(d_dl[d.id].get("started") == 0, "a delegate started frames of its own")
+    for v in vs:
+        v.role("off")
+
+
+def refusals(vs: list[Voter], report: dict) -> None:
+    out = {}
+    for v in vs:
+        a, _ = v.role("delegate")
+        b, _ = v.role("on")
+        out[v.id] = [a, b]
+        v.check(a == 409, f"a delegate without an oracle -> {a}, not 409")
+        v.check(b == 400, f"an unknown role -> {b}, not 400")
+        v.check(v.started().get("role") == "off", "a refusal changed the role")
+    report["refusals"] = out
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--registry", type=Path, required=True)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--steps", type=int, default=30)
+    args = ap.parse_args()
+    doc = json.loads(args.registry.read_text(encoding="utf-8"))
+    by_runtime: dict[str, dict] = {}
+    for i in voters(doc.get("instances", [])):
+        if i.get("runtime") in VOTERS and i["runtime"] not in by_runtime and i.get("re_url") and i.get("pe_url"):
+            by_runtime[i["runtime"]] = i
+    missing = [rt for rt in VOTERS if rt not in by_runtime]
+    report: dict[str, Any] = {"stage": "frame-starter", "issue": "RealityEngine_CI#972", "notEvaluated": NOT_EVALUATED}
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+
+    def skip(reason: str) -> int:
+        report.update(result="not-applicable", reason=reason)
+        args.out.write_text(json.dumps(report, indent=2) + "\n")
+        print(f"frame-starter: SKIP {reason}")
+        return 0
+
+    if missing:
+        return skip(f"3-of-3 needs cpp, lsp and scala; this deployment lacks {', '.join(missing)}")
+    secrets = Path(os.environ.get("RE_SECRETS_DIR") or Path.home() / ".reality-engine" / "secrets") / "RealityEngine_CI"
+    if not (secrets / "lifecycle-starter.url").exists() or not (secrets / "lifecycle-starter-shared.token").exists():
+        return skip(f"no lifecycle address or shared starter key in {secrets}: the universe was started without --assets")
+    vs = [Voter(by_runtime[rt]) for rt in VOTERS]
+    if any(v.started().get("role") is None for v in vs):
+        return skip("a voter's PE does not serve GET /api/frames/started")
+    try:
+        refusals(vs, report)
+        self_leg(vs, args.steps, report)
+        oracle_leg(vs, args.steps, report)
+    finally:
+        for v in vs:
+            v.restore()
+    failures = [f for v in vs for f in v.failures]
+    report["failures"] = failures
+    report["result"] = "pass" if not failures else "fail"
+    args.out.write_text(json.dumps(report, indent=2) + "\n")
+    print(f"frame-starter: {report['result'].upper()} ({len(failures)} failure(s))")
+    print(f"  self: {json.dumps(report.get('self', {}), sort_keys=True)[:600]}")
+    print(f"  oracle: {json.dumps(report.get('oracle', {}), sort_keys=True)[:600]}")
+    for f in failures[:20]:
+        print(f"  {f}")
+    return 0 if not failures else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
