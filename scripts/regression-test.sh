@@ -2167,6 +2167,18 @@ run_snapshots() {
     --out "$REPORT_DIR/snapshots.json"
 }
 
+run_redeploy() {
+  step "Re-deployment through the mutation Source, 3-of-3 (#972)"
+  local ci; ci="$(repo_root RealityEngine_CI)"
+  # Re-deploys one corpus machine on every voter through its PE (a moved
+  # threshold, then the original form), and resets every voter when it ends.
+  # Not applicable on a corpus without B1's notification-cell allocation.
+  run_cmd "redeploy" python3 "$ci/scripts/regression-redeploy.py" \
+    --registry "$REGISTRY_FILE" \
+    --corpus "$(active_machines_dir)" \
+    --out "$REPORT_DIR/redeploy.json"
+}
+
 run_clock_causality() {
   step "The full Lamport clock, 3-of-3 (#600)"
   local ci; ci="$(repo_root RealityEngine_CI)"
@@ -3048,6 +3060,7 @@ if [ "$LIVE_TESTS" = true ]; then
   # Beside retention: snapshot, round trip, cross-runtime restore and
   # self-verification, 3-of-3 (#287).
   run_stage "snapshots"         run_snapshots
+  run_stage "redeploy"          run_redeploy
   # Beside retention, which checks the clock on retained steps: the full
   # clock on every RE and PE, the receive rule, the marks and causedBy (#600).
   run_stage "clock-causality"   run_clock_causality

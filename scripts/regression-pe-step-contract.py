@@ -45,7 +45,15 @@ ALWAYS = {
     "eventBus",
     # The committed step's clock {instance, lamport, commit, step} (#600).
     "clock",
+    # SURFACE_SPEC 1.3.0 (#972): the corpus the step ran under, its K-line
+    # delta (null with capture off), and what was re-deployed before it.
+    "corpus",
+    "klines",
+    "redeployed",
 }
+# Keys SURFACE_SPEC gives a null value: present as null is the specified
+# observation, not an absence (`klines` is null with K-line capture off, #972).
+SPECIFIED_NULL = {"klines"}
 FULL_ONLY = {"machineResults"}
 COMPACT_KEYS = ALWAYS
 FULL_KEYS = ALWAYS | FULL_ONLY
@@ -169,9 +177,11 @@ def shape_probe(payload: Any) -> tuple[dict[str, list[str]], list[str]]:
         three are reporting the same absence of an error.
 
         Applied generally rather than special-casing `error`: any key whose
-        value is null is a non-observation, whichever runtime emits it.
+        value is null is a non-observation, whichever runtime emits it, except
+        a key SURFACE_SPEC gives a null value (SPECIFIED_NULL), whose null is
+        the observation.
         """
-        return {k for k, v in obj.items() if v is not None}
+        return {k for k, v in obj.items() if v is not None or k in SPECIFIED_NULL}
 
     shape: dict[str, list[str]] = {"response": sorted(observed(payload))}
 
