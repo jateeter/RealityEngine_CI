@@ -55,10 +55,13 @@ NOT_EVALUATED = [
 ]
 
 
-def http(method: str, url: str, payload: Any = None, timeout: int = 120) -> tuple[int, Any]:
+def http(method: str, url: str, payload: Any = None, timeout: int = 120,
+         extra_headers: dict[str, str] | None = None) -> tuple[int, Any]:
     data = json.dumps(payload).encode() if payload is not None else None
-    req = request.Request(url, data=data, method=method,
-                          headers={"content-type": "application/json", "accept": "application/json"})
+    headers = {"content-type": "application/json", "accept": "application/json"}
+    if extra_headers:
+        headers.update(extra_headers)
+    req = request.Request(url, data=data, method=method, headers=headers)
     try:
         with request.urlopen(req, timeout=timeout) as r:
             raw, status = r.read(), r.status
@@ -79,6 +82,7 @@ def post(url: str, body: Any = None) -> tuple[int, Any]:
 class Voter:
     def __init__(self, instance: dict):
         self.id = instance.get("id", instance["runtime"])
+        self.uuid = instance.get("instance_uuid", "")
         self.re = instance["re_url"].rstrip("/")
         self.pe = (instance.get("pe_url") or "").rstrip("/")
         self.failures: list[str] = []
@@ -93,13 +97,14 @@ class Voter:
         return http("PATCH", f"{self.pe}/api/config", {"frameSelect": entries})
 
     def machine_klines(self, machine: str) -> dict:
-        """The RE's K-lines on one machine: closed (the store) and open now."""
-        status, body = http("GET", f"{self.re}/api/klines?machine={parse.quote(machine, safe='')}&limit=10000")
-        closed = body.get("klines", []) if status == 200 and isinstance(body, dict) else []
+        """The RE's K-lines on one machine: closed (from stats byMachine) and open now."""
+        status, body = http("GET", f"{self.re}/api/klines/stats")
+        raw = ((body.get("byMachine") or {}).get(machine) or {}) if status == 200 and isinstance(body, dict) else {}
+        closed = sum(raw.values()) if isinstance(raw, dict) else int(raw)
+        completed = raw.get("completed", 0) if isinstance(raw, dict) else 0
         status, opened = http("GET", f"{self.re}/api/klines/open")
         open_ = [k for k in (opened.get("open", []) if isinstance(opened, dict) else []) if k.get("focal", {}).get("machine") == machine]
-        return {"closed": len(closed), "open": len(open_),
-                "completed": sum(1 for k in closed if k.get("outcome") == "completed")}
+        return {"closed": closed, "open": len(open_), "completed": completed}
 
     def by_machine(self) -> dict:
         """K-lines per machine: the store's closed counts plus those open now."""
@@ -152,6 +157,8 @@ class Voter:
         sources = body.get("sources", body) if isinstance(body, dict) else body
         latest, names = 0.0, []
         for src in sources if isinstance(sources, list) else []:
+            if (src.get("origin") == "lifecycle" or str(src.get("sensorId") or "").startswith("lifecycle.")) and not any(src.get("lastValue") or []):
+                continue
             updated, ttl = src.get("lastUpdated"), src.get("ttlMs")
             if src.get("type") == "sensor" and isinstance(updated, (int, float)) and isinstance(ttl, (int, float)):
                 if updated + ttl > time.time() * 1000:
@@ -230,12 +237,64 @@ def default_and_choose(vs: list[Voter], steps: int, count: int, report: dict) ->
     return [{"machine": m} for m in chosen]
 
 
-def self_leg(vs: list[Voter], steps: int, selection: list[dict], report: dict) -> None:
+def next_step_offset(secrets: Path, all_vs: list[Voter]) -> int:
+    """Compute a warmup step count past any step already recorded in lifecycle kline frames
+    or PE started history so repeated frame-starter runs do not collide on re-frame-key/1."""
+    url_file = secrets / "lifecycle-starter.url"
+    tok_file = secrets / "lifecycle-starter-shared.token"
+    seen_steps: list[int] = []
+    if url_file.exists() and tok_file.exists():
+        url = url_file.read_text(encoding="utf-8").strip().rstrip("/")
+        token = tok_file.read_text(encoding="utf-8").strip()
+        auth = {"authorization": f"Bearer {token}"}
+        st, body = http("GET", f"{url}/frames", extra_headers=auth)
+        if st == 200 and isinstance(body, dict):
+            kframes = [f for f in body.get("frames", [])
+                       if isinstance(f, dict) and (f.get("case") or {}).get("delimiter") == "kline"]
+            kframes.sort(key=lambda f: str(f.get("createdAt") or ""))
+            for f in kframes[-10:]:
+                fid = f.get("frameId")
+                if not fid:
+                    continue
+                fst, fbody = http("GET", f"{url}/frames/{parse.quote(str(fid), safe='')}", extra_headers=auth)
+                if fst == 200 and isinstance(fbody, dict):
+                    ostep = ((fbody.get("kline") or {}).get("open") or {}).get("step")
+                    if isinstance(ostep, int):
+                        seen_steps.append(ostep)
+                    cstep = ((fbody.get("close") or {}).get("step"))
+                    if isinstance(cstep, int):
+                        seen_steps.append(cstep)
+    for v in all_vs:
+        for e in (v.started().get("last") or []):
+            if isinstance(e, dict) and isinstance(e.get("step"), int):
+                seen_steps.append(e["step"])
+    return (max(seen_steps) + 2) if seen_steps else 0
+
+
+def advance_warmup(vs: list[Voter], selection: list[dict], warmup: int) -> None:
+    """Advance RE steps past prior frame steps with starter off, then flush open selected K-lines."""
+    if warmup <= 0:
+        return
+    for _ in range(warmup):
+        for v in vs:
+            v.push()
+    for _ in range(4):
+        if not any(v.machine_klines(e["machine"])["open"] > 0 for v in vs for e in selection):
+            break
+        for v in vs:
+            v.push()
+
+
+def self_leg(vs: list[Voter], steps: int, selection: list[dict], report: dict, warmup: int = 0) -> None:
     per: dict[str, dict] = {}
     quiesce(vs)
     for v in vs:
         v.failures.extend(f"{v.id}: {p}" for p in reset_pair(post, v.re, v.pe, v.id))
         v.capture(True)
+        v.role("off")
+        v.select([])
+    advance_warmup(vs, selection, warmup)
+    for v in vs:
         status, body = v.select(selection)
         v.check(status == 200, f"frameSelect -> {status} {str(body)[:200]}")
         status, body = v.role("self")
@@ -272,11 +331,16 @@ def self_leg(vs: list[Voter], steps: int, selection: list[dict], report: dict) -
         vs[0].failures.append("self: voters differ: " + json.dumps(per, sort_keys=True)[:1200])
 
 
-def oracle_leg(vs: list[Voter], steps: int, selection: list[dict], report: dict) -> None:
+def oracle_leg(vs: list[Voter], steps: int, selection: list[dict], report: dict, warmup: int = 0) -> None:
     oracle, delegates = vs[0], vs[1:]
     quiesce(vs)
     for v in vs:
         v.failures.extend(f"{v.id}: {p}" for p in reset_pair(post, v.re, v.pe, v.id))
+        v.capture(True)
+        v.role("off")
+        v.select([])
+    advance_warmup(vs, selection, warmup)
+    for v in vs:
         v.select(selection)
     status, body = oracle.role("oracle")
     if not oracle.check(status == 200, f"frameStarter oracle -> {status} {str(body)[:200]}"):
@@ -288,9 +352,8 @@ def oracle_leg(vs: list[Voter], steps: int, selection: list[dict], report: dict)
     for _ in range(steps):
         for v in vs:
             v.push()
-    after = {v.id: v.settled() for v in vs}
-    d_or = delta(after[oracle.id], before[oracle.id])
-    d_dl = {d.id: delta(after[d.id], before[d.id]) for d in delegates}
+    d_dl = {d.id: delta(d.settled(), before[d.id]) for d in delegates}
+    d_or = delta(oracle.settled(), before[oracle.id])
     report["oracle"] = {"oracle": oracle.id, "oracleCounts": d_or, "delegates": d_dl}
     oracle.check(d_or.get("errors") == 0, f"{d_or.get('errors')} oracle error(s)")
     oracle.check(d_or.get("divergences") == 0, f"{d_or.get('divergences')} divergence(s)")
@@ -345,19 +408,24 @@ def main() -> int:
     secrets = Path(os.environ.get("RE_SECRETS_DIR") or Path.home() / ".reality-engine" / "secrets") / "RealityEngine_CI"
     if not (secrets / "lifecycle-starter.url").exists() or not (secrets / "lifecycle-starter-shared.token").exists():
         return skip(f"no lifecycle address or shared starter key in {secrets}: the universe was started without --assets")
-    vs = [Voter(by_runtime[rt]) for rt in VOTERS]
-    if any(v.started().get("role") is None for v in vs):
+    extra = [i for i in voters(doc.get("instances", []))
+             if i.get("runtime") not in VOTERS and i.get("re_url") and i.get("pe_url")]
+    all_vs = [Voter(by_runtime[rt]) for rt in VOTERS] + [Voter(i) for i in extra]
+    self_vs = [v for v in all_vs if v.uuid and (secrets / f"lifecycle-starter-{v.uuid}.token").exists()]
+    if any(v.started().get("role") is None for v in all_vs):
         return skip("a voter's PE does not serve GET /api/frames/started")
     try:
-        refusals(vs, report)
-        selection = default_and_choose(vs, args.steps, args.machines, report)
+        refusals(all_vs, report)
+        selection = default_and_choose(self_vs, args.steps, args.machines, report)
         if selection:
-            self_leg(vs, args.steps, selection, report)
-            oracle_leg(vs, args.steps, selection, report)
+            warmup = next_step_offset(secrets, all_vs)
+            report["warmupSteps"] = warmup
+            self_leg(self_vs, args.steps, selection, report, warmup=warmup)
+            oracle_leg(all_vs, args.steps, selection, report, warmup=next_step_offset(secrets, all_vs))
     finally:
-        for v in vs:
+        for v in all_vs:
             v.restore()
-    failures = [f for v in vs for f in v.failures]
+    failures = [f for v in all_vs for f in v.failures]
     report["failures"] = failures
     report["result"] = "pass" if not failures else "fail"
     args.out.write_text(json.dumps(report, indent=2) + "\n")

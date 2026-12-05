@@ -82,6 +82,7 @@ CORPUS=""
 PORT=""
 PE_PORT=""
 OUT=""
+STAGES_CSV=""
 BUILD=true
 MQTT_BROKER_URL="${MQTT_BROKER_URL:-mqtt://yuma.lateraledge.cloud:1883}"
 
@@ -95,6 +96,7 @@ while [ $# -gt 0 ]; do
     --port) PORT="$2"; shift 2 ;;
     --pe-port) PE_PORT="$2"; shift 2 ;;
     --out) OUT="$2"; shift 2 ;;
+    --stages) STAGES_CSV="$2"; shift 2 ;;
     --no-build) BUILD=false; shift ;;
     --mqtt-broker-url) MQTT_BROKER_URL="$2"; shift 2 ;;
     -h|--help) sed -n '2,60p' "${BASH_SOURCE[0]}"; exit 0 ;;
@@ -215,6 +217,8 @@ print(urllib.parse.urlsplit(i["re_url"]).hostname)' "$OUT/universe-registry.json
   FS_ID="$ID" FS_RUNTIME="$RUNTIME" FS_REPO="$F_REPO" FS_CI_DIR="$CI_DIR" FS_CORPUS="$CORPUS"
   FS_WIDTH="$WIDTH" FS_PORT="$PORT" FS_PE_PORT="$PE_PORT" FS_UUID="$UUID" FS_HOST="$HOST_IP"
   FS_URL_HOST=127.0.0.1 FS_LOG_DIR="$OUT"
+  FS_REGISTRY_URL=""
+  case "$REGISTRY" in http://*|https://*) FS_REGISTRY_URL="$REGISTRY" ;; esac
 }
 trap 'follower_stop_pids ${FS_PE_PID:+"$FS_PE_PID"} ${FS_RE_PID:+"$FS_RE_PID"} ${FS_FRONT_PIDS[@]+"${FS_FRONT_PIDS[@]}"}' EXIT
 follower_start || exit 1
@@ -293,13 +297,24 @@ declare -A ROUTES=(
   [metrics-parity]="pe:GET /api/metrics"
   [snapshots]="POST /api/runtime/snapshot|GET /api/runtime/snapshots|POST /api/runtime/restore|POST /api/runtime/snapshots/nearest"
   [kline-boundaries]="GET /api/klines|GET /api/klines/open|pe:GET /api/isre-composition"
+  [redeploy]="POST /api/machines/:id/prepare|POST /api/machines/:id/swap|GET /api/machines/:id/prepared|pe:POST /api/machines/:id/mutation"
+  [frame-starter]="pe:GET /api/frames/started|pe:POST /api/frames/requests"
   [mqtt-yuma]="pe:POST /api/mqtt/enable|pe:GET /api/mqtt/status|pe:POST /api/mqtt/disable"
 )
 # mqtt-yuma runs last: it leaves each PE holding the broker's sensors, which
 # every instance then holds alike.
 STAGES=(machine-set engine-process machine-output export engine-config arbitration-retention
         trajectory pe-step-contract reset-contract
-        escalation-dispatch arbiter metrics-parity snapshots kline-boundaries mqtt-yuma)
+        escalation-dispatch arbiter metrics-parity snapshots kline-boundaries
+        redeploy frame-starter mqtt-yuma)
+
+if [ -n "$STAGES_CSV" ]; then
+  IFS=',' read -r -a _REQ_STAGES <<< "$STAGES_CSV"
+  for _req in "${_REQ_STAGES[@]}"; do
+    [ -n "${ROUTES[$_req]:-}" ] || { echo "follower-conformance.sh: unknown stage '$_req'" >&2; exit 2; }
+  done
+  STAGES=("${_REQ_STAGES[@]}")
+fi
 
 # escalation-dispatch requires a RED escalation on the corpora that carry the
 # escalation trio, as regression-test.sh does.
@@ -346,6 +361,11 @@ PY
 )"; then MQTT_SKIP="broker $MQTT_BROKER_URL not responding within 10s ($why)"; fi ;;
 esac
 [ -z "$MQTT_SKIP" ] || SKIP[mqtt-yuma]="$MQTT_SKIP"
+[ -f "$CORPUS/../domains/mutation-bus-allocation.json" ] || SKIP[redeploy]="corpus has no domains/mutation-bus-allocation.json"
+_FS_SECRETS="${RE_SECRETS_DIR:-$HOME/.reality-engine/secrets}/RealityEngine_CI"
+if [ ! -f "$_FS_SECRETS/lifecycle-starter.url" ] || [ ! -f "$_FS_SECRETS/lifecycle-starter-shared.token" ]; then
+  SKIP[frame-starter]="no lifecycle-starter address or shared key in $_FS_SECRETS (started without --assets)"
+fi
 
 # mqtt_yuma <registry> <report>: test-mqtt-yuma.sh on every PE the instance data
 # names, then disable every bridge it enabled and delete the mqtt: sensors it
@@ -414,6 +434,10 @@ run_stage() {  # run_stage <stage> <registry> <report>
       --repo "cpp=$CI_DIR/../RealityEngine_CPP" --repo "lsp=$CI_DIR/../RealityEngine_LSP" \
       --repo "scala=$CI_DIR/../RealityEngine_Scala" --repo "$RUNTIME=$F_REPO" \
       --out "$report" ;;
+    redeploy) python3 "$CI_DIR/scripts/regression-redeploy.py" \
+      --registry "$registry" --corpus "$CORPUS" --out "$report" ;;
+    frame-starter) python3 "$CI_DIR/scripts/regression-frame-starter.py" \
+      --registry "$registry" --out "$report" ;;
     mqtt-yuma) mqtt_yuma "$registry" "$report" ;;
   esac
 }

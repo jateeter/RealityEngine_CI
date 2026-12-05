@@ -259,6 +259,8 @@ class Voter:
         sources = body.get("sources", body) if isinstance(body, dict) else body
         latest, names = 0.0, []
         for src in sources if isinstance(sources, list) else []:
+            if (src.get("origin") == "lifecycle" or str(src.get("sensorId") or "").startswith("lifecycle.")) and not any(src.get("lastValue") or []):
+                continue
             updated, ttl = src.get("lastUpdated"), src.get("ttlMs")
             if src.get("type") == "sensor" and isinstance(updated, (int, float)) and isinstance(ttl, (int, float)):
                 if updated + ttl > time.time() * 1000:
