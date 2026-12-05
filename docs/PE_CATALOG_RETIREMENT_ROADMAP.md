@@ -52,6 +52,38 @@ All three tracks build against this phase's text, so it lands first.
 **Exit:** the SURFACE_SPEC PR is merged, OpenAPI is regenerated
 (`scripts/audit-docs.sh`), and the two measurements are recorded.
 
+**Status, 2026-12-03:** done on branch `option-a-phase0`, pending merge.
+- SURFACE_SPEC 1.3.0 specifies the merge-entry facts, the step's `corpus`,
+  `klines` and `redeployed`, re-deployment, the frame starter, the cache's
+  status fields and `re-source-kinds/3`.
+- K-lines opened per step: regression 19.5, full corpus 836 (plan, "Open
+  questions"). The full-corpus figure makes C2's load gate an owner question.
+- Edit paths: none applies mid-step (owner), but Scala can run a step between
+  the remove and the add of one edit, and the voters differ on activity and
+  K-lines after an edit (SURFACE_SPEC, "Today's edit paths").
+- Decisions phase 0 made where the plan was silent, each open to the owner:
+  the RE's `prepare` route and `GET /api/machines/:id/prepared`; `:id`
+  accepting the corpus name; the Source id (`mutation-` + 16 hex of the name's
+  SHA-256); the `"bus"` key binding a CES to a `mutation-bus` edge; a machine
+  without a notification cell refused with `409`; "changed CES" meaning a
+  different RFC 8785 form of its sequence JSON; the `/api/frames/requests`
+  body and verdicts.
+
+## Progress, 2026-12-04
+
+| Phase | State |
+|---|---|
+| A1 | Done on the three voters (RealityEngine_CPP#239, RealityEngine_LSP#231, RealityEngine_Scala#251, drafts). 3-of-3 on the regression corpus by probe; the regression comparison is RealityEngine_CI#985 |
+| A2, A4 | Done together on the three voters, in the same PRs. Dispatch ledger and ISRE identical to main's on the same drive; C++ full-corpus push 1.24 s → 0.46 s. Not yet run: the parity loop and the Scala soak |
+| A3 | Done with B3: a Source that fires drops its machine's cache entry; until B1 the whole cache also drops when the corpus fingerprint moves |
+| A5, B4 | Done on RealityEngine_Rust#100, RealityEngine_GO#56 and Manager#394 (the TypeScript PE's half), drafts. Rust and Go agree with the voters by probe; the TypeScript PE's ledger can't be compared because main's does not repeat itself on an identical drive (pre-existing) |
+| C4 | RealityEngine_Rust#101, RealityEngine_GO#57 (with the router's encoded-slash fix) and the TypeScript PE on Manager#395. By the same probe: Rust and Go open 594, close 583 and resume 460, the voters' counts; Rust, Go and C++ each serve as oracle to delegates of other engines with 1,188 concurrences and no divergence. The TypeScript PE's counts equal its own RE's K-line store; its drive is not the voters' (pre-existing) |
+| B1 | At load (owner, 2026-12-04): RealityEngine_Machines#450 holds the band, each machine's cell (`domains/mutation-bus-allocation.json`) and the schemas, with no machine file changed; the five engines add the edge and clearer from it, identically by probe (in their option-A PRs). Merges after the engines |
+| B2, B3 | Done on the three voters, in the same PRs; identical by probe. The `redeploy` regression stage is not written |
+| C1 | localAssetStorageStack#44 (draft): `POST /klines/frames`, firings, close and concurrences; the `starter` role with a shared key and a sole-use key per instance; a pod per instance (`ASSETS_INSTANCES`); the HMAC-signed `machine.ces.template` template id, which rule 1 verifies; observation documents at `<pod>/assets/klines/` |
+| C2 | The voters' starters on CPP, LSP and Scala `option-a-starter` (stacked on their option-A PRs); Manager's Settings › Agentic workflow and `/api/frame-starter` on Manager `option-a-starter`; `startUniverse.sh --assets` writes `ASSETS_INSTANCES`, the keys and the lifecycle's address (CI `option-a-starter-wiring`). By probe against the real lifecycle (in-process, plain HTTP, in-memory pod) on the regression corpus, 30 steps: `self` opens 594 frames, closes 583 and resumes 460 on all three voters, matching the RE's K-line store; a C++ oracle with LSP and Scala delegates records 1,188 concurrences and no divergence. Not yet exercised: the TLS lane, a real pod, Manager against a running universe, and the full corpus (the starter's queue is unbounded) |
+| C3 | The lifecycle half on localAssetStorageStack#45 (stacked on #44): a governed firing's `slaSeconds` sets the step's deadline (ACS DEFER, capped by `DEFER_MAX_MS` until Manager#388 supplies the exposure budget); at the deadline a sweep denies it (`deadline-expired`, lanes released) and parks an ASK for a reviewer who is not the preparer (`escalation-asked`, with the channel and contacts). Held by the ACS Guardian epic (#928): the exposure budget and GOV07's authenticated approver (Manager#388; the corpus contacts are emails, not WebIDs), the Rego gate (lass#40) and channel delivery |
+
 ## Track A: catalog retirement
 
 **A1. The RE facts on the voters.**

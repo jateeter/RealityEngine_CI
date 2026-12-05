@@ -62,8 +62,8 @@ never the whole catalog.
 ### The Reality Engine: three facts
 
 1. **`outputMergeTransformation` on each merge operation.** The folding
-   machine's declared transformation, as the RE applied it at that step. It
-   goes after `machineName`. Key order is part of the compared surface.
+   machine's declared transformation, as the RE applied it at that step. Key sets and
+   values are compared, not key order.
 2. **`klines` on each merge operation**: the ids of the K-lines whose final
    events asserted this output, ascending. `[]` when K-line capture is off.
 3. **`klines` on the step**, the step's K-line delta, or `null` with capture
@@ -268,7 +268,7 @@ the full corpus.
   `domains/region-allocation.json`, one element per machine.
 - A machine added at runtime takes the next free element.
 
-**What engines must support.** Besides `mutations` on perceive, a machine's notification cell lies outside its
+**What engines must support.** A machine's notification cell lies outside its
 contiguous input and output regions, but its clearer must read and write that
 cell. So a CES must be able to bind to the regions its `mutation-bus` edge
 declares, `busInputRegion` and `busOutputRegion` as published domain buses
@@ -505,6 +505,23 @@ started.
 - **Frame volume** (order, step 1). Every K-line has a frame and its pod
   writes in the initial deployment, by decision. The measurement sizes the
   lifecycle for that; it does not reopen the decision.
+
+  **Measured, 2026-12-03** (phase 0): a C++ RE with capture on, driven by the
+  corpus's own interned sources, 120 steps from boot.
+
+  | Corpus | Machines | K-lines opened per step | Store per step |
+  |---|---|---|---|
+  | regression | 28 | mean 19.5, p95 28, max 30 | 53 KB |
+  | full | 1,552 | mean 836, p50 818, p95 1,321, max 1,548 | 3.4 MB |
+
+  On the regression corpus a frame per K-line is about 20 frame starts and
+  20 closes a step, each with an observation-document write. On the full
+  corpus it is about 840 starts and as many closes a step, with an
+  observation document each: on the order of 1,700 pod writes a step per
+  starter, at the C++ full-corpus push rate of about 0.65 steps a second,
+  around 1,100 writes a second. That is the load C2's exit is gated on
+  (roadmap), and it is an owner question whether the initial deployment frames
+  the full corpus at that rate or only a subset.
 - **The point of acceptance of a machine mutation**: Manager's UI, an API
   request, or a direct call inside each engine. It decides who validates the
   mutation, and who hands it to each machine's Source. The
@@ -512,10 +529,12 @@ started.
   acceptance needs a route from the RE to that Source, which does not exist
   yet. The PE hosts the Source and carries the mutation without interpreting
   it, so the PE work does not wait on this decision.
-- **How each voter applies an edit today.** Re-deployment at a step boundary
-  is the rule now (owner, 2026-12-03). Step 2 has to find where each RE applies
-  `PUT` and `PATCH /api/machines/:id` and CES edits today, and move any that
-  applies mid-step to the boundary.
+- **How each voter applies an edit today** (phase 0, 2026-12-03). None
+  applies one inside a step (owner), and none re-deploys. The paths are in
+  SURFACE_SPEC "Re-deployment", "Today's edit paths": C++ and LSP land an edit
+  whole between two steps, while Scala can run a step between the remove and
+  the add of one `PUT` or `PATCH`; and the voters differ on what an edit does
+  to activity and K-lines. B2 replaces all three with prepare and swap.
 - **A delegate whose oracle is unreachable** records the request as
   undelivered and starts nothing (fail-closed, as the ACS decisions of
   2026-11-29 require). Whether it should fall back to `self` is not decided;
