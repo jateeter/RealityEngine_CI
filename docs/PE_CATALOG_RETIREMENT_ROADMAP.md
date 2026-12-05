@@ -262,3 +262,22 @@ linking #972:
 - C2: 1 per voter PE, 1 in Manager and 1 here.
 
 C3 already has its issues (#388, #40).
+
+## Status, 2026-12-05
+
+All five remaining gaps identified after `RealityEngine_CI#972` / Regression Run 4 (`20261205T064817Z`, 30/30) were closed on branch `option-a-roadmap-gaps`:
+
+1. **Phase 0 OpenAPI & follower surface records:**
+   - Added all 8 Option A routes (`POST /api/machines/:id/prepare`, `POST /api/machines/:id/swap`, `GET /api/machines/:id/prepared`, `POST /api/machines/:id/mutation`, `GET/PUT /api/frame-starter`, `POST /api/frames/requests`, `GET /api/frames/started`) to `SURFACE_SPEC.md` and `scripts/openapi/generate.py`, regenerated all 7 OpenAPI YAML specs and 10 mirrors (`RealityEngine_CI@18af485`, `RealityEngine_CPP@728da69`, `RealityEngine_LSP@b151b2a`, `RealityEngine_Manager@d396427`), and verified `bash scripts/audit-docs.sh` cleanly (`RE: 85`, `PE: 50`, `Manager: 10`, all 9 specs valid, mirrors match).
+   - Updated `RealityEngine_Rust@7ebb775` (vendored 157 routes, updated `conformance/surface-status.json` for `PE POST /api/machines/:id/mutation`; `scripts/validate.sh` passed: R0 99 unit tests, R1 56 corpus + 157 surface routes) and `RealityEngine_GO@7eda2eb` (implemented 6 Option A handlers + `internal/surface/status.go`; vendored 157 routes; `go test -race ./...` passed).
+2. **B2 / B3 / A3 re-deployment assertions (`scripts/regression-redeploy.py`, `RealityEngine_CI@278a081`):**
+   - Strengthened `regression-redeploy.py` with: `409` unprepared-digest swap refusal check (`unpreparedSwapRefusal`), `/api/isre-composition` 3-of-3 comparison with `mutation-<16hex>` and clearer feedback records (`isreComposition`, taxonomy `re-source-kinds/2`), multi-sequence mutation + last-sequence removal + restore (`Arbitration Provider Target`, live counts `3 -> 2 -> 3`), and PE `bindingCache` invalidation across swap (`OpenClaw Completion E2E`: `GET /api/dispatch/ledger` updated `openclaw_e2e_agent -> openclaw_e2e_agent_redeployed` at step `k+1`). Verified live 3-of-3 across `cpp-1`, `lsp-1`, `scala-1` (`0` failures).
+3. **B4 & C4 follower conformance (`scripts/follower-conformance.sh`, `scripts/regression-frame-starter.py`, `RealityEngine_CI@278a081`):**
+   - Wired `redeploy` and `frame-starter` into `follower-conformance.sh`, exported `RE_REGISTRY_URL` for follower PE delegate lookup in `scripts/lib/follower-instance.sh`, fixed `/api/klines/stats` `byMachine` lookup, persistent `lifecycle.*` lane `quiesce()` handling, and step-offset warmup in `regression-frame-starter.py`, and verified live on TLS against both `rust-1` (`redeploy: agrees`, `frame-starter: agrees`, 30 oracle concurrences, 0 errors) and `go-1` (`redeploy: agrees`, `frame-starter: agrees`, 30 oracle concurrences, 0 errors).
+4. **A1 / A4 full-corpus verification (`1,552` machines, native TLS universe):**
+   - Verified `1,552/1,552` machines loaded across `cpp-1`, `lsp-1`, `scala-1` and 3-of-3 A1 step facts agreement (`outputMergeTransformation`, `klines`, `corpus.fingerprint: c399d52a38aad3904579255f94b820de7efb674cf5f6807d552cb8ccc4feb526`) over 5 aligned pushes.
+   - Measured C++ full-corpus `POST /api/push` latency over 20 pushes (`0` errors): min `306.58 ms`, median `406.90 ms`, mean `408.57 ms`, p95 `497.83 ms`, max `504.86 ms`.
+   - Ran a 5-minute Scala full-corpus soak (`100` pushes over `300.0 s` @ 3s interval, `0` errors, `0` health failures): min `268.97 ms`, median `352.95 ms`, mean `352.26 ms`, p95 `409.74 ms`, max `426.98 ms`; Scala RE RSS stayed bounded (`2,927,680 KB` start -> `2,843,968 KB` end, max `3,001,216 KB`) and Scala PE RSS stabilized within `-Xmx3g` (`1,355,200 KB` start -> `2,976,992 KB` end, max `2,977,984 KB`).
+   - Launched the incremental 1,552-machine parity sweep via `scripts/test-corpus-parity-loop.sh --stop-on-fail --report-dir /tmp/re-corpus-parity`.
+5. **Remaining out-of-scope Track C work:**
+   - `C3` (deadlines and escalation) remains tracked under the ACS Guardian epic (`#928`: `RealityEngine_Manager#388`, `localAssetStorageStack#40`), outside Option A.
