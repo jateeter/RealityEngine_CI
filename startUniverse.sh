@@ -2749,6 +2749,33 @@ fi
 ASSETS_LIFECYCLE_URL=""
 ASSETS_ENGINE_TOKEN_FILE=""
 ASSETS_STAMP="$CI_DIR/.universe-assets"
+# The PEs' frame-starter material (RealityEngine_CI#972, option A C2;
+# SURFACE_SPEC "Frame starter"): the shared key an oracle holds, each
+# instance's sole-use key, and the lifecycle's address, written where every PE
+# reads them at use time ($RE_SECRETS_DIR/RealityEngine_CI/), 0600. A PE's role
+# stays off until it is set (Visualizer Settings › Agentic workflow, or
+# PE_FRAME_STARTER); a key here starts nothing by itself.
+write_frame_starter_keys() {
+    local dir="$1" lass_secrets="$RE_SECRETS_DIR/localAssetStorageStack"
+    ( umask 077
+      grep '^STARTER_TOKEN=' "$lass_secrets/service.env" | cut -d= -f2- | tr -d '\n' > "$dir/lifecycle-starter-shared.token"
+      printf '%s\n' "$ASSETS_LIFECYCLE_URL" > "$dir/lifecycle-starter.url" )
+    [ -s "$dir/lifecycle-starter-shared.token" ] || die "Asset storage: no STARTER_TOKEN in $lass_secrets/service.env (up.js makes it)"
+    python3 - "$lass_secrets/starter-tokens.json" "$dir" <<'PYEOF' || die "Asset storage: the instances' starter keys could not be written"
+import json, os, sys
+held, out = sys.argv[1:]
+keys = json.load(open(held)) if os.path.exists(held) else {}
+for uuid, key in keys.items():
+    path = os.path.join(out, f"lifecycle-starter-{uuid}.token")
+    fd = os.open(path + ".tmp", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        f.write(key + "\n")
+    os.replace(path + ".tmp", path)
+print(f"{len(keys)} instance key(s)")
+PYEOF
+    ok "Asset storage: frame-starter keys in $dir (every PE starts with its starter off)"
+}
+
 start_asset_stack() {
     [ -d "$LASS_DIR" ] || die "--assets: localAssetStorageStack not found at $LASS_DIR"
     command -v node >/dev/null 2>&1 || die "--assets needs Node"
@@ -2765,6 +2792,27 @@ start_asset_stack() {
     else
         warn "Asset storage: RE_TLS is off, so the lifecycle's engine link stays unwired (rule 7 'unchecked', lanes not sent)"
     fi
+    # Each engine instance gets a pod of its own and a sole-use frame-starter
+    # key (RealityEngine_CI#972, option A C2; owner, 2026-12-04): up.js reads
+    # the instances, {"<id>": "<instance uuid>"}, from the instance registry
+    # as it stands. A sandbox replica never joins it, so it gets neither.
+    local assets_instances
+    assets_instances="$(re_secrets_repo_dir RealityEngine_CI)/assets-instances.json"
+    python3 - "$REGISTRY_FILE" "$assets_instances" <<'PYEOF'
+import json, os, sys
+registry, out = sys.argv[1:]
+try:
+    instances = json.load(open(registry)).get("instances", [])
+except (OSError, ValueError):
+    instances = []
+table = {i["id"]: i["instance_uuid"] for i in instances if i.get("instance_uuid")}
+tmp = out + ".tmp"
+with open(tmp, "w") as f:
+    json.dump(table, f, indent=2, sort_keys=True)
+    f.write("\n")
+os.replace(tmp, out)
+PYEOF
+    registry_env+=(ASSETS_INSTANCES="$assets_instances")
     info "Asset storage: starting assets-css, assets-dokieli and the lifecycle API"
     # The stack is its own compose project: a COMPOSE_PROJECT_NAME meant for
     # this repo's stacks would put it in theirs, where the next
@@ -2793,6 +2841,7 @@ start_asset_stack() {
     ( umask 077; grep '^ENGINE_TOKEN=' "$RE_SECRETS_DIR/localAssetStorageStack/service.env" | cut -d= -f2- | tr -d '\n' > "$ASSETS_ENGINE_TOKEN_FILE" )
     [ -s "$ASSETS_ENGINE_TOKEN_FILE" ] || die "Asset storage: no ENGINE_TOKEN in $RE_SECRETS_DIR/localAssetStorageStack/service.env (up.js makes it)"
     echo "$LASS_DIR" > "$ASSETS_STAMP"
+    write_frame_starter_keys "$token_dir"
     # The stack's addresses, for the PE integrations config.
     python3 - "$CI_INTEGRATIONS_CONFIG" "$LASS_DIR/runtime/registry.json" <<'PYEOF'
 import json, sys

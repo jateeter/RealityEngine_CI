@@ -434,13 +434,15 @@ def cmd_up(args: argparse.Namespace) -> int:
                       "--instance-uuid", replica)
     mine, harness = kline_restart.pki("paths", cert_name), kline_restart.pki("paths", "harness")
     port = kline_restart.free_port()
-    env = {k: v for k, v in os.environ.items() if not k.startswith(PROVIDER_ENV)}
+    env = {k: v for k, v in os.environ.items() if not k.startswith(PROVIDER_ENV) and k not in ("PE_FRAME_STARTER", "PE_FRAME_ORACLE")}
     env.update({"INSTANCE_UUID": replica, "INSTANCE_ID": f"sandbox-{name}",
                 "INSTANCE_CLOCK_DIR": str(instance_uuids.clock_dir()),
                 "INSTANCE_KLINE_DIR": str(state / "klines"), "INSTANCE_ISRE_DIR": str(state / "isre"),
                 "MACHINES_DIR": corpus, "VECTOR_DIMENSION": str(dimension),
                 "REALITY_ENGINE_PORT": str(port), "PORT": str(port), "RE_KLINE_CAPTURE": "1",
                 "RE_SNAPSHOT_STORE": "memory",
+                # A replica starts no frames (#972): its PE, if it ever has one, accepts only off.
+                "PE_SANDBOX": "1",
                 "RE_TLS_CERT": mine["chain"], "RE_TLS_KEY": mine["key"],
                 "RE_TLS_CA": harness["ca"], "RE_TLS_CRL": harness["crl"]})
     log = open(state / "replica.log", "w")

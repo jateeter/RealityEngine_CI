@@ -3452,6 +3452,20 @@ Implemented by the voters on their C2 branches (CPP, LSP and Scala
 |---|---|---|
 | `frameStarter` | `off` (default), `self`, `oracle`, `delegate` | `PE_FRAME_STARTER` |
 | `frameOracle` | the oracle's instance id, for a `delegate`; `null` otherwise | `PE_FRAME_ORACLE` |
+| `frameSelect` | `[{machine, sequence?}]`, the K-lines framed; `[]` (default) frames none | `PE_FRAME_SELECT` (the same JSON) |
+
+**Which K-lines are framed** (owner, 2026-12-04): none by default. A K-line is
+framed when, at its open, its focal machine is in `frameSelect` and, when the
+entry names a `sequence`, its focal sequence is that one. It keeps its frame to
+its close whatever `frameSelect` does after.
+
+**A frame is followed to its close.** The role, the oracle and the selection are
+taken when a step is queued, so a K-line's frame is decided at its open however
+late the starter's queue reaches it. A frame's firings, its `k0` resume and its
+close go with the key that opened it, whatever the role or the selection does
+after: switching a starter `off` stops new frames only. An `off` starter still
+queues steps while it follows open frames or has steps queued. A malformed `frameSelect` is
+`400 {"error": "frameSelect requires an array of {machine, sequence?}"}`.
 
 - `self` needs `lifecycle-starter-<instance uuid>.token`, and `oracle` needs
   `lifecycle-starter-shared.token`, both in `$RE_SECRETS_DIR/RealityEngine_CI/`
@@ -3462,7 +3476,8 @@ Implemented by the voters on their C2 branches (CPP, LSP and Scala
   frames"}`. The lifecycle refuses a sandbox-lane UUID as well.
 - A `delegate` without `frameOracle` is `409 {"error": "a delegate needs
   frameOracle"}`.
-- The answer adds `"frameStarter"` and `"frameOracle"`, the values in force.
+- The answer adds `"frameStarter"`, `"frameOracle"` and `"frameSelect"`, the
+  values in force.
 
 **The lifecycle's address**: `LIFECYCLE_URL`, else
 `$RE_SECRETS_DIR/RealityEngine_CI/lifecycle-starter.url`, read at use.
@@ -3507,21 +3522,29 @@ delegate resolved through the instance registry:
 
 ```json
 { "key": "<re-frame-key/1 hex>", "kline": "<id>", "instance": "<uuid>",
+  "machine": "<focal machine>" | null, "sequence": "<focal sequence>" | null,
   "step": k, "event": "opened" | "firing" }
 ```
 
-It answers `{"success": true, "frame": "<frame id>" | null, "verdict":
-"concurrence" | "divergence" | "pending"}`. An `opened` request whose key the
+A delegate sends only its selected K-lines: `opened` with the K-line's machine
+and sequence, and `firing` for a K-line it sent as `opened`. It answers
+`{"success": true, "frame": "<frame id>" | null, "verdict":
+"concurrence" | "divergence" | "pending" | "untracked"}`. An `opened` K-line
+outside the oracle's own `frameSelect` is `untracked`, answered at once and
+never held. An `opened` request whose key the
 oracle has opened is recorded with the lifecycle
 (`POST /frames/:id/concurrences`), which gives the verdict. A key the oracle has
 not opened yet is `pending`, settled when its own step opens it. A `firing` is
 `pending`: the oracle's own firing governs. A PE that is not an oracle answers
 `409`. The lifecycle refuses a sandbox-lane UUID.
 
-**`GET /api/frames/started`**: `{"role", "oracle", "started", "resumed",
+**`GET /api/frames/started`**: `{"role", "oracle", "select", "started", "resumed",
 "closed", "concurrences", "divergences", "undelivered", "pending", "errors",
-"last": [ … ]}`, the counts since boot and the last 64 starts, newest last.
-`errors` counts the lifecycle calls that did not answer as specified. A delegate whose oracle
+"queued", "open", "last": [ … ]}`, the counts since boot and the last 64 starts,
+newest last. `errors` counts the lifecycle calls that did not answer as
+specified (each is logged with the lifecycle's answer). `queued` is the steps
+waiting or in progress, so a caller waits for `queued` 0 rather than for the
+counts to stop moving; `open` is the frames this PE follows now. A delegate whose oracle
 does not answer counts the request `undelivered` and starts nothing: it does not
 fall back to `self`.
 

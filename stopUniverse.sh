@@ -541,6 +541,9 @@ stop_asset_stack() {
     else fail "asset storage compose down failed — containers may still be running"; fi
   fi
   rm -f "$stamp"
+  # The lifecycle's address for the PEs' frame starters goes with the stack;
+  # the starter keys stay, as a key once issued is kept (#972).
+  rm -f "${RE_SECRETS_DIR:-$HOME/.reality-engine/secrets}/RealityEngine_CI/lifecycle-starter.url"
 }
 
 REGRESSION_RELEASE_PROJECT="${REGRESSION_RELEASE_PROJECT:-re-regression}"
