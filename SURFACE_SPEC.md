@@ -2031,18 +2031,13 @@ atomic pointer swap, and announced through the ISRE of the next step. The
 design and its reasoning are in `docs/PE_CATALOG_RETIREMENT.md`, "Runtime edits
 are re-deployments"; this section is the contract.
 
-```
-PE   POST /api/machines/:id/mutation    {"form": {...}}   → the RE prepares it; announced at the next step
-RE   POST /api/machines/:id/prepare     {"form": {...}}   → held under its digest, off the step path
-RE   POST /api/machines/:id/swap        {"digest": "…"}   → synchronized and swapped in, between steps
-RE   GET  /api/machines/:id/prepared                      → the digests held
-```
+| Method | Path | CPP | LSP | Scala |
+|--------|------|-----|-----|-------|
+| POST | `/api/machines/:id/prepare` | ✓ | ✓ | ✓ |
+| POST | `/api/machines/:id/swap` | ✓ | ✓ | ✓ |
+| GET | `/api/machines/:id/prepared` | ✓ | ✓ | ✓ |
 
-Specified, not yet implemented (roadmap phases B2 and B3). They join the route
-tables, and so the generated OpenAPI, as the voters implement them. Until then
-a runtime answers them `unsupported` ("An unimplemented route answers
-`unsupported`"). In each, `:id` is the machine's id or its corpus `name`, so a
-caller addresses the same machine on every voter without the per-runtime id.
+Implemented by the voters (roadmap phases B2 and B3, #972). In each, `:id` is the machine's id or its corpus `name`, so a caller addresses the same machine on every voter without the per-runtime id. See `POST /api/machines/:id/mutation` under the PE surface for the PE entry point.
 
 #### Today's edit paths *(phase 0 survey, 2026-12-03)*
 
@@ -2512,6 +2507,8 @@ surface's "Cloneable machines". Manager's instantiation component calls them
 | GET | `/api/engine/:id/config/:control` | ✓ |
 | PUT | `/api/engine/:id/config/:control` | ✓ |
 | DELETE | `/api/engine/:id/config/:control` | ✓ |
+| GET | `/api/frame-starter` | ✓ |
+| PUT | `/api/frame-starter` | ✓ |
 
 The external face of the `/api/engine/config` pathway specified in the RE
 section above. Semantics are that section's, unchanged — including `DELETE`
@@ -3184,6 +3181,7 @@ and allowed (above). No machine repeats an event id within one CES.
 | Method | Path | CPP | LSP | Scala |
 |--------|------|-----|-----|-------|
 | GET | `/api/machines` | ✓ | ✓ | ✓ |
+| POST | `/api/machines/:id/mutation` | ✓ | ✓ | ✓ |
 
 ### Integrations
 
@@ -3438,13 +3436,10 @@ starts, what each frame carries, how a frame continues and closes) are
 authoritative in `docs/CONTINUATIONS_APPROVAL_CHAIN.md` 1.2.0, "Frames started
 by a Perception Engine"; this is the PE's surface.
 
-```
-POST /api/frames/requests   a delegate's frame request, served by the oracle
-GET  /api/frames/started    the starter's role and counts
-```
-
-Implemented by the voters on their C2 branches (CPP, LSP and Scala
-`option-a-starter`); they join the PE route table when those merge.
+| Method | Path | CPP | LSP | Scala |
+|--------|------|-----|-----|-------|
+| POST | `/api/frames/requests` | ✓ | ✓ | ✓ |
+| GET | `/api/frames/started` | ✓ | ✓ | ✓ |
 
 **Controls**, through `PATCH /api/config` beside `isreCapture`, and at boot:
 

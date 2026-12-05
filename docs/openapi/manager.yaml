@@ -297,6 +297,42 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
       operationId: delete_api_engine_id_config_control
+  /api/frame-starter:
+    get:
+      tags:
+      - Configuration
+      summary: Read frameStarter, frameOracle and frameSelect across registered PEs
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Object'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      operationId: get_api_frame_starter
+    put:
+      tags:
+      - Configuration
+      summary: Set frameStarter, frameOracle and frameSelect across registered PEs
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Object'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      operationId: put_api_frame_starter
 components:
   parameters:
     MachineId:

@@ -61,6 +61,9 @@ SUMMARIES: dict[str, str] = {
     "GET:/api/engine/{id}/config/{control}":                   "Read one control on the named engine",
     "PUT:/api/engine/{id}/config/{control}":                   "Set one control on the named engine",
     "DELETE:/api/engine/{id}/config/{control}":                "Restore one control on the named engine to its declared default",
+    # Manager (external) — frame starter (#972 C2)
+    "GET:/api/frame-starter":                                  "Read frameStarter, frameOracle and frameSelect across registered PEs",
+    "PUT:/api/frame-starter":                                  "Set frameStarter, frameOracle and frameSelect across registered PEs",
     # RE — Runtime Introspection
     "GET:/api/runtime/metrics":                                "Engine and worker-pool metrics",
     "GET:/api/runtime/vector-space":                           "Perceptual-space shape and mapping version",
@@ -138,6 +141,10 @@ SUMMARIES: dict[str, str] = {
     "POST:/api/machines/{id}/checkpoints":                     "Create machine checkpoint",
     "POST:/api/machines/{machineId}/checkpoints/{cpId}/restore": "Restore machine from checkpoint",
     "DELETE:/api/machines/{machineId}/checkpoints/{cpId}":     "Delete machine checkpoint",
+    # RE — Re-deployment (#972 B2)
+    "POST:/api/machines/{id}/prepare":                         "Prepare a machine mutation off the step path, held under its digest",
+    "POST:/api/machines/{id}/swap":                            "Synchronize and atomically swap in a prepared machine form between steps",
+    "GET:/api/machines/{id}/prepared":                         "List prepared mutation digests held for a machine",
     # RE — Machine Graph
     "GET:/api/machine-graph":                                  "Machine graph — nodes and overlap edges",
     # RE — Perceptual Simulation
@@ -185,6 +192,10 @@ SUMMARIES: dict[str, str] = {
     "POST:/api/sensors/{sensorId}":                            "Ingest a sensor reading",
     # PE — Signals
     "POST:/api/signals":                                       "Ingest a signal batch",
+    # PE — Re-deployment & Frame starter (#972)
+    "POST:/api/machines/{id}/mutation":                        "Stage a machine mutation on the RE and announce it via the machine's mutation Source",
+    "POST:/api/frames/requests":                               "Handle a delegate's K-line frame request on an oracle PE",
+    "GET:/api/frames/started":                                 "Read frame starter role, selection, counters and recent starts",
     # PE — Integrations
     "GET:/api/integrations/status":                            "All integration provider status",
     "POST:/api/integrations/completions":                      "Request AI completion from configured provider",
