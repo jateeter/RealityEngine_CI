@@ -201,6 +201,9 @@ follower_start() {
         if [ -n "${FS_PE_UUID:-}" ]; then
             export PE_INSTANCE_UUID="$FS_PE_UUID" INSTANCE_CLOCK_DIR="$clock_dir"
         fi
+        if [ -n "${FS_REGISTRY_URL:-}" ]; then
+            export RE_REGISTRY_URL="$FS_REGISTRY_URL"
+        fi
         exec nohup env ${tls_env[@]+"${tls_env[@]}"} ${bind_env[@]+"${bind_env[@]}"} INSTANCE_ID="$FS_ID" PERCEPTION_ENGINE_PORT="$pe_listen" \
             RE_URL="$scheme://127.0.0.1:$FS_PORT" MACHINES_DIR="$FS_CORPUS" \
             INSTANCE_ISRE_DIR="$isre_dir" VECTOR_DIMENSION="$FS_WIDTH" \

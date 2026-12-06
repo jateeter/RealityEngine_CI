@@ -39,6 +39,8 @@ from one universe to the next.
                                              UUID is leased (stopUniverse.sh's default
                                              until release-v0.0.3, owner 2026-12-02)
     instance_uuids.py purge-kline <uuid>       the same for one instance's store
+    instance_uuids.py purge-isre [<parent>]  the same for ISRE composition stores
+    instance_uuids.py purge-isre-one <uuid>    the same for one instance's ISRE store
     instance_uuids.py docker-env <id>        allocate docker/<id> and write the env
                                              file its compose service loads;
                                              <id>/pe for its PE (<id>.pe.env)
@@ -344,6 +346,11 @@ def kline_parent() -> Path:
     return Path(os.environ.get("INSTANCE_KLINE_DIR") or clock_dir().parent / "klines")
 
 
+def isre_parent() -> Path:
+    """The ISRE composition stores' parent: INSTANCE_ISRE_DIR, else beside the clock."""
+    return Path(os.environ.get("INSTANCE_ISRE_DIR") or clock_dir().parent / "isre")
+
+
 def purge_klines(parent: Path | None = None, only: str | None = None) -> tuple[list[str], list[str]]:
     """Remove every instance's K-line store under `parent` except those in use.
 
@@ -406,6 +413,20 @@ def main(argv: list[str]) -> int:
         return 0
     if len(argv) == 2 and argv[0] == "purge-kline":
         removed, kept = purge_klines(only=argv[1])
+        for uuid in removed:
+            print("removed", uuid)
+        for uuid in kept:
+            print("kept", uuid, "(in use)")
+        return 0
+    if len(argv) in (1, 2) and argv[0] == "purge-isre":
+        removed, kept = purge_klines(Path(argv[1]) if len(argv) == 2 else isre_parent())
+        for uuid in removed:
+            print("removed", uuid)
+        for uuid in kept:
+            print("kept", uuid, "(in use)")
+        return 0
+    if len(argv) == 2 and argv[0] == "purge-isre-one":
+        removed, kept = purge_klines(parent=isre_parent(), only=argv[1])
         for uuid in removed:
             print("removed", uuid)
         for uuid in kept:

@@ -262,3 +262,37 @@ linking #972:
 - C2: 1 per voter PE, 1 in Manager and 1 here.
 
 C3 already has its issues (#388, #40).
+
+## Status, 2026-12-05
+
+All five remaining gaps identified after `RealityEngine_CI#972` / Regression Run 4 (`20261205T064817Z`, 30/30) were closed on branch `option-a-roadmap-gaps`:
+
+1. **Phase 0 OpenAPI & follower surface records:**
+   - Added all 8 Option A routes (`POST /api/machines/:id/prepare`, `POST /api/machines/:id/swap`, `GET /api/machines/:id/prepared`, `POST /api/machines/:id/mutation`, `GET/PUT /api/frame-starter`, `POST /api/frames/requests`, `GET /api/frames/started`) to `SURFACE_SPEC.md` and `scripts/openapi/generate.py`, regenerated all 7 OpenAPI YAML specs and 10 mirrors (`RealityEngine_CI@18af485`, `RealityEngine_CPP@728da69`, `RealityEngine_LSP@b151b2a`, `RealityEngine_Manager@d396427`), and verified `bash scripts/audit-docs.sh` cleanly (`RE: 85`, `PE: 50`, `Manager: 10`, all 9 specs valid, mirrors match).
+   - Updated `RealityEngine_Rust@7ebb775` (vendored 157 routes, updated `conformance/surface-status.json` for `PE POST /api/machines/:id/mutation`; `scripts/validate.sh` passed: R0 99 unit tests, R1 56 corpus + 157 surface routes) and `RealityEngine_GO@7eda2eb` (implemented 6 Option A handlers + `internal/surface/status.go`; vendored 157 routes; `go test -race ./...` passed).
+2. **B2 / B3 / A3 re-deployment assertions (`scripts/regression-redeploy.py`, `RealityEngine_CI@278a081`):**
+   - Strengthened `regression-redeploy.py` with: `409` unprepared-digest swap refusal check (`unpreparedSwapRefusal`), `/api/isre-composition` 3-of-3 comparison with `mutation-<16hex>` and clearer feedback records (`isreComposition`, taxonomy `re-source-kinds/2`), multi-sequence mutation + last-sequence removal + restore (`Arbitration Provider Target`, live counts `3 -> 2 -> 3`), and PE `bindingCache` invalidation across swap (`OpenClaw Completion E2E`: `GET /api/dispatch/ledger` updated `openclaw_e2e_agent -> openclaw_e2e_agent_redeployed` at step `k+1`). Verified live 3-of-3 across `cpp-1`, `lsp-1`, `scala-1` (`0` failures).
+3. **B4 & C4 follower conformance (`scripts/follower-conformance.sh`, `scripts/regression-frame-starter.py`, `RealityEngine_CI@278a081`):**
+   - Wired `redeploy` and `frame-starter` into `follower-conformance.sh`, exported `RE_REGISTRY_URL` for follower PE delegate lookup in `scripts/lib/follower-instance.sh`, fixed `/api/klines/stats` `byMachine` lookup, persistent `lifecycle.*` lane `quiesce()` handling, and step-offset warmup in `regression-frame-starter.py`, and verified live on TLS against both `rust-1` (`redeploy: agrees`, `frame-starter: agrees`, 30 oracle concurrences, 0 errors) and `go-1` (`redeploy: agrees`, `frame-starter: agrees`, 30 oracle concurrences, 0 errors).
+4. **A1 / A4 full-corpus verification (`1,552` machines, native TLS universe):**
+   - Verified `1,552/1,552` machines loaded across `cpp-1`, `lsp-1`, `scala-1` and 3-of-3 A1 step facts agreement (`outputMergeTransformation`, `klines`, `corpus.fingerprint: c399d52a38aad3904579255f94b820de7efb674cf5f6807d552cb8ccc4feb526`) over 5 aligned pushes.
+   - Measured C++ full-corpus `POST /api/push` latency over 20 pushes (`0` errors): min `306.58 ms`, median `406.90 ms`, mean `408.57 ms`, p95 `497.83 ms`, max `504.86 ms`.
+   - Ran a 5-minute Scala full-corpus soak (`100` pushes over `300.0 s` @ 3s interval, `0` errors, `0` health failures): min `268.97 ms`, median `352.95 ms`, mean `352.26 ms`, p95 `409.74 ms`, max `426.98 ms`; Scala RE RSS stayed bounded (`2,927,680 KB` start -> `2,843,968 KB` end, max `3,001,216 KB`) and Scala PE RSS stabilized within `-Xmx3g` (`1,355,200 KB` start -> `2,976,992 KB` end, max `2,977,984 KB`).
+   - Launched the incremental 1,552-machine parity sweep via `scripts/test-corpus-parity-loop.sh --stop-on-fail --report-dir /tmp/re-corpus-parity`.
+5. **Remaining out-of-scope Track C work:**
+   - `C3` (deadlines and escalation) remains tracked under the ACS Guardian epic (`#928`: `RealityEngine_Manager#388`, `localAssetStorageStack#40`), outside Option A.
+
+### Parity Sweep Performance Findings & V0.0.4 Follow-ups
+
+Analyzed the incremental full-corpus parity sweep (`loop-20261205T191625Z`: `1,351` records, `1,070` `pass` covering `N=2..1,071`, `280` `non-binary`, `1` `guardrail`, `0` parity failures, `15,089` steps, `4.20 h`) and followed up on `option-a-roadmap-gaps`:
+
+1. **`bindingCache` retained until per-machine invalidation (`RealityEngine_CPP@b1d9fbd`, `RealityEngine_LSP@b77500d`, `RealityEngine_Scala@5ab629f`, `RealityEngine_Rust@156fe3a`, `RealityEngine_GO@6529a2d`, `RealityEngine_Manager@047c897`):**
+   - Removed the temporary pre-B2 whole-cache wipe on `step.corpus.fingerprint` change in favor of targeted per-machine eviction from `step.redeployed` + `mutation` source swaps, eliminating `~565k` redundant `GET /api/machines/:id` mTLS fetches across resets and corpus additions while preserving `regression-redeploy.py` A3 invalidation and cache retention 3-of-3.
+2. **Why `GET /api/engine/steps/:n/pair` stays fast (`4.4–12.0 ms/step` median):**
+   - `StepObserver.observe_push()` queries `/pair` after `POST /api/push` returns and `POST /api/perceive` commits `(ISRE(n), OSRE(n))` synchronously, yielding an `O(1)` in-memory ring read of a sparse `~73–88 KB` payload with zero wait or machine evaluation (`6.32 ms` C++, `5.79 ms` LSP, `8.81 ms` Scala overall medians).
+3. **LSP workflow bottleneck & scaling follow-ups attached to `release-v0.0.4`:**
+   - **`RealityEngine_LSP#235`:** `update-from-perceptual-space` (`src/perception.lisp`) indexes the linked list returned by `aggregate-machine-outputs` (`src/vector-aggregator.lisp`) via `(elt ps i)` in `O(dim²)` (`137.6 ms` at `dim = 16,944` vs `0.069 ms` linear — ~85% of LSP's `161.8 ms` fixed intercept).
+   - **`RealityEngine_LSP#236`:** Secondary push-path overhead (`includeMachineResults: t` on compact pushes, `write-json` key sorting + exact-rational float formatting, double-pass `yason:parse` + `normalize-json-booleans`, per-step `sb-posix:fsync` driving LSP's `+43.64 ms / +100` slope).
+   - **`RealityEngine_CI#992`:** Tracks V0.0.4 parity sweep optimizations (`bootstrapSources` `0.11 s → 2.15 s` incremental sync, LSP fixes, `RealityEngine_CPP#235`/`#236` coordination, and full-corpus re-benchmark).
+4. **Standing reset invariant (verified across all 5 REs & 6 PEs, and live 3-of-3):**
+   - Every iteration resets all resident machines strictly to `active = isInitial` (`wasJustMatched = false`, `predecessorChain` empty) and clears/prepares RE & PE state (`perceptualSpace`, `latchedEventBits`, trajectory/arbitration histories, `prepared`, `persistentVector`, `osreFold`, `test` cursors, `globalStep = 0`, contention) for step 0's initial OSRE contributions while keeping `bindingCache` warm until invalidated per machine.
