@@ -605,6 +605,7 @@ jobs:
         env:
           REGRESSION_RUN_ID: ${{ steps.regression.outputs.run_id }}
         with:
+          github-token: ${{ secrets.REPO_ACCESS_TOKEN || github.token }}
           script: |
             const fs = require('fs');
             const path = require('path');
@@ -612,17 +613,94 @@ jobs:
               parseFailingStages,
               failureSignature,
               issueTitle,
-              renderIssueBody
+              renderIssueBody,
+              collectFollowerDiffs,
+              followerDiffTitle,
+              renderFollowerDiffBody,
+              renderFollowerDiffComment,
+              partitionFailingStages
             } = await import(
               path.join(process.cwd(), 'RealityEngine_CI', 'scripts', 'lib', 'regression-issue-filer.mjs')
             );
 
             const runId = process.env.REGRESSION_RUN_ID || `gha-${context.runId}-${context.runAttempt}`;
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            const summaryPath = path.join(process.cwd(), 'RealityEngine_CI', '.regression-tests', 'runs', runId, 'summary.md');
+            const runDir = path.join(process.cwd(), 'RealityEngine_CI', '.regression-tests', 'runs', runId);
+            const summaryPath = path.join(runDir, 'summary.md');
+            const timestamp = new Date().toISOString();
             let summary = 'summary.md was not generated before the workflow failed.';
             if (fs.existsSync(summaryPath)) {
               summary = fs.readFileSync(summaryPath, 'utf8').split('\n').slice(0, 160).join('\n');
+            }
+
+            // File follower `differs` issues directly in each follower's own
+            // repository (#842) with both the voters' agreed emission and the
+            // follower / joint emission; fall back to RealityEngine_CI if
+            // cross-repo filing fails (e.g. token lacks repo scope).
+            const filedFollowerIssues = [];
+            for (const diff of collectFollowerDiffs(runDir)) {
+              if (!diff.repo) continue;
+              const fTitle = followerDiffTitle(diff.followerId, diff.differingStages);
+              try {
+                const fIssues = await github.paginate(github.rest.issues.listForRepo, {
+                  owner: context.repo.owner,
+                  repo: diff.repo,
+                  state: 'open',
+                  per_page: 100
+                });
+                const fExisting = fIssues.find((issue) => issue.title === fTitle);
+                if (fExisting) {
+                  await github.rest.issues.createComment({
+                    owner: context.repo.owner,
+                    repo: diff.repo,
+                    issue_number: fExisting.number,
+                    body: renderFollowerDiffComment({
+                      runId,
+                      runUrl,
+                      timestamp,
+                      emissions: diff.emissions
+                    })
+                  });
+                  filedFollowerIssues.push({
+                    followerId: diff.followerId,
+                    repo: diff.repo,
+                    url: fExisting.html_url
+                  });
+                } else {
+                  const created = await github.rest.issues.create({
+                    owner: context.repo.owner,
+                    repo: diff.repo,
+                    title: fTitle,
+                    body: renderFollowerDiffBody({
+                      followerId: diff.followerId,
+                      differingStages: diff.differingStages,
+                      emissions: diff.emissions,
+                      runId,
+                      runUrl,
+                      timestamp
+                    })
+                  });
+                  filedFollowerIssues.push({
+                    followerId: diff.followerId,
+                    repo: diff.repo,
+                    url: created.data.html_url
+                  });
+                }
+              } catch (err) {
+                core.warning(
+                  `Failed to file follower differs issue in ${context.repo.owner}/${diff.repo}: ${err.message}`
+                );
+              }
+            }
+
+            const allFailingStages = parseFailingStages(summary);
+            const remainingStages = partitionFailingStages(
+              allFailingStages,
+              filedFollowerIssues.map((f) => f.followerId)
+            );
+            if (remainingStages.length === 0 && filedFollowerIssues.length > 0) {
+              core.info('All failures were follower diffs filed against follower repositories.');
+              return;
             }
 
             // Key the issue on the set of failing stages, not the run id: the
@@ -630,8 +708,11 @@ jobs:
             // could never match and every failing nightly opened a new issue
             // (#229). A recurring failure (same failing stages) now updates
             // one issue; a failure with a different stage set opens a new one.
-            const signature = failureSignature(parseFailingStages(summary));
+            const signature = failureSignature(remainingStages);
             const title = issueTitle(signature);
+            const filedNote = filedFollowerIssues.length
+              ? `\n\nFollower diffs filed cross-repo:\n${filedFollowerIssues.map((f) => `- \`${f.followerId}\` → ${f.url}`).join('\n')}`
+              : '';
 
             const issues = await github.paginate(github.rest.issues.listForRepo, {
               owner: context.repo.owner,
@@ -640,33 +721,24 @@ jobs:
               per_page: 100
             });
             const existing = issues.find((issue) => issue.title === title);
-            // This run's record, on its own. Referenced by both branches below
-            // and never defined, so this step threw `ReferenceError: entry is
-            // not defined` on every regression failure — the step whose whole
-            // job is recording a failure was the one that could not run when
-            // there was one to record.
             const entry = [
               `Actions run: ${runUrl}`,
               `Run id: \`${runId}\``,
-              `Timestamp: ${new Date().toISOString()}`,
+              `Timestamp: ${timestamp}`,
               '',
               '```markdown',
-              summary,
+              `${summary}${filedNote}`,
               '```',
             ].join('\n');
             const body = renderIssueBody({
               signature,
               runId,
               runUrl,
-              timestamp: new Date().toISOString(),
-              summary,
+              timestamp,
+              summary: `${summary}${filedNote}`,
               previousBody: existing ? existing.body : undefined
             });
             if (existing) {
-              // A comment, not a body replacement. `issues.update` overwrote the
-              // body wholesale, so even if the match had worked the recurrence
-              // history would have been discarded on every hit — and knowing a
-              // failure is on its fifth night is most of its triage value.
               await github.rest.issues.createComment({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
@@ -678,10 +750,6 @@ jobs:
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 title,
-                // `body` is renderIssueBody's output — the occurrence block a
-                // later recurrence parses to carry history forward. Building a
-                // one-off body here instead left that block absent, so the
-                // first recurrence would have had nothing to accumulate onto.
                 body
               });
             }
