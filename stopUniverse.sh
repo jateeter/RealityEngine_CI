@@ -13,6 +13,7 @@
 #                     [--keep-docker]     leave the Docker stacks running
 #                     [--keep-ollama]     leave the host Ollama running
 #                     [--keep-klines]     leave the instances' K-line stores
+#                     [--keep-isre]       leave the instances' ISRE composition stores
 #                     [--help]
 #
 # A full teardown stops everything the universe uses: the native instances, the
@@ -74,6 +75,9 @@ STOP_OLLAMA=true    # --keep-ollama leaves the host Ollama running
 # touched; export to it first to keep history.
 PURGE_KLINES=true
 case "${RE_KEEP_KLINES:-}" in 1|true|yes) PURGE_KLINES=false ;; esac
+PURGE_ISRE=true
+case "${RE_KEEP_ISRE:-}" in 1|true|yes) PURGE_ISRE=false ;; esac
+case "${RE_KEEP_KLINES:-}" in 1|true|yes) PURGE_ISRE=false ;; esac
 
 for arg in "$@"; do
   case "$arg" in
@@ -85,12 +89,14 @@ for arg in "$@"; do
     --stop-docker)   STOP_DOCKER=true ;;
     --keep-docker)   STOP_DOCKER=false ;;
     --keep-ollama)   STOP_OLLAMA=false ;;
-    --keep-klines)   PURGE_KLINES=false ;;
+    --keep-klines)   PURGE_KLINES=false; PURGE_ISRE=false ;;
+    --keep-isre)     PURGE_ISRE=false ;;
     --help|-h)
       cat <<'USAGE'
 Usage: ./stopUniverse.sh [--re-engine=ai|cpp|lsp] [--pe-engine=ai|cpp|lsp]
                          [--all] [--instance=<id>] [--engines-only]
                          [--keep-docker] [--keep-ollama] [--keep-klines]
+                         [--keep-isre]
 
 Without flags, stops everything the universe uses: the engines recorded in the
 instance registry and .universe-engine-selection, the CI, localAIStack and
@@ -105,6 +111,9 @@ release install (re-regression) and the host Ollama.
                  removes them by default (owner, 2026-12-02); a store whose
                  instance is still running elsewhere is always kept, and the
                  K-line archive is never touched. Also RE_KEEP_KLINES=1.
+--keep-isre      Keep the instances' ISRE composition stores. Removed by default
+                 on stop unless still held by a running/leased instance (also
+                 implied by --keep-klines / RE_KEEP_KLINES=1). Also RE_KEEP_ISRE=1.
 --stop-docker    The default; accepted for older callers
 USAGE
       exit 0 ;;
@@ -681,6 +690,26 @@ purge_kline_stores() {
   fi
 }
 
+purge_isre_stores() {
+  if [ "$PURGE_ISRE" != true ]; then
+    info "ISRE stores: kept (--keep-isre)"
+    return 0
+  fi
+  local out
+  if ! out=$(python3 "$CI_DIR/scripts/lib/instance_uuids.py" purge-isre 2>&1); then
+    fail "ISRE stores: purge failed: $out"
+    return 0
+  fi
+  local removed kept
+  removed=$(printf '%s\n' "$out" | grep -c '^removed ' || true)
+  kept=$(printf '%s\n' "$out" | grep -c '^kept ' || true)
+  if [ "$kept" -gt 0 ]; then
+    ok "ISRE stores: removed $removed, kept $kept still in use (--keep-isre keeps them all)"
+  else
+    ok "ISRE stores: removed $removed (--keep-isre keeps them)"
+  fi
+}
+
 # ── Per-instance stop ──────────────────────────────────────────────────────
 if [ -n "$STOP_INSTANCE" ]; then
   stop_instance "$STOP_INSTANCE"
@@ -705,6 +734,7 @@ if [ "$ENGINES_ONLY" = true ]; then
   _verify_registered_pids_gone
   _report_unregistered_live_instances
   purge_kline_stores
+  purge_isre_stores
   rm -f "$CI_DIR/.universe-engine-selection"
   echo ""
   if [ "${#STOP_FAILURES[@]}" -gt 0 ]; then
@@ -766,6 +796,7 @@ _sweep_native_ports
 _verify_registered_pids_gone
 _report_unregistered_live_instances
 purge_kline_stores
+purge_isre_stores
 
 rm -f "$CI_DIR/.universe-engine-selection"
 echo ""

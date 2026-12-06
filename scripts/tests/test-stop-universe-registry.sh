@@ -227,6 +227,32 @@ printf '{"host":"127.0.0.1","instances":[],"services":{}}' > "$REG"
 set +e; out=$(RE_KEEP_KLINES=1 run_stop_with --engines-only); set -e
 check "$([ -d "$KL/$FREE_U" ] && echo kept || echo removed)" kept "RE_KEEP_KLINES=1 keeps every store"
 
+echo "ISRE composition stores are removed on stop, except one in use"
+ISRE="$STATE/isre"
+reset_isre() {
+  rm -rf "$ISRE"; mkdir -p "$ISRE/$FREE_U" "$ISRE/$LOCKED_U" "$ISRE/$LEASED_U" "$ISRE/not-a-uuid"
+  for u in "$FREE_U" "$LOCKED_U" "$LEASED_U"; do echo '{}' > "$ISRE/$u/segment-0.jsonl"; done
+  echo note > "$ISRE/README"
+}
+reset_isre
+printf '{"host":"127.0.0.1","instances":[],"services":{}}' > "$REG"
+set +e; out=$(run_stop_with --engines-only); rc=$?; set -e
+check "$rc" 0 "engines-only stop exits 0 with ISRE cleanup"
+check "$([ -d "$ISRE/$FREE_U" ] && echo kept || echo removed)" removed "an idle instance's ISRE store is removed"
+check "$([ -d "$ISRE/$LOCKED_U" ] && echo kept || echo removed)" kept "an ISRE store whose instance lock is held is kept"
+check "$([ -d "$ISRE/$LEASED_U" ] && echo kept || echo removed)" kept "an ISRE store whose UUID a starting universe leases is kept"
+check "$([ -d "$ISRE/not-a-uuid" ] && [ -f "$ISRE/README" ] && echo kept || echo removed)" kept "anything not a UUID ISRE store is left alone"
+check "$(grep -c 'ISRE stores: removed 1, kept 2 still in use' <<<"$out")" 1 "the stop says what ISRE stores it removed and kept"
+
+reset_isre
+printf '{"host":"127.0.0.1","instances":[],"services":{}}' > "$REG"
+set +e; out=$(run_stop_with --engines-only --keep-isre); set -e
+check "$([ -d "$ISRE/$FREE_U" ] && echo kept || echo removed)" kept "--keep-isre keeps every ISRE store"
+reset_isre
+printf '{"host":"127.0.0.1","instances":[],"services":{}}' > "$REG"
+set +e; out=$(RE_KEEP_ISRE=1 run_stop_with --engines-only); set -e
+check "$([ -d "$ISRE/$FREE_U" ] && echo kept || echo removed)" kept "RE_KEEP_ISRE=1 keeps every ISRE store"
+
 echo ""
 echo "stop-universe-registry: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]
