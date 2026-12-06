@@ -269,3 +269,5 @@ The standing rules are in
 `docs/ENGINEERING_CONTRACT.md`, which is
 authoritative. They are not listed or summarised here, so this file never
 falls behind the contract. Read it before changing anything here.
+
+- BACnet universe provider: `--bacnet`, `--bacnet-repo`, `--bacnet-url` and `--no-bacnet` select the independently owned `localBACnetStack`/`localBACnetSstack` simulated plant/Source provider. CI owns `scripts/build-bacnet-stack.py` and `scripts/test-bacnet-btm.py`; see `docs/BACNET_INTEGRATION.md`. Optional MCP control attachment is separate from native BACnet Source delivery and governed actuation; no full simulation/admission claim is implied.
