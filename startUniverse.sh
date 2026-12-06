@@ -57,6 +57,10 @@ LSP_DIR="$CI_DIR/../RealityEngine_LSP"
 LAS_DIR="$CI_DIR/../localAIStack"
 OCS_DIR="$CI_DIR/../localOpenClawStack"
 LASS_DIR="$CI_DIR/../localAssetStorageStack"
+# BACnet simulated plant/source provider; the existing fork has an extra S.
+BACNET_ENABLED="${BACNET_ENABLED:-false}"
+BACNET_CONNECTION_STATE=DISABLED
+source "$CI_DIR/scripts/lib/bacnet-provider.sh"
 FULL_MACHINES_DIR="$MACHINES_DIR"
 CI_INTEGRATIONS_CONFIG="$CI_DIR/config/integrations.json"
 CI_INTEGRATIONS_EXAMPLE="$CI_DIR/config/integrations.example.json"
@@ -191,6 +195,10 @@ startUniverse.sh — engine-selectable CI orchestrator
                                 written to .universe-registry-url)
   --re-engine=ai|cpp|lsp        Single-engine runtime (default: ai).  Ignored when --engines= set.
   --pe-engine=ai|cpp|lsp        Single PE runtime (default: ai).  Ignored when --engines= set.
+  --bacnet                      Register the BACnet simulated plant/source provider
+  --bacnet-repo=PATH            Override localBACnetStack/localBACnetSstack checkout
+  --bacnet-url=HTTPS_URL        Attach its optional governed agent MCP endpoint
+  --no-bacnet                   Disable BACnet provider integration
   --mqtt-broker-url=URL         MQTT broker URL for PE bridge
   --mqtt-mappings=PATH          Path to MQTT mappings JSON file
   --openclaw                    Force-start OpenClaw even if auto-detect would skip it
@@ -246,6 +254,10 @@ for arg in "$@"; do
     --engines=*)           ENGINES="${arg#*=}" ;;
     --re-engine=*)         RE_ENGINE="${arg#*=}" ;;
     --pe-engine=*)         PE_ENGINE="${arg#*=}" ;;
+    --bacnet)             BACNET_ENABLED=true ;;
+    --no-bacnet)          BACNET_ENABLED=false ;;
+    --bacnet-repo=*)      BACNET_REPO_DIR="${arg#*=}" ;;
+    --bacnet-url=*)       BACNET_MCP_URL="${arg#*=}"; BACNET_ENABLED=true ;;
     --mqtt-broker-url=*)   MQTT_BROKER_URL_OVERRIDE="${arg#*=}" ;;
     --mqtt-mappings=*)     MQTT_MAPPINGS_OVERRIDE="${arg#*=}" ;;
     --openclaw)            OPENCLAW=yes ;;
@@ -529,6 +541,7 @@ configure_healthkit_bridge_token() {
 }
 
 ensure_ci_integrations_config() {
+    bacnet_prepare || die "BACnet provider configuration/capability probe failed"
     configure_openclaw_acp_defaults
     configure_healthkit_bridge_token
     [ -f "$CI_INTEGRATIONS_EXAMPLE" ] || die "Integration registry template missing: $CI_INTEGRATIONS_EXAMPLE"
@@ -548,6 +561,16 @@ src = pathlib.Path(sys.argv[1])
 dst = pathlib.Path(sys.argv[2])
 data = json.loads(src.read_text())
 for item in data.get("integrations", []):
+    if item.get("id") == "bacnet-agent-control":
+        selected = os.environ.get("BACNET_ENABLED", "false") == "true"
+        url = os.environ.get("BACNET_MCP_URL", "") if selected else ""
+        item["enabled"] = bool(url) and os.environ.get("BACNET_CONNECTION_STATE") == "CONNECTED_NOT_BACNET_QUALIFIED"
+        item["serverUrl"] = url or None
+        item["providerRepo"] = os.environ.get("BACNET_REPO_DIR") if selected else None
+        item["connectionState"] = os.environ.get("BACNET_CONNECTION_STATE", "DISABLED")
+        item["tls"] = {"minimumVersion":"TLSv1.3", "caFile":os.environ.get("BACNET_CA_FILE"),
+                       "clientCertFile":os.environ.get("BACNET_CLIENT_CERT_FILE"),
+                       "clientKeyFile":os.environ.get("BACNET_CLIENT_KEY_FILE")}
     if item.get("id") == "openclaw-xacp" or item.get("kind") in ("acp", "openclaw-acp"):
         item["enabled"] = os.environ.get("ACP_ENABLED", "true").lower() not in ("0", "false", "no", "off")
         item["platform"] = os.environ.get("ACP_PLATFORM", item.get("platform", "OpenClaw"))
@@ -2199,6 +2222,7 @@ fi
 
 # ── Dry-run: print plan and exit without starting anything ────────────────────
 if [ "$DRY_RUN" = true ]; then
+    echo "BACnet provider: ${BACNET_ENABLED} (${BACNET_CONNECTION_STATE}); repo=${BACNET_REPO_DIR:-unselected}"
     if [ "$MULTI_ENGINE_MODE" = true ]; then
         _dry_run_mode="multi-engine ($ENGINES)"
     else
@@ -2562,6 +2586,9 @@ if [ "$MULTI_ENGINE_MODE" = true ]; then
     _publish_service "manager_backend"  3001 "/health" "$(lane_tls_scheme)"
     _publish_service "manager_frontend" 5173 "/"       "$(lane_tls_scheme)"
     [ -n "${MQTT_BROKER_URL:-}" ] && registry_set_service "mqtt" "$MQTT_BROKER_URL"
+    if [ "${BACNET_CONNECTION_STATE:-}" = CONNECTED_NOT_BACNET_QUALIFIED ]; then
+        registry_set_service "bacnet-agent-control" "$BACNET_MCP_URL"
+    fi
     [ -n "${MCP_URL:-}" ]         && registry_set_service "mcp" "$MCP_URL"
     [ -n "${SWAGGER_URL:-}" ]     && registry_set_service "swagger" "$SWAGGER_URL"
 
@@ -3253,6 +3280,9 @@ if [ "$MULTI_ENGINE_MODE" != true ] && [ "$DRY_RUN" = false ]; then
     _publish_service "manager_backend"  3001 "/health"  https
     _publish_service "manager_frontend" 5173 "/"        https
     [ -n "${MQTT_BROKER_URL:-}" ] && registry_set_service "mqtt" "$MQTT_BROKER_URL"
+    if [ "${BACNET_CONNECTION_STATE:-}" = CONNECTED_NOT_BACNET_QUALIFIED ]; then
+        registry_set_service "bacnet-agent-control" "$BACNET_MCP_URL"
+    fi
     [ -n "${MCP_URL:-}" ]         && registry_set_service "mcp" "$MCP_URL"
     [ -n "${SWAGGER_URL:-}" ]     && registry_set_service "swagger" "$SWAGGER_URL"
     export RE_REGISTRY_URL="${RE_REGISTRY_URL:-$(lane_tls_scheme)://$HOST_IP:${REGISTRY_PORT}/re-registry.json}"
@@ -3952,6 +3982,8 @@ manifest = {
     "docker_services":         [s for s in "$_docker_svcs".split(",") if s],
     "ollama_started_by_universe": "$_ollama_started" == "true",
     "openclaw_started":        "$OCS_STARTED" == "true",
+    "bacnet_provider": {"selected": "$BACNET_ENABLED" == "true", "state": "$BACNET_CONNECTION_STATE",
+                         "native_source_delivery_verified": False, "actuation_verified": False},
     # The OpenClaw browser sidecar's CDP proxy, and Loki: probed by
     # scripts/transport-probe.py (#729).
     "openclaw_browser_cdp_url": "$(lane_tls_scheme)://127.0.0.1:${RE_PORT_BROWSER_CDP:-9222}" if "$OCS_STARTED" == "true" else "",

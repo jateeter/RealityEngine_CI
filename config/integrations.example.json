@@ -166,6 +166,24 @@
       ],
       "completionSourceMappingId": "agent-completion-risk",
       "completionMode": "pe-source-mapping"
+    },
+    {
+      "id": "bacnet-agent-control",
+      "kind": "mcp",
+      "enabled": false,
+      "transport": "streamable-http",
+      "serverUrl": null,
+      "allowedTools": [],
+      "providerRepo": null,
+      "connectionState": "DISABLED",
+      "role": "GOVERNED_AGENT_ACTUATION_NOT_BACNET_OBSERVATION_SUBSTITUTE",
+      "sourceProvider": "localBACnetStack",
+      "sourceTransport": "BACnet/SC",
+      "semanticContext": "ASHRAE_201_FSGIM",
+      "sourceMappingPolicy": "Stable BACnet device/object/property identities and explicit units/sign/quality/freshness, following the MQTT source pattern; no implicit source/vector allocation.",
+      "completionMode": "EXPLICIT_AUTHORIZED_ACTION_AND_INDEPENDENT_BACNET_READBACK",
+      "nativeSourceDeliveryVerified": false,
+      "actuationVerified": false
     }
   ],
   "sourceMappings": [
