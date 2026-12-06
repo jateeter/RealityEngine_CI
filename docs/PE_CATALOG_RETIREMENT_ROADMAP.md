@@ -281,3 +281,18 @@ All five remaining gaps identified after `RealityEngine_CI#972` / Regression Run
    - Launched the incremental 1,552-machine parity sweep via `scripts/test-corpus-parity-loop.sh --stop-on-fail --report-dir /tmp/re-corpus-parity`.
 5. **Remaining out-of-scope Track C work:**
    - `C3` (deadlines and escalation) remains tracked under the ACS Guardian epic (`#928`: `RealityEngine_Manager#388`, `localAssetStorageStack#40`), outside Option A.
+
+### Parity Sweep Performance Findings & V0.0.4 Follow-ups
+
+Analyzed the incremental full-corpus parity sweep (`loop-20261205T191625Z`: `1,351` records, `1,070` `pass` covering `N=2..1,071`, `280` `non-binary`, `1` `guardrail`, `0` parity failures, `15,089` steps, `4.20 h`) and followed up on `option-a-roadmap-gaps`:
+
+1. **`bindingCache` retained until per-machine invalidation (`RealityEngine_CPP@b1d9fbd`, `RealityEngine_LSP@b77500d`, `RealityEngine_Scala@5ab629f`, `RealityEngine_Rust@156fe3a`, `RealityEngine_GO@6529a2d`, `RealityEngine_Manager@047c897`):**
+   - Removed the temporary pre-B2 whole-cache wipe on `step.corpus.fingerprint` change in favor of targeted per-machine eviction from `step.redeployed` + `mutation` source swaps, eliminating `~565k` redundant `GET /api/machines/:id` mTLS fetches across resets and corpus additions while preserving `regression-redeploy.py` A3 invalidation and cache retention 3-of-3.
+2. **Why `GET /api/engine/steps/:n/pair` stays fast (`4.4–12.0 ms/step` median):**
+   - `StepObserver.observe_push()` queries `/pair` after `POST /api/push` returns and `POST /api/perceive` commits `(ISRE(n), OSRE(n))` synchronously, yielding an `O(1)` in-memory ring read of a sparse `~73–88 KB` payload with zero wait or machine evaluation (`6.32 ms` C++, `5.79 ms` LSP, `8.81 ms` Scala overall medians).
+3. **LSP workflow bottleneck & scaling follow-ups attached to `release-v0.0.4`:**
+   - **`RealityEngine_LSP#235`:** `update-from-perceptual-space` (`src/perception.lisp`) indexes the linked list returned by `aggregate-machine-outputs` (`src/vector-aggregator.lisp`) via `(elt ps i)` in `O(dim²)` (`137.6 ms` at `dim = 16,944` vs `0.069 ms` linear — ~85% of LSP's `161.8 ms` fixed intercept).
+   - **`RealityEngine_LSP#236`:** Secondary push-path overhead (`includeMachineResults: t` on compact pushes, `write-json` key sorting + exact-rational float formatting, double-pass `yason:parse` + `normalize-json-booleans`, per-step `sb-posix:fsync` driving LSP's `+43.64 ms / +100` slope).
+   - **`RealityEngine_CI#992`:** Tracks V0.0.4 parity sweep optimizations (`bootstrapSources` `0.11 s → 2.15 s` incremental sync, LSP fixes, `RealityEngine_CPP#235`/`#236` coordination, and full-corpus re-benchmark).
+4. **Standing reset invariant (verified across all 5 REs & 6 PEs, and live 3-of-3):**
+   - Every iteration resets all resident machines strictly to `active = isInitial` (`wasJustMatched = false`, `predecessorChain` empty) and clears/prepares RE & PE state (`perceptualSpace`, `latchedEventBits`, trajectory/arbitration histories, `prepared`, `persistentVector`, `osreFold`, `test` cursors, `globalStep = 0`, contention) for step 0's initial OSRE contributions while keeping `bindingCache` warm until invalidated per machine.
