@@ -97,6 +97,14 @@ count_machines() {
         || echo "ERROR"
 }
 
+# Per-runtime health budget inside each runtime's start.sh (1s attempts;
+# Scala's start.sh defaults to 45, which kills the JVM mid-load on the
+# 1,552-machine corpus on hosted runners — see run 47611140591 / #686)
+# and the outer 2s poll budget covering build + full-corpus load.
+RE_HEALTH_ATTEMPTS="${RE_HEALTH_ATTEMPTS:-180}"
+NATIVE_HEALTH_ATTEMPTS="${NATIVE_HEALTH_ATTEMPTS:-$RE_HEALTH_ATTEMPTS}"
+FULL_CORPUS_WAIT_ATTEMPTS="${FULL_CORPUS_WAIT_ATTEMPTS:-180}"
+
 for runtime in scala cpp lsp; do
     port="${RE_PORT[$runtime]}"
     # Each engine's own start.sh, the same entry point the deployment lanes
@@ -117,7 +125,9 @@ for runtime in scala cpp lsp; do
     (
         cd "$engine_dir" || exit 1
         export REALITY_ENGINE_PORT="$port" PERCEPTION_ENGINE_PORT="$((port - 1))" \
-               MACHINES_DIR="$MACHINES_DIR/machines" VECTOR_DIMENSION="$VECTOR_DIMENSION"
+               MACHINES_DIR="$MACHINES_DIR/machines" VECTOR_DIMENSION="$VECTOR_DIMENSION" \
+               RE_HEALTH_ATTEMPTS="$RE_HEALTH_ATTEMPTS" \
+               NATIVE_HEALTH_ATTEMPTS="$NATIVE_HEALTH_ATTEMPTS"
         exec nohup ./start.sh "${start_args[@]}"
     ) > "$REPORT_DIR/$runtime-start.log" 2>&1 &
     start_pid=$!
@@ -126,7 +136,7 @@ for runtime in scala cpp lsp; do
     # Wait for health, but stop waiting the moment start.sh has exited
     # non-zero. Some start.sh scripts return once their engines are up (cpp),
     # others stay in the foreground; a clean exit is not a failure, a non-zero
-    # one is, and it is reported with its reason, not as a 240s timeout.
+    # one is, and it is reported with its reason, not as a long timeout.
     n=0
     start_rc=""
     until curl -sk --max-time 5 "https://127.0.0.1:$port/api/health" >/dev/null 2>&1 \
@@ -135,7 +145,7 @@ for runtime in scala cpp lsp; do
             start_rc=0; wait "$start_pid" || start_rc=$?
             [ "$start_rc" -ne 0 ] && break
         fi
-        n=$((n+1)); [ "$n" -ge 120 ] && break; sleep 2
+        n=$((n+1)); [ "$n" -ge "$FULL_CORPUS_WAIT_ATTEMPTS" ] && break; sleep 2
     done
 
     if [ -n "$start_rc" ] && [ "$start_rc" -ne 0 ]; then
