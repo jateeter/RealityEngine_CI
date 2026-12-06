@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
 // Pure helpers used by the "Create or update regression failure issue" step
 // in .github/workflows/regression-tests.yml. Kept out of the inline
 // github-script so the dedup logic can be unit tested with `node --test`
@@ -24,6 +27,211 @@ const STAGE_SLUGS = {
   'OpenClaw': 'openclaw',
   'Deployment suite': 'deployment',
 };
+
+const FOLLOWER_REPOS = {
+  rust: 'RealityEngine_Rust',
+  go: 'RealityEngine_GO',
+};
+
+const MAX_ISSUE_BODY_CHARS = 60000;
+
+function followerRepoFor(followerId) {
+  const raw = String(followerId || '').trim().toLowerCase();
+  const runtime = raw.split('-')[0];
+  return FOLLOWER_REPOS[runtime] || null;
+}
+
+function truncateText(text, maxChars, fromEnd = false) {
+  const str = String(text || '').trim();
+  if (!str) return '';
+  if (str.length <= maxChars) return str;
+  const marker = '\n... [truncated] ...\n';
+  const budget = Math.max(0, maxChars - marker.length);
+  return fromEnd
+    ? `[truncated] ...\n${str.slice(str.length - budget)}`
+    : `${str.slice(0, budget)}\n... [truncated]`;
+}
+
+function readEmissionSource(reportDir, stage, side, maxChars) {
+  const jsonFile = `${stage}.${side}.json`;
+  const logFile = `${stage}.${side}.log`;
+  const jsonPath = path.join(reportDir, jsonFile);
+  if (fs.existsSync(jsonPath)) {
+    const raw = fs.readFileSync(jsonPath, 'utf8').trim();
+    if (raw) {
+      return {
+        source: jsonFile,
+        lang: 'json',
+        content: truncateText(raw, maxChars, false),
+      };
+    }
+  }
+  const logPath = path.join(reportDir, logFile);
+  if (fs.existsSync(logPath)) {
+    const raw = fs.readFileSync(logPath, 'utf8').trim();
+    if (raw) {
+      return {
+        source: logFile,
+        lang: 'text',
+        content: truncateText(raw, maxChars, true),
+      };
+    }
+  }
+  return {
+    source: `${stage}.${side}`,
+    lang: 'text',
+    content: '(not captured)',
+  };
+}
+
+function readDiffExcerpt(reportDir, stage, maxLines) {
+  const logPath = path.join(reportDir, `${stage}.joint.log`);
+  if (!fs.existsSync(logPath)) return '';
+  const lines = fs.readFileSync(logPath, 'utf8')
+    .split('\n')
+    .filter((line) => /FAIL|✗|diff|mismatch/i.test(line))
+    .slice(0, maxLines);
+  return lines.join('\n').trim();
+}
+
+function collectFollowerDiffs(runDir, { maxEmissionChars = 6000, maxDiffLines = 40 } = {}) {
+  const reportsDir = path.join(String(runDir || ''), 'reports');
+  if (!reportsDir || !fs.existsSync(reportsDir)) return [];
+  const entries = fs.readdirSync(reportsDir, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && d.name.startsWith('follower-'))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  const out = [];
+  for (const entry of entries) {
+    const reportDir = path.join(reportsDir, entry.name);
+    const summaryPath = path.join(reportDir, 'summary.json');
+    if (!fs.existsSync(summaryPath)) continue;
+    let doc;
+    try {
+      doc = JSON.parse(fs.readFileSync(summaryPath, 'utf8'));
+    } catch {
+      continue;
+    }
+    if (!doc || typeof doc !== 'object') continue;
+    const followerId = String(doc.follower || entry.name.replace(/^follower-/, '') || entry.name);
+    const stagesObj = doc.stages && typeof doc.stages === 'object' ? doc.stages : {};
+    const differingStages = Object.entries(stagesObj)
+      .filter(([, verdict]) => verdict === 'differs')
+      .map(([stage]) => stage)
+      .sort();
+    if (!differingStages.length) continue;
+
+    const emissions = differingStages.map((stage) => {
+      const voters = readEmissionSource(reportDir, stage, 'voters', maxEmissionChars);
+      const joint = readEmissionSource(reportDir, stage, 'joint', maxEmissionChars);
+      return {
+        stage,
+        votersEmission: voters.content,
+        votersSource: voters.source,
+        votersLang: voters.lang,
+        jointEmission: joint.content,
+        jointSource: joint.source,
+        jointLang: joint.lang,
+        diffExcerpt: readDiffExcerpt(reportDir, stage, maxDiffLines),
+      };
+    });
+
+    out.push({
+      followerId,
+      repo: followerRepoFor(followerId),
+      differingStages,
+      reportDir,
+      emissions,
+    });
+  }
+  return out;
+}
+
+function followerDiffTitle(followerId, differingStages) {
+  return `Follower conformance differs (${followerId}): ${failureSignature(differingStages)}`;
+}
+
+function renderFollowerEmissionsSection(emissions) {
+  const lines = [];
+  for (const item of emissions || []) {
+    lines.push(`### Stage \`${item.stage}\``);
+    lines.push('');
+    lines.push(`**Voters' agreed emission** (\`${item.votersSource}\`):`);
+    lines.push('');
+    lines.push(`\`\`\`${item.votersLang || 'json'}`);
+    lines.push(item.votersEmission || '(not captured)');
+    lines.push('```');
+    lines.push('');
+    lines.push(`**Follower / joint emission** (\`${item.jointSource}\`):`);
+    lines.push('');
+    lines.push(`\`\`\`${item.jointLang || 'json'}`);
+    lines.push(item.jointEmission || '(not captured)');
+    lines.push('```');
+    lines.push('');
+    if (item.diffExcerpt) {
+      lines.push('**Diff highlights:**');
+      lines.push('');
+      lines.push('```text');
+      lines.push(item.diffExcerpt);
+      lines.push('```');
+      lines.push('');
+    }
+  }
+  return lines.join('\n');
+}
+
+function renderFollowerDiffBody({ followerId, differingStages, emissions, runId, runUrl, timestamp, previousBody }) {
+  const signature = failureSignature(differingStages);
+  const priorOccurrences = extractOccurrenceLines(previousBody);
+  const totalCount = extractOccurrenceTotal(previousBody) + 1;
+  const newOccurrence = `- \`${runId}\` — ${runUrl} — ${timestamp}`;
+  const occurrences = [newOccurrence, ...priorOccurrences].slice(0, MAX_OCCURRENCES_SHOWN);
+  const heading = occurrences.length < totalCount
+    ? `## Occurrences (${totalCount} total, showing latest ${occurrences.length})`
+    : `## Occurrences (${totalCount})`;
+
+  const headerLines = [
+    `Follower \`${followerId}\` differed from the voters' agreed behavior (#842).`,
+    `Failure signature: \`${signature}\``,
+    '',
+    OCCURRENCES_START,
+    heading,
+    '',
+    ...occurrences,
+    OCCURRENCES_END,
+    '',
+    `## Differing stages (\`${runId}\`)`,
+    '',
+    `Actions run: ${runUrl}`,
+    '',
+  ];
+  const header = headerLines.join('\n');
+  const details = renderFollowerEmissionsSection(emissions);
+  const remainingBudget = Math.max(500, MAX_ISSUE_BODY_CHARS - header.length);
+  const cappedDetails = details.length > remainingBudget
+    ? `${details.slice(0, remainingBudget - 24)}\n\`\`\`\n\n... [truncated]`
+    : details;
+  return `${header}${cappedDetails}`;
+}
+
+function renderFollowerDiffComment({ runId, runUrl, timestamp, emissions }) {
+  const header = [
+    `Still differing on \`${runId}\` (${timestamp}).`,
+    `Actions run: ${runUrl}`,
+    '',
+  ].join('\n');
+  const details = renderFollowerEmissionsSection(emissions);
+  const remainingBudget = Math.max(500, MAX_ISSUE_BODY_CHARS - header.length);
+  const cappedDetails = details.length > remainingBudget
+    ? `${details.slice(0, remainingBudget - 24)}\n\`\`\`\n\n... [truncated]`
+    : details;
+  return `${header}${cappedDetails}`;
+}
+
+function partitionFailingStages(stages, filedFollowerIds) {
+  const filedSlugs = new Set((filedFollowerIds || []).map((fid) => `follower-${slugify(fid)}`));
+  return (Array.isArray(stages) ? stages : []).filter((stage) => !filedSlugs.has(stage));
+}
 
 const OCCURRENCES_START = '<!-- regression-occurrences:start -->';
 const OCCURRENCES_END = '<!-- regression-occurrences:end -->';
@@ -135,11 +343,18 @@ function renderIssueBody({ signature, runId, runUrl, timestamp, summary, previou
 
 export {
   STAGE_SLUGS,
+  FOLLOWER_REPOS,
   slugify,
+  followerRepoFor,
   parseFailingStages,
   failureSignature,
   issueTitle,
   extractOccurrenceLines,
   extractOccurrenceTotal,
   renderIssueBody,
+  collectFollowerDiffs,
+  followerDiffTitle,
+  renderFollowerDiffBody,
+  renderFollowerDiffComment,
+  partitionFailingStages,
 };
