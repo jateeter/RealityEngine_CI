@@ -1,0 +1,9 @@
+{
+  "id": "V-X5-stale-generation",
+  "kind": "receiver-check",
+  "covers": ["V-X5"],
+  "check": "stale-generation",
+  "expectedGeneration": 3,
+  "actualGeneration": 2,
+  "expect": { "outcome": "escape", "error": "stale_generation" }
+}

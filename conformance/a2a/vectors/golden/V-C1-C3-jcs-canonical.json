@@ -1,0 +1,30 @@
+{
+  "id": "V-C1-C3-jcs-canonical",
+  "kind": "jcs-canonical",
+  "covers": ["V-C1", "V-C2", "V-C3"],
+  "input": {
+    "z": 1.0,
+    "a": "café",
+    "b": -0.0,
+    "nested": {
+      "k2": [true, false, null],
+      "k1": 42
+    }
+  },
+  "engineA": {
+    "instanceUuid": "inst-cpp-1",
+    "dispatchId": "disp-cpp-9",
+    "skill": "re.reply",
+    "clock": { "instance": "inst-cpp-1", "lamport": 12, "step": 1 }
+  },
+  "engineB": {
+    "instanceUuid": "inst-lsp-1",
+    "dispatchId": "disp-lsp-9",
+    "skill": "re.reply",
+    "clock": { "instance": "inst-lsp-1", "lamport": 12, "step": 1 }
+  },
+  "expect": {
+    "jcs": "{\"a\":\"café\",\"b\":0,\"nested\":{\"k1\":42,\"k2\":[true,false,null]},\"z\":1}",
+    "sha256": "3e6913e93d2d99c64a89dac3380ae67e749407faeabdb3d2baedde717fc19b4c"
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jateeter/RealityEngine_CI/blob/re-a2a-v0.1/conformance/a2a/schemas/extension.schema.json",
+  "title": "RealityEngine A2A Extension (re-a2a-v0.1, K3)",
+  "type": "object",
+  "required": ["profile", "dispatch", "context"],
+  "additionalProperties": false,
+  "properties": {
+    "profile": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "enum": ["dispatch", "frame"] }
+    },
+    "dispatch": {
+      "type": "object",
+      "required": ["instanceUuid", "dispatchId", "envelopeId", "correlationId", "machineId", "sequenceIds", "skill", "clock"],
+      "additionalProperties": false,
+      "properties": {
+        "instanceUuid": { "type": "string", "minLength": 1 },
+        "dispatchId": { "type": "string", "minLength": 1 },
+        "envelopeId": { "type": "string", "minLength": 1 },
+        "correlationId": { "type": "string", "minLength": 1 },
+        "machineId": { "type": "string", "minLength": 1 },
+        "sequenceIds": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "skill": { "type": "string", "minLength": 1 },
+        "clock": { "$ref": "#/$defs/instanceClock" }
+      }
+    },
+    "context": {
+      "type": "object",
+      "required": ["scope", "contextId", "opened"],
+      "additionalProperties": false,
+      "properties": {
+        "scope": { "type": "string", "enum": ["frame", "continuation", "span", "dispatch"] },
+        "contextId": { "type": "string", "minLength": 1 },
+        "opened": { "$ref": "#/$defs/instanceClock" }
+      }
+    },
+    "frame": {
+      "type": "object",
+      "required": ["assetId", "delimiter", "documents", "action", "continuation"],
+      "additionalProperties": true,
+      "properties": {
+        "assetId": { "type": "string", "minLength": 1 },
+        "delimiter": { "type": "string", "minLength": 1 },
+        "caseKeys": { "type": "object", "additionalProperties": { "type": "string" } },
+        "documents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["uri", "revision", "sha256"],
+            "properties": {
+              "uri": { "type": "string", "minLength": 1 },
+              "revision": { "type": "string", "minLength": 1 },
+              "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+              "etag": { "type": "string" },
+              "permissions": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "upstreamRefs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["uri", "revision", "sha256"],
+            "properties": {
+              "uri": { "type": "string", "minLength": 1 },
+              "revision": { "type": "string", "minLength": 1 },
+              "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+            }
+          }
+        },
+        "action": { "type": "string", "minLength": 1 },
+        "arguments": { "type": "object" },
+        "continuation": {
+          "type": "object",
+          "required": ["continuationId", "generation", "onStale"],
+          "properties": {
+            "continuationId": { "type": "string", "minLength": 1 },
+            "generation": { "type": "integer", "minimum": 0 },
+            "next": { "type": "object" },
+            "onStale": { "type": "string", "minLength": 1 },
+            "resumableBy": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "capabilityScope": {
+          "type": "object",
+          "required": ["frameId", "continuationId", "scopes"],
+          "additionalProperties": false,
+          "properties": {
+            "frameId": { "type": "string", "minLength": 1 },
+            "continuationId": { "type": "string", "minLength": 1 },
+            "scopes": { "type": "array", "items": { "type": "string" } },
+            "notAfter": { "type": ["string", "integer"] }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "instanceClock": {
+      "type": "object",
+      "required": ["instance", "lamport", "step"],
+      "additionalProperties": false,
+      "properties": {
+        "instance": { "type": "string", "minLength": 1 },
+        "lamport": { "type": "integer", "minimum": 0 },
+        "step": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

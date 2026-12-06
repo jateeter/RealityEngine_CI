@@ -1,0 +1,85 @@
+{
+  "id": "V-G2-policy-evaluation",
+  "kind": "policy-evaluation",
+  "covers": ["V-G2", "V-I4"],
+  "clock": { "instance": "inst-cpp-1-0001", "lamport": 200, "step": 3 },
+  "policy": {
+    "policyVersion": "re-a2a-policy-v0.1",
+    "default": { "disposition": "deny", "reason": "no-rule" },
+    "rules": [
+      {
+        "id": "allow-reply-from-langstack",
+        "hook": "steps/userMessage",
+        "when": {
+          "all": [
+            { "field": "caller.service", "op": "eq", "value": "localLangChainStack" },
+            { "field": "extension.dispatch.skill", "op": "in", "value": ["re.reply"] }
+          ]
+        },
+        "then": { "disposition": "allow", "reason": "langstack-reply" }
+      },
+      {
+        "id": "ask-high-risk-trigger",
+        "hook": "steps/agentTrigger",
+        "when": { "field": "target.tier", "op": "eq", "value": "privileged" },
+        "then": { "disposition": "ask", "reason": "requires-distinct-approver" }
+      },
+      {
+        "id": "allow-commit",
+        "hook": "steps/memoryStore",
+        "when": { "field": "caller.service", "op": "eq", "value": "localLangChainStack" },
+        "then": { "disposition": "allow", "reason": "commit-ok" }
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "allow reply from langstack",
+      "hook": "steps/userMessage",
+      "payload": {
+        "request": { "requestId": "req-1", "sessionId": "disp-42" },
+        "caller": { "service": "localLangChainStack" },
+        "extension": { "dispatch": { "skill": "re.reply" } }
+      },
+      "expectDisposition": "allow",
+      "expectReason": "langstack-reply"
+    },
+    {
+      "name": "ask on privileged trigger",
+      "hook": "steps/agentTrigger",
+      "payload": {
+        "request": { "requestId": "req-2", "sessionId": "disp-42" },
+        "target": { "tier": "privileged" }
+      },
+      "expectDisposition": "ask",
+      "expectReason": "requires-distinct-approver"
+    },
+    {
+      "name": "default deny unknown caller",
+      "hook": "steps/userMessage",
+      "payload": {
+        "request": { "requestId": "req-3", "sessionId": "disp-42" },
+        "caller": { "service": "unknownExternal" },
+        "extension": { "dispatch": { "skill": "re.reply" } }
+      },
+      "expectDisposition": "deny",
+      "expectReason": "no-rule"
+    },
+    {
+      "name": "commit gate allow preserves values intact (V-I4)",
+      "hook": "steps/memoryStore",
+      "payload": {
+        "request": { "requestId": "req-4", "sessionId": "disp-42" },
+        "caller": { "service": "localLangChainStack" },
+        "sourceMappingId": "acp-openclaw-completion",
+        "values": { "risk": 0.75 }
+      },
+      "expectDisposition": "allow",
+      "expectReason": "commit-ok",
+      "expectValues": { "risk": 0.75 }
+    }
+  ],
+  "expect": {
+    "policyDigest": "cb61a963c6ded526ee784279f6f574760425049326c8a5331d8e4cada93861f3"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jateeter/RealityEngine_CI/blob/re-a2a-v0.1/conformance/a2a/schemas/k2-routes.schema.json",
+  "title": "RealityEngine PE K2 A2A Surface Contracts (re-a2a-v0.1)",
+  "type": "object",
+  "$defs": {
+    "a2aStatus": {
+      "type": "object",
+      "required": ["participation", "enabled", "reA2aVersion", "a2aVersion", "acsVersion", "directory", "openSessions"],
+      "properties": {
+        "participation": { "type": "string", "enum": ["active", "not-active", "not-configured", "unsupported", "unavailable"] },
+        "enabled": { "type": "boolean" },
+        "reA2aVersion": { "type": "string", "const": "re-a2a-v0.1" },
+        "a2aVersion": { "type": "string", "const": "1.0.1" },
+        "acsVersion": { "type": "string", "const": "0.1.5" },
+        "policyDigest": { "type": ["string", "null"] },
+        "directory": { "type": "object" },
+        "openSessions": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "asksList": {
+      "type": "object",
+      "required": ["asks"],
+      "properties": {
+        "asks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["askId", "dispatchId", "sessionId", "hook", "reason", "preparer", "status"],
+            "properties": {
+              "askId": { "type": "string", "minLength": 1 },
+              "dispatchId": { "type": "string", "minLength": 1 },
+              "sessionId": { "type": "string", "minLength": 1 },
+              "hook": { "type": "string", "minLength": 1 },
+              "reason": { "type": "string" },
+              "requestHash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+              "policyDigest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+              "preparer": { "type": "string", "minLength": 1 },
+              "status": { "type": "string", "enum": ["pending", "approved", "denied", "expired"] }
+            }
+          }
+        }
+      }
+    },
+    "askResolution": {
+      "type": "object",
+      "required": ["decision", "approver"],
+      "additionalProperties": false,
+      "properties": {
+        "decision": { "type": "string", "enum": ["approve", "deny"] },
+        "approver": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string" }
+      }
+    }
+  }
+}

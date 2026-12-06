@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jateeter/RealityEngine_CI/blob/re-a2a-v0.1/conformance/a2a/schemas/policy.schema.json",
+  "title": "RealityEngine A2A K7 Policy Decision Table (re-a2a-v0.1)",
+  "type": "object",
+  "required": ["policyVersion", "default", "rules"],
+  "additionalProperties": false,
+  "properties": {
+    "policyVersion": { "type": "string", "const": "re-a2a-policy-v0.1" },
+    "default": { "$ref": "#/$defs/defaultEffect" },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "hook", "when", "then"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "hook": {
+            "type": "string",
+            "enum": [
+              "steps/sessionStart",
+              "steps/agentTrigger",
+              "steps/userMessage",
+              "steps/turnStart",
+              "steps/toolCallRequest",
+              "steps/toolCallResult",
+              "steps/agentResponse",
+              "steps/memoryStore",
+              "steps/turnEnd",
+              "steps/sessionEnd"
+            ]
+          },
+          "when": { "$ref": "#/$defs/predicate" },
+          "then": { "$ref": "#/$defs/effect" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "defaultEffect": {
+      "type": "object",
+      "required": ["disposition"],
+      "additionalProperties": false,
+      "properties": {
+        "disposition": { "type": "string", "enum": ["allow", "deny"] },
+        "reason": { "type": "string" }
+      }
+    },
+    "effect": {
+      "type": "object",
+      "required": ["disposition"],
+      "additionalProperties": false,
+      "properties": {
+        "disposition": { "type": "string", "enum": ["allow", "deny", "ask", "defer", "modify"] },
+        "reason": { "type": "string" },
+        "redact": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "deferMs": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "predicate": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "all": { "type": "array", "items": { "$ref": "#/$defs/predicate" } },
+        "any": { "type": "array", "items": { "$ref": "#/$defs/predicate" } },
+        "not": { "$ref": "#/$defs/predicate" },
+        "field": { "type": "string", "minLength": 1 },
+        "op": { "type": "string", "enum": ["eq", "ne", "in", "notIn", "prefix", "exists", "absent"] },
+        "value": {}
+      }
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "id": "V-A1-A4-audit-chain-and-verdict-sign",
+  "kind": "audit-and-verdict",
+  "covers": ["V-A1", "V-A3", "V-A4"],
+  "masterSeedLabel": "re-a2a-v0.1-fixture-master",
+  "instanceSeedLabel": "re-a2a-v0.1-fixture-instance",
+  "sessionId": "disp-42",
+  "steps": [
+    {
+      "hook": "steps/sessionStart",
+      "disposition": "allow",
+      "reason": "session-open",
+      "policyDigest": "cb61a963c6ded526ee784279f6f574760425049326c8a5331d8e4cada93861f3",
+      "klineRef": "kline-ifrs-99",
+      "clock": { "instance": "inst-cpp-1-0001", "lamport": 100, "step": 1 },
+      "requestPayload": { "sessionId": "disp-42", "step": 1 },
+      "entry": { "event": "sessionStart" }
+    },
+    {
+      "hook": "steps/sessionEnd",
+      "disposition": "allow",
+      "reason": "session-seal",
+      "policyDigest": "cb61a963c6ded526ee784279f6f574760425049326c8a5331d8e4cada93861f3",
+      "klineRef": "kline-ifrs-99",
+      "clock": { "instance": "inst-cpp-1-0001", "lamport": 105, "step": 2 },
+      "requestPayload": { "sessionId": "disp-42", "step": 2 },
+      "entry": { "event": "sessionEnd" }
+    }
+  ],
+  "verdictInput": {
+    "voteId": "vote-77",
+    "instanceUuid": "inst-cpp-1-0001",
+    "corpusDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "contextDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "verdict": "allow"
+  },
+  "expect": {
+    "chain": [
+      {
+        "seq": 0,
+        "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "requestHash": "843778db37b27509b91b15643888b818a5acb43bf2ae045b89e703de0a5ec472",
+        "hook": "steps/sessionStart",
+        "disposition": "allow",
+        "reason": "session-open",
+        "policyDigest": "cb61a963c6ded526ee784279f6f574760425049326c8a5331d8e4cada93861f3",
+        "klineRef": "kline-ifrs-99",
+        "clock": { "instance": "inst-cpp-1-0001", "lamport": 100, "step": 1 },
+        "entry": { "event": "sessionStart" },
+        "chainHash": "a1b1d844757e959b534cb1efd97c1dd4544ad551bf91b17b31ca1608cc65513c",
+        "signature": "ad12c69b15e410c3ad51921c61d91c9994fddd5c3884a68bdcc0170dddfc74b4"
+      },
+      {
+        "seq": 1,
+        "prevHash": "a1b1d844757e959b534cb1efd97c1dd4544ad551bf91b17b31ca1608cc65513c",
+        "requestHash": "12c8384c9614b5ce058221255dd9f6aaa2238470770b5cd9aaf8d65e94691d53",
+        "hook": "steps/sessionEnd",
+        "disposition": "allow",
+        "reason": "session-seal",
+        "policyDigest": "cb61a963c6ded526ee784279f6f574760425049326c8a5331d8e4cada93861f3",
+        "klineRef": "kline-ifrs-99",
+        "clock": { "instance": "inst-cpp-1-0001", "lamport": 105, "step": 2 },
+        "entry": { "event": "sessionEnd" },
+        "chainHash": "b49bf9e3393a17b62849d78198f62d1aa1cb7c4e43fbdc6b7d6f48ab1a696c17",
+        "signature": "ed40a9cfe63762a0181afd5e497d19cafaab542be4827383f806d7c2299247d4"
+      }
+    ],
+    "verdictSignature": "2c6818d8dd9bb442fdcc2b9dd1a93ffece8209e4bdf8b89c6e6dd1476d531479"
+  }
+}

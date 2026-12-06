@@ -1,0 +1,19 @@
+{
+  "id": "V-X4-echo-mismatch",
+  "kind": "receiver-check",
+  "covers": ["V-X4"],
+  "check": "echo-mismatch",
+  "dispatchedEcho": {
+    "assetId": "asset-ifrs-99",
+    "continuationId": "k2",
+    "generation": 3,
+    "documents": [{ "uri": "https://assets.local.test/pods/acme/report-v3.ttl", "revision": "rev-3", "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }]
+  },
+  "returnedEcho": {
+    "assetId": "asset-ifrs-99",
+    "continuationId": "k2",
+    "generation": 99,
+    "documents": [{ "uri": "https://assets.local.test/pods/acme/report-v3.ttl", "revision": "rev-3", "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }]
+  },
+  "expect": { "outcome": "escape", "error": "echo_mismatch" }
+}

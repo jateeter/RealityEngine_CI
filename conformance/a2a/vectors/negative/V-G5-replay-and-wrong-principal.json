@@ -1,0 +1,29 @@
+{
+  "id": "V-G5-replay-and-wrong-principal",
+  "kind": "replay-and-principal",
+  "covers": ["V-G5"],
+  "hook": "steps/userMessage",
+  "nowMs": 1765056000000,
+  "policy": {
+    "policyVersion": "re-a2a-policy-v0.1",
+    "default": { "disposition": "deny", "reason": "no-rule" },
+    "rules": [
+      {
+        "id": "allow-user-message",
+        "hook": "steps/userMessage",
+        "when": { "field": "caller.service", "op": "eq", "value": "localLangChainStack" },
+        "then": { "disposition": "allow", "reason": "ok" }
+      }
+    ]
+  },
+  "firstPayload": {
+    "request": { "requestId": "req-r-1", "sessionId": "sess-r", "nonce": "n-1", "timestampMs": 1765056000000 },
+    "caller": { "service": "localLangChainStack" }
+  },
+  "skewedPayload": {
+    "request": { "requestId": "req-r-2", "sessionId": "sess-r", "nonce": "n-2", "timestampMs": 1765055000000 },
+    "caller": { "service": "localLangChainStack" }
+  },
+  "principal": "https://id.local.test/agent#preparer",
+  "resumableBy": ["https://id.local.test/reviewer#distinct"]
+}

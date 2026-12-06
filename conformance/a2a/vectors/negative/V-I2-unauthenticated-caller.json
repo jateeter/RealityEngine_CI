@@ -1,0 +1,9 @@
+{
+  "id": "V-I2-unauthenticated-caller",
+  "kind": "receiver-check",
+  "covers": ["V-I1", "V-I2"],
+  "check": "unauthenticated-caller",
+  "authenticated": false,
+  "instanceUuid": "inst-cpp-1-0001",
+  "expect": { "outcome": "refused", "httpStatus": 401 }
+}

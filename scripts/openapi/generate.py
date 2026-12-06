@@ -213,6 +213,11 @@ SUMMARIES: dict[str, str] = {
     "GET:/api/integrations/localai/catalog":                   "localAI model catalog",
     "POST:/api/integrations/localai/bootstrap":                "Bootstrap localAI models",
     "POST:/api/integrations/localai/invoke":                   "Invoke a localAI model",
+    "GET:/.well-known/agent-card.json":                        "Serve the engine instance A2A v1.0.1 Agent Card (re-a2a-v0.1, K2)",
+    "POST:/a2a":                                               "A2A v1.0.1 JSON-RPC 2.0 ingress endpoint (re-a2a-v0.1, K2)",
+    "GET:/api/integrations/a2a/status":                        "A2A framework status, pinned versions, policy digest and directory (K2)",
+    "GET:/api/integrations/a2a/asks":                          "List dispatches held under ACS ask disposition (K2)",
+    "POST:/api/integrations/a2a/asks/{id}":                    "Resolve a held ACS ask disposition (approve or deny by distinct approver, K2)",
     # PE — Dispatch & Triggers
     "GET:/api/dispatch/ledger":                                "Dispatch event ledger",
     "GET:/api/dispatch/records/{id}":                          "Read dispatch record",
@@ -564,6 +569,17 @@ def request_body(method: str, path: str) -> dict | None:
         schema_ref = {"$ref": "#/components/schemas/HealthKitIngestRequest"}
     elif path == "/api/integrations/carekit/ingest":
         schema_ref = {"$ref": "#/components/schemas/CareKitIngestRequest"}
+    elif path == "/a2a" and method == "POST":
+        schema_ref = {"type": "object", "required": ["jsonrpc", "method"],
+                      "properties": {"jsonrpc": {"type": "string"}, "id": {},
+                                     "method": {"type": "string"},
+                                     "params": {"type": "object", "additionalProperties": True}},
+                      "additionalProperties": True}
+    elif path == "/api/integrations/a2a/asks/{id}" and method == "POST":
+        schema_ref = {"type": "object", "required": ["decision", "approver"],
+                      "properties": {"decision": {"type": "string", "enum": ["approve", "deny"]},
+                                     "approver": {"type": "string"},
+                                     "reason": {"type": "string"}}}
     elif path == "/api/mqtt/mappings" and method == "PUT":
         schema_ref = {"$ref": "#/components/schemas/MqttMappingsResponse"}
 

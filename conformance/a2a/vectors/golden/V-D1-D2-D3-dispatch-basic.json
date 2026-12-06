@@ -1,0 +1,45 @@
+{
+  "id": "V-D1-D2-D3-dispatch-basic",
+  "kind": "dispatch-basic",
+  "covers": ["V-D1", "V-D2", "V-D3"],
+  "attempt": 1,
+  "extension": {
+    "profile": ["dispatch"],
+    "dispatch": {
+      "instanceUuid": "inst-cpp-1-0001",
+      "dispatchId": "disp-42",
+      "envelopeId": "env-42",
+      "correlationId": "corr-42",
+      "machineId": "machine-risk-check",
+      "sequenceIds": ["seq-eval"],
+      "skill": "re.risk.analyze",
+      "clock": { "instance": "inst-cpp-1-0001", "lamport": 104, "step": 7 }
+    },
+    "context": {
+      "scope": "dispatch",
+      "contextId": "re:inst-cpp-1-0001:disp-42",
+      "opened": { "instance": "inst-cpp-1-0001", "lamport": 104, "step": 7 }
+    }
+  },
+  "expect": {
+    "messageId": "re:inst-cpp-1-0001:disp-42:1",
+    "maskedExtension": {
+      "profile": ["dispatch"],
+      "dispatch": {
+        "instanceUuid": "<MASKED>",
+        "dispatchId": "<MASKED>",
+        "envelopeId": "<MASKED>",
+        "correlationId": "<MASKED>",
+        "machineId": "machine-risk-check",
+        "sequenceIds": ["seq-eval"],
+        "skill": "re.risk.analyze",
+        "clock": { "instance": "<MASKED>", "lamport": 104, "step": 7 }
+      },
+      "context": {
+        "scope": "dispatch",
+        "contextId": "<MASKED>",
+        "opened": { "instance": "<MASKED>", "lamport": 104, "step": 7 }
+      }
+    }
+  }
+}

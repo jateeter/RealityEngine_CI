@@ -1,0 +1,27 @@
+{
+  "id": "V-A2-bad-signature",
+  "kind": "bad-signature",
+  "covers": ["V-A2"],
+  "masterSeedLabel": "re-a2a-v0.1-fixture-master",
+  "instanceSeedLabel": "re-a2a-v0.1-fixture-instance",
+  "sessionId": "disp-42",
+  "steps": [
+    {
+      "hook": "steps/sessionStart",
+      "disposition": "allow",
+      "reason": "session-open",
+      "policyDigest": "cb61a963c6ded526ee784279f6f574760425049326c8a5331d8e4cada93861f3",
+      "klineRef": "kline-ifrs-99",
+      "clock": { "instance": "inst-cpp-1-0001", "lamport": 100, "step": 1 },
+      "requestPayload": { "sessionId": "disp-42", "step": 1 },
+      "entry": { "event": "sessionStart" }
+    }
+  ],
+  "verdictInput": {
+    "voteId": "vote-77",
+    "instanceUuid": "inst-cpp-1-0001",
+    "corpusDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "contextDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "verdict": "allow"
+  }
+}

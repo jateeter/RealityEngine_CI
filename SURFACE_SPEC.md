@@ -3204,6 +3204,24 @@ and allowed (above). No machine repeats an event id within one CES.
 | POST | `/api/integrations/localai/bootstrap` | ✓ | ✓ | ✓ |
 | POST | `/api/integrations/localai/invoke` | ✓ | ✓ | ✓ |
 | GET | `/api/integrations/localai/ledger` | ✓ | ✓ | ✓ |
+| GET | `/.well-known/agent-card.json` | 501 (K2) | 501 (K2) | 501 (K2) |
+| POST | `/a2a` | 501 (K2) | 501 (K2) | 501 (K2) |
+| GET | `/api/integrations/a2a/status` | 501 (K2) | 501 (K2) | 501 (K2) |
+| GET | `/api/integrations/a2a/asks` | 501 (K2) | 501 (K2) | 501 (K2) |
+| POST | `/api/integrations/a2a/asks/:id` | 501 (K2) | 501 (K2) | 501 (K2) |
+
+*Note on K2 (`re-a2a-v0.1`):** until a PE implements Phase 3 (`K4–K11`), each of the five K2 routes answers `501` with `participation: "unsupported"` rather than a success-shaped stub (`docs/A2A_FRAMEWORK_SPEC.md` § 9).*
+
+#### A2A Framework Surface (K2, `re-a2a-v0.1`)
+
+Frozen per `docs/A2A_FRAMEWORK_SPEC.md` `re-a2a-v0.1` (`CI#841`, `#928` folded into K7/K8):
+
+- **`GET /.well-known/agent-card.json`**: serves the engine instance's per-instance A2A v1.0.1 Agent Card (`name`, `url`, `version`, `defaultInputModes`, `defaultOutputModes`, `skills[]`, `capabilities.extensions[]` declaring `https://github.com/jateeter/RealityEngine_CI/blob/re-a2a-v0.1/docs/A2A_FRAMEWORK_SPEC.md` with `required: true`, and `metadata: { instanceUuid, reA2aVersion: "re-a2a-v0.1", a2aVersion: "1.0.1", acsVersion: "0.1.5" }`).
+- **`POST /a2a`**: A2A v1.0.1 JSON-RPC 2.0 ingress endpoint (`A2A-Version: 1.0`, `A2A-Extensions` required under lane mTLS for suite entities / TLS + declared auth scheme for external parties). Runs `steps/userMessage` (reply) or `steps/agentTrigger` (unsolicited `a2a_inbound`), verifies extension/generation/pins/principal/echo, executes K7 commit gate (`steps/memoryStore`), and writes to PE ingress in-process.
+- **`GET /api/integrations/a2a/status`**: `{ participation, enabled, reA2aVersion, a2aVersion, acsVersion, policyDigest, directory, openSessions }`, using standard participation states (`active`, `not-active`, `not-configured`, `unsupported`, `unavailable`).
+- **`GET /api/integrations/a2a/asks`**: `{ asks: [{ askId, dispatchId, sessionId, hook, reason, requestHash, policyDigest, preparer, createdAt, status }] }` — lists dispatches currently held by K7 `ask` disposition (read by Manager K14 without hosting any ACS orchestrator/endpoint in Manager).
+- **`POST /api/integrations/a2a/asks/:id`**: operator resolution body `{ "decision": "approve" | "deny", "approver": "<principal>", "reason"?: "<string>" }`. Enforces distinct authenticated approver (`approver != preparer`; self-approval refused `403`).
+- **Incremental deprecation (`release-v0.0.3`, Q4):** `/api/integrations/acp/status`, `/api/integrations/acp/dispatch`, external `/api/integrations/completions`, and `ACP_*` / `OPENCLAW_GATEWAY_URL` stay served during the transition and are removed when `release-v0.0.3` is achieved in favor of `RE_A2A_*`.
 
 #### The OpenAI route's provider is the local LLM *(owner ruling, 2026-11-01)*
 
@@ -3392,7 +3410,7 @@ counters but never incremented them.
 **`GET /api/dispatch/records/:id`** → `{ "record": {...} }`; unknown id → 404
 `{ "error": "Dispatch record not found" }`.
 
-**`PATCH /api/dispatch/records/:id`** accepts `status`, `error`, `clearError`,
+**`PATCH /api/dispatch/records/:id`** accepts `status` (including ruled A2A frame states `parked` and `unparked` alongside `recorded`, `delivering`, `delivered`, `failed`), `error`, `clearError`,
 `attempts` or `incrementAttempts`, `providerReceipt` (merged onto the existing one),
 and `provider` / `adapter` / `externalRunId` (folded into `providerReceipt`). Other
 fields are ignored, so the envelope cannot be rewritten. Response
