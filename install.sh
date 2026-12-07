@@ -230,6 +230,12 @@ elif $ollama_behind && [ ! -d /Applications/Ollama.app ] && command -v brew >/de
   fi
   ollama_have="$(ollama_version "$(brew --prefix)/bin/ollama")"
   ok "Ollama updated to $ollama_have"
+  # Homebrew restarts sh.brew.ollama asynchronously after upgrade; wait briefly
+  # for it to come up on :11434 before spawning a second `ollama serve` (#827).
+  for _ in 1 2 3 4 5; do
+    curl -fsS --max-time 3 "$OLLAMA_API/api/version" >/dev/null 2>&1 && break
+    sleep 3
+  done
 else
   quiet osascript -e 'quit app "Ollama"' || true
   long "downloading Ollama ${ollama_latest:-current}" curl -fL -o "$WORK/Ollama.dmg" \
