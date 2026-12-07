@@ -26,6 +26,32 @@ from bacnet_source_client import PEClient, rpm_reader
 from tls_front import server_context, upstream_context
 import re_pki
 
+EXPECTED_CASES = (
+    'ISOLATED_NATIVE_PE_TLS13_MTLS',
+    'EXPLICIT_SOURCES_PROVISIONED_INACTIVE',
+    'MCP_INITIALIZATION_DISCOVERY_OVER_MTLS',
+    'UNPINNED_PEER_AND_INVALID_ORIGIN_REFUSED',
+    'BACNET_SC_VALUES_IN_ACTUAL_NATIVE_PE_ASSEMBLY',
+    'UNTRUSTED_AUTHORITY_AND_WRONG_OBSERVATION_REFUSED',
+    'MCP_DISPATCH_RESERVED_APPLIED_AWAITING_READBACK',
+    'REPLAY_AND_PRE_ACTUATION_READBACK_REFUSED',
+    'WRONG_INTENT_READBACK_REFUSED',
+    'UNREACHABLE_SC_DEVICE_READBACK_PENDING_AND_SOURCES_INACTIVE',
+    'DISPATCH_REPLAY_AFTER_READ_FAILURE_REFUSED',
+    'MISMATCHED_BACNET_READBACK_REMAINS_PENDING',
+    'MCP_DISPATCH_BACNET_READBACK_NATIVE_PE_ACKNOWLEDGED',
+    'REPEATED_ACK_OR_DISPATCH_REFUSED',
+    'EXISTING_DOMAIN_INTENT_STORE_ACK_DURABLE',
+    'ACTUAL_NATIVE_SOURCE_TTL_EXPIRY',
+    'STALE_BACNET_QUALITY_FAILS_CLOSED',
+    'OWNED_SOURCE_RETIREMENT_VERIFIED',
+)
+
+
+def all_cases_passed(results):
+    return (tuple(row.get('case') for row in results) == EXPECTED_CASES
+            and all(row.get('result') == 'PASS' for row in results))
+
 
 def load(path, name):
     spec = importlib.util.spec_from_file_location(name, path)
@@ -183,6 +209,40 @@ def exercise(*, repo, build, output, environment, plant, lock, publish, stop, cp
         except ValueError: pass
         else: raise ValueError('Pre-actuation observation acknowledged dispatch')
         passed('REPLAY_AND_PRE_ACTUATION_READBACK_REFUSED')
+        if (not call('bacnet.readback', {'intentId': 'different-intent'})['isError']
+                or ledger.inspect()['state'] != 'PENDING'):
+            raise ValueError('Readback acknowledged the wrong intent')
+        passed('WRONG_INTENT_READBACK_REFUSED')
+        # Actual native SC request to an absent device in this task-owned hub.
+        # This is a named routing fault, not a mocked timeout or PKI bypass.
+        healthy_reader = bridge.reader
+        read_failures = []
+        def unreachable_device(device, points):
+            try:
+                return healthy_reader(device + 1000, points)
+            except Exception as error:
+                read_failures.append(type(error).__name__)
+                raise
+        with lock:
+            applied_before_fault = json.dumps(plant.receipts, sort_keys=True)
+        bridge.reader = unreachable_device
+        try:
+            interrupted = call('bacnet.readback', {'intentId': command['intentId']})
+            sources = pe('GET', '/api/sources')['sources']
+            if (not interrupted['isError'] or len(read_failures) != 1
+                    or ledger.inspect()['state'] != 'PENDING'
+                    or bridge.latest is not None or any(s['active'] for s in sources)):
+                raise ValueError('Failed SC readback did not invalidate Sources and preserve PENDING')
+            passed('UNREACHABLE_SC_DEVICE_READBACK_PENDING_AND_SOURCES_INACTIVE',
+                   nativeReadFailure=read_failures[0], attempts=1)
+            if not call('bacnet.dispatch', args)['isError']:
+                raise ValueError('Readback failure permitted command replay')
+            with lock:
+                if json.dumps(plant.receipts, sort_keys=True) != applied_before_fault:
+                    raise ValueError('Readback fault or replay altered actuator receipts')
+            passed('DISPATCH_REPLAY_AFTER_READ_FAILURE_REFUSED')
+        finally:
+            bridge.reader = healthy_reader
         # Deliberately disturb the plant to prove a fresh but mismatched actual
         # BACnet readback cannot acknowledge; preserve PENDING for reconciliation.
         with lock: plant.assets['pv']['parameters']['rated_kw'] = '3'
@@ -202,6 +262,15 @@ def exercise(*, repo, build, output, environment, plant, lock, publish, stop, cp
         receipt = completed['structuredContent']
         (output/'mcp-readback-receipt.json').write_text(json.dumps(receipt, indent=2)+'\n')
         passed('MCP_DISPATCH_BACNET_READBACK_NATIVE_PE_ACKNOWLEDGED', actual=state['assembledVector'][:3])
+        acknowledged_before = ledger.inspect()
+        if (not call('bacnet.readback', {'intentId': command['intentId']})['isError']
+                or not call('bacnet.dispatch', args)['isError']
+                or ledger.inspect() != acknowledged_before):
+            raise ValueError('Terminal ACK was changed or reused')
+        with lock:
+            if json.dumps(plant.receipts, sort_keys=True) != applied_before_fault:
+                raise ValueError('Reconciliation or terminal replay reapplied the actuator')
+        passed('REPEATED_ACK_OR_DISPATCH_REFUSED')
         if CommandIntentStore(output/'intent', scope).inspect()['state'] != 'ACKNOWLEDGED':
             raise ValueError('Acknowledgement not durable after reopening')
         passed('EXISTING_DOMAIN_INTENT_STORE_ACK_DURABLE')
@@ -230,12 +299,13 @@ def exercise(*, repo, build, output, environment, plant, lock, publish, stop, cp
         except subprocess.TimeoutExpired: child.kill(); child.wait(timeout=5)
         log.close()
         report = {'kind': 'TEST_ONLY_ACTUAL_SC_NATIVE_PE_MCP_READBACK_COMPONENT',
-                  'passed': len(results) == 14, 'results': results,
+                  'passed': all_cases_passed(results), 'results': results,
+                  'expectedCases': list(EXPECTED_CASES),
                   'nativePEBinarySHA256': hashlib.sha256(binary.read_bytes()).hexdigest(),
                   'nativePEBuildProvenance': 'EXISTING_LOCAL_BINARY_NOT_FRESH_SOURCE_BUILD',
                   'nativePEListener': 'EXISTING_NATIVE_SERVER_WILDCARD_BIND_WITH_PRIVATE_CA_MTLS',
-                  'nativePEIngressVerified': len(results) == 14,
-                  'mcpDispatchReadbackVerified': len(results) == 14,
+                  'nativePEIngressVerified': all_cases_passed(results),
+                  'mcpDispatchReadbackVerified': all_cases_passed(results),
                   'agentType': 'SCRIPTED_MCP_CLIENT_NOT_LLM', 'syntheticOnly': True,
                   'threeEngineParityVerified': False, 'productionAllocationActivated': False,
                   'existingOperatingServiceIntegrated': False,

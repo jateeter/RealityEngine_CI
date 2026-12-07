@@ -58,7 +58,7 @@ activation occurs. The model-facing caller is a scripted MCP client, not an LLM.
 Native observations prove 3 kW PCC import / -2 kW PV / 0 kW battery before
 actuation and 0 / -2 / -3 kW after a separately authorized 3 kW battery dispatch.
 The PE's [0,1] vectors are explicitly normalized to [.65,.4,.5] and [.5,.4,.35].
-Fourteen integrated checks include inactive provisioning, actual Source assembly,
+Eighteen integrated checks include inactive provisioning, actual Source assembly,
 pinned peer/Origin refusal, unsigned/revision-invalid commands, durable pending
 reservation, replay and pre-actuation readback rejection, deliberately mismatched
 actual readback staying PENDING, matching readback acknowledgement, durable ACK
@@ -75,3 +75,5 @@ PKI helper, without weakening validation or changing system configuration.
 This extends BNS07/BNS11 component evidence. Full FSGIM coverage, live specialist
 LLM/A2A dispatch, durable simulator recovery and existing operating-service
 integration remain pending; no formal Energy/BSAC acceptance is promoted.
+
+The [BACnet loop workflow](BACNET_WORKFLOW.md) specifies normal and failure handoffs. Four additional cases verify wrong-intent refusal, actual unreachable-device readback failure with Source invalidation, replay refusal after that failure, and terminal ACK/dispatch replay refusal. Readback-route recovery never reapplies the actuator.
