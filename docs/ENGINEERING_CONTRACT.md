@@ -230,7 +230,7 @@ authoritative. Look here first, before deciding how anything is verified.**
 
 Every other repository in the focus set — `RealityEngine_Machines`,
 `RealityEngine_Manager`, `RealityEngine_CPP`, `RealityEngine_LSP`,
-`RealityEngine_Scala`, `localAIStack`, `localOpenClawStack`,
+`RealityEngine_Scala`, `localAIStack`, `localOpenClawStack`, `localLangChainStack`,
 `localHealthkitBridge`, `localAssetStorageStack`,
 `OpenCommons-Health---Personal-Information-Management` (PIM, in the focus set
 since 2026-11-09) — keeps its repo-specific CI **deliberately minimal**:

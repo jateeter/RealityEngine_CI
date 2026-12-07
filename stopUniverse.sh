@@ -34,6 +34,7 @@ LSP_DIR="$CI_DIR/../RealityEngine_LSP"
 # stamped in .universe-engine-selection (#322).
 SCALA_DIR="$CI_DIR/../RealityEngine_Scala"
 OCS_DIR="$CI_DIR/../localOpenClawStack"
+LCS_DIR="$CI_DIR/../localLangChainStack"
 MCP_HTTP_PID_FILE="${MCP_HTTP_PID_FILE:-/tmp/realityengine-mcp-http.pid}"
 OPENAPI_SWAGGER_PID_FILE="${OPENAPI_SWAGGER_PID_FILE:-/tmp/realityengine-openapi-swagger.pid}"
 BRIDGE_METRICS_PID_FILE="${BRIDGE_METRICS_PID_FILE:-/tmp/realityengine-bridge-metrics.pid}"
@@ -523,6 +524,7 @@ stop_ai_stack() {
     fi
     stop_regression_release_install
     stop_asset_stack
+    stop_langchain_stack
   else
     info "Docker stacks: leaving containers running (--keep-docker)"
   fi
@@ -553,6 +555,26 @@ stop_asset_stack() {
   # The lifecycle's address for the PEs' frame starters goes with the stack;
   # the starter keys stay, as a key once issued is kept (#972).
   rm -f "${RE_SECRETS_DIR:-$HOME/.reality-engine/secrets}/RealityEngine_CI/lifecycle-starter.url"
+}
+
+stop_langchain_stack() {
+  local stamp="$CI_DIR/.universe-langchain" dir
+  [ "$STOP_DOCKER" = false ] && { info "LangChain stack: leaving containers running (--keep-docker)"; return 0; }
+  dir="$LCS_DIR"
+  if [ -f "$stamp" ]; then
+    dir="$(cat "$stamp")"
+  elif [ -z "$(docker ps -q --filter label=com.docker.compose.project=locallangchainstack 2>/dev/null || true)" ]; then
+    return 0
+  fi
+  if [ -d "$dir" ] && [ -f "$dir/docker-compose.yml" ]; then
+    info "Stopping localLangChainStack ($dir)..."
+    if (cd "$dir" && env -u COMPOSE_PROJECT_NAME -u COMPOSE_FILE docker compose down 2>&1); then
+      ok "localLangChainStack stopped"
+    else
+      fail "localLangChainStack compose down failed — containers may still be running"
+    fi
+  fi
+  rm -f "$stamp"
 }
 
 REGRESSION_RELEASE_PROJECT="${REGRESSION_RELEASE_PROJECT:-re-regression}"

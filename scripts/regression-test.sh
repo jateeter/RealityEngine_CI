@@ -156,6 +156,10 @@ REPOS=(
   # release-v0.0.2 (docs/ReleaseRoadmap.md). Pinned on every lane like the two
   # above; its lifecycle tests need only Node, its images need Docker.
   localAssetStorageStack
+  # The A2A LangGraph/LangChain agent stack (replaces localOpenClawStack in
+  # release-v0.0.3, #847, A13/A14). Pinned on every lane; stdlib dep/licence
+  # checks run everywhere, full container image + unit tests run on the local lane.
+  localLangChainStack
 )
 
 usage() {
@@ -1420,6 +1424,31 @@ build_repos() {
     write_skip_report "build-asset-storage-images-skipped.json" \
       "asset storage image builds need Docker; hosted lane runs the lifecycle tests only"
     log "SKIP asset storage images — hosted profile"
+  fi
+  # localLangChainStack (#847, A13/A14): test_check_deps uses only Python stdlib
+  # and runs on both lanes; the container build (running check_deps --bom) and
+  # full unittest suite run when Docker is available on the local lane.
+  if repo_present "localLangChainStack"; then
+    run_repo_cmd "localLangChainStack" "build" "test-langchain-deps" bash -lc \
+      "cd '$(repo_root localLangChainStack)' && python3 -m unittest -v test_check_deps"
+  else
+    write_skip_report "test-langchain-deps-skipped.json" \
+      "localLangChainStack is not checked out on this lane; nothing to test"
+    log "SKIP LangChain dependency tests — localLangChainStack not checked out"
+  fi
+  if [ "$LOCAL_LANE" = true ] && repo_present "localLangChainStack"; then
+    run_repo_cmd "localLangChainStack" "build" "build-langchain-image" bash -lc \
+      "cd '$(repo_root localLangChainStack)' && docker build -q -t re-regression/langchain-agent ."
+    run_repo_cmd "localLangChainStack" "build" "test-langchain-unit" bash -lc \
+      "docker run --rm -e PYTHONPATH=/work -v '$(repo_root localLangChainStack):/work:ro' -v '$(repo_root RealityEngine_Machines):/RealityEngine_Machines:ro' -v '$(repo_root RealityEngine_CI)/conformance/a2a:/conformance_a2a:ro' -w /work --entrypoint python re-regression/langchain-agent -m unittest discover -s /work -p 'test_*.py' -v"
+  elif [ "$LOCAL_LANE" = true ]; then
+    write_skip_report "build-langchain-image-skipped.json" \
+      "localLangChainStack is not checked out on this lane; nothing to build"
+    log "SKIP LangChain image — localLangChainStack not checked out"
+  else
+    write_skip_report "build-langchain-image-skipped.json" \
+      "LangChain image build needs Docker; hosted lane runs test_check_deps only"
+    log "SKIP LangChain image — hosted profile"
   fi
   # Build only what this lane can actually start. The hosted profile *refuses*
   # --local-ai and --openclaw (see the profile block above), so building their
@@ -2882,9 +2911,9 @@ Path(sys.argv[1]).write_text(json.dumps({"status": "skipped", "reason": "no runn
 PYEOF
     return 0
   fi
-  run_cmd "acs-a2a" python3 "$ci/scripts/regression-acs-a2a.py" \
-    --registry "$REGISTRY_FILE" \
-    --out "$REPORT_DIR/acs-a2a.json"
+  local acs_args=("--registry" "$REGISTRY_FILE" "--out" "$REPORT_DIR/acs-a2a.json")
+  [ -f "$ci/config/integrations.json" ] && acs_args+=("--integrations-config" "$ci/config/integrations.json")
+  run_cmd "acs-a2a" python3 "$ci/scripts/regression-acs-a2a.py" "${acs_args[@]}"
 }
 
 generate_regression_report() {
