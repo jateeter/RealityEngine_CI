@@ -1,0 +1,9 @@
+{
+  "id": "V-X6-changed-pin",
+  "kind": "receiver-check",
+  "covers": ["V-X6"],
+  "check": "changed-pin",
+  "expectedSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "actualSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "expect": { "outcome": "escape", "error": "document_pin_mismatch" }
+}

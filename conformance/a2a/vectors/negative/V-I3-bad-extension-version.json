@@ -1,0 +1,9 @@
+{
+  "id": "V-I3-bad-extension-version",
+  "kind": "receiver-check",
+  "covers": ["V-I3"],
+  "check": "bad-extension-version",
+  "a2aVersion": "0.9",
+  "headerUri": "https://github.com/jateeter/RealityEngine_CI/blob/re-a2a-v0.0/docs/A2A_FRAMEWORK_SPEC.md",
+  "expect": { "outcome": "refused", "error": "VersionNotSupportedError" }
+}

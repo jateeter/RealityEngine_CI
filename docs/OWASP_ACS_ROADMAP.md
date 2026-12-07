@@ -404,8 +404,8 @@ constructing it.
 | A10 | Spec and contracts in CI; one implementation per engine repository, with resolutions there that point back to CI | owner | — | decided 2026-11-23 |
 | A11 | Each engine's own A2A instantiation, in-process with its PE; no internal HTTP | owner | — | decided 2026-11-23 |
 | A12 | Published spec and conformance kit; continuations and asset references exact | owner | — | decided 2026-11-23 |
-| K1–K3, K12 | Specification, engine surfaces, A2A extension, conformance kit | CI | A9–A12, B1 | open |
-| K4–K11, K13 | Implementation in each engine's PE (voters, then followers) | each engine | K1–K3, K7, K12 | open |
+| K1–K3, K7, K8, K12 | Specification (`re-a2a-v0.1`), K2 routes, K3 extension, K7/K8 Guardian rules, conformance kit (`conformance/a2a/`) & `acs-a2a` stage | CI | A9–A12, B1 | frozen (`re-a2a-v0.1`); Phase 3 unblocked |
+| K4–K11, K13 | Implementation in each engine's PE (voters, then followers; see `docs/A2A_PHASE3_HANDOFF.md`) | each engine | K1–K3, K7, K8, K12 | ready to start |
 | K14 | Operator surface and OpenClaw migration | Manager/CI | K2, K4 | open |
 | A15 | The ACS Guardian epic (#928) is in v0.0.3, folded into K7 (policy, governance port) and K8 (chain, signing), not a separate track. K14 stands: no ACS orchestrator or endpoint in Manager | owner | — | decided 2026-12-02 |
 | A16 | New OpenClaw/ACP work migrates to A2A or closes: #851 (ACP admission proxy) closed for K5 + K7, localOpenClawStack#108 moved to localLangChainStack#16 (K10), #592 closed | owner | — | decided 2026-12-02 |
@@ -413,8 +413,8 @@ constructing it.
 | A14 | Serving path: open-source `langgraph` + A2A Python SDK, on the Agent Server's resource model | owner | — | decided 2026-11-23; dependency check, licence inventory and telemetry-off check open in localLangChainStack#2 before release-v0.0.3 |
 | L1 | `localLangChainStack` in the focus set, build control, regression and release | CI | repository created | open: #847; the stack's own work is localLangChainStack#2–#9 |
 | L2 | Migrate or close the localOpenClawStack v0.0.3 issues; OpenClaw stages become `acs-a2a` | CI/OCS | L1, K12 | open |
-| B1 | Re-pin: the current ACS release (v0.1.4 or later; the review recommended retargeting) and A2A v1.0.x, both vendored | CI | — | open |
-| B4 | `docs/A2A_GATEWAY_CONTRACT.md` (#841 scope 1; K1): dispatch, ingress, Agent Card per instance, task-state ↔ ledger mapping, the containment boundary | CI/docs | B1 | open |
+| B1 | Re-pin: ACS `v0.1.5` and A2A `v1.0.1` (`docs/A2A_FRAMEWORK_SPEC.md` § 2) | CI | — | frozen (`re-a2a-v0.1`) |
+| B4 | `docs/A2A_FRAMEWORK_SPEC.md` (`re-a2a-v0.1`, K1/K3): dispatch, ingress, Agent Card, task-state ↔ ledger mapping, containment boundary | CI/docs | B1 | frozen |
 | B5 | Ingress hook mapping, beside B2's dispatch mapping | CI/docs | B2, B4 | open |
 | B6 | A2A conformance: the A2A project's test kit run against each runner and each instance's Agent Card | CI | B1, B4 | open |
 | C1 | Runner = the dispatch runner inside each PE (K4), replacing the OpenClaw adapter | each engine | A1, K1 | revised |

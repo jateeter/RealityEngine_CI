@@ -1,0 +1,19 @@
+{
+  "id": "V-X2-token-in-extension",
+  "kind": "receiver-check",
+  "covers": ["V-X2"],
+  "check": "token-in-extension",
+  "extension": {
+    "profile": ["dispatch", "frame"],
+    "frame": {
+      "assetId": "asset-ifrs-99",
+      "capabilityScope": {
+        "frameId": "asset-ifrs-99",
+        "continuationId": "k2",
+        "scopes": ["pod:read"],
+        "token": "secret-bearer-leak"
+      }
+    }
+  },
+  "expect": { "outcome": "refused", "error": "capability_leak_in_extension" }
+}

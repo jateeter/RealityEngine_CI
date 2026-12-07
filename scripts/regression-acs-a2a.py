@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""acs-a2a regression stage (re-a2a-v0.1, task V8 / G9).
+
+Drives every PE in the instance registry through `conformance/a2a/harness/driver.py`,
+checks 3-of-3 agreement among the voting engines (cpp, lsp, scala), and records
+non-voting follower verdicts (rust, go, or any `role: "follower"` entry).
+
+Until Phase 3 (V9 / K4-K11) implements K2/A2A routes on each PE, a PE answering
+501 `participation: "unsupported"` exits cleanly as `unsupported` (exit 3 on the
+follower probe), never a false-green pass.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+CI_DIR = Path(__file__).resolve().parent.parent
+DRIVER = CI_DIR / "conformance" / "a2a" / "harness" / "driver.py"
+
+
+def load_instances(registry_path: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    doc = json.loads(registry_path.read_text(encoding="utf-8"))
+    instances = doc.get("instances") or []
+    voters = [i for i in instances if i.get("role") != "follower"]
+    followers = [i for i in instances if i.get("role") == "follower"]
+    return voters, followers
+
+
+def probe_instance(pe_url: str) -> dict[str, Any]:
+    proc = subprocess.run(
+        [sys.executable, str(DRIVER), "--pe-url", pe_url],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    verdict = {0: "passed", 3: "unsupported"}.get(proc.returncode, "failed")
+    return {
+        "peUrl": pe_url,
+        "exitCode": proc.returncode,
+        "status": verdict,
+        "output": (proc.stdout or proc.stderr or "").strip(),
+    }
+
+
+def evaluate_stage(registry_path: Path, *, allow_unsupported: bool = False) -> dict[str, Any]:
+    voters, followers = load_instances(registry_path)
+    voter_results: dict[str, Any] = {}
+    follower_results: dict[str, Any] = {}
+
+    for inst in voters:
+        fid = str(inst.get("id") or "unknown")
+        pe_url = str(inst.get("pe_url") or "")
+        voter_results[fid] = probe_instance(pe_url) if pe_url else {
+            "peUrl": "", "exitCode": 3, "status": "unsupported", "output": "missing pe_url"
+        }
+
+    for inst in followers:
+        fid = str(inst.get("id") or "unknown")
+        pe_url = str(inst.get("pe_url") or "")
+        res = probe_instance(pe_url) if pe_url else {
+            "peUrl": "", "exitCode": 3, "status": "unsupported", "output": "missing pe_url"
+        }
+        res["verdict"] = "agrees" if res["status"] == "passed" else (
+            "unsupported" if res["status"] == "unsupported" else "differs"
+        )
+        follower_results[fid] = res
+
+    voter_statuses = [v["status"] for v in voter_results.values()]
+    if not voter_results:
+        overall = "skipped"
+    elif all(s == "passed" for s in voter_statuses):
+        overall = "passed"
+    elif allow_unsupported and all(s == "unsupported" for s in voter_statuses):
+        overall = "unsupported"
+    else:
+        overall = "failed"
+
+    return {
+        "stage": "acs-a2a",
+        "version": "re-a2a-v0.1",
+        "status": overall,
+        "voters": voter_results,
+        "followers": follower_results,
+    }
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--registry", type=Path, required=True, help="Instance registry JSON file")
+    parser.add_argument("--out", type=Path, help="Output report JSON path")
+    parser.add_argument(
+        "--allow-unsupported",
+        action="store_true",
+        help="Return 0 with status='unsupported' when all voters return 501 unsupported",
+    )
+    args = parser.parse_args(argv)
+
+    report = evaluate_stage(args.registry, allow_unsupported=args.allow_unsupported)
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    else:
+        print(json.dumps(report, indent=2))
+
+    if report["status"] == "passed":
+        return 0
+    if report["status"] == "unsupported":
+        return 0 if args.allow_unsupported else 3
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

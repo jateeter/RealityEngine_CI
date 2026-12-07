@@ -1089,8 +1089,8 @@ evidence, not on a merge.
 | V5 | Install, uninstall and rollback deficiencies of v0.0.2 | #810, #817, #819, #825–#831, #834, #835 | 1 | open |
 | V6 | Go follower: surface, conformance validation, packaging | Go#2, #9, #14; #838 | 1 | open |
 | V7 | Rust follower: the three remaining surface rows, load baseline | Rust#81, #14 | 1 | open: K-lines and snapshots done |
-| V8 | A2A specification and kit frozen: K1–K3, K7, K8 (with the Guardian), K12, `acs-a2a` | #841, #928 | 2 | open: K1/K3 draft only |
-| V9 | A2A framework in every PE: K4–K11, voters then followers and the TypeScript PE | issues to file in Phase 2 | 3 | not filed |
+| V8 | A2A specification and kit frozen: K1–K3, K7, K8 (with the Guardian), K12, `acs-a2a` | #841, #928 | 2 | frozen (`re-a2a-v0.1`); `conformance/a2a/` + `scripts/regression-acs-a2a.py` landed |
+| V9 | A2A framework in every PE: K4–K11, voters then followers and the TypeScript PE | `docs/A2A_PHASE3_HANDOFF.md` | 3 | unblocked (ready for Phase 3 issues/PRs) |
 | V10 | localLangChainStack in the suite; OpenClaw migration (L1, L2, K14) | #847, localLangChainStack#2–#6, #8, #16 | 3 | open |
 | V11 | Asset workflow and IFRS chain | #715, Machines#240, #229, #231, localAI#160–#163, lass#8, lass#37 | 4 | open |
 | V12 | Transport: release gate on the shared PKI; remaining links | #729, #730, #668, #854 | 4 | open: #728 and #732 closed 2026-12-02 |

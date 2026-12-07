@@ -1,0 +1,30 @@
+{
+  "id": "V-G1-fail-closed",
+  "kind": "fail-closed",
+  "covers": ["V-G1"],
+  "cases": [
+    {
+      "name": "missing policy denies",
+      "policy": null,
+      "hook": "steps/userMessage",
+      "payload": { "request": { "requestId": "req-fc-1", "sessionId": "sess-1" } }
+    },
+    {
+      "name": "policy missing default block refuses/denies",
+      "policy": { "policyVersion": "re-a2a-policy-v0.1", "rules": [] },
+      "hook": "steps/userMessage",
+      "payload": { "request": { "requestId": "req-fc-2", "sessionId": "sess-1" } }
+    },
+    {
+      "name": "guardian timeout fails closed",
+      "policy": {
+        "policyVersion": "re-a2a-policy-v0.1",
+        "default": { "disposition": "allow", "reason": "open" },
+        "rules": []
+      },
+      "hook": "steps/userMessage",
+      "payload": { "request": { "requestId": "req-fc-3", "sessionId": "sess-1" } },
+      "simulateError": "guardian_timeout"
+    }
+  ]
+}

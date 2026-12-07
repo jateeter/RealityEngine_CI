@@ -1,0 +1,46 @@
+{
+  "id": "V-G3-modify-touches-values",
+  "kind": "modify-forbidden",
+  "covers": ["V-G3"],
+  "policy": {
+    "policyVersion": "re-a2a-policy-v0.1",
+    "default": { "disposition": "deny", "reason": "no-rule" },
+    "rules": [
+      {
+        "id": "bad-modify-commit",
+        "hook": "steps/memoryStore",
+        "when": { "field": "caller.service", "op": "eq", "value": "localLangChainStack" },
+        "then": { "disposition": "modify", "redact": ["prompt.text"] }
+      },
+      {
+        "id": "bad-modify-immutable-field",
+        "hook": "steps/userMessage",
+        "when": { "field": "caller.service", "op": "eq", "value": "localLangChainStack" },
+        "then": { "disposition": "modify", "redact": ["values.risk"] }
+      }
+    ]
+  },
+  "runtimeCases": [
+    {
+      "name": "commit gate modify resolves to modify_unsupported",
+      "hook": "steps/memoryStore",
+      "payload": {
+        "request": { "requestId": "req-m-1", "sessionId": "sess-2" },
+        "caller": { "service": "localLangChainStack" },
+        "prompt": { "text": "secret" },
+        "values": { "risk": 0.9 }
+      },
+      "expectReason": "modify_unsupported"
+    },
+    {
+      "name": "modify on immutable values field is refused",
+      "hook": "steps/userMessage",
+      "payload": {
+        "request": { "requestId": "req-m-2", "sessionId": "sess-2" },
+        "caller": { "service": "localLangChainStack" },
+        "values": { "risk": 0.9 }
+      },
+      "expectReason": "modify_immutable_field_refused"
+    }
+  ]
+}

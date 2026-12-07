@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jateeter/RealityEngine_CI/blob/re-a2a-v0.1/conformance/a2a/schemas/audit-entry.schema.json",
+  "title": "RealityEngine K8 ContextEntry Audit Record (ACS 8.2 / 8.6, re-a2a-v0.1)",
+  "type": "object",
+  "required": ["seq", "prevHash", "requestHash", "hook", "disposition", "reason", "policyDigest", "klineRef", "clock", "entry"],
+  "additionalProperties": true,
+  "properties": {
+    "seq": { "type": "integer", "minimum": 0 },
+    "prevHash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "requestHash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "chainHash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "hook": { "type": "string", "minLength": 1 },
+    "disposition": { "type": "string", "enum": ["allow", "deny", "ask", "defer", "modify"] },
+    "reason": { "type": "string" },
+    "policyDigest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "klineRef": { "type": ["string", "null"] },
+    "clock": {
+      "type": "object",
+      "required": ["instance", "lamport", "step"],
+      "properties": {
+        "instance": { "type": "string", "minLength": 1 },
+        "lamport": { "type": "integer", "minimum": 0 },
+        "step": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "entry": { "type": "object" },
+    "signature": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

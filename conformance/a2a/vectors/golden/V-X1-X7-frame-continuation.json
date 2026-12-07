@@ -1,0 +1,63 @@
+{
+  "id": "V-X1-X7-frame-continuation",
+  "kind": "frame-continuation",
+  "covers": ["V-D4", "V-X1", "V-X3", "V-X7"],
+  "extension": {
+    "profile": ["dispatch", "frame"],
+    "dispatch": {
+      "instanceUuid": "inst-lsp-1-0001",
+      "dispatchId": "disp-108",
+      "envelopeId": "env-108",
+      "correlationId": "corr-108",
+      "machineId": "ifrs-review",
+      "sequenceIds": ["seq-review-k2"],
+      "skill": "re.reply",
+      "clock": { "instance": "inst-lsp-1-0001", "lamport": 512, "step": 14 }
+    },
+    "context": {
+      "scope": "continuation",
+      "contextId": "re:ctx:cont:asset-ifrs-99:k2",
+      "opened": { "instance": "inst-lsp-1-0001", "lamport": 500, "step": 10 }
+    },
+    "frame": {
+      "assetId": "asset-ifrs-99",
+      "delimiter": "FY2026Q4",
+      "caseKeys": { "entity": "acme-grid", "period": "2026Q4", "assetType": "ifrs-report" },
+      "documents": [
+        {
+          "uri": "https://assets.local.test/pods/acme/report-v3.ttl",
+          "revision": "rev-3",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "etag": "\"v3\"",
+          "permissions": ["pod:read"]
+        }
+      ],
+      "upstreamRefs": [
+        {
+          "uri": "https://assets.local.test/pods/acme/ledger-v2.json",
+          "revision": "rev-2",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      ],
+      "action": "reviewDraft",
+      "arguments": { "strict": true },
+      "continuation": {
+        "continuationId": "k2",
+        "generation": 3,
+        "next": { "engineId": "lsp-1", "templateId": "ifrs-approve" },
+        "onStale": "k0",
+        "resumableBy": ["https://id.local.test/reviewer#me"]
+      },
+      "capabilityScope": {
+        "frameId": "asset-ifrs-99",
+        "continuationId": "k2",
+        "scopes": ["pod:read"],
+        "notAfter": "lamport:600"
+      }
+    }
+  },
+  "expect": {
+    "scope": "continuation",
+    "wallClockForbidden": true
+  }
+}

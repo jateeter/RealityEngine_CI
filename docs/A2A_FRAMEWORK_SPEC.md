@@ -1,8 +1,8 @@
 # RealityEngine A2A Framework Specification
 
-**Version:** `re-a2a-v0.1-draft`. Last reviewed: 2026-11-23.
-**Status: draft for owner review.** Owner rulings of 2026-11-23 on Q2–Q6 are
-applied (§ 13), and Q1 was ruled the same day.
+**Version:** `re-a2a-v0.1`. Last reviewed: 2026-12-06.
+**Status: frozen for Phase 3 PE implementations.** Owner rulings of 2026-11-23
+(§ 13) and 2026-12-02 (A15 ACS Guardian folded into K7/K8) are applied.
 
 This document is task **K1** in `docs/OWASP_ACS_ROADMAP.md` § A2A, and its
 § 6 is task **K3**. It is the master that every engine's implementation of the
@@ -53,16 +53,17 @@ reaches past it:
 - **2.5** The RE stays deterministic. The framework is in the PE, and nothing in
   it reaches the RE.
 
-## 2. Versions this draft pins
+## 2. Versions this release pins
 
-| Standard | Version | Verify at |
+| Standard | Pinned version / binding | Wire / header constants |
 |---|---|---|
-| A2A | v1.0 (v1.0.1 the latest tag on 2026-11-22), JSON-RPC 2.0 binding | roadmap B1 |
-| OWASP ACS | v0.1.x; the exact patch is pinned at B1 (v0.1.4 or later) | roadmap B1 |
+| A2A | `v1.0.1` (A2A v1.0 JSON-RPC 2.0 binding) | `A2A-Version: 1.0`, `A2A-Extensions`, Agent Card at `GET /.well-known/agent-card.json` |
+| OWASP ACS | `v0.1.5` (ACS-Core + ACS-Audit profiles) | Fail-closed Guardian port; ContextEntry § 8.2 chain |
 | JSON canonical form | RFC 8785, JSON Canonicalization Scheme (JCS) | — |
 
-Each implementation declares `re-a2a` together with the A2A and ACS versions
-it speaks, in its Agent Card (§ 5.1) and in its K2 status route (§ 9).
+Each implementation declares `re-a2a: "re-a2a-v0.1"` together with the A2A and
+ACS versions it speaks (`"1.0.1"` and `"0.1.5"`), in its Agent Card (§ 5.1) and
+in its K2 status route (§ 9).
 
 ## 3. The parts and their in-process interfaces
 
@@ -262,13 +263,12 @@ the A2A `taskId`, scoped by `instance_uuid`.
   - **It is compared as a string, byte for byte.** Implementations hold it as a
     constant and never fetch it at run time. A receiver that sees a URI it
     doesn't know refuses the request (§ 6.5, check 1).
-  - **Until the tag exists** (this draft), the URI is reserved, not yet
-    resolvable.
+  - **Until the `re-a2a-v0.1` tag is pushed on `main` merge**, implementations
+    still match this exact URI string byte for byte.
 - **Declared** in every RealityEngine Agent Card, and in every compatible
   service's card, under `capabilities.extensions`, with `required: true`.
-- **Activated** per request with A2A's extension header (`A2A-Extensions`; some
-  sources spell it `X-A2A-Extensions`, and B1 pins the v1.0 spelling). The
-  response lists it as activated.
+- **Activated** per request with A2A's extension header (`A2A-Extensions`). The
+  response echoes `A2A-Extensions` with the activated URI.
 - **Carried** in `message.metadata` under the extension URI, and in each
   returned artifact's `metadata` under the same URI. The A2A convention for
   extension data is the metadata keyed by the URI.
@@ -407,23 +407,58 @@ Every implementation must produce **the same bytes** for the same inputs:
   `dispatchId`, the derived ids of § 4.4 and the step capability. Under that
   masking, the request must be identical across engines `[V-C3]`.
 
-## 7. Governance (the port)
+## 7. Governance (the port, ACS Guardian folded into K7)
 
-- **Every hook goes through one port.** The hooks and their order are
-  `docs/OWASP_ACS_ROADMAP.md`'s mapping tables, adjusted for A2A in § A2A
-  there. Payloads use ACS's message shapes in-process. ACS leaves transport out
-  of scope, so in-process calls conform.
-- **Fail closed:** no answer, a timeout or an error is `deny` (A5) `[V-G1]`.
+Per owner ruling **A15** (2026-12-02), the ACS Guardian (`#928`, `#931`,
+`Manager#385–#388`) is folded directly into K7 inside each PE rather than
+hosted as a separate orchestrator or Manager endpoint:
+
+- **Every hook goes through one in-process port.** The framework invokes hooks
+  in exact normative order without HTTP hops inside the instance:
+  - **Egress sequence:** `steps/sessionStart` → `steps/agentTrigger` →
+    `steps/userMessage` → `steps/turnStart` → `steps/toolCallRequest` →
+    `steps/toolCallResult` → `steps/agentResponse` → `steps/memoryStore` →
+    `steps/turnEnd` → `steps/sessionEnd`.
+  - **Ingress sequence:** `steps/userMessage` (reply) or `steps/agentTrigger`
+    (unsolicited `a2a_inbound`) → `steps/memoryStore` (commit gate) →
+    `steps/turnEnd` → `steps/sessionEnd`.
+  - **Liveness:** `system/ping` (unaudited).
+- **Hook → allowed dispositions matrix:**
+
+| Hook | Allowed dispositions | Notes |
+|---|---|---|
+| `steps/sessionStart` | `allow`, `deny` | Opens audit chain; missing policy refuses startup |
+| `steps/agentTrigger` | `allow`, `deny`, `ask`, `defer` | `ask` holds in `/api/integrations/a2a/asks`; `defer` capped by `RE_A2A_DEFER_MAX_MS` |
+| `steps/userMessage` | `allow`, `deny`, `modify`, `ask` | `modify` redacts `prompt` / `metadata` only |
+| `steps/turnStart` | `allow`, `deny`, `ask`, `defer` | Precedes outbound send |
+| `steps/toolCallRequest` | `allow`, `deny`, `modify`, `ask`, `defer` | `modify` redacts tool request args/metadata only |
+| `steps/toolCallResult` | `allow`, `deny` | Validates inbound tool/agent response |
+| `steps/agentResponse` | `allow`, `deny` | Validates response before commit gate |
+| `steps/memoryStore` | `allow`, `deny` | Commit gate: `modify` is unsupported and resolves to `deny` (`reason: "modify_unsupported"`) |
+| `steps/turnEnd`, `steps/sessionEnd` | `allow` (audit only) | Seals audit chain on `sessionEnd` |
+
+- **Fail closed (`on_decision_failure: deny`, startup refuse):** no answer, a
+  timeout (`RE_A2A_DEFAULT_TIMEOUT_MS`), an invalid `requestId`, or an internal
+  evaluator error resolves to `deny` `[V-G1]`. An engine instance with A2A
+  active refuses to start if `RE_A2A_POLICY_PATH` is unreadable, invalid, or
+  omits `default`.
+- **Replay protection (`[V-G5]`):** every governance request carries
+  `requestId`, `nonce`, and `timestampMs`. A duplicate `(sessionId, requestId)`
+  or `(sessionId, nonce)`, or a timestamp outside `±RE_A2A_REPLAY_SKEW_MS`,
+  is rejected with `deny` (`reason: "replay_detected"` or `"clock_skew"`).
+- **Dispositions (`Manager#388`):** `ask` requires an authenticated distinct
+  approver (`approver != preparer`); `defer` TTL is capped by
+  `RE_A2A_DEFER_MAX_MS` and supersedes to `deny` on expiry; `modify` redacts
+  `prompt` and `metadata` only and never touches `values`, `sourceMappingId`,
+  region, TTL, target, or any member of the extension `[V-G3]`. A `modify` rule
+  evaluated on a hook that forbids `modify` (such as `steps/memoryStore`)
+  resolves to `deny` with `reason: "modify_unsupported"`.
 - **The decision record** is `{hook, disposition, reason, policyDigest,
-  requestId, sessionId, clock}`, and it is appended to the audit chain.
-- **Policy is data with exact semantics** (K7, § 7.1, owner 2026-11-23 Q6:
-  a chapter here). Each engine evaluates it natively, and the same table gives
-  the same decision in every implementation `[V-G2]`. An optional
-  out-of-process Guardian (OPA, the upstream reference) is an interoperability
-  check behind the same port, never the release Guardian.
-- **What a decision may change:** `modify` redacts the prompt and metadata
-  only. It never touches values, `sourceMappingId`, region, TTL, the target, or
-  any member of the extension `[V-G3]`.
+  requestId, sessionId, clock}`, appended to the audit chain.
+- **Policy is data with exact semantics** (§ 7.1, `[V-G2]`): each engine
+  evaluates the table natively with identical decisions across all six PEs.
+  An optional external OPA Guardian is an interop check only, never the release
+  Guardian.
 
 ### 7.1 The policy decision table
 
@@ -436,7 +471,7 @@ release default, every instance has the same document.
   "default": { "disposition": "deny", "reason": "no-rule" },
   "rules": [
     { "id": "allow-reply-from-langstack",
-      "hook": "userMessage",
+      "hook": "steps/userMessage",
       "when": { "all": [
         { "field": "caller.service", "op": "eq", "value": "localLangChainStack" },
         { "field": "extension.dispatch.skill", "op": "in", "value": ["re.reply"] }
@@ -449,14 +484,15 @@ release default, every instance has the same document.
 **Evaluation** is exact and the same everywhere:
 1. The rules are tried in document order. **The first rule** whose `hook`
    equals the hook being decided and whose `when` holds **decides**.
-2. If none holds, `default` decides. A document without a `default` is
-   refused at load, so the table is always total.
+2. If none holds, `default` decides. A document without `default` or without
+   `policyVersion: "re-a2a-policy-v0.1"` is refused at load, so the table is
+   always total.
 3. `when` is a tree of `all` (every child holds), `any` (some child holds),
    `not` (its child doesn't hold) and leaf tests.
 4. **Leaf tests:**
    - `field` is a dotted path into the hook's payload: `caller.*`,
-     `extension.*`, `target.*`, `prompt.*` and `values.*`, as § 3's interfaces
-     supply them.
+     `extension.*`, `target.*`, `prompt.*`, `metadata.*`, `values.*`,
+     `request.*`, as § 3's interfaces supply them.
    - `op` is one of `eq`, `ne`, `in`, `notIn`, `prefix`, `exists` or
      `absent`.
    - There are no regular expressions, arithmetic or functions, so the
@@ -465,30 +501,51 @@ release default, every instance has the same document.
      with the same canonical form, and a string never equals a number.
    - A path that doesn't exist makes every op false except `absent`.
 5. `then` names a disposition (`allow`, `deny`, `ask`, `defer`, or `modify`
-   with a `redact` list of payload paths) and an optional `reason`. A
-   disposition the hook cannot take (`docs/OWASP_ACS_ROADMAP.md` A3) is refused
-   at load.
+   with a `redact` list of payload paths) and an optional `reason`. A rule whose
+   disposition is outside the hook's allowed set (or whose `hook` is unknown)
+   triggers load refusal or runtime `modify_unsupported` denial as specified
+   above.
 6. **`policyDigest`** is SHA-256 over the document's JCS bytes. It is part of
    every decision record.
 
-**What policy may not read** (invariant 2.3): `triggerConfig`, severity,
-paging, runbook and SLA fields are not offered to `field`. A rule that names
-them is refused at load `[V-G4]`.
+**What policy may not read** (invariant 2.3): `triggerConfig`, `severity`,
+`paging`, `runbook`, `sla`, and `slaSeconds` (including any nested subfield
+under them) are never exposed to `field`. A rule naming any forbidden path is
+refused at load `[V-G4]`.
 
-## 8. Audit, provenance and signing
+## 8. Audit, ContextEntry chain and signing (K8)
 
-- **One chain per session** (a dispatch, or an accepted unsolicited task).
-  - The root is `sessionStart`.
-  - Each entry is `{seq, prevHash, entry}`, and its hash is SHA-256 over its JCS
-    bytes.
-  - The seal is `sessionEnd`.
-  - The head hash is written into the ledger receipt `[V-A1]`.
-- **Signing:** an HMAC-SHA256 envelope signature per entry, with a key per
-  instance from the secrets home. It is never `ACP_SESSION_KEY` `[V-A2]`.
-- **Provenance** is the `dispatch` profile, which links back to the CES match,
-  plus, for a commit, the response's `echo`.
-- **Comparable chains.** Chains from different engines for the same masked
-  inputs must be identical after the § 6.6 masking `[V-A3]`.
+- **One ContextEntry chain per session** (a dispatch, or an accepted
+  unsolicited task; ACS § 8.2 / § 8.6, `CI#930`):
+  - The root entry (`seq: 0`) is `steps/sessionStart` with `prevHash` equal to
+    64 hex zeros (`"0" * 64`).
+  - Each `ContextEntry` record is:
+    `{ "seq", "prevHash", "requestHash", "hook", "disposition", "reason", "policyDigest", "klineRef", "clock", "entry" }`.
+  - `requestHash` is the lowercase hex SHA-256 of the JCS-canonical hook request
+    payload; `chainHash` is the lowercase hex SHA-256 of the JCS-canonical
+    `ContextEntry` object, and becomes the next entry's `prevHash`.
+  - Signed content-bearing responses publish `chain_hash` (current head
+    `chainHash`) and `request_hash` (`requestHash`).
+  - The seal is `steps/sessionEnd`; the head `chainHash` is written into the
+    ledger `providerReceipt` `[V-A1]`.
+- **Per-session key derivation and HMAC-SHA256 signing (`Manager#387`):**
+  - Each instance loads its signing master secret from `RE_A2A_SIGNING_KEY_FILE`
+    (from the suite secrets home, never `ACP_SESSION_KEY`) `[V-A2]`.
+  - Per session, the session HMAC key is derived using **HKDF-SHA256** (RFC 5869,
+    no salt / zero salt, `info = "re-a2a-v0.1:session:" + sessionId`, `L = 32`).
+  - Each envelope / entry signature is `hmac_sha256(sessionKey, JCS(envelope))`
+    formatted as lowercase hex.
+- **Instance verdict signing (`CI#929`, `[V-A4]`):**
+  - When voting or returning a governed verdict, each engine instance signs
+    `JCS({ "voteId", "instanceUuid", "corpusDigest", "contextDigest", "verdict", "chainHash" })`
+    with its instance signing key via HMAC-SHA256.
+  - The signature is carried in `policy_data.signature` and the K-line header.
+  - An unverifiable signature or split verdict resolves to `DENY` plus a
+    parity incident (`[V-A4]`).
+- **Provenance** is the `dispatch` profile, linking back to the CES match and
+  K-line reference (`klineRef`), plus, for a commit, the response's `echo`.
+- **Comparable chains:** chains from different engines for identical masked
+  inputs must be byte-identical after § 6.6 masking `[V-A3]`.
 
 ## 9. Engine-facing surface (K2, a SURFACE_SPEC revision)
 
@@ -504,16 +561,23 @@ route is served by every PE, and compared 3-of-3.
 | POST | `/api/integrations/a2a/asks/:id` | an operator's `approve` or `deny` |
 | GET, PATCH | `/api/dispatch/ledger`, `/api/dispatch/records/:id` | unchanged |
 
-**Deprecated incrementally over the milestone** (owner, 2026-11-23, Q4). Each
-deprecation proceeds step by step through the milestone's duration, each step
-a reviewed change with both forms served while it migrates. The old form is
-removed **when the milestone is achieved** (for these, release-v0.0.3). The
-deprecated items are:
+**Frozen `RE_A2A_*` environment configuration** (replacing `ACP_*` and `OPENCLAW_GATEWAY_URL` at milestone completion):
+
+| Variable | Default / format | Purpose |
+|---|---|---|
+| `RE_A2A_ENABLED` | `false` | Enables the in-process K4–K9 A2A framework on the PE |
+| `RE_A2A_POLICY_PATH` | `config/a2a-policy.json` | K7 decision table JSON document |
+| `RE_A2A_SIGNING_KEY_FILE` | `${RE_SECRETS_DIR}/<repo>/a2a-signing.key` | Per-instance HMAC/HKDF root key (never `ACP_SESSION_KEY`) |
+| `RE_A2A_DIRECTORY_PATH` | `config/integrations.json` | Agent Directory binding source |
+| `RE_A2A_DEFAULT_TIMEOUT_MS` | `10000` | Fail-closed decision / A2A request timeout (ms) |
+| `RE_A2A_DEFER_MAX_MS` | `86400000` | Upper bound for `defer` continuation TTL (ms) |
+| `RE_A2A_REPLAY_SKEW_MS` | `30000` | Allowed clock skew window for `timestampMs` replay gate |
+
+**Deprecated incrementally over `release-v0.0.3`** (owner, 2026-11-23, Q4): each
+deprecation proceeds step by step while PEs migrate, and completes at release:
 - `/api/integrations/acp/status` and `/api/integrations/acp/dispatch`;
-- `/api/integrations/completions` as an external route. Ingress is in-process
-  now; Manager's manual testing keeps it until then;
-- the `ACP_*` and `OPENCLAW_GATEWAY_URL` variables, replaced by `RE_A2A_*`
-  (names to be fixed in the SURFACE_SPEC change).
+- `/api/integrations/completions` as an external route (replaced by in-process ingress);
+- `ACP_*` and `OPENCLAW_GATEWAY_URL` variables, replaced by the `RE_A2A_*` table above.
 
 **Participation states** apply unchanged: `not-configured`, `not-active`,
 `unsupported`, `unavailable`. A PE whose framework isn't built answers the
@@ -562,10 +626,34 @@ The kit lives in `conformance/a2a/` in this repository, published with each
   compares 3-of-3 among C++, LSP and Scala, and Rust, Go and the TypeScript PE
   must agree (#842).
 
-**An engine is aligned** when it passes every vector of the `re-a2a` version
-its resolution document names. A compatible service (an agent host like
-localLangChainStack) is aligned when it passes the service subset: it declares
-the extension, echoes it exactly, and never mints or rewrites it.
+### 11.1 Normative vector matrix
+
+Every rule in this specification maps to an executable fixture under
+`conformance/a2a/vectors/` and is validated by `conformance/a2a/harness/driver.py`:
+
+| Vector IDs | File (`conformance/a2a/vectors/...`) | Scope |
+|---|---|---|
+| `V-D1`, `V-D2`, `V-D3` | `golden/V-D1-D2-D3-dispatch-basic.json` | Idempotent `dispatchId` claim, deterministic `messageId`, context scoping (`frame`, `continuation`, `span`, `dispatch`) |
+| `V-D4`, `V-X1`, `V-X3`, `V-X7` | `golden/V-X1-X7-frame-continuation.json` | Frame extension copying, Lamport clock only, `context` member & closed-context non-reuse |
+| `V-C1`, `V-C2`, `V-C3` | `golden/V-C1-C3-jcs-canonical.json` | RFC 8785 JCS sorting & numbers, pass-through UTF-8 strings, masked cross-engine equality |
+| `V-G2`, `V-I4` | `golden/V-G2-policy-evaluation.json` | Deterministic K7 rule table evaluation, `allow`/`deny`/`ask`/`defer`, commit-gate allow |
+| `V-A1`, `V-A3`, `V-A4` | `golden/V-A1-A4-audit-chain-and-verdict-sign.json` | ContextEntry hash chain (`prevHash`/`requestHash`/`chainHash`), masked parity, instance verdict HMAC signature |
+| `V-X5` | `negative/V-X5-stale-generation.json` | Stale continuation generation triggers escape path |
+| `V-X6` | `negative/V-X6-changed-pin.json` | Document / upstream sha256 or revision mismatch triggers escape path |
+| `V-X4` | `negative/V-X4-echo-mismatch.json` | Tampered return `echo` triggers escape path |
+| `V-X2` | `negative/V-X2-token-in-extension.json` | Bearer capability leaked in extension/log/audit refused |
+| `V-I1`, `V-I2` | `negative/V-I2-unauthenticated-caller.json` | Unauthenticated ingress caller refused before parsing; shared/missing `instanceUuid` on card refused |
+| `V-I3` | `negative/V-I3-bad-extension-version.json` | Missing/unknown extension URI or unsupported `A2A-Version` refused |
+| `V-G1` | `negative/V-G1-fail-closed.json` | Timeout, error, missing policy, or missing `default` resolves to `deny` / startup refuse |
+| `V-G3` | `negative/V-G3-modify-touches-values.json` | `modify` attempting to alter `values`/`sourceMappingId`/extension or run on `steps/memoryStore` denied (`modify_unsupported`) |
+| `V-G4` | `negative/V-G4-forbidden-policy-field.json` | Rule reading `triggerConfig`/`severity`/`paging`/`runbook`/`sla`/`slaSeconds` refused at load |
+| `V-G5` | `negative/V-G5-replay-and-wrong-principal.json` | Replayed `requestId`/`nonce`, skewed `timestampMs`, or unauthorized `resumableBy` principal refused |
+| `V-A2` | `negative/V-A2-bad-signature.json` | Invalid HMAC signature or reuse of `ACP_SESSION_KEY` refused |
+
+**An engine is aligned** when it passes every vector of `re-a2a-v0.1` (`V-D*`,
+`V-I*`, `V-X*`, `V-C*`, `V-G*`, `V-A*`). A compatible service (such as
+`localLangChainStack`) is aligned when it passes the service subset: declaring
+the extension, echoing it byte-exact, and never minting or rewriting its members.
 
 **Versioning:**
 - A change to a `must`, the extension's shape, or a vector bumps `re-a2a`'s

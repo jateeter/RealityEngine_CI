@@ -1,0 +1,17 @@
+{
+  "id": "V-G4-forbidden-policy-field",
+  "kind": "forbidden-policy-field",
+  "covers": ["V-G4"],
+  "policy": {
+    "policyVersion": "re-a2a-policy-v0.1",
+    "default": { "disposition": "deny", "reason": "no-rule" },
+    "rules": [
+      {
+        "id": "illegal-read-sla",
+        "hook": "steps/agentTrigger",
+        "when": { "field": "slaSeconds", "op": "eq", "value": 60 },
+        "then": { "disposition": "allow" }
+      }
+    ]
+  }
+}

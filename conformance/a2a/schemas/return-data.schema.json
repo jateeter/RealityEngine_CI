@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jateeter/RealityEngine_CI/blob/re-a2a-v0.1/conformance/a2a/schemas/return-data.schema.json",
+  "title": "RealityEngine A2A Task Artifact Return Data Part (re-a2a-v0.1)",
+  "type": "object",
+  "required": ["outcome", "echo"],
+  "additionalProperties": true,
+  "properties": {
+    "outcome": { "type": "string", "enum": ["return", "park", "fail"] },
+    "return": { "type": "object" },
+    "values": {
+      "type": "object",
+      "additionalProperties": { "type": ["number", "string", "boolean"] }
+    },
+    "reason": { "type": "string" },
+    "echo": {
+      "type": "object",
+      "required": ["assetId", "continuationId", "generation", "documents"],
+      "additionalProperties": true,
+      "properties": {
+        "assetId": { "type": "string", "minLength": 1 },
+        "continuationId": { "type": "string", "minLength": 1 },
+        "generation": { "type": "integer", "minimum": 0 },
+        "documents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["uri", "revision", "sha256"],
+            "properties": {
+              "uri": { "type": "string", "minLength": 1 },
+              "revision": { "type": "string", "minLength": 1 },
+              "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

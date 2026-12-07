@@ -597,6 +597,9 @@ jobs:
       - name: Run conformance follower unit tests
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-followers.sh
+      - name: Run A2A conformance kit unit tests
+        working-directory: RealityEngine_CI
+        run: bash scripts/tests/test-a2a-conformance.sh
       - name: Run machine output parity unit tests
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-machine-output-parity.sh
