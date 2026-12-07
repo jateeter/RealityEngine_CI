@@ -237,6 +237,9 @@ REQUIRED_STAGES = (
     "engine-process-parity",
     "mcp",
     "openclaw",
+    # A2A framework conformance across the voting PEs (G9, #841, #928);
+    # followers must agree on the native lane via follower-conformance.sh (#842).
+    "acs-a2a",
     "local-ai",
     "pim-mirror",
     # The HealthKit bridge on the iPhone, with the mirror from the phone on the

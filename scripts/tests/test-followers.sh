@@ -259,7 +259,7 @@ grep -q '"re_url": url, "pe_url": pe_url,' "$LANE" \
   && ! grep -q '"pe_participation": "unsupported"' "$LANE" \
   && ok "the lane registers the follower with its PE" \
   || bad "the lane registers the follower without its PE"
-for stage in machine-set engine-process export engine-config arbitration-retention trajectory pe-step-contract reset-contract escalation-dispatch arbiter metrics-parity snapshots kline-boundaries redeploy frame-starter mqtt-yuma; do
+for stage in machine-set engine-process export engine-config arbitration-retention trajectory pe-step-contract reset-contract escalation-dispatch arbiter metrics-parity snapshots kline-boundaries redeploy frame-starter acs-a2a mqtt-yuma; do
   grep -qE "^STAGES=.*|^ +.*\b$stage\b" "$LANE" \
     && grep -qE "^    $stage\) " "$LANE" \
     && ok "the lane runs $stage" || bad "the lane does not run $stage"

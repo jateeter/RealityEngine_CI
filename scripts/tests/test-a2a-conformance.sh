@@ -87,6 +87,48 @@ try:
     rep2 = mod.evaluate_stage(reg2)
     assert rep2["status"] == "passed", "voters agree even when follower differs (gate handles release block)"
     assert rep2["followers"]["rust-1"]["verdict"] == "differs"
+
+    # follower-conformance.sh runs two registries: voters-only, then a joint registry where the follower has no role field
+    reg_voters = tmp_dir / "reg-voters.json"
+    reg_voters.write_text(
+        json.dumps({
+            "instances": [
+                {"id": "cpp-1", "pe_url": "https://127.0.0.1:5300"},
+                {"id": "lsp-1", "pe_url": "https://127.0.0.1:5600"},
+                {"id": "scala-1", "pe_url": "https://127.0.0.1:5100"},
+            ]
+        }),
+        encoding="utf-8",
+    )
+    assert mod.main(["--registry", str(reg_voters)]) == 0
+
+    reg_joint_pass = tmp_dir / "reg-joint-pass.json"
+    reg_joint_pass.write_text(
+        json.dumps({
+            "instances": [
+                {"id": "cpp-1", "pe_url": "https://127.0.0.1:5300"},
+                {"id": "lsp-1", "pe_url": "https://127.0.0.1:5600"},
+                {"id": "scala-1", "pe_url": "https://127.0.0.1:5100"},
+                {"id": "rust-1", "pe_url": "https://127.0.0.1:5800"},
+            ]
+        }),
+        encoding="utf-8",
+    )
+    assert mod.main(["--registry", str(reg_joint_pass)]) == 0
+
+    reg_joint_fail = tmp_dir / "reg-joint-fail.json"
+    reg_joint_fail.write_text(
+        json.dumps({
+            "instances": [
+                {"id": "cpp-1", "pe_url": "https://127.0.0.1:5300"},
+                {"id": "lsp-1", "pe_url": "https://127.0.0.1:5600"},
+                {"id": "scala-1", "pe_url": "https://127.0.0.1:5100"},
+                {"id": "rust-1", "pe_url": "https://127.0.0.1:5800/follower"},
+            ]
+        }),
+        encoding="utf-8",
+    )
+    assert mod.main(["--registry", str(reg_joint_fail)]) == 1
 finally:
     mod.probe_instance = orig_probe
 

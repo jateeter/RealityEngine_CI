@@ -299,6 +299,7 @@ declare -A ROUTES=(
   [kline-boundaries]="GET /api/klines|GET /api/klines/open|pe:GET /api/isre-composition"
   [redeploy]="POST /api/machines/:id/prepare|POST /api/machines/:id/swap|GET /api/machines/:id/prepared|pe:POST /api/machines/:id/mutation"
   [frame-starter]="pe:GET /api/frames/started|pe:POST /api/frames/requests"
+  [acs-a2a]="pe:GET /api/integrations/a2a/status|pe:GET /.well-known/agent-card.json|pe:GET /api/integrations/a2a/asks"
   [mqtt-yuma]="pe:POST /api/mqtt/enable|pe:GET /api/mqtt/status|pe:POST /api/mqtt/disable"
 )
 # mqtt-yuma runs last: it leaves each PE holding the broker's sensors, which
@@ -306,7 +307,7 @@ declare -A ROUTES=(
 STAGES=(machine-set engine-process machine-output export engine-config arbitration-retention
         trajectory pe-step-contract reset-contract
         escalation-dispatch arbiter metrics-parity snapshots kline-boundaries
-        redeploy frame-starter mqtt-yuma)
+        redeploy frame-starter acs-a2a mqtt-yuma)
 
 if [ -n "$STAGES_CSV" ]; then
   IFS=',' read -r -a _REQ_STAGES <<< "$STAGES_CSV"
@@ -437,6 +438,8 @@ run_stage() {  # run_stage <stage> <registry> <report>
     redeploy) python3 "$CI_DIR/scripts/regression-redeploy.py" \
       --registry "$registry" --corpus "$CORPUS" --out "$report" ;;
     frame-starter) python3 "$CI_DIR/scripts/regression-frame-starter.py" \
+      --registry "$registry" --out "$report" ;;
+    acs-a2a) python3 "$CI_DIR/scripts/regression-acs-a2a.py" \
       --registry "$registry" --out "$report" ;;
     mqtt-yuma) mqtt_yuma "$registry" "$report" ;;
   esac
