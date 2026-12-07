@@ -20,9 +20,9 @@ def build(source,output,prefix,cmake,openssl,resume=False):
     command=[str(cmake),'-S',str(source),'-B',str(output),'-DBACDL_BSC=ON','-DBACDL_BIP=OFF','-DBACDL_BIP6=OFF','-DBACDL_MSTP=OFF','-DBAC_ROUTING=OFF','-DCMAKE_BUILD_TYPE=Release','-DCMAKE_C_FLAGS=-DRE_BACNET_SC_TLS13_ONLY=1','-DCMAKE_PREFIX_PATH='+str(prefix),'-DOPENSSL_ROOT_DIR='+str(openssl),'-DOPEN_SSL_DIR='+str(openssl),'-DBACNET_STACK_BUILD_APPS=ON']
     with (output/'build.log').open('a') as log:
         subprocess.run(command,env=env,stdout=log,stderr=subprocess.STDOUT,check=True)
-        subprocess.run([str(cmake),'--build',str(output),'--target','bacbtm','sc-hub','readprop','writeprop','-j4'],env=env,stdout=log,stderr=subprocess.STDOUT,check=True)
+        subprocess.run([str(cmake),'--build',str(output),'--target','bacbtm','sc-hub','readprop','readpropm','writeprop','-j4'],env=env,stdout=log,stderr=subprocess.STDOUT,check=True)
     binaries={}
-    for name in ['bacbtm','bacschub','bacrp','bacwp']:
+    for name in ['bacbtm','bacschub','bacrp','bacrpm','bacwp']:
         p=output/name
         if not p.is_file():raise ValueError('Expected built executable missing: '+name)
         binaries[name]={'path':str(p),'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}

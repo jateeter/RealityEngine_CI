@@ -29,7 +29,8 @@
     "mcp:openai-profile:check": "npm --prefix mcp run openai-profile:check",
     "test:report": "playwright show-report e2e-report",
     "typecheck": "tsc --noEmit",
-    "test:bacnet": "python3 scripts/tests/test-bacnet-provider.py"
+    "test:bacnet": "python3 scripts/tests/test-bacnet-provider.py",
+    "test:bacnet-source-readback": "python3 scripts/test-bacnet-source-readback.py"
   },
   "engines": {
     "node": ">=26.0.0",

@@ -32,3 +32,46 @@ python3 scripts/tests/test-bacnet-provider.py
 The native test builds/uses actual BACnet/SC hub, read-only BTM publisher and read/write clients. It issues a task CA and distinct hub/plant/observer certificates, starts a loopback-only topology, reads 3kW import, applies a signed-harness storage dispatch and reads 0kW through SC. It tests remote write denial with unchanged readback, stale publisher reliability, unsafe certificate-bypass refusal, TLS1.3 acceptance and TLS1.2 refusal. Earlier failed datalink-selection and sandbox-relative-PKI attempts remain retained; core file-access protections were preserved.
 
 This is actual native protocol/component evidence for three Analog Inputs, not real PE ingestion, live agentic dispatch, full FSGIM simulation, physical qualification or Energy AC01–AC43 acceptance. Complete fork BNS07/BNS11/BNS12 and domain EI04/EI05/EI09/EI10/EI12/EI18 integration/coverage requirements before promoting those claims. A2A/MCP operational dispatch must traverse independent native authorization and safety, then correlate command acknowledgment with actual BACnet readback. No private certificate key belongs in receipts or source.
+
+## Actual native Source → MCP dispatch → BACnet readback
+
+The next isolated vertical slice is runnable with an existing native C++ PE and
+the approved SC build (now including `bacrpm`). Use Python 3.15+ so the shared
+`tls_front.py` context can enforce the canonical cipher suites and groups:
+
+```bash
+/opt/homebrew/bin/python3.15 scripts/test-bacnet-source-readback.py \
+  --repo ../localBACnetSstack --build /private/bacnet-build \
+  --output /private/new-source-readback-run \
+  --cpp ../RealityEngine_CPP --machines ../RealityEngine_Machines
+```
+
+The runner owns its native PE, BACnet hub/plant, MCP endpoint, private PKI,
+intent store and explicit TEST_ONLY three-cell allocation. It never resets a
+shared universe. The existing native PE currently binds its port to every IPv4
+interface; its fresh private CA, certificate pin and mTLS restrict access. This
+is explicitly recorded rather than described as a loopback-only PE listener.
+The runner hashes the existing PE executable; it does not claim a fresh native
+source build or voting-engine parity. No RE perception push or canonical domain
+activation occurs. The model-facing caller is a scripted MCP client, not an LLM.
+
+Native observations prove 3 kW PCC import / -2 kW PV / 0 kW battery before
+actuation and 0 / -2 / -3 kW after a separately authorized 3 kW battery dispatch.
+The PE's [0,1] vectors are explicitly normalized to [.65,.4,.5] and [.5,.4,.35].
+Fourteen integrated checks include inactive provisioning, actual Source assembly,
+pinned peer/Origin refusal, unsigned/revision-invalid commands, durable pending
+reservation, replay and pre-actuation readback rejection, deliberately mismatched
+actual readback staying PENDING, matching readback acknowledgement, durable ACK
+reopening, actual native TTL expiry, stale BACnet quality invalidation and Source
+retirement. The earlier eight SC component checks also remain in the same run.
+
+Raw reports are `source-readback-report.json`, `mcp-readback-receipt.json`,
+`native-state-before.json` and the SC `report.json`; private keys remain local.
+The initial setup failures are retained separately. System LibreSSL emitted
+explicit EC parameters rejected by strict OpenSSL verification; this runner
+selects the existing approved OpenSSL 3.5 binary before calling the canonical
+PKI helper, without weakening validation or changing system configuration.
+
+This extends BNS07/BNS11 component evidence. Full FSGIM coverage, live specialist
+LLM/A2A dispatch, durable simulator recovery and existing operating-service
+integration remain pending; no formal Energy/BSAC acceptance is promoted.
