@@ -1,6 +1,6 @@
 # OWASP Agent Control Standard (ACS): summary
 
-Summary of ACS v0.1.0 as of 2026-10-19, the source `docs/OWASP_ACS_ROADMAP.md` works from. Upstream has moved since (v0.1.3 and v0.1.4; see `docs/AGENT_GOVERNANCE_REVIEW.md` §2). Roadmap task B1 re-pins.
+Summary of ACS v0.1.0 as of 2026-10-19, the source `docs/OWASP_ACS_ROADMAP.md` works from. Upstream has moved since (v0.1.3 and v0.1.4; see `docs/AGENT_GOVERNANCE_REVIEW.md` §2). Roadmap task B1 re-pins. For the v0.1.5 self-attested conformance claim, see [ACS_CONFORMANCE_CLAIM.md](ACS_CONFORMANCE_CLAIM.md).
 
 ## 1. Purpose
 To make AI agents **instrumentable, traceable, and inspectable**, with hard runtime controls rather than soft guardrails. It's an open standard that works across frameworks, licensed Apache 2.0 for code and schemas and CC BY-SA 4.0 for docs.
