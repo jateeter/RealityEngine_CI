@@ -48,7 +48,7 @@ trap 'rm -rf "$TMP"' EXIT
 SHA_A="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 SHA_B="bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 DIGEST="sha256:1111111111111111111111111111111111111111111111111111111111111111"
-REQUIRED=(transport-probe service-inventory trajectory-parity universal-vectors machine-set-parity export-parity pe-step-contract engine-process-parity mcp openclaw local-ai pim-mirror healthkit-bridge)
+REQUIRED=(transport-probe service-inventory trajectory-parity universal-vectors machine-set-parity export-parity pe-step-contract engine-process-parity mcp openclaw acs-a2a local-ai pim-mirror healthkit-bridge)
 
 # The release gate reads the link inventory (#729). The committed one is not yet
 # compliant, so the generate cases read a compliant copy: every link compliant

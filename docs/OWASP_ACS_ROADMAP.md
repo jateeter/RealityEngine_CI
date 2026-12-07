@@ -405,7 +405,7 @@ constructing it.
 | A11 | Each engine's own A2A instantiation, in-process with its PE; no internal HTTP | owner | — | decided 2026-11-23 |
 | A12 | Published spec and conformance kit; continuations and asset references exact | owner | — | decided 2026-11-23 |
 | K1–K3, K7, K8, K12 | Specification (`re-a2a-v0.1`), K2 routes, K3 extension, K7/K8 Guardian rules, conformance kit (`conformance/a2a/`) & `acs-a2a` stage | CI | A9–A12, B1 | frozen (`re-a2a-v0.1`); Phase 3 unblocked |
-| K4–K11, K13 | Implementation in each engine's PE (voters, then followers; see `docs/A2A_PHASE3_HANDOFF.md`) | each engine | K1–K3, K7, K8, K12 | ready to start |
+| K4–K11, K13 | Implementation in each engine's PE (voters, then followers; see `docs/A2A_PHASE3_HANDOFF.md`) | each engine | K1–K3, K7, K8, K12 | K2/K7/K8 + `CI#929` landed across all 6 PEs (`CPP#244`, `LSP#239`, `Scala#257`, `Manager#404`, `GO#61`, `Rust#105`); outbound K4/K5/K6/K9/K10 open |
 | K14 | Operator surface and OpenClaw migration | Manager/CI | K2, K4 | open |
 | A15 | The ACS Guardian epic (#928) is in v0.0.3, folded into K7 (policy, governance port) and K8 (chain, signing), not a separate track. K14 stands: no ACS orchestrator or endpoint in Manager | owner | — | decided 2026-12-02 |
 | A16 | New OpenClaw/ACP work migrates to A2A or closes: #851 (ACP admission proxy) closed for K5 + K7, localOpenClawStack#108 moved to localLangChainStack#16 (K10), #592 closed | owner | — | decided 2026-12-02 |
@@ -422,7 +422,7 @@ constructing it.
 | D2 | Commit gate covers solicited and unsolicited ingress | CI | D1, C7 | revised |
 | O1–O6 | Per compatible service: hook inventory where the runtime has one, else the gap goes in H3 | per service | A9 | revised |
 | G4 | Rung 4 against a live A2A agent (the first compatible services, #841 scope 5) and the release Guardians | CI/operator | G3, A2 | revised |
-| G9 | Regression stage `acs-a2a` replaces `acs-acp`, joins #841's A2A stage: 3-of-3, and the followers must agree (#842) | CI | G3 | revised |
+| G9 | Regression stage `acs-a2a` replaces `acs-acp`, joins #841's A2A stage: 3-of-3, and the followers must agree (#842) | CI | G3 | wired in `regression-test.sh`, `follower-conformance.sh`, `regression-report.py`, `release-manifest.py` |
 
 The harness label becomes `acs-a2a-v0.1` (formerly `acs-acp-v0.1.0`) once B1
 fixes the ACS version.

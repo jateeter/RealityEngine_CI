@@ -2867,6 +2867,26 @@ PYEOF
   return "$status"
 }
 
+run_acs_a2a() {
+  step "A2A framework conformance (acs-a2a, re-a2a-v0.1, G9)"
+  local ci
+  ci="$(repo_root RealityEngine_CI)"
+  if ! registry_instance_lines | grep -q .; then
+    log "SKIP acs-a2a: no running PE instances in registry"
+    mkdir -p "$REPORT_DIR"
+    python3 - "$REPORT_DIR/acs-a2a-skipped.json" <<'PYEOF'
+import json
+import sys
+from pathlib import Path
+Path(sys.argv[1]).write_text(json.dumps({"status": "skipped", "reason": "no running PE instances in registry"}, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+PYEOF
+    return 0
+  fi
+  run_cmd "acs-a2a" python3 "$ci/scripts/regression-acs-a2a.py" \
+    --registry "$REGISTRY_FILE" \
+    --out "$REPORT_DIR/acs-a2a.json"
+}
+
 generate_regression_report() {
   step "Regression summary and comparison"
   local ci args
@@ -3106,6 +3126,7 @@ if [ "$LIVE_TESTS" = true ]; then
   run_stage "localai-machines"  run_localai_machines
   run_stage "local-ai"          run_local_ai
   run_stage "openclaw"          run_openclaw
+  run_stage "acs-a2a"           run_acs_a2a
   # After the certifying stages and the follower (before mcp): it makes clones,
   # which the parity stages would see in GET /api/machines while they live, and
   # recycles them all before it ends.

@@ -107,6 +107,7 @@ def collect_report_statuses(run_dir: Path) -> dict[str, Any]:
             "arbiter": rel(run_dir, reports / "arbiter.json") or rel(run_dir, reports / "arbiter-skipped.json"),
             "mqtt": [rel(run_dir, path) for path in mqtt_reports],
             "openclaw": [rel(run_dir, path) for path in openclaw_reports],
+            "acsA2a": rel(run_dir, reports / "acs-a2a.json") or rel(run_dir, reports / "acs-a2a-skipped.json"),
         },
     }
     stages = load_stage_results(reports / "stage-results.tsv")
@@ -414,6 +415,7 @@ FOLLOWER_RESULT_LINES = {
     "escalation-dispatch": "escalation-dispatch",
     "arbitration-retention": "arbitration-retention",
     "reset-contract": "reset-contract",
+    "acs-a2a": "acs-a2a",
 }
 
 
