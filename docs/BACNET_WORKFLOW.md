@@ -67,12 +67,19 @@ fail-closed invalidation and TTL are used, without claiming cross-service atomic
 
 ## Verification
 
-`scripts/test-bacnet-source-readback.py` executes **18 named integrated cases**
+`scripts/test-bacnet-source-readback.py` executes **21 named integrated cases**
 against an actual native BACnet/SC hub/device, an existing hashed C++ PE binary,
 a fresh private CA and a scripted authenticated caller. The same run also executes
 the original eight SC component checks. The report gate requires the complete
 ordered case manifest with every result PASS; a repeated case cannot replace a
 missing test merely by preserving the count.
+
+Three actuator-refusal cases exercise an expired command, an excessive battery
+setpoint and an active protection hold after intent reservation. Each confirms
+that the plant command state and actuator receipts are unchanged, readback cannot
+produce completion, and even a newly signed safe request against a fresh
+observation cannot reuse the consumed slot. Separate existing intent stores are
+used for each fixture; no authority or durability behavior is added.
 
 The unreachable-device case routes one actual native SC read to a deliberately
 absent device in the isolated hub. The read fails, all owned Sources become
@@ -93,3 +100,5 @@ No formal Energy/BSAC case or domain admission is promoted. The earlier fork's
 14-case evidence is retained as historical evidence for its source revision.
 
 See [build, isolation and run instructions](BACNET_INTEGRATION.md).
+
+See the [remaining BACnet work and explicit holds](BACNET_REMAINING_WORK.md).
