@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Protocol parser rejection cases; actual SC/native/MCP loop is a separate run."""
 from pathlib import Path
+import importlib.util
 import ssl
 import subprocess
 import sys
@@ -8,6 +9,11 @@ import unittest
 from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'lib'))
 from bacnet_source_client import rpm_reader, PEClient
+
+spec = importlib.util.spec_from_file_location(
+    'bacnet_workflow', Path(__file__).resolve().parents[1]/'test-bacnet-source-readback.py')
+workflow = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(workflow)
 
 TEXT = '''analog-input #1
 {
@@ -47,6 +53,19 @@ class ParserTests(unittest.TestCase):
     def test_pe_refuses_unpinned_or_non_tls13_context(self):
         ctx = ssl.create_default_context()
         with self.assertRaises(ValueError): PEClient('https://localhost:123', ctx, '0'*64)
+
+    def test_workflow_requires_each_named_case_not_just_a_pass_count(self):
+        cases = [{'case': name, 'result': 'PASS'} for name in workflow.EXPECTED_CASES]
+        self.assertTrue(workflow.all_cases_passed(cases))
+        duplicate = [*cases[:-1], cases[0]]
+        self.assertFalse(workflow.all_cases_passed(duplicate))
+
+    def test_missing_failed_or_reordered_workflow_cases_fail(self):
+        cases = [{'case': name, 'result': 'PASS'} for name in workflow.EXPECTED_CASES]
+        self.assertFalse(workflow.all_cases_passed(cases[:-1]))
+        self.assertFalse(workflow.all_cases_passed(list(reversed(cases))))
+        cases[-1] = {**cases[-1], 'result': 'FAIL'}
+        self.assertFalse(workflow.all_cases_passed(cases))
 
 
 if __name__ == '__main__': unittest.main()
