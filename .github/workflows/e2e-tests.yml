@@ -852,6 +852,10 @@ jobs:
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-redact-cmd.sh
 
+      - name: Run containerized preflight unit tests
+        working-directory: RealityEngine_CI
+        run: bash scripts/tests/test-containerized-preflight.sh
+
       - name: Run follower engine-instance unit tests
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-engine-instance.sh

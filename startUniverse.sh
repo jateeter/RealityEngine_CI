@@ -2211,9 +2211,9 @@ _ocs_gw_port=18789
     [ -n "$_p" ] && _ocs_gw_port="$_p"
 }
 _OCS_LAUNCHD_PLIST="$HOME/Library/LaunchAgents/ai.openclaw.gateway.plist"
-if launchctl list 2>/dev/null | grep -q "ai.openclaw.gateway"; then
+if launchctl print "gui/$(id -u)/ai.openclaw.gateway" >/dev/null 2>&1 || launchctl list 2>/dev/null | grep -q "ai.openclaw.gateway"; then
     info "Unloading native openclaw-gateway (launchd) to free port $_ocs_gw_port..."
-    launchctl unload "$_OCS_LAUNCHD_PLIST" 2>/dev/null || true
+    launchctl bootout "gui/$(id -u)/ai.openclaw.gateway" 2>/dev/null || launchctl unload "$_OCS_LAUNCHD_PLIST" 2>/dev/null || true
     OCS_NATIVE_UNLOADED=true
     ok "Native openclaw-gateway unloaded (restored by stopUniverse.sh)"
     sed -i '' "s/^OCS_NATIVE_UNLOADED=.*/OCS_NATIVE_UNLOADED=true/" \
@@ -3527,9 +3527,13 @@ else
             ok "OpenClaw lane certificates: $LANE_TLS_OPENCLAW_DIR"
         fi
         for _ocs_check_port in $_ocs_ports; do
-            _ocs_blocker=$(lsof -ti TCP:"$_ocs_check_port" -sTCP:LISTEN 2>/dev/null | head -1 || true)
-            [ -n "$_ocs_blocker" ] && \
+            _ocs_blocker=$(lsof -nP -tiTCP:"$_ocs_check_port" -sTCP:LISTEN 2>/dev/null | head -1 || true)
+            if [ -n "$_ocs_blocker" ]; then
+                if [ "$_ocs_check_port" = "$OCS_GW_PORT" ] && { launchctl print "gui/$(id -u)/ai.openclaw.gateway" >/dev/null 2>&1 || [ "$(launchctl list 2>/dev/null | awk -v p="$_ocs_blocker" '$1 == p {print $3; exit}')" = "ai.openclaw.gateway" ]; }; then
+                    die "OpenClaw port $_ocs_check_port is held by foreign launchd service ai.openclaw.gateway (PID $_ocs_blocker) — stop it with 'launchctl bootout gui/$(id -u)/ai.openclaw.gateway' and retry"
+                fi
                 die "OpenClaw port $_ocs_check_port in use by PID $_ocs_blocker — stop it and retry"
+            fi
         done
 
         info "Starting OpenClaw (gateway :$OCS_GW_PORT, webui :$OCS_UI_PORT)..."

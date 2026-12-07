@@ -74,6 +74,64 @@ containerized_image_tag() {
   printf 'dev-%s' "$(printf '%s' "$RUN_ID" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9.-' '-')"
 }
 
+_containerized_port_in_use() {
+  local port="$1"
+  if command -v lsof >/dev/null 2>&1; then
+    lsof -nP -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1
+    return $?
+  fi
+  python3 -c 'import socket,sys
+for af,host in ((socket.AF_INET,"127.0.0.1"),(socket.AF_INET6,"::1")):
+  try:
+    s=socket.socket(af,socket.SOCK_STREAM); s.settimeout(0.2)
+    if s.connect_ex((host,int(sys.argv[1]))) == 0:
+      s.close(); sys.exit(0)
+    s.close()
+  except OSError:
+    pass
+sys.exit(1)' "$port"
+}
+
+_containerized_busy_ports() {
+  local ports="${CONTAINERIZED_PREFLIGHT_PORTS:-${RE_PORT_MANAGER_UI:-5173} ${RE_PORT_MANAGER_API:-3001} ${RE_PORT_LOCALAI:-4000} ${RE_PORT_OPENCLAW:-18789} ${RE_PORT_WEBUI:-8080} ${RE_PORT_PIM:-8090} ${RE_PORT_CSS:-13000} ${RE_PORT_MCP:-7331} ${RE_PORT_REGISTRY:-5999} ${RE_PORT_GRAFANA:-3002} ${RE_PORT_PROMETHEUS:-9090} ${RE_PORT_QDRANT:-4333} ${RE_PORT_BROWSER_CDP:-9222} 13443 13444 ${RE_PORT_LIFECYCLE:-13445} ${RE_PORT_TS_PE:-3004} ${RE_PORT_GRAFANA_PROXY:-3000} ${RE_PORT_PIM_DEVICE:-8091}}"
+  local owned="" busy="" p
+  if [ "${CONTAINERIZED_SKIP_DOCKER_CHECK:-0}" != 1 ] && command -v docker >/dev/null 2>&1; then
+    owned="$(docker ps --filter "label=com.docker.compose.project=$CONTAINERIZED_PROJECT" --format '{{.Ports}}' 2>/dev/null || true)"
+  fi
+  for p in $ports; do
+    if _containerized_port_in_use "$p"; then
+      case "$owned" in
+        *":$p->"*) continue ;;
+      esac
+      busy="$busy $p"
+    fi
+  done
+  printf '%s' "${busy# }"
+}
+
+# Check release host ports before building images so a running native universe
+# fails fast instead of aborting after a full multi-repo image build (#819).
+containerized_preflight_ports() {
+  local ci="$1" busy
+  busy="$(_containerized_busy_ports)"
+  [ -z "$busy" ] && return 0
+
+  if [ "${RE_CONTAINERIZED_STOP_NATIVE:-false}" = true ]; then
+    log "Containerized preflight: release port(s) $busy are in use — stopping native universe first (#819)"
+    if [ -n "${RE_STOP_UNIVERSE_CMD:-}" ]; then
+      "$RE_STOP_UNIVERSE_CMD" || true
+    else
+      bash "$ci/stopUniverse.sh" --keep-ollama || true
+    fi
+    busy="$(_containerized_busy_ports)"
+    [ -z "$busy" ] && return 0
+  fi
+
+  log "Containerized preflight failed: release port(s) $busy are already in use (likely a running native universe)."
+  log "Stop it with './stopUniverse.sh --keep-ollama' or re-run with RE_CONTAINERIZED_STOP_NATIVE=true."
+  return 1
+}
+
 # Build every release image from the run's worktrees (no --images), or take the
 # given images file; either way leave <run>/reports/images.json naming exactly
 # what will be installed, and check each image's revision label against the
@@ -82,6 +140,7 @@ containerized_image_tag() {
 containerized_build_images() {
   local ci images
   ci="$(repo_root RealityEngine_CI)"
+  containerized_preflight_ports "$ci" || return 1
   images="$REPORT_DIR/images.json"
   mkdir -p "$REPORT_DIR"
   if [ -n "$RELEASE_IMAGES_FILE" ]; then

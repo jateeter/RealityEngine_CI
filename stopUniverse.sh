@@ -437,7 +437,7 @@ stop_openclaw_stack() {
   else
     info "OpenClaw: not found at $OCS_DIR — nothing to stop"
   fi
-  if [ "$native_unloaded" = "true" ]; then
+  if [ "$native_unloaded" = "true" ] && [ "$STOP_ALL" != true ]; then
     local _plist="$HOME/Library/LaunchAgents/ai.openclaw.gateway.plist"
     if [ -f "$_plist" ]; then
       info "Reloading native openclaw-gateway (launchd)..."
@@ -494,6 +494,7 @@ stop_ai_stack() {
   AI_STACK_STOPPED=true
   stop_api_surface_services
   stop_openclaw_stack "$STAMPED_OPENCLAW" "$STAMPED_OCS_NATIVE_UNLOADED"
+  stop_openclaw_gateway_services
   stop_manager_native
 
   if [ "$STOP_DOCKER" = true ]; then
@@ -616,9 +617,50 @@ OLLAMA_PORT="${OLLAMA_PORT:-11434}"
 # The app's process name and the launchd jobs that run Ollama; a test sets them
 # to names that match nothing.
 OLLAMA_APP_NAME="${OLLAMA_APP_NAME:-Ollama}"
-OLLAMA_LAUNCHD_LABELS="${OLLAMA_LAUNCHD_LABELS-homebrew.mxcl.ollama com.ollama.ollama}"
+OLLAMA_LAUNCHD_LABELS="${OLLAMA_LAUNCHD_LABELS-homebrew.mxcl.ollama sh.brew.ollama com.ollama.ollama}"
+OLLAMA_LAUNCHD_DYNAMIC="${OLLAMA_LAUNCHD_DYNAMIC:-true}"
+OPENCLAW_GATEWAY_PORT="${OPENCLAW_GATEWAY_PORT:-18789}"
+OPENCLAW_LAUNCHD_LABELS="${OPENCLAW_LAUNCHD_LABELS-org.realityengine.openclaw-gateway ai.openclaw.gateway}"
+OPENCLAW_PROCESS_MATCH="${OPENCLAW_PROCESS_MATCH:-openclaw}"
+
+_launchd_label_for_pid() {
+  local target_pid="$1"
+  [ "$(uname -s)" = Darwin ] || return 0
+  launchctl list 2>/dev/null | awk -v p="$target_pid" '$1 == p && $3 != "" && $3 != "-" {print $3; exit}'
+}
+
+stop_openclaw_gateway_services() {
+  local pid waited label dyn_label cmd
+  if [ "$STOP_ALL" != true ] && { [ "$STAMPED_OPENCLAW" = "no" ] || [ "$STOP_DOCKER" != true ]; }; then
+    return 0
+  fi
+  if [ "$(uname -s)" = Darwin ]; then
+    for label in $OPENCLAW_LAUNCHD_LABELS; do
+      launchctl bootout "gui/$(id -u)/$label" >/dev/null 2>&1 || true
+    done
+  fi
+  waited=0
+  while pid="$(lsof -nP -tiTCP:"$OPENCLAW_GATEWAY_PORT" -sTCP:LISTEN 2>/dev/null | head -1)" && [ -n "$pid" ]; do
+    cmd="$(ps -o command= -p "$pid" 2>/dev/null || ps -o comm= -p "$pid" 2>/dev/null || true)"
+    case "$cmd" in
+      *"$OPENCLAW_PROCESS_MATCH"*|*"openclaw"*|*"OpenClaw"*) ;;
+      *) warn "Port $OPENCLAW_GATEWAY_PORT is held by PID $pid, which is not OpenClaw — left running"; return 0 ;;
+    esac
+    if [ "$waited" -eq 0 ] && [ "$(uname -s)" = Darwin ] && [ "$OLLAMA_LAUNCHD_DYNAMIC" = true ]; then
+      dyn_label="$(_launchd_label_for_pid "$pid" || true)"
+      [ -n "$dyn_label" ] && launchctl bootout "gui/$(id -u)/$dyn_label" >/dev/null 2>&1 || true
+    fi
+    [ "$waited" -eq 2 ] && kill -TERM "$pid" 2>/dev/null
+    [ "$waited" -ge 10 ] && { fail "OpenClaw gateway (PID $pid) still holds :$OPENCLAW_GATEWAY_PORT"; return 0; }
+    sleep 1; waited=$((waited + 1))
+  done
+  if [ "$STOP_ALL" = true ]; then
+    ok "OpenClaw gateway stopped (:$OPENCLAW_GATEWAY_PORT is free)"
+  fi
+}
+
 stop_host_ollama() {
-  local pid waited
+  local pid waited dyn_label
   if [ "$STOP_OLLAMA" != true ]; then
     info "Ollama: leaving it running (--keep-ollama)"
     rm -f "$OLLAMA_UNIVERSE_PID_FILE"
@@ -645,6 +687,10 @@ stop_host_ollama() {
       *ollama*|*Ollama*) ;;
       *) warn "Port $OLLAMA_PORT is held by PID $pid, which is not Ollama — left running"; return 0 ;;
     esac
+    if [ "$waited" -eq 0 ] && [ "$(uname -s)" = Darwin ] && [ "$OLLAMA_LAUNCHD_DYNAMIC" = true ]; then
+      dyn_label="$(_launchd_label_for_pid "$pid" || true)"
+      [ -n "$dyn_label" ] && launchctl bootout "gui/$(id -u)/$dyn_label" >/dev/null 2>&1 || true
+    fi
     [ "$waited" -eq 3 ] && kill -TERM "$pid" 2>/dev/null
     [ "$waited" -ge 15 ] && { fail "Ollama (PID $pid) still holds :$OLLAMA_PORT"; return 0; }
     sleep 1; waited=$((waited + 1))

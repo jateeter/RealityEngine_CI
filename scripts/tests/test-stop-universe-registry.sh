@@ -72,7 +72,8 @@ run_stop_with() {  # [stopUniverse.sh args...]
       BRIDGE_METRICS_PID_FILE="$TMP/metrics.pid" \
       MANAGER_UNIVERSE_PID_FILE="$TMP/manager.pid" OLLAMA_UNIVERSE_PID_FILE="$TMP/ollama.pid" \
       OLLAMA_PORT="${OLLAMA_PORT_UNDER_TEST:-$(free_port)}" OLLAMA_APP_NAME="no-such-app-$$" \
-      OLLAMA_LAUNCHD_LABELS="" REGRESSION_RELEASE_PROJECT="no-such-project-$$" \
+      OLLAMA_LAUNCHD_LABELS="" OPENCLAW_GATEWAY_PORT="${OPENCLAW_GATEWAY_PORT_UNDER_TEST:-$(free_port)}" \
+      OPENCLAW_LAUNCHD_LABELS="" REGRESSION_RELEASE_PROJECT="no-such-project-$$" \
       bash "$SANDBOX/stopUniverse.sh" "$@" 2>&1
 }
 run_stop() { run_stop_with --re-engine=cpp --pe-engine=cpp; }
@@ -252,6 +253,27 @@ reset_isre
 printf '{"host":"127.0.0.1","instances":[],"services":{}}' > "$REG"
 set +e; out=$(RE_KEEP_ISRE=1 run_stop_with --engines-only); set -e
 check "$([ -d "$ISRE/$FREE_U" ] && echo kept || echo removed)" kept "RE_KEEP_ISRE=1 keeps every ISRE store"
+
+echo "launchd defaults and OpenClaw gateway teardown (#817)"
+check "$(grep -c '^OLLAMA_LAUNCHD_LABELS=.*sh\.brew\.ollama' "$CI_DIR/stopUniverse.sh")" 1 "default OLLAMA_LAUNCHD_LABELS includes sh.brew.ollama"
+check "$(grep -c '^OPENCLAW_LAUNCHD_LABELS=.*ai\.openclaw\.gateway' "$CI_DIR/stopUniverse.sh")" 1 "default OPENCLAW_LAUNCHD_LABELS includes ai.openclaw.gateway"
+check "$(grep -c '^OPENCLAW_LAUNCHD_LABELS=.*org\.realityengine\.openclaw-gateway' "$CI_DIR/stopUniverse.sh")" 1 "default OPENCLAW_LAUNCHD_LABELS includes org.realityengine.openclaw-gateway"
+
+GW_OTHER=$(free_port); NOT_OC=$(other_listener "$GW_OTHER"); wait_listening "$GW_OTHER"
+printf 'RE_ENGINE=ai\nPE_ENGINE=ai\nENGINES=cpp:1\nMULTI_ENGINE_MODE=true\nOPENCLAW=no\n' \
+  > "$SANDBOX/.universe-engine-selection"
+set +e; out=$(OPENCLAW_GATEWAY_PORT_UNDER_TEST="$GW_OTHER" run_stop_with --all); rc=$?; set -e
+check "$rc" 0 "--all teardown exits 0 when an unrelated listener holds the gateway port"
+check "$(alive "$NOT_OC")" yes "unrelated listener on gateway port stays running"
+check "$(grep -c "Port $GW_OTHER is held by PID $NOT_OC, which is not OpenClaw" <<<"$out")" 1 "unrelated listener on gateway port is warned, not killed"
+
+GW_OC=$(free_port); FAKE_OC=$(other_listener "$GW_OC"); wait_listening "$GW_OC"
+printf 'RE_ENGINE=ai\nPE_ENGINE=ai\nENGINES=cpp:1\nMULTI_ENGINE_MODE=true\nOPENCLAW=no\n' \
+  > "$SANDBOX/.universe-engine-selection"
+set +e; out=$(OPENCLAW_GATEWAY_PORT_UNDER_TEST="$GW_OC" OPENCLAW_PROCESS_MATCH=python run_stop_with --all); rc=$?; set -e
+check "$rc" 0 "--all teardown stops an OpenClaw-matched gateway listener"
+check "$(alive "$FAKE_OC")" no "OpenClaw-matched listener on gateway port is stopped"
+check "$(grep -c "OpenClaw gateway stopped (:$GW_OC is free)" <<<"$out")" 1 "reports gateway port free"
 
 echo ""
 echo "stop-universe-registry: $PASS passed, $FAIL failed"

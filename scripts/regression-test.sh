@@ -2585,7 +2585,7 @@ run_healthkit_bridge() {
   # own bridge token, and PIM's device listener (PIM#91) for the mirror, with
   # PIM's loopback API as the owner's side. The phone trusts the release lane's
   # CA, which the install adopted (containerized_release_ca).
-  local pim_env=()
+  local pim_env=() pim_token=""
   if [ "$CONTAINERIZED" = true ]; then
     local install="$RUN_DIR/install" lan port pim_port device_port
     lan="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("host", ""))' "$REGISTRY_FILE" 2>/dev/null)"
@@ -2601,7 +2601,8 @@ run_healthkit_bridge() {
     pim_port="$(sed -n 's/^RE_PORT_PIM=//p' "$install/.env" | tail -1)"
     device_port="$(sed -n 's/^RE_PORT_PIM_DEVICE=//p' "$install/.env" | tail -1)"
     if [ "${RE_TLS:-on}" = on ] && [ -n "$device_port" ]; then
-      pim_env=(PIM_BASE_URL="https://$lan:$device_port" PIM_OWNER_URL="https://localhost:${pim_port:-8090}" PIM_TOKEN="$token")
+      pim_env=(PIM_BASE_URL="https://$lan:$device_port" PIM_OWNER_URL="https://localhost:${pim_port:-8090}")
+      pim_token="$token"
       log "HealthKit bridge: the mirror from the phone through PIM's device listener at https://$lan:$device_port"
     else
       log "HealthKit bridge: the install has no PIM device listener (TLS off); PE ingest only"
@@ -2609,9 +2610,20 @@ run_healthkit_bridge() {
   fi
 
   log "HealthKit bridge on $iphone against $pe_url"
-  run_cmd "healthkit-bridge-device" \
-    env PE_BASE_URL="$pe_url" HEALTHKIT_BRIDGE_TOKEN="$token" DEVELOPMENT_TEAM="$team" "${pim_env[@]}" \
-    bash "$bridge/scripts/e2e_device.sh"
+  local rc=0
+  (
+    export HEALTHKIT_BRIDGE_TOKEN="$token"
+    [ -n "$pim_token" ] && export PIM_TOKEN="$pim_token"
+    run_cmd "healthkit-bridge-device" \
+      env PE_BASE_URL="$pe_url" DEVELOPMENT_TEAM="$team" "${pim_env[@]}" \
+      bash "$bridge/scripts/e2e_device.sh"
+  ) || rc=$?
+  if [ -n "$token" ] && [ -f "$LOG_DIR/healthkit-bridge-device.log" ] && \
+     grep -Fq "$token" "$LOG_DIR/healthkit-bridge-device.log" 2>/dev/null; then
+    log "HealthKit bridge: ERROR — bridge token leaked into $LOG_DIR/healthkit-bridge-device.log"
+    return 1
+  fi
+  return "$rc"
 }
 
 # The asset workflow (localAssetStorageStack ROADMAP phase 11, RealityEngine_CI#715):
