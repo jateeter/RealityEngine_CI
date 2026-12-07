@@ -5000,6 +5000,47 @@
           ]
         }
       }
+    },
+    {
+      "id": "energy-test-only-ac01-utility",
+      "from": "Energy TEST_ONLY AC01 utility request consumer",
+      "to": "isolated synthetic utility schedule service",
+      "protocol": "Bounded signed JSON over pinned mTLS",
+      "lanes": [
+        "native"
+      ],
+      "owner": "RealityEngine_Machines",
+      "issue": "RealityEngine_Machines#280",
+      "status": "compliant",
+      "mtls": true,
+      "note": "ISOLATED TEST_ONLY loopback software peer, not operating deployment or complete AC01_SERVICE acceptance. Existing CI-issued ephemeral PKI and localAI profile TLS contexts; bilateral leaf pins, CA/IP verification and startup CRL. Seven transport refusals and durable request replay refused. No OASIS wire protocol, live-session revocation, physical hardware or utility authority claim. Reproduce Machines tools/run_ac01_utility_probe.py with explicit --test-only and sibling roots. Final operating Source/action lifecycle remains open.",
+      "probe": {
+        "native": {
+          "profileId": "re-transport-2026.11",
+          "at": "2026-12-06T04:31:36.304860+00:00",
+          "run": "energy-ac01-utility-test-only",
+          "verdict": "compliant",
+          "mtls": true,
+          "scope": "ISOLATED_TEST_ONLY_SOFTWARE_PEER_NOT_DEPLOYMENT",
+          "evidenceSHA256": "3b996f1c94419ce47dfb94a5419ea180a69a65200c724f61d5f3832371ff9a41",
+          "endpoints": [
+            {
+              "path": "utility/AC01UTILITY1/read",
+              "version": "TLSv1.3",
+              "cipher": "TLS_AES_256_GCM_SHA384",
+              "group": "X25519MLKEM768",
+              "mtls": "handshake-and-bilateral-certificate-pins",
+              "tls12": "refused",
+              "nonProfileSuite": "refused",
+              "plaintext": "refused",
+              "noClientCertificate": "refused",
+              "revokedClient": "refused",
+              "unauthorizedClient": "refused",
+              "wrongServerPin": "refused"
+            }
+          ]
+        }
+      }
     }
   ]
 }

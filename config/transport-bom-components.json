@@ -1234,6 +1234,31 @@
         "pe-to-langchain",
         "langchain-to-ollama"
       ]
+    },
+    {
+      "id": "energy-test-only-ac01-utility",
+      "name": "Energy TEST_ONLY signed utility schedule peer",
+      "kind": "source",
+      "repo": "RealityEngine_Machines",
+      "links": [
+        "energy-test-only-ac01-utility"
+      ],
+      "lanes": {
+        "native": {
+          "source": "RealityEngine_Machines",
+          "artifacts": [
+            "machine_factory/domains/energyInfrastructure/tools/utility_tls_peer.py",
+            "machine_factory/domains/energyInfrastructure/tools/ac01_utility_source.py",
+            "machine_factory/domains/energyInfrastructure/tools/run_ac01_utility_probe.py"
+          ]
+        },
+        "docker": {
+          "none": "isolated TEST_ONLY software utility peer; no Docker service"
+        },
+        "release": {
+          "none": "isolated TEST_ONLY software utility peer; no released service"
+        }
+      }
     }
   ]
 }
