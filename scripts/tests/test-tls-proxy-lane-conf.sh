@@ -47,6 +47,14 @@ if [ "$(grep -c 'ssl_verify_client' "$TMP/lane.conf")" -eq 1 ]; then ok "no othe
 
 if grep -q 'proxy_pass         https://grafana:3443;' "$TMP/lane.conf"; then ok "Grafana is reached on its front's mTLS port"; else bad "Grafana upstream"; fi
 
+# release/config/nginx.conf streams large responses on :3001 and :5173/api without buffering truncation (#826).
+REL_NGINX="$(cat "$CI_DIR/release/config/nginx.conf")"
+if [[ "$REL_NGINX" == *"proxy_buffering    off;"* && "$REL_NGINX" == *"proxy_read_timeout 600s;"* ]]; then
+  ok "release nginx sets proxy_buffering off and extended proxy_read_timeout (#826)"
+else
+  bad "release nginx missing extended proxy timeout/buffering settings (#826)"
+fi
+
 if command -v docker >/dev/null 2>&1 && docker image inspect nginx:alpine >/dev/null 2>&1; then
   mkdir -p "$TMP/lane/instance"
   openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:secp384r1 -nodes -days 1 -subj /CN=t \
