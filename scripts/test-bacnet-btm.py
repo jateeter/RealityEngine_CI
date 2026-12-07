@@ -14,7 +14,7 @@ import threading
 import time
 
 
-def run(repo,build,output):
+def run(repo,build,output,flow=None):
     repo=Path(repo).resolve();build=Path(build).resolve();output=Path(output).absolute()
     if output.exists() or output.resolve().is_relative_to(repo):raise ValueError('New private run directory required')
     output.mkdir(mode=0o700);pki=output/'pki';pki.mkdir(mode=0o700)
@@ -75,6 +75,9 @@ def run(repo,build,output):
         if missing_cert.returncode==0 or 'certificate required' not in text.lower():raise ValueError('Client-certificate requirement not established')
         results.append({'case':'MISSING_CLIENT_CERTIFICATE_REFUSED','result':'PASS'})
         results.append({'case':'BACNET_SC_READ_BEFORE_DISPATCH','result':'PASS','expectedKw':'3','actual':before})
+        if flow is not None:
+            flow(repo=repo,build=build,output=output,environment=environment,
+                 plant=plant,lock=lock,publish=publish,stop=stop)
         with lock:
             command={'intentId':'signed-dispatch-one','runId':profile['runId'],'assetId':'battery','operation':'dispatch_kw','value':'3','issuedAtMs':0,'expiresAtMs':1000}
             receipt=plant.dispatch(command,signature(command,authority),authority,0)
