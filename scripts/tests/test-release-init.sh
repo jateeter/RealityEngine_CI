@@ -75,7 +75,7 @@ assert_eq "$(json "$INSTALL/registry/re-registry.json" "d['host']")" "192.0.2.10
 
 echo "the services block is the native instance registry's contract"
 assert_eq "$(json "$INSTALL/registry/re-registry.json" "sorted(d['services'])")" \
-  "['localai_api', 'manager_backend', 'manager_frontend', 'mcp', 'openclaw_gateway', 'qdrant', 'registry']" "host view service names"
+  "['langchain_agent', 'localai_api', 'manager_backend', 'manager_frontend', 'mcp', 'openclaw_gateway', 'qdrant', 'registry']" "host view service names"
 assert_eq "$(json "$INSTALL/registry/re-registry.json" "d['services']['localai_api']")" \
   "{'url': 'http://localhost:4000', 'port': 4000}" "each service is {url, port}"
 assert_eq "$(json "$INSTALL/registry/re-registry.internal.json" "d['services']['localai_api']['url']")" \
@@ -308,6 +308,7 @@ assert_contains "$TLSY" "127.0.0.1:9091" "Prometheus listens on its container's 
 assert_contains "$(cat "$INSTALL/config/fronts/loki.conf" 2>/dev/null)" "ssl_verify_client      on;" "Loki's front requires the lane certificate"
 assert_contains "$(cat "$INSTALL/compose.tls.yml")" "https://registry:8000/re-registry.internal.json" "Manager reads the registry over https"
 assert_contains "$(cat "$INSTALL/compose.tls.yml")" "./pki/issued/manager:/run/re-tls/instance:ro" "Manager carries its lane certificate"
+assert_contains "$(cat "$INSTALL/compose.tls.yml")" "./pki/issued/langchain-agent:/run/re-tls/instance:ro" "langchain-agent carries its lane certificate"
 assert_contains "$(cat "$INSTALL/config/nginx.lane.conf")" "ssl_protocols       TLSv1.3;" "tls-proxy's lane config: TLS 1.3 only"
 # PIM's device listener for the iPhone (PIM#91, #808): TLS on only, on every
 # interface (no 127.0.0.1 bind), with the lane certificate naming the LAN IP.

@@ -40,6 +40,7 @@
         "mcp",
         "engines-to-localai",
         "pe-to-openclaw",
+        "pe-to-langchain",
         "pe-to-openai",
         "mqtt-yuma",
         "to-ollama",
@@ -85,6 +86,7 @@
         "mcp",
         "engines-to-localai",
         "pe-to-openclaw",
+        "pe-to-langchain",
         "pe-to-openai",
         "mqtt-yuma",
         "to-ollama",
@@ -132,6 +134,7 @@
         "mcp",
         "engines-to-localai",
         "pe-to-openclaw",
+        "pe-to-langchain",
         "pe-to-openai",
         "mqtt-yuma",
         "to-ollama",
@@ -167,7 +170,8 @@
         }
       },
       "links": [
-        "rust-re-pe"
+        "rust-re-pe",
+        "pe-to-langchain"
       ]
     },
     {
@@ -198,7 +202,8 @@
       },
       "links": [
         "go-re-pe",
-        "go-front-to-go"
+        "go-front-to-go",
+        "pe-to-langchain"
       ]
     },
     {
@@ -260,7 +265,8 @@
       },
       "links": [
         "manager-ts-pe",
-        "pe-trigger-dispatch"
+        "pe-trigger-dispatch",
+        "pe-to-langchain"
       ]
     },
     {
@@ -515,7 +521,8 @@
       },
       "links": [
         "to-ollama",
-        "ollama-front-to-ollama"
+        "ollama-front-to-ollama",
+        "langchain-to-ollama"
       ]
     },
     {
@@ -1198,6 +1205,35 @@
           "none": "isolated TEST_ONLY native peer; no released service"
         }
       }
+    },
+    {
+      "id": "langchain-agent",
+      "name": "Local LangGraph A2A agent (localLangChainStack)",
+      "kind": "service",
+      "repo": "localLangChainStack",
+      "lanes": {
+        "native": {
+          "compose": "localLangChainStack/docker-compose.yml",
+          "services": [
+            "langgraph-agent"
+          ]
+        },
+        "docker": {
+          "compose": "localLangChainStack/docker-compose.yml",
+          "services": [
+            "langgraph-agent"
+          ]
+        },
+        "release": {
+          "releaseImages": [
+            "re-langchain"
+          ]
+        }
+      },
+      "links": [
+        "pe-to-langchain",
+        "langchain-to-ollama"
+      ]
     }
   ]
 }

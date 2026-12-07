@@ -244,6 +244,26 @@ lane_tls_openclaw() {
     LANE_TLS_OPENCLAW_DIR="$dir"
 }
 
+# lane_tls_langchain HOST_IP: localLangChainStack's certificate for its lane overlay
+# (localLangChainStack docker-compose.tls.yml, localLangChainStack#8).
+# shellcheck disable=SC2034  # LANE_TLS_LANGCHAIN_DIR is read by the caller (startUniverse.sh)
+lane_tls_langchain() {
+    local host_ip="${1:-127.0.0.1}"
+    local dir="${RE_INSTANCE_STATE_DIR:-$HOME/.reality-engine}/langchain/tls"
+    LANE_TLS_LANGCHAIN_DIR=""
+    lane_tls_enabled || return 0
+    [ "$LANE_TLS_READY" = 1 ] || return 1
+    mkdir -p "$dir"
+    local lan=""
+    [ "$host_ip" != "127.0.0.1" ] && lan="--ip $host_ip"
+    # shellcheck disable=SC2086  # the --ip list is a word list
+    python3 "$LANE_TLS_PKI" issue langchain-agent --kind both --dns localhost --dns langchain-agent \
+        --dns host.docker.internal --ip 127.0.0.1 $lan >/dev/null || return 1
+    _lane_tls_link "$(dirname "$(_lane_tls_path langchain-agent chain)")" "$dir/agent" &&
+        _lane_tls_link "$LANE_TLS_CA" "$dir/ca.crt" && _lane_tls_link "$LANE_TLS_CRL" "$dir/ca.crl" || return 1
+    LANE_TLS_LANGCHAIN_DIR="$dir"
+}
+
 # lane_tls_observability: CI's observability stack on the lane
 # (docker-compose.observability-tls.yml, #730). Issues loki (server),
 # promtail (client), prometheus and grafana (each serves and calls), named for

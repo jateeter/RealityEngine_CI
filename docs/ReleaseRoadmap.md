@@ -1091,7 +1091,7 @@ evidence, not on a merge.
 | V7 | Rust follower: the three remaining surface rows, load baseline | Rust#81, #14 | 1 | open: K-lines and snapshots done |
 | V8 | A2A specification and kit frozen: K1–K3, K7, K8 (with the Guardian), K12, `acs-a2a` | #841, #928 | 2 | frozen (`re-a2a-v0.1`); `conformance/a2a/` + `scripts/regression-acs-a2a.py` landed |
 | V9 | A2A framework in every PE: K4–K11, voters then followers and the TypeScript PE | `docs/A2A_PHASE3_HANDOFF.md` | 3 | K2/K7/K8 + `CI#929` verdict signing landed across all 6 PEs (`CPP#244`, `LSP#239`, `Scala#257`, `Manager#404`, `GO#61`, `Rust#105`) and `acs-a2a` (`G9`) wired in CI; outbound K4/K5/K6/K9/K10 and live `localLangChainStack` remain |
-| V10 | localLangChainStack in the suite; OpenClaw migration (L1, L2, K14) | #847, localLangChainStack#2–#6, #8, #16 | 3 | open |
+| V10 | localLangChainStack in the suite; OpenClaw migration (L1, L2, K14) | #847, localLangChainStack#2–#6, #8, #16 | 3 | `localLangChainStack#6` landed (`re-a2a-v0.1` K3); focus set, build control, `release/images.json`, `startUniverse.sh --langchain`, `stopUniverse.sh`, and `acs-a2a --integrations-config` wired; `localLangChainStack#8` TLS, release compose/`re-init`, and L2 OpenClaw issue disposition remain |
 | V11 | Asset workflow and IFRS chain | #715, Machines#240, #229, #231, localAI#160–#163, lass#8, lass#37 | 4 | open |
 | V12 | Transport: release gate on the shared PKI; remaining links | #729, #730, #668, #854 | 4 | open: #728 and #732 closed 2026-12-02 |
 | V13 | Parity discrepancies and full-corpus drift | #677, #678, #686 | 4 | open: #678 and #677 ruled 2026-12-02, PRs open (#955, #956 and the engine PRs); #686 open |

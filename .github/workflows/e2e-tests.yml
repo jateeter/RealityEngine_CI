@@ -456,6 +456,11 @@ jobs:
         with:
           repository: jateeter/localAssetStorageStack
           path: localAssetStorageStack
+      - name: Checkout localLangChainStack
+        uses: actions/checkout@v7
+        with:
+          repository: jateeter/localLangChainStack
+          path: localLangChainStack
       # Scanned by check-insecure-transport.py with every other sibling (#727).
       - name: Checkout RealityEngine_Rust
         uses: actions/checkout@v7

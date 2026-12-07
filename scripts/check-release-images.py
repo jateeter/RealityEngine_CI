@@ -37,7 +37,7 @@ CATALOG = CI_DIR / "release" / "images.json"
 RELEASE_REPOS = {
     "RealityEngine_CI", "RealityEngine_CPP", "RealityEngine_LSP",
     "RealityEngine_Scala", "RealityEngine_Machines", "RealityEngine_Manager",
-    "localAIStack", "localOpenClawStack",
+    "localAIStack", "localOpenClawStack", "localLangChainStack",
     "OpenCommons-Health---Personal-Information-Management", "localHealthkitBridge",
     "localAssetStorageStack", "RealityEngine_Rust", "RealityEngine_GO",
 }

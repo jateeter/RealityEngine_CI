@@ -129,6 +129,43 @@ try:
         encoding="utf-8",
     )
     assert mod.main(["--registry", str(reg_joint_fail)]) == 1
+
+    # Compatible A2A service probing via --integrations-config (localLangChainStack, #847)
+    orig_service_probe = mod.probe_service
+    try:
+        mod.probe_service = lambda url: {
+            "serviceUrl": url,
+            "exitCode": 0 if "good" in url else 1,
+            "status": "passed" if "good" in url else "failed",
+            "output": "ok",
+        }
+        good_cfg = tmp_dir / "integrations-good.json"
+        good_cfg.write_text(
+            json.dumps({
+                "a2a": {
+                    "agents": {
+                        "localLangChainStack": {"url": "https://127.0.0.1:8090/good"}
+                    }
+                }
+            }),
+            encoding="utf-8",
+        )
+        assert mod.main(["--registry", str(reg_voters), "--integrations-config", str(good_cfg)]) == 0
+
+        bad_cfg = tmp_dir / "integrations-bad.json"
+        bad_cfg.write_text(
+            json.dumps({
+                "a2a": {
+                    "agents": {
+                        "localLangChainStack": {"url": "https://127.0.0.1:8090/bad"}
+                    }
+                }
+            }),
+            encoding="utf-8",
+        )
+        assert mod.main(["--registry", str(reg_voters), "--integrations-config", str(bad_cfg)]) == 1
+    finally:
+        mod.probe_service = orig_service_probe
 finally:
     mod.probe_instance = orig_probe
 

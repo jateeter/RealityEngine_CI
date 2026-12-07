@@ -18,6 +18,8 @@ npm run test:deployment
 ./startUniverse.sh --engines=cpp:1,lsp:1,scala:1 --openclaw --machine-load=runtime --pe-source-bootstrap=auto --warn-only
 # With the dokieli asset storage stack and Manager's workflow instantiation:
 ./startUniverse.sh --engines=cpp:1,lsp:1,scala:1 --assets --machine-load=runtime --warn-only
+# With localLangChainStack (replaces OpenClaw in release-v0.0.3, #847):
+./startUniverse.sh --engines=cpp:1,lsp:1,scala:1 --langchain --machine-load=runtime --warn-only
 # K-lines off at boot unless configured (owner, 2026-11-27); this boots both
 # halves capturing. Either way they switch at runtime through each engine's API.
 ./startUniverse.sh --engines=cpp:1,lsp:1,scala:1 --kline-capture --machine-load=runtime --warn-only
@@ -78,6 +80,7 @@ python3 scripts/sandbox.py export --registry "$(cat .universe-registry-url)" --f
   --execute` has moved every repo and the local nvm with it (see
   `scripts/CLAUDE.md`).
 - Keep OpenClaw defaults aligned with `ACP_ENABLED=true`, `ACP_GATEWAY_URL` or `OPENCLAW_GATEWAY_URL`, `ACP_SESSION_KEY`, `ACP_TARGET_AGENT`, and `ACP_COMPLETION_SOURCE_MAPPING_ID=acp-openclaw-completion`.
+- **`localLangChainStack` (`re-a2a-v0.1`, #847, A13/A14):** open-source `langgraph` + `a2a-sdk` agent stack replacing `localOpenClawStack` in `release-v0.0.3`. `startUniverse.sh --langchain` starts it via `docker compose`, records `.universe-langchain`, and writes `a2a.agents.localLangChainStack` into `config/integrations.json`; `stopUniverse.sh` stops it; `regression-test.sh` runs `test_check_deps` / full container unit tests and builds `re-langchain`.
 - **K-line history has one home** (owner, 2026-11-27): the archive at
   `$RE_KLINE_ARCHIVE_DIR`, default `~/.reality-engine/kline-archive`, outside
   every repository and install, never removed by a stop or purge.

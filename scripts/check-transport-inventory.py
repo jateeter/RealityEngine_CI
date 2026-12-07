@@ -64,7 +64,7 @@ CLIENT_AUTH_METHODS = {"token"}
 OWNERS = {
     "RealityEngine_CI", "RealityEngine_Manager", "RealityEngine_Machines", "RealityEngine_CPP",
     "RealityEngine_LSP", "RealityEngine_Scala", "RealityEngine_Rust", "RealityEngine_GO", "localAIStack",
-    "localOpenClawStack", "localHealthkitBridge", "localAssetStorageStack",
+    "localOpenClawStack", "localLangChainStack", "localHealthkitBridge", "localAssetStorageStack",
     "OpenCommons-Health---Personal-Information-Management",
 }
 AEAD = {"TLS_AES_256_GCM_SHA384", "TLS_CHACHA20_POLY1305_SHA256", "TLS_AES_128_GCM_SHA256"}
