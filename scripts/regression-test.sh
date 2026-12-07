@@ -2618,7 +2618,7 @@ run_healthkit_bridge() {
       env PE_BASE_URL="$pe_url" DEVELOPMENT_TEAM="$team" "${pim_env[@]}" \
       bash "$bridge/scripts/e2e_device.sh"
   ) || rc=$?
-  if [ -n "$token" ] && [ -f "$LOG_DIR/healthkit-bridge-device.log" ] && \
+  if [ -n "$token" ] && [ -n "${LOG_DIR:-}" ] && [ -f "$LOG_DIR/healthkit-bridge-device.log" ] && \
      grep -Fq "$token" "$LOG_DIR/healthkit-bridge-device.log" 2>/dev/null; then
     log "HealthKit bridge: ERROR — bridge token leaked into $LOG_DIR/healthkit-bridge-device.log"
     return 1
