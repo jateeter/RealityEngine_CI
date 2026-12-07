@@ -32,6 +32,9 @@ EXPECTED_CASES = (
     'MCP_INITIALIZATION_DISCOVERY_OVER_MTLS',
     'UNPINNED_PEER_AND_INVALID_ORIGIN_REFUSED',
     'BACNET_SC_VALUES_IN_ACTUAL_NATIVE_PE_ASSEMBLY',
+    'EXPIRED_COMMAND_REFUSED_AFTER_RESERVATION',
+    'ASSET_ENVELOPE_REFUSED_AFTER_RESERVATION',
+    'PROTECTION_HOLD_REFUSED_AFTER_RESERVATION',
     'UNTRUSTED_AUTHORITY_AND_WRONG_OBSERVATION_REFUSED',
     'MCP_DISPATCH_RESERVED_APPLIED_AWAITING_READBACK',
     'REPLAY_AND_PRE_ACTUATION_READBACK_REFUSED',
@@ -141,13 +144,13 @@ def exercise(*, repo, build, output, environment, plant, lock, publish, stop, cp
         thread = threading.Thread(target=httpd.serve_forever, daemon=True); thread.start()
         counter = 0
         ctx = upstream_context(tls_material('scripted-agent'))
-        def rpc(method, params=None, *, context=ctx, origin=None, notification=False):
+        def rpc(method, params=None, *, context=ctx, origin=None, notification=False, endpoint_port=None):
             nonlocal counter
             counter += 1
             request = {'jsonrpc': '2.0', 'method': method}
             if not notification: request['id'] = counter
             if params is not None: request['params'] = params
-            conn = http.client.HTTPSConnection('127.0.0.1', httpd.server_port, context=context, timeout=35)
+            conn = http.client.HTTPSConnection('127.0.0.1', endpoint_port or httpd.server_port, context=context, timeout=35)
             try:
                 headers = {'Content-Type': 'application/json', 'Accept': 'application/json, text/event-stream',
                            'MCP-Protocol-Version': VERSION}
@@ -162,8 +165,8 @@ def exercise(*, repo, build, output, environment, plant, lock, publish, stop, cp
                 return obj['result']
             finally:
                 conn.close()
-        def call(name, args):
-            return rpc('tools/call', {'name': name, 'arguments': args})
+        def call(name, args, *, endpoint_port=None):
+            return rpc('tools/call', {'name': name, 'arguments': args}, endpoint_port=endpoint_port)
         if rpc('initialize', {'protocolVersion': VERSION, 'capabilities': {},
                               'clientInfo': {'name': 'scripted-synthetic-agent', 'version': '1'}})['protocolVersion'] != VERSION:
             raise ValueError('MCP initialization failed')
@@ -186,6 +189,93 @@ def exercise(*, repo, build, output, environment, plant, lock, publish, stop, cp
         if any(s['origin'] != 'bacnet' or not s['active'] for s in state['sources']):
             raise ValueError('Native BACnet Sources not active')
         passed('BACNET_SC_VALUES_IN_ACTUAL_NATIVE_PE_ASSEMBLY', actual=state['assembledVector'][:3])
+        # Each refusal gets an independent, existing single-use intent store.
+        # No scope is reset and no durable behavior is added for these fixtures.
+        for scenario, case in (
+                ('expired', 'EXPIRED_COMMAND_REFUSED_AFTER_RESERVATION'),
+                ('envelope', 'ASSET_ENVELOPE_REFUSED_AFTER_RESERVATION'),
+                ('protection', 'PROTECTION_HOLD_REFUSED_AFTER_RESERVATION')):
+            denied_scope = hashlib.sha256((scope + scenario).encode()).hexdigest()
+            denied_ledger = CommandIntentStore.create(output/('intent-denied-'+scenario), denied_scope)
+            denied_control = ReadbackControl(
+                bridge, plant, lock, publish, denied_ledger, authority, actuator,
+                plant.profile['runId'], peer, mapping['points'][2]['sourceId'],
+                mapping['points'][0]['sourceId'])
+            denied_server = server(denied_control, server_context(tls_material('agent-control')), peer)
+            denied_thread = threading.Thread(target=denied_server.serve_forever, daemon=True)
+            denied_thread.start()
+            with lock:
+                previous_trip = plant.assets['protection']['state'].get('tripped', False)
+                receipts_before = json.dumps(plant.receipts, sort_keys=True)
+                setpoint_before = plant.assets['battery']['state'].get('dispatch_kw', '0')
+            try:
+                if rpc('initialize', {'protocolVersion': VERSION, 'capabilities': {},
+                                      'clientInfo': {'name': 'scripted-refusal-caller', 'version': '1'}},
+                       endpoint_port=denied_server.server_port)['protocolVersion'] != VERSION:
+                    raise ValueError('Refusal endpoint MCP initialization failed')
+                if rpc('notifications/initialized', notification=True,
+                       endpoint_port=denied_server.server_port).get('httpStatus') != 202:
+                    raise ValueError('Refusal endpoint MCP notification failed')
+                current = call('bacnet.observe', {})
+                if current['isError']:
+                    raise ValueError('Actuator-refusal fixture lacks fresh observations')
+                now = int(time.time()*1000)
+                denied_command = {
+                    'intentId': 'denied-'+scenario, 'runId': plant.profile['runId'],
+                    'assetId': 'battery', 'operation': 'dispatch_kw',
+                    'value': '99' if scenario == 'envelope' else '3',
+                    'issuedAtMs': now-1000 if scenario == 'expired' else now,
+                    'expiresAtMs': now-100 if scenario == 'expired' else now+900}
+                denied_grant = {
+                    'command': denied_command, 'peerSHA256': peer,
+                    'collectorEpoch': current['structuredContent']['collectorEpoch'],
+                    'observationSequence': current['structuredContent']['sequence']}
+                if scenario == 'protection':
+                    with lock: plant.assets['protection']['state']['tripped'] = True
+                rejected = call('bacnet.dispatch',
+                                {'grant': denied_grant, 'signature': signature(denied_grant, authority)},
+                                endpoint_port=denied_server.server_port)
+                if (not rejected['isError'] or denied_ledger.inspect()['state'] != 'PENDING'
+                        or denied_ledger.command() != denied_grant or denied_control.pending is not None):
+                    raise ValueError('Actuator refusal did not retain the consumed pending intent')
+                with lock:
+                    plant.assets['protection']['state']['tripped'] = previous_trip
+                publish()
+                if (not call('bacnet.readback', {'intentId': denied_command['intentId']},
+                             endpoint_port=denied_server.server_port)['isError']
+                        or denied_ledger.inspect()['state'] != 'PENDING'):
+                    raise ValueError('Refused actuator command acquired a completion receipt')
+                # A new owner signature, current observation and now-safe value
+                # must still not reuse the already consumed intent slot.
+                current = call('bacnet.observe', {})
+                if current['isError']:
+                    raise ValueError('Consumed-slot check lacks fresh observations')
+                now = int(time.time()*1000)
+                retry_grant = {
+                    'command': {**denied_command, 'value': '3', 'issuedAtMs': now, 'expiresAtMs': now+900},
+                    'peerSHA256': peer, 'collectorEpoch': current['structuredContent']['collectorEpoch'],
+                    'observationSequence': current['structuredContent']['sequence']}
+                if (not call('bacnet.dispatch',
+                             {'grant': retry_grant, 'signature': signature(retry_grant, authority)},
+                             endpoint_port=denied_server.server_port)['isError']
+                        or denied_ledger.command() != denied_grant
+                        or denied_ledger.inspect()['state'] != 'PENDING'):
+                    raise ValueError('New authorization reused a consumed actuator-refusal slot')
+                with lock:
+                    if (json.dumps(plant.receipts, sort_keys=True) != receipts_before
+                            or plant.assets['battery']['state'].get('dispatch_kw', '0') != setpoint_before):
+                        raise ValueError('Actuator refusal or retry changed plant command state')
+                passed(case, intentState='PENDING', actuationReceiptsUnchanged=True,
+                       readbackRefused=True, newlySignedRetryRefused=True)
+            finally:
+                with lock:
+                    plant.assets['protection']['state']['tripped'] = previous_trip
+                publish()
+                denied_server.shutdown(); denied_server.server_close()
+                denied_thread.join(timeout=2)
+        observed = call('bacnet.observe', {})
+        if observed['isError']:
+            raise ValueError('Main dispatch lacks qualified observations after refusal fixtures')
         command = {'intentId': 'mcp-storage-one', 'runId': plant.profile['runId'],
                    'assetId': 'battery', 'operation': 'dispatch_kw', 'value': '3',
                    'issuedAtMs': int(time.time()*1000), 'expiresAtMs': int(time.time()*1000)+900}
