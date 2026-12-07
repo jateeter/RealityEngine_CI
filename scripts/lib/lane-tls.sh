@@ -309,6 +309,26 @@ lane_tls_ollama_front_stop() {
     rm -f "$LANE_OLLAMA_FRONT_PID_FILE"
 }
 
+LANE_RELEASE_OLLAMA_FRONT_LABEL="${LANE_RELEASE_OLLAMA_FRONT_LABEL:-org.realityengine.ollama-tls-front}"
+LANE_LAUNCHCTL="${LANE_LAUNCHCTL:-launchctl}"
+
+# A leftover release install's LaunchAgent (org.realityengine.ollama-tls-front)
+# binds the same :11443 that the native lane's Ollama TLS front uses (#810).
+_lane_tls_unload_release_ollama_front() {
+    if [ "$(uname -s)" != "Darwin" ] && [ "$LANE_LAUNCHCTL" = "launchctl" ]; then
+        return 0
+    fi
+    local domain="gui/$(id -u)/$LANE_RELEASE_OLLAMA_FRONT_LABEL"
+    if "$LANE_LAUNCHCTL" print "$domain" >/dev/null 2>&1; then
+        "$LANE_LAUNCHCTL" bootout "$domain" >/dev/null 2>&1 || true
+        if declare -f info >/dev/null 2>&1; then
+            info "Unloaded leftover release Ollama TLS front ($LANE_RELEASE_OLLAMA_FRONT_LABEL)"
+        else
+            echo "lane-tls: Unloaded leftover release Ollama TLS front ($LANE_RELEASE_OLLAMA_FRONT_LABEL)" >&2
+        fi
+    fi
+}
+
 # lane_tls_ollama_front_start LAS_DIR HOST_IP: (re)start the front with its own
 # certificate and wait until it answers over the lane's mTLS. Returns 1 when the
 # lane is on and it does not come up; does nothing with the lane off.
@@ -323,6 +343,7 @@ lane_tls_ollama_front_start() {
     # shellcheck disable=SC2086  # the --ip list is a word list
     python3 "$LANE_TLS_PKI" issue ollama-front --kind server --dns localhost --dns ollama.localhost \
         --dns host.docker.internal --ip 127.0.0.1 $lan >/dev/null || return 1
+    _lane_tls_unload_release_ollama_front
     lane_tls_ollama_front_stop
     RE_TLS_CERT="$(_lane_tls_path ollama-front chain)" RE_TLS_KEY="$(_lane_tls_path ollama-front key)" \
     RE_TLS_CA="$LANE_TLS_CA" RE_TLS_CRL="$LANE_TLS_CRL" \
