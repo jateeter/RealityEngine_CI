@@ -97,7 +97,7 @@ LANE = "release"
 # can move it; the defaults are the expected live surfaces of the root CLAUDE.md.
 HOST_PORTS = {
     "MANAGER_UI": 5173, "MANAGER_API": 3001, "LOCALAI": 4000, "OPENCLAW": 18789,
-    "WEBUI": 8080, "PIM": 8090, "CSS": 13000, "MCP": 7331, "REGISTRY": 5999,
+    "WEBUI": 8080, "PIM": 8090, "LANGCHAIN": 8095, "CSS": 13000, "MCP": 7331, "REGISTRY": 5999,
     "GRAFANA": 3002, "PROMETHEUS": 9090, "QDRANT": 4333,
     # The browser sidecar's CDP, for the native gateway: loopback only (#592).
     "BROWSER_CDP": 9222,
@@ -422,6 +422,7 @@ def registries(insts: list[dict], ip: str, ports: dict[str, int], tls: bool = Fa
         "manager_backend": svc(f"https://localhost:{ports['MANAGER_API']}"),
         "manager_frontend": svc(f"https://localhost:{ports['MANAGER_UI']}"),
         "localai_api": svc(f"http://localhost:{ports['LOCALAI']}"),
+        "langchain_agent": svc(f"{eng}://localhost:{ports['LANGCHAIN']}"),
         "qdrant": svc(f"http://localhost:{ports['QDRANT']}"),
         "openclaw_gateway": svc(f"http://localhost:{ports['OPENCLAW']}"),
         "mcp": svc(f"http://localhost:{ports['MCP']}"),
@@ -432,6 +433,7 @@ def registries(insts: list[dict], ip: str, ports: dict[str, int], tls: bool = Fa
         for i in insts], "services": {
         "manager_backend": svc("https://visualizer-backend:3001"),
         "localai_api": svc("http://localai-api:8000"),
+        "langchain_agent": svc(f"{eng}://langchain-agent:8090"),
         "qdrant": svc("http://qdrant:6333"),
         "openclaw_gateway": svc(f"http://{GATEWAY_HOST}:{gateway_port()}"),
         "mcp": svc("http://mcp:7331"),
@@ -469,6 +471,17 @@ def integrations(tls: bool = False) -> dict:
                          "targetAgent": "openclaw", "completionSourceMappingId": "acp-openclaw-completion"})
         if item.get("kind") == "mqtt":
             item["enabled"] = False      # no MQTT-parity claim in this release (A11)
+    lc_base = f"{'https' if tls else 'http'}://langchain-agent:8090"
+    data["a2a"] = {
+        "agents": {
+            "localLangChainStack": {
+                "url": lc_base,
+                "agentCardUrl": f"{lc_base}/.well-known/agent-card.json",
+                "extensionUri": "https://github.com/jateeter/RealityEngine_CI/blob/re-a2a-v0.1/docs/A2A_FRAMEWORK_SPEC.md",
+                "source": "localLangChainStack",
+            }
+        }
+    }
     return data
 
 
@@ -538,6 +551,8 @@ def pki(install: pathlib.Path, insts: list[dict], ip: str) -> None:
     run("issue", "lifecycle", "--kind", "both", "--dns", "lifecycle", "--dns", "localhost", "--ip", "127.0.0.1")
     # Ollama's TLS front, as the Mac and the containers reach it.
     run("issue", "ollama-front", "--kind", "server", "--dns", "localhost", "--dns", GATEWAY_HOST, "--ip", "127.0.0.1")
+    # localLangChainStack A2A agent service (#847, localLangChainStack#8).
+    run("issue", "langchain-agent", "--kind", "both", "--dns", "localhost", "--dns", "langchain-agent", *ip_args)
     # Manager's TypeScript PE and its own Scala RE.
     run("issue", "ts-pe", "--kind", "both", "--dns", "perception-engine-backend", "--dns", "ts-pe-re",
         "--dns", "localhost", "--ip", "127.0.0.1")
@@ -710,6 +725,10 @@ def localai_tls_services() -> dict:
                             "RE_REGISTRY_URL": "https://registry:8000/re-registry.internal.json",
                             "RE_SSL_VERIFY": "true", "OLLAMA_BASE_URL": OLLAMA_FRONT_DOCKER},
             "volumes": tls_mounts("localai-api")},
+        "langchain-agent": {
+            "environment": {**TLS_ENV, "A2A_PUBLIC_URL": "https://langchain-agent:8090",
+                            "OLLAMA_BASE_URL": OLLAMA_FRONT_DOCKER},
+            "volumes": tls_mounts("langchain-agent")},
     }
 
 

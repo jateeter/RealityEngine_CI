@@ -2901,19 +2901,43 @@ start_langchain_stack() {
     [ -d "$LCS_DIR" ] && [ -f "$LCS_DIR/docker-compose.yml" ] || die "--langchain: localLangChainStack not found at $LCS_DIR"
     command -v docker >/dev/null 2>&1 || die "--langchain needs Docker"
     local scheme="http"
+    if lane_tls_enabled; then
+        scheme="https"
+        lane_tls_langchain "$HOST_IP" || die "RE_TLS=on but localLangChainStack's lane certificate could not be issued"
+    fi
     local base_url="${scheme}://127.0.0.1:${LANGSTACK_PORT}"
     if [ "$DRY_RUN" = true ]; then
         info "Dry-run: would start localLangChainStack on ${base_url}"
         return 0
     fi
     info "A2A LangChain stack: starting localLangChainStack on ${base_url}..."
-    if ! (cd "$LCS_DIR" && env -u COMPOSE_PROJECT_NAME -u COMPOSE_FILE LANGSTACK_PORT="$LANGSTACK_PORT" A2A_PUBLIC_URL="$base_url" docker compose up -d --build > /tmp/langchain_stack_up.log 2>&1); then
+    if lane_tls_enabled; then
+        [ -f "$LCS_DIR/docker-compose.tls.yml" ] || die "localLangChainStack at $LCS_DIR has no docker-compose.tls.yml (localLangChainStack#8)"
+        if ! (cd "$LCS_DIR" && env -u COMPOSE_PROJECT_NAME -u COMPOSE_FILE \
+                COMPOSE_FILE=docker-compose.yml:docker-compose.tls.yml \
+                LANGSTACK_TLS_DIR="$LANE_TLS_LANGCHAIN_DIR" \
+                LANGSTACK_OLLAMA_URL="$(lane_ollama_url docker)" \
+                LANGSTACK_PORT="$LANGSTACK_PORT" \
+                A2A_PUBLIC_URL="$base_url" \
+                docker compose up -d --build > /tmp/langchain_stack_up.log 2>&1); then
+            tail -20 /tmp/langchain_stack_up.log >&2
+            die "localLangChainStack TLS compose up failed (/tmp/langchain_stack_up.log)"
+        fi
+    elif ! (cd "$LCS_DIR" && env -u COMPOSE_PROJECT_NAME -u COMPOSE_FILE LANGSTACK_PORT="$LANGSTACK_PORT" A2A_PUBLIC_URL="$base_url" docker compose up -d --build > /tmp/langchain_stack_up.log 2>&1); then
         tail -20 /tmp/langchain_stack_up.log >&2
         die "localLangChainStack compose up failed (/tmp/langchain_stack_up.log)"
     fi
-    local ready=false
+    local ready=false c=""
+    if lane_tls_enabled; then
+        c=$(lane_curl) || die "localLangChainStack: no TLS 1.3 curl (lane_curl)"
+    fi
     for _ in $(seq 40); do
-        if curl -sf "${base_url}/healthz" >/dev/null 2>&1; then
+        if lane_tls_enabled; then
+            if "$c" -fsS --tlsv1.3 --cacert "$RE_HARNESS_TLS_CA" --cert "$RE_HARNESS_TLS_CERT" --key "$RE_HARNESS_TLS_KEY" "${base_url}/healthz" >/dev/null 2>&1; then
+                ready=true
+                break
+            fi
+        elif curl -sf "${base_url}/healthz" >/dev/null 2>&1; then
             ready=true
             break
         fi

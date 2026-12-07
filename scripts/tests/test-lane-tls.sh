@@ -126,6 +126,13 @@ lane_tls_openclaw 192.0.2.10 && [ "$LANE_TLS_OPENCLAW_DIR" = "$O" ] && ok "openc
   && ok "openclaw on: gateway/, browser/, ca.crt and ca.crl linked" || bad "openclaw on: layout"
 openssl x509 -in "$O/gateway/cert.pem" -noout -ext extendedKeyUsage 2>/dev/null | grep -q "TLS Web Client Authentication" \
   && ok "openclaw on: the gateway certificate also calls (the Ollama front, CDP)" || bad "openclaw on: gateway lacks clientAuth"
+# localLangChainStack's lane directory (#8): agent/, ca.crt, ca.crl.
+C="$RE_INSTANCE_STATE_DIR/langchain/tls"
+lane_tls_langchain 192.0.2.10 && [ "$LANE_TLS_LANGCHAIN_DIR" = "$C" ] && ok "langchain on: issued" || bad "langchain on: issue"
+[ -f "$C/agent/chain.pem" ] && [ -f "$C/agent/key.pem" ] && [ -L "$C/ca.crt" ] && [ -L "$C/ca.crl" ] \
+  && ok "langchain on: agent/, ca.crt and ca.crl linked" || bad "langchain on: layout"
+openssl x509 -in "$C/agent/cert.pem" -noout -ext extendedKeyUsage 2>/dev/null | grep -q "TLS Web Client Authentication" \
+  && ok "langchain on: agent certificate also calls (healthcheck, Ollama front)" || bad "langchain on: agent lacks clientAuth"
 B="$RE_INSTANCE_STATE_DIR/observability/tls"
 lane_tls_observability && [ "$LANE_TLS_OBS_DIR" = "$B" ] && ok "observability on: issued" || bad "observability on: issue"
 for svc in loki promtail prometheus grafana; do [ -f "$B/$svc/chain.pem" ] && [ -f "$B/$svc/key.pem" ] || bad "observability on: $svc/ missing"; done

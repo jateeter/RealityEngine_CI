@@ -139,6 +139,18 @@ services:
       redis: {condition: service_healthy}
       registry: {condition: service_healthy}
 
+  langchain-agent:
+    <<: *common
+    image: ${RE_IMAGE_LANGCHAIN}
+    environment:
+      OLLAMA_MODEL: ${LLM_MODEL:-nemotron-3-nano:4b-mlx}
+      RE_LANGSTACK_STATE_DIR: /data
+    volumes:
+      - langchain-state:/data
+    ports:
+      - "127.0.0.1:${RE_PORT_LANGCHAIN:-8095}:8090"
+    security_opt: [no-new-privileges:true]
+
   # ── OpenClaw ─────────────────────────────────────────────────────────────────
   # The gateway is not a container (RealityEngine_CI#592): it is the Mac's own
   # openclaw, a LaunchAgent on 127.0.0.1:${RE_PORT_OPENCLAW} that `realityengine
@@ -461,6 +473,7 @@ volumes:
   qdrant-data:
   redis-data:
   localai-state:
+  langchain-state:
   browser-config:
   openwebui-data:
   css-data:

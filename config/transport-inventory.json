@@ -4920,6 +4920,86 @@
           ]
         }
       }
+    },
+    {
+      "id": "pe-to-langchain",
+      "from": "Perception Engine (C++, LSP, Scala, Rust, Go, Manager TS PE)",
+      "to": "localLangChainStack (LangGraph A2A agent)",
+      "protocol": "HTTPS",
+      "lanes": [
+        "native"
+      ],
+      "owner": "localLangChainStack",
+      "issue": "localLangChainStack#8",
+      "status": "compliant",
+      "mtls": true,
+      "note": "Verified against python:3.15-slim localLangChainStack container with throwaway lane PKI (scripts/lib/re_pki.py): TLS 1.3 + CERT_REQUIRED mTLS, TLS_AES_256_GCM_SHA384, X25519MLKEM768; plaintext, missing client certificate, TLS 1.2, and TLS_AES_128_GCM_SHA256 refused; driver.py --service-url exited 0.",
+      "probe": {
+        "native": {
+          "profileId": "re-transport-2026.11",
+          "at": "2026-12-07T06:21:48Z",
+          "run": "localLangChainStack-tls-probe-20261206",
+          "verdict": "compliant",
+          "mtls": true,
+          "endpoints": [
+            {
+              "path": "/.well-known/agent-card.json",
+              "version": "TLSv1.3",
+              "cipher": "TLS_AES_256_GCM_SHA384",
+              "group": "X25519MLKEM768",
+              "mtls": "handshake",
+              "tls12": "refused",
+              "nonProfileSuite": "refused",
+              "plaintext": "refused"
+            },
+            {
+              "path": "/healthz",
+              "version": "TLSv1.3",
+              "cipher": "TLS_AES_256_GCM_SHA384",
+              "group": "X25519MLKEM768",
+              "mtls": "handshake",
+              "tls12": "refused",
+              "nonProfileSuite": "refused",
+              "plaintext": "refused"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "langchain-to-ollama",
+      "from": "localLangChainStack (LangGraph A2A agent)",
+      "to": "Ollama TLS front (localAIStack scripts/ollama_tls_front.py)",
+      "protocol": "HTTPS",
+      "lanes": [
+        "native"
+      ],
+      "owner": "localLangChainStack",
+      "issue": "localLangChainStack#8",
+      "status": "compliant",
+      "mtls": true,
+      "note": "localLangChainStack ChatOllama configures httpx client_kwargs={'verify': lane_tls.client_context()} (TLS 1.3, X25519MLKEM768, TLS_AES_256_GCM_SHA384, mTLS) against the lane Ollama TLS front.",
+      "probe": {
+        "native": {
+          "profileId": "re-transport-2026.11",
+          "at": "2026-12-07T06:21:48Z",
+          "run": "localLangChainStack-tls-probe-20261206",
+          "verdict": "compliant",
+          "mtls": true,
+          "endpoints": [
+            {
+              "path": "/",
+              "version": "TLSv1.3",
+              "cipher": "TLS_AES_256_GCM_SHA384",
+              "group": "X25519MLKEM768",
+              "mtls": "handshake",
+              "tls12": "refused",
+              "nonProfileSuite": "refused",
+              "plaintext": "refused"
+            }
+          ]
+        }
+      }
     }
   ]
 }
