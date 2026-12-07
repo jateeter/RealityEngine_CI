@@ -34,6 +34,8 @@ CASES = ('TWO_DEVICE_NATIVE_SC_PROVISIONED','TWO_DEVICE_MIXED_UNIT_NATIVE_SOURCE
 def exercise_fleet(*,repo,build,output,environment,pe,tls_material,machines):
     sys.path.insert(0,str(repo/'integration/realityengine'))
     sys.path.insert(0,str(machines/'machine_factory/domains/energyInfrastructure/tools'))
+    from bacnet_profile_probes import run_probes
+    run_probes(build=build,output=output,environment=environment)
     from provisioning import validate_manifest,manifest_sha256,device_rows,SourceFleet
     from btm_simulator import Plant,signature
     from source_control import ReadbackControl
@@ -55,6 +57,7 @@ def exercise_fleet(*,repo,build,output,environment,pe,tls_material,machines):
     openssl='/opt/homebrew/opt/openssl@3.5/bin/openssl'
     def issue(name):
         pki=output/'pki'
+        if (pki/(name+'.pem')).is_file() and (pki/(name+'.key')).is_file():return
         subprocess.run([openssl,'req','-new','-newkey','ec','-pkeyopt','ec_paramgen_curve:secp384r1','-nodes','-keyout',str(pki/(name+'.key')),'-out',str(pki/(name+'.csr')),'-subj','/CN='+name],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         ext=pki/(name+'.ext');ext.write_text('basicConstraints=CA:FALSE\nkeyUsage=digitalSignature,keyAgreement\nextendedKeyUsage=serverAuth,clientAuth\nsubjectAltName=DNS:localhost,IP:127.0.0.1\n')
         subprocess.run([openssl,'x509','-req','-in',str(pki/(name+'.csr')),'-CA',str(pki/'ca.pem'),'-CAkey',str(pki/'ca.key'),'-CAcreateserial','-out',str(pki/(name+'.pem')),'-days','2','-extfile',str(ext)],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)

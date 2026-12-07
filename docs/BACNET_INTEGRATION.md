@@ -73,9 +73,32 @@ selects the existing approved OpenSSL 3.5 binary before calling the canonical
 PKI helper, without weakening validation or changing system configuration.
 
 This extends BNS07/BNS11 component evidence. Full FSGIM coverage, live specialist
-LLM/A2A dispatch, durable simulator recovery and existing operating-service
+LLM/A2A dispatch, complete simulator crash-boundary qualification and existing operating-service
 integration remain pending; no formal Energy/BSAC acceptance is promoted.
 
 The [BACnet loop workflow](BACNET_WORKFLOW.md) specifies normal and failure handoffs. Four additional cases verify wrong-intent refusal, actual unreachable-device readback failure with Source invalidation, replay refusal after that failure, and terminal ACK/dispatch replay refusal. Readback-route recovery never reapplies the actuator.
 
-Three additional actuator-refusal cases qualify expiry, envelope and protection checks after reservation; each denies false completion and newly authorized reuse of the consumed intent. The [remaining-work summary](BACNET_REMAINING_WORK.md) separates unheld provisioning/model/runtime tasks from the live-specialist and durability holds.
+Three additional actuator-refusal cases qualify expiry, envelope and protection checks after reservation; each denies false completion and newly authorized reuse of the consumed intent. The [remaining-work summary](BACNET_REMAINING_WORK.md) separates unheld provisioning/model/runtime tasks from the live-specialist hold and specifically authorized BACnet recovery.
+
+## Managed provider recovery component
+
+`scripts/test-bacnet-service.py` uses the same arguments as the Source/readback
+runner. It adds two independently certificated devices, five explicitly allocated
+Sources, private owner/model bindings, a recorded Source enrollment tied to the
+pinned PE certificate, and the actual domain intent store. A Source name alone
+never establishes recovery ownership. The SQLite model commits its effect and
+receipt together before publishing observations; recovery never dispatches.
+
+The five service cases cover readiness, PENDING after committed actuation,
+process SIGKILL/reopen without repeated effect, fresh native readback ACK, and
+owned-only retirement. The enclosing 21 Source/control and eight SC checks also
+run. `service-report.json` records the service cases. `test-bacnet-topology.py`
+separately checks exclusive ownership, CA continuity, CRL-triggered context
+replacement, and native children exiting after supervisor death, including during
+initialization. All state and private keys remain outside git checkouts.
+
+These fixtures exercise a scripted owner caller and an existing hashed C++ PE
+binary. They do not establish every crash boundary, full asset coverage,
+current-source engine parity, universe lifecycle wiring or domain admission.
+BACnet recovery is specifically authorized; live specialists remain held until
+organizational responsibilities and the agent boundaries are defined.

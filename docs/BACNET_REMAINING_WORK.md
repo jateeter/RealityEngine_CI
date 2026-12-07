@@ -24,15 +24,23 @@ existing C++ binary is hashed, not freshly built by this runner. It does not pus
 perception into an RE or activate an accepted domain. General hosted native
 parity does not establish BACnet-specific parity across the required engines.
 
-## Next unheld step
+## Current implementation and next step
 
-**Two-device provisioning and Source mapping (BNS03/BNS04/BNS06).** Provide a
-reviewed synthetic manifest for two independently identified simulated asset
-devices, explicit object/property/units/quality mappings and disjoint Source
-allocations. Exercise discovery, readback, invalid/duplicate identity rejection,
-partial-start cleanup and retirement. Both devices must deliver the correct
-independent observations without implicit vector allocation or adoption of foreign
-Sources. Keep the scripted caller and existing authority/durability behavior.
+The feature branch adds an explicit two-device/five-point manifest, mixed units,
+all-member Source qualification and retirement, canonical TLS/CRL checks, owned
+native lifecycle, and private SQLite model/receipt durability. The managed-service
+fixture kills its owning process after committed storage actuation, reopens the
+same owner and recorded Source enrollment, obtains a new BACnet observation and
+acknowledges the original intent without repeating the effect. These are component
+fixtures with the existing isolated C++ PE, not universe-service or all-engine
+qualification. Failed setup/watchdog attempts are retained with passing reruns.
+
+**Next: finish managed operating-service integration and recovery fault coverage.**
+The tested Python service is not yet wired into native universe start/stop. Add
+operator configuration/readiness/stop contracts and exercise crash boundaries
+before model commit and around acknowledgement, missing/corrupt-state refusal,
+partial startup and explicit owner reconciliation of unapplied reservations.
+Then complete asset/function models and required current-source engine proof.
 
 ## Remaining deliverables
 
@@ -59,10 +67,10 @@ numerical models. This workplan does not assert blanket equivalence among standa
   decision rights and separation of duties before binding specialists. A2A and
   bidirectional MCP choices remain unsettled. Existing scripted MCP tests do not
   select the final agent integration architecture.
-- **Further durability work is on hold.** Reuse existing intent-store behavior;
-  do not add restart-context reconstruction, simulator recovery or automatic
-  resubmission. Full crash/recovery qualification cannot close while its required
-  behavior/evidence remains unavailable.
+- **BACnet recovery is authorized.** The owner lifted that hold specifically for
+  this integration. Persist committed simulated effects and trusted readback
+  context, require fresh observations after restart, and never automatically
+  resubmit an uncertain actuation. Unrelated durability remains on hold.
 - The complete runtime/operating-service path and release acceptance depend on
   the approved authority/agent/recovery decisions. Observation/model/provisioning
   work can continue independently within the simulated scope.
