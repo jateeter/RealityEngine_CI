@@ -63,7 +63,7 @@ def load(path, name):
     return module
 
 
-def exercise(*, repo, build, output, environment, plant, lock, publish, stop, cpp, machines):
+def exercise(*, repo, build, output, environment, plant, lock, publish, stop, cpp, machines, additional_flow=None):
     sys.path.insert(0, str(repo/'integration/realityengine'))
     sys.path.insert(0, str(machines/'machine_factory/domains/energyInfrastructure/tools'))
     from btm_simulator import signature
@@ -132,6 +132,9 @@ def exercise(*, repo, build, output, environment, plant, lock, publish, stop, cp
         if any(s['active'] for s in pe('GET', '/api/sources')['sources']):
             raise ValueError('Provisioning activated an unobserved Source')
         passed('EXPLICIT_SOURCES_PROVISIONED_INACTIVE')
+        if additional_flow is not None:
+            additional_flow(repo=repo, build=build, output=output, environment=environment,
+                            pe=pe, tls_material=tls_material, machines=machines)
         agent = material('scripted-agent')
         peer = hashlib.sha256(ssl.PEM_cert_to_DER_cert(Path(agent['RE_TLS_CERT']).read_text())).hexdigest()
         scope = hashlib.sha256(json.dumps(mapping, sort_keys=True).encode()).hexdigest()
