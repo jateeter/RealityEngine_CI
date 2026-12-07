@@ -15,6 +15,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { createServer as createMcpServer } from './server.js';
 import { settings } from './config.js';
 import { createListener, insecureTlsAllowed } from './lane-tls.js';
+import { createAdmissionProxy } from './admission-proxy.js';
 
 // Off the lane only: with RE_TLS_CERT set verification is never turned off.
 if (insecureTlsAllowed()) {
@@ -23,6 +24,7 @@ if (insecureTlsAllowed()) {
 
 // Active transports keyed by session id.
 const transports = new Map();
+const admissionProxy = createAdmissionProxy();
 
 async function readBody(req) {
   const chunks = [];
@@ -49,6 +51,10 @@ const { server: httpServer, scheme, note } = createListener(async (req, res) => 
     return sendJson(res, 200, { status: 'ok', server: settings.serverName, version: settings.serverVersion });
   }
 
+  if (url.pathname === '/audit') {
+    return sendJson(res, 200, admissionProxy.auditBundle());
+  }
+
   if (url.pathname !== '/mcp') {
     return sendJson(res, 404, { error: 'not found', hint: 'MCP endpoint is /mcp' });
   }
@@ -59,6 +65,23 @@ const { server: httpServer, scheme, note } = createListener(async (req, res) => 
   try {
     if (req.method === 'POST') {
       const body = await readBody(req);
+      const decision = await admissionProxy.evaluate(req, body);
+      if (!decision.allowed) {
+        return sendJson(res, 200, {
+          jsonrpc: '2.0',
+          id: body && typeof body === 'object' ? (body.id ?? null) : null,
+          error: {
+            code: decision.code,
+            message: decision.reason,
+            data: {
+              disposition: 'deny',
+              reason_code: decision.reasonCode,
+              chain_hash: decision.chainHash,
+              request_hash: decision.requestHash,
+            },
+          },
+        });
+      }
       const isInit =
         body && typeof body === 'object' && !Array.isArray(body) && body.method === 'initialize';
 

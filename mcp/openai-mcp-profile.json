@@ -6,7 +6,7 @@
   "manifest": {
     "name": "realityengine",
     "version": "1.1.0",
-    "toolCount": 21
+    "toolCount": 24
   },
   "profiles": {
     "local": {
@@ -38,6 +38,9 @@
             "pe.read_state",
             "pe.sensor_push",
             "pe.triggers_status",
+            "re.frame_list_documents",
+            "re.frame_read_document",
+            "re.frame_write_return",
             "re.list_machines",
             "re.list_sequences",
             "re.machine_graph",
@@ -57,6 +60,7 @@
                 "pe.enqueue_push",
                 "pe.push_signal",
                 "pe.sensor_push",
+                "re.frame_write_return",
                 "re.perceive",
                 "trigger.replay"
               ]
@@ -69,6 +73,8 @@
                 "pe.list_sources",
                 "pe.read_state",
                 "pe.triggers_status",
+                "re.frame_list_documents",
+                "re.frame_read_document",
                 "re.list_machines",
                 "re.list_sequences",
                 "re.machine_graph",
@@ -109,6 +115,9 @@
             "pe.read_state",
             "pe.sensor_push",
             "pe.triggers_status",
+            "re.frame_list_documents",
+            "re.frame_read_document",
+            "re.frame_write_return",
             "re.list_machines",
             "re.list_sequences",
             "re.machine_graph",
@@ -128,6 +137,7 @@
                 "pe.enqueue_push",
                 "pe.push_signal",
                 "pe.sensor_push",
+                "re.frame_write_return",
                 "re.perceive",
                 "trigger.replay"
               ]
@@ -140,6 +150,8 @@
                 "pe.list_sources",
                 "pe.read_state",
                 "pe.triggers_status",
+                "re.frame_list_documents",
+                "re.frame_read_document",
                 "re.list_machines",
                 "re.list_sequences",
                 "re.machine_graph",

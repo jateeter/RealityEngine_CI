@@ -47,6 +47,14 @@ function providerDispatchBody(args, provider = undefined) {
   };
 }
 
+function assertSafeSegment(value, label) {
+  const s = String(value ?? '').trim();
+  if (!s || s === '.' || s === '..' || s.includes('..') || s.includes('\\')) {
+    throw new Error(`${label} contains invalid path characters`);
+  }
+  return s;
+}
+
 export const TOOLS = [
   // ---- Reality Engine: read ----
   {
@@ -365,6 +373,70 @@ export const TOOLS = [
       path: '/api/integrations/ollama/dispatch',
       body: providerDispatchBody(a, 'ollama'),
     }),
+  },
+
+  // ---- Lifecycle: frame-scoped agentic tools (CI#714) ----
+  {
+    name: 're.frame_list_documents',
+    title: 'Lifecycle: list frame documents',
+    description: 'List documents belonging strictly to the authorized agentic execution frame (assetId).',
+    target: 'lifecycle',
+    mutating: false,
+    frameScoped: true,
+    input: {
+      assetId: z.string().min(1).describe('Execution frame assetId.'),
+    },
+    build: (a) => {
+      const id = assertSafeSegment(a.assetId, 'assetId');
+      return {
+        method: 'GET',
+        path: `/frames/${encodeURIComponent(id)}/documents`,
+      };
+    },
+  },
+  {
+    name: 're.frame_read_document',
+    title: 'Lifecycle: read frame document',
+    description: 'Read a document inside the authorized agentic execution frame (assetId).',
+    target: 'lifecycle',
+    mutating: false,
+    frameScoped: true,
+    input: {
+      assetId: z.string().min(1).describe('Execution frame assetId.'),
+      docPath: z.string().min(1).describe('Document path within the frame.'),
+    },
+    build: (a) => {
+      const id = assertSafeSegment(a.assetId, 'assetId');
+      const docPath = assertSafeSegment(a.docPath, 'docPath')
+        .replace(/^\/+/, '')
+        .split('/')
+        .map((seg) => encodeURIComponent(seg))
+        .join('/');
+      return {
+        method: 'GET',
+        path: `/frames/${encodeURIComponent(id)}/documents/${docPath}`,
+      };
+    },
+  },
+  {
+    name: 're.frame_write_return',
+    title: 'Lifecycle: write frame return',
+    description: 'Write a structured return payload strictly to the authorized execution frame (assetId).',
+    target: 'lifecycle',
+    mutating: true,
+    frameScoped: true,
+    input: {
+      assetId: z.string().min(1).describe('Execution frame assetId.'),
+      payload: z.record(z.any()).describe('Frame return payload.'),
+    },
+    build: (a) => {
+      const id = assertSafeSegment(a.assetId, 'assetId');
+      return {
+        method: 'POST',
+        path: `/frames/${encodeURIComponent(id)}/return`,
+        body: { assetId: id, payload: a.payload },
+      };
+    },
   },
 ];
 
