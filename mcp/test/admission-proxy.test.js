@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
-import { createServer } from 'node:http';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { dirname, resolve } from 'node:path';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer, request as httpsRequestRaw } from 'node:https';
+import { createServer as createNetServer } from 'node:net';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
@@ -13,6 +16,68 @@ const gatewayEntry = resolve(here, '../src/http-server.js');
 
 function listen(server) {
   return new Promise((res) => server.listen(0, '127.0.0.1', () => res(server.address().port)));
+}
+
+function makePki() {
+  const dir = mkdtempSync(join(tmpdir(), 'mcp-admission-tls-'));
+  const file = (name) => join(dir, name);
+  const ossl = (...args) => execFileSync('openssl', args, { cwd: dir, stdio: 'ignore' });
+
+  ossl('ecparam', '-name', 'secp384r1', '-genkey', '-noout', '-out', 'ca.key');
+  ossl(
+    'req',
+    '-x509',
+    '-new',
+    '-key',
+    'ca.key',
+    '-sha384',
+    '-days',
+    '2',
+    '-subj',
+    '/CN=admission-test-ca',
+    '-addext',
+    'basicConstraints=critical,CA:TRUE',
+    '-addext',
+    'keyUsage=critical,keyCertSign,cRLSign',
+    '-out',
+    'ca.crt',
+  );
+
+  for (const name of ['gateway', 'stub', 'client']) {
+    ossl('ecparam', '-name', 'secp384r1', '-genkey', '-noout', '-out', `${name}.key`);
+    ossl('req', '-new', '-key', `${name}.key`, '-subj', `/CN=${name}`, '-out', `${name}.csr`);
+    writeFileSync(
+      file(`${name}.ext`),
+      'basicConstraints=critical,CA:FALSE\n' +
+        'keyUsage=critical,digitalSignature\n' +
+        'extendedKeyUsage=serverAuth,clientAuth\n' +
+        'subjectAltName=DNS:localhost,IP:127.0.0.1\n',
+    );
+    ossl(
+      'x509',
+      '-req',
+      '-in',
+      `${name}.csr`,
+      '-CA',
+      'ca.crt',
+      '-CAkey',
+      'ca.key',
+      '-CAcreateserial',
+      '-sha384',
+      '-days',
+      '2',
+      '-extfile',
+      `${name}.ext`,
+      '-out',
+      `${name}.crt`,
+    );
+    writeFileSync(file(`${name}.chain`), readFileSync(file(`${name}.crt`)) + readFileSync(file('ca.crt')));
+  }
+
+  return {
+    file,
+    cleanup: () => rmSync(dir, { recursive: true, force: true }),
+  };
 }
 
 function parseSseOrJson(text) {
@@ -28,8 +93,8 @@ function parseSseOrJson(text) {
   return JSON.parse(text);
 }
 
-async function startHttpGateway(env = {}) {
-  const probe = createServer();
+async function startHttpsGateway(pki, env = {}) {
+  const probe = createNetServer();
   const port = await listen(probe);
   probe.close();
   await once(probe, 'close');
@@ -41,37 +106,72 @@ async function startHttpGateway(env = {}) {
       RE_REGISTRY_URL: '',
       RE_MCP_HTTP_HOST: '127.0.0.1',
       RE_MCP_HTTP_PORT: String(port),
+      RE_TLS_CERT: pki.file('gateway.chain'),
+      RE_TLS_KEY: pki.file('gateway.key'),
+      RE_TLS_CA: pki.file('ca.crt'),
       ...env,
     },
     stdio: ['ignore', 'ignore', 'pipe'],
   });
-  child.stderr.resume();
-  const baseUrl = `http://127.0.0.1:${port}`;
-  for (let i = 0; i < 40; i += 1) {
-    try {
-      const r = await fetch(`${baseUrl}/healthz`);
-      if (r.ok) return { child, baseUrl };
-    } catch {
-      /* waiting */
-    }
+  let log = '';
+  child.stderr.on('data', (d) => {
+    log += d;
+  });
+
+  const deadline = Date.now() + 15000;
+  while (Date.now() < deadline && !log.includes('listening on https://')) {
     await new Promise((r) => setTimeout(r, 100));
   }
-  child.kill('SIGKILL');
-  throw new Error('MCP gateway failed health check');
+  if (!log.includes('listening on https://')) {
+    child.kill('SIGKILL');
+    throw new Error(`MCP gateway failed TLS startup: ${log}`);
+  }
+  return { child, port };
 }
 
-async function postMcp(baseUrl, headers, payload) {
-  const res = await fetch(`${baseUrl}/mcp`, {
+function httpsRequest(pki, port, { method = 'GET', path = '/', headers = {}, body } = {}) {
+  return new Promise((resolvePromise, reject) => {
+    const req = httpsRequestRaw(
+      {
+        host: '127.0.0.1',
+        port,
+        path,
+        method,
+        headers,
+        servername: 'localhost',
+        ca: readFileSync(pki.file('ca.crt')),
+        cert: readFileSync(pki.file('client.chain')),
+        key: readFileSync(pki.file('client.key')),
+      },
+      (res) => {
+        let text = '';
+        res.on('data', (c) => {
+          text += c;
+        });
+        res.on('end', () => resolvePromise({ status: res.statusCode ?? 0, headers: res.headers, text }));
+        res.on('error', reject);
+      },
+    );
+    req.on('error', reject);
+    if (body !== undefined) req.write(body);
+    req.end();
+  });
+}
+
+async function postMcp(pki, port, headers, payload) {
+  const body = JSON.stringify(payload);
+  const res = await httpsRequest(pki, port, {
     method: 'POST',
+    path: '/mcp',
     headers: {
       'content-type': 'application/json',
       accept: 'application/json, text/event-stream',
+      'content-length': String(Buffer.byteLength(body)),
       ...headers,
     },
-    body: JSON.stringify(payload),
+    body,
   });
-  const body = parseSseOrJson(await res.text());
-  return { status: res.status, headers: res.headers, body };
+  return { status: res.status, headers: res.headers, body: parseSseOrJson(res.text) };
 }
 
 test('createAdmissionProxy enforces fail-closed policy and intact hash chain', async () => {
@@ -146,10 +246,20 @@ test('createAdmissionProxy enforces fail-closed policy and intact hash chain', a
   assert.equal(proxy.auditBundle().verified, false);
 });
 
-test('HTTP admission proxy blocks refused MCP calls before reaching stub server (#850, #714)', async () => {
+test('HTTPS mTLS admission proxy blocks refused MCP calls before reaching stub server (#850, #714)', async () => {
+  const pki = makePki();
+  const stubTls = {
+    cert: readFileSync(pki.file('stub.chain')),
+    key: readFileSync(pki.file('stub.key')),
+    ca: readFileSync(pki.file('ca.crt')),
+    requestCert: true,
+    rejectUnauthorized: true,
+    minVersion: 'TLSv1.3',
+  };
+
   const lifecycleCalls = [];
-  const lifecycleStub = createServer((req, res) => {
-    const u = new URL(req.url, 'http://lifecycle.local');
+  const lifecycleStub = createServer(stubTls, (req, res) => {
+    const u = new URL(req.url, 'https://lifecycle.invalid');
     let raw = '';
     req.on('data', (c) => { raw += c; });
     req.on('end', () => {
@@ -158,26 +268,30 @@ test('HTTP admission proxy blocks refused MCP calls before reaching stub server 
       res.end(JSON.stringify({ frameDoc: true, path: u.pathname }));
     });
   });
-  const lifecyclePort = await listen(lifecycleStub);
 
-  const reStub = createServer((req, res) => {
+  const reStub = createServer(stubTls, (req, res) => {
     lifecycleCalls.push({ method: req.method, path: req.url });
+    req.resume();
     res.writeHead(200, { 'content-type': 'application/json' });
     res.end(JSON.stringify({ ok: true }));
   });
-  const rePort = await listen(reStub);
 
-  const gw = await startHttpGateway({
-    RE_URL: `http://127.0.0.1:${rePort}`,
-    PE_URL: `http://127.0.0.1:${rePort}`,
-    LIFECYCLE_URL: `http://127.0.0.1:${lifecyclePort}`,
-    RE_MCP_DENIED_TOOLS: 're.list_machines',
-    RE_MCP_DENIED_RESOURCES: 'realityengine://instances',
-  });
-
+  let gw;
   try {
+    const lifecyclePort = await listen(lifecycleStub);
+    const rePort = await listen(reStub);
+
+    gw = await startHttpsGateway(pki, {
+      RE_URL: `https://127.0.0.1:${rePort}`,
+      PE_URL: `https://127.0.0.1:${rePort}`,
+      LIFECYCLE_URL: `https://127.0.0.1:${lifecyclePort}`,
+      RE_MCP_DENIED_TOOLS: 're.list_machines',
+      RE_MCP_DENIED_RESOURCES: 'realityengine://instances',
+    });
+
     const init = await postMcp(
-      gw.baseUrl,
+      pki,
+      gw.port,
       { 'x-acs-agent-id': 'worker-1' },
       {
         jsonrpc: '2.0',
@@ -190,12 +304,13 @@ test('HTTP admission proxy blocks refused MCP calls before reaching stub server 
         },
       },
     );
-    const sid = init.headers.get('mcp-session-id');
+    const sid = init.headers['mcp-session-id'];
     assert.ok(sid);
 
     // 1. Denied tool call NEVER reaches stub RE
     const denied = await postMcp(
-      gw.baseUrl,
+      pki,
+      gw.port,
       { 'mcp-session-id': sid, 'x-acs-agent-id': 'worker-1' },
       { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 're.list_machines', arguments: {} } },
     );
@@ -205,7 +320,8 @@ test('HTTP admission proxy blocks refused MCP calls before reaching stub server 
 
     // 2. Denied resource read NEVER reaches server
     const deniedRes = await postMcp(
-      gw.baseUrl,
+      pki,
+      gw.port,
       { 'mcp-session-id': sid, 'x-acs-agent-id': 'worker-1' },
       { jsonrpc: '2.0', id: 3, method: 'resources/read', params: { uri: 'realityengine://instances' } },
     );
@@ -214,7 +330,8 @@ test('HTTP admission proxy blocks refused MCP calls before reaching stub server 
 
     // 3. Cross-frame frame-scoped call NEVER reaches lifecycle stub
     const crossFrame = await postMcp(
-      gw.baseUrl,
+      pki,
+      gw.port,
       { 'mcp-session-id': sid, 'x-acs-agent-id': 'worker-1', 'x-acs-frame-id': 'frame-A' },
       {
         jsonrpc: '2.0',
@@ -228,7 +345,8 @@ test('HTTP admission proxy blocks refused MCP calls before reaching stub server 
 
     // 4. Matching frame-scoped call DOES reach lifecycle stub
     const okFrame = await postMcp(
-      gw.baseUrl,
+      pki,
+      gw.port,
       { 'mcp-session-id': sid, 'x-acs-agent-id': 'worker-1', 'x-acs-frame-id': 'frame-A' },
       {
         jsonrpc: '2.0',
@@ -241,13 +359,15 @@ test('HTTP admission proxy blocks refused MCP calls before reaching stub server 
     assert.equal(lifecycleCalls.length, 1);
     assert.equal(lifecycleCalls[0].path, '/frames/frame-A/documents');
 
-    const auditResp = await fetch(`${gw.baseUrl}/audit`);
-    const auditJson = await auditResp.json();
+    const auditResp = await httpsRequest(pki, gw.port, { method: 'GET', path: '/audit' });
+    assert.equal(auditResp.status, 200);
+    const auditJson = JSON.parse(auditResp.text);
     assert.equal(auditJson.verified, true);
     assert.equal(auditJson.count, 5);
   } finally {
-    gw.child.kill('SIGKILL');
+    if (gw) gw.child.kill('SIGKILL');
     lifecycleStub.close();
     reStub.close();
+    pki.cleanup();
   }
 });
