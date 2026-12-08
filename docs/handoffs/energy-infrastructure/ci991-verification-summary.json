@@ -1,0 +1,53 @@
+{
+  "kind": "CI991_TASK_VERIFICATION_NOT_DOMAIN_ADMISSION",
+  "ciTestedHead": "63f38c3df7bba9cece10b17e11e60c66563e924c",
+  "hostedRun": 47886225188,
+  "attempt": 1,
+  "priorFailuresPreserved": true,
+  "siblingMainRefs": {
+    "RealityEngine_CPP": "2e9a0c5274ee0c48a7fc3c79d3b5d18440ac7cdb",
+    "RealityEngine_LSP": "5791d99a00492d891c0c43aa77c1a4e73d6c9075",
+    "RealityEngine_Scala": "b0f6084a3811dee214dcbe402efd286b3b086bf4",
+    "RealityEngine_Rust": "d33830f0ad44222a8358a0e5c9c59c87cedf2a67",
+    "RealityEngine_Manager": "2f4ac59145b93153dd7dc5473db8a20f2570ed90",
+    "RealityEngine_Machines": "d5b90e804e6f053c1d5d9ac2d560e5a1dab25ad9",
+    "localAIStack": "1ebe3b8d844efff193d52e5d8cf872bd974b04e7",
+    "localOpenClawStack": "ee4f991c7505d9765ef23a06dd9e977c8a7806f8",
+    "localHealthkitBridge": "62099e206de30ad7b2e78f73d405d0ae53f76a92",
+    "localAssetStorageStack": "948017d99475eb7e09af466fc783267af36e6591",
+    "OpenCommons-Health---Personal-Information-Management": "4ed20c4d98cba5c22cbcd29b32458b86dd31cef0"
+  },
+  "logs": {
+    "ci991-inventory-check.log": "7058a2927dbcf9a14a9221c8f47e70b9c5f299dd3f11a31719e945dddf3b3629",
+    "ci991-insecure-check.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "manager-orchestrator-typecheck.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "scala-tests-final.log": "acab0cefebe217274d9d9ebf668cd17b491a89ed341738698998cae38443b0cb",
+    "lsp-tests.log": "5865573b5ce5f56c93d22d069e0176983909ecc752e523fc66fbbd7d0371a915",
+    "lsp-tests-final.log": "bb701c16c35a85af91befcc5ca0801ace6a0eb93640a9bc16b136f6c09dd5e48",
+    "ci991-manager-typecheck.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci991-inventory-tests.log": "a33468566bd1dbdfce39ba842c8b304532f0298aab33bef9e7acdf11a79e4237",
+    "merged-ref-insecure-scan.log": "21330ef099817b44011f1240cc789a326b5c0783fb2a3aabc15691f4fee06de5",
+    "ci991-insecure-tests.log": "89176c0d012235f472cf84d12b54c01bc8d2b9b026b6b5e3d040d3270508b588",
+    "cpp-tests.log": "c5204ef1e11c04556b2a24fd15382e6516f5a51af6256f480cad248c0d6c362e",
+    "ci991-insecure-check-final.log": "ceda8f86b23faf1881359d5eeb1e9c1802806abf0ef93d5f60c701308b979a92",
+    "ci991-manager-a2a-tests.log": "c3ec7edba1dbed267ec97b8e1d7bdc190015484e817fe67709d2de1fcfa83d77",
+    "lsp-tests-isolated.log": "e913019d80a65838ad953937cf77bf507a2f6742e626b3117cf1800a6f646521",
+    "cpp-build.log": "f5c4a1d37560c511ceb5a5ed6877c3902a55fee679db06ca033211211c14459c",
+    "rust-validate-final.log": "9912482da6402f0a41d19e4ee89dad706a7340fc040fe395ec947cd9b194498d",
+    "manager-orchestrator-tests.log": "09db92f0989faf38382c90d507ecf2fe357a3b3f7c4150238ae8f6ba6799e03d",
+    "ci991-acs-tls-tests-final.log": "b45482cbf736d1c4cb7173debf1a7a9f1ece131b40637a03d7536924e6724fa9",
+    "ci991-acs-tls-tests.log": "aa702aecd942d0fb3548162415a2a509381e7e801f60edfe54d81d6b6fb4ec9a",
+    "hosted-47882680562-failed.log": "553c014b9d8ad6c62068cf15c09a0178d766a59c38adb5a9fc21c2ba9c5071bb",
+    "scala-tests.log": "7e2249beec6b4679be5b6912b103826095dc23d312270525dcfaa535915f54a7",
+    "rust-validate.log": "63c7f3f7fb80d0289cc5c88df71b292d8207cb75d011757a78fb24f830db7715"
+  },
+  "domainAdmission": false,
+  "hostedResult": "SUCCESS_ALL_NINE_CHECKS",
+  "mergeCommit": "d40afa0683143e7f72ec91ab01bac1c56e6e0c3c",
+  "mergedTaskPathsVerified": [
+    "config/transport-inventory.json",
+    "config/transport-bom-components.json",
+    "config/transport-bom.json",
+    "docs/TRANSPORT_BOM.md"
+  ]
+}
