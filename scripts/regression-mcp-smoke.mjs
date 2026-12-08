@@ -43,6 +43,10 @@ Options:
   --out PATH          Report path. Required.
   --timeout-ms N      Request timeout. Default: 15000
   --tool NAME         Read-only tool smoke to run. Repeatable.
+  --frame-id ID       Optional active frame ID for frame-scoped lifecycle read tools.
+                      When unset (or via RE_MCP_FRAME_ID), validates fail-closed admission.
+  --frame-doc-path P  Document path for re.frame_read_document when --frame-id is set
+                      (default: RE_MCP_FRAME_DOC_PATH or notes.md).
   --skip-completion-ingest
                       Skip the provider-neutral completion ingest fixture.
   --help              Show this help.
@@ -58,6 +62,8 @@ function parseArgs(argv) {
     out: '',
     timeoutMs: 15000,
     tools: [],
+    frameId: process.env.RE_MCP_FRAME_ID || '',
+    frameDocPath: process.env.RE_MCP_FRAME_DOC_PATH || 'notes.md',
     completionIngest: true
   };
   for (let i = 0; i < argv.length; i += 1) {
@@ -98,6 +104,14 @@ function parseArgs(argv) {
       args.tools.push(next());
     } else if (arg.startsWith('--tool=')) {
       args.tools.push(arg.slice('--tool='.length));
+    } else if (arg === '--frame-id') {
+      args.frameId = next();
+    } else if (arg.startsWith('--frame-id=')) {
+      args.frameId = arg.slice('--frame-id='.length);
+    } else if (arg === '--frame-doc-path') {
+      args.frameDocPath = next();
+    } else if (arg.startsWith('--frame-doc-path=')) {
+      args.frameDocPath = arg.slice('--frame-doc-path='.length);
     } else if (arg === '--skip-completion-ingest') {
       args.completionIngest = false;
     } else {
@@ -198,10 +212,11 @@ function jsonRpc(id, method, params = undefined) {
   return payload;
 }
 
-async function postMcp(baseUrl, payload, sessionId, timeoutMs) {
+async function postMcp(baseUrl, payload, sessionId, timeoutMs, extraHeaders = {}) {
   const headers = {
     accept: 'application/json, text/event-stream',
-    'content-type': 'application/json'
+    'content-type': 'application/json',
+    ...extraHeaders
   };
   if (sessionId) headers['mcp-session-id'] = sessionId;
   return fetchWithTimeout(`${baseUrl.replace(/\/$/, '')}/mcp`, {
@@ -457,6 +472,8 @@ async function main() {
 
   const available = new Set(report.toolCatalogue.toolNames || []);
   const manifest = await readJson(args.manifest);
+  const manifestTools = Array.isArray(manifest.body?.tools) ? manifest.body.tools : [];
+  const manifestToolMap = new Map(manifestTools.filter((t) => t && t.name).map((t) => [t.name, t]));
   const profile = await readJson(args.profile);
 
   // Default to the whole read surface. An explicit --tool overrides.
@@ -507,12 +524,13 @@ async function main() {
   // Some read tools address a specific entity. Discover a real id per instance
   // rather than probing with a synthetic one, which would report a genuine
   // 404 as a tool defect.
-  const callTool = async (toolName, toolArgs) => {
+  const callTool = async (toolName, toolArgs, extraHeaders = {}) => {
     const res = await postMcp(
       args.mcpUrl,
       jsonRpc(nextId++, 'tools/call', { name: toolName, arguments: toolArgs }),
       sessionId,
-      args.timeoutMs
+      args.timeoutMs,
+      extraHeaders
     );
     return res;
   };
@@ -554,9 +572,81 @@ async function main() {
     return base;
   };
 
+  // Lifecycle tools are frame-scoped across the universe rather than per engine
+  // instance. Verify fail-closed admission without x-acs-frame-id first; when an
+  // active frame ID is provided (--frame-id / RE_MCP_FRAME_ID), also exercise the
+  // live frame-scoped lifecycle read.
+  const probeLifecycleTool = async (toolName) => {
+    const frameId = args.frameId.trim();
+    const assetId = frameId || 'mcp-smoke-frame';
+    const toolArgs = {
+      assetId,
+      ...(toolName === 're.frame_read_document' ? { docPath: args.frameDocPath } : {})
+    };
+    const baseHeaders = { 'x-acs-agent-id': 'mcp-smoke' };
+
+    const unscoped = await callTool(toolName, toolArgs, baseHeaders);
+    const reasonCode = unscoped.body?.error?.data?.reason_code || '';
+    if (reasonCode !== 'frame_scope_mismatch') {
+      const detail = reasonCode || bodyError(unscoped) || unscoped.error || unscoped.status;
+      report.smokeTools.push({
+        tool: toolName,
+        instance: 'lifecycle',
+        runtime: 'lifecycle',
+        status: 'failed',
+        httpStatus: unscoped.status,
+        mode: 'admission-check',
+        reasonCode,
+        error: `expected frame_scope_mismatch without x-acs-frame-id, got ${detail}`,
+        resultPreview: unscoped.bodyText.slice(0, 1024)
+      });
+      failures.push(`MCP ${toolName} unscoped admission check did not fail closed with frame_scope_mismatch (got ${detail})`);
+      return;
+    }
+
+    if (!frameId) {
+      report.smokeTools.push({
+        tool: toolName,
+        instance: 'lifecycle',
+        runtime: 'lifecycle',
+        status: 'passed',
+        httpStatus: unscoped.status,
+        mode: 'admission-refused-without-frame',
+        reasonCode,
+        error: '',
+        resultPreview: unscoped.bodyText.slice(0, 1024)
+      });
+      return;
+    }
+
+    const scoped = await callTool(toolName, toolArgs, {
+      ...baseHeaders,
+      'x-acs-frame-id': frameId
+    });
+    const error = bodyError(scoped);
+    const status = scoped.ok && !error ? 'passed' : 'failed';
+    report.smokeTools.push({
+      tool: toolName,
+      instance: 'lifecycle',
+      runtime: 'lifecycle',
+      status,
+      httpStatus: scoped.status,
+      mode: 'frame-scoped-admitted',
+      error: error || scoped.error || '',
+      resultPreview: scoped.bodyText.slice(0, 1024)
+    });
+    if (status === 'failed') {
+      failures.push(`MCP ${toolName} failed for frame ${frameId}: ${error || scoped.error || scoped.status}`);
+    }
+  };
+
   for (const toolName of args.tools) {
     if (!available.has(toolName)) {
       report.smokeTools.push({ tool: toolName, status: 'skipped', reason: 'tool not advertised' });
+      continue;
+    }
+    if (manifestToolMap.get(toolName)?.target === 'lifecycle') {
+      await probeLifecycleTool(toolName);
       continue;
     }
     for (const instance of instances) {
