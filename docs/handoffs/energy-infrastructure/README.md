@@ -15,3 +15,7 @@ This verifies transport inventory/BOM and bounded native integration, not full A
 Use repository-relative files or commit/permalink references when handing work to another machine. Runtime credentials, private PKI, raw grant-bearing histories and mutable service state require a separately authorized protected evidence store; an index or redaction is not the original evidence. Local caches/builds and retained worktrees are disposable execution locations, subject to owner retention/deletion authorization, not the only home for directives or findings.
 
 Current domain work is the Machines status: complete-path boundary/refusal evidence, recovery qualification and a reviewed complete-case runner with fresh execution. Do not treat the merged CI transport work as completion of those gates.
+
+## Persistence-publication validation finding
+
+The first CI#1010 publication run [47979904861](https://github.com/jateeter/RealityEngine_CI/actions/runs/47979904861) failed the transport guard on two newly merged Machines specialist test declarations. The shared-core lane was skipped, not passed. [Machines#505](https://github.com/jateeter/RealityEngine_Machines/pull/505) provides a scoped fixture/namespace-data correction without waiving or growing the guard baseline. [publication-findings.json](publication-findings.json) preserves the original diagnostic and failed-log digest; the public run is the cross-machine access path. The publication workflow must be validated again after the corrected source is available; the original failure is not relabeled as success.

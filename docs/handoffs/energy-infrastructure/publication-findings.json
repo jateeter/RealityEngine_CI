@@ -1,0 +1,14 @@
+{
+  "kind": "PERSISTENCE_PUBLICATION_VALIDATION_FINDING",
+  "failedRun": 47979904861,
+  "publicRunUrl": "https://github.com/jateeter/RealityEngine_CI/actions/runs/47979904861",
+  "failedStep": "Scripts Unit Tests / No new insecure transport (#727)",
+  "diagnostic": "Two new plaintext-url findings in Machines specialist identity/representation tests; shared-core job skipped after unit gate failure.",
+  "failedLogSHA256": "444964fbe8b580ea41de44899d833f8f56e5bb43a879905c82c8cc227edc53a5",
+  "fixPullRequest": "https://github.com/jateeter/RealityEngine_Machines/pull/505",
+  "repair": "Declared .invalid negative endpoint fixture and read OWL-S namespace identifiers from the pinned local template; no guard or baseline waiver.",
+  "localValidation": "28 specialist tests; no new workspace insecure-transport occurrences; 34 portable handoff integrity checks.",
+  "resolutionStatus": "SOURCE_FIX_PR505_MERGED_FRESH_PUBLICATION_VALIDATION_REQUIRED",
+  "originalFailureIsNotAPass": true,
+  "completeAC01Acceptance": false
+}
