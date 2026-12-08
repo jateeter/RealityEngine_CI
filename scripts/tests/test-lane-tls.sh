@@ -119,6 +119,27 @@ lane_tls_ollama_front_start "$TMP/no-localaistack" 2>/dev/null && bad "front: st
 LANE_OLLAMA_FRONT_PID_FILE="$TMP/front.pid"; echo $$ > "$LANE_OLLAMA_FRONT_PID_FILE"
 lane_tls_ollama_front_stop; kill -0 $$ 2>/dev/null && [ ! -e "$LANE_OLLAMA_FRONT_PID_FILE" ] \
   && ok "front stop: a pid file naming another process kills nothing" || bad "front stop"
+# Leftover release Ollama TLS front LaunchAgent unload (#810)
+STUB_LCTL="$TMP/launchctl-stub"
+STUB_LOG="$TMP/launchctl.log"
+cat > "$STUB_LCTL" <<'SH'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "$STUB_LOG"
+case "$1" in
+  print) [ "${STUB_LOADED:-0}" = 1 ] && exit 0 || exit 1 ;;
+  bootout) exit 0 ;;
+esac
+exit 1
+SH
+chmod +x "$STUB_LCTL"
+export STUB_LOG
+LANE_LAUNCHCTL="$STUB_LCTL" STUB_LOADED=0 _lane_tls_unload_release_ollama_front 2>/dev/null
+! grep -q '^bootout ' "$STUB_LOG" 2>/dev/null \
+  && ok "front pre-unload: no-op when release LaunchAgent is absent" || bad "front pre-unload: unexpected bootout"
+: > "$STUB_LOG"
+LANE_LAUNCHCTL="$STUB_LCTL" STUB_LOADED=1 _lane_tls_unload_release_ollama_front 2>/dev/null
+grep -qx "bootout gui/$(id -u)/org.realityengine.ollama-tls-front" "$STUB_LOG" \
+  && ok "front pre-unload: boots out leftover release Ollama TLS front (#810)" || bad "front pre-unload: did not bootout"
 # OpenClaw's lane directory (localOpenClawStack#92): the layout its lib/lane-tls.sh reads.
 O="$RE_INSTANCE_STATE_DIR/openclaw/tls"
 lane_tls_openclaw 192.0.2.10 && [ "$LANE_TLS_OPENCLAW_DIR" = "$O" ] && ok "openclaw on: issued" || bad "openclaw on: issue"

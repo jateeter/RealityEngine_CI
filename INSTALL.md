@@ -377,7 +377,7 @@ OpenClaw.
 ```bash
 curl -fsSL -o uninstall.sh https://raw.githubusercontent.com/jateeter/RealityEngine_CI/main/uninstall.sh
 bash uninstall.sh --check            # list what it would remove
-bash uninstall.sh [--images] [--yes] # remove; --images also removes the 12 re-* release images
+bash uninstall.sh [--images] [--yes] # remove; --images also removes the release images
 ```
 
 ## The HealthKit bridge (iPhone)

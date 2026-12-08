@@ -80,9 +80,19 @@ export async function listInstances() {
   return env ? [env] : [];
 }
 
-// Resolve a base URL for a target service ('re' | 'pe').
+// Resolve a base URL for a target service ('re' | 'pe' | 'lifecycle').
 // `selector` may be an instance id, a runtime name, or undefined (first match).
 export async function resolveBaseUrl(target, selector) {
+  if (target === 'lifecycle') {
+    const lifecycleUrl =
+      process.env.LIFECYCLE_URL ||
+      process.env.ASSETS_LIFECYCLE_URL ||
+      'https://127.0.0.1:13445';
+    return {
+      baseUrl: lifecycleUrl.replace(/\/$/, ''),
+      instance: { id: 'lifecycle', runtime: 'lifecycle' },
+    };
+  }
   const instances = await listInstances();
   if (!instances.length) {
     throw new Error(

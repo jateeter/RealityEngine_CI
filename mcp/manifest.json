@@ -149,6 +149,21 @@
       "name": "integrations.dispatch_ollama",
       "target": "pe",
       "mutating": true
+    },
+    {
+      "name": "re.frame_list_documents",
+      "target": "lifecycle",
+      "mutating": false
+    },
+    {
+      "name": "re.frame_read_document",
+      "target": "lifecycle",
+      "mutating": false
+    },
+    {
+      "name": "re.frame_write_return",
+      "target": "lifecycle",
+      "mutating": true
     }
   ]
 }
