@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync, spawn } from 'node:child_process';
+import { execFile, execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, request as httpsRequestRaw } from 'node:https';
@@ -12,7 +12,9 @@ import { test } from 'node:test';
 import { createAdmissionProxy } from '../src/admission-proxy.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
+const repoRoot = resolve(here, '../..');
 const gatewayEntry = resolve(here, '../src/http-server.js');
+const smokeScript = resolve(here, '../../scripts/regression-mcp-smoke.mjs');
 
 function listen(server) {
   return new Promise((res) => server.listen(0, '127.0.0.1', () => res(server.address().port)));
@@ -368,6 +370,142 @@ test('HTTPS mTLS admission proxy blocks refused MCP calls before reaching stub s
     if (gw) gw.child.kill('SIGKILL');
     lifecycleStub.close();
     reStub.close();
+    pki.cleanup();
+  }
+});
+
+test('regression-mcp-smoke verifies fail-closed and admitted frame-scoped lifecycle tools over mTLS (#1011)', async () => {
+  const pki = makePki();
+  const stubTls = {
+    cert: readFileSync(pki.file('stub.chain')),
+    key: readFileSync(pki.file('stub.key')),
+    ca: readFileSync(pki.file('ca.crt')),
+    requestCert: true,
+    rejectUnauthorized: true,
+    minVersion: 'TLSv1.3',
+  };
+
+  const workDir = mkdtempSync(join(tmpdir(), 'mcp-smoke-frame-'));
+  const lifecycleCalls = [];
+  const lifecycleStub = createServer(stubTls, (req, res) => {
+    const u = new URL(req.url, 'https://lifecycle.invalid');
+    req.resume();
+    lifecycleCalls.push({
+      method: req.method,
+      path: u.pathname,
+    });
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ ok: true, path: u.pathname, documents: ['notes.md'], content: 'ok' }));
+  });
+
+  let registryPayload = { instances: [] };
+  const reStub = createServer(stubTls, (req, res) => {
+    const u = new URL(req.url, 'https://engine.invalid');
+    req.resume();
+    res.writeHead(200, { 'content-type': 'application/json' });
+    if (u.pathname === '/instances') {
+      res.end(JSON.stringify(registryPayload));
+      return;
+    }
+    res.end(JSON.stringify({ ok: true, machines: [], records: [], dispatches: [], sources: [], events: [] }));
+  });
+
+  const runSmoke = (args, envOverrides = {}) =>
+    new Promise((resolvePromise, reject) => {
+      execFile(
+        process.execPath,
+        [smokeScript, ...args],
+        {
+          cwd: repoRoot,
+          env: {
+            ...process.env,
+            RE_TLS_CERT: pki.file('client.chain'),
+            RE_TLS_KEY: pki.file('client.key'),
+            RE_TLS_CA: pki.file('ca.crt'),
+            ...envOverrides,
+          },
+        },
+        (error, stdout, stderr) => {
+          if (error) {
+            reject(new Error(`regression-mcp-smoke failed (${error.code}): ${stderr || stdout || error.message}`));
+            return;
+          }
+          resolvePromise({ stdout, stderr });
+        },
+      );
+    });
+
+  let gw;
+  try {
+    const lifecyclePort = await listen(lifecycleStub);
+    const rePort = await listen(reStub);
+    const reBaseUrl = `https://127.0.0.1:${rePort}`;
+    registryPayload = {
+      instances: [
+        { id: 'cpp-1', runtime: 'cpp', re_url: reBaseUrl, pe_url: reBaseUrl },
+        { id: 'lsp-1', runtime: 'lsp', re_url: reBaseUrl, pe_url: reBaseUrl },
+      ],
+    };
+    const registryPath = join(workDir, 're-registry.json');
+    writeFileSync(registryPath, JSON.stringify(registryPayload));
+
+    gw = await startHttpsGateway(pki, {
+      RE_REGISTRY_URL: `${reBaseUrl}/instances`,
+      LIFECYCLE_URL: `https://127.0.0.1:${lifecyclePort}`,
+    });
+
+    const mcpUrl = `https://127.0.0.1:${gw.port}`;
+    const noFrameOut = join(workDir, 'mcp-smoke-no-frame.json');
+    await runSmoke([
+      '--mcp-url', mcpUrl,
+      '--registry', registryPath,
+      '--skip-completion-ingest',
+      '--out', noFrameOut,
+    ]);
+
+    const noFrameReport = JSON.parse(readFileSync(noFrameOut, 'utf8'));
+    assert.deepEqual(noFrameReport.failures, []);
+    assert.equal(lifecycleCalls.length, 0);
+    for (const toolName of ['re.frame_list_documents', 're.frame_read_document']) {
+      const entries = noFrameReport.smokeTools.filter((entry) => entry.tool === toolName);
+      assert.equal(entries.length, 1, `${toolName} must run once across lifecycle, not per engine instance`);
+      assert.equal(entries[0].instance, 'lifecycle');
+      assert.equal(entries[0].status, 'passed');
+      assert.equal(entries[0].mode, 'admission-refused-without-frame');
+      assert.equal(entries[0].reasonCode, 'frame_scope_mismatch');
+    }
+
+    const withFrameOut = join(workDir, 'mcp-smoke-with-frame.json');
+    await runSmoke([
+      '--mcp-url', mcpUrl,
+      '--registry', registryPath,
+      '--frame-id', 'frame-A',
+      '--frame-doc-path', 'notes.md',
+      '--skip-completion-ingest',
+      '--out', withFrameOut,
+    ]);
+
+    const withFrameReport = JSON.parse(readFileSync(withFrameOut, 'utf8'));
+    assert.deepEqual(withFrameReport.failures, []);
+    assert.deepEqual(
+      lifecycleCalls.map((call) => `${call.method} ${call.path}`),
+      [
+        'GET /frames/frame-A/documents',
+        'GET /frames/frame-A/documents/notes.md',
+      ],
+    );
+    for (const toolName of ['re.frame_list_documents', 're.frame_read_document']) {
+      const entries = withFrameReport.smokeTools.filter((entry) => entry.tool === toolName);
+      assert.equal(entries.length, 1);
+      assert.equal(entries[0].instance, 'lifecycle');
+      assert.equal(entries[0].status, 'passed');
+      assert.equal(entries[0].mode, 'frame-scoped-admitted');
+    }
+  } finally {
+    if (gw) gw.child.kill('SIGKILL');
+    lifecycleStub.close();
+    reStub.close();
+    rmSync(workDir, { recursive: true, force: true });
     pki.cleanup();
   }
 });
