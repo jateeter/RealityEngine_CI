@@ -1,0 +1,367 @@
+{
+  "kind": "CURATED_COMPLETE_NOMINAL_ASSET_MODEL_COMPONENT_EVIDENCE",
+  "date": "2026-12-08",
+  "ciRunnerCommit": "3a98e0f91ba1dedb4baee960368ce95504d974bb",
+  "providerCommit": "32c610872452a2f6d7bce3fb7baa6f81e935b008",
+  "modelSourceSHA256": {
+    "btm_simulator.py": "9e705d6fbd858201297c811a2c6c8c49d692e066362cd75b6abb34122fbc7c3d",
+    "asset_models.py": "07aa95cf49849813a281719772d22e8ee9cfe305727f566cc0103a72b70a0a48",
+    "durable_plant.py": "7ae0ed6e71f81928d52fc5747e04775a7b7be28a748d96b3ad09874ad93c3a31",
+    "provisioning.py": "59d79cb5ca64b3b5aed27588c8642413e14e2185c9ee8c85677c09d0ff9cfabd",
+    "all-assets-manifest.json": "5596a62c701bf563915aed34e7b330e02e9b4cc7a0a72d341c7808c8e67cf264"
+  },
+  "inventory": {
+    "modelKinds": 16,
+    "surrogateFamilies": 10,
+    "nativeObservations": 49,
+    "devices": 3,
+    "pointsPerDevice": [
+      17,
+      17,
+      15
+    ],
+    "vectorDimension": 128,
+    "sourceTtlMs": 5000,
+    "peHttpWorkers": 8
+  },
+  "units": {
+    "providerPassed": 87,
+    "ciSourceParserPassed": 8,
+    "ciOperatorPassed": 5
+  },
+  "templateDriftCheck": "PASS",
+  "surrogatePolicyCheck": "PASS",
+  "nativePEBinarySHA256": "df5eca32d22e0cf41e9c94c207fc134e43ae88ba7f81d19dd335f93d768197c8",
+  "nativePEFreshSourceBuild": false,
+  "nativeSCBuildReused": {
+    "sourceInputsMatchCurrentFork": true,
+    "receiptSHA256": "50ec55d8aa38e9f97759619a1dcc3b65fc22ab0fda3d4c580e147c549bac7bf3",
+    "binaries": {
+      "bacbtm": "c336b768f41ea420a778dd3ed0f3041bc014e7af80b6aef30c55c3fbf2ab0cbe",
+      "bacschub": "037bde7b4dee83c8a469015e0d45446dbdf9bbe8e257034c91c52aea50e4f274",
+      "bacrp": "aa51efb597fed4759137873b354bcc94562ba4ae12418f151c5d70d0b9b747dd",
+      "bacrpm": "df97f0347116c8c9e868df2eb693241f34d5b2aa600f32be945d601539b8bad7",
+      "bacwp": "d433cd499ddba0d7fa25e138b9a9c3c43e46454d21b78607e48767f21306397e"
+    }
+  },
+  "reports": [
+    {
+      "localRunId": "bacnet-all-assets-20261208-final",
+      "report": "asset-model-report.json",
+      "rawReportSHA256": "1260b56c4dd6c1dcb1bde98bfce3961cb0f22007d746edafc782e4cf26454882",
+      "kind": "ACTUAL_NATIVE_ALL_ASSET_NOMINAL_MODEL_COMPONENT",
+      "passed": true,
+      "results": [
+        {
+          "case": "ISOLATED_TLS13_MTLS_NATIVE_PE_128_CELLS",
+          "result": "PASS"
+        },
+        {
+          "case": "ALL_SIXTEEN_KINDS_ACTUAL_SC_RPM_AND_NATIVE_PE_SOURCES",
+          "result": "PASS",
+          "modelKinds": 16,
+          "points": 49,
+          "devices": 3
+        },
+        {
+          "case": "INDEPENDENT_COUPLED_INITIAL_PCC_ORACLE",
+          "result": "PASS",
+          "expectedKw": "8.276896"
+        },
+        {
+          "case": "SIGNED_MULTI_ASSET_EFFECTS_READ_BACK_OVER_NATIVE_SC",
+          "result": "PASS",
+          "expectedPccKw": "4.156724"
+        },
+        {
+          "case": "EV_SESSION_AND_INVERTER_DISABLE_READBACK",
+          "result": "PASS"
+        },
+        {
+          "case": "BREAKER_DISCONNECT_INVALIDATES_ALL_SOURCES_WITHOUT_STORAGE_DRAIN",
+          "result": "PASS"
+        },
+        {
+          "case": "EXACT_OWNED_SOURCE_RETIREMENT_PRESERVES_FOREIGN_FIXTURE",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "localRunId": "bacnet-all-assets-20261208-service-regression",
+      "report": "service-report.json",
+      "rawReportSHA256": "1fe223fec5374c32cb3f1f9751144f72df2d07eb2bd6d859f2f9dda50472c38c",
+      "kind": "ACTUAL_MANAGED_BACNET_SERVICE_RECOVERY",
+      "passed": true,
+      "results": [
+        {
+          "case": "MANAGED_SERVICE_NATIVE_SC_SOURCE_READINESS",
+          "result": "PASS"
+        },
+        {
+          "case": "UNAPPLIED_RESERVATION_HAS_NO_FALSE_READBACK_ACK",
+          "result": "PASS"
+        },
+        {
+          "case": "SIGNED_OWNER_ABANDONMENT_PRESERVES_CONSUMED_PENDING_LEDGER",
+          "result": "PASS"
+        },
+        {
+          "case": "ABANDONED_INTENT_REPLAY_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "COMMITTED_ACTUATION_REMAINS_PENDING_READBACK",
+          "result": "PASS"
+        },
+        {
+          "case": "OWNER_UNAPPLIED_RESOLUTION_PERSISTS_ACROSS_SUPERVISOR_RESTART",
+          "result": "PASS"
+        },
+        {
+          "case": "SIGKILL_RECOVERY_REUSES_COMMITTED_EFFECT_AND_ENROLLED_SOURCES",
+          "result": "PASS"
+        },
+        {
+          "case": "FRESH_NATIVE_READBACK_ACK_AFTER_PROCESS_RECOVERY",
+          "result": "PASS"
+        },
+        {
+          "case": "SERVICE_SHUTDOWN_RETIRES_ONLY_OWNED_SOURCES",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "localRunId": "bacnet-all-assets-20261208-service-regression",
+      "report": "operator-report.json",
+      "rawReportSHA256": "e10d2510a54bdce8a53e2aad3b267738a72c36feaa44ecebb0f5c9915cf33670",
+      "kind": "ACTUAL_NATIVE_BACNET_OPERATOR_LIFECYCLE",
+      "passed": true,
+      "results": [
+        {
+          "case": "OPERATOR_RUN_NATIVE_SOURCE_READINESS",
+          "result": "PASS"
+        },
+        {
+          "case": "OPERATOR_STATUS_AND_FOREIGN_STOP_REFUSAL",
+          "result": "PASS"
+        },
+        {
+          "case": "OPERATOR_OWNED_STOP_RETIREMENT_AND_STALE_STATUS_REFUSAL",
+          "result": "PASS"
+        },
+        {
+          "case": "UNIVERSE_MANAGED_HELPER_STARTS_AND_PROBES_OWNED_PROVIDER",
+          "result": "PASS"
+        },
+        {
+          "case": "UNIVERSE_STOP_REFUSES_FOREIGN_OWNER_RECEIPT",
+          "result": "PASS"
+        },
+        {
+          "case": "UNIVERSE_STOP_CONFIRMS_EXACT_OWNED_SOURCE_RETIREMENT",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "localRunId": "bacnet-all-assets-20261208-service-regression",
+      "report": "source-readback-report.json",
+      "rawReportSHA256": "a19854e74cb6ba6c0116281b45dff5936af7ba266b44206e2a92019edf3b1196",
+      "kind": "TEST_ONLY_ACTUAL_SC_NATIVE_PE_MCP_READBACK_COMPONENT",
+      "passed": true,
+      "results": [
+        {
+          "case": "ISOLATED_NATIVE_PE_TLS13_MTLS",
+          "result": "PASS",
+          "tls": {
+            "version": "TLSv1.3",
+            "cipher": "TLS_AES_256_GCM_SHA384"
+          }
+        },
+        {
+          "case": "EXPLICIT_SOURCES_PROVISIONED_INACTIVE",
+          "result": "PASS"
+        },
+        {
+          "case": "MCP_INITIALIZATION_DISCOVERY_OVER_MTLS",
+          "result": "PASS"
+        },
+        {
+          "case": "UNPINNED_PEER_AND_INVALID_ORIGIN_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "BACNET_SC_VALUES_IN_ACTUAL_NATIVE_PE_ASSEMBLY",
+          "result": "PASS",
+          "actual": [
+            0.65,
+            0.4,
+            0.5
+          ]
+        },
+        {
+          "case": "EXPIRED_COMMAND_REFUSED_AFTER_RESERVATION",
+          "result": "PASS",
+          "intentState": "PENDING",
+          "actuationReceiptsUnchanged": true,
+          "readbackRefused": true,
+          "newlySignedRetryRefused": true
+        },
+        {
+          "case": "ASSET_ENVELOPE_REFUSED_AFTER_RESERVATION",
+          "result": "PASS",
+          "intentState": "PENDING",
+          "actuationReceiptsUnchanged": true,
+          "readbackRefused": true,
+          "newlySignedRetryRefused": true
+        },
+        {
+          "case": "PROTECTION_HOLD_REFUSED_AFTER_RESERVATION",
+          "result": "PASS",
+          "intentState": "PENDING",
+          "actuationReceiptsUnchanged": true,
+          "readbackRefused": true,
+          "newlySignedRetryRefused": true
+        },
+        {
+          "case": "UNTRUSTED_AUTHORITY_AND_WRONG_OBSERVATION_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "MCP_DISPATCH_RESERVED_APPLIED_AWAITING_READBACK",
+          "result": "PASS"
+        },
+        {
+          "case": "REPLAY_AND_PRE_ACTUATION_READBACK_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "WRONG_INTENT_READBACK_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "UNREACHABLE_SC_DEVICE_READBACK_PENDING_AND_SOURCES_INACTIVE",
+          "result": "PASS",
+          "nativeReadFailure": "ValueError",
+          "attempts": 1
+        },
+        {
+          "case": "DISPATCH_REPLAY_AFTER_READ_FAILURE_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "MISMATCHED_BACNET_READBACK_REMAINS_PENDING",
+          "result": "PASS"
+        },
+        {
+          "case": "MCP_DISPATCH_BACNET_READBACK_NATIVE_PE_ACKNOWLEDGED",
+          "result": "PASS",
+          "actual": [
+            0.5,
+            0.4,
+            0.35
+          ]
+        },
+        {
+          "case": "REPEATED_ACK_OR_DISPATCH_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "EXISTING_DOMAIN_INTENT_STORE_ACK_DURABLE",
+          "result": "PASS"
+        },
+        {
+          "case": "ACTUAL_NATIVE_SOURCE_TTL_EXPIRY",
+          "result": "PASS"
+        },
+        {
+          "case": "STALE_BACNET_QUALITY_FAILS_CLOSED",
+          "result": "PASS"
+        },
+        {
+          "case": "OWNED_SOURCE_RETIREMENT_VERIFIED",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "localRunId": "bacnet-all-assets-20261208-service-regression",
+      "report": "report.json",
+      "rawReportSHA256": "d162895414baeef154f845ae1bdf4dfdd77389fa52082cb14d6332bdb675bea1",
+      "kind": "ACTUAL_ISOLATED_BACNET_SC_COMPONENT_NOT_DOMAIN_ACCEPTANCE",
+      "passed": true,
+      "results": [
+        {
+          "case": "TLS1_3_ACCEPTED",
+          "result": "PASS"
+        },
+        {
+          "case": "TLS12_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "MISSING_CLIENT_CERTIFICATE_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "BACNET_SC_READ_BEFORE_DISPATCH",
+          "result": "PASS",
+          "expectedKw": "3",
+          "actual": "3.000000"
+        },
+        {
+          "case": "SIGNED_HARNESS_DISPATCH_THEN_NATIVE_BACNET_READBACK",
+          "result": "PASS",
+          "expectedKw": "0",
+          "actual": "0.000000"
+        },
+        {
+          "case": "REMOTE_BACNET_WRITE_REJECTED_UNCHANGED_READBACK",
+          "result": "PASS"
+        },
+        {
+          "case": "STALE_PUBLISHER_READBACK_UNRELIABLE",
+          "result": "PASS",
+          "actual": "communication-failure"
+        },
+        {
+          "case": "CERTIFICATE_BYPASS_CONFIGURATION_REFUSED",
+          "result": "PASS"
+        }
+      ]
+    }
+  ],
+  "retainedFailures": [
+    {
+      "log": "bacnet-all-assets-01.log",
+      "sha256": "b28e62d27cd857aa16040edd6088756d01dee82190ac3a902a0c8f155ee36c30",
+      "result": "FAIL",
+      "reason": "Serial device collection expired an early member before full-fleet qualification.",
+      "repair": "Bounded parallel independent device reads; retain final all-member freshness checks."
+    },
+    {
+      "log": "bacnet-all-assets-02.log",
+      "sha256": "b28e62d27cd857aa16040edd6088756d01dee82190ac3a902a0c8f155ee36c30",
+      "result": "FAIL",
+      "reason": "Uneven 24/24/1 device inventory still expired its single-point member before large members completed.",
+      "repair": "Balanced 17/17/15 point allocation and eight explicitly provisioned owned PE workers; five-second TTL unchanged."
+    },
+    {
+      "log": "bacnet-assets-unit-08.log",
+      "sha256": "8c5ce7ad9e1eae13443c740a10f40686a8ef1ef22bb65a7044c9e20190f38cb0",
+      "result": "FAIL",
+      "reason": "Concurrent simulated readers hit SQLite journal-mode write-lock contention.",
+      "repair": "Serialize local store connections, initialize WAL once, require WAL on reopen, close/release on every failure; no database busy retry or command replay."
+    }
+  ],
+  "limits": [
+    "Complete nominal reduced-order models for the declared sixteen-kind inventory; not all normative FSGIM/BACnet equipment classes.",
+    "Read-only Analog Input observation surface with explicit semantics; native Output/Schedule/Calendar services remain unqualified.",
+    "New asset controls tested by signed scripted model harness; generic live MCP/A2A capability adapters remain separate and existing MCP control remains storage-only.",
+    "No PE-to-RE/full-universe/current-source all-engine or physical equipment qualification.",
+    "No islanded supply, grid-forming, relay coordination, certification, carbon-intensity attribution or domain admission."
+  ],
+  "portability": "Safe case names/results, source/binary hashes and failure findings are published here. Private PKI, raw runtime state and logs remain protected local evidence; hashes are not raw evidence or authorization."
+}

@@ -29,3 +29,9 @@ BACnet is the owner-selected FSGIM working surrogate; formal specification acces
 The earlier CI1010 publication finding remains historical; its repaired hosted run passed as recorded in the opening verification paragraph. It does not override this component's limits or AC01's OPEN requirements.
 
 [The initial PR1003 hosted teardown-fixture failure](bacnet1003-hosted-finding.json) is retained separately: the fixture omitted the new helper dependency. Its repaired isolated regression passed all 58 checks; hosted shared-core coverage from the initial failed run was skipped, not passed.
+
+## Complete nominal BACnet asset models — 8 December 2026
+
+[All-asset model evidence](bacnet-all-asset-model-evidence.json) records sixteen modeled kinds, ten surrogate families, 49 actual native observations across three balanced devices and seven passing all-asset native cases. It also retains the initial freshness and local SQLite concurrency failures, their repairs, source/build pins and the passing existing service/operator/Source/control/SC regression. The five-second freshness limit was retained. Provider units: 87 passed; template drift and surrogate definition checks pass. These are component/model results, not domain acceptance dispositions.
+
+The fork owns `integration/realityengine/all-assets-profile.json`, `all-assets-manifest.json`, `asset-model-contract.json` and their reproducible builder. The contract identifies equations, signed operations, observations, dependencies and independent hand-derived oracles. `scripts/test-bacnet-asset-models.py` owns the native CI fixture. Scalar observations represent actual model behavior but do not qualify native BACnet Schedule/Output objects or broaden the storage-only MCP capability. Wider operating modes, per-asset specialist adapters and full universe integration remain open.
