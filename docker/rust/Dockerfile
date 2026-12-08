@@ -9,6 +9,10 @@
 #
 # ── Stage 1: Build ─────────────────────────────────────────────────────────
 FROM rust:1.99.1-slim-bookworm AS build
+# cmake compiles aws-lc-sys for aws-lc-rs (RealityEngine_CI#1013).
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends cmake && \
+    rm -rf /var/lib/apt/lists/*
 WORKDIR /build
 COPY Cargo.toml Cargo.lock rust-toolchain.toml ./
 COPY src/ src/
