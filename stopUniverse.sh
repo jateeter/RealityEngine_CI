@@ -779,6 +779,13 @@ purge_isre_stores() {
 }
 
 # ── Per-instance stop ──────────────────────────────────────────────────────
+# Stop only the recorded owned provider, while its native PE is still available
+# to confirm Source retirement. An externally attached provider has no receipt.
+source "$CI_DIR/scripts/lib/bacnet-provider.sh"
+if [ -z "$STOP_INSTANCE" ]; then
+  bacnet_stop_managed || fail "Owned BACnet provider retirement unconfirmed"
+fi
+
 if [ -n "$STOP_INSTANCE" ]; then
   stop_instance "$STOP_INSTANCE"
   echo ""

@@ -29,6 +29,23 @@ class ProviderTests(unittest.TestCase):
         s=(ROOT/'startUniverse.sh').read_text()
         for flag in ['--bacnet)','--bacnet-repo=*)','--bacnet-url=*)','--no-bacnet)']:self.assertIn(flag,s)
         self.assertIn('registry_set_service "bacnet-agent-control" "$BACNET_MCP_URL"',s)
+    def test_disabled_managed_config_never_launches(self):
+        env={**os.environ,'CI_DIR':str(ROOT),'BACNET_ENABLED':'false','BACNET_MANAGED_CONFIG':'/does/not/exist'}
+        r=subprocess.run([BASH,'-c','source "$CI_DIR/scripts/lib/bacnet-provider.sh"; bacnet_start_managed'],env=env,capture_output=True,text=True)
+        self.assertEqual(r.returncode,0,r.stderr)
+
+    def test_unowned_stop_does_not_signal_a_process(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env={**os.environ,'CI_DIR':str(ROOT),'BACNET_OWNERSHIP_FILE':str(Path(tmp)/'absent.json')}
+            r=subprocess.run([BASH,'-c','source "$CI_DIR/scripts/lib/bacnet-provider.sh"; bacnet_stop_managed'],env=env,capture_output=True,text=True)
+            self.assertEqual(r.returncode,0,r.stderr)
+
+    def test_explicit_managed_flag_and_pre_engine_stop_order(self):
+        start=(ROOT/'startUniverse.sh').read_text();stop=(ROOT/'stopUniverse.sh').read_text()
+        self.assertIn('--bacnet-managed-config=*)',start)
+        self.assertIn('bacnet_start_managed || die',start)
+        self.assertLess(stop.index('  bacnet_stop_managed || fail'),stop.index('  stop_all_engines',stop.index('# ── Full teardown')))
+
     def test_real_fork_descriptor(self):
         candidates=[ROOT.parent/'localBACnetStack',ROOT.parent/'localBACnetSstack']
         repo=next((p for p in candidates if (p/'integration/realityengine/universe.py').is_file()),None)

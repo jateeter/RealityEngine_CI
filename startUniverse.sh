@@ -61,6 +61,7 @@ LCS_DIR="$CI_DIR/../localLangChainStack"
 # BACnet simulated plant/source provider; the existing fork has an extra S.
 BACNET_ENABLED="${BACNET_ENABLED:-false}"
 BACNET_CONNECTION_STATE=DISABLED
+BACNET_MANAGED_STARTED=false
 source "$CI_DIR/scripts/lib/bacnet-provider.sh"
 FULL_MACHINES_DIR="$MACHINES_DIR"
 CI_INTEGRATIONS_CONFIG="$CI_DIR/config/integrations.json"
@@ -205,6 +206,7 @@ startUniverse.sh — engine-selectable CI orchestrator
   --pe-engine=ai|cpp|lsp        Single PE runtime (default: ai).  Ignored when --engines= set.
   --bacnet                      Register the BACnet simulated plant/source provider
   --bacnet-repo=PATH            Override localBACnetStack/localBACnetSstack checkout
+  --bacnet-managed-config=FILE  Start explicitly configured owned TEST_ONLY provider
   --bacnet-url=HTTPS_URL        Attach its optional governed agent MCP endpoint
   --no-bacnet                   Disable BACnet provider integration
   --mqtt-broker-url=URL         MQTT broker URL for PE bridge
@@ -265,6 +267,7 @@ for arg in "$@"; do
     --bacnet)             BACNET_ENABLED=true ;;
     --no-bacnet)          BACNET_ENABLED=false ;;
     --bacnet-repo=*)      BACNET_REPO_DIR="${arg#*=}" ;;
+    --bacnet-managed-config=*) export BACNET_MANAGED_CONFIG="${arg#*=}"; BACNET_ENABLED=true ;;
     --bacnet-url=*)       BACNET_MCP_URL="${arg#*=}"; BACNET_ENABLED=true ;;
     --mqtt-broker-url=*)   MQTT_BROKER_URL_OVERRIDE="${arg#*=}" ;;
     --mqtt-mappings=*)     MQTT_MAPPINGS_OVERRIDE="${arg#*=}" ;;
@@ -440,7 +443,12 @@ source "$CI_DIR/scripts/lib/universe-stamp.sh"
 universe_stamp_stage "$CI_DIR/.universe-engine-selection"
 _universe_stamp_on_exit() {
     local rc=$?
-    [ "$rc" -eq 0 ] || universe_stamp_abandon "$CI_DIR/.universe-engine-selection"
+    if [ "$rc" -ne 0 ]; then
+        if [ "${BACNET_MANAGED_STARTED:-false}" = true ]; then
+            bacnet_stop_managed || echo "Owned BACnet cleanup unconfirmed; inspect private receipt" >&2
+        fi
+        universe_stamp_abandon "$CI_DIR/.universe-engine-selection"
+    fi
 }
 trap _universe_stamp_on_exit EXIT
 cat > "$CI_DIR/.universe-engine-selection" <<EOF
@@ -551,6 +559,7 @@ configure_healthkit_bridge_token() {
 }
 
 ensure_ci_integrations_config() {
+    bacnet_start_managed || die "Owned BACnet provider failed readiness/discovery"
     bacnet_prepare || die "BACnet provider configuration/capability probe failed"
     configure_openclaw_acp_defaults
     configure_healthkit_bridge_token
@@ -4070,7 +4079,9 @@ manifest = {
     "ollama_started_by_universe": "$_ollama_started" == "true",
     "openclaw_started":        "$OCS_STARTED" == "true",
     "bacnet_provider": {"selected": "$BACNET_ENABLED" == "true", "state": "$BACNET_CONNECTION_STATE",
-                         "native_source_delivery_verified": False, "actuation_verified": False},
+                         "native_source_delivery_verified": False, "actuation_verified": False,
+                         "managed_test_only": "${BACNET_MANAGED_STARTED:-false}" == "true",
+                         "ownership_receipt": "${BACNET_OWNERSHIP_FILE:-}"},
     # The OpenClaw browser sidecar's CDP proxy, and Loki: probed by
     # scripts/transport-probe.py (#729).
     "openclaw_browser_cdp_url": "$(lane_tls_scheme)://127.0.0.1:${RE_PORT_BROWSER_CDP:-9222}" if "$OCS_STARTED" == "true" else "",

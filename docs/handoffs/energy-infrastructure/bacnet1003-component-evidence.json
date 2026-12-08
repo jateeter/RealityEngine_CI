@@ -1,0 +1,612 @@
+{
+  "kind": "CURATED_SOURCE_PINNED_BACNET_COMPONENT_EVIDENCE",
+  "date": "2026-12-08",
+  "ciRuntimeCommit": "b12b28bbf2cf57bcfc40e1c22c117ca45c2e3b72",
+  "bacnetForkCommit": "672e16712a2d3257b4b28b17f5a1faebd5275411",
+  "machinesCommit": "27ef025d737666eb1aaf3294cae1c9515caae1b5",
+  "ownerPolicy": {
+    "formalFsgimTextRequiredForCurrentWork": false,
+    "workingSurrogate": "BACnet",
+    "formalEquivalenceVerified": false
+  },
+  "runs": [
+    {
+      "localRunId": "bacnet-1003-20261208-service-04",
+      "report": "service-report.json",
+      "rawReportSHA256": "1fe223fec5374c32cb3f1f9751144f72df2d07eb2bd6d859f2f9dda50472c38c",
+      "kind": "ACTUAL_MANAGED_BACNET_SERVICE_RECOVERY",
+      "passed": true,
+      "caseCount": 9,
+      "results": [
+        {
+          "case": "MANAGED_SERVICE_NATIVE_SC_SOURCE_READINESS",
+          "result": "PASS"
+        },
+        {
+          "case": "UNAPPLIED_RESERVATION_HAS_NO_FALSE_READBACK_ACK",
+          "result": "PASS"
+        },
+        {
+          "case": "SIGNED_OWNER_ABANDONMENT_PRESERVES_CONSUMED_PENDING_LEDGER",
+          "result": "PASS"
+        },
+        {
+          "case": "ABANDONED_INTENT_REPLAY_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "COMMITTED_ACTUATION_REMAINS_PENDING_READBACK",
+          "result": "PASS"
+        },
+        {
+          "case": "OWNER_UNAPPLIED_RESOLUTION_PERSISTS_ACROSS_SUPERVISOR_RESTART",
+          "result": "PASS"
+        },
+        {
+          "case": "SIGKILL_RECOVERY_REUSES_COMMITTED_EFFECT_AND_ENROLLED_SOURCES",
+          "result": "PASS"
+        },
+        {
+          "case": "FRESH_NATIVE_READBACK_ACK_AFTER_PROCESS_RECOVERY",
+          "result": "PASS"
+        },
+        {
+          "case": "SERVICE_SHUTDOWN_RETIRES_ONLY_OWNED_SOURCES",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "localRunId": "bacnet-1003-20261208-service-04",
+      "report": "operator-report.json",
+      "rawReportSHA256": "e10d2510a54bdce8a53e2aad3b267738a72c36feaa44ecebb0f5c9915cf33670",
+      "kind": "ACTUAL_NATIVE_BACNET_OPERATOR_LIFECYCLE",
+      "passed": true,
+      "caseCount": 6,
+      "results": [
+        {
+          "case": "OPERATOR_RUN_NATIVE_SOURCE_READINESS",
+          "result": "PASS"
+        },
+        {
+          "case": "OPERATOR_STATUS_AND_FOREIGN_STOP_REFUSAL",
+          "result": "PASS"
+        },
+        {
+          "case": "OPERATOR_OWNED_STOP_RETIREMENT_AND_STALE_STATUS_REFUSAL",
+          "result": "PASS"
+        },
+        {
+          "case": "UNIVERSE_MANAGED_HELPER_STARTS_AND_PROBES_OWNED_PROVIDER",
+          "result": "PASS"
+        },
+        {
+          "case": "UNIVERSE_STOP_REFUSES_FOREIGN_OWNER_RECEIPT",
+          "result": "PASS"
+        },
+        {
+          "case": "UNIVERSE_STOP_CONFIRMS_EXACT_OWNED_SOURCE_RETIREMENT",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "localRunId": "bacnet-1003-20261208-service-04",
+      "report": "source-readback-report.json",
+      "rawReportSHA256": "a19854e74cb6ba6c0116281b45dff5936af7ba266b44206e2a92019edf3b1196",
+      "kind": "TEST_ONLY_ACTUAL_SC_NATIVE_PE_MCP_READBACK_COMPONENT",
+      "passed": true,
+      "caseCount": 21,
+      "results": [
+        {
+          "case": "ISOLATED_NATIVE_PE_TLS13_MTLS",
+          "result": "PASS",
+          "tls": {
+            "version": "TLSv1.3",
+            "cipher": "TLS_AES_256_GCM_SHA384"
+          }
+        },
+        {
+          "case": "EXPLICIT_SOURCES_PROVISIONED_INACTIVE",
+          "result": "PASS"
+        },
+        {
+          "case": "MCP_INITIALIZATION_DISCOVERY_OVER_MTLS",
+          "result": "PASS"
+        },
+        {
+          "case": "UNPINNED_PEER_AND_INVALID_ORIGIN_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "BACNET_SC_VALUES_IN_ACTUAL_NATIVE_PE_ASSEMBLY",
+          "result": "PASS",
+          "actual": [
+            0.65,
+            0.4,
+            0.5
+          ]
+        },
+        {
+          "case": "EXPIRED_COMMAND_REFUSED_AFTER_RESERVATION",
+          "result": "PASS",
+          "intentState": "PENDING",
+          "actuationReceiptsUnchanged": true,
+          "readbackRefused": true,
+          "newlySignedRetryRefused": true
+        },
+        {
+          "case": "ASSET_ENVELOPE_REFUSED_AFTER_RESERVATION",
+          "result": "PASS",
+          "intentState": "PENDING",
+          "actuationReceiptsUnchanged": true,
+          "readbackRefused": true,
+          "newlySignedRetryRefused": true
+        },
+        {
+          "case": "PROTECTION_HOLD_REFUSED_AFTER_RESERVATION",
+          "result": "PASS",
+          "intentState": "PENDING",
+          "actuationReceiptsUnchanged": true,
+          "readbackRefused": true,
+          "newlySignedRetryRefused": true
+        },
+        {
+          "case": "UNTRUSTED_AUTHORITY_AND_WRONG_OBSERVATION_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "MCP_DISPATCH_RESERVED_APPLIED_AWAITING_READBACK",
+          "result": "PASS"
+        },
+        {
+          "case": "REPLAY_AND_PRE_ACTUATION_READBACK_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "WRONG_INTENT_READBACK_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "UNREACHABLE_SC_DEVICE_READBACK_PENDING_AND_SOURCES_INACTIVE",
+          "result": "PASS",
+          "nativeReadFailure": "ValueError",
+          "attempts": 1
+        },
+        {
+          "case": "DISPATCH_REPLAY_AFTER_READ_FAILURE_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "MISMATCHED_BACNET_READBACK_REMAINS_PENDING",
+          "result": "PASS"
+        },
+        {
+          "case": "MCP_DISPATCH_BACNET_READBACK_NATIVE_PE_ACKNOWLEDGED",
+          "result": "PASS",
+          "actual": [
+            0.5,
+            0.4,
+            0.35
+          ]
+        },
+        {
+          "case": "REPEATED_ACK_OR_DISPATCH_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "EXISTING_DOMAIN_INTENT_STORE_ACK_DURABLE",
+          "result": "PASS"
+        },
+        {
+          "case": "ACTUAL_NATIVE_SOURCE_TTL_EXPIRY",
+          "result": "PASS"
+        },
+        {
+          "case": "STALE_BACNET_QUALITY_FAILS_CLOSED",
+          "result": "PASS"
+        },
+        {
+          "case": "OWNED_SOURCE_RETIREMENT_VERIFIED",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "localRunId": "bacnet-1003-20261208-service-04",
+      "report": "report.json",
+      "rawReportSHA256": "d68f1290c78b5fb0dbebfce6fea086def83da3899946d2f5df6a285fee781386",
+      "kind": "ACTUAL_ISOLATED_BACNET_SC_COMPONENT_NOT_DOMAIN_ACCEPTANCE",
+      "passed": true,
+      "caseCount": 8,
+      "results": [
+        {
+          "case": "TLS1_3_ACCEPTED",
+          "result": "PASS"
+        },
+        {
+          "case": "TLS12_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "MISSING_CLIENT_CERTIFICATE_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "BACNET_SC_READ_BEFORE_DISPATCH",
+          "result": "PASS",
+          "expectedKw": "3",
+          "actual": "3.000000"
+        },
+        {
+          "case": "SIGNED_HARNESS_DISPATCH_THEN_NATIVE_BACNET_READBACK",
+          "result": "PASS",
+          "expectedKw": "0",
+          "actual": "0.000000"
+        },
+        {
+          "case": "REMOTE_BACNET_WRITE_REJECTED_UNCHANGED_READBACK",
+          "result": "PASS"
+        },
+        {
+          "case": "STALE_PUBLISHER_READBACK_UNRELIABLE",
+          "result": "PASS",
+          "actual": "communication-failure"
+        },
+        {
+          "case": "CERTIFICATE_BYPASS_CONFIGURATION_REFUSED",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "localRunId": "bacnet-1003-20261208-fleet-final",
+      "report": "fleet-report.json",
+      "rawReportSHA256": "784e08c52896441a9410cf26ad5d16195c4f1f7a1832b7c5e6394b8443295c8b",
+      "kind": "ACTUAL_TWO_DEVICE_SC_NATIVE_SOURCE_FLEET_COMPONENT",
+      "passed": true,
+      "caseCount": 6,
+      "results": [
+        {
+          "case": "TWO_DEVICE_NATIVE_SC_PROVISIONED",
+          "result": "PASS",
+          "deviceInstances": [
+            3900011,
+            3900012
+          ]
+        },
+        {
+          "case": "TWO_DEVICE_MIXED_UNIT_NATIVE_SOURCE_DELIVERY",
+          "result": "PASS",
+          "normalizedValues": [
+            0.65,
+            0.75,
+            0.4,
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "case": "CROSS_DEVICE_SCRIPTED_DISPATCH_PENDING",
+          "result": "PASS"
+        },
+        {
+          "case": "CROSS_DEVICE_BACNET_READBACK_ACKNOWLEDGED",
+          "result": "PASS",
+          "pccKw": "0.000000",
+          "batteryKw": "-3.000000"
+        },
+        {
+          "case": "ONE_STALE_DEVICE_INVALIDATES_WHOLE_FLEET",
+          "result": "PASS"
+        },
+        {
+          "case": "OWNED_FLEET_RETIREMENT_PRESERVES_FOREIGN_SOURCES",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "localRunId": "bacnet-1003-20261208-fleet-final",
+      "report": "sc-profile-report.json",
+      "rawReportSHA256": "0a4a983ce1e5b87a1cfff2939e4433a642a64bd5224a8dbd7d833f09fa63dafb",
+      "kind": "ACTUAL_NATIVE_SC_CANONICAL_PROFILE_PROBES",
+      "passed": true,
+      "caseCount": 6,
+      "results": [
+        {
+          "case": "SC_CANONICAL_TLS_POSITIVE",
+          "result": "PASS"
+        },
+        {
+          "case": "SC_NON_PROFILE_CIPHER_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "SC_NON_PROFILE_GROUP_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "SC_MISSING_CRL_FAILS_CLOSED",
+          "result": "PASS"
+        },
+        {
+          "case": "SC_NEW_CRL_CONTEXT_ACCEPTS_VALID_OBSERVER",
+          "result": "PASS"
+        },
+        {
+          "case": "SC_NEW_CRL_CONTEXT_REFUSES_REVOKED_CLIENT",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "localRunId": "bacnet-1003-20261208-fleet-final",
+      "report": "source-readback-report.json",
+      "rawReportSHA256": "a19854e74cb6ba6c0116281b45dff5936af7ba266b44206e2a92019edf3b1196",
+      "kind": "TEST_ONLY_ACTUAL_SC_NATIVE_PE_MCP_READBACK_COMPONENT",
+      "passed": true,
+      "caseCount": 21,
+      "results": [
+        {
+          "case": "ISOLATED_NATIVE_PE_TLS13_MTLS",
+          "result": "PASS",
+          "tls": {
+            "version": "TLSv1.3",
+            "cipher": "TLS_AES_256_GCM_SHA384"
+          }
+        },
+        {
+          "case": "EXPLICIT_SOURCES_PROVISIONED_INACTIVE",
+          "result": "PASS"
+        },
+        {
+          "case": "MCP_INITIALIZATION_DISCOVERY_OVER_MTLS",
+          "result": "PASS"
+        },
+        {
+          "case": "UNPINNED_PEER_AND_INVALID_ORIGIN_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "BACNET_SC_VALUES_IN_ACTUAL_NATIVE_PE_ASSEMBLY",
+          "result": "PASS",
+          "actual": [
+            0.65,
+            0.4,
+            0.5
+          ]
+        },
+        {
+          "case": "EXPIRED_COMMAND_REFUSED_AFTER_RESERVATION",
+          "result": "PASS",
+          "intentState": "PENDING",
+          "actuationReceiptsUnchanged": true,
+          "readbackRefused": true,
+          "newlySignedRetryRefused": true
+        },
+        {
+          "case": "ASSET_ENVELOPE_REFUSED_AFTER_RESERVATION",
+          "result": "PASS",
+          "intentState": "PENDING",
+          "actuationReceiptsUnchanged": true,
+          "readbackRefused": true,
+          "newlySignedRetryRefused": true
+        },
+        {
+          "case": "PROTECTION_HOLD_REFUSED_AFTER_RESERVATION",
+          "result": "PASS",
+          "intentState": "PENDING",
+          "actuationReceiptsUnchanged": true,
+          "readbackRefused": true,
+          "newlySignedRetryRefused": true
+        },
+        {
+          "case": "UNTRUSTED_AUTHORITY_AND_WRONG_OBSERVATION_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "MCP_DISPATCH_RESERVED_APPLIED_AWAITING_READBACK",
+          "result": "PASS"
+        },
+        {
+          "case": "REPLAY_AND_PRE_ACTUATION_READBACK_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "WRONG_INTENT_READBACK_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "UNREACHABLE_SC_DEVICE_READBACK_PENDING_AND_SOURCES_INACTIVE",
+          "result": "PASS",
+          "nativeReadFailure": "ValueError",
+          "attempts": 1
+        },
+        {
+          "case": "DISPATCH_REPLAY_AFTER_READ_FAILURE_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "MISMATCHED_BACNET_READBACK_REMAINS_PENDING",
+          "result": "PASS"
+        },
+        {
+          "case": "MCP_DISPATCH_BACNET_READBACK_NATIVE_PE_ACKNOWLEDGED",
+          "result": "PASS",
+          "actual": [
+            0.5,
+            0.4,
+            0.35
+          ]
+        },
+        {
+          "case": "REPEATED_ACK_OR_DISPATCH_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "EXISTING_DOMAIN_INTENT_STORE_ACK_DURABLE",
+          "result": "PASS"
+        },
+        {
+          "case": "ACTUAL_NATIVE_SOURCE_TTL_EXPIRY",
+          "result": "PASS"
+        },
+        {
+          "case": "STALE_BACNET_QUALITY_FAILS_CLOSED",
+          "result": "PASS"
+        },
+        {
+          "case": "OWNED_SOURCE_RETIREMENT_VERIFIED",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "localRunId": "bacnet-1003-20261208-fleet-final",
+      "report": "report.json",
+      "rawReportSHA256": "105cc506f416b51065dbd28f907d3cfd1f728249286dc18705d97563336fae8b",
+      "kind": "ACTUAL_ISOLATED_BACNET_SC_COMPONENT_NOT_DOMAIN_ACCEPTANCE",
+      "passed": true,
+      "caseCount": 8,
+      "results": [
+        {
+          "case": "TLS1_3_ACCEPTED",
+          "result": "PASS"
+        },
+        {
+          "case": "TLS12_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "MISSING_CLIENT_CERTIFICATE_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "BACNET_SC_READ_BEFORE_DISPATCH",
+          "result": "PASS",
+          "expectedKw": "3",
+          "actual": "3.000000"
+        },
+        {
+          "case": "SIGNED_HARNESS_DISPATCH_THEN_NATIVE_BACNET_READBACK",
+          "result": "PASS",
+          "expectedKw": "0",
+          "actual": "0.000000"
+        },
+        {
+          "case": "REMOTE_BACNET_WRITE_REJECTED_UNCHANGED_READBACK",
+          "result": "PASS"
+        },
+        {
+          "case": "STALE_PUBLISHER_READBACK_UNRELIABLE",
+          "result": "PASS",
+          "actual": "communication-failure"
+        },
+        {
+          "case": "CERTIFICATE_BYPASS_CONFIGURATION_REFUSED",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "localRunId": "bacnet-1003-20261208-topology-final",
+      "report": "report.json",
+      "rawReportSHA256": "e8c2e544d4c6e02c59f43a2d233cb55829b74a3e5128f03bd758a34c0dd9f61c",
+      "kind": "ACTUAL_MANAGED_BACNET_SC_LIFECYCLE",
+      "passed": true,
+      "caseCount": 6,
+      "results": [
+        {
+          "case": "MANAGED_NATIVE_TWO_DEVICE_START_AND_UNIQUE_NAMES",
+          "result": "PASS",
+          "names": [
+            "\"RealityEngine synthetic BTM 3900011\"",
+            "\"RealityEngine synthetic BTM 3900012\""
+          ]
+        },
+        {
+          "case": "NATIVE_OWNER_EXCLUSIVE_LOCK",
+          "result": "PASS"
+        },
+        {
+          "case": "CRL_CHANGE_REQUIRES_FRESH_OWNED_NATIVE_CONTEXTS",
+          "result": "PASS"
+        },
+        {
+          "case": "EXPLICIT_NATIVE_REOPEN_PRESERVES_OWNER_AND_CA",
+          "result": "PASS"
+        },
+        {
+          "case": "SIGKILLED_SUPERVISOR_LEAVES_NO_RUNNING_NATIVE_CHILDREN",
+          "result": "PASS",
+          "childCount": 3
+        },
+        {
+          "case": "NATIVE_OWNER_RECOVERY_AFTER_SUPERVISOR_SIGKILL",
+          "result": "PASS"
+        }
+      ]
+    }
+  ],
+  "units": {
+    "fork": {
+      "passed": 63,
+      "failed": 0
+    },
+    "ciProvider": {
+      "passed": 8,
+      "skipped": 1,
+      "skipReason": "Provider fork not installed as worktree sibling"
+    },
+    "ciOperator": {
+      "passed": 5
+    },
+    "ciSourceParser": {
+      "passed": 8
+    }
+  },
+  "shellLint": {
+    "passed": 21,
+    "failed": 0,
+    "excluded": "Sibling CPP/LSP launch scripts absent beside isolated CI worktree"
+  },
+  "nativeBuild": {
+    "sourceCommit": "672e16712a2d3257b4b28b17f5a1faebd5275411",
+    "receiptSHA256": "50ec55d8aa38e9f97759619a1dcc3b65fc22ab0fda3d4c580e147c549bac7bf3",
+    "method": "Explicit resume using existing approved isolated toolchain; unchanged C inputs revalidated and targets built",
+    "binarySHA256": {
+      "bacbtm": "c336b768f41ea420a778dd3ed0f3041bc014e7af80b6aef30c55c3fbf2ab0cbe",
+      "bacschub": "037bde7b4dee83c8a469015e0d45446dbdf9bbe8e257034c91c52aea50e4f274",
+      "bacrp": "aa51efb597fed4759137873b354bcc94562ba4ae12418f151c5d70d0b9b747dd",
+      "bacrpm": "df97f0347116c8c9e868df2eb693241f34d5b2aa600f32be945d601539b8bad7",
+      "bacwp": "d433cd499ddba0d7fa25e138b9a9c3c43e46454d21b78607e48767f21306397e"
+    },
+    "transportProfileSHA256": "fcefc59ea74a1c2594d42b5a37924ab87ca72d99b347e5bfc254f8d0950b8436"
+  },
+  "nativePE": {
+    "binarySHA256": "df5eca32d22e0cf41e9c94c207fc134e43ae88ba7f81d19dd335f93d768197c8",
+    "freshSourceBuild": false
+  },
+  "initialFailure": {
+    "run": "bacnet-1003-20261208-service-01",
+    "result": "FAIL",
+    "reason": "Runner selected first journal row after adding deliberately abandoned intent; expected ACK belonged to second specific intent",
+    "repair": "Select exact service-crash-intent; preserve abandoned original PENDING ledger",
+    "passingReruns": [
+      "service-02",
+      "service-03",
+      "source-pinned service-04"
+    ],
+    "logSHA256": "4c66d693e3bdad1454f610fae589c3e10d7b8eebe5d2c9045787103fe26d8106"
+  },
+  "limits": [
+    "Overlapping component suites are not domain acceptance cases or BSAC dispositions.",
+    "Scripted owner/MCP callers; no live specialist qualification.",
+    "Configured isolated existing native PE; full universe cold-start and PE-to-RE/all-engine effects remain unqualified.",
+    "Full asset/function and multi-store corruption/partial-start recovery matrix remain incomplete.",
+    "Linux native execution not performed.",
+    "No formal FSGIM equivalence, physical certification, carbon-intensity attribution, independent acceptance or domain admission."
+  ],
+  "evidencePortability": "This curated record includes complete safe case names/results and source/build/report hashes. Raw grants, PKI, runtime databases and logs remain protected local evidence; their hashes are not substitutes for raw evidence or a protected transfer store."
+}

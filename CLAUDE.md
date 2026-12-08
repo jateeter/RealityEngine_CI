@@ -275,4 +275,6 @@ The standing rules are in
 authoritative. They are not listed or summarised here, so this file never
 falls behind the contract. Read it before changing anything here.
 
-- BACnet universe provider: `--bacnet`, `--bacnet-repo`, `--bacnet-url` and `--no-bacnet` select the independently owned `localBACnetStack`/`localBACnetSstack` simulated plant/Source provider. CI owns `scripts/build-bacnet-stack.py` and `scripts/test-bacnet-btm.py`; see `docs/BACNET_INTEGRATION.md`. Optional MCP control attachment is separate from native BACnet Source delivery and governed actuation; no full simulation/admission claim is implied.
+- BACnet universe provider: `--bacnet`, `--bacnet-repo`, `--bacnet-url`, `--bacnet-managed-config` and `--no-bacnet` select the independently owned `localBACnetStack`/`localBACnetSstack` simulated plant/Source provider. CI owns `scripts/build-bacnet-stack.py` and `scripts/test-bacnet-btm.py`; see `docs/BACNET_INTEGRATION.md`. Optional MCP control attachment is separate from native BACnet Source delivery and governed actuation; no full simulation/admission claim is implied.
+
+- Managed BACnet operator: `scripts/bacnet-service.py` and `scripts/lib/bacnet_universe.py` implement explicit private-config startup, owner/session-bound status/stop and confirmed Source retirement. The configured native PE is an isolated existing endpoint; full universe cold-start and PE-to-RE/all-engine proof remain separate. BACnet is the owner-selected FSGIM working surrogate; formal text access does not block current work.

@@ -73,9 +73,48 @@ selects the existing approved OpenSSL 3.5 binary before calling the canonical
 PKI helper, without weakening validation or changing system configuration.
 
 This extends BNS07/BNS11 component evidence. Full FSGIM coverage, live specialist
-LLM/A2A dispatch, durable simulator recovery and existing operating-service
+LLM/A2A dispatch, complete simulator crash-boundary qualification and existing operating-service
 integration remain pending; no formal Energy/BSAC acceptance is promoted.
 
 The [BACnet loop workflow](BACNET_WORKFLOW.md) specifies normal and failure handoffs. Four additional cases verify wrong-intent refusal, actual unreachable-device readback failure with Source invalidation, replay refusal after that failure, and terminal ACK/dispatch replay refusal. Readback-route recovery never reapplies the actuator.
 
-Three additional actuator-refusal cases qualify expiry, envelope and protection checks after reservation; each denies false completion and newly authorized reuse of the consumed intent. The [remaining-work summary](BACNET_REMAINING_WORK.md) separates unheld provisioning/model/runtime tasks from the live-specialist and durability holds.
+Three additional actuator-refusal cases qualify expiry, envelope and protection checks after reservation; each denies false completion and newly authorized reuse of the consumed intent. The [remaining-work summary](BACNET_REMAINING_WORK.md) separates unheld provisioning/model/runtime tasks from the live-specialist hold and specifically authorized BACnet recovery.
+
+## Managed provider recovery component
+
+`scripts/test-bacnet-service.py` uses the same arguments as the Source/readback
+runner. It adds two independently certificated devices, five explicitly allocated
+Sources, private owner/model bindings, a recorded Source enrollment tied to the
+pinned PE certificate, and the actual domain intent store. A Source name alone
+never establishes recovery ownership. The SQLite model commits its effect and
+receipt together before publishing observations; recovery never dispatches.
+
+The five service cases cover readiness, PENDING after committed actuation,
+process SIGKILL/reopen without repeated effect, fresh native readback ACK, and
+owned-only retirement. The enclosing 21 Source/control and eight SC checks also
+run. `service-report.json` records the service cases. `test-bacnet-topology.py`
+separately checks exclusive ownership, CA continuity, CRL-triggered context
+replacement, and native children exiting after supervisor death, including during
+initialization. All state and private keys remain outside git checkouts.
+
+These fixtures exercise a scripted owner caller and an existing hashed C++ PE
+binary. They do not establish every crash boundary, full asset coverage,
+current-source engine parity, universe lifecycle wiring or domain admission.
+BACnet recovery is specifically authorized; live specialists remain held until
+organizational responsibilities and the agent boundaries are defined.
+
+## Working coverage authority and recovery refinement
+
+Owner direction on 8 December 2026 selects BACnet as the surrogate for FSGIM asset/attribute coverage; formal FSGIM text does not block the present implementation. The fork records a source-pinned ten-family surrogate policy with explicit partial/native evidence dispositions. Full family qualification still requires executable models and correlated native observations/control/readback. No formal FSGIM equivalence is inferred.
+
+Recovery now adds signed owner abandonment for verified unapplied reservations, a permanent model-side fence on abandoned intent IDs, and tests at model commit, readback evidence and acknowledgement boundaries. Original consumed ledgers are retained, not reset or falsely acknowledged. No automatic replay or distributed atomic transaction is introduced. The missing-spec dependency is removed; actual runtime/model/security/acceptance evidence remains required.
+
+## Explicit managed operator and universe hooks
+
+`scripts/bacnet-service.py` offers `run --config`, `status --state --owner` and `stop --state --owner`. Configuration is a private, exact TEST_ONLY schema with a declared isolated native PE, pinned peer identities, canonical client/server TLS material, explicit manifest/build/state and an owner for reopen. State must be outside source checkouts. Status/stop use a private owner-bound Unix socket; no PID-file signalling or external-provider adoption is used. Readiness is live and stop requires a matching session-bound Source-retirement receipt. Stale status refuses.
+
+`startUniverse.sh --bacnet-managed-config=/private/provider.json` starts this explicitly configured provider through the integration configuration preparation path; set `BACNET_PYTHON` to the approved Python 3.15+ interpreter and explicitly provide `BACNET_CA_FILE`, `BACNET_CLIENT_CERT_FILE`, `BACNET_CLIENT_KEY_FILE` for caller discovery. `--bacnet-url` retains external attach-only behavior. Managed mode does not create/adopt a native PE or infer Source allocation: its configured owned isolated PE must already be available. This is not automatic accepted-domain activation. `stopUniverse.sh` asks only the recorded owner/session to stop before engine shutdown, while the PE can confirm Source retirement. A startup-failure trap cleans only a managed provider started by that invocation.
+
+The same start/stop helpers are exercised against actual native SC and an isolated PE, including foreign-owner refusal and exact retirement. A full cold-started multi-engine universe with PE-to-RE perception remains to be qualified. Three-engine general regression is not a substitute for BACnet-specific proof. Private operator configs, keys and mutable state are not committed.
+
+For unapplied reservations, the owner first obtains `RecoveryJournal.reconciliation_snapshot(intent_id)`, independently signs an exact `OWNER_ABANDON_UNAPPLIED` decision with the held owner authority, and supplies it to `RecoverableControl.abandon_unapplied`. The decision binds owner, manifest, original context, applied-set digest, ledger state, peer, deadline and reason. This API is deliberately not exposed as a model-authorized MCP dispatch tool. A committed effect cannot be abandoned, old IDs remain fenced and no false ACK is created. Changed source/schema requires explicit owner migration or fresh state; old evidence is retained rather than silently reseeded.

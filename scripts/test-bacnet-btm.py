@@ -21,17 +21,21 @@ def run(repo,build,output,flow=None):
     sys.path.insert(0,str(repo/'integration/realityengine'))
     from btm_simulator import Plant,signature
     openssl='/opt/homebrew/opt/openssl@3.5/bin/openssl';logs=[];children=[];stop=threading.Event();lock=threading.Lock()
-    def issue(name):
-        subprocess.run([openssl,'req','-new','-newkey','ec','-pkeyopt','ec_paramgen_curve:prime256v1','-nodes','-keyout',str(pki/(name+'.key')),'-out',str(pki/(name+'.csr')),'-subj','/CN='+name],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-        ext=pki/(name+'.ext');ext.write_text('basicConstraints=CA:FALSE\nkeyUsage=digitalSignature,keyAgreement\nextendedKeyUsage=serverAuth,clientAuth\nsubjectAltName=DNS:localhost,IP:127.0.0.1\n')
-        subprocess.run([openssl,'x509','-req','-in',str(pki/(name+'.csr')),'-CA',str(pki/'ca.pem'),'-CAkey',str(pki/'ca.key'),'-CAcreateserial','-out',str(pki/(name+'.pem')),'-days','2','-extfile',str(ext)],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-        (pki/(name+'.key')).chmod(0o600)
-    subprocess.run([openssl,'req','-x509','-newkey','ec','-pkeyopt','ec_paramgen_curve:prime256v1','-nodes','-keyout',str(pki/'ca.key'),'-out',str(pki/'ca.pem'),'-days','2','-subj','/CN=Task-owned BACnet SC CA','-addext','basicConstraints=critical,CA:TRUE','-addext','keyUsage=critical,keyCertSign,cRLSign'],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-    (pki/'ca.key').chmod(0o600)
-    for name in ['hub','plant','observer']:issue(name)
+    sys.path.insert(0,str(Path(__file__).resolve().parent/'lib'))
+    import re_pki
+    os.environ['PATH']=str(Path(openssl).parent)+':'+os.environ['PATH']
+    os.environ['RE_PKI_DIR']=str(output/'sc-authority')
+    authority_root=re_pki.init()
+    for name in ['hub','plant','observer','facility','der']:
+        re_pki.issue(name,'both',['localhost'],['127.0.0.1'],None)
+        material=re_pki.paths(name)
+        for source,target in [('cert',name+'.pem'),('key',name+'.key')]:
+            dest=pki/target;dest.write_bytes(Path(material[source]).read_bytes());dest.chmod(0o600)
+    for source,target in [('ca/ca.crt','ca.pem'),('ca/ca.key','ca.key'),('ca/ca.crl','ca.crl')]:
+        dest=pki/target;dest.write_bytes((authority_root/source).read_bytes());dest.chmod(0o600)
     with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
     url='wss://127.0.0.1:'+str(port)
-    base={**os.environ,'BACNET_DATALINK':'bsc','BACNET_SC_PRIMARY_HUB_URI':url,'BACNET_SC_SELFSIGNED_ENABLED':'0','BACNET_SC_ISSUER_1_CERTIFICATE_FILE':'pki/ca.pem','BACNET_APDU_TIMEOUT':'1000','BACNET_APDU_RETRIES':'1'}
+    base={**os.environ,'BACNET_DATALINK':'bsc','RE_BACNET_TLS_CRL':'pki/ca.crl','BACNET_SC_PRIMARY_HUB_URI':url,'BACNET_SC_SELFSIGNED_ENABLED':'0','BACNET_SC_ISSUER_1_CERTIFICATE_FILE':'pki/ca.pem','BACNET_APDU_TIMEOUT':'1000','BACNET_APDU_RETRIES':'1'}
     for key in ['BACNET_SC_FAILOVER_HUB_URI','BACNET_SC_DIRECT_CONNECT_BINDING','BACNET_SC_DIRECT_CONNECT_ACCEPT_URLS','BACNET_SC_HUB_FUNCTION_BINDING']:base.pop(key,None)
     def environment(name):return {**base,'BACNET_SC_OPERATIONAL_CERTIFICATE_FILE':'pki/'+name+'.pem','BACNET_SC_OPERATIONAL_CERTIFICATE_PRIVATE_KEY_FILE':'pki/'+name+'.key'}
     profile={'runId':'synthetic.bacnet.sc.btm','syntheticOnly':True,'assets':[{'id':'pcc','kind':'pcc'},{'id':'load','kind':'critical_load','parameters':{'rated_kw':'5'}},{'id':'pv','kind':'pv','parameters':{'rated_kw':'2'}},{'id':'battery','kind':'storage','parameters':{'rated_kw':'4','capacity_kwh':'10','stored_kwh':'5'}},{'id':'breaker','kind':'breaker'},{'id':'protection','kind':'protection'}]}
