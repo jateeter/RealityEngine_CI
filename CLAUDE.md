@@ -1,5 +1,7 @@
 # RealityEngine_CI Guidance
 
+Durable Energy Infrastructure integration handoff: [docs/handoffs/energy-infrastructure/README.md](docs/handoffs/energy-infrastructure/README.md). Persistent work assets follow [ENGINEERING_CONTRACT.md](docs/ENGINEERING_CONTRACT.md).
+
 Last reviewed: 2026-11-22
 
 See `/Users/johnt/workspace/GitHub/CLAUDE.md` for the integrated application map. Update both this file and the root map when orchestration, instance registry, environment, or e2e responsibilities change.
