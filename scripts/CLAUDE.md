@@ -771,3 +771,5 @@ falls behind the contract. Read it before changing anything here.
 ## Managed BACnet provider
 
 `bacnet-service.py` is the foreground TEST_ONLY operator; `lib/bacnet_universe.py` owns its launch receipt and confirms Source retirement before stop success. `lib/bacnet-provider.sh` connects explicit private configuration to universe hooks. External MCP attachment remains separately owned. `test-bacnet-service.py` tests actual isolated native SC/PE recovery and operator helpers; `tests/test-bacnet-operator.py` tests ownership plumbing, not native conformance. See `../docs/BACNET_INTEGRATION.md`.
+
+`test-bacnet-asset-models.py` qualifies the complete declared nominal sixteen-kind inventory via 49 explicit native SC/PE Sources, independent PCC arithmetic, signed scripted model effects and fail-closed quality/retirement. It neither broadens storage-only MCP actuation nor qualifies the entire domain.

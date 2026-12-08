@@ -48,7 +48,7 @@ isolated configured PE; full native-universe cold-start and PE-to-RE/all-engine 
 remain separate. Signed owner resolution of unapplied reservations and abrupt model
 commit/ACK boundary tests are implemented; remaining multi-store/corruption/partial-start
 fault combinations require further qualification.
-Then complete asset/function models and required current-source engine proof.
+All sixteen declared nominal asset models and their explicit templates are now implemented and independently checked. The all-assets native lane qualifies 49 observations and scripted model effects; remaining wider functions, operating modes, per-asset MCP/A2A adapters and current-source engine proof still require evidence.
 
 ## Remaining deliverables
 
@@ -56,7 +56,7 @@ Then complete asset/function models and required current-source engine proof.
 | --- | --- | --- |
 | Complete two-device manifest/provisioning | 03/04 | Schema rejection cases, stable device/object identities, owned resources, no overlapping or foreign Source adoption, independent live readback |
 | Complete observation semantics | 05/06/08 | Per-property units/sign/scale/precision, quality/out-of-service behavior, device time versus receipt time, freshness/skew/epoch/reply integrity, deterministic counter and fault traces; decide polling/event/COV profiles explicitly |
-| Expand the behind-the-meter plant | 05/12 | Every applicable standards-defined asset/function mapped to an actual simulated model and BACnet representation: metering/PCC, loads, PV/DER/inverters, electrical and thermal storage, HVAC, EV/EVSE, transformers, switching/protection, controllers and schedules; independent per-asset and coupled numerical/state oracles |
+| Qualify wider asset fidelity/functions | 05/12 | The sixteen-kind nominal template, independent oracles and 49-point native lane are implemented. Remaining applicable standards-defined functions and wider operating modes need actual model/representation qualification: metering/PCC, loads, PV/DER/inverters, electrical and thermal storage, HVAC, EV/EVSE, transformers, switching/protection, controllers and schedules; independent per-asset and coupled numerical/state oracles |
 | Qualify operating modes | 05/08/12 | Connected, island, restoration, scheduling and demand-response workflows with explicit protection and feasibility limits; failure/readback evidence for each supported operation |
 | Integrate managed universe lifecycle | 07/09 | Start/readiness/stop contracts for owned plant and collector, explicit service endpoints and integration config, no stopping external providers or deleting their state, bounded partial-start teardown; explicit `--bacnet-managed-config` now starts the owned isolated provider, while full cold-started universe/PE-to-RE qualification remains pending |
 | Verify actual runtime effects | 07/11 | Reviewed domain Source allocation and operating-service/native authority integration; actual PE-to-RE perception push and machine effects; fresh source-bound builds and BACnet-specific C++/LSP/Scala agreement plus required Rust/Go follower evidence, under CI policy |
