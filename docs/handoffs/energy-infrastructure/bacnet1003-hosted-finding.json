@@ -1,0 +1,19 @@
+{
+  "kind": "RETAINED_HOSTED_VALIDATION_FAILURE",
+  "run": "https://github.com/jateeter/RealityEngine_CI/actions/runs/48123461661",
+  "job": "Scripts Unit Tests",
+  "step": "stopUniverse.sh follows the current instance registry",
+  "failure": "Scratch teardown fixture copied stopUniverse.sh but omitted its new bacnet-provider.sh library dependency; teardown exited before engine handling.",
+  "repair": "Copy the actual new helper into the sandbox and explicitly bind a nonexistent sandbox-only BACnet ownership receipt. No production guard was bypassed.",
+  "failedLogSHA256": "f707865198082e765c3290ebb75f3cfc35382353c6ad5410a72c7fea9b8c5406",
+  "originalResult": "FAIL",
+  "validation": "Fresh isolated teardown tests and hosted rerun required.",
+  "sharedCoreOriginalResult": "SKIPPED_NOT_PASS",
+  "localRerun": {
+    "result": "PASS",
+    "checks": 58,
+    "failures": 0,
+    "logSHA256": "565465a8b7d28c4386d9e0a370a7e4b023995ef2d1ae8d5efd82e29e2293b26d",
+    "scope": "Only scratch-owned processes and fake engine state; real services and retained K-lines untouched"
+  }
+}
