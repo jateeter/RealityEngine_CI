@@ -239,6 +239,15 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.REPO_ACCESS_TOKEN || github.token }}
 
+      # A2A LangGraph/LangChain agent stack (replaces OpenClaw in v0.0.3, #847).
+      - name: Checkout localLangChainStack
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/localLangChainStack
+          path: localLangChainStack
+          fetch-depth: 0
+          token: ${{ secrets.REPO_ACCESS_TOKEN || github.token }}
+
       # The non-voting Rust follower runs in the daily run too (owner,
       # 2026-11-14; regression-test.sh defaults --follower rust on this profile).
       # The runner's rustup builds it with the toolchain its rust-toolchain.toml

@@ -456,6 +456,11 @@ jobs:
         with:
           repository: jateeter/localAssetStorageStack
           path: localAssetStorageStack
+      - name: Checkout localLangChainStack
+        uses: actions/checkout@v7
+        with:
+          repository: jateeter/localLangChainStack
+          path: localLangChainStack
       # Scanned by check-insecure-transport.py with every other sibling (#727).
       - name: Checkout RealityEngine_Rust
         uses: actions/checkout@v7
@@ -846,6 +851,14 @@ jobs:
       - name: Run command-echo redaction unit tests
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-redact-cmd.sh
+
+      - name: Run containerized preflight unit tests
+        working-directory: RealityEngine_CI
+        run: bash scripts/tests/test-containerized-preflight.sh
+
+      - name: Run ACS v0.1.5 conformance unit tests
+        working-directory: RealityEngine_CI
+        run: bash scripts/tests/test-acs-conformance.sh
 
       - name: Run follower engine-instance unit tests
         working-directory: RealityEngine_CI

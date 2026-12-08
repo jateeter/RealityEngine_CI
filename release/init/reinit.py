@@ -97,7 +97,7 @@ LANE = "release"
 # can move it; the defaults are the expected live surfaces of the root CLAUDE.md.
 HOST_PORTS = {
     "MANAGER_UI": 5173, "MANAGER_API": 3001, "LOCALAI": 4000, "OPENCLAW": 18789,
-    "WEBUI": 8080, "PIM": 8090, "CSS": 13000, "MCP": 7331, "REGISTRY": 5999,
+    "WEBUI": 8080, "PIM": 8090, "LANGCHAIN": 8095, "CSS": 13000, "MCP": 7331, "REGISTRY": 5999,
     "GRAFANA": 3002, "PROMETHEUS": 9090, "QDRANT": 4333,
     # The browser sidecar's CDP, for the native gateway: loopback only (#592).
     "BROWSER_CDP": 9222,
@@ -421,20 +421,22 @@ def registries(insts: list[dict], ip: str, ports: dict[str, int], tls: bool = Fa
         for i in insts], "services": {
         "manager_backend": svc(f"https://localhost:{ports['MANAGER_API']}"),
         "manager_frontend": svc(f"https://localhost:{ports['MANAGER_UI']}"),
-        "localai_api": svc(f"http://localhost:{ports['LOCALAI']}"),
-        "qdrant": svc(f"http://localhost:{ports['QDRANT']}"),
-        "openclaw_gateway": svc(f"http://localhost:{ports['OPENCLAW']}"),
-        "mcp": svc(f"http://localhost:{ports['MCP']}"),
+        "localai_api": svc(f"{eng}://localhost:{ports['LOCALAI']}"),
+        "langchain_agent": svc(f"{eng}://localhost:{ports['LANGCHAIN']}"),
+        "qdrant": svc(f"{eng}://localhost:{ports['QDRANT']}"),
+        "openclaw_gateway": svc(f"{eng}://localhost:{ports['OPENCLAW']}"),
+        "mcp": svc(f"{eng}://localhost:{ports['MCP']}"),
         "registry": svc(f"{eng}://localhost:{ports['REGISTRY']}"),
     }}
     internal = {"host": ip, "lane": LANE, "instances": [
         entry(i, f"{eng}://{i['re_service']}:{RE_PORT}", f"{eng}://{i['pe_service']}:{PE_PORT}", RE_PORT, PE_PORT)
         for i in insts], "services": {
         "manager_backend": svc("https://visualizer-backend:3001"),
-        "localai_api": svc("http://localai-api:8000"),
-        "qdrant": svc("http://qdrant:6333"),
-        "openclaw_gateway": svc(f"http://{GATEWAY_HOST}:{gateway_port()}"),
-        "mcp": svc("http://mcp:7331"),
+        "localai_api": svc(f"{eng}://localai-api:8000"),
+        "langchain_agent": svc(f"{eng}://langchain-agent:8090"),
+        "qdrant": svc(f"{eng}://qdrant:6333"),
+        "openclaw_gateway": svc(f"{eng}://{GATEWAY_HOST}:{gateway_port()}"),
+        "mcp": svc(f"{eng}://mcp:7331"),
         "registry": svc(f"{eng}://registry:8000"),
     }}
     return host, internal
@@ -469,6 +471,17 @@ def integrations(tls: bool = False) -> dict:
                          "targetAgent": "openclaw", "completionSourceMappingId": "acp-openclaw-completion"})
         if item.get("kind") == "mqtt":
             item["enabled"] = False      # no MQTT-parity claim in this release (A11)
+    lc_base = f"{'https' if tls else 'http'}://langchain-agent:8090"
+    data["a2a"] = {
+        "agents": {
+            "localLangChainStack": {
+                "url": lc_base,
+                "agentCardUrl": f"{lc_base}/.well-known/agent-card.json",
+                "extensionUri": "https://github.com/jateeter/RealityEngine_CI/blob/re-a2a-v0.1/docs/A2A_FRAMEWORK_SPEC.md",
+                "source": "localLangChainStack",
+            }
+        }
+    }
     return data
 
 
@@ -538,6 +551,8 @@ def pki(install: pathlib.Path, insts: list[dict], ip: str) -> None:
     run("issue", "lifecycle", "--kind", "both", "--dns", "lifecycle", "--dns", "localhost", "--ip", "127.0.0.1")
     # Ollama's TLS front, as the Mac and the containers reach it.
     run("issue", "ollama-front", "--kind", "server", "--dns", "localhost", "--dns", GATEWAY_HOST, "--ip", "127.0.0.1")
+    # localLangChainStack A2A agent service (#847, localLangChainStack#8).
+    run("issue", "langchain-agent", "--kind", "both", "--dns", "localhost", "--dns", "langchain-agent", *ip_args)
     # Manager's TypeScript PE and its own Scala RE.
     run("issue", "ts-pe", "--kind", "both", "--dns", "perception-engine-backend", "--dns", "ts-pe-re",
         "--dns", "localhost", "--ip", "127.0.0.1")
@@ -710,6 +725,10 @@ def localai_tls_services() -> dict:
                             "RE_REGISTRY_URL": "https://registry:8000/re-registry.internal.json",
                             "RE_SSL_VERIFY": "true", "OLLAMA_BASE_URL": OLLAMA_FRONT_DOCKER},
             "volumes": tls_mounts("localai-api")},
+        "langchain-agent": {
+            "environment": {**TLS_ENV, "A2A_PUBLIC_URL": "https://langchain-agent:8090",
+                            "OLLAMA_BASE_URL": OLLAMA_FRONT_DOCKER},
+            "volumes": tls_mounts("langchain-agent")},
     }
 
 
@@ -1408,8 +1427,22 @@ def cmd_machines_sync(args) -> int:
     return 0
 
 
+INSTALL = pathlib.Path(os.environ.get("REINIT_INSTALL", "/install"))
+
+
+def install_tls_enabled(install_dir: pathlib.Path = INSTALL) -> bool:
+    env_file = install_dir / ".env"
+    if not env_file.exists():
+        return False
+    for line in env_file.read_text().splitlines():
+        k, _, v = line.partition("=")
+        if k.strip() == "RE_TLS":
+            return v.strip().lower() == "on"
+    return False
+
+
 def loaded_path() -> pathlib.Path:
-    return pathlib.Path("/install/state/loaded-machines.json")
+    return INSTALL / "state" / "loaded-machines.json"
 
 
 def cmd_machines_load(args) -> int:
@@ -1453,12 +1486,13 @@ def cmd_machines_load(args) -> int:
         write_json(loaded_path(), state)
         boot = [ln.strip() for ln in (CI / "config" / "regression-corpus.txt").read_text().splitlines()
                 if ln.strip() and not ln.lstrip().startswith("#")]
-        write(deployed_manifest(pathlib.Path("/install")),
+        write(deployed_manifest(INSTALL),
               "# Generated by re-init machines-load: the shipped regression corpus plus every\n"
               "# machine loaded since. OpenClaw's agents follow it.\n"
               + "\n".join(dict.fromkeys(boot + [f for f in state["files"] if not f.startswith("corpus/")])) + "\n")
-        sec = secrets_env(pathlib.Path("/install"))
-        configure_openclaw(pathlib.Path("/install"), sec)
+        sec = secrets_env(INSTALL)
+        tls_on = install_tls_enabled(INSTALL)
+        configure_openclaw(INSTALL, sec, tls=tls_on)
         log("OpenClaw's agents now follow the deployed corpus; the gateway restarts to load them")
     return 1 if failed else 0
 
@@ -1484,8 +1518,7 @@ def cmd_machines_list(args) -> int:
 # of the install reaches it and it reaches nothing; these jobs run on that
 # network (check, replay) or on the install's (export), as root, like machines-*.
 
-# The install, as these jobs see it: mounted at /install (REINIT_INSTALL, for the unit tests).
-INSTALL = pathlib.Path(os.environ.get("REINIT_INSTALL", "/install"))
+# The install, as sandbox jobs see it: mounted at /install (REINIT_INSTALL, for the unit tests).
 INTERNAL_REGISTRY = INSTALL / "registry" / "re-registry.internal.json"
 # A replica's env carries none of these: it is wired to no live provider (#605).
 # The rest is the source's own boot (the corpus, its semantics, the TLS paths).

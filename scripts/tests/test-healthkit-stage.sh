@@ -33,14 +33,14 @@ printf '#!/usr/bin/env bash\n' > "$TMP/bin/xcodegen"
 chmod +x "$TMP/bin/xcrun" "$TMP/bin/xcodegen"
 
 stage() {  # [env assignments...] -> "skip:<reason>" or "run:<args>"
-  rm -f "$TMP/skip" "$TMP/run"
+  rm -f "$TMP/skip" "$TMP/run" "$TMP/tok"
   env PATH="$TMP/bin:$PATH" "$@" CI_DIR="$TMP/ci" PROFILE=local LOCAL_LANE=true BRIDGE="$TMP/bridge" OUTDIR="$TMP" \
     HEALTHKIT_BRIDGE_TOKEN=tok bash -c '
       step() { :; }; log() { :; }
       write_skip_report() { printf "%s" "$2" > "$OUTDIR/skip"; }
       repo_root() { echo "$BRIDGE"; }
       registry_instance_lines() { echo "cpp-1|cpp|http://192.168.1.20:58590"; }
-      run_cmd() { printf "%s " "$@" > "$OUTDIR/run"; }
+      run_cmd() { printf "%s " "$@" > "$OUTDIR/run"; printf "%s" "${HEALTHKIT_BRIDGE_TOKEN:-}" > "$OUTDIR/tok"; }
       '"$FN"'
       run_healthkit_bridge'
   if [ -f "$TMP/run" ]; then echo "run:$(cat "$TMP/run")"; elif [ -f "$TMP/skip" ]; then echo "skip:$(cat "$TMP/skip")"; else echo none; fi
@@ -62,7 +62,8 @@ check "${r%%:*}" run "runs the device leg"
 check "$(grep -c 'e2e_device.sh' <<<"$r")" 1 "with e2e_device.sh"
 check "$(grep -c 'DEVELOPMENT_TEAM=TEAM123' <<<"$r")" 1 "signing with the team from the environment"
 check "$(grep -c 'PE_BASE_URL=http://192.168.1.20:58590' <<<"$r")" 1 "against the instance registry's PE"
-check "$(grep -c 'HEALTHKIT_BRIDGE_TOKEN=tok' <<<"$r")" 1 "with the bridge token"
+check "$(cat "$TMP/tok")" tok "with the bridge token exported in the environment"
+check "$(grep -c 'HEALTHKIT_BRIDGE_TOKEN=' <<<"$r")" 0 "without putting the bridge token on the traced command line (#810)"
 
 echo "the team"
 printf 'DEVELOPMENT_TEAM=FROMENV9\n' > "$TMP/ci/.env"

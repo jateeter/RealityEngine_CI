@@ -57,6 +57,7 @@ LSP_DIR="$CI_DIR/../RealityEngine_LSP"
 LAS_DIR="$CI_DIR/../localAIStack"
 OCS_DIR="$CI_DIR/../localOpenClawStack"
 LASS_DIR="$CI_DIR/../localAssetStorageStack"
+LCS_DIR="$CI_DIR/../localLangChainStack"
 # BACnet simulated plant/source provider; the existing fork has an extra S.
 BACNET_ENABLED="${BACNET_ENABLED:-false}"
 BACNET_CONNECTION_STATE=DISABLED
@@ -103,6 +104,9 @@ PE_SOURCE_BOOTSTRAP="auto"   # auto | off
 VALIDATE_CORPUS="once"       # once | off
 MANAGER_NATIVE=false
 ASSETS=no            # --assets: the dokieli asset storage stack and workflow instantiation
+LANGCHAIN=no         # --langchain: localLangChainStack A2A agent service (#847)
+LANGSTACK_PORT="${LANGSTACK_PORT:-8090}"
+LANGCHAIN_STAMP="$CI_DIR/.universe-langchain"
 # K-line capture at boot, both halves (RE klineCapture, PE isreCapture; #603).
 # Off unless configured (owner, 2026-11-27); turned on and off at runtime through
 # /api/engine/config and PATCH /api/config whatever it was booted with.
@@ -182,6 +186,10 @@ startUniverse.sh — engine-selectable CI orchestrator
                                 workflow instantiation against it (multi-engine mode;
                                 localAssetStorageStack ROADMAP phase 11)
                                 instead of Docker (points to Docker public endpoints: RE :5001, PE :3004)
+  --langchain                   Start localLangChainStack (LangGraph A2A agent server, #847)
+                                and record it under a2a.agents.localLangChainStack in
+                                config/integrations.json (multi-engine mode)
+  --no-langchain                Skip localLangChainStack startup (default)
   --engines=SPEC                Multi-engine native mode.  SPEC is a comma-separated list of
                                 <runtime>:<count> pairs, e.g. --engines=scala:2,cpp:1
                                 Spawns N native instances of each runtime on distinct ports.
@@ -262,6 +270,8 @@ for arg in "$@"; do
     --mqtt-mappings=*)     MQTT_MAPPINGS_OVERRIDE="${arg#*=}" ;;
     --openclaw)            OPENCLAW=yes ;;
     --assets)              ASSETS=yes ;;
+    --langchain)           LANGCHAIN=yes ;;
+    --no-langchain)        LANGCHAIN=no ;;
     --no-openclaw)         OPENCLAW=no ;;
     --openclaw-runtime=*)  OPENCLAW_RUNTIME="${arg#*=}" ;;
     --healthkit-token=*)   HEALTHKIT_BRIDGE_TOKEN="${arg#*=}"; HEALTHKIT_TOKEN_ENABLED=true ;;
@@ -2201,9 +2211,9 @@ _ocs_gw_port=18789
     [ -n "$_p" ] && _ocs_gw_port="$_p"
 }
 _OCS_LAUNCHD_PLIST="$HOME/Library/LaunchAgents/ai.openclaw.gateway.plist"
-if launchctl list 2>/dev/null | grep -q "ai.openclaw.gateway"; then
+if launchctl print "gui/$(id -u)/ai.openclaw.gateway" >/dev/null 2>&1 || launchctl list 2>/dev/null | grep -q "ai.openclaw.gateway"; then
     info "Unloading native openclaw-gateway (launchd) to free port $_ocs_gw_port..."
-    launchctl unload "$_OCS_LAUNCHD_PLIST" 2>/dev/null || true
+    launchctl bootout "gui/$(id -u)/ai.openclaw.gateway" 2>/dev/null || launchctl unload "$_OCS_LAUNCHD_PLIST" 2>/dev/null || true
     OCS_NATIVE_UNLOADED=true
     ok "Native openclaw-gateway unloaded (restored by stopUniverse.sh)"
     sed -i '' "s/^OCS_NATIVE_UNLOADED=.*/OCS_NATIVE_UNLOADED=true/" \
@@ -2887,10 +2897,83 @@ PYEOF
     ok "Asset storage: lifecycle $ASSETS_LIFECYCLE_URL, pods https://assets-css.localhost:13443/, dokieli https://assets-dokieli.localhost:13444/"
 }
 
+start_langchain_stack() {
+    [ -d "$LCS_DIR" ] && [ -f "$LCS_DIR/docker-compose.yml" ] || die "--langchain: localLangChainStack not found at $LCS_DIR"
+    command -v docker >/dev/null 2>&1 || die "--langchain needs Docker"
+    local scheme="http"
+    if lane_tls_enabled; then
+        scheme="https"
+        lane_tls_langchain "$HOST_IP" || die "RE_TLS=on but localLangChainStack's lane certificate could not be issued"
+    fi
+    local base_url="${scheme}://127.0.0.1:${LANGSTACK_PORT}"
+    if [ "$DRY_RUN" = true ]; then
+        info "Dry-run: would start localLangChainStack on ${base_url}"
+        return 0
+    fi
+    info "A2A LangChain stack: starting localLangChainStack on ${base_url}..."
+    if lane_tls_enabled; then
+        [ -f "$LCS_DIR/docker-compose.tls.yml" ] || die "localLangChainStack at $LCS_DIR has no docker-compose.tls.yml (localLangChainStack#8)"
+        if ! (cd "$LCS_DIR" && env -u COMPOSE_PROJECT_NAME -u COMPOSE_FILE \
+                COMPOSE_FILE=docker-compose.yml:docker-compose.tls.yml \
+                LANGSTACK_TLS_DIR="$LANE_TLS_LANGCHAIN_DIR" \
+                LANGSTACK_OLLAMA_URL="$(lane_ollama_url docker)" \
+                LANGSTACK_PORT="$LANGSTACK_PORT" \
+                A2A_PUBLIC_URL="$base_url" \
+                docker compose up -d --build > /tmp/langchain_stack_up.log 2>&1); then
+            tail -20 /tmp/langchain_stack_up.log >&2
+            die "localLangChainStack TLS compose up failed (/tmp/langchain_stack_up.log)"
+        fi
+    elif ! (cd "$LCS_DIR" && env -u COMPOSE_PROJECT_NAME -u COMPOSE_FILE LANGSTACK_PORT="$LANGSTACK_PORT" A2A_PUBLIC_URL="$base_url" docker compose up -d --build > /tmp/langchain_stack_up.log 2>&1); then
+        tail -20 /tmp/langchain_stack_up.log >&2
+        die "localLangChainStack compose up failed (/tmp/langchain_stack_up.log)"
+    fi
+    local ready=false c=""
+    if lane_tls_enabled; then
+        c=$(lane_curl) || die "localLangChainStack: no TLS 1.3 curl (lane_curl)"
+    fi
+    for _ in $(seq 40); do
+        if lane_tls_enabled; then
+            if "$c" -fsS --tlsv1.3 --cacert "$RE_HARNESS_TLS_CA" --cert "$RE_HARNESS_TLS_CERT" --key "$RE_HARNESS_TLS_KEY" "${base_url}/healthz" >/dev/null 2>&1; then
+                ready=true
+                break
+            fi
+        elif curl -sf "${base_url}/healthz" >/dev/null 2>&1; then
+            ready=true
+            break
+        fi
+        sleep 0.5
+    done
+    [ "$ready" = true ] || die "localLangChainStack did not become ready at ${base_url}/healthz"
+    echo "$LCS_DIR" > "$LANGCHAIN_STAMP"
+    python3 - "$CI_INTEGRATIONS_CONFIG" "$base_url" <<'PYEOF'
+import json
+import sys
+from pathlib import Path
+
+config_path = Path(sys.argv[1])
+base_url = sys.argv[2].rstrip("/")
+if config_path.exists():
+    cfg = json.loads(config_path.read_text(encoding="utf-8"))
+    a2a = cfg.setdefault("a2a", {})
+    agents = a2a.setdefault("agents", {})
+    agents["localLangChainStack"] = {
+        "url": base_url,
+        "agentCardUrl": f"{base_url}/.well-known/agent-card.json",
+        "extensionUri": "https://github.com/jateeter/RealityEngine_CI/blob/re-a2a-v0.1/docs/A2A_FRAMEWORK_SPEC.md",
+        "source": "localLangChainStack",
+    }
+    config_path.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+PYEOF
+    ok "A2A LangChain stack ready: ${base_url}/.well-known/agent-card.json"
+}
+
 if [ "$MULTI_ENGINE_MODE" = true ]; then
     info "Multi-engine mode — Docker RE/PE services skipped (native instances already running)"
     if [ "$ASSETS" = yes ]; then
         start_asset_stack
+    fi
+    if [ "$LANGCHAIN" = yes ]; then
+        start_langchain_stack
     fi
 
     # Start Manager (Visualizer backend + frontend) natively so port 5173 is available.
@@ -3444,9 +3527,13 @@ else
             ok "OpenClaw lane certificates: $LANE_TLS_OPENCLAW_DIR"
         fi
         for _ocs_check_port in $_ocs_ports; do
-            _ocs_blocker=$(lsof -ti TCP:"$_ocs_check_port" -sTCP:LISTEN 2>/dev/null | head -1 || true)
-            [ -n "$_ocs_blocker" ] && \
+            _ocs_blocker=$(lsof -nP -tiTCP:"$_ocs_check_port" -sTCP:LISTEN 2>/dev/null | head -1 || true)
+            if [ -n "$_ocs_blocker" ]; then
+                if [ "$_ocs_check_port" = "$OCS_GW_PORT" ] && { launchctl print "gui/$(id -u)/ai.openclaw.gateway" >/dev/null 2>&1 || [ "$(launchctl list 2>/dev/null | awk -v p="$_ocs_blocker" '$1 == p {print $3; exit}')" = "ai.openclaw.gateway" ]; }; then
+                    die "OpenClaw port $_ocs_check_port is held by foreign launchd service ai.openclaw.gateway (PID $_ocs_blocker) — stop it with 'launchctl bootout gui/$(id -u)/ai.openclaw.gateway' and retry"
+                fi
                 die "OpenClaw port $_ocs_check_port in use by PID $_ocs_blocker — stop it and retry"
+            fi
         done
 
         info "Starting OpenClaw (gateway :$OCS_GW_PORT, webui :$OCS_UI_PORT)..."

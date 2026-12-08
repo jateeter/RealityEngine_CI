@@ -230,7 +230,7 @@ authoritative. Look here first, before deciding how anything is verified.**
 
 Every other repository in the focus set — `RealityEngine_Machines`,
 `RealityEngine_Manager`, `RealityEngine_CPP`, `RealityEngine_LSP`,
-`RealityEngine_Scala`, `localAIStack`, `localOpenClawStack`,
+`RealityEngine_Scala`, `localAIStack`, `localOpenClawStack`, `localLangChainStack`,
 `localHealthkitBridge`, `localAssetStorageStack`,
 `OpenCommons-Health---Personal-Information-Management` (PIM, in the focus set
 since 2026-11-09) — keeps its repo-specific CI **deliberately minimal**:
@@ -396,6 +396,45 @@ certified under.
 
 ---
 
+## MUST: publish durable work assets in their owning repositories
+
+Owner direction, 7 December 2026: documents, notes, directives, decisions,
+findings, plans and handoff context associated with work must persist across
+machines. A worktree, task directory, chat or agent memory must not be their
+only home.
+
+- Put authoritative durable assets in tracked, discoverable paths in the owning
+  repository. Link them from its status/index or codebase guidance. Use sibling
+  repository links for cross-repository ownership; do not duplicate mutable
+  conclusions in competing locations.
+- Publish through the branch/PR/verification/merge workflow. A local tracked
+  file or unmerged branch is not yet available through another machine's main
+  checkout. State publication status explicitly.
+- Before cleanup, inventory unpublished tracked/untracked work and ignored
+  locations that may contain durable assets. Publish meaningful non-sensitive
+  findings and evidence summaries, with source revisions, hashes, reproduction
+  steps and limits. Record the audit scope; do not claim unknown work audited.
+- Keep shared references portable: repository-relative paths, immutable commits
+  and public artifact/permalink references. A machine-local path may be retained
+  as historical provenance, but must not be the sole access route for a durable
+  document. Provide a tracked alias/index when old signed or hashed records
+  cannot be rewritten safely.
+- Credentials, private keys, grants, raw private runtime state and licensed
+  third-party material are not ordinary Git handoff assets. Keep them in an
+  approved protected store with explicit access and retention. Publish a safe
+  index/summary and disclose unavailable raw evidence; never claim a summary
+  or digest alone makes the original portable or independently verified.
+- Preserve existing reviewed bytes and receipts; add dated corrections and
+  successors instead of silently rewriting historical evidence. Only remove
+  task-owned execution assets when ownership, retention and owner deletion
+  authorization allow it, after durable knowledge is published.
+
+Worktrees remain useful execution isolation. They are not the knowledge store.
+The [energy integration handoff](handoffs/energy-infrastructure/README.md) is a
+concrete cross-repository example, with domain assets owned by Machines.
+
+---
+
 ## MUST: never commit to main — branch, PR, verify, merge, clean up
 
 **No change reaches `main` in any repo except through a branch and a pull
@@ -414,8 +453,9 @@ The full workflow, every time:
 4. **Verify** — see the section above. State in the PR which gates ran, what
    they returned, and what could not be exercised.
 5. **Merge** — squash, and delete the remote branch.
-6. **Clean up** — delete the local branch, `git worktree prune`, and remove any
-   run directories the work created.
+6. **Clean up** — first apply the durable-asset publication/retention rule above;
+   then delete the merged task branch and remove only authorized task-owned
+   execution directories. Preserve unpublished assets and foreign work.
 
 Two things about cleanup that are easy to get wrong:
 

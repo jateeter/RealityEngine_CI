@@ -411,7 +411,7 @@ constructing it.
 | A16 | New OpenClaw/ACP work migrates to A2A or closes: #851 (ACP admission proxy) closed for K5 + K7, localOpenClawStack#108 moved to localLangChainStack#16 (K10), #592 closed | owner | — | decided 2026-12-02 |
 | A13 | v0.0.3 compatible service: LangGraph over A2A with LangChain, in the new `localLangChainStack` | owner | — | decided 2026-11-23 |
 | A14 | Serving path: open-source `langgraph` + A2A Python SDK, on the Agent Server's resource model | owner | — | decided 2026-11-23; dependency check, licence inventory and telemetry-off check open in localLangChainStack#2 before release-v0.0.3 |
-| L1 | `localLangChainStack` in the focus set, build control, regression and release | CI | repository created | open: #847; the stack's own work is localLangChainStack#2–#9 |
+| L1 | `localLangChainStack` in the focus set, build control, regression and release | CI | repository created | #847 in progress: focus set, build control, `release/images.json`, `startUniverse.sh --langchain`, `stopUniverse.sh`, and `acs-a2a --integrations-config` wired; `localLangChainStack#8` TLS and release compose/`re-init` remain |
 | L2 | Migrate or close the localOpenClawStack v0.0.3 issues; OpenClaw stages become `acs-a2a` | CI/OCS | L1, K12 | open |
 | B1 | Re-pin: ACS `v0.1.5` and A2A `v1.0.1` (`docs/A2A_FRAMEWORK_SPEC.md` § 2) | CI | — | frozen (`re-a2a-v0.1`) |
 | B4 | `docs/A2A_FRAMEWORK_SPEC.md` (`re-a2a-v0.1`, K1/K3): dispatch, ingress, Agent Card, task-state ↔ ledger mapping, containment boundary | CI/docs | B1 | frozen |

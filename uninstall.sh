@@ -38,8 +38,8 @@ WORK="$HOME/RealityEngine"
 LOG="$WORK/uninstall.log"
 # What the installer writes into the install directory (release/realityengine,
 # re-init). Anything else found there is reported and left.
-INSTALL_ENTRIES=".env certs cli.conf compose.yml compose.engines.yml config engines
-images.json ocs openclaw openclaw-agents.json registry release.json state"
+INSTALL_ENTRIES=".env assets certs cli.conf compose.assets.yml compose.engines.yml compose.tls.yml compose.yml config engines
+images.json ocs ollama-front openclaw openclaw-agents.json openclaw.update-captures pki registry release.json state"
 
 INSTALL_DIR=""
 IMAGES=false
@@ -147,7 +147,7 @@ if $DOCKER; then
     # By reference, not id: a release pulls by digest, so most have no tag, and
     # removing a reference never forces out an image a container still uses.
     images="$(docker images --digests --format '{{.Repository}} {{.Tag}} {{.Digest}}' 2>/dev/null \
-      | awk -v r="$IMAGE_REGISTRY/re-" 'index($1, r) == 1 {
+      | awk -v r="$IMAGE_REGISTRY/re-" 'index($1, r) == 1 || index($1, "openclaw-sandbox") == 1 {
           if ($2 != "<none>") print $1 ":" $2; else if ($3 != "<none>") print $1 "@" $3 }' | sort -u || true)"
   fi
 fi
@@ -161,9 +161,18 @@ if [ -f "$PLIST" ]; then
   case "$state" in "$RE_DIR"/*) gateway=true ;; esac
 fi
 
-# The CA: matched by name, which only re-init gives a certificate.
-cas="$(security find-certificate -a -c "$CA_NAME" -Z "$HOME/Library/Keychains/login.keychain-db" 2>/dev/null \
-  | awk '/^SHA-1 hash:/ {print $3}' || true)"
+# The CA: matched by both release names (v0.0.1 and v0.0.2+) plus the
+# fingerprint of this install's own pki/ca/ca.crt when still on disk (#831).
+cas="$({
+  for ca_cn in "$CA_NAME" "RealityEngine Install CA pki"; do
+    security find-certificate -a -c "$ca_cn" -Z "$HOME/Library/Keychains/login.keychain-db" 2>/dev/null \
+      | awk '/^SHA-1 hash:/ {print $3}' || true
+  done
+  if [ -f "$RE_DIR/pki/ca/ca.crt" ] && command -v openssl >/dev/null 2>&1; then
+    openssl x509 -in "$RE_DIR/pki/ca/ca.crt" -noout -fingerprint -sha1 2>/dev/null \
+      | sed 's/^[^=]*=//; s/://g' || true
+  fi
+} | awk 'NF && !seen[$0]++')"
 
 work_files=""
 for f in "$WORK"/*; do
@@ -273,7 +282,8 @@ if [ -n "$cas" ]; then
       || bad "could not remove the certificate $h from the login keychain"
   done
   [ -z "$(security find-certificate -a -c "$CA_NAME" "$HOME/Library/Keychains/login.keychain-db" 2>/dev/null)" ] \
-    && ok "\"$CA_NAME\" removed from the login keychain"
+    && [ -z "$(security find-certificate -a -c "RealityEngine Install CA pki" "$HOME/Library/Keychains/login.keychain-db" 2>/dev/null)" ] \
+    && ok "RealityEngine CA certificates removed from the login keychain"
 fi
 
 if [ -n "$work_files" ]; then

@@ -244,6 +244,26 @@ lane_tls_openclaw() {
     LANE_TLS_OPENCLAW_DIR="$dir"
 }
 
+# lane_tls_langchain HOST_IP: localLangChainStack's certificate for its lane overlay
+# (localLangChainStack docker-compose.tls.yml, localLangChainStack#8).
+# shellcheck disable=SC2034  # LANE_TLS_LANGCHAIN_DIR is read by the caller (startUniverse.sh)
+lane_tls_langchain() {
+    local host_ip="${1:-127.0.0.1}"
+    local dir="${RE_INSTANCE_STATE_DIR:-$HOME/.reality-engine}/langchain/tls"
+    LANE_TLS_LANGCHAIN_DIR=""
+    lane_tls_enabled || return 0
+    [ "$LANE_TLS_READY" = 1 ] || return 1
+    mkdir -p "$dir"
+    local lan=""
+    [ "$host_ip" != "127.0.0.1" ] && lan="--ip $host_ip"
+    # shellcheck disable=SC2086  # the --ip list is a word list
+    python3 "$LANE_TLS_PKI" issue langchain-agent --kind both --dns localhost --dns langchain-agent \
+        --dns host.docker.internal --ip 127.0.0.1 $lan >/dev/null || return 1
+    _lane_tls_link "$(dirname "$(_lane_tls_path langchain-agent chain)")" "$dir/agent" &&
+        _lane_tls_link "$LANE_TLS_CA" "$dir/ca.crt" && _lane_tls_link "$LANE_TLS_CRL" "$dir/ca.crl" || return 1
+    LANE_TLS_LANGCHAIN_DIR="$dir"
+}
+
 # lane_tls_observability: CI's observability stack on the lane
 # (docker-compose.observability-tls.yml, #730). Issues loki (server),
 # promtail (client), prometheus and grafana (each serves and calls), named for
@@ -289,6 +309,26 @@ lane_tls_ollama_front_stop() {
     rm -f "$LANE_OLLAMA_FRONT_PID_FILE"
 }
 
+LANE_RELEASE_OLLAMA_FRONT_LABEL="${LANE_RELEASE_OLLAMA_FRONT_LABEL:-org.realityengine.ollama-tls-front}"
+LANE_LAUNCHCTL="${LANE_LAUNCHCTL:-launchctl}"
+
+# A leftover release install's LaunchAgent (org.realityengine.ollama-tls-front)
+# binds the same :11443 that the native lane's Ollama TLS front uses (#810).
+_lane_tls_unload_release_ollama_front() {
+    if [ "$(uname -s)" != "Darwin" ] && [ "$LANE_LAUNCHCTL" = "launchctl" ]; then
+        return 0
+    fi
+    local domain="gui/$(id -u)/$LANE_RELEASE_OLLAMA_FRONT_LABEL"
+    if "$LANE_LAUNCHCTL" print "$domain" >/dev/null 2>&1; then
+        "$LANE_LAUNCHCTL" bootout "$domain" >/dev/null 2>&1 || true
+        if declare -f info >/dev/null 2>&1; then
+            info "Unloaded leftover release Ollama TLS front ($LANE_RELEASE_OLLAMA_FRONT_LABEL)"
+        else
+            echo "lane-tls: Unloaded leftover release Ollama TLS front ($LANE_RELEASE_OLLAMA_FRONT_LABEL)" >&2
+        fi
+    fi
+}
+
 # lane_tls_ollama_front_start LAS_DIR HOST_IP: (re)start the front with its own
 # certificate and wait until it answers over the lane's mTLS. Returns 1 when the
 # lane is on and it does not come up; does nothing with the lane off.
@@ -303,6 +343,7 @@ lane_tls_ollama_front_start() {
     # shellcheck disable=SC2086  # the --ip list is a word list
     python3 "$LANE_TLS_PKI" issue ollama-front --kind server --dns localhost --dns ollama.localhost \
         --dns host.docker.internal --ip 127.0.0.1 $lan >/dev/null || return 1
+    _lane_tls_unload_release_ollama_front
     lane_tls_ollama_front_stop
     RE_TLS_CERT="$(_lane_tls_path ollama-front chain)" RE_TLS_KEY="$(_lane_tls_path ollama-front key)" \
     RE_TLS_CA="$LANE_TLS_CA" RE_TLS_CRL="$LANE_TLS_CRL" \

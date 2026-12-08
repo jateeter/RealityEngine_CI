@@ -168,6 +168,16 @@
       ]
     },
     {
+      "name": "re-langchain",
+      "repo": "localLangChainStack",
+      "context": "localLangChainStack",
+      "dockerfile": "localLangChainStack/Dockerfile",
+      "roles": [
+        "a2a-agent",
+        "langchain"
+      ]
+    },
+    {
       "name": "re-init",
       "repo": "RealityEngine_CI",
       "context": "RealityEngine_CI",

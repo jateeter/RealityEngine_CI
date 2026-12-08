@@ -194,8 +194,9 @@ const TOOL_ARGS = {
   're.perceive': { vector: [0, 1] },
 };
 
-const readTools = TOOLS.filter((t) => !t.mutating);
-const writeTools = TOOLS.filter((t) => t.mutating);
+const engineTools = TOOLS.filter((t) => t.target === 're' || t.target === 'pe');
+const readTools = engineTools.filter((t) => !t.mutating);
+const writeTools = engineTools.filter((t) => t.mutating);
 
 before(async () => {
   reStub = startStubEngine('re');
@@ -264,7 +265,7 @@ test('no RE tool is aimed at a Perception-Engine-only path', async () => {
   const pePaths = new Set(routes.pe.map((r) => r.split(' ')[1]));
 
   const misdirected = [];
-  for (const tool of TOOLS) {
+  for (const tool of engineTools) {
     const { path } = tool.build(TOOL_ARGS[tool.name] ?? {});
     const table = tool.target === 're' ? rePaths : pePaths;
     const other = tool.target === 're' ? pePaths : rePaths;
@@ -280,7 +281,7 @@ test('no RE tool is aimed at a Perception-Engine-only path', async () => {
 
 test('every tool path exists in its target engine route table', async () => {
   const missing = [];
-  for (const tool of TOOLS) {
+  for (const tool of engineTools) {
     const built = tool.build(TOOL_ARGS[tool.name] ?? {});
     const table = routes[tool.target];
     if (!table.some((r) => routeMatches(r, built.method, built.path))) {

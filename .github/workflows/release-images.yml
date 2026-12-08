@@ -92,8 +92,8 @@ jobs:
           pins = json.loads(os.environ["PINS"] or "{}")
           repos = ["RealityEngine_CI", "RealityEngine_CPP", "RealityEngine_LSP", "RealityEngine_Scala",
                    "RealityEngine_Machines", "RealityEngine_Manager", "localAIStack", "localOpenClawStack",
-                   "OpenCommons-Health---Personal-Information-Management", "RealityEngine_Rust",
-                   "localAssetStorageStack", "RealityEngine_GO"]
+                   "localLangChainStack", "OpenCommons-Health---Personal-Information-Management",
+                   "RealityEngine_Rust", "localAssetStorageStack", "RealityEngine_GO"]
           unknown = set(pins) - set(repos)
           if unknown:
               raise SystemExit(f"pins for unknown repos: {sorted(unknown)}")
@@ -122,6 +122,7 @@ jobs:
           P_RUST: ${{ steps.pins.outputs.RealityEngine_Rust }}
           P_ASSETS: ${{ steps.pins.outputs.localAssetStorageStack }}
           P_GO: ${{ steps.pins.outputs.RealityEngine_GO }}
+          P_LANGCHAIN: ${{ steps.pins.outputs.localLangChainStack }}
         run: |
           set -euo pipefail
           clone() {   # repo, commit-or-empty
@@ -142,6 +143,8 @@ jobs:
           clone localAssetStorageStack "$P_ASSETS"
           # re-go, a follower like re-rust (#968).
           clone RealityEngine_GO "$P_GO"
+          # re-langchain, A2A LangGraph agent stack (#847).
+          clone localLangChainStack "$P_LANGCHAIN"
 
       - name: Check the image catalog
         working-directory: RealityEngine_CI

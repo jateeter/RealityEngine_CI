@@ -75,11 +75,15 @@ assert_eq "$(json "$INSTALL/registry/re-registry.json" "d['host']")" "192.0.2.10
 
 echo "the services block is the native instance registry's contract"
 assert_eq "$(json "$INSTALL/registry/re-registry.json" "sorted(d['services'])")" \
-  "['localai_api', 'manager_backend', 'manager_frontend', 'mcp', 'openclaw_gateway', 'qdrant', 'registry']" "host view service names"
+  "['langchain_agent', 'localai_api', 'manager_backend', 'manager_frontend', 'mcp', 'openclaw_gateway', 'qdrant', 'registry']" "host view service names"
 assert_eq "$(json "$INSTALL/registry/re-registry.json" "d['services']['localai_api']")" \
-  "{'url': 'http://localhost:4000', 'port': 4000}" "each service is {url, port}"
+  "{'url': 'https://localhost:4000', 'port': 4000}" "each service is {url, port} over https when --tls on (#834)"
 assert_eq "$(json "$INSTALL/registry/re-registry.internal.json" "d['services']['localai_api']['url']")" \
-  "http://localai-api:8000" "internal view: container address"
+  "https://localai-api:8000" "internal view: container https address when --tls on (#834)"
+assert_eq "$(json "$INSTALL/registry/re-registry.json" "all(v['url'].startswith('https://') for v in d['services'].values())")" \
+  "True" "host view: zero http:// URLs in services when --tls on (#834)"
+assert_eq "$(json "$INSTALL/registry/re-registry.internal.json" "all(v['url'].startswith('https://') for v in d['services'].values())")" \
+  "True" "internal view: zero http:// URLs in services when --tls on (#834)"
 
 echo "instance UUIDs (#296)"
 U1="$(json "$INSTALL/registry/re-registry.json" "[i['instance_uuid'] for i in d['instances']]")"
@@ -308,6 +312,7 @@ assert_contains "$TLSY" "127.0.0.1:9091" "Prometheus listens on its container's 
 assert_contains "$(cat "$INSTALL/config/fronts/loki.conf" 2>/dev/null)" "ssl_verify_client      on;" "Loki's front requires the lane certificate"
 assert_contains "$(cat "$INSTALL/compose.tls.yml")" "https://registry:8000/re-registry.internal.json" "Manager reads the registry over https"
 assert_contains "$(cat "$INSTALL/compose.tls.yml")" "./pki/issued/manager:/run/re-tls/instance:ro" "Manager carries its lane certificate"
+assert_contains "$(cat "$INSTALL/compose.tls.yml")" "./pki/issued/langchain-agent:/run/re-tls/instance:ro" "langchain-agent carries its lane certificate"
 assert_contains "$(cat "$INSTALL/config/nginx.lane.conf")" "ssl_protocols       TLSv1.3;" "tls-proxy's lane config: TLS 1.3 only"
 # PIM's device listener for the iPhone (PIM#91, #808): TLS on only, on every
 # interface (no 127.0.0.1 bind), with the lane certificate naming the LAN IP.
@@ -386,6 +391,16 @@ assert_eq "$AFFECTED" "C,F,S True" "the affected machines are focal, scope and c
 REINIT_INSTALL="$INSTALL" reinit sandbox-prepare --from cpp-1 --bundle "$TLSI/state/sandbox/incoming/b.jsonl" --name t3
 assert_eq "$RC" 1 "an install with TLS off has no replicas"
 assert_contains "$OUT" "TLS only" "and says why"
+
+echo "machines-load preserves TLS switch from .env (#829)"
+TLS_CHECK="$(python3 -c '
+import importlib.util, pathlib, sys
+spec = importlib.util.spec_from_file_location("reinit", sys.argv[1])
+m = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(m)
+print(m.install_tls_enabled(pathlib.Path(sys.argv[2])), m.install_tls_enabled(pathlib.Path(sys.argv[3])))
+' "$CI_DIR/release/init/reinit.py" "$TLSI" "$INSTALL")"
+assert_eq "$TLS_CHECK" "True False" "install_tls_enabled reads RE_TLS=on/off from install .env"
 
 echo "$PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

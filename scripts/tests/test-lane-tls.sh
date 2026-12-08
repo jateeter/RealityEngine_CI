@@ -119,6 +119,27 @@ lane_tls_ollama_front_start "$TMP/no-localaistack" 2>/dev/null && bad "front: st
 LANE_OLLAMA_FRONT_PID_FILE="$TMP/front.pid"; echo $$ > "$LANE_OLLAMA_FRONT_PID_FILE"
 lane_tls_ollama_front_stop; kill -0 $$ 2>/dev/null && [ ! -e "$LANE_OLLAMA_FRONT_PID_FILE" ] \
   && ok "front stop: a pid file naming another process kills nothing" || bad "front stop"
+# Leftover release Ollama TLS front LaunchAgent unload (#810)
+STUB_LCTL="$TMP/launchctl-stub"
+STUB_LOG="$TMP/launchctl.log"
+cat > "$STUB_LCTL" <<'SH'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "$STUB_LOG"
+case "$1" in
+  print) [ "${STUB_LOADED:-0}" = 1 ] && exit 0 || exit 1 ;;
+  bootout) exit 0 ;;
+esac
+exit 1
+SH
+chmod +x "$STUB_LCTL"
+export STUB_LOG
+LANE_LAUNCHCTL="$STUB_LCTL" STUB_LOADED=0 _lane_tls_unload_release_ollama_front 2>/dev/null
+! grep -q '^bootout ' "$STUB_LOG" 2>/dev/null \
+  && ok "front pre-unload: no-op when release LaunchAgent is absent" || bad "front pre-unload: unexpected bootout"
+: > "$STUB_LOG"
+LANE_LAUNCHCTL="$STUB_LCTL" STUB_LOADED=1 _lane_tls_unload_release_ollama_front 2>/dev/null
+grep -qx "bootout gui/$(id -u)/org.realityengine.ollama-tls-front" "$STUB_LOG" \
+  && ok "front pre-unload: boots out leftover release Ollama TLS front (#810)" || bad "front pre-unload: did not bootout"
 # OpenClaw's lane directory (localOpenClawStack#92): the layout its lib/lane-tls.sh reads.
 O="$RE_INSTANCE_STATE_DIR/openclaw/tls"
 lane_tls_openclaw 192.0.2.10 && [ "$LANE_TLS_OPENCLAW_DIR" = "$O" ] && ok "openclaw on: issued" || bad "openclaw on: issue"
@@ -126,6 +147,13 @@ lane_tls_openclaw 192.0.2.10 && [ "$LANE_TLS_OPENCLAW_DIR" = "$O" ] && ok "openc
   && ok "openclaw on: gateway/, browser/, ca.crt and ca.crl linked" || bad "openclaw on: layout"
 openssl x509 -in "$O/gateway/cert.pem" -noout -ext extendedKeyUsage 2>/dev/null | grep -q "TLS Web Client Authentication" \
   && ok "openclaw on: the gateway certificate also calls (the Ollama front, CDP)" || bad "openclaw on: gateway lacks clientAuth"
+# localLangChainStack's lane directory (#8): agent/, ca.crt, ca.crl.
+C="$RE_INSTANCE_STATE_DIR/langchain/tls"
+lane_tls_langchain 192.0.2.10 && [ "$LANE_TLS_LANGCHAIN_DIR" = "$C" ] && ok "langchain on: issued" || bad "langchain on: issue"
+[ -f "$C/agent/chain.pem" ] && [ -f "$C/agent/key.pem" ] && [ -L "$C/ca.crt" ] && [ -L "$C/ca.crl" ] \
+  && ok "langchain on: agent/, ca.crt and ca.crl linked" || bad "langchain on: layout"
+openssl x509 -in "$C/agent/cert.pem" -noout -ext extendedKeyUsage 2>/dev/null | grep -q "TLS Web Client Authentication" \
+  && ok "langchain on: agent certificate also calls (healthcheck, Ollama front)" || bad "langchain on: agent lacks clientAuth"
 B="$RE_INSTANCE_STATE_DIR/observability/tls"
 lane_tls_observability && [ "$LANE_TLS_OBS_DIR" = "$B" ] && ok "observability on: issued" || bad "observability on: issue"
 for svc in loki promtail prometheus grafana; do [ -f "$B/$svc/chain.pem" ] && [ -f "$B/$svc/key.pem" ] || bad "observability on: $svc/ missing"; done

@@ -47,10 +47,47 @@ def probe_instance(pe_url: str) -> dict[str, Any]:
     }
 
 
-def evaluate_stage(registry_path: Path, *, allow_unsupported: bool = False) -> dict[str, Any]:
+def probe_service(service_url: str) -> dict[str, Any]:
+    proc = subprocess.run(
+        [sys.executable, str(DRIVER), "--service-url", service_url],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    verdict = {0: "passed", 3: "unsupported"}.get(proc.returncode, "failed")
+    return {
+        "serviceUrl": service_url,
+        "exitCode": proc.returncode,
+        "status": verdict,
+        "output": (proc.stdout or proc.stderr or "").strip(),
+    }
+
+
+def load_service_urls(integrations_config: Path | None, explicit_urls: list[str]) -> dict[str, str]:
+    services: dict[str, str] = {}
+    if integrations_config and integrations_config.is_file():
+        cfg = json.loads(integrations_config.read_text(encoding="utf-8"))
+        agents = ((cfg.get("a2a") or {}).get("agents")) or {}
+        if isinstance(agents, dict):
+            for name, entry in agents.items():
+                if isinstance(entry, dict) and entry.get("url"):
+                    services[str(name)] = str(entry["url"])
+    for idx, url in enumerate(explicit_urls, start=1):
+        if url:
+            services[f"service-{idx}"] = url
+    return services
+
+
+def evaluate_stage(
+    registry_path: Path,
+    *,
+    allow_unsupported: bool = False,
+    service_urls: dict[str, str] | None = None,
+) -> dict[str, Any]:
     voters, followers = load_instances(registry_path)
     voter_results: dict[str, Any] = {}
     follower_results: dict[str, Any] = {}
+    service_results: dict[str, Any] = {}
 
     for inst in voters:
         fid = str(inst.get("id") or "unknown")
@@ -70,10 +107,14 @@ def evaluate_stage(registry_path: Path, *, allow_unsupported: bool = False) -> d
         )
         follower_results[fid] = res
 
+    for sname, surl in (service_urls or {}).items():
+        service_results[sname] = probe_service(surl)
+
     voter_statuses = [v["status"] for v in voter_results.values()]
+    services_ok = all(s["status"] == "passed" for s in service_results.values())
     if not voter_results:
         overall = "skipped"
-    elif all(s == "passed" for s in voter_statuses):
+    elif all(s == "passed" for s in voter_statuses) and services_ok:
         overall = "passed"
     elif allow_unsupported and all(s == "unsupported" for s in voter_statuses):
         overall = "unsupported"
@@ -86,6 +127,7 @@ def evaluate_stage(registry_path: Path, *, allow_unsupported: bool = False) -> d
         "status": overall,
         "voters": voter_results,
         "followers": follower_results,
+        "services": service_results,
     }
 
 
@@ -93,6 +135,8 @@ def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--registry", type=Path, required=True, help="Instance registry JSON file")
     parser.add_argument("--out", type=Path, help="Output report JSON path")
+    parser.add_argument("--service-url", action="append", default=[], help="Compatible A2A service URL to probe")
+    parser.add_argument("--integrations-config", type=Path, help="Optional integrations.json declaring a2a.agents")
     parser.add_argument(
         "--allow-unsupported",
         action="store_true",
@@ -100,7 +144,12 @@ def main(argv: list[str]) -> int:
     )
     args = parser.parse_args(argv)
 
-    report = evaluate_stage(args.registry, allow_unsupported=args.allow_unsupported)
+    services = load_service_urls(args.integrations_config, args.service_url)
+    report = evaluate_stage(
+        args.registry,
+        allow_unsupported=args.allow_unsupported,
+        service_urls=services,
+    )
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

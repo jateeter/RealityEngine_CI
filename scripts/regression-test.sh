@@ -156,6 +156,10 @@ REPOS=(
   # release-v0.0.2 (docs/ReleaseRoadmap.md). Pinned on every lane like the two
   # above; its lifecycle tests need only Node, its images need Docker.
   localAssetStorageStack
+  # The A2A LangGraph/LangChain agent stack (replaces localOpenClawStack in
+  # release-v0.0.3, #847, A13/A14). Pinned on every lane; stdlib dep/licence
+  # checks run everywhere, full container image + unit tests run on the local lane.
+  localLangChainStack
 )
 
 usage() {
@@ -1421,6 +1425,31 @@ build_repos() {
       "asset storage image builds need Docker; hosted lane runs the lifecycle tests only"
     log "SKIP asset storage images — hosted profile"
   fi
+  # localLangChainStack (#847, A13/A14): test_check_deps uses only Python stdlib
+  # and runs on both lanes; the container build (running check_deps --bom) and
+  # full unittest suite run when Docker is available on the local lane.
+  if repo_present "localLangChainStack"; then
+    run_repo_cmd "localLangChainStack" "build" "test-langchain-deps" bash -lc \
+      "cd '$(repo_root localLangChainStack)' && python3 -m unittest -v test_check_deps"
+  else
+    write_skip_report "test-langchain-deps-skipped.json" \
+      "localLangChainStack is not checked out on this lane; nothing to test"
+    log "SKIP LangChain dependency tests — localLangChainStack not checked out"
+  fi
+  if [ "$LOCAL_LANE" = true ] && repo_present "localLangChainStack"; then
+    run_repo_cmd "localLangChainStack" "build" "build-langchain-image" bash -lc \
+      "cd '$(repo_root localLangChainStack)' && docker build -q -t re-regression/langchain-agent ."
+    run_repo_cmd "localLangChainStack" "build" "test-langchain-unit" bash -lc \
+      "docker run --rm -e PYTHONPATH=/work -v '$(repo_root localLangChainStack):/work:ro' -v '$(repo_root RealityEngine_Machines):/RealityEngine_Machines:ro' -v '$(repo_root RealityEngine_CI)/conformance/a2a:/conformance_a2a:ro' -w /work --entrypoint python re-regression/langchain-agent -m unittest discover -s /work -p 'test_*.py' -v"
+  elif [ "$LOCAL_LANE" = true ]; then
+    write_skip_report "build-langchain-image-skipped.json" \
+      "localLangChainStack is not checked out on this lane; nothing to build"
+    log "SKIP LangChain image — localLangChainStack not checked out"
+  else
+    write_skip_report "build-langchain-image-skipped.json" \
+      "LangChain image build needs Docker; hosted lane runs test_check_deps only"
+    log "SKIP LangChain image — hosted profile"
+  fi
   # Build only what this lane can actually start. The hosted profile *refuses*
   # --local-ai and --openclaw (see the profile block above), so building their
   # images buys no coverage — it only widens the blast radius. On 2026-08-15 a
@@ -2556,7 +2585,7 @@ run_healthkit_bridge() {
   # own bridge token, and PIM's device listener (PIM#91) for the mirror, with
   # PIM's loopback API as the owner's side. The phone trusts the release lane's
   # CA, which the install adopted (containerized_release_ca).
-  local pim_env=()
+  local pim_env=() pim_token=""
   if [ "$CONTAINERIZED" = true ]; then
     local install="$RUN_DIR/install" lan port pim_port device_port
     lan="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("host", ""))' "$REGISTRY_FILE" 2>/dev/null)"
@@ -2572,7 +2601,8 @@ run_healthkit_bridge() {
     pim_port="$(sed -n 's/^RE_PORT_PIM=//p' "$install/.env" | tail -1)"
     device_port="$(sed -n 's/^RE_PORT_PIM_DEVICE=//p' "$install/.env" | tail -1)"
     if [ "${RE_TLS:-on}" = on ] && [ -n "$device_port" ]; then
-      pim_env=(PIM_BASE_URL="https://$lan:$device_port" PIM_OWNER_URL="https://localhost:${pim_port:-8090}" PIM_TOKEN="$token")
+      pim_env=(PIM_BASE_URL="https://$lan:$device_port" PIM_OWNER_URL="https://localhost:${pim_port:-8090}")
+      pim_token="$token"
       log "HealthKit bridge: the mirror from the phone through PIM's device listener at https://$lan:$device_port"
     else
       log "HealthKit bridge: the install has no PIM device listener (TLS off); PE ingest only"
@@ -2580,9 +2610,20 @@ run_healthkit_bridge() {
   fi
 
   log "HealthKit bridge on $iphone against $pe_url"
-  run_cmd "healthkit-bridge-device" \
-    env PE_BASE_URL="$pe_url" HEALTHKIT_BRIDGE_TOKEN="$token" DEVELOPMENT_TEAM="$team" "${pim_env[@]}" \
-    bash "$bridge/scripts/e2e_device.sh"
+  local rc=0
+  (
+    export HEALTHKIT_BRIDGE_TOKEN="$token"
+    [ -n "$pim_token" ] && export PIM_TOKEN="$pim_token"
+    run_cmd "healthkit-bridge-device" \
+      env PE_BASE_URL="$pe_url" DEVELOPMENT_TEAM="$team" "${pim_env[@]}" \
+      bash "$bridge/scripts/e2e_device.sh"
+  ) || rc=$?
+  if [ -n "$token" ] && [ -n "${LOG_DIR:-}" ] && [ -f "$LOG_DIR/healthkit-bridge-device.log" ] && \
+     grep -Fq "$token" "$LOG_DIR/healthkit-bridge-device.log" 2>/dev/null; then
+    log "HealthKit bridge: ERROR — bridge token leaked into $LOG_DIR/healthkit-bridge-device.log"
+    return 1
+  fi
+  return "$rc"
 }
 
 # The asset workflow (localAssetStorageStack ROADMAP phase 11, RealityEngine_CI#715):
@@ -2882,9 +2923,9 @@ Path(sys.argv[1]).write_text(json.dumps({"status": "skipped", "reason": "no runn
 PYEOF
     return 0
   fi
-  run_cmd "acs-a2a" python3 "$ci/scripts/regression-acs-a2a.py" \
-    --registry "$REGISTRY_FILE" \
-    --out "$REPORT_DIR/acs-a2a.json"
+  local acs_args=("--registry" "$REGISTRY_FILE" "--out" "$REPORT_DIR/acs-a2a.json")
+  [ -f "$ci/config/integrations.json" ] && acs_args+=("--integrations-config" "$ci/config/integrations.json")
+  run_cmd "acs-a2a" python3 "$ci/scripts/regression-acs-a2a.py" "${acs_args[@]}"
 }
 
 generate_regression_report() {

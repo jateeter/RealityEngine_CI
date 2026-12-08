@@ -2,7 +2,7 @@
 # Dockerfile referenced from: ../RealityEngine_CI/docker/scala/Dockerfile
 #
 # ── Stage 1: Build ─────────────────────────────────────────────────────────
-FROM sbtscala/scala-sbt:eclipse-temurin-25.0.5_8_2.x AS build
+FROM sbtscala/scala-sbt:eclipse-temurin-27.0.1.0_2.x AS build
 
 WORKDIR /build
 
