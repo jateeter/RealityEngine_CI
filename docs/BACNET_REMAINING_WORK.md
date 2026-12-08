@@ -1,5 +1,11 @@
 # BACnet remaining work for V0.0.4
 
+## Current owner scope — 8 December 2026
+
+**BACnet is the working surrogate for FSGIM coverage.** Formal FSGIM specification access is not a prerequisite for current implementation or qualification. The fork's source-pinned `integration/realityengine/fsgim-surrogate-policy.json` defines actual BACnet object/property identifiers and explicit asset families. Qualify their models, attributes and Source/actuation/readback behavior; do not claim full family coverage from generic scalar objects or formal FSGIM equivalence without evidence. Retain applicable OPC UA DI and BEDES/BuildingSync mappings.
+
+The earlier live-specialist hold text below is historical. Later owner direction authorizes specialist capability integration through MCP/A2A; live endpoint/identity, scoped roles, independent authority and certification remain qualification gates. Scripted BACnet callers do not themselves qualify live specialists. BACnet-only recovery remains explicitly authorized; unrelated durability is not expanded.
+
 This reconciles the fork's BNS01–BNS12 backlog with the verified operational
 loop. It is a delivery workplan, not a standards-compliance or admission claim.
 The authoritative backlog and formal BSAC dispositions remain in
@@ -35,11 +41,13 @@ acknowledges the original intent without repeating the effect. These are compone
 fixtures with the existing isolated C++ PE, not universe-service or all-engine
 qualification. Failed setup/watchdog attempts are retained with passing reruns.
 
-**Next: finish managed operating-service integration and recovery fault coverage.**
-The tested Python service is not yet wired into native universe start/stop. Add
-operator configuration/readiness/stop contracts and exercise crash boundaries
-before model commit and around acknowledgement, missing/corrupt-state refusal,
-partial startup and explicit owner reconciliation of unapplied reservations.
+**Next: complete native-universe cold-start, broader fault coverage and asset models using the BACnet surrogate.**
+The branch now provides explicit managed operator run/status/stop and universe lifecycle hooks,
+with owner/session-bound stop and confirmed Source retirement. Direct helper tests use an
+isolated configured PE; full native-universe cold-start and PE-to-RE/all-engine qualification
+remain separate. Signed owner resolution of unapplied reservations and abrupt model
+commit/ACK boundary tests are implemented; remaining multi-store/corruption/partial-start
+fault combinations require further qualification.
 Then complete asset/function models and required current-source engine proof.
 
 ## Remaining deliverables
@@ -50,7 +58,7 @@ Then complete asset/function models and required current-source engine proof.
 | Complete observation semantics | 05/06/08 | Per-property units/sign/scale/precision, quality/out-of-service behavior, device time versus receipt time, freshness/skew/epoch/reply integrity, deterministic counter and fault traces; decide polling/event/COV profiles explicitly |
 | Expand the behind-the-meter plant | 05/12 | Every applicable standards-defined asset/function mapped to an actual simulated model and BACnet representation: metering/PCC, loads, PV/DER/inverters, electrical and thermal storage, HVAC, EV/EVSE, transformers, switching/protection, controllers and schedules; independent per-asset and coupled numerical/state oracles |
 | Qualify operating modes | 05/08/12 | Connected, island, restoration, scheduling and demand-response workflows with explicit protection and feasibility limits; failure/readback evidence for each supported operation |
-| Integrate managed universe lifecycle | 07/09 | Start/readiness/stop contracts for owned plant and collector, explicit service endpoints and integration config, no stopping external providers or deleting their state, bounded partial-start teardown; `--bacnet` currently selects/describes a provider rather than starting the full plant |
+| Integrate managed universe lifecycle | 07/09 | Start/readiness/stop contracts for owned plant and collector, explicit service endpoints and integration config, no stopping external providers or deleting their state, bounded partial-start teardown; explicit `--bacnet-managed-config` now starts the owned isolated provider, while full cold-started universe/PE-to-RE qualification remains pending |
 | Verify actual runtime effects | 07/11 | Reviewed domain Source allocation and operating-service/native authority integration; actual PE-to-RE perception push and machine effects; fresh source-bound builds and BACnet-specific C++/LSP/Scala agreement plus required Rust/Go follower evidence, under CI policy |
 | Finish security and provenance | 01/02/04/08 | Pinned source/dependencies, per-file rights/SBOM/advisory dispositions, reproducible macOS/headless builds, full canonical transport profile, negative peer/CA/identity tests, revocation/rotation, hub failure/failover and source isolation; TLS 1.3 component checks alone do not close this work |
 | Package and accept V0.0.4 | 09/10 | Reproducible operations package, externally held secrets, operator procedures, source-pinned receipts, independent tested-head review and disposition of every BSAC01–BSAC14 case against its actual requirements |
@@ -63,10 +71,10 @@ numerical models. This workplan does not assert blanket equivalence among standa
 
 ## Explicit holds and dependencies
 
-- **Live specialists are on hold.** Define organizational roles/responsibilities,
-  decision rights and separation of duties before binding specialists. A2A and
-  bidirectional MCP choices remain unsettled. Existing scripted MCP tests do not
-  select the final agent integration architecture.
+- **Live specialist qualification remains incomplete.** Define organizational roles/responsibilities,
+  decision rights and separation of duties before binding specialists. MCP/A2A specialist integration is the owner-selected delivery path; exact
+  runtime bindings and bidirectional completion contracts still need evidence.
+  Existing scripted MCP tests do not qualify a live specialist.
 - **BACnet recovery is authorized.** The owner lifted that hold specifically for
   this integration. Persist committed simulated effects and trusted readback
   context, require fresh observations after restart, and never automatically

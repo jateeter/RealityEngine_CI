@@ -756,6 +756,12 @@ jobs:
         working-directory: RealityEngine_CI
         run: python3 scripts/tests/test-ifrs-native-observations.py
 
+      - name: Run BACnet provider ownership unit tests
+        working-directory: RealityEngine_CI
+        run: |
+          python3 scripts/tests/test-bacnet-provider.py
+          python3 scripts/tests/test-bacnet-operator.py
+
       - name: Run BACnet Source transport parser tests
         working-directory: RealityEngine_CI
         run: python3 scripts/tests/test-bacnet-source-client.py

@@ -102,3 +102,19 @@ binary. They do not establish every crash boundary, full asset coverage,
 current-source engine parity, universe lifecycle wiring or domain admission.
 BACnet recovery is specifically authorized; live specialists remain held until
 organizational responsibilities and the agent boundaries are defined.
+
+## Working coverage authority and recovery refinement
+
+Owner direction on 8 December 2026 selects BACnet as the surrogate for FSGIM asset/attribute coverage; formal FSGIM text does not block the present implementation. The fork records a source-pinned ten-family surrogate policy with explicit partial/native evidence dispositions. Full family qualification still requires executable models and correlated native observations/control/readback. No formal FSGIM equivalence is inferred.
+
+Recovery now adds signed owner abandonment for verified unapplied reservations, a permanent model-side fence on abandoned intent IDs, and tests at model commit, readback evidence and acknowledgement boundaries. Original consumed ledgers are retained, not reset or falsely acknowledged. No automatic replay or distributed atomic transaction is introduced. The missing-spec dependency is removed; actual runtime/model/security/acceptance evidence remains required.
+
+## Explicit managed operator and universe hooks
+
+`scripts/bacnet-service.py` offers `run --config`, `status --state --owner` and `stop --state --owner`. Configuration is a private, exact TEST_ONLY schema with a declared isolated native PE, pinned peer identities, canonical client/server TLS material, explicit manifest/build/state and an owner for reopen. State must be outside source checkouts. Status/stop use a private owner-bound Unix socket; no PID-file signalling or external-provider adoption is used. Readiness is live and stop requires a matching session-bound Source-retirement receipt. Stale status refuses.
+
+`startUniverse.sh --bacnet-managed-config=/private/provider.json` starts this explicitly configured provider through the integration configuration preparation path; set `BACNET_PYTHON` to the approved Python 3.15+ interpreter and explicitly provide `BACNET_CA_FILE`, `BACNET_CLIENT_CERT_FILE`, `BACNET_CLIENT_KEY_FILE` for caller discovery. `--bacnet-url` retains external attach-only behavior. Managed mode does not create/adopt a native PE or infer Source allocation: its configured owned isolated PE must already be available. This is not automatic accepted-domain activation. `stopUniverse.sh` asks only the recorded owner/session to stop before engine shutdown, while the PE can confirm Source retirement. A startup-failure trap cleans only a managed provider started by that invocation.
+
+The same start/stop helpers are exercised against actual native SC and an isolated PE, including foreign-owner refusal and exact retirement. A full cold-started multi-engine universe with PE-to-RE perception remains to be qualified. Three-engine general regression is not a substitute for BACnet-specific proof. Private operator configs, keys and mutable state are not committed.
+
+For unapplied reservations, the owner first obtains `RecoveryJournal.reconciliation_snapshot(intent_id)`, independently signs an exact `OWNER_ABANDON_UNAPPLIED` decision with the held owner authority, and supplies it to `RecoverableControl.abandon_unapplied`. The decision binds owner, manifest, original context, applied-set digest, ledger state, peer, deadline and reason. This API is deliberately not exposed as a model-authorized MCP dispatch tool. A committed effect cannot be abandoned, old IDs remain fenced and no false ACK is created. Changed source/schema requires explicit owner migration or fresh state; old evidence is retained rather than silently reseeded.
