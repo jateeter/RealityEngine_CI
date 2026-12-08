@@ -19,3 +19,11 @@ Current domain work is the Machines status: complete-path boundary/refusal evide
 ## Persistence-publication validation finding
 
 The first CI#1010 publication run [47979904861](https://github.com/jateeter/RealityEngine_CI/actions/runs/47979904861) failed the transport guard on two newly merged Machines specialist test declarations. The shared-core lane was skipped, not passed. [Machines#505](https://github.com/jateeter/RealityEngine_Machines/pull/505) provides a scoped fixture/namespace-data correction without waiving or growing the guard baseline. [publication-findings.json](publication-findings.json) preserves the original diagnostic and failed-log digest; the public run is the cross-machine access path. The publication workflow must be validated again after the corrected source is available; the original failure is not relabeled as success.
+
+## BACnet PR1003 — source-pinned component progress, 8 December 2026
+
+[Component evidence](bacnet1003-component-evidence.json) preserves case names/results, exact runtime source and native binary pins, unit/lint scope, and the initial runner failure with its fix and reruns. Final runs passed 9 managed-service cases, 6 operator/universe-helper cases, 6 two-device fleet cases, 6 canonical profile probes and 6 native-topology lifecycle cases, with each enclosing 21 Source/control and 8 SC checks. These suites overlap; they are not dispositions of the domain's 43 integrated cases.
+
+BACnet is the owner-selected FSGIM working surrogate; formal specification access does not block implementation. The fork inventory marks actual native subsets and partial/pending families. Owner-signed abandonment preserves the consumed original ledger and permanently fences unapplied commands; fresh BACnet readback remains mandatory for committed effects. Explicit managed operator hooks enforce ownership and confirmed Source retirement. Full universe cold-start, actual PE-to-RE/all-engine behavior, complete models, broader fault qualification and live specialist certification remain open. The existing C++ PE binary is hashed, not freshly built.
+
+The earlier CI1010 publication finding remains historical; its repaired hosted run passed as recorded in the opening verification paragraph. It does not override this component's limits or AC01's OPEN requirements.
