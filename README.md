@@ -148,7 +148,7 @@ image finishes (#825); `tail -f ~/RealityEngine/install.log` shows it moving. It
    current release. Then it pulls whichever of the two models,
    `nemotron-3-nano:4b-mlx` and `embeddinggemma-2:270m`, Ollama doesn't
    already have.
-4. Installs Node 26.12.1 from nodejs.org, after checking the installer's
+4. Installs Node 26.15.0 from nodejs.org, after checking the installer's
    published sha256.
 5. Looks for OpenClaw first, wherever npm installed it. One at 2026.10.5 or
    later is kept, and a newer release is only mentioned. Otherwise it installs

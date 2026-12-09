@@ -50,7 +50,7 @@ esac
 EOF
 cat > "$BIN/node" <<'EOF'
 #!/bin/bash
-if [ "${1:-}" = "--version" ]; then echo "v${FAKE_NODE:-26.12.1}"; exit 0; fi
+if [ "${1:-}" = "--version" ]; then echo "v${FAKE_NODE:-26.15.0}"; exit 0; fi
 # An update (the npm stub) writes the new version here.
 [ -f "${1:-}" ] && { v="$(cat "${OC_UPDATED_FILE:-/nonexistent}" 2>/dev/null)"; echo "OpenClaw ${v:-${FAKE_OC:-2026.10.7}} (abc1234)"; exit 0; }
 exit 0
@@ -160,7 +160,7 @@ env FAKE_OLLAMA_API=0.40.20 FAKE_OC=2026.10.7 FAKE_NODE=25.6.1 RE_LATEST_OLLAMA=
 rc=$?
 set -e
 [ "$rc" -ne 0 ]; expect "OpenClaw on Node 25.6.1 fails" $?
-grep -q "26.12.1" "$T/c6.out"; expect "...and names the pinned version" $?
+grep -q "26.15.0" "$T/c6.out"; expect "...and names the pinned version" $?
 without_openclaw
 set +e
 env FAKE_OLLAMA_API=0.40.20 RE_LATEST_OLLAMA=0.40.20 RE_LATEST_OPENCLAW=2026.10.7 RE_HOST_UPDATE_ISSUES=0 \
@@ -171,7 +171,7 @@ set -e
 
 # ── 7. --json is what the regression manifest embeds ─────────────────────────
 js="$(FAKE_OLLAMA_API=0.40.20 RE_LATEST_OLLAMA=0.40.20 RE_LATEST_OPENCLAW=2026.10.7 REALITYENGINE_DIR="$T/c7" PATH="$BIN:$SYS" /bin/bash "$CLI" host-check --json 2>/dev/null)"
-printf '%s' "$js" | python3 -I -c 'import json,sys; d=json.load(sys.stdin); assert d["ollama"]["installed"]=="0.40.20" and d["node"]["required"]=="26.12.1"'
+printf '%s' "$js" | python3 -I -c 'import json,sys; d=json.load(sys.stdin); assert d["ollama"]["installed"]=="0.40.20" and d["node"]["required"]=="26.15.0"'
 expect "host-check --json is valid and carries the versions" $?
 
 # ── 8. the runner of a model: loaded beats declared, declared is labelled ────
