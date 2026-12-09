@@ -60,6 +60,12 @@ import instance_uuids  # noqa: E402
 import jcs  # noqa: E402
 import kline_archive  # noqa: E402
 import kline_restart  # noqa: E402
+from voting_set import VOTING_RUNTIMES  # noqa: E402
+
+# Each voter's sibling repository, where its replica is launched from (CI#839).
+RUNTIME_REPOS = {"cpp": "RealityEngine_CPP", "lsp": "RealityEngine_LSP", "scala": "RealityEngine_Scala",
+                 "rust": "RealityEngine_Rust", "go": "RealityEngine_GO"}
+assert set(RUNTIME_REPOS) == set(VOTING_RUNTIMES), "a voter without a repository"
 
 CI = Path(__file__).resolve().parents[1]
 # A replica is wired to nothing live: none of these reach it.
@@ -400,11 +406,10 @@ def mark_stopped(name: str) -> Path:
 def cmd_up(args: argparse.Namespace) -> int:
     import re_tls  # noqa: E402
     re_tls.install_lane_opener()
-    # A sandbox is three replicas, one per voting runtime, from one bundle (#935): the
+    # A sandbox is one replica per voting runtime, from one bundle (#935): the
     # replica's runtime need not be its source's.
     runtime = getattr(args, "runtime", None) or instance_of(load_registry(args.registry), args.source)["runtime"]
-    repo = Path(args.repo) if args.repo else CI.parent / {"cpp": "RealityEngine_CPP", "lsp": "RealityEngine_LSP",
-                                                          "scala": "RealityEngine_Scala"}[runtime]
+    repo = Path(args.repo) if args.repo else CI.parent / RUNTIME_REPOS[runtime]
     # No replica of a stale artifact (scripts/verify-build-provenance.py, as startUniverse.sh
     # checks before a spawn). An explicit --repo is the caller's to vouch for: the
     # regression harness checks its own worktrees. Override: RE_SKIP_PROVENANCE=1.
@@ -644,7 +649,7 @@ def main() -> int:
     u.add_argument("--from", dest="source", required=True); u.add_argument("--bundle", required=True)
     u.add_argument("--corpus", help="the machines/ directory the source booted from; its siblings (schemas, "
                    "domains) are linked beside the cloned corpus")
-    u.add_argument("--runtime", choices=("cpp", "lsp", "scala"), help="the replica's runtime (default: the source's)")
+    u.add_argument("--runtime", choices=VOTING_RUNTIMES, help="the replica's runtime (default: the source's)")
     u.add_argument("--repo"); u.add_argument("--name"); u.set_defaults(func=cmd_up)
     r = sub.add_parser("replay"); r.add_argument("--name", required=True)
     r.add_argument("--kline", action="append"); r.add_argument("--sample", type=int, default=8)

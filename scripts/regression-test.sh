@@ -2171,6 +2171,8 @@ run_snapshots() {
     --repo "cpp=$(repo_root RealityEngine_CPP)" \
     --repo "lsp=$(repo_root RealityEngine_LSP)" \
     --repo "scala=$(repo_root RealityEngine_Scala)" \
+    --repo "rust=$(repo_root RealityEngine_Rust)" \
+    --repo "go=$(repo_root RealityEngine_GO)" \
     --out "$REPORT_DIR/snapshots.json"
 }
 
@@ -2234,6 +2236,8 @@ run_sandbox() {
     --repo "cpp=$(repo_root RealityEngine_CPP)" \
     --repo "lsp=$(repo_root RealityEngine_LSP)" \
     --repo "scala=$(repo_root RealityEngine_Scala)" \
+    --repo "rust=$(repo_root RealityEngine_Rust)" \
+    --repo "go=$(repo_root RealityEngine_GO)" \
     --out "$REPORT_DIR/sandbox.json"
 }
 
@@ -2259,6 +2263,8 @@ run_kline_boundaries() {
     --repo "cpp=$(repo_root RealityEngine_CPP)" \
     --repo "lsp=$(repo_root RealityEngine_LSP)" \
     --repo "scala=$(repo_root RealityEngine_Scala)" \
+    --repo "rust=$(repo_root RealityEngine_Rust)" \
+    --repo "go=$(repo_root RealityEngine_GO)" \
     --out "$REPORT_DIR/kline-boundaries.json"
 }
 
