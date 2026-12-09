@@ -761,6 +761,7 @@ jobs:
         run: |
           python3 scripts/tests/test-bacnet-provider.py
           python3 scripts/tests/test-bacnet-operator.py
+          python3 scripts/tests/test-energy-advisory-coupling.py
 
       - name: Run BACnet Source transport parser tests
         working-directory: RealityEngine_CI
