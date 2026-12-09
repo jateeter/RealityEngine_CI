@@ -33,7 +33,7 @@ mkdir -p "$OPT/ci/mcp/src" && cp "$CI_DIR/mcp/src/lane-tls.js" "$OPT/ci/mcp/src/
 cp "$CI_DIR/scripts/bridge-metrics-exporter.mjs" "$OPT/ci/scripts/"
 # realityengine sandbox (#605): CI's sandbox code and its imports.
 cp "$CI_DIR/scripts/sandbox.py" "$OPT/ci/scripts/"
-cp "$CI_DIR"/scripts/lib/{jcs.py,kline_archive.py,kline_restart.py,re_tls.py} "$OPT/ci/scripts/lib/"
+cp "$CI_DIR"/scripts/lib/{jcs.py,kline_archive.py,kline_restart.py,re_tls.py,voting_set.py} "$OPT/ci/scripts/lib/"
 cp "$CI_DIR"/config/{integrations.example.json,loki-config.yml,grafana-datasources.yml,grafana-dashboards.yml} "$OPT/ci/config/"
 cp -R "$CI_DIR/config/dashboards" "$OPT/ci/config/dashboards"
 # localAssetStorageStack's files (the init image's `assets` build context).

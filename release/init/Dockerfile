@@ -29,7 +29,7 @@ COPY config/transport-profile.json config/prometheus-web.lane.yml config/prometh
 COPY scripts/bridge-metrics-exporter.mjs /opt/ci/scripts/
 # `realityengine sandbox` (#605): CI's own sandbox code, unchanged, and what it imports.
 COPY scripts/sandbox.py /opt/ci/scripts/
-COPY scripts/lib/jcs.py scripts/lib/kline_archive.py scripts/lib/kline_restart.py scripts/lib/re_tls.py \
+COPY scripts/lib/jcs.py scripts/lib/kline_archive.py scripts/lib/kline_restart.py scripts/lib/re_tls.py scripts/lib/voting_set.py \
      /opt/ci/scripts/lib/
 COPY mcp/src/lane-tls.js /opt/ci/mcp/src/
 COPY config/integrations.example.json config/loki-config.yml config/grafana-datasources.yml \
