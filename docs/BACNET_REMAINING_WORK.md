@@ -48,7 +48,7 @@ isolated configured PE; full native-universe cold-start and PE-to-RE/all-engine 
 remain separate. Signed owner resolution of unapplied reservations and abrupt model
 commit/ACK boundary tests are implemented; remaining multi-store/corruption/partial-start
 fault combinations require further qualification.
-All sixteen declared nominal asset models and their explicit templates are now implemented and independently checked. The all-assets native lane qualifies 49 observations and scripted model effects; remaining wider functions, operating modes, per-asset MCP/A2A adapters and current-source engine proof still require evidence.
+All sixteen declared nominal asset models and their explicit templates are now implemented and independently checked. The all-assets native lane qualifies 49 observations and scripted model effects; remaining wider functions, operating modes, per-asset MCP adapters and a signature-preserving existing-gateway task mapping now have bounded native evidence. Full A2A/live-specialist integration, wider operating modes and current-source engine proof remain open.
 
 ## Remaining deliverables
 

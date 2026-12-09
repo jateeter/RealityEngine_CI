@@ -34,12 +34,17 @@ class _ObservedFleet:
 
 class ProviderService:
     def __init__(self,manifest,build,directory,openssl,pe,peer_sha256,intent_factory,
-                 *,create=False,expected_owner=None):
+                 *,create=False,expected_owner=None,control_profile=None):
         from durable_plant import DurablePlant,private_file
         from provisioning import validate_manifest,manifest_sha256,SourceFleet,device_rows
         from source_enrollment import SourceEnrollment
         from readback_recovery import RecoveryJournal,RecoverableControl
         from bacnet_source_client import rpm_reader
+        if control_profile not in (None,'PER_ASSET_NOMINAL_V1'):raise ValueError('Unknown explicit BACnet control profile')
+        self.policy=None
+        if control_profile is not None:
+            from capability_policy import CapabilityPolicy
+            self.policy=CapabilityPolicy(manifest)
         self.manifest=validate_manifest(manifest);self.root=Path(directory).absolute()
         if create:self.root.mkdir(mode=0o700,parents=False,exist_ok=False)
         self.native=None;self.fleet=None;self.threads=[];self.server=None;self.errors=[]
@@ -50,11 +55,13 @@ class ProviderService:
             self.owner=self.native.identity['ownerId']
             config={'ownerId':self.owner,'manifestSHA256':manifest_sha256(self.manifest),
                     'pePeerSHA256':pe.expected_peer_sha256,'controlPeerSHA256':peer_sha256}
+            if self.policy is not None:config['controlPolicySHA256']=self.policy.sha256
             if create:
                 for name in ('authority','actuator'):atomic(self.root/(name+'.key'),os.urandom(32))
                 for name in ('authority','actuator'):config[name+'KeySHA256']=hashlib.sha256((self.root/(name+'.key')).read_bytes()).hexdigest()
                 atomic(self.root/'provider-identity.json',json.dumps(config,sort_keys=True).encode())
             stored=private_json(self.root/'provider-identity.json')
+            if stored.get('controlPolicySHA256')!=config.get('controlPolicySHA256'):raise ValueError('Existing control profile differs; no automatic authority migration')
             for key,value in config.items():
                 if stored.get(key)!=value:raise ValueError('Provider owner/PE/control binding differs')
             keys=[]
@@ -75,7 +82,8 @@ class ProviderService:
             prefix=self.manifest['runId']+'.'
             self.control=RecoverableControl(self.bridge,self.model,self.lock,self.publish,self.journal,
                                             keys[0],keys[1],peer_sha256,
-                                            prefix+'battery.active_power_kw',prefix+'pcc.net_import_kw')
+                                            prefix+'battery.active_power_kw',prefix+'pcc.net_import_kw',
+                                            **({'policy':self.policy} if self.policy is not None else {}))
             self.ready=False
             ticker=threading.Thread(target=self._tick,daemon=True)
             self.threads.append(ticker);ticker.start()
@@ -90,7 +98,12 @@ class ProviderService:
             self.close();raise
 
     def _reader(self):
-        return self.rpm_reader(self.native.build/'bacrpm',self.native.environment('source-observer'),self.native.root)
+        native=self.rpm_reader(self.native.build/'bacrpm',self.native.environment('source-observer'),self.native.root)
+        def read(device,points):
+            values={}
+            for offset in range(0,len(points),4):values.update(native(device,points[offset:offset+4]))
+            return values
+        return read
 
     def publish(self):
         with self.lock:

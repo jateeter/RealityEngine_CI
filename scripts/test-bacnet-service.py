@@ -208,6 +208,7 @@ def exercise_operator(*,repo,build,output,environment,pe,tls_material,machines):
             # Exercise the same helpers called by startUniverse/stopUniverse,
             # against this explicitly owned isolated PE, not an accepted domain.
             cfg['state']=str(output/'universe-managed-provider')
+            cfg['controlProfile']='PER_ASSET_NOMINAL_V1'
             path=output/'universe-managed-config.json';path.write_text(json.dumps(cfg));path.chmod(0o600)
             receipt=output/'universe-ownership'/'provider.json'
             client=tls_material('scripted-agent')
@@ -223,6 +224,10 @@ def exercise_operator(*,repo,build,output,environment,pe,tls_material,machines):
             ownership=json.loads(receipt.read_text())
             if ownership['phase']!='READY':raise ValueError('Universe did not record provider readiness')
             results.append({'case':'UNIVERSE_MANAGED_HELPER_STARTS_AND_PROBES_OWNED_PROVIDER','result':'PASS'})
+            from capability_policy import CapabilityPolicy
+            binding=json.loads((Path(cfg['state'])/'provider-identity.json').read_text())
+            if binding.get('controlPolicySHA256')!=CapabilityPolicy(manifest).sha256:raise ValueError('Explicit managed profile not durably bound')
+            results.append({'case':'MANAGED_PER_ASSET_PROFILE_POLICY_DURABLY_BOUND','result':'PASS'})
             foreign={**ownership,'ownerId':'foreign-owner'};fake=receipt.parent/'foreign.json'
             fake.write_text(json.dumps(foreign));fake.chmod(0o600)
             rejected=subprocess.run([sys.executable,str(CI/'scripts/lib/bacnet_universe.py'),'stop','--receipt',str(fake)],
@@ -237,13 +242,19 @@ def exercise_operator(*,repo,build,output,environment,pe,tls_material,machines):
             if (stop.returncode or json.loads(receipt.read_text())['phase']!='STOPPED'
                     or pe('GET','/api/sources')['sources']!=baseline):raise ValueError('Universe stop retirement not confirmed')
             results.append({'case':'UNIVERSE_STOP_CONFIRMS_EXACT_OWNED_SOURCE_RETIREMENT','result':'PASS'})
+            downgrade={k:v for k,v in cfg.items() if k!='controlProfile'}
+            downgrade.update(create=False,owner=ownership['ownerId'])
+            downgrade_path=output/'operator-downgrade-config.json';downgrade_path.write_text(json.dumps(downgrade));downgrade_path.chmod(0o600)
+            denied=subprocess.run([*base,'run','--config',str(downgrade_path)],capture_output=True,text=True,timeout=30)
+            if denied.returncode==0 or 'Existing control profile differs' not in denied.stderr or pe('GET','/api/sources')['sources']!=baseline:raise ValueError('Existing control policy silently downgraded or touched Sources')
+            results.append({'case':'MANAGED_CONTROL_PROFILE_DOWNGRADE_REFUSED_WITHOUT_SOURCE_EFFECT','result':'PASS'})
 
         finally:
             receipt=output/'universe-ownership'/'provider.json'
             if receipt.exists() and json.loads(receipt.read_text()).get('phase')=='READY':
                 subprocess.run([sys.executable,str(CI/'scripts/lib/bacnet_universe.py'),'stop','--receipt',str(receipt)],capture_output=True,text=True,timeout=60)
             if child and child.poll() is None:child.terminate();child.wait(timeout=45)
-            report={'kind':'ACTUAL_NATIVE_BACNET_OPERATOR_LIFECYCLE','passed':len(results)==6,
+            report={'kind':'ACTUAL_NATIVE_BACNET_OPERATOR_LIFECYCLE','passed':len(results)==8,
                     'results':results,'domainAdmission':False,'allEngineQualification':False,'liveSpecialists':False}
             (output/'operator-report.json').write_text(json.dumps(report,indent=2)+'\n')
     if not report['passed']:raise ValueError('Operator lifecycle incomplete')
