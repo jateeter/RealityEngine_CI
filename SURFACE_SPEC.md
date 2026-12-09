@@ -1,7 +1,7 @@
 # RealityEngine Canonical Surface Specification
 
-**Version:** 1.3.0  
-**Date:** 2026-12-03  
+**Version:** 1.4.0  
+**Date:** 2026-12-09  
 **Scope:** All production runtimes — CPP, LSP, Scala, and the TypeScript PE
 
 **This file is the single master.** It lives here, in `RealityEngine_CI`, and
@@ -2451,6 +2451,24 @@ Generators emitting range text render the last cell, not the exclusive bound.
 | Method | Path | CPP | LSP | Scala |
 |--------|------|-----|-----|-------|
 | GET | `/api/governance/route` | ✓ | ✓ | ✓ |
+
+### Semantic Audit *(1.4.0)*
+
+| Method | Path | CPP | LSP | Scala |
+|--------|------|-----|-----|-------|
+| GET | `/api/audit/semantics` | ✓ | ✓ | ✓ |
+
+The `re:SequenceObservation` trail: record shapes, IRI construction, the
+ring buffer and the default `limit` are `docs/SEMANTIC_AUDIT_CONTRACT.md`
+(milestone M5), which is authoritative for them. An empty trail is `200` with
+`{ "records": [], "count": 0 }`, never `404`. `POST /api/engine/reset` keeps
+the trail unless `clearAudit` asks, and reports `auditCleared`.
+
+C++, LSP and Scala served this route before 1.4.0 without it being listed
+here, so the runtimes that vendor this file's route tables (Rust, Go) did not
+know it existed: Go's router refuses a route the specification does not
+define, and the first five-voter universe found it 404 on both
+(RealityEngine_CI#839, RealityEngine_Rust#114, RealityEngine_GO#66).
 
 ### Demos
 

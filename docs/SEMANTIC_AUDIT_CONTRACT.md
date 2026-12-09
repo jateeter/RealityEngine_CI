@@ -1,10 +1,11 @@
 # Semantic Audit Contract (roadmap milestone M5)
 
-Last reviewed: 2026-07-29
+Last reviewed: 2026-12-09
 
 Single source of truth for the audit records emitted by the PE→RE→PE cycle
-and the HTTP surface that exposes them, across the C++, Lisp, Scala, and
-TypeScript runtimes. Record types correspond to the PROV-aligned classes in
+and the HTTP surface that exposes them, across the C++, Lisp, Scala, Rust,
+Go and TypeScript runtimes. The RE route is listed in `SURFACE_SPEC.md`
+(Semantic Audit, 1.4.0). Record types correspond to the PROV-aligned classes in
 `semantics/ontology/re-core.ttl` (`re:PerceptionEvent`,
 `re:SequenceObservation`, `re:DispatchRecord`); IRIs join runtime behavior to
 the generated machine ABoxes with no name matching.
