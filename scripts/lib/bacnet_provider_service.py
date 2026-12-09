@@ -39,10 +39,12 @@ class ProviderService:
         from provisioning import validate_manifest,manifest_sha256,SourceFleet,device_rows
         from source_enrollment import SourceEnrollment
         from readback_recovery import RecoveryJournal,RecoverableControl
-        from capability_policy import CapabilityPolicy,PROFILE
         from bacnet_source_client import rpm_reader
-        if control_profile not in (None,PROFILE):raise ValueError('Unknown explicit BACnet control profile')
-        self.policy=CapabilityPolicy(manifest) if control_profile==PROFILE else None
+        if control_profile not in (None,'PER_ASSET_NOMINAL_V1'):raise ValueError('Unknown explicit BACnet control profile')
+        self.policy=None
+        if control_profile is not None:
+            from capability_policy import CapabilityPolicy
+            self.policy=CapabilityPolicy(manifest)
         self.manifest=validate_manifest(manifest);self.root=Path(directory).absolute()
         if create:self.root.mkdir(mode=0o700,parents=False,exist_ok=False)
         self.native=None;self.fleet=None;self.threads=[];self.server=None;self.errors=[]
@@ -80,7 +82,8 @@ class ProviderService:
             prefix=self.manifest['runId']+'.'
             self.control=RecoverableControl(self.bridge,self.model,self.lock,self.publish,self.journal,
                                             keys[0],keys[1],peer_sha256,
-                                            prefix+'battery.active_power_kw',prefix+'pcc.net_import_kw',policy=self.policy)
+                                            prefix+'battery.active_power_kw',prefix+'pcc.net_import_kw',
+                                            **({'policy':self.policy} if self.policy is not None else {}))
             self.ready=False
             ticker=threading.Thread(target=self._tick,daemon=True)
             self.threads.append(ticker);ticker.start()
