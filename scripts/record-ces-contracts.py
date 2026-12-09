@@ -2,7 +2,7 @@
 """Record the CES output contract for every domain, from one corpus-composed run.
 
 A CES is a representation of a regular expression, so any difference between
-runtimes is a defect rather than variance, and the quorum is 3-of-3 — never a
+runtimes is a defect rather than variance, and the quorum is N-of-N — never a
 majority, and the largest cluster is not the answer (`docs/QUORUM_CONTRACT.md`
 §1).
 
@@ -59,6 +59,7 @@ from urllib import error, request
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR / "lib"))
+from voting_set import QUORUM_NAME, VOTING_RUNTIMES  # noqa: E402  (QUORUM_CONTRACT.md section 1)
 import re_tls  # noqa: E402
 re_tls.install_lane_opener()  # the lane CA and harness certificate when RE_TLS=on (#732)
 from registry_url import registry_url  # noqa: E402
@@ -313,7 +314,7 @@ def drive_corpus(instances: list[Json], steps: int | None, window_ms: int) -> Js
 
 def machine_verdict(histories: dict[str, dict[str, list[Json]]], order: list[str],
                     region: Json) -> Json:
-    """3-of-3 over one machine's committed output across the run."""
+    """N-of-N over one machine's committed output across the run."""
     committed = {rid: seed.project(histories[rid]["osre"], region) for rid in order}
 
     clusters: dict[str, list[str]] = {}
@@ -442,8 +443,8 @@ def main() -> int:
     args = ap.parse_args()
 
     instances = instances_from_registry(args.registry)
-    if len(instances) != 3:
-        print(f"FAIL quorum is 3-of-3; the instance registry lists {len(instances)} running")
+    if len(instances) != len(VOTING_RUNTIMES):
+        print(f"FAIL quorum is {QUORUM_NAME}; the instance registry lists {len(instances)} running")
         return 1
     order = sorted(i["id"] for i in instances)
 
@@ -624,7 +625,7 @@ def main() -> int:
         for entry in candidates.values():
             cand_counts[entry["verdict"]] = cand_counts.get(entry["verdict"], 0) + 1
         doc = {
-            "schemaVersion": "2.0.0", "scope": f"corpus:{args.corpus}", "quorum": "3-of-3",
+            "schemaVersion": "2.0.0", "scope": f"corpus:{args.corpus}", "quorum": QUORUM_NAME,
             "generatedBy": "scripts/record-ces-contracts.py",
             "stimulus": {
                 "model": "corpus-interned test sources (composed ISRESeed)",
@@ -658,7 +659,7 @@ def main() -> int:
             doc = {
                 "schemaVersion": "2.0.0",
                 "scope": f"domain:{domain}",
-                "quorum": "3-of-3",
+                "quorum": QUORUM_NAME,
                 "generatedBy": "scripts/record-ces-contracts.py",
                 "stimulus": {
                     "model": "corpus-interned test sources (composed ISRESeed)",

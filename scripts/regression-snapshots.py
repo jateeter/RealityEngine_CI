@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage `snapshots`: runtime snapshots, 3-of-3 (RealityEngine_CI#287, phase 2).
+"""Stage `snapshots`: runtime snapshots, N-of-N (RealityEngine_CI#287, phase 2).
 
 SURFACE_SPEC "K-lines and runtime snapshots": "The snapshot body", "Routes",
 "Acceptance (phase 2)". No runtime is a reference (docs/QUORUM_CONTRACT.md).
@@ -72,7 +72,7 @@ import instance_uuids  # noqa: E402
 import jcs  # noqa: E402
 import kline_restart  # noqa: E402
 
-VOTERS = ("cpp", "lsp", "scala")
+from voting_set import QUORUM_NAME, VOTING_RUNTIMES as VOTERS  # noqa: E402  (QUORUM_CONTRACT.md section 1)
 NOT_EVALUATED = ["store off: RE_SNAPSHOT_STORE=off is a boot setting; each engine's unit tests cover the store's modes"]
 
 
@@ -199,7 +199,7 @@ def run(vs: list[Voter], steps: int, report: dict) -> None:
     report["digests"] = digests
     for label, d in digests.items():
         vs[0].check(len(set(d.values())) == 1 and all(x.startswith("sha256:") for x in d.values()),
-                    f"digest, {label}: not equal 3-of-3 {d}")
+                    f"digest, {label}: not equal {QUORUM_NAME} {d}")
 
     # Round trip and cross-runtime: every source into every target.
     cross: dict[str, dict[str, bool]] = {}
@@ -287,7 +287,7 @@ def run(vs: list[Voter], steps: int, report: dict) -> None:
         v.check(r409 == 409 and names_both, f"a corpus mismatch answered {r409} {str(body409)[:120]}")
     report["refusals"] = refusals
 
-    # Nearest (#900): the same stored snapshots answer alike, 3-of-3. The third
+    # Nearest (#900): the same stored snapshots answer alike, N-of-N. The third
     # snapshot's state (span.to = last - 7) is the query, so it comes first.
     spans = ({}, {"from": last - 4, "to": last}, {"from": last - 9, "to": last - 7})
     nearest: dict[str, dict] = {}
@@ -497,7 +497,7 @@ def main() -> int:
     report: dict[str, Any] = {"stage": "snapshots", "issue": "RealityEngine_CI#287", "notEvaluated": NOT_EVALUATED}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     if missing:
-        report.update(result="not-applicable", reason=f"3-of-3 needs cpp, lsp and scala; this deployment lacks {', '.join(missing)}")
+        report.update(result="not-applicable", reason=f"{QUORUM_NAME} needs {', '.join(VOTERS)}; this deployment lacks {', '.join(missing)}")
         args.out.write_text(json.dumps(report, indent=2) + "\n")
         print(f"snapshots: SKIP {report['reason']}")
         return 0
@@ -518,7 +518,7 @@ def main() -> int:
     report["result"] = "pass" if not failures else "fail"
     args.out.write_text(json.dumps(report, indent=2) + "\n")
     for label, d in report.get("digests", {}).items():
-        print(f"  digest, {label}: {'equal 3-of-3' if len(set(d.values())) == 1 else d}")
+        print(f"  digest, {label}: {'equal ' + QUORUM_NAME if len(set(d.values())) == 1 else d}")
     for src, row in report.get("cross", {}).items():
         print(f"  restore from {src}: " + ", ".join(f"{dst} {'ok' if ok else 'DIFFERS'}" for dst, ok in row.items()))
     for src, row in report.get("recapture", {}).items():

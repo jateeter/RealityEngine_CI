@@ -127,7 +127,7 @@ def verify_instance_verdict(
 
 
 def mask_for_parity(value: Any) -> Any:
-    """Mask per-instance ephemeral fields for 3-of-3 parity comparison (§ 6.6 / § 8)."""
+    """Mask per-instance ephemeral fields for N-of-N parity comparison (§ 6.6 / § 8)."""
     cloned = copy.deepcopy(value)
     return _mask_inplace(cloned)
 

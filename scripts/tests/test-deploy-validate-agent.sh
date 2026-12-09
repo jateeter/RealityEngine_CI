@@ -48,8 +48,8 @@ check() { if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; rc=1; fi; }
 DEPLOY_FAILED=true; DEPLOY_TORE_DOWN=true; FAILS=(); SKIPS=()
 phase_health
 check "failed deploy files nothing in health" '[ ${#FAILS[@]} -eq 0 ]'
-check "failed deploy skips all 10 probes" '[ ${#SKIPS[@]} -eq 10 ]'
-check "each engine pair is skipped, against its runtime" 'for rt in scala cpp lsp; do printf "%s\n" "${SKIPS[@]}" | grep -q "^$rt:" || exit 1; done'
+check "failed deploy skips all 12 probes" '[ ${#SKIPS[@]} -eq 12 ]'
+check "each engine pair is skipped, against its runtime" 'for rt in scala cpp lsp rust go; do printf "%s\n" "${SKIPS[@]}" | grep -q "^$rt:" || exit 1; done'
 check "OpenClaw is skipped, not failed" 'printf "%s\n" "${SKIPS[@]}" | grep -q "^openclaw:"'
 
 # 2. Healthy deploy path: a genuinely down gateway is still a finding.
@@ -57,12 +57,12 @@ DEPLOY_FAILED=false; DEPLOY_TORE_DOWN=true; FAILS=(); SKIPS=()
 phase_health
 check "successful deploy still files a down gateway" 'printf "%s\n" "${FAILS[@]}" | grep -q "^openclaw:OpenClaw gateway unhealthy"'
 check "successful deploy still files localAI" 'printf "%s\n" "${FAILS[@]}" | grep -q "^localai:"'
-check "a down engine container is filed against its runtime" '[ "$(printf "%s\n" "${FAILS[@]}" | grep -cE "^(scala|cpp|lsp):")" -eq 6 ]'
+check "a down engine container is filed against its runtime" '[ "$(printf "%s\n" "${FAILS[@]}" | grep -cE "^(scala|cpp|lsp|rust|go):")" -eq 10 ]'
 
 # 3. No deploy this cycle (--restart-only / --no-deploy): probes run as before.
 DEPLOY_FAILED=false; DEPLOY_TORE_DOWN=false; FAILS=(); SKIPS=()
 phase_health
-check "no-deploy cycle still probes and files" '[ ${#FAILS[@]} -eq 13 ]'
+check "no-deploy cycle still probes and files" '[ ${#FAILS[@]} -eq 17 ]'
 
 # 4. Recurrence comment body: real newlines, no literal backslash-n.
 phase=health; note="docker logs openclaw-gateway"
@@ -99,7 +99,7 @@ poll() { return 0; }; curl() { return 0; }; PASSES=()
 phase_health
 check "health does not re-file the refusal" '[ ${#FAILS[@]} -eq 1 ]'
 check "health skips the four proxied probes" '[ ${#SKIPS[@]} -eq 4 ]'
-check "engine containers sit off the proxy and are still probed" '[ "$(printf "%s\n" "${PASSES[@]}" | grep -cE "^(scala|cpp|lsp):")" -eq 6 ]'
+check "engine containers sit off the proxy and are still probed" '[ "$(printf "%s\n" "${PASSES[@]}" | grep -cE "^(scala|cpp|lsp|rust|go):")" -eq 10 ]'
 check "stacks the deploy never touched are still probed" 'printf "%s\n" "${PASSES[@]}" | grep -q "^localai:" && printf "%s\n" "${PASSES[@]}" | grep -q "^openclaw:"'
 # 6b. RealityEngine_LSP#166 and localAIStack#136 (2026-10-24): the same
 #     refusal, but no Docker container is running and nothing answers. Each
@@ -109,13 +109,13 @@ docker() { [ "$1" = ps ] && { [ -n "${RUNNING:-}" ] && tr ' ' '\n' <<<"$RUNNING"
 RUNNING=""; FAILS=(); SKIPS=(); PASSES=()
 phase_health
 check "blocked lane, nothing running: health files nothing" '[ ${#FAILS[@]} -eq 0 ]'
-check "blocked lane, nothing running: all 13 probes skipped" '[ ${#SKIPS[@]} -eq 13 ]'
+check "blocked lane, nothing running: all 17 probes skipped" '[ ${#SKIPS[@]} -eq 17 ]'
 check "the issue's own probe is skipped against its runtime" 'printf "%s\n" "${SKIPS[@]}" | grep -qx "lsp:lsp RE container (:6601)"'
 # A container that is running and does not answer is still a finding.
 RUNNING="re-engine-lsp-re localai_api"; FAILS=(); SKIPS=()
 phase_health
 check "blocked lane, running but silent: filed against its runtime" '[ "${FAILS[*]}" = "lsp:lsp RE container unhealthy (:6601) localai:localAIStack API unhealthy (:4000)" ]'
-check "blocked lane, running but silent: the rest still skipped" '[ ${#SKIPS[@]} -eq 11 ]'
+check "blocked lane, running but silent: the rest still skipped" '[ ${#SKIPS[@]} -eq 15 ]'
 unset RUNNING
 
 # 7. The containerized restart after a torn-down, failed deploy cannot pass:
@@ -128,11 +128,11 @@ restart_repo_script() { RESTARTED+=("$1"); }
 DOCKER_LANE_BLOCKERS=""; OPENCLAW=yes; SKIPS=(); FAILS=()
 DEPLOY_FAILED=true; DEPLOY_TORE_DOWN=true
 phase_restart_matrix
-check "failed deploy skips the five compose restarts" '[ ${#SKIPS[@]} -eq 5 ] && [ ${#FAILS[@]} -eq 0 ]'
+check "failed deploy skips the seven compose restarts" '[ ${#SKIPS[@]} -eq 7 ] && [ ${#FAILS[@]} -eq 0 ]'
 check "failed deploy still restarts localAI and OpenClaw" '[ "${RESTARTED[*]}" = "localai openclaw" ]'
 DEPLOY_FAILED=false; RESTARTED=(); SKIPS=()
 phase_restart_matrix
-check "a successful deploy restarts all seven units" '[ "${RESTARTED[*]}" = "reality-engine manager scala cpp lsp localai openclaw" ] && [ ${#SKIPS[@]} -eq 0 ]'
+check "a successful deploy restarts all nine units" '[ "${RESTARTED[*]}" = "reality-engine manager scala cpp lsp rust go localai openclaw" ] && [ ${#SKIPS[@]} -eq 0 ]'
 
 # 8. OpenClaw restarts with the agent profile the deploy resolved. A bare
 #    start.sh defaults to `full`, so a regression deploy (15 agents) came back

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# engine-instance.sh: start or stop one follower instance in the running
+# engine-instance.sh: start or stop one Rust or Go instance in the running
 # universe and keep the published instance registry current (RealityEngine_CI#963).
 #
 # The launch hook. RealityEngine_Manager's Visualizer Settings call it to add a
@@ -9,10 +9,13 @@
 # is built and started by lib/follower-instance.sh, the same code the follower
 # lane (follower-conformance.sh) uses.
 #
-# A follower never votes (docs/QUORUM_CONTRACT.md section 1). It is registered
-# with "role": "follower", and every comparison drops it (lib/followers.py).
-# Voters are started and stopped with their universe (startUniverse.sh
-# --engines, stopUniverse.sh); this hook does not touch them.
+# Rust and Go are voters (owner, 2026-12-09, #839; docs/QUORUM_CONTRACT.md
+# section 1): an instance this hook starts is registered without a role, so
+# every comparison counts it and the quorum is N-of-N over all of them. A
+# runtime outside lib/voting_set.sh would be registered with "role":
+# "follower" and dropped by every comparison (lib/followers.py); none is today.
+# C++, LSP and Scala are started and stopped with their universe
+# (startUniverse.sh --engines, stopUniverse.sh); this hook does not touch them.
 #
 # Usage:
 #   scripts/engine-instance.sh add <rust|go> [--id ID] [--corpus DIR]
@@ -24,7 +27,7 @@
 #           ID defaults to the next free <runtime>-N. Ports follow the
 #           universe's allocation: free ports under --free-ports, otherwise the
 #           runtime's template (rust 5800/5801, go 5850/5851, +100 per index).
-#   remove  stops a follower this hook or --engines started, removes it from
+#   remove  stops a Rust or Go instance this hook or --engines started, removes it from
 #           the instance registry and, until release-v0.0.3, removes its K-line
 #           store (owner, 2026-12-02; --keep-klines keeps it).
 #   --json  prints one JSON object on stdout, {"ok": true, "instance": {...}} or
@@ -83,7 +86,7 @@ print(json.dumps(out))' "$status" "$message" "$instance"
 }
 
 case "$ACTION" in
-    add)    case "$TARGET" in rust|go) ;; cpp|lsp|scala) finish 2 "$TARGET is a voter; voters are started with their universe (startUniverse.sh --engines)" ;;
+    add)    case "$TARGET" in rust|go) ;; cpp|lsp|scala) finish 2 "$TARGET is started with its universe (startUniverse.sh --engines), not by this hook" ;;
                 *) finish 2 "add takes rust or go (got '${TARGET}')" ;; esac ;;
     remove) [ -n "$TARGET" ] || finish 2 "remove takes an instance id" ;;
     *)      finish 2 "usage: engine-instance.sh add <rust|go> [...] | remove <id> [...]" ;;
@@ -97,6 +100,8 @@ source "$CI_DIR/scripts/allocate-ports.sh"
 source "$LIB/lane-tls.sh"
 # shellcheck source=lib/follower-instance.sh
 source "$LIB/follower-instance.sh"
+# shellcheck source=lib/voting_set.sh
+source "$LIB/voting_set.sh"
 
 [ -f "$REGISTRY_FILE" ] || finish 3 "no instance registry at $REGISTRY_FILE; start a universe first"
 
@@ -129,11 +134,13 @@ field() {  # field KEY: a top-level field of the instance registry
 # --- remove -------------------------------------------------------------------
 if [ "$ACTION" = remove ]; then
     entry="$(registry_get "$TARGET")" || finish 1 "$TARGET is not in the instance registry"
-    read -r role uuid pids <<< "$(python3 -c 'import json,sys
+    read -r runtime uuid pids <<< "$(python3 -c 'import json,sys
 e = json.loads(sys.argv[1])
 pids = [e.get("pid_pe"), e.get("pid_re")] + list(e.get("pid_fronts") or [])
-print(e.get("role") or "voter", e.get("instance_uuid") or "-", ",".join(str(p) for p in pids if p))' "$entry")"
-    [ "$role" = follower ] || finish 1 "$TARGET is a voter; voters are stopped with their universe (stopUniverse.sh)"
+print(e.get("runtime") or "-", e.get("instance_uuid") or "-", ",".join(str(p) for p in pids if p))' "$entry")"
+    # This hook removes what it starts: Rust and Go. C++, LSP and Scala are
+    # stopped with their universe (stopUniverse.sh).
+    case "$runtime" in rust|go) ;; *) finish 1 "$TARGET ($runtime) is stopped with its universe (stopUniverse.sh), not by this hook" ;; esac
     say "stopping $TARGET"
     IFS=',' read -ra kill_pids <<< "$pids"
     follower_stop_pids ${kill_pids[@]+"${kill_pids[@]}"}
@@ -161,7 +168,8 @@ F_REPO="$(cd "$F_REPO" && pwd)"
 read -r VOTER_URL VOTER_SCHEME <<< "$(python3 -c 'import json,sys,urllib.parse
 v = [i for i in json.load(open(sys.argv[1])).get("instances", []) if i.get("role") != "follower" and i.get("re_url")]
 print(v[0]["re_url"].rstrip("/"), urllib.parse.urlsplit(v[0]["re_url"]).scheme) if v else print("- -")' "$REGISTRY_FILE")"
-[ "$VOTER_URL" != - ] || finish 3 "the instance registry lists no voting engine; a follower has nothing to follow"
+# The universe's width and lane are read from an instance already running.
+[ "$VOTER_URL" != - ] || finish 3 "the instance registry lists no running engine to take the universe's width and lane from"
 HOST_IP="$(field host)"; HOST_IP="${HOST_IP:-127.0.0.1}"
 
 # The lane: RE_TLS when the caller set it, else what the voters serve.
@@ -217,7 +225,10 @@ say "start $ID (RE :$RE_PORT, PE :$PE_PORT), corpus $CORPUS, eventDimension $WID
 follower_start >&2 || finish 1 "$ID did not start; see ${FS_LOG_DIR}/$ID.log and $ID-pe.log"
 STARTED_PIDS=("$FS_PE_PID" "$FS_RE_PID" ${FS_FRONT_PIDS[@]+"${FS_FRONT_PIDS[@]}"})
 
-registry_add "$ID" "$RUNTIME" "$FS_RE_URL" "$FS_PE_URL" "$FS_RE_PID" "$FS_PE_PID" "$UUID" follower "$PE_UUID" >&2 ||
+# A voter is registered without a role; anything else as a follower.
+ROLE=follower; ROLE_WORD="a follower"
+if is_voting_runtime "$RUNTIME"; then ROLE=""; ROLE_WORD="a voter"; fi
+registry_add "$ID" "$RUNTIME" "$FS_RE_URL" "$FS_PE_URL" "$FS_RE_PID" "$FS_PE_PID" "$UUID" "$ROLE" "$PE_UUID" >&2 ||
     finish 1 "$ID: not registered (see above)"
 fronts="[$(IFS=,; echo "${FS_FRONT_PIDS[*]-}")]"
 registry_set_field "$ID" pid_fronts "$fronts" || finish 1 "$ID: its front pids could not be recorded"
@@ -238,4 +249,4 @@ case "$slice_rc" in
     2) slice_note="; no localAI is running, so it holds no localai/* slice" ;;
     *) slice_note="; its localAI slice differs from the voters' (see $SLICE_DIR)" ;;
 esac
-finish 0 "$ID started as a follower: RE $FS_RE_URL, PE $FS_PE_URL$slice_note" "$(registry_get "$ID")"
+finish 0 "$ID started as $ROLE_WORD: RE $FS_RE_URL, PE $FS_PE_URL$slice_note" "$(registry_get "$ID")"

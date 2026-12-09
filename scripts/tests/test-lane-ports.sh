@@ -33,7 +33,7 @@ FIXED="3001 4000 5173 7331 8080 8088 18789"
 
 echo "deterministic ports"
 p="$(ports "")"
-check "$p" "3001 4000 5000 5001 5173 5300 5301 5600 5601 5999 7331 8080 8088 18789" "defaults: every template port and the instance registry's 5999"
+check "$p" "3001 4000 5000 5001 5173 5300 5301 5600 5601 5800 5801 5850 5851 5999 7331 8080 8088 18789" "defaults: every template port (rust 5800/5801 and go 5850/5851 are voters) and the instance registry's 5999"
 p="$(ports "SCALA_PE_BASE=5100")"
 check "$(has "$p" 5100)$(has "$p" 5101)$(has "$p" 5000)" "yesyesno" ".env's SCALA_PE_BASE moves Scala's ports"
 

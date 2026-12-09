@@ -17,10 +17,9 @@ from source instead, see `QUICKSTART.md` and `DOCKER_QUICKSTART.md`.
 
 One command starts the whole suite. Most of it runs in Docker:
 
-- **Engines:** C++, Common Lisp and Scala Reality Engines and Perception
-  Engines, as many instances of each as you choose, and the Rust engine
-  (`rust-1`), a conformance follower: it runs beside the others and never
-  votes. Leave it out with `--engines cpp:1,lsp:1,scala:1`.
+- **Engines:** C++, Common Lisp, Scala, Rust and Go Reality Engines and
+  Perception Engines, as many instances of each as you choose. All five vote:
+  from release-v0.0.3 the quorum is 5-of-5 (`docs/QUORUM_CONTRACT.md`).
 - **Manager:** the Visualizer.
 - **The instance registry:** which engines are running and where.
 - **localAIStack:** local AI and RAG, with Qdrant and Redis.
@@ -456,8 +455,8 @@ and restart the browser.
 - MQTT ingest from the Yuma broker depends on that external broker. This
   release makes no MQTT-parity claim.
 - LLM drift between engines is recorded but not evaluated.
-- The Rust engine and the TypeScript PE are followers: their results are shown
-  and never fail a run or count toward parity.
+- The TypeScript PE is the one follower: its results are shown and never
+  count toward parity. Rust and Go vote from release-v0.0.3.
 - Ollama and Open WebUI are plain HTTP, accepted transport deficiencies of
   this release; the others are listed in the release notes.
 - OpenClaw sandbox workspace containers accumulate across runs

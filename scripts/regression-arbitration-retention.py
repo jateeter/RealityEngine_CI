@@ -3,7 +3,7 @@
 
 SURFACE_SPEC.md, "Arbitration retention and the instance clock". No runtime is a
 reference: every runtime is held to the specification, and the retained bodies
-are held to 3-of-3 byte equivalence.
+are held to N-of-N byte equivalence.
 
 Per runtime:
 
@@ -52,6 +52,7 @@ from typing import Any
 from urllib import error, request
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
+from voting_set import QUORUM_NAME  # noqa: E402  (QUORUM_CONTRACT.md section 1)
 import re_tls  # noqa: E402
 re_tls.install_lane_opener()  # the lane CA and harness certificate when RE_TLS=on (#732)
 from followers import voters  # noqa: E402
@@ -354,7 +355,7 @@ def main() -> int:
         report["runtimes"][rt.name] = {"failures": rt.failures}
         report["failures"].extend(rt.failures)
 
-    # 3-of-3: every runtime answered, and the retained bodies agree byte for byte.
+    # N-of-N: every runtime answered, and the retained bodies agree byte for byte.
     if len(shared) != len(instances):
         report["failures"].append(
             f"quorum: {len(shared)} of {len(instances)} runtimes produced retained bodies; "
@@ -392,7 +393,7 @@ def main() -> int:
             print(f"  - {failure}")
         return 1
     print(f"arbitration-retention: OK -- {len(shared)} of {len(instances)} runtimes conform, "
-          "retained bodies byte-identical 3-of-3, legacy bodies match the baseline")
+          f"retained bodies byte-identical {QUORUM_NAME}, legacy bodies match the baseline")
     return 0
 
 

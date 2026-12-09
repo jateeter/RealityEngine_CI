@@ -73,10 +73,12 @@ ASSETS = OPT / "assets"            # localAssetStorageStack: its provisioning sc
 OCS = OPT / "ocs"                  # localOpenClawStack at the release commit
 
 RUNTIMES = ("scala", "cpp", "lsp", "rust", "go")
-# Conformance followers (RealityEngine_CI#607): in the install and its instance
-# registry with `role: follower`, never a vote (owner, 2026-11-12). Go is one
-# too (owner, 2026-11-22; #968), from its image re-go.
-FOLLOWERS = {"rust", "go"}
+# Conformance followers: in the install and its instance registry with
+# `role: follower`, never a vote. None is an engine image today: Rust and Go,
+# the followers since #607 and #968, are voters from 2026-12-09 (owner, #839;
+# docs/QUORUM_CONTRACT.md section 1), and the quorum is N-of-N over every
+# instance. Manager's TypeScript PE, the one follower, is not an engine.
+FOLLOWERS: set[str] = set()
 # Host port bands, PE then RE, a stride of 10 per instance: up to 20 instances of
 # a type without overlap, and nothing near what macOS holds (5000, 7000).
 # Go takes 7100: every band below is taken by another type's 20 instances.
@@ -1662,7 +1664,7 @@ def main(argv: list[str]) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("configure")
     c.add_argument("--install", default="/install")
-    c.add_argument("--engines", default="cpp:1,lsp:1,scala:1")
+    c.add_argument("--engines", default="cpp:1,lsp:1,scala:1,rust:1,go:1")
     c.add_argument("--version", required=True)
     c.add_argument("--images", default=None, help="images file with digests (a release)")
     c.add_argument("--registry", default="ghcr.io/jateeter")
@@ -1700,7 +1702,7 @@ def main(argv: list[str]) -> int:
     sp.add_argument("--from", dest="source", required=True)
     sp.add_argument("--bundle", required=True)
     sp.add_argument("--name", default=None)
-    sp.add_argument("--runtime", choices=("cpp", "lsp", "scala"), default=None,
+    sp.add_argument("--runtime", choices=RUNTIMES, default=None,
                     help="the replica's runtime (default: the source's); a sandbox is one of each")
     sp.add_argument("--whole-corpus", action="store_true",
                     help="boot the install's corpus, checked against the bundle's whole-corpus fingerprint")

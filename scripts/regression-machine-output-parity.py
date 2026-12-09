@@ -25,7 +25,7 @@ with engine identity left out: ids, timestamps, clocks and the other keys of
 lib/parity_identity.py's rule (strip_engine_identity). Everything else is
 compared, the pick's metadata included. Numbers compare to within 1e-9.
 
-Quorum is 3-of-3 (docs/QUORUM_CONTRACT.md): every runtime must agree, and a
+Quorum is N-of-N (docs/QUORUM_CONTRACT.md): every runtime must agree, and a
 difference carries every runtime's emission, none as the reference. A follower
 never votes (followers.voters); the follower lane runs this stage jointly.
 
@@ -46,6 +46,7 @@ from typing import Any
 from urllib import error, parse, request
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
+from voting_set import QUORUM_NAME  # noqa: E402  (QUORUM_CONTRACT.md section 1)
 import re_tls  # noqa: E402
 
 re_tls.install_lane_opener()
@@ -165,7 +166,7 @@ def main() -> int:
     parser.add_argument("--limit", type=int, default=0, help="compare at most N sequences (0: all)")
     args = parser.parse_args()
 
-    report: dict[str, Any] = {"status": "failed", "rule": "3-of-3; machineOutput and mergedOutput field by field, "
+    report: dict[str, Any] = {"status": "failed", "rule": f"{QUORUM_NAME}; machineOutput and mergedOutput field by field, "
                               "engine identity removed (parity_identity); pick order: sequences by id, then "
                               "events by id (#678)", "instances": [], "counts": {}, "differences": [],
                               "errors": [], "notResident": 0}

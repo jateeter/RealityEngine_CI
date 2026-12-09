@@ -45,15 +45,14 @@ It is the answer to "how is this repository built", per repository:
 | RealityEngine_Machines | `bash scripts/validate-corpus.sh`, `npm ci`, `npm run typecheck` |
 | RealityEngine_Manager | per package dir: `npm ci`, `npm run build`, `npm run typecheck` |
 | RealityEngine_CI | `npm ci`, `mcp` route fixture regenerated from the C++ source, then `mcp` install + test, `npm run typecheck` |
-| RealityEngine_Rust (follower) | `cargo build --release`, when `--follower` names `rust` (the local and hosted default) |
-| RealityEngine_GO (follower) | `go build -trimpath -o bin/reality-engine ./cmd/reality-engine` and `-o bin/perception-engine ./cmd/perception-engine`, with the pinned Go (`scripts/lib/go-toolchain.sh`), when `--follower` names `go` |
+| RealityEngine_Rust | `cargo build --release`, on every native lane (a voter since 2026-12-09, #839) |
+| RealityEngine_GO (follower) | `go build -trimpath -o bin/reality-engine ./cmd/reality-engine` and `-o bin/perception-engine ./cmd/perception-engine`, with the pinned Go (`scripts/lib/go-toolchain.sh`), on every native lane (a voter since 2026-12-09, #839) |
 
-A follower is built, provenance-checked and held against the voters by the
-follower lane (`scripts/follower-conformance.sh`, run by `regression-test.sh`).
-Its regression lives here, not in its own repository's hosted CI: Rust's early
-self-contained workflow moved into this lane, and Go takes the same path from
-the start (owner, 2026-11-23). The follower repositories' hosted checks stay at
-GitGuardian.
+Rust and Go are built, provenance-checked and compared like the other voters.
+Their regression lives here, not in their own repositories' hosted CI (owner,
+2026-11-23); Rust's self-contained R0/R1 workflow is the bounded exception in
+`ENGINEERING_CONTRACT.md`. An engine follower, should one exist again, is
+built and held by the follower lane (`scripts/follower-conformance.sh`).
 
 Run the whole thing with:
 

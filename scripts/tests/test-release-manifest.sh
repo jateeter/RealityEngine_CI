@@ -74,7 +74,7 @@ make_run() {
   "runId": "$(basename "$1")",
   "status": "$2",
   "profile": "$profile",
-  "engineSpec": "cpp:1,lsp:1,scala:1",
+  "engineSpec": "${RUN_ENGINE_SPEC:-cpp:1,lsp:1,scala:1,rust:1,go:1}",
   "serviceInventoryStatus": "passed",
   "coverage": { "localAI": true, "openclaw": true, "machineCorpus": "regression" },
   "repos": [
@@ -323,8 +323,10 @@ refuses "a failed stage report" "report mcp-smoke is failed" \
 refuses "a release without the native lane" "the native lane is missing" \
   --run-dir "$TMP/green" --images "$TMP/images.json" "${HK[@]}" --version release-v9.9.9
 
-# The followers run beside the native engines; a release needs each to agree
-# on every stage it ran (#842).
+# A follower that ran must agree on every stage it ran (#842). Rust and Go are
+# voters since 2026-12-09 (#839), so no follower is required and none exists
+# today; the rust-1/go-1 ids below exercise the gate's generic reading of a
+# follower lane's results, which stays for a future engine follower.
 add_followers() {  # add_followers <run dir> <rust stages json> <go stages json|-> [rust exit] [go exit]
   local dir="$1"
   : > "$dir/reports/follower-results.tsv"
@@ -370,15 +372,27 @@ add_followers "$TMP/nf-nocompare" '{"trajectory":"agrees","mqtt-yuma":"not-compa
 refuses "a follower stage nobody compared" "follower rust-1: mqtt-yuma: not-compared" \
   --run-dir "$TMP/green" --images "$TMP/images.json" "${HK[@]}" --native-run-dir "$TMP/nf-nocompare" --version release-v9.9.9
 
-make_run "$TMP/nf-nogo" "completed" "$SHA_A" "$SHA_A" local
-add_followers "$TMP/nf-nogo" "$AGREE" -
-refuses "a release without a required follower" "follower go-1: not run" \
-  --run-dir "$TMP/green" --images "$TMP/images.json" "${HK[@]}" --native-run-dir "$TMP/nf-nogo" --version release-v9.9.9
+make_run "$TMP/nf-none" "completed" "$SHA_A" "$SHA_A" local
+gen --run-dir "$TMP/green" --images "$TMP/images.json" "${HK[@]}" --native-run-dir "$TMP/nf-none" \
+  --version release-v9.9.9 --out "$TMP/nf-none.json"
+assert_eq "$CODE" "0" "no follower lane is required: rust and go are voters (#839)"
 
-make_run "$TMP/nf-old" "completed" "$SHA_A" "$SHA_A" local
-gen --run-dir "$TMP/green" --images "$TMP/images.json" "${HK[@]}" --native-run-dir "$TMP/nf-old" \
+echo "every voter must have run (5-of-5, #839)"
+RUN_ENGINE_SPEC="cpp:1,lsp:1,scala:1,rust:1" make_run "$TMP/v-nogo" "completed" "$SHA_A" "$SHA_A" local
+refuses "a native lane without go" "native: run v-nogo engine spec 'cpp:1,lsp:1,scala:1,rust:1' lacks go" \
+  --run-dir "$TMP/green" --images "$TMP/images.json" "${HK[@]}" --native-run-dir "$TMP/v-nogo" --version release-v9.9.9
+RUN_ENGINE_SPEC="cpp:1,lsp:1,scala:1" make_run "$TMP/v-three" "completed" "$SHA_A" "$SHA_A" local
+refuses "a native lane on the v1.0 quorum alone" "lacks rust, go; the quorum is 5-of-5" \
+  --run-dir "$TMP/green" --images "$TMP/images.json" "${HK[@]}" --native-run-dir "$TMP/v-three" --version release-v9.9.9
+RUN_ENGINE_SPEC="cpp:1,lsp:1,scala:1,rust:0,go:1" make_run "$TMP/v-rust0" "completed" "$SHA_A" "$SHA_A" local-containerized
+refuses "an E1 run that starts zero rust instances" "lacks rust" \
+  --run-dir "$TMP/v-rust0" --images "$TMP/images.json" "${HK[@]}" --version release-v9.9.9
+
+RUN_ENGINE_SPEC="cpp:1,lsp:1,scala:1" make_run "$TMP/nf-old" "completed" "$SHA_A" "$SHA_A" local
+RUN_ENGINE_SPEC="cpp:1,lsp:1,scala:1" make_run "$TMP/green-old" "completed" "$SHA_A" "$SHA_A"
+gen --run-dir "$TMP/green-old" --images "$TMP/images.json" "${HK[@]}" --native-run-dir "$TMP/nf-old" \
   --version release-v0.0.2 --out "$TMP/old-release.json"
-assert_eq "$CODE" "0" "a release before v0.0.3 is not re-judged by the follower gate (#793 held then)"
+assert_eq "$CODE" "0" "a release before v0.0.3 is judged 3-of-3, by neither the follower nor the voter gate"
 
 make_run "$TMP/native-red" "failed" "$SHA_A" "$SHA_A" local
 refuses "a native lane that did not complete" "native: run native-red status is 'failed'" \

@@ -1,6 +1,6 @@
 # Engineering Contract
 
-Last reviewed: 2026-11-06
+Last reviewed: 2026-12-09
 
 **This file is authoritative for the standing rules below.** Every repository's
 `CLAUDE.md` points here rather than restating them, the same way each engine
@@ -140,7 +140,7 @@ what they returned:
 
 - The repo's own gates — `validate-corpus.sh`, the contract suite, `npm test`,
   `make test`, `sbt test` — whichever the change touches.
-- The integration points the change can reach: a live 3-of-3 universe, the local
+- The integration points the change can reach: a live 5-of-5 universe, the local
   AI stack, the OpenClaw gateway, MQTT — whichever the change can affect.
 - The specific behaviour the change claims, with the numbers it produced.
 
@@ -217,9 +217,10 @@ specialization as an error, and would fail, or roll back healthy work, by
 design. Separating the two keeps parity as strict as ever where it is proven,
 and keeps it out of the way where it does not apply.
 
-This doesn't change the voting set: the two conformance followers,
-RealityEngine_Rust and Manager's TypeScript PE ([`QUORUM_CONTRACT.md`](QUORUM_CONTRACT.md)),
-stay non-voting in regression. It also doesn't loosen any regression gate.
+This doesn't change the voting set: C++, LSP, Scala, Rust and Go vote in
+regression, 5-of-5, and Manager's TypeScript PE, the one conformance follower,
+stays non-voting ([`QUORUM_CONTRACT.md`](QUORUM_CONTRACT.md)). It also doesn't
+loosen any regression gate.
 
 ---
 
@@ -230,7 +231,7 @@ authoritative. Look here first, before deciding how anything is verified.**
 
 Every other repository in the focus set — `RealityEngine_Machines`,
 `RealityEngine_Manager`, `RealityEngine_CPP`, `RealityEngine_LSP`,
-`RealityEngine_Scala`, `localAIStack`, `localOpenClawStack`, `localLangChainStack`,
+`RealityEngine_Scala`, `RealityEngine_GO`, `localAIStack`, `localOpenClawStack`, `localLangChainStack`,
 `localHealthkitBridge`, `localAssetStorageStack`,
 `OpenCommons-Health---Personal-Information-Management` (PIM, in the focus set
 since 2026-11-09) — keeps its repo-specific CI **deliberately minimal**:
@@ -240,7 +241,7 @@ fully verified by this repo, against a live universe.
 ### Why
 
 A per-repo lane can only exercise what a lone checkout reaches. It cannot stand
-up a 3-of-3 universe, cannot reach `localAIStack` or the OpenClaw gateway, and
+up a 5-of-5 universe, cannot reach `localAIStack` or the OpenClaw gateway, and
 cannot answer whether a change works where it has to work. Its green is
 therefore an invitation to believe a change is verified when the integration
 points were never touched — the precise failure the rule above exists to stop.
@@ -272,15 +273,14 @@ here, on purpose, and this section will say so.
 ### The one exception: RealityEngine_Rust validates itself (owner decision, 2026-10-30)
 
 `RealityEngine_Rust` is the one repository that carries its own self-contained
-validation workflow. Since release-v0.0.2 ships Rust (owner, 2026-11-13), the
-full regression suite also runs it, as a non-voting follower, in every
-regression run on native engines, local and the hosted daily run (R3; owner,
-2026-11-14). Its verdict is shown beside the voters' parity results. It never
-votes, but it must agree, and a Rust that does not blocks the release (owner,
-2026-11-22, RealityEngine_CI#842, superseding 2026-11-18's "never counts").
-It is not in the focus set above. RealityEngine_GO, the second follower
-engine, takes no exception: its CI stays minimal (owner, 2026-11-22). The
-tiers, their cadence and what each one proves are
+validation workflow. Rust has been a voter since 2026-12-09 (owner,
+RealityEngine_CI#839; [`QUORUM_CONTRACT.md`](QUORUM_CONTRACT.md)): every
+regression run starts it with the other four voters and holds it 5-of-5, local
+and the hosted daily run, and a release cannot be cut without it. Its own
+workflow is additional to that, not a substitute for it. It is not in the
+focus set above. RealityEngine_GO, the other promoted engine, takes no
+exception: its CI stays minimal (owner, 2026-11-22). The tiers, their cadence
+and what each one proves are
 [`RUST_VALIDATION_WORKFLOW.md`](RUST_VALIDATION_WORKFLOW.md); the exception is
 bounded here so it cannot drift into the general case:
 
@@ -290,14 +290,14 @@ bounded here so it cannot drift into the general case:
   by commit and per-file digest, refreshed by a local script, and checked
   against the corpus by R2. A lane that clones siblings is still out of bounds.
 - **Its oracle is never an engine.** R1 checks Rust against what the corpus
-  declares. Agreement with C++, LSP and Scala is R2 and R3, run beside a live
-  universe, and quorum stays 3-of-3 among the voters
-  ([`QUORUM_CONTRACT.md`](QUORUM_CONTRACT.md)): Rust is a follower.
+  declares. Agreement with the other voters is decided in a live universe, by
+  the regression run that holds all five ([`QUORUM_CONTRACT.md`](QUORUM_CONTRACT.md)),
+  never by Rust's own workflow.
 - **Green R0/R1 is still not verification of a parity claim.** It says the
   checkout conforms to the snapshot it carries. A Rust change that a release or
   a parity statement depends on is verified by R2, and by R3 before it ships.
 - **Where the corpus and the engines disagree, the owner arbitrates.** R1's
-  oracle is a document. When R2 or R3 finds the three engines and a corpus
+  oracle is a document. When R2 or a regression run finds the voters and a corpus
   declaration (or any specification) disagree, the run reports it to the owner
   as a disagreement to arbitrate, and neither side is changed to make the
   other pass.

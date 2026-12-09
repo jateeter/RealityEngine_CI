@@ -183,7 +183,7 @@ if len(identities) < 2:
     only = next(iter(identities), "none")
     print(f"semantic-parity: NOT-APPLICABLE — only {only} is registered; a "
           "cross-engine comparison needs at least two runtimes. Run the "
-          "multi-engine lane (--engines=cpp:1,lsp:1,scala:1) to form a quorum.")
+          "multi-engine lane (--engines=cpp:1,lsp:1,scala:1,rust:1,go:1) to form a quorum.")
     raise SystemExit(0)
 
 if len(set(identities.values())) != 1:

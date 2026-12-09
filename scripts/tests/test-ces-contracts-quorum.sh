@@ -6,7 +6,7 @@
 # construction, so the gate could never find a defect in the thing it was
 # judged against (RealityEngine_CI#327).
 #
-# What replaced it is 3-of-3 agreement, and these pin the properties that
+# What replaced it is N-of-N agreement (5-of-5 since #839), and these pin the properties that
 # matter if that replacement is to be worth anything:
 #
 #   - a 2-1 split records as a disagreement carrying every party's stream, not
@@ -95,8 +95,9 @@ spec = importlib.util.spec_from_file_location("cc", sys.argv[1])
 cc = importlib.util.module_from_spec(spec); spec.loader.exec_module(cc)
 verdicts = [{"verdict": v, "chain": f"c{i}"} for i, v in enumerate(
     ["agreed", "agreed", "disagreement", "no-runtime-emits", "unmeasurable"])]
-q = cc.quorum_composition([{"runtime": r} for r in ("cpp", "lsp", "scala")])
-p = cc.build_payload(verdicts, q, [{"runtime": r} for r in ("cpp", "lsp", "scala")], 1)
+V = ("cpp", "lsp", "scala", "rust", "go")
+q = cc.quorum_composition([{"runtime": r} for r in V])
+p = cc.build_payload(verdicts, q, [{"runtime": r} for r in V], 1)
 print(json.dumps(p, sort_keys=True))
 PYEOF
 PAYLOAD="$(python3 "$TMP/payload.py" "$TOOL")"
@@ -114,7 +115,7 @@ for k in disagreements noRuntimeEmits unmeasurable; do
 done
 
 assert_eq "$(field "json.load(sys.stdin)['derivedFrom']")" \
-  "3-of-3 agreement across the cpp, lsp and scala runtimes" \
+  "5-of-5 agreement across the cpp, lsp, scala, rust, go runtimes" \
   "the artifact states what it was derived from"
 
 # No nominated engine anywhere in the artifact or the tool.
@@ -129,11 +130,13 @@ cc = importlib.util.module_from_spec(spec); spec.loader.exec_module(cc)
 q = cc.quorum_composition([{"runtime": r} for r in sys.argv[2:]])
 print(json.dumps([q["formed"], q["missing"]]))
 PYEOF
-assert_eq "$(python3 "$TMP/q.py" "$TOOL" cpp lsp scala)" '[true, []]' \
-  "all three present -> quorum formed"
-assert_eq "$(python3 "$TMP/q.py" "$TOOL" cpp scala)" '[false, ["lsp"]]' \
+assert_eq "$(python3 "$TMP/q.py" "$TOOL" cpp lsp scala rust go)" '[true, []]' \
+  "all five present -> quorum formed"
+assert_eq "$(python3 "$TMP/q.py" "$TOOL" cpp lsp scala)" '[false, ["rust", "go"]]' \
+  "the three v1.0 voters alone -> not formed"
+assert_eq "$(python3 "$TMP/q.py" "$TOOL" cpp scala rust go)" '[false, ["lsp"]]' \
   "a runtime absent -> not formed, and it is named"
-assert_eq "$(python3 "$TMP/q.py" "$TOOL" cpp scala ts)" '[false, ["lsp"]]' \
+assert_eq "$(python3 "$TMP/q.py" "$TOOL" cpp scala rust go ts)" '[false, ["lsp"]]' \
   "ts does not substitute for a missing native runtime"
 
 echo

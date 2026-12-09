@@ -195,7 +195,7 @@ instance_clock_dir() {
 # instance registry -- by an RE or a PE -- is refused (exit 1), never
 # overwritten: two participants sharing one would share a Lamport clock.
 registry_add() {
-    # role: empty for a voter; `follower` for a conformance follower (Rust), which never votes.
+    # role: empty for a voter (lib/voting_set.sh); `follower` for a conformance follower, which never votes.
     local id="$1" runtime="$2" re_url="$3" pe_url="$4" pid_re="${5:-}" pid_pe="${6:-}" instance_uuid="${7:-}" role="${8:-}" pe_uuid="${9:-}"
     _registry_init
     RE_REGISTRY_LIB="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib" \

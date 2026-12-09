@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage `kline-boundaries`: both halves of a K-line, 3-of-3 (RealityEngine_CI#603).
+"""Stage `kline-boundaries`: both halves of a K-line, N-of-N (RealityEngine_CI#603).
 
 SURFACE_SPEC.md "K-lines and runtime snapshots". The boundaries are set by the
 corpus, so every voter must open and close the same K-lines, and every PE must
@@ -107,7 +107,7 @@ from step_observer import DEFAULT_WINDOW_MS, StepNotResolved, StepNotRetained, S
 import kline_restart  # noqa: E402
 import kline_windows  # noqa: E402
 
-VOTERS = ("cpp", "lsp", "scala")
+from voting_set import QUORUM_NAME, VOTING_RUNTIMES as VOTERS  # noqa: E402  (QUORUM_CONTRACT.md section 1)
 TAXONOMY = "re-source-kinds/2"
 STRIPPED = ("id", "instance", "lamport", "commit", "kline", "subsumedBy")
 # The self-verification replay is the `snapshots` stage (#287); near-misses
@@ -401,7 +401,7 @@ def quiesce(voters_: list[Voter], limit_s: float) -> dict:
 
 
 def restart_checks(voters_: list[Voter], restart: dict | None, report: dict) -> None:
-    """The fresh-engine restart check per runtime, then the recovered K-lines 3-of-3."""
+    """The fresh-engine restart check per runtime, then the recovered K-lines N-of-N."""
     if not restart:
         report["restartNotEvaluated"] = ["restart: no --repo for the runtimes"]
         return
@@ -616,7 +616,7 @@ def main() -> int:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     if missing:
         report["result"] = "not-applicable"
-        report["reason"] = f"3-of-3 needs cpp, lsp and scala; this deployment lacks {', '.join(missing)}"
+        report["reason"] = f"{QUORUM_NAME} needs {', '.join(VOTERS)}; this deployment lacks {', '.join(missing)}"
         args.out.write_text(json.dumps(report, indent=2) + "\n")
         print(f"kline-boundaries: SKIP {report['reason']}")
         return 0

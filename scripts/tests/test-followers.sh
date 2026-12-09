@@ -323,11 +323,15 @@ wrapped() { "$CI_DIR/scripts/rust-conformance.sh" --out "$TMP/lane" --no-build -
 expect "rust-conformance.sh is the lane for rust" 3 "$(wrapped)"
 grep -q 'rust-1 unavailable' "$TMP/lane.out" && ok "the wrapper runs rust-1" || bad "the wrapper does not run rust-1"
 
-# ── regression-test.sh takes a follower list ─────────────────────────────────
-plan() { "$CI_DIR/scripts/regression-test.sh" --profile local --follower "$1" >"$TMP/plan.out" 2>&1; echo $?; }
-expect "regression-test.sh --follower rust,go plans" 0 "$(plan rust,go)"
-grep -q 'RealityEngine_GO' "$TMP/plan.out" && ok "the plan pins RealityEngine_GO for --follower go" || bad "the plan does not pin RealityEngine_GO"
-expect "regression-test.sh refuses an unknown follower" 2 "$(plan rust,cobol)"
+# ── regression-test.sh: rust and go are voters, not followers (#839) ────────
+plan() { "$CI_DIR/scripts/regression-test.sh" --profile local ${1:+--follower "$1"} >"$TMP/plan.out" 2>&1; echo $?; }
+expect "regression-test.sh plans with no follower" 0 "$(plan "")"
+grep -q 'RealityEngine_GO' "$TMP/plan.out" && ok "the plan pins RealityEngine_GO, a voter" || bad "the plan does not pin RealityEngine_GO"
+grep -q 'RealityEngine_Rust' "$TMP/plan.out" && ok "the plan pins RealityEngine_Rust, a voter" || bad "the plan does not pin RealityEngine_Rust"
+expect "regression-test.sh refuses --follower rust: it is a voter" 2 "$(plan rust)"
+grep -q 'is a voter' "$TMP/plan.out" && ok "  and says it is a voter" || bad "  the refusal does not say rust is a voter"
+expect "regression-test.sh refuses --follower go: it is a voter" 2 "$(plan go)"
+expect "regression-test.sh refuses an unknown follower" 2 "$(plan cobol)"
 
 # ── the build provenance gate knows Go, opt-in ───────────────────────────────
 if python3 - "$CI_DIR/scripts/verify-build-provenance.py" <<'PROV'

@@ -162,9 +162,11 @@ def resolve(ctx: ssl.SSLContext, manifest_path: Path, integrations_path: Path,
         registry = {}
     for inst in registry.get("instances", []):
         runtime = str(inst.get("runtime", "")).lower()
-        if inst.get("role") == "follower" or runtime == "rust":
-            add("rust-re-pe", endpoint(inst.get("re_url", ""), "/api/health"))
-            add("rust-re-pe", endpoint(inst.get("pe_url", ""), "/api/state"))
+        # Rust's links keep their inventory name (rust-re-pe); Go's are Go's own
+        # (go-re-pe). Both vote since 2026-12-09 (#839); a link is a link either way.
+        if runtime in ("rust", "go"):
+            add(f"{runtime}-re-pe", endpoint(inst.get("re_url", ""), "/api/health"))
+            add(f"{runtime}-re-pe", endpoint(inst.get("pe_url", ""), "/api/state"))
             continue
         if runtime not in ("cpp", "lsp", "scala"):
             continue

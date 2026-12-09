@@ -52,7 +52,8 @@ Clone these twelve repositories side by side in one workspace directory:
 - RealityEngine_CPP
 - RealityEngine_LSP
 - RealityEngine_Scala
-- RealityEngine_Rust (a non-voting conformance follower)
+- RealityEngine_Rust (a voter from release-v0.0.3)
+- RealityEngine_GO (a voter from release-v0.0.3)
 - localAIStack
 - localOpenClawStack
 - localHealthkitBridge

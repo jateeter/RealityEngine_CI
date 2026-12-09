@@ -106,7 +106,7 @@ else
 fi
 
 # ── a runtime that will not answer is not agreement ──────────────────────────
-# Quorum is 3-of-3. A dead engine must not read as a split, and two dead engines
+# Quorum is N-of-N. A dead engine must not read as a split, and two dead engines
 # must not agree with each other.
 registry 5891 5892 5999
 if run_stage; then

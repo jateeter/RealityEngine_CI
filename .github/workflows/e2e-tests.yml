@@ -599,6 +599,9 @@ jobs:
       - name: Run parity agreement unit tests
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-parity-agreement.sh
+      - name: Run voting set unit tests (QUORUM_CONTRACT section 1)
+        working-directory: RealityEngine_CI
+        run: bash scripts/tests/test-voting-set.sh
       - name: Run conformance follower unit tests
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-followers.sh
@@ -613,7 +616,7 @@ jobs:
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-parity-source-census.sh
 
-      # The CES contract is derived from 3-of-3 agreement rather than replayed
+      # The CES contract is derived from N-of-N agreement rather than replayed
       # through a nominated engine (#327). These pin the classification: a 2-1
       # split must not become a contract, unanimous silence must not become an
       # empty one, and an undriveable runtime must not read as either.

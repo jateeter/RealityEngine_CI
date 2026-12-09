@@ -30,7 +30,7 @@ the runtimes match the copy, which is not the same as matching the
 specification, and the two drift in exactly the way this pathway exists to
 catch.
 
-Quorum is 3-of-3 (docs/QUORUM_CONTRACT.md). A runtime that does not answer is
+Quorum is N-of-N (docs/QUORUM_CONTRACT.md). A runtime that does not answer is
 not agreement, and the composition is reported up front so a two-runtime run is
 never read as parity.
 

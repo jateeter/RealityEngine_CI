@@ -351,7 +351,7 @@ run_semantic_parity_smoke() {
 }
 
 run_ces_contract_drift() {
-    local label="CES contract drift (3-of-3 quorum)"
+    local label="CES contract drift (N-of-N quorum)"
     if [ ! -f "$CI_DIR/scripts/record-ces-contracts.py" ]; then
         skip_suite "$label" "record-ces-contracts.py missing"
         return

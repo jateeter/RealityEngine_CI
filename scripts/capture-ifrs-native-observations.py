@@ -15,6 +15,7 @@ from urllib.request import Request, urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'lib'))
 import re_tls  # noqa: E402
+from voting_set import QUORUM_NAME, VOTING_RUNTIMES  # noqa: E402  (QUORUM_CONTRACT.md section 1)
 re_tls.install_lane_opener()  # the lane CA and harness certificate when RE_TLS=on (#732)
 from step_observer import StepObserver
 
@@ -35,7 +36,7 @@ def validate_bundle(path, machines):
     path = Path(path)
     bundle = json.loads(path.read_text())
     assert bundle['approvalContext'] == 'TEST_ONLY' and bundle['productionApproval'] is False
-    assert set(bundle['runtimes']) == {'cpp', 'lsp', 'scala'}
+    assert set(bundle['runtimes']) == set(VOTING_RUNTIMES)
     assert bundle['observations'], 'No native observations captured'
     raw_evidence = {}
     for relative, expected in bundle['rawSHA256'].items():
@@ -63,7 +64,7 @@ def validate_bundle(path, machines):
             assert operation['values'] == observation['outputVector'], 'Native contribution changed'
             assert operation['region'] == authored['perceptualMapping']['output']
             assert raw['pair']['stepNumber'] == raw['push']['step']['stepNumber']
-        assert set(observation['providers']) == {'cpp', 'lsp', 'scala'}
+        assert set(observation['providers']) == set(VOTING_RUNTIMES)
         assert observation['providerRef'] == 'native:sha256:' + bundle['rawSHA256'][observation['providers']['cpp']['rawFile']] + ':' + mid + ':' + seq
     return bundle
 
@@ -77,7 +78,7 @@ def main():
     out = args.output.resolve(); out.mkdir(parents=True, exist_ok=False)
     instances = request(args.instance_registry)[1]['instances']
     instances = [i for i in instances if i.get('role') != 'follower']
-    assert len(instances) == 3 and {i['runtime'] for i in instances} == {'cpp', 'lsp', 'scala'}
+    assert len(instances) == len(VOTING_RUNTIMES) and {i['runtime'] for i in instances} == set(VOTING_RUNTIMES)
     authored = {p.stem: json.loads(p.read_text())['machine'] for p in args.machines.glob('*.json')}
     assert len(authored) == 225, 'Expected full IFRS corpus'
     raw_hashes, emissions = {}, {}
@@ -114,8 +115,8 @@ def main():
     assert all(set(e) == keys for e in emissions.values()), 'Native contributor membership disagrees'
     observations = []
     for mid, sid in sorted(keys):
-        values = [emissions[r][(mid, sid)][0] for r in ('cpp', 'lsp', 'scala')]
-        assert values[0] == values[1] == values[2], 'Native contribution disagreement: ' + mid
+        values = [emissions[r][(mid, sid)][0] for r in VOTING_RUNTIMES]
+        assert all(v == values[0] for v in values), 'Native contribution disagreement: ' + mid
         providers = {r: emissions[r][(mid, sid)][1] for r in emissions}
         observations.append({'machineId': mid, 'sequenceId': sid, 'outputVector': values[0],
                              'providerRef': 'native:sha256:' + raw_hashes['cpp-native.json'] + ':' + mid + ':' + sid,
@@ -126,7 +127,7 @@ def main():
               'observations': observations}
     path = out / 'observations.json'; path.write_text(json.dumps(bundle, indent=2) + '\n')
     validate_bundle(path, args.machines)
-    print(f'PASS: {len(observations)} actual native contribution observations, 225 machines, 3-of-3 agreement')
+    print(f'PASS: {len(observations)} actual native contribution observations, 225 machines, {QUORUM_NAME} agreement')
 
 
 if __name__ == '__main__':

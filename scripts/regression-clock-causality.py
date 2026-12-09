@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage `clock-causality`: the full Lamport clock, 3-of-3 (RealityEngine_CI#600).
+"""Stage `clock-causality`: the full Lamport clock, N-of-N (RealityEngine_CI#600).
 
 SURFACE_SPEC.md "The instance clock". Every voter instance is two participants,
 its RE (`GET /api/engine/clock`) and its PE (`GET /api/clock`). Those routes
@@ -67,7 +67,7 @@ re_tls.install_lane_opener()  # the lane CA and harness certificate when RE_TLS=
 from followers import voters  # noqa: E402
 
 CI_DIR = Path(__file__).resolve().parents[1]
-VOTERS = ("cpp", "lsp", "scala")
+from voting_set import QUORUM_NAME, VOTING_RUNTIMES as VOTERS  # noqa: E402  (QUORUM_CONTRACT.md section 1)
 JUMP = 1_000_000
 HEADER = re.compile(r"^instance=([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}); lamport=(\d+)$")
 MALFORMED = (
@@ -341,7 +341,7 @@ def main() -> int:
                               "notEvaluable": [] if args.localai_url else [NOT_EVALUABLE_LOCALAI]}
     if missing:
         report["result"] = "not-applicable"
-        report["reason"] = f"3-of-3 needs cpp, lsp and scala; this deployment lacks {', '.join(missing)}"
+        report["reason"] = f"{QUORUM_NAME} needs {', '.join(VOTERS)}; this deployment lacks {', '.join(missing)}"
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(report, indent=2) + "\n")
         print(f"clock-causality: SKIP {report['reason']}")
@@ -388,7 +388,7 @@ def main() -> int:
         cells.append(f"causedBy={'ok' if r['causedBy']['pass'] else 'FAIL'} ({r['causedBy']['dispatchPath']} dispatch)")
         print(f"  {rid:8} " + " ".join(cells))
     if not unanimous:
-        print("clock-causality: disagreement (3-of-3, no reference member)")
+        print(f"clock-causality: disagreement ({QUORUM_NAME}, no reference member)")
         for rt, sig in signatures.items():
             print(f"  {rt:5} {sig}")
     for f in failures:
