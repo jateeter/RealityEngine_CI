@@ -41,3 +41,8 @@ and `RealityEngine_Machines` branch `ei/oasis-wire-contract`, currently at
 `4d9053cf38a29ca40a1b536f60896ad0e8afadd1`. This coupling neither merges nor removes
 that branch. Its historical wire-qualification experiments do not override the
 owner-selected MCP/A2A specialist integration delivery path.
+
+The first passing coupling run qualified assurance response shape and receipt-hash
+reference only: its text was “carbon intensity is uncomputed.” A substantive
+readback explanation remains future specialist-behavior work, not a prerequisite
+substitute for the independently checked native ACK.

@@ -47,10 +47,14 @@ Select `controlProfile: PER_ASSET_NOMINAL_V1` explicitly; omission retains stora
 [Sanitized coupling evidence](live-advisory-control-evidence.json) records a real
 A2A storage proposal, separate deterministic TEST_ONLY authorization and fixture
 owner signature, pinned mTLS MCP dispatch, actual native BACnet/SC and PE Source
-readback, and a real assurance-agent explanation of that receipt. Both live agent
+readback, and a real assurance-agent response referencing that receipt. Both live agent
 tasks, all thirteen native control cases and seven asset/Source cases passed.
 The exact proposal/command/intent/readback joins and source hashes are retained.
 The first negative-test setup failure is preserved and explained, not relabeled.
 See [the execution guide](../../ENERGY_LIVE_COUPLING.md). No production authority,
 framed workflow, independent certification, field qualification or admission is
 claimed. Retain the historical Machines SOAP/WSDL branch and its assets.
+
+Assurance content review: the reply only says “carbon intensity is uncomputed.”
+Its receipt reference and response schema passed; substantive readback explanation
+is not qualified. The native ACK remains the completion authority.

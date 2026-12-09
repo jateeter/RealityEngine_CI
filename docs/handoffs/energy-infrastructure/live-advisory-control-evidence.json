@@ -225,7 +225,13 @@
     "Actual synthetic native BACnet/SC observations and C++ PE Sources; storage proposal only, other seven actuator operations scripted.",
     "No field qualification, full RE workflow or all-engine parity, organizational certification or domain admission.",
     "Existing universe instance registry unavailable; owned isolated native fixture used.",
-    "Historical SOAP/WSDL branch retained unchanged per owner direction."
+    "Historical SOAP/WSDL branch retained unchanged per owner direction.",
+    "Assurance response references the actual receipt hash but its text only states carbon intensity is uncomputed. Substantive readback explanation is not qualified."
   ],
-  "domainAdmission": false
+  "domainAdmission": false,
+  "assuranceContentReview": {
+    "summary": "carbon intensity is uncomputed",
+    "qualification": "RECEIPT_HASH_REFERENCE_AND_RESPONSE_SCHEMA_ONLY_NOT_SUBSTANTIVE_READBACK_REVIEW",
+    "nativeReceiptRemainsCompletionAuthority": true
+  }
 }
