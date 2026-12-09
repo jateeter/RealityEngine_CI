@@ -80,10 +80,11 @@ def load_config(config_path):
     cfg=private_json(config_path)
     required={'kind','syntheticOnly','nativePeScope','repo','build','machines','manifest',
               'state','openssl','peUrl','pePin','peer','adapter','control','create'}
-    if (set(cfg)-{'owner'}!=required or cfg['kind']!='TEST_ONLY_MANAGED_BACNET_PROVIDER_CONFIG'
+    if (set(cfg)-{'owner','controlProfile'}!=required or cfg['kind']!='TEST_ONLY_MANAGED_BACNET_PROVIDER_CONFIG'
             or cfg['syntheticOnly'] is not True or cfg['nativePeScope']!='OWNED_ISOLATED_NATIVE_PE_ONLY'
             or type(cfg['create']) is not bool or (not cfg['create'] and not cfg.get('owner'))):
         raise ValueError('Explicit isolated operator config required; no implicit universe or state adoption')
+    if cfg.get('controlProfile') not in (None,'PER_ASSET_NOMINAL_V1'):raise ValueError('Unknown explicit per-asset control profile')
     state=Path(cfg['state']).absolute()
     if state.is_symlink() or any((parent/'.git').exists() for parent in [state,*state.parents]):
         raise ValueError('Private provider state must remain outside source repositories')
@@ -105,7 +106,7 @@ def run(config_path):
     directory=Path(tempfile.mkdtemp(prefix='re-bacnet-control-'));path=directory/'operator.sock'
     try:
         service=ProviderService(cfg['manifest'],Path(cfg['build']),Path(cfg['state']),cfg['openssl'],pe,cfg['peer'],
-                                CommandIntentStore,create=cfg['create'],expected_owner=cfg.get('owner'))
+                                CommandIntentStore,create=cfg['create'],expected_owner=cfg.get('owner'),control_profile=cfg.get('controlProfile'))
         ready=service.start(server,server_context(cfg['control']),cfg['peer']);nonce=secrets.token_hex(32)
         with socket.socket(socket.AF_UNIX) as listener:
             listener.bind(str(path));path.chmod(0o600);listener.listen(4)

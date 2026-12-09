@@ -28,7 +28,7 @@ from tls_front import upstream_context
 import re_pki
 
 
-def run(repo,build,output,cpp):
+def run(repo,build,output,cpp,*,model_factory=None,additional_flow=None):
     output.mkdir(mode=0o700,parents=False,exist_ok=False)
     sys.path.insert(0,str(repo/'integration/realityengine'))
     from btm_simulator import Plant,signature,KINDS
@@ -37,8 +37,10 @@ def run(repo,build,output,cpp):
     verify(repo)
     manifest=validate_manifest(json.loads((repo/'integration/realityengine/all-assets-manifest.json').read_text()))
     source_files=['btm_simulator.py','asset_models.py','durable_plant.py','provisioning.py','all-assets-manifest.json']
+    if additional_flow is not None:source_files+=['capability_policy.py','specialist_adapter.py','source_control.py','readback_recovery.py','mcp_control.py']
     source_pins={name:hashlib.sha256((repo/'integration/realityengine'/name).read_bytes()).hexdigest() for name in source_files}
-    plant=Plant(manifest['plant']);plant.step(1000);lock=threading.RLock();halt=threading.Event()
+    plant=Plant(manifest['plant']) if model_factory is None else model_factory(manifest,output)
+    plant.step(1000);lock=threading.RLock();halt=threading.Event()
     topology=None;fleet=None;child=None;ticker=None;log=None;results=[]
     def passed(name,**extra):results.append({'case':name,'result':'PASS',**extra})
     openssl='/opt/homebrew/opt/openssl@3.5/bin/openssl'
@@ -126,18 +128,19 @@ def run(repo,build,output,cpp):
         changed=observe()
         if abs(D(changed['values'][manifest['runId']+'.pcc.net_import_kw'])-D('4.156724'))>D('.00002'):raise ValueError('Independent post-dispatch PCC oracle differs')
         passed('SIGNED_MULTI_ASSET_EFFECTS_READ_BACK_OVER_NATIVE_SC',expectedPccKw='4.156724')
+        if additional_flow is not None:additional_flow(manifest=manifest,plant=plant,fleet=fleet,lock=lock,publish=publish,observe=observe,output=output)
         dispatch('ev','set_connected','0');dispatch('inverter','set_enabled','0')
         with lock:plant.step(1000)
         observe();passed('EV_SESSION_AND_INVERTER_DISABLE_READBACK')
         dispatch('breaker','set_closed','0')
-        with lock:plant.step(1000);stored=plant.assets['battery']['parameters']['stored_kwh']
+        with lock:plant.step(1000);stored=next(p['value'] for p in plant.snapshot()['points'] if p['assetId']=='battery' and p['property']=='stored_kwh')
         publish();time.sleep(.3)
         try:fleet.collect()
         except ValueError:pass
         else:raise ValueError('Unqualified island quality did not fail closed')
         if any(s['active'] for s in pe('GET','/api/sources')['sources'] if s['id']!=foreign['id']):raise ValueError('Invalid quality did not deactivate every asset Source')
         with lock:plant.step(1000)
-        if plant.assets['battery']['parameters']['stored_kwh']!=stored:raise ValueError('Disconnected battery drained')
+        if next(p['value'] for p in plant.snapshot()['points'] if p['assetId']=='battery' and p['property']=='stored_kwh')!=stored:raise ValueError('Disconnected battery drained')
         passed('BREAKER_DISCONNECT_INVALIDATES_ALL_SOURCES_WITHOUT_STORAGE_DRAIN')
         fleet.retire()
         if pe('GET','/api/sources')['sources']!=baseline:raise ValueError('Asset retirement changed foreign Source')
