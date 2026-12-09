@@ -35,7 +35,7 @@ class ModelView:
     def dispatch(self,*args):return self.store.dispatch(*args)
 
 
-def exercise(*,manifest,plant,fleet,lock,publish,observe,output):
+def exercise(*,manifest,plant,fleet,lock,publish,observe,output,live_flow=None):
     from btm_simulator import signature
     from capability_policy import CapabilityPolicy
     from specialist_adapter import SpecialistTaskAdapter
@@ -80,10 +80,11 @@ def exercise(*,manifest,plant,fleet,lock,publish,observe,output):
             return result['result']
         finally:connection.close()
     def call(name,arguments):return rpc('tools/call',{'name':name,'arguments':arguments})
-    def arguments(asset,op,value,intent):
+    def arguments(asset,op,value,intent,*,check_policy=False):
         observation=fleet.fresh();now=int(time.time()*1000)
         grant={'command':{'intentId':intent,'runId':manifest['runId'],'assetId':asset,'operation':op,'value':value,'issuedAtMs':now,'expiresAtMs':now+1000},
                'peerSHA256':peer,'collectorEpoch':observation['collectorEpoch'],'observationSequence':observation['sequence']}
+        if check_policy:policy.expectations(grant['command'],observation)
         return {'grant':grant,'signature':signature(grant,authority)}
     try:
         start()
@@ -106,7 +107,11 @@ def exercise(*,manifest,plant,fleet,lock,publish,observe,output):
         adapter=SpecialistTaskAdapter(policy,call,lambda task,cap:task['grant']['peerSHA256']==peer and cap==policy.capability(task['grant']['command']))
         operations=[('battery','dispatch_kw','2'),('flexible','set_load_kw','1'),('evse','set_charge_kw','.5'),('hvac','set_load_kw','.5'),('thermal','dispatch_kw','-.5'),('pv','set_limit_fraction','.25'),('ev','set_connected','0'),('inverter','set_enabled','0')]
         for index,(asset,operation,value) in enumerate(operations):
-            observe();args=arguments(asset,operation,value,'per-asset-'+str(index));cap=policy.capability(args['grant']['command'])
+            observe()
+            if live_flow is not None and asset=='battery':
+                value=live_flow.propose(fleet,policy,observe)
+                observe()  # Fresh native evidence after inference; never reuse a pre-model grant.
+            args=arguments(asset,operation,value,'per-asset-'+str(index),check_policy=live_flow is not None and asset=='battery');cap=policy.capability(args['grant']['command'])
             task={'taskId':args['grant']['command']['intentId'],'capabilityId':cap['capabilityId'],**args}
             pending=adapter.dispatch(task)
             if pending['state']!='working':raise ValueError('Dispatch alone completed a task')
@@ -120,6 +125,7 @@ def exercise(*,manifest,plant,fleet,lock,publish,observe,output):
                 else:raise ValueError('Pre-reopen observation falsely confirmed task')
             complete=adapter.complete(task['taskId'])
             if complete['state']!='completed' or journal.lookup(task['taskId'])['phase']!='ACKNOWLEDGED':raise ValueError('No actual matching native ACK')
+            if live_flow is not None and asset=='battery':live_flow.confirm(args['grant'],complete['nativeReceipt'],fleet)
             if asset=='ev':
                 if plant.store.applied_receipt(task['taskId'])!=applied:raise ValueError('Control reopen repeated the effect')
                 passed('NON_STORAGE_CONTROL_REOPEN_REQUIRES_FRESH_NATIVE_READBACK_NO_REDISPATCH')

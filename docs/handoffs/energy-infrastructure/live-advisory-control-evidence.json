@@ -1,0 +1,237 @@
+{
+  "kind": "SANITIZED_LIVE_ADVISORY_TO_NATIVE_CONTROL_EVIDENCE",
+  "date": "2026-12-09",
+  "sourceCommit": "0fb287186a34a04a13723057da5cb875c245286f",
+  "ciSourceSHA256": {
+    "scripts/test-energy-live-coupling.py": "5b242e8ac2629c8930bc0c0e0f94e578f26bc992534a578523d3b149572f0b18",
+    "scripts/test-bacnet-per-asset-control.py": "6029845e4f6cfc41783cc7863a29b1d3926f2dbd8edfebc407a9062e5618fa0e",
+    "scripts/lib/energy_advisory_coupling.py": "71b933dbe2888ce062b62ee93be2b067d5f3ee95a0174a6b8629381f729da311",
+    "scripts/test-bacnet-asset-models.py": "0bc605757c13bcf4f2cfb8b5b429e7a12ac62f4153a0b7e37c9bdab3c9f2412b"
+  },
+  "machinesCommit": "203156d97affb2036f266a32c0aeff01f1bc5ab1",
+  "providerCommit": "92d5b11328f94b46acb570776f28a41269eca79a",
+  "liveCoupling": {
+    "kind": "LIVE_A2A_TO_INDEPENDENT_TEST_POLICY_MCP_BACNET_SC_PE_READBACK",
+    "passed": true,
+    "roles": [
+      {
+        "role": "dispatch-planner",
+        "taskId": "de6bfa33-bccd-4a9f-a30a-8719dd2d728e",
+        "replySHA256": "44319ba98f5d24aa1f6ec5cb2eb030703491c5f3fecbd927ddb074fcb2bc9f64",
+        "transport": {
+          "profile": "SDK_V1_TEXT",
+          "taskId": "288338d4-25ad-4586-a68c-536f677f5779",
+          "contextId": "de6bfa33-bccd-4a9f-a30a-8719dd2d728e",
+          "endpointIdentitySHA256": "0fcf32794b82970edfb97735ad35aa7bb09896b4d61068a3f9be039d439583a1"
+        },
+        "result": "PASS"
+      },
+      {
+        "role": "assurance-analyst",
+        "taskId": "c81c407a-82ca-4670-acfe-40c0813b294f",
+        "replySHA256": "c2c1087c660be334bc6f8120a9e93e1e90429b21900d1f12650b0406d117ab93",
+        "transport": {
+          "profile": "SDK_V1_TEXT",
+          "taskId": "f499f004-237d-44f4-971f-d21dd4e2842d",
+          "contextId": "c81c407a-82ca-4670-acfe-40c0813b294f",
+          "endpointIdentitySHA256": "0fcf32794b82970edfb97735ad35aa7bb09896b4d61068a3f9be039d439583a1"
+        },
+        "result": "PASS"
+      }
+    ],
+    "join": {
+      "proposalTaskId": "de6bfa33-bccd-4a9f-a30a-8719dd2d728e",
+      "proposalReplySHA256": "44319ba98f5d24aa1f6ec5cb2eb030703491c5f3fecbd927ddb074fcb2bc9f64",
+      "proposalEvidenceSHA256": "47c1a4248b856586a9f537e037cde0a94e1e32a573e9a359313d34903e64188a",
+      "inputNativeObservationSHA256": "023319f65373204d9549d7d6d4ea6bf40447700d1fb1f00c21dfe4b198936868",
+      "operation": {
+        "assetId": "battery",
+        "operation": "dispatch_kw",
+        "value": "1.0",
+        "unit": "kW"
+      },
+      "nativeIntentId": "per-asset-0",
+      "signedCommandSHA256": "e2a8153b865762e85cfd684937df1b9e80bd4cd01a14c2c11830a2d6eef87b06",
+      "grantSHA256": "6c2e156e399ba810b1e3d16e0da34974cf882940b3ad567994e1f9adc3a5f289",
+      "nativeReceiptSHA256": "219c0bf51905cb6143148a73329f2556e39fe006f7e7e5a1b439c889aa77e349",
+      "postNativeObservationSHA256": "2164bd1a2ec828eb715930aab8b2dab392a170abcb628b7ca83acab3efd9dc44",
+      "nativeReceiptSummary": {
+        "capabilityId": "a549ba1b0f0f6ce8dce7a3461e42eff1ca95536f493d7b0553ec7e010e2caab6",
+        "commandSHA256": "e2a8153b865762e85cfd684937df1b9e80bd4cd01a14c2c11830a2d6eef87b06",
+        "confirmationScope": "ASSET_POSTCONDITION_ONLY",
+        "domainAdmission": false,
+        "intentId": "per-asset-0",
+        "status": "ACKNOWLEDGED_BY_BACNET_READBACK",
+        "synthetic": true
+      },
+      "nativeReadbackObservationSHA256": "2164bd1a2ec828eb715930aab8b2dab392a170abcb628b7ca83acab3efd9dc44"
+    },
+    "authorization": "SEPARATE_DETERMINISTIC_TEST_POLICY_AND_FIXTURE_OWNER_SIGNATURE_NOT_MODEL_AUTHORITY",
+    "scope": "SYNTHETIC_STORAGE_ASSET_POSTCONDITION_ONLY",
+    "model": "nemotron-3-nano:4b-mlx",
+    "framedWorkflowQualified": false,
+    "physicalEquipmentQualified": false,
+    "organizationalCertification": false,
+    "domainAdmission": false
+  },
+  "nativeCases": [
+    {
+      "case": "PINNED_MTLS_MCP_DISCOVERS_EIGHT_CONFIGURED_CAPABILITIES",
+      "result": "PASS"
+    },
+    {
+      "case": "FOREIGN_MTLS_PEER_CANNOT_ACCESS_ASSET_CONTROLS",
+      "result": "PASS"
+    },
+    {
+      "case": "UNSIGNED_AND_UNQUALIFIED_BREAKER_REQUESTS_HAVE_NO_EFFECT_OR_RESERVATION",
+      "result": "PASS"
+    },
+    {
+      "case": "MCP_NATIVE_SC_ACK_BATTERY",
+      "result": "PASS",
+      "assetId": "battery",
+      "operation": "dispatch_kw",
+      "confirmationScope": "ASSET_POSTCONDITION_ONLY"
+    },
+    {
+      "case": "MCP_NATIVE_SC_ACK_FLEXIBLE",
+      "result": "PASS",
+      "assetId": "flexible",
+      "operation": "set_load_kw",
+      "confirmationScope": "ASSET_POSTCONDITION_ONLY"
+    },
+    {
+      "case": "MCP_NATIVE_SC_ACK_EVSE",
+      "result": "PASS",
+      "assetId": "evse",
+      "operation": "set_charge_kw",
+      "confirmationScope": "ASSET_POSTCONDITION_ONLY"
+    },
+    {
+      "case": "MCP_NATIVE_SC_ACK_HVAC",
+      "result": "PASS",
+      "assetId": "hvac",
+      "operation": "set_load_kw",
+      "confirmationScope": "ASSET_POSTCONDITION_ONLY"
+    },
+    {
+      "case": "MCP_NATIVE_SC_ACK_THERMAL",
+      "result": "PASS",
+      "assetId": "thermal",
+      "operation": "dispatch_kw",
+      "confirmationScope": "ASSET_POSTCONDITION_ONLY"
+    },
+    {
+      "case": "MCP_NATIVE_SC_ACK_PV",
+      "result": "PASS",
+      "assetId": "pv",
+      "operation": "set_limit_fraction",
+      "confirmationScope": "ASSET_POSTCONDITION_ONLY"
+    },
+    {
+      "case": "NON_STORAGE_CONTROL_REOPEN_REQUIRES_FRESH_NATIVE_READBACK_NO_REDISPATCH",
+      "result": "PASS"
+    },
+    {
+      "case": "MCP_NATIVE_SC_ACK_EV",
+      "result": "PASS",
+      "assetId": "ev",
+      "operation": "set_connected",
+      "confirmationScope": "ASSET_POSTCONDITION_ONLY"
+    },
+    {
+      "case": "MCP_NATIVE_SC_ACK_INVERTER",
+      "result": "PASS",
+      "assetId": "inverter",
+      "operation": "set_enabled",
+      "confirmationScope": "ASSET_POSTCONDITION_ONLY"
+    },
+    {
+      "case": "ALL_EIGHT_NATIVE_AND_GATEWAY_TASK_REPLAYS_REFUSED",
+      "result": "PASS"
+    }
+  ],
+  "assetCases": [
+    {
+      "case": "ISOLATED_TLS13_MTLS_NATIVE_PE_128_CELLS",
+      "result": "PASS"
+    },
+    {
+      "case": "ALL_SIXTEEN_KINDS_ACTUAL_SC_RPM_AND_NATIVE_PE_SOURCES",
+      "result": "PASS",
+      "modelKinds": 16,
+      "points": 49,
+      "devices": 3
+    },
+    {
+      "case": "INDEPENDENT_COUPLED_INITIAL_PCC_ORACLE",
+      "result": "PASS",
+      "expectedKw": "8.276896"
+    },
+    {
+      "case": "SIGNED_MULTI_ASSET_EFFECTS_READ_BACK_OVER_NATIVE_SC",
+      "result": "PASS",
+      "expectedPccKw": "4.156724"
+    },
+    {
+      "case": "EV_SESSION_AND_INVERTER_DISABLE_READBACK",
+      "result": "PASS"
+    },
+    {
+      "case": "BREAKER_DISCONNECT_INVALIDATES_ALL_SOURCES_WITHOUT_STORAGE_DRAIN",
+      "result": "PASS"
+    },
+    {
+      "case": "EXACT_OWNED_SOURCE_RETIREMENT_PRESERVES_FOREIGN_FIXTURE",
+      "result": "PASS"
+    }
+  ],
+  "providerSourceSHA256": {
+    "btm_simulator.py": "9e705d6fbd858201297c811a2c6c8c49d692e066362cd75b6abb34122fbc7c3d",
+    "asset_models.py": "7c373218e4578344ae74e51b9cc2e5b3ab05f0c0dcffac047e1b2ee610070efb",
+    "durable_plant.py": "7ae0ed6e71f81928d52fc5747e04775a7b7be28a748d96b3ad09874ad93c3a31",
+    "provisioning.py": "59d79cb5ca64b3b5aed27588c8642413e14e2185c9ee8c85677c09d0ff9cfabd",
+    "all-assets-manifest.json": "5596a62c701bf563915aed34e7b330e02e9b4cc7a0a72d341c7808c8e67cf264",
+    "capability_policy.py": "67a7ea797045069f4bc4ed9371ca2593f61ad9bbb9f3b60943cdb8e733ca0eb7",
+    "specialist_adapter.py": "c1ab3266f2cb3480feda5d5ccd993e05a10474fdd8f4b28e841cc8eafec7bdea",
+    "source_control.py": "909b6578f9a18f7e38d4da8360f93a192630aecd77ec48023867516201133d90",
+    "readback_recovery.py": "8b406c4c0f5fc043491253f0764571c67a0ac85804c0aaa0495d4438a21edb8f",
+    "mcp_control.py": "524aaabcacec15714b76bd57a6f91b55dfdc74358041c00449d984e60a064ff7"
+  },
+  "nativePEBinarySHA256": "df5eca32d22e0cf41e9c94c207fc134e43ae88ba7f81d19dd335f93d768197c8",
+  "nativePEFreshSourceBuild": false,
+  "testCounts": {
+    "liveAgentTasks": 2,
+    "nativeControlCases": 13,
+    "assetAndSourceCases": 7,
+    "independentPolicyTests": 4,
+    "providerUnitTests": 9,
+    "operatorUnitTests": 5
+  },
+  "failedExploratoryRun": {
+    "retained": true,
+    "phase": "NEGATIVE_TEST_SETUP_BEFORE_MODEL_OR_CONTROL_DISPATCH",
+    "cause": "Pre-sign policy check incorrectly included intentionally forbidden breaker fixture; repaired by restricting extra pre-sign check to live storage command.",
+    "logSHA256": "86e62f3ad92ff5b4714e03a4feb7da44df9baadae5bcf226e2e200c5e0447f6a"
+  },
+  "rawReportSHA256": {
+    "live-coupling-report.json": "3eb2eef7dc06f07ee8b6b7a2df3ff3ccc51c1a623b8f1e4dffbea3c25f967397",
+    "per-asset-control-report.json": "c895ecaf40acb5c9d4dbb1ef3b1aba267000e4e39bc8e3e72f9b7e9267d91dc2",
+    "asset-model-report.json": "648491284e10770450d92fcf2d4742c41fee4e326c1f9ef8c99d3fc8ce52c813"
+  },
+  "limits": [
+    "Real installed model over pinned mTLS A2A; independent deterministic TEST_ONLY policy and ephemeral fixture-owner HMAC signing, not an independently operated production authority.",
+    "Actual synthetic native BACnet/SC observations and C++ PE Sources; storage proposal only, other seven actuator operations scripted.",
+    "No field qualification, full RE workflow or all-engine parity, organizational certification or domain admission.",
+    "Existing universe instance registry unavailable; owned isolated native fixture used.",
+    "Historical SOAP/WSDL branch retained unchanged per owner direction.",
+    "Assurance response references the actual receipt hash but its text only states carbon intensity is uncomputed. Substantive readback explanation is not qualified."
+  ],
+  "domainAdmission": false,
+  "assuranceContentReview": {
+    "summary": "carbon intensity is uncomputed",
+    "qualification": "RECEIPT_HASH_REFERENCE_AND_RESPONSE_SCHEMA_ONLY_NOT_SUBSTANTIVE_READBACK_REVIEW",
+    "nativeReceiptRemainsCompletionAuthority": true
+  }
+}

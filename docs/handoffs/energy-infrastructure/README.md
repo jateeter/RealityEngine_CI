@@ -41,3 +41,20 @@ The fork owns `integration/realityengine/all-assets-profile.json`, `all-assets-m
 [Per-asset control evidence](bacnet-per-asset-control-evidence.json) records 13 passing native MCP/gateway-mapping cases, eight actual asset ACKs and non-storage reopen without redispatch, with the enclosing seven all-asset observation cases. Managed regression passes 9 service, 8 operator/profile-binding, 21 Source/control and 8 SC cases. Provider unit suite: 99 passed. Original exploratory refusal remains recorded separately; frozen-source hashes match the passing qualification.
 
 Select `controlProfile: PER_ASSET_NOMINAL_V1` explicitly; omission retains storage-only behavior. The policy derives allowed resources and readback sources from the validated manifest. The independent owner grant and existing Guardian remain mandatory. Native OWL-S templates/discovery confer no permission or certificate. Breaker switching, protection reset, controller editing and critical-load shedding remain ungranted. Existing advisory specialists gain no tools and are not bound by this component test. See [the integration contract](../../BACNET_INTEGRATION.md).
+
+## Live advisory proposal to native control (2026-12-09)
+
+[Sanitized coupling evidence](live-advisory-control-evidence.json) records a real
+A2A storage proposal, separate deterministic TEST_ONLY authorization and fixture
+owner signature, pinned mTLS MCP dispatch, actual native BACnet/SC and PE Source
+readback, and a real assurance-agent response referencing that receipt. Both live agent
+tasks, all thirteen native control cases and seven asset/Source cases passed.
+The exact proposal/command/intent/readback joins and source hashes are retained.
+The first negative-test setup failure is preserved and explained, not relabeled.
+See [the execution guide](../../ENERGY_LIVE_COUPLING.md). No production authority,
+framed workflow, independent certification, field qualification or admission is
+claimed. Retain the historical Machines SOAP/WSDL branch and its assets.
+
+Assurance content review: the reply only says “carbon intensity is uncomputed.”
+Its receipt reference and response schema passed; substantive readback explanation
+is not qualified. The native ACK remains the completion authority.
