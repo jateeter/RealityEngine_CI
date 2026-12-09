@@ -26,8 +26,10 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
 from re_tls import tls_context  # noqa: E402
+from voting_set import VOTING_RUNTIMES  # noqa: E402
 
-RUNTIMES = {"cpp", "lsp", "scala"}
+# Every voter is proxied; the set lives in lib/voting_set.py (CI#839).
+RUNTIMES = set(VOTING_RUNTIMES)
 SURFACES = {"re", "pe"}
 SPEC_RE = re.compile(r"^/([a-z]+)-(re|pe)\.yaml$")
 PROXY_RE = re.compile(r"^/proxy/([a-z]+)/(re|pe)(/.*)?$")
@@ -413,7 +415,7 @@ def main() -> None:
     print(f"Serving {args.docroot} on {base}/", flush=True)
     print(f"  Swagger portal : {base}/", flush=True)
     print(f"  Runtime registry: {args.registry}", flush=True)
-    print(f"  Proxy pattern  : {base}/proxy/{{cpp,lsp,scala}}/{{re,pe}}/...", flush=True)
+    print(f"  Proxy pattern  : {base}/proxy/{{{','.join(VOTING_RUNTIMES)}}}/{{re,pe}}/...", flush=True)
     print(f"  Instance proxy : {base}/proxy/instance/<id>/{{re,pe}}/...", flush=True)
     server.serve_forever()
 
