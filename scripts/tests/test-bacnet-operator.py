@@ -59,7 +59,7 @@ class OperatorTests(unittest.TestCase):
 
     def test_scope_owner_private_file_and_repo_state_checks(self):
         cfg=self.root/'config.json';self.write(cfg,self.config());module.OPERATOR.load_config(cfg)
-        for field,value in [('nativePeScope','ACCEPTED_DOMAIN'),('owner',None),('state',str(CI/'runtime-test-state'))]:
+        for field,value in [('controlProfile','UNREVIEWED'),('nativePeScope','ACCEPTED_DOMAIN'),('owner',None),('state',str(CI/'runtime-test-state'))]:
             bad=self.config();bad[field]=value;self.write(cfg,bad)
             with self.assertRaises(ValueError):module.OPERATOR.load_config(cfg)
         self.write(cfg,self.config());cfg.chmod(0o644)
