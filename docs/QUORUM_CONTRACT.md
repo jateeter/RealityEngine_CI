@@ -184,9 +184,10 @@ corpus through one engine** makes that engine unfalsifiable. The gate can never
 find a defect *in* the oracle, because to regenerate you must already trust the
 thing the gate exists to check. Deriving the expected stream from N-of-N
 agreement retires the privileged participant; where the voters disagree, that
-*is* the finding. A contract recorded under v1.0 says `"quorum": "3-of-3"`; it
-is re-recorded 5-of-5 against a live five-voter universe (#839), and until then
-it is what three voters agreed on, checked against all five.
+*is* the finding. A contract recorded under v1.0 said `"quorum": "3-of-3"`.
+Every shard was re-recorded 5-of-5 against a live five-voter universe on
+2026-12-09 (#839): each machine contract came out byte-identical to its 3-of-3
+recording, so the new voters reproduce what the first three agreed.
 
 ## 5. A disagreement reports, with enough detail to act
 
