@@ -167,6 +167,8 @@ HOST_REQ_OPENCLAW_MIN=2026.10.5
 HOST_REQ_OPENCLAW_REQUIRED=true
 HOST_MILESTONE=release-v0.0.1-rc3
 HOST_ISSUE_REPO=jateeter/RealityEngine_CI
+# The Ollama the host follows on a Mac: read when it is not running, replaced by update_ollama.
+OLLAMA_APP="${RE_OLLAMA_APP:-/Applications/Ollama.app}"
 
 # The first dotted number in the input: "ollama version is 0.40.6" -> 0.40.6
 ver_num() { sed -n 's/^[^0-9]*\([0-9][0-9]*\(\.[0-9][0-9]*\)\{1,3\}\).*/\1/p' | head -1; }
@@ -191,9 +193,24 @@ probe_ollama() {
   local v
   v="$(curl -fsS --max-time 3 http://127.0.0.1:11434/api/version 2>/dev/null | ver_num || true)"
   if [ -n "$v" ]; then OLLAMA_VER="$v"; OLLAMA_NOTE="running"; return 0; fi
+  # Not running: the installed version is the app's when there is an app, since
+  # that is what update_ollama replaces. A Homebrew ollama earlier on PATH
+  # shadows the app's CLI; reading it reported an updated host as still behind
+  # and refiled the notice after every update.
+  local app_cli="$OLLAMA_APP/Contents/Resources/ollama" path_v=""
   if command -v ollama >/dev/null 2>&1; then
-    v="$(ollama --version 2>/dev/null | ver_num || true)"
-    if [ -n "$v" ]; then OLLAMA_VER="$v"; OLLAMA_NOTE="installed, not running"; fi
+    path_v="$(ollama --version 2>/dev/null | ver_num || true)"
+  fi
+  if [ -x "$app_cli" ]; then
+    v="$("$app_cli" --version 2>/dev/null | ver_num || true)"
+  fi
+  if [ -n "$v" ]; then
+    OLLAMA_VER="$v"; OLLAMA_NOTE="installed, not running"
+    if [ -n "$path_v" ] && [ "$path_v" != "$v" ]; then
+      OLLAMA_NOTE="$OLLAMA_NOTE; $(command -v ollama) is $path_v and shadows the app on PATH"
+    fi
+  elif [ -n "$path_v" ]; then
+    OLLAMA_VER="$path_v"; OLLAMA_NOTE="installed, not running"
   fi
   return 0
 }
@@ -370,6 +387,8 @@ host_report_updates() {
   done <<EOF2
 $HOST_FINDINGS
 EOF2
+  host_close_superseded Ollama "$OLLAMA_STATUS" "$OLLAMA_LATEST" "$OLLAMA_VER"
+  host_close_superseded OpenClaw "$OPENCLAW_STATUS" "$OPENCLAW_LATEST" "$OPENCLAW_VER"
   if [ -n "$body" ]; then
     mkdir -p "$DIR/state"
     printf '# Host updates available (%s)\n\n%s' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$body" > "$md"
@@ -379,13 +398,43 @@ EOF2
   fi
 }
 
-# Success when an issue now exists (created or refreshed); failure means "use the file".
-host_file_issue() { # title fix
-  local gh="${RE_GH:-gh}" perm n text
+# Success when gh may write issues to this repo.
+host_gh_writer() {
+  local gh="${RE_GH:-gh}" perm
   [ "${RE_HOST_UPDATE_ISSUES:-1}" = 0 ] && return 1
   command -v "$gh" >/dev/null 2>&1 || return 1
   perm="$("$gh" repo view "$HOST_ISSUE_REPO" --json viewerPermission -q .viewerPermission 2>/dev/null || true)"
-  case "$perm" in WRITE|MAINTAIN|ADMIN) ;; *) return 1 ;; esac
+  case "$perm" in WRITE|MAINTAIN|ADMIN) return 0 ;; *) return 1 ;; esac
+}
+
+# A notice's title names the installed version as well as the release, so a
+# host or a release that moves opens a new one: close the service's others.
+# Current: all of them, as completed. Behind: all but this pair's, as
+# superseded. Missing, below the minimum, or a failed lookup: none.
+host_close_superseded() { # service status latest installed
+  local gh="${RE_GH:-gh}" keep="" n msg reason on
+  [ -n "$3" ] || return 0
+  on="checked by 'realityengine' on $(date -u +%Y-%m-%d)"
+  case "$2" in
+    ok) reason=completed; msg="The host has $1 $4, the current release ($on)." ;;
+    behind) reason="not planned"; keep="Host update: $1 $3 available (installed ${4:-none})"
+      msg="Superseded by the notice \"$keep\" ($on)." ;;
+    *) return 0 ;;
+  esac
+  host_gh_writer || return 0
+  for n in $("$gh" issue list --repo "$HOST_ISSUE_REPO" --label host-update --state open --limit 100 --json number,title \
+        -q ".[] | select((.title | startswith(\"Host update: $1 \")) and .title != \"$keep\") | .number" 2>/dev/null || true); do
+    case "$n" in *[!0-9]*|"") continue ;; esac
+    "$gh" issue close "$n" --repo "$HOST_ISSUE_REPO" --reason "$reason" --comment "$msg" >/dev/null 2>&1 \
+      && say "Host update issue #$n closed ($reason)"
+  done
+  return 0
+}
+
+# Success when an issue now exists (created or refreshed); failure means "use the file".
+host_file_issue() { # title fix
+  local gh="${RE_GH:-gh}" n text
+  host_gh_writer || return 1
   text="Found by 'realityengine' on $(date -u +%Y-%m-%d). Fix: $2"
   n="$("$gh" issue list --repo "$HOST_ISSUE_REPO" --label host-update --state open --limit 100 --json number,title \
         -q ".[] | select(.title == \"$1\") | .number" 2>/dev/null | head -1 || true)"
@@ -426,7 +475,7 @@ update_openclaw() { # to
 }
 
 update_ollama() { # to
-  local app=/Applications/Ollama.app work digest got url
+  local app="$OLLAMA_APP" work digest got url
   if [ -n "${RE_OLLAMA_UPDATER:-}" ]; then  # tests
     "$RE_OLLAMA_UPDATER" "$1" || return 1
   elif [ -d "$app" ]; then

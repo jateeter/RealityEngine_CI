@@ -65,7 +65,12 @@ cat > "$BIN/gh" <<'EOF'
 echo "$*" >> "$GH_LOG"
 case "$1 $2" in
   "repo view") echo "${GH_PERM:-WRITE}" ;;
-  "issue list") [ -z "${GH_EXISTING:-}" ] || echo "$GH_EXISTING" ;;
+  # The service's notices other than the one kept (host_close_superseded) are
+  # GH_STALE; the notice with this exact title is GH_EXISTING.
+  "issue list") case "$*" in
+      *startswith*) [ -z "${GH_STALE:-}" ] || echo "$GH_STALE" ;;
+      *) [ -z "${GH_EXISTING:-}" ] || echo "$GH_EXISTING" ;;
+    esac ;;
 esac
 exit 0
 EOF
@@ -85,6 +90,8 @@ printf "%%s" "$1" > "$OLLAMA_UPDATED_FILE"
 chmod +x "$BIN/npm" "$BIN/ollama-updater"
 export NPM_LOG="$T/npm.log" OC_UPDATED_FILE="$T/oc-updated" OLLAMA_UPDATED_FILE="$T/ollama-updated"
 export RE_NPM="$BIN/npm" RE_OLLAMA_UPDATER="$BIN/ollama-updater"
+# No Ollama.app unless a case makes one, or this Mac's own app answers.
+export RE_OLLAMA_APP="$T/no-such/Ollama.app"
 
 # run <dir> [args...]: the CLI on a PATH of stubs plus the system's tools.
 SYS="/usr/bin:/bin:/usr/sbin:/sbin"
@@ -236,6 +243,52 @@ env FAKE_OLLAMA_API=0.40.20 FAKE_OC=2026.9.1 RE_LATEST_OLLAMA=0.40.20 RE_LATEST_
 rc=$?
 set -e
 [ "$rc" -ne 0 ]; expect "below the floor and the update fails: refused" $? "exit $rc"
+
+# ── 10. not running: the app is the installed Ollama, not a CLI shadowing it ──
+# Homebrew's ollama earlier on PATH reported 0.40.16 after the app was updated to
+# 0.40.19, and the notice was refiled after every update.
+APP="$T/app/Ollama.app"; mkdir -p "$APP/Contents/Resources"
+printf '#!/bin/bash\necho "Warning: client version is ${FAKE_OLLAMA_APP_CLI:-0.0.0}"\n' > "$APP/Contents/Resources/ollama"
+chmod +x "$APP/Contents/Resources/ollama"
+with_openclaw
+env FAKE_OLLAMA_CLI=0.40.16 FAKE_OLLAMA_APP_CLI=0.40.21 FAKE_OC=2026.10.7 RE_OLLAMA_APP="$APP" RE_LATEST_OLLAMA=0.40.21 RE_LATEST_OPENCLAW=2026.10.7 \
+  RE_HOST_UPDATE_ISSUES=0 REALITYENGINE_DIR="$T/c10a" PATH="$BIN:$SYS" /bin/bash "$CLI" host-check >"$T/c10a.out" 2>&1
+grep -q '"installed": "0.40.21", "latest": "0.40.21", "min": "0.40.13", "status": "ok"' "$T/c10a/state/host-services.json"
+expect "an updated app is current although an older ollama is first on PATH" $?
+grep -q "is 0.40.16 and shadows the app on PATH" "$T/c10a.out"; expect "...and the shadowing CLI is named" $?
+env FAKE_OLLAMA_CLI=0.40.16 FAKE_OC=2026.10.7 RE_LATEST_OLLAMA=0.40.21 RE_LATEST_OPENCLAW=2026.10.7 \
+  RE_HOST_UPDATE_ISSUES=0 REALITYENGINE_DIR="$T/c10b" PATH="$BIN:$SYS" /bin/bash "$CLI" host-check >/dev/null 2>&1
+grep -q '"installed": "0.40.16", "latest": "0.40.21", "min": "0.40.13", "status": "behind", "note": "installed, not running"' "$T/c10b/state/host-services.json"
+expect "without an app, the ollama on PATH is the installed one" $?
+env FAKE_OLLAMA_API=0.40.20 FAKE_OLLAMA_APP_CLI=0.40.21 FAKE_OC=2026.10.7 RE_OLLAMA_APP="$APP" RE_LATEST_OLLAMA=0.40.21 RE_LATEST_OPENCLAW=2026.10.7 \
+  RE_HOST_UPDATE_ISSUES=0 REALITYENGINE_DIR="$T/c10c" PATH="$BIN:$SYS" /bin/bash "$CLI" host-check >/dev/null 2>&1
+grep -q '"installed": "0.40.20", "latest": "0.40.21", "min": "0.40.13", "status": "behind", "note": "running"' "$T/c10c/state/host-services.json"
+expect "a running Ollama is still the one reported" $?
+
+# ── 11. superseded notices are closed; the current pair's is kept ────────────
+with_openclaw
+: > "$GH_LOG"
+env FAKE_OLLAMA_API=0.40.21 FAKE_OC=2026.10.7 RE_LATEST_OLLAMA=0.40.21 RE_LATEST_OPENCLAW=2026.10.7 RE_GH="$BIN/gh" \
+  GH_STALE="81 82" REALITYENGINE_DIR="$T/c11a" PATH="$BIN:$SYS" /bin/bash "$CLI" host-check >/dev/null 2>&1
+{ grep -q "issue close 81 .*--reason completed --comment The host has Ollama 0.40.21, the current release" "$GH_LOG" \
+  && grep -q "issue close 82 .*--reason completed" "$GH_LOG"; }
+expect "current: the service's open notices are closed as completed" $?
+grep -q 'startswith("Host update: Ollama ")) and .title != "")' "$GH_LOG"; expect "...all of that service's, by title" $?
+: > "$GH_LOG"
+env FAKE_OLLAMA_API=0.40.16 FAKE_OC=2026.10.7 RE_LATEST_OLLAMA=0.40.21 RE_LATEST_OPENCLAW=2026.10.7 RE_GH="$BIN/gh" \
+  GH_EXISTING=90 GH_STALE=81 REALITYENGINE_DIR="$T/c11b" PATH="$BIN:$SYS" /bin/bash "$CLI" host-check >/dev/null 2>&1
+{ grep -q "issue edit 90" "$GH_LOG" && grep -q "issue close 81 .*--reason not planned --comment Superseded by the notice" "$GH_LOG" \
+  && ! grep -q "issue close 90" "$GH_LOG"; }
+expect "behind: older notices are closed as superseded, the current one kept" $?
+grep -q '.title != "Host update: Ollama 0.40.21 available (installed 0.40.16)")' "$GH_LOG"; expect "...the kept one is this pair's title" $?
+: > "$GH_LOG"
+env FAKE_OLLAMA_API=0.40.16 FAKE_OC=2026.10.7 RE_LATEST_OLLAMA= RE_LATEST_OPENCLAW= RE_GH="$BIN/gh" \
+  GH_STALE=81 REALITYENGINE_DIR="$T/c11c" PATH="$BIN:$SYS" /bin/bash "$CLI" host-check >/dev/null 2>&1
+! grep -q "issue close" "$GH_LOG"; expect "a failed lookup closes nothing" $?
+: > "$GH_LOG"
+env FAKE_OLLAMA_API=0.40.21 FAKE_OC=2026.10.7 RE_LATEST_OLLAMA=0.40.21 RE_LATEST_OPENCLAW=2026.10.7 RE_GH="$BIN/gh" \
+  GH_PERM=READ GH_STALE=81 REALITYENGINE_DIR="$T/c11d" PATH="$BIN:$SYS" /bin/bash "$CLI" host-check >/dev/null 2>&1
+! grep -q "issue close" "$GH_LOG"; expect "without write access nothing is closed" $?
 
 [ "$fails" -eq 0 ] && { echo "all ok"; exit 0; }
 echo "$fails failure(s)"; exit 1
