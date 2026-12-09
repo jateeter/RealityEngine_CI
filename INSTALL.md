@@ -55,7 +55,7 @@ starts both services and loads the suite's configuration and agents into them
 | Disk | 30 GB free: the images (about 15 GB), the models (about 4 GB), and the data |
 | Docker | [Docker Desktop](https://www.docker.com/products/docker-desktop/), current release, running. Other container runtimes are not tested |
 | Ollama | The **current public release**, v0.40.13 or later (the minimum the stack needs), installed on the Mac and running, with both models pulled: `nemotron-3-nano:4b-mlx`, and localAI's embedding model `embeddinggemma-2:270m`. Both run on MLX |
-| Node | **Exactly 26.12.1**, the version this release pins for OpenClaw (`release/host-requirements.json`) |
+| Node | **Exactly 26.15.0**, the version this release pins for OpenClaw (`release/host-requirements.json`) |
 | OpenClaw | The **current public release**, npm `latest`, installed globally for your user |
 
 Nothing else is needed: no Homebrew, no Xcode, no source checkout. **Ollama and
@@ -105,14 +105,14 @@ ollama pull nemotron-3-nano:4b-mlx
 ollama pull embeddinggemma-2:270m
 ```
 
-**3. Node 26.12.1**, the official installer, checked before it runs:
+**3. Node 26.15.0**, the official installer, checked before it runs:
 
 ```bash
-curl -fL -o ~/Downloads/node-v26.12.1.pkg https://nodejs.org/dist/v26.12.1/node-v26.12.1.pkg
-echo "eb21cdde0d65277d388ddd4eca6a155bd0082d764372bb98334a470a290d6231  $HOME/Downloads/node-v26.12.1.pkg" \
+curl -fL -o ~/Downloads/node-v26.15.0.pkg https://nodejs.org/dist/v26.15.0/node-v26.15.0.pkg
+echo "2fc13a2c6e32b393d0d088edfab3751c8fe965651c353108e2f788f984e563fb  $HOME/Downloads/node-v26.15.0.pkg" \
   | shasum -a 256 -c -
-sudo installer -pkg ~/Downloads/node-v26.12.1.pkg -target /
-node --version          # v26.12.1
+sudo installer -pkg ~/Downloads/node-v26.15.0.pkg -target /
+node --version          # v26.15.0
 ```
 
 **4. OpenClaw**, the latest release, installed into a user-owned npm prefix so
@@ -137,13 +137,13 @@ the gateway `realityengine` runs. `realityengine` keeps its gateway's state in
 ```bash
 echo "Docker   $(docker version --format '{{.Server.Version}}')"
 echo "Ollama   $(ollama --version | awk '{print $NF}')   current: $(curl -fsS https://api.github.com/repos/ollama/ollama/releases/latest | awk -F'"' '/"tag_name"/{print $4}')"
-echo "Node     $(node --version)   required: v26.12.1"
+echo "Node     $(node --version)   required: v26.15.0"
 echo "OpenClaw $(openclaw --version | awk '{print $2}')   current: $(npm view openclaw@latest version)"
 ollama list | grep -E 'nemotron-3-nano:4b-mlx|embeddinggemma-2:270m'
 ```
 
 On a Mac that already has older copies, the same commands upgrade them in
-place. If Node is managed by nvm, `nvm install 26.12.1` is also fine, as long as
+place. If Node is managed by nvm, `nvm install 26.15.0` is also fine, as long as
 `openclaw` runs on that Node.
 
 ## Install
