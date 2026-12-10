@@ -1,5 +1,12 @@
 # RealityEngine_Rust validation workflow
 
+> **Rust is a voter since 2026-12-09** (owner, RealityEngine_CI#839;
+> [`QUORUM_CONTRACT.md`](QUORUM_CONTRACT.md) v2.0). Every regression run starts
+> it with the other four voters and holds it 5-of-5; R3, the follower lane, no
+> longer runs it (`--follower rust` is refused). R0, R1 and R2 below stand as
+> Rust's own additional validation. Where this document calls Rust a follower,
+> it describes the period 2026-10-30 to 2026-12-09.
+
 Owner decision, 2026-10-30: `RealityEngine_Rust` gets a Rust-specific
 validation workflow that runs self-contained, and the full regression suite
 runs on it on a much less frequent basis. This document is that workflow. The

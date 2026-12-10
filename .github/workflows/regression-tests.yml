@@ -15,7 +15,7 @@ on:
       engine_spec:
         description: 'Engine spec passed to startUniverse.sh'
         required: true
-        default: 'cpp:1,lsp:1,scala:1'
+        default: 'cpp:1,lsp:1,scala:1,rust:1,go:1'
       openclaw:
         description: 'Require OpenClaw async integration checks'
         required: true
@@ -248,15 +248,23 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.REPO_ACCESS_TOKEN || github.token }}
 
-      # The non-voting Rust follower runs in the daily run too (owner,
-      # 2026-11-14; regression-test.sh defaults --follower rust on this profile).
-      # The runner's rustup builds it with the toolchain its rust-toolchain.toml
-      # pins.
+      # Rust and Go are voters (owner, 2026-12-09, #839): the hosted run
+      # builds and starts both with the other three, 5-of-5. The runner's
+      # rustup builds Rust with the toolchain its rust-toolchain.toml pins;
+      # Go is the version RealityEngine_GO's .go-version pins (#836).
       - name: Checkout RealityEngine_Rust
         uses: actions/checkout@v7
         with:
           repository: ${{ github.repository_owner }}/RealityEngine_Rust
           path: RealityEngine_Rust
+          fetch-depth: 0
+          token: ${{ secrets.REPO_ACCESS_TOKEN || github.token }}
+
+      - name: Checkout RealityEngine_GO
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/RealityEngine_GO
+          path: RealityEngine_GO
           fetch-depth: 0
           token: ${{ secrets.REPO_ACCESS_TOKEN || github.token }}
 
@@ -283,6 +291,14 @@ jobs:
           cmake --version | head -1
           sbcl --version
           echo "boost/asio.hpp: $(ls /usr/include/boost/asio.hpp 2>/dev/null || echo MISSING)"
+
+      # GOTOOLCHAIN=local in scripts/lib/go-toolchain.sh refuses any other Go.
+      - name: Setup Go for the native Go engine
+        if: runner.environment == 'github-hosted'
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: RealityEngine_GO/.go-version
+          cache: false
 
       - name: Setup Java for native Scala engines
         if: runner.environment == 'github-hosted'
@@ -422,7 +438,7 @@ jobs:
           INPUT_RETAIN: ${{ github.event.inputs.retain }}
           INPUT_ARCHIVE_ARTIFACTS: ${{ github.event.inputs.archive_artifacts }}
           SCHEDULE_RUN_MODE: ${{ vars.REGRESSION_SCHEDULE_RUN_MODE || 'full' }}
-          SCHEDULE_ENGINE_SPEC: ${{ vars.REGRESSION_ENGINE_SPEC || 'cpp:1,lsp:1,scala:1' }}
+          SCHEDULE_ENGINE_SPEC: ${{ vars.REGRESSION_ENGINE_SPEC || 'cpp:1,lsp:1,scala:1,rust:1,go:1' }}
           SCHEDULE_OPENCLAW: ${{ vars.REGRESSION_OPENCLAW || 'false' }}
           SCHEDULE_MQTT_BROKER_URL: ${{ vars.REGRESSION_MQTT_BROKER_URL || '' }}
           SCHEDULE_MQTT_MAPPINGS: ${{ vars.REGRESSION_MQTT_MAPPINGS || '' }}
@@ -436,7 +452,7 @@ jobs:
 
           run_id="gha-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           run_mode="${INPUT_RUN_MODE:-plan}"
-          engine_spec="${INPUT_ENGINE_SPEC:-cpp:1,lsp:1,scala:1}"
+          engine_spec="${INPUT_ENGINE_SPEC:-cpp:1,lsp:1,scala:1,rust:1,go:1}"
           openclaw="${INPUT_OPENCLAW:-false}"
           mqtt_broker_url="${INPUT_MQTT_BROKER_URL:-}"
           mqtt_mappings="${INPUT_MQTT_MAPPINGS:-}"
@@ -449,7 +465,7 @@ jobs:
 
           if [ "${GITHUB_EVENT_NAME}" = "schedule" ]; then
             run_mode="${SCHEDULE_RUN_MODE:-full}"
-            engine_spec="${SCHEDULE_ENGINE_SPEC:-cpp:1,lsp:1,scala:1}"
+            engine_spec="${SCHEDULE_ENGINE_SPEC:-cpp:1,lsp:1,scala:1,rust:1,go:1}"
             openclaw="${SCHEDULE_OPENCLAW:-false}"
             mqtt_broker_url="${SCHEDULE_MQTT_BROKER_URL:-}"
             mqtt_mappings="${SCHEDULE_MQTT_MAPPINGS:-}"

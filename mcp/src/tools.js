@@ -16,7 +16,7 @@ import { z } from 'zod';
 const instance = z
   .string()
   .optional()
-  .describe('Instance id or runtime name (cpp|lsp|scala). Defaults to the first live instance.');
+  .describe('Instance id or runtime name (cpp|lsp|scala|rust|go). Defaults to the first live instance.');
 
 const region = z
   .object({ offset: z.number().int().nonnegative(), length: z.number().int().positive() })
@@ -273,7 +273,7 @@ export const TOOLS = [
   {
     // Reinstated (RealityEngine_CI#100). It was removed because it pointed at
     // POST /api/triggers/replay/:dispatchId, which no runtime served. Every
-    // runtime now serves POST /api/dispatch/records/:id/replay, settled 3-of-3
+    // runtime now serves POST /api/dispatch/records/:id/replay, settled N-of-N
     // (SURFACE_SPEC.md, "Dispatch replay"; INTEGRATION_ROADMAP §6 Q6).
     name: 'trigger.replay',
     title: 'PE: replay a dispatch record',

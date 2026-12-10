@@ -2,7 +2,7 @@
  * What the tri-runtime comparison is entitled to compare, and how.
  *
  * The comparison this backs used to hash whatever `/api/*` responses the
- * browser happened to issue during the flow and require cpp, lsp and scala to
+ * browser happened to issue during the flow and require every voter to
  * agree byte-for-byte on every one of them. That asserts more than
  * `SURFACE_SPEC.md` declares. Byte equivalence is a property the specification
  * grants a surface explicitly — `GET /api/engine/config` carries a "Byte
@@ -60,7 +60,14 @@
  * the other runtimes (#208, #281).
  */
 
-export type Runtime = 'lsp' | 'scala' | 'cpp';
+/**
+ * The voting set (`docs/QUORUM_CONTRACT.md` §1; `scripts/lib/voting_set.py` is
+ * the authority, and `scripts/tests/test-voting-set.sh` holds this list to it).
+ * Rust and Go vote since 2026-12-09 (owner, RealityEngine_CI#839): 5-of-5.
+ * Order carries no authority; no member is a reference.
+ */
+export const RUNTIMES = ['lsp', 'scala', 'cpp', 'rust', 'go'] as const;
+export type Runtime = (typeof RUNTIMES)[number];
 
 /**
  * How much agreement a surface is held to.
@@ -309,7 +316,7 @@ export interface SurfaceCapture {
 }
 
 /**
- * Compare one signature across the three runtimes under its declared rule.
+ * Compare one signature across every voter under its declared rule.
  *
  * Returns `null` when they agree, or when the rule says this surface is
  * observed rather than compared.
@@ -319,7 +326,7 @@ export function compareSurface(
   captures: Record<Runtime, SurfaceCapture>,
 ): SurfaceFinding | null {
   const rule = ruleFor(signature);
-  const runtimes: Runtime[] = ['lsp', 'scala', 'cpp'];
+  const runtimes: readonly Runtime[] = RUNTIMES;
 
   const shapeOnly =
     rule.compare === 'projection'
@@ -363,7 +370,7 @@ export function compareSurface(
 /**
  * A signature every runtime answered the same way, and that way was a refusal.
  *
- * Quorum is 3-of-3 (`docs/QUORUM_CONTRACT.md` §3). Unanimous agreement on a
+ * Quorum is N-of-N over every voter (`docs/QUORUM_CONTRACT.md` §3). Unanimous agreement on a
  * non-2xx status is still unanimous, so `compareSurface` correctly returns no
  * finding — but the information it carries is not "this surface is fine". It
  * is "no runtime implements this shape", which is a gap in the contract rather
@@ -383,7 +390,7 @@ export function unanimousSilence(
   signature: string,
   captures: Record<Runtime, SurfaceCapture>,
 ): UnanimousSilence | null {
-  const runtimes: Runtime[] = ['lsp', 'scala', 'cpp'];
+  const runtimes: readonly Runtime[] = RUNTIMES;
   const status = captures.lsp.status;
   if (status >= 200 && status < 300) return null;
   if (!runtimes.every(r => captures[r].status === status)) return null;
@@ -398,7 +405,7 @@ export function unanimousSilence(
 
 /** One line per finding, saying what disagreed and what the rule allowed. */
 export function describeFinding(finding: SurfaceFinding): string {
-  const bytes = `lsp=${finding.byteLength.lsp} scala=${finding.byteLength.scala} cpp=${finding.byteLength.cpp}`;
+  const bytes = RUNTIMES.map(r => `${r}=${finding.byteLength[r]}`).join(' ');
   const head = finding.undeclared
     ? `${finding.signature} [undeclared surface — classify it in e2e/lib/parity-surface.ts]`
     : `${finding.signature} [${finding.compare}]`;

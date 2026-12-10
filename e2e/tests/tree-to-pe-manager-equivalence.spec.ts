@@ -8,6 +8,7 @@ import {
   unanimousSilence,
   isDeclared,
   ruleFor,
+  RUNTIMES,
   type Runtime,
   type SurfaceCapture,
   type SurfaceFinding,
@@ -78,11 +79,8 @@ interface EngineRun {
   errors: string[];
 }
 
-const ENGINES: EngineTarget[] = [
-  { id: 'lsp-1', runtime: 'lsp' },
-  { id: 'scala-1', runtime: 'scala' },
-  { id: 'cpp-1', runtime: 'cpp' },
-];
+// One instance of each voter (docs/QUORUM_CONTRACT.md §1; RUNTIMES).
+const ENGINES: EngineTarget[] = RUNTIMES.map(runtime => ({ id: `${runtime}-1`, runtime }));
 
 const NO_CACHE_HEADERS = {
   'Cache-Control': 'no-cache, no-store, max-age=0, must-revalidate',
@@ -594,11 +592,11 @@ function compareRuns(runs: EngineRun[], removedOnSchedule: ReadonlySet<string> =
     runs.map(run => [run.engine.runtime, latestComparableBySignature(run)])
   ) as Record<Runtime, Map<string, CapturedResponse>>;
 
-  const runtimes: Runtime[] = ['lsp', 'scala', 'cpp'];
+  const runtimes: readonly Runtime[] = RUNTIMES;
   const allSignatures = [...new Set(runtimes.flatMap(r => [...byRuntime[r].keys()]))].sort();
   const signatures = allSignatures.filter(sig => runtimes.every(r => byRuntime[r].has(sig)));
 
-  // Quorum is 3-of-3, so a signature only some runtimes answered cannot be
+  // Quorum is N-of-N, so a signature only some runtimes answered cannot be
   // compared — but it is not nothing, and dropping it silently is how an
   // absent runtime becomes indistinguishable from a conforming one
   // (`docs/QUORUM_CONTRACT.md` §2). Enumerated, with who held it, rather than
@@ -618,12 +616,10 @@ function compareRuns(runs: EngineRun[], removedOnSchedule: ReadonlySet<string> =
   const findings: SurfaceFinding[] = [];
   const noRuntimeImplements: ReturnType<typeof unanimousSilence>[] = [];
   for (const signature of signatures) {
-    const captures = {
-      lsp: asSurfaceCapture(byRuntime.lsp.get(signature)!, minted.lsp, slots, removedOnSchedule),
-      scala: asSurfaceCapture(byRuntime.scala.get(signature)!, minted.scala, slots, removedOnSchedule),
-      cpp: asSurfaceCapture(byRuntime.cpp.get(signature)!, minted.cpp, slots, removedOnSchedule),
-    };
-    // Checked before the comparison: all three refusing identically agrees,
+    const captures = Object.fromEntries(
+      RUNTIMES.map(r => [r, asSurfaceCapture(byRuntime[r].get(signature)!, minted[r], slots, removedOnSchedule)]),
+    ) as Record<Runtime, ReturnType<typeof asSurfaceCapture>>;
+    // Checked before the comparison: every voter refusing identically agrees,
     // and `compareSurface` will say so by returning null. What that agreement
     // *means* — nobody implements this shape — is the more useful reading and
     // has to be recorded separately or it is lost in the pass (§3).
@@ -634,7 +630,7 @@ function compareRuns(runs: EngineRun[], removedOnSchedule: ReadonlySet<string> =
   }
 
   return {
-    quorum: { rule: '3-of-3', runtimes, contract: 'docs/QUORUM_CONTRACT.md' },
+    quorum: { rule: `${RUNTIMES.length}-of-${RUNTIMES.length}`, runtimes, contract: 'docs/QUORUM_CONTRACT.md' },
     comparableSignatures: signatures,
     signaturesOutsideQuorum,
     // Unanimous refusals. Not a failure of any engine; a statement that the
@@ -707,7 +703,7 @@ async function writeCaptureBodies(runs: EngineRun[], testInfo: TestInfo) {
 
 /**
  * Engine ids this comparison needs. Byte equivalence is only meaningful across
- * distinct runtimes, so all three must be present — a `--engines=scala:2`
+ * distinct runtimes, so every voter must be present — a `--engines=scala:2`
  * universe cannot substitute.
  */
 async function missingEngines(request: APIRequestContext): Promise<string[]> {
@@ -728,13 +724,14 @@ test('tree view to PE Manager verifies all sources on and compares captured API 
   await installNoCacheFetch(page);
 
   // Skip rather than 404 on a universe that never spawned these runtimes.
-  // Needs `startUniverse.sh --engines=cpp:1,lsp:1,scala:1`; no hosted job
-  // provides a tri-runtime universe today (see #79).
+  // Needs one instance of each voter,
+  // `startUniverse.sh --engines=cpp:1,lsp:1,scala:1,rust:1,go:1`; no hosted job
+  // provides that universe today (see #79).
   const absent = await missingEngines(request);
   test.skip(
     absent.length > 0,
-    `registry is missing ${absent.join(', ')} — byte equivalence needs a tri-runtime ` +
-      'universe (--engines=cpp:1,lsp:1,scala:1)',
+    `the instance registry is missing ${absent.join(', ')} — byte equivalence needs every voter ` +
+      '(--engines=cpp:1,lsp:1,scala:1,rust:1,go:1)',
   );
 
   const runs: EngineRun[] = [];

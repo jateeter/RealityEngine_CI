@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage `sandbox`: a replica seeded from near-miss K-lines, 3-of-3 (RealityEngine_CI#605, #603).
+"""Stage `sandbox`: a replica seeded from near-miss K-lines, N-of-N (RealityEngine_CI#605, #603).
 
 Done when (#605): a replica booted from a bundle of the regression universe
 re-establishes a sampled set of near-misses on each of the three engines, the
@@ -59,7 +59,7 @@ spec = importlib.util.spec_from_file_location("sandbox", HERE / "sandbox.py")
 sandbox = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(sandbox)
 
-VOTERS = ("cpp", "lsp", "scala")
+from voting_set import QUORUM_NAME, VOTING_RUNTIMES as VOTERS  # noqa: E402  (QUORUM_CONTRACT.md section 1)
 
 
 def tree_digest(root: Path) -> str:
@@ -104,7 +104,7 @@ def main() -> int:
     by_runtime = {i["runtime"]: i for i in voters(doc.get("instances", [])) if i.get("runtime") in VOTERS}
     missing = [rt for rt in VOTERS if rt not in by_runtime]
     if missing:
-        return finish("not-applicable", [], f"3-of-3 needs cpp, lsp and scala; this deployment lacks {', '.join(missing)}")
+        return finish("not-applicable", [], f"{QUORUM_NAME} needs {', '.join(VOTERS)}; this deployment lacks {', '.join(missing)}")
     repos = dict(r.split("=", 1) for r in args.repo)
     store_parent = args.kline_store or Path(instance_uuids.clock_dir()).parent / "klines"
     failures: list[str] = []

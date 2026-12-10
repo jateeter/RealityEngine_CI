@@ -393,13 +393,13 @@ def source_set_divergence(censuses: dict[str, dict[str, Any]]) -> dict[str, Any]
     }
 
 
-NATIVE_QUORUM = ("cpp", "lsp", "scala")
+from voting_set import QUORUM_NAME, VOTING_RUNTIMES as NATIVE_QUORUM  # noqa: E402  (QUORUM_CONTRACT.md section 1)
 
 
 def quorum_composition(instances: list[dict[str, str]]) -> dict[str, Any]:
     """Which native runtimes are present, and whether a quorum can be formed.
 
-    Quorum is 3-of-3 over the native runtimes (docs/QUORUM_CONTRACT.md §1), so
+    Quorum is N-of-N over the native runtimes (docs/QUORUM_CONTRACT.md §1), so
     the composition is a precondition of the comparison, not a detail of it. A
     run holding two runtimes can still show they agree; it cannot show parity,
     and reporting it as parity is how an absent runtime becomes indistinguish-
@@ -412,7 +412,7 @@ def quorum_composition(instances: list[dict[str, str]]) -> dict[str, Any]:
     present = {inst["runtime"] for inst in instances if inst.get("role") != "follower"}
     missing = [runtime for runtime in NATIVE_QUORUM if runtime not in present]
     return {
-        "rule": "3-of-3",
+        "rule": QUORUM_NAME,
         "required": list(NATIVE_QUORUM),
         "present": sorted(present),
         "missing": missing,
@@ -430,7 +430,7 @@ def agreement_clusters(signatures: dict[str, Any], instance_order: list[str]) ->
     diverging (#138).
 
     Largest-first is a presentation order and carries no authority. Quorum is
-    3-of-3 (docs/QUORUM_CONTRACT.md): any result with more than one cluster is a
+    N-of-N (docs/QUORUM_CONTRACT.md): any result with more than one cluster is a
     disagreement, and the biggest cluster is not the answer. Do not reintroduce
     a "reference" member here or in the consumer.
     """
@@ -447,7 +447,7 @@ def cluster_signatures(agreement: list[list[str]], signatures: dict[str, Any]) -
     """One entry per cluster, each carrying the signature its members emitted.
 
     Symmetric by construction: no cluster is the baseline and none is "the
-    divergent one". Quorum is 3-of-3, so a reader needs every party's emission
+    divergent one". Quorum is N-of-N, so a reader needs every party's emission
     to act on the disagreement, not one party measured against another
     (docs/QUORUM_CONTRACT.md §5).
     """
@@ -556,7 +556,7 @@ def main() -> int:
         # property of the run. Every agreement recorded below is still true and
         # still worth having — it is just not a parity result.
         failures.append(
-            f"quorum not formed: 3-of-3 requires {'+'.join(NATIVE_QUORUM)}, "
+            f"quorum not formed: {QUORUM_NAME} requires {'+'.join(NATIVE_QUORUM)}, "
             f"missing {'+'.join(quorum['missing'])} — agreements below do not demonstrate parity"
         )
 
@@ -669,7 +669,7 @@ def main() -> int:
         #
         # Group by signature instead. Agreement is reported either way, so a
         # reader can tell a 2-1 split from a 1-1-1 split without knowing which
-        # instance came first — and, under 3-of-3, without either shape being
+        # instance came first — and, under N-of-N, without either shape being
         # treated as closer to consensus than the other.
         agreement = agreement_clusters(signatures, instance_order)
         summary.setdefault("agreement", []).append(
@@ -677,7 +677,7 @@ def main() -> int:
         )
 
         if len(agreement) != 1:
-            # Quorum is 3-of-3 (docs/QUORUM_CONTRACT.md §1). More than one
+            # Quorum is N-of-N (docs/QUORUM_CONTRACT.md §1). More than one
             # cluster is a disagreement — full stop. There is no reference
             # member, no majority and no "divergent" party.
             #
@@ -697,7 +697,7 @@ def main() -> int:
                     "machineFile": event.get("machineFile"),
                     "machineId": event.get("machineId"),
                     "sequenceId": event.get("sequenceId"),
-                    "quorum": "3-of-3",
+                    "quorum": QUORUM_NAME,
                     "verdict": "disagreement",
                     "clusters": cluster_signatures(agreement, signatures),
                     "sourceSetsEqual": None if unreadable else stimulus is None,
@@ -709,7 +709,7 @@ def main() -> int:
             # reader must be able to tell what was required without inferring it
             # from the shape. "2 of 3 agreed" is not a mitigating detail here
             # and is deliberately not printed as one.
-            note = f" (quorum 3-of-3 — {len(agreement)} distinct signatures across {len(instance_order)} runtimes)"
+            note = f" (quorum {QUORUM_NAME} — {len(agreement)} distinct signatures across {len(instance_order)} runtimes)"
             # The stimulus verdict rides on the failure line itself. A reader of
             # the nightly issue sees whether the runtimes were given the same
             # thing without opening the artifact bundle — which is the whole

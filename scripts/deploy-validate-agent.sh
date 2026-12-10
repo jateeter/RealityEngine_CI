@@ -605,7 +605,7 @@ phase_health() {
     skip localai health "Qdrant (:4333)" "$why"
     [ "$OPENCLAW" != "no" ] && skip openclaw health "OpenClaw gateway (:18789)" "$why"
     local rt
-    for rt in scala cpp lsp; do skip "$rt" health "$rt RE+PE containers" "$why"; done
+    for rt in scala cpp lsp rust go; do skip "$rt" health "$rt RE+PE containers" "$why"; done
     return 0
   fi
   # With the Docker lane blocked, the RE/PE/Visualizer probes measure nothing
@@ -633,6 +633,9 @@ phase_health() {
   engine_pair_health scala 6101 6100
   engine_pair_health cpp   6301 6300
   engine_pair_health lsp   6601 6600
+  # Voters since 2026-12-09 (owner, #839).
+  engine_pair_health rust  6901 6900
+  engine_pair_health go    6951 6950
   probe_unit localai "http://localhost:4000/health" "localAIStack API (:4000)" 15 localai_api \
     "localAIStack API healthy" "localAIStack API unhealthy (:4000)"
   probe_unit localai "http://localhost:4333/collections" "Qdrant (:4333)" 15 localai_qdrant \
@@ -775,7 +778,7 @@ restart_repo_script() {  # <unit> <health-url> <label> <repo-dir> [start.sh args
 
 skip_engine_restarts() {  # <why>
   local rt
-  for rt in scala cpp lsp; do skip "$rt" restart "$rt RE+PE containers" "$1"; done
+  for rt in scala cpp lsp rust go; do skip "$rt" restart "$rt RE+PE containers" "$1"; done
 }
 
 phase_restart_matrix() {
@@ -806,9 +809,13 @@ phase_restart_matrix() {
         perception-engine-backend perception-engine-frontend visualizer-backend visualizer-frontend
     # Each runtime's RE and PE together: the PE holds the RE's URL, so a lone RE
     # recreate would test a pairing the deployment never has.
-    restart_compose_service scala "http://localhost:6100/api/health" "Scala RE+PE containers" engine-scala-re engine-scala-pe
-    restart_compose_service cpp   "http://localhost:6300/api/health" "C++ RE+PE containers"   engine-cpp-re engine-cpp-pe
-    restart_compose_service lsp   "http://localhost:6600/api/health" "LSP RE+PE containers"   engine-lsp-re engine-lsp-pe
+    # The five voters (QUORUM_CONTRACT.md, #839), each by its PE's compose port.
+    local rt pe_port label
+    for rt in scala:6100:Scala cpp:6300:C++ lsp:6600:LSP rust:6900:Rust go:6950:Go; do
+      IFS=: read -r rt pe_port label <<< "$rt"
+      restart_compose_service "$rt" "http://localhost:$pe_port/api/health" "$label RE+PE containers" \
+          "engine-$rt-re" "engine-$rt-pe"
+    done
   fi
   restart_repo_script localai "http://localhost:4000/health" "localAIStack" "$LAS_DIR"
   if [ "$OPENCLAW" = "yes" ] || { [ "$OPENCLAW" = "auto" ] && curl -sf --max-time 3 http://localhost:18789/healthz >/dev/null 2>&1; }; then

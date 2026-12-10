@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Stage `frame-starter`: PEs start K-line frames in the document lifecycle,
-3-of-3 (RealityEngine_CI#972, option A C2; SURFACE_SPEC "Frame starter";
+N-of-N (RealityEngine_CI#972, option A C2; SURFACE_SPEC "Frame starter";
 CONTINUATIONS_APPROVAL_CHAIN "Frames started by a Perception Engine").
 
 No runtime is a reference (docs/QUORUM_CONTRACT.md). It needs the asset
@@ -47,7 +47,7 @@ re_tls.install_lane_opener()  # the lane CA and harness certificate when RE_TLS=
 from followers import voters  # noqa: E402
 from reset_contract import reset_pair  # noqa: E402
 
-VOTERS = ("cpp", "lsp", "scala")
+from voting_set import QUORUM_NAME, VOTING_RUNTIMES as VOTERS  # noqa: E402  (QUORUM_CONTRACT.md section 1)
 COUNTS = ("started", "resumed", "closed", "concurrences", "divergences", "undelivered", "errors")
 NOT_EVALUATED = [
     "a sandbox replica's refusal: a replica runs no PE (scripts/sandbox.py)",
@@ -404,7 +404,7 @@ def main() -> int:
         return 0
 
     if missing:
-        return skip(f"3-of-3 needs cpp, lsp and scala; this deployment lacks {', '.join(missing)}")
+        return skip(f"{QUORUM_NAME} needs {', '.join(VOTERS)}; this deployment lacks {', '.join(missing)}")
     secrets = Path(os.environ.get("RE_SECRETS_DIR") or Path.home() / ".reality-engine" / "secrets") / "RealityEngine_CI"
     if not (secrets / "lifecycle-starter.url").exists() or not (secrets / "lifecycle-starter-shared.token").exists():
         return skip(f"no lifecycle address or shared starter key in {secrets}: the universe was started without --assets")

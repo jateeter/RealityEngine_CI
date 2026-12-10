@@ -20,6 +20,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CI_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 # shellcheck source=scripts/lib/registry-url.sh
 source "$CI_DIR/scripts/lib/registry-url.sh"
+# shellcheck source=scripts/lib/voting_set.sh
+source "$CI_DIR/scripts/lib/voting_set.sh"
 WS="$(cd "$CI_DIR/.." && pwd)"
 
 SCALA_DIR="$WS/RealityEngine_Scala"
@@ -351,7 +353,7 @@ run_semantic_parity_smoke() {
 }
 
 run_ces_contract_drift() {
-    local label="CES contract drift (3-of-3 quorum)"
+    local label="CES contract drift (N-of-N quorum)"
     if [ ! -f "$CI_DIR/scripts/record-ces-contracts.py" ]; then
         skip_suite "$label" "record-ces-contracts.py missing"
         return
@@ -361,8 +363,9 @@ run_ces_contract_drift() {
         skip_suite "$label" "instance registry not reachable at $registry_url"
         return
     fi
-    # The quorum is three runtimes, no more and no fewer (record-ces-contracts.py).
-    require_engines "$label" 3 exact || return 0
+    # The quorum is every voter, no more and no fewer (record-ces-contracts.py,
+    # scripts/lib/voting_set.sh).
+    require_engines "$label" "${#VOTING_RUNTIMES[@]}" exact || return 0
     # The gate half of RealityEngine_CI#327. The shards in config/ces-contracts/
     # are authoritative and live in git (shaping decision 4), so drift against the
     # live runtimes has to fail at the point of change. Its predecessor —

@@ -11,7 +11,7 @@ copies. `scripts/check-surface-specs.sh` enforces that.
 
 This document is the authoritative HTTP API contract for the RealityEngine platform. Every route listed here must be implemented by every runtime. The Manager frontend is built against this surface and performs no runtime-specific branching.
 
-Runtimes: `CPP` = RealityEngine_CPP · `LSP` = RealityEngine_LSP · `Scala` = RealityEngine_Scala
+Runtimes: `CPP` = RealityEngine_CPP · `LSP` = RealityEngine_LSP · `Scala` = RealityEngine_Scala · `Rust` = RealityEngine_Rust · `Go` = RealityEngine_GO (the five voters, `docs/QUORUM_CONTRACT.md`)
 
 The **TypeScript Perception Engine** in `RealityEngine_Manager`
 (`perception-engine/backend/`) is a fourth implementation of the PE half of
@@ -22,9 +22,9 @@ contract was written down (RealityEngine_CI#163, #166). Where this document
 says "every runtime", the TypeScript PE is included for PE routes.
 
 The TypeScript PE is a **conformance follower** (owner, 2026-11-06;
-`docs/QUORUM_CONTRACT.md`), like `RealityEngine_Rust`: it implements this
-surface and is measured against what C++, LSP and Scala agree on, but it never
-votes. Being included in "every runtime" means it must implement the route, not
+`docs/QUORUM_CONTRACT.md`), the only one since Rust and Go became voters
+(2026-12-09): it implements this surface and is measured against what the five
+voters agree on, but it never votes. Being included in "every runtime" means it must implement the route, not
 that it counts toward a quorum.
 
 Consumers/tooling: `Manager` = RealityEngine_Manager · `CI` = RealityEngine_CI
@@ -342,8 +342,8 @@ engine-local keys of "The observable boundary" (`scripts/lib/parity_identity.py`
 `strip_engine_identity`). Everything else is compared, `vector` and `metadata`
 included, and `mergedOutput` beside it. The regression stage
 `machine-output-parity` drives each corpus machine's declared input sequences
-through `POST /api/machines/:id/process` and holds it 3-of-3; the followers
-must agree (QUORUM_CONTRACT.md section 1, #842).
+through `POST /api/machines/:id/process` and holds it N-of-N over the voters
+(QUORUM_CONTRACT.md section 1).
 
 `machineOutput.metadata` keeps `combinedFrom` and `sources`, which name the
 outputs that went *into* the fold. Beside a pick alone they read as a claim the
@@ -927,7 +927,7 @@ off and on resumes them.
 
 Timings differ on every run of every engine by construction, so they live in
 `/api/metrics`, which is never compared byte for byte, and **never on the step
-response**, which is. What is held 3-of-3 is that the control exists with this
+response**, which is. What is held N-of-N is that the control exists with this
 declared default (checks 1–3 of `regression-engine-config-parity.py`) and that
 it acts: on, one pushed step adds one measured step and time to the phases;
 off, the phase lines go away (check 4).
@@ -1370,7 +1370,7 @@ equivalence follows from it.
 
 An observer reads a step at its **completion point**, never after an elapsed
 time (RealityEngine_CI#375). No runtime is a reference implementation: each
-conforms to this section, and the route below is held to 3-of-3 byte
+conforms to this section, and the route below is held to N-of-N byte
 equivalence like every other.
 
 **Composition is parallel, and OSRE waits for all of it.** Every runtime reaches
@@ -1425,7 +1425,7 @@ reader that was not synchronous with the step loop read whatever step came last 
 an interloping push, or a step it never caused — and three investigations blamed
 three runtimes for a record that had simply been overwritten (#283). Records are
 now retained **keyed by step**, under an instance clock, behind a legacy escape
-(RealityEngine_CI#296). No runtime is a reference: this section and 3-of-3
+(RealityEngine_CI#296). No runtime is a reference: this section and N-of-N
 conformance govern.
 
 ##### The instance clock
@@ -1599,7 +1599,7 @@ K-line's pairs by step number ("K-lines and runtime snapshots").
 ```
 
 The legacy object's fields under the clock. In this world the records are
-**canonical**, because this is the world held to 3-of-3 byte equivalence:
+**canonical**, because this is the world held to N-of-N byte equivalence:
 
 - records ascending by `cell`;
 - `contributors` and `suppressed` ascending by `(provider, originId, cesId,
@@ -1707,10 +1707,9 @@ Clone takes the query parameters `asset` and `envelope`, and recycle takes
 The three voting engines implement these routes (RealityEngine_CPP#197,
 RealityEngine_LSP#189, RealityEngine_Scala#213, 2026-11-09), and
 `RealityEngine_Machines/tests/integration/clone-recycle-quorum.spec.ts` compares
-them 3-of-3 in regression (RealityEngine_Machines#248).
-`RealityEngine_Rust`, a conformance follower, adopts them on its own cadence
-(RealityEngine_Rust#71) and is measured against what the voting engines agree
-on, never as a vote. The other follower, the TypeScript PE in
+them N-of-N in regression (RealityEngine_Machines#248). `RealityEngine_Rust`
+adopted them as a follower (RealityEngine_Rust#71), and Rust and Go are held to
+them as voters since 2026-12-09. The one follower, the TypeScript PE in
 `RealityEngine_Manager`, has no RE, so these routes do not apply to it; its part
 is the PE side: folding a clone's output into its fanout quarter, and writing a
 terminating completion into its input quarter (RealityEngine_Manager#324).
@@ -2611,7 +2610,7 @@ bare timestamp cannot support and is the reason this shape is the contract.
 This is declared because the runtimes disagreed and nothing had noticed
 (RealityEngine_CI#407): LSP reported the step object, C++ and Scala reported a
 bare integer timestamp. Two of three agreeing is not the same as two of three
-being right — quorum here is 3-of-3 (`docs/QUORUM_CONTRACT.md`) — and the shape
+being right — quorum here is N-of-N (`docs/QUORUM_CONTRACT.md`) — and the shape
 that carries strictly more, while still containing the other, is the one that
 can be adopted without loss.
 
@@ -2667,7 +2666,7 @@ any of them. The machine-output parity stage (RealityEngine_CI#955) compares the
 pick's metadata field by field, so those keys held it at 13 of 79 sequences, and
 every follower was `not-compared` there. The ruling is that Scala conforms to
 C++ and LSP, rather than this spec naming those keys runtime-specific. Rust and
-Go already emitted the three keys; the follower lane holds them to it.
+Go already emitted the three keys; as voters (2026-12-09) all five are held to it.
 
 ##### `POST /api/sources/bootstrap-from-machines` is skip-if-present
 
@@ -3348,8 +3347,8 @@ were declared present on all three runtimes, and each answered in its own shape:
 | `PATCH` response / WS event | `{success, record}` / `dispatch.record.updated` | bare record / `dispatch-updated` | bare record / `dispatch-updated` |
 | ledger order | oldest first | **newest first** | oldest first |
 
-No runtime is the reference. These shapes are what all three must emit, verified
-3-of-3 (`docs/QUORUM_CONTRACT.md`), and the TypeScript PE conforms to them. Where
+No runtime is the reference. These shapes are what every voter must emit, verified
+N-of-N (`docs/QUORUM_CONTRACT.md`), and the TypeScript PE conforms to them. Where
 the runtimes used different names, the name was chosen by what consumers read
 (the TS PE, its adapters and `mcp/src/tools.js` read `graphqlEndpoint` and a
 `providerReceipt` object), not by which runtime had it.
@@ -5370,14 +5369,16 @@ touched. Neither were the `/api/vectors` route segments or Qdrant's own
 "numeric vectors". That exemption was withdrawn on 2026-10-01: the chunk carries
 the input sequence's Reality Events, and its field is `events` (RealityEngine_CI#489).
 
-## Quorum is 3-of-3
+## Quorum is 5-of-5
 
-**All three native runtimes — C++, LSP, Scala — must agree, or the signature is
-a disagreement.** There is no majority rule, no reference runtime and no
-designated baseline. A 2-of-3 split is a disagreement, not a decision.
+**All five voters — C++, LSP, Scala, Rust and Go — must agree, or the signature
+is a disagreement** (5-of-5 since 2026-12-09, RealityEngine_CI#839; 3-of-3
+among C++, LSP and Scala before). There is no majority rule, no reference
+runtime and no designated baseline. A 4-1 split is a disagreement, not a
+decision.
 
-The TypeScript PE conforms to the agreed contract; it is not a fourth vote.
-Manager follows it.
+The TypeScript PE conforms to the agreed contract; it is not a vote. Manager
+follows it.
 
 The full rule, with the reasoning and the conformance checklist a harness is
 held to, is **`docs/QUORUM_CONTRACT.md`**. It is binding on every harness that
@@ -5723,7 +5724,7 @@ and never on Scala.
   permitted; a consumer must not depend on it, because C++ and LSP do not emit
   it.
 
-Held 3-of-3 by
+Held N-of-N by
 `RealityEngine_Machines/tests/integration/perceptual-simulation-state-quorum.spec.ts`.
 The behaviour behind `currentStep` (what a step does with a configured input
 sequence) still diverges on LSP: RealityEngine_LSP#141.

@@ -105,7 +105,11 @@ NODE_ACTIVATE='export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"; \
   if [ -s "$NVM_DIR/nvm.sh" ]; then . "$NVM_DIR/nvm.sh" >/dev/null 2>&1; \
     nvm use '"$NODE_VERSION"' >/dev/null 2>&1 || nvm install '"$NODE_VERSION"' >/dev/null 2>&1; fi; '
 
-ENGINES_SPEC="cpp:1,lsp:1,scala:1"
+# The voting set and its default universe are named once (lib/voting_set.sh;
+# docs/QUORUM_CONTRACT.md section 1): five voters, 5-of-5, since 2026-12-09.
+# shellcheck source=lib/voting_set.sh
+. "$CI_DIR/scripts/lib/voting_set.sh"
+ENGINES_SPEC="$DEFAULT_ENGINE_SPEC"
 # The instance registry file the stages read. startUniverse.sh writes it here;
 # the local-containerized lane points it at its install (scripts/lib/containerized-lane.sh).
 REGISTRY_FILE="/tmp/re-registry/re-registry.json"
@@ -119,7 +123,6 @@ REGISTRY_FILE="/tmp/re-registry/re-registry.json"
 RE_SECRETS_DIR="$(re_secrets_dir)"
 export RE_SECRETS_DIR
 FOLLOWER=""
-FOLLOWER_SET=false
 # What startUniverse.sh / stopUniverse.sh may replace although it runs from
 # another checkout: the stacks earlier runs started from their worktrees (#637).
 # Set after argument parsing, once HISTORY_DIR is final.
@@ -138,6 +141,9 @@ REPOS=(
   RealityEngine_CPP
   RealityEngine_LSP
   RealityEngine_Scala
+  # Voters since 2026-12-09 (owner, #839): pinned and built on every lane.
+  RealityEngine_Rust
+  RealityEngine_GO
   RealityEngine_Machines
   RealityEngine_Manager
   localAIStack
@@ -187,7 +193,8 @@ Options:
   --skip-start              Skip universe start phase; use current deployment.
   --build-only              Create worktrees and build only; skip start/live tests.
                             Requires --execute, like every other run-shaping flag.
-  --engines SPEC            Engine spec. Default: cpp:1,lsp:1,scala:1
+  --engines SPEC            Engine spec. Default: cpp:1,lsp:1,scala:1,rust:1,go:1
+                            (lib/voting_set.sh: one instance of each voter).
   --mqtt-broker-url URL     MQTT broker URL. Default on every lane: the live Yuma
                             broker, mqtt://yuma.lateraledge.cloud:1883.
                             'none'/'off'/'skip' (any case) is the explicit
@@ -213,23 +220,13 @@ Options:
                             Default: regression
                             on both profiles. full is an explicit opt-in and is
                             refused under --profile hosted.
-  --follower LIST           Build each named follower (rust, go; comma-separated)
-                            and hold it against the voters as a non-voting
-                            follower (tier R3 of docs/RUST_VALIDATION_WORKFLOW.md,
-                            the pattern every follower takes), through the
-                            follower lane, scripts/follower-conformance.sh.
-                            Each is reported in its own section and
-                            reports/follower-<name>/. A follower never votes,
-                            but one that does not agree fails the run
-                            (#842, owner 2026-11-22): a stage it differs on
-                            or declares unsupported, or a lane that fails or
-                            is unavailable, is a run failure named
-                            follower:<id> (scripts/lib/follower_gate.py).
-                            Default: rust,go under --profile local, the
-                            release's followers (release-v0.0.3); rust under
-                            hosted, so the daily run includes it. Without
-                            localAI (hosted) the lane skips its localAI slice.
-                            Refused under --profile local-containerized.
+  --follower LIST           Hold each named follower against the voters through
+                            the follower lane (scripts/follower-conformance.sh),
+                            non-voting, reported in reports/follower-<name>/.
+                            There is no follower runtime today: Rust and Go are
+                            voters since 2026-12-09 (docs/QUORUM_CONTRACT.md),
+                            and Manager's TypeScript PE has its own lane. Naming
+                            rust or go is refused. Default: none.
   --no-follower             Run without the follower.
   --retain N                Keep latest N local run histories. Default: 20
   --compare RUN_ID          Compare against a previous run id. Default: latest completed run.
@@ -261,9 +258,9 @@ while [ $# -gt 0 ]; do
     --build-only) START=false; LIVE_TESTS=false; RUN_SHAPING+=("$1"); shift ;;
     --engines=*) ENGINES_SPEC="${1#*=}"; shift ;;
     --engines) ENGINES_SPEC="$2"; shift 2 ;;
-    --follower) FOLLOWER="$2"; FOLLOWER_SET=true; shift 2 ;;
-    --follower=*) FOLLOWER="${1#*=}"; FOLLOWER_SET=true; shift ;;
-    --no-follower) FOLLOWER=""; FOLLOWER_SET=true; shift ;;
+    --follower) FOLLOWER="$2"; shift 2 ;;
+    --follower=*) FOLLOWER="${1#*=}"; shift ;;
+    --no-follower) FOLLOWER=""; shift ;;
     --images=*) RELEASE_IMAGES_FILE="${1#*=}"; shift ;;
     --images) RELEASE_IMAGES_FILE="$2"; shift 2 ;;
     --mqtt-broker-url=*) MQTT_BROKER_URL="${1#*=}"; shift ;;
@@ -336,10 +333,6 @@ case "$PROFILE" in
     [ "$MACHINE_CORPUS_SET" = true ] || MACHINE_CORPUS="regression"
     [ "$OPENCLAW_FLAG" = "--no-openclaw" ] || profile_refuse "run OpenClaw (--openclaw)"
     [ "$LOCAL_AI" = false ] || profile_refuse "run localAI/Ollama (--local-ai)"
-    # The daily hosted run includes the Rust follower (owner, 2026-11-14). The
-    # follower lane needs no localAI: its localAI slice runs only when the
-    # localai_api container is up, and the hosted lane starts none.
-    [ "$FOLLOWER_SET" = true ] || FOLLOWER=rust
     # What the hosted lane refuses is the *full* corpus, because full-corpus
     # load behaviour belongs to dedicated scaling tests rather than to a lane
     # default. A manifest-backed corpus is a named, bounded subset — the arbiter
@@ -364,12 +357,6 @@ case "$PROFILE" in
     # Same corpus as hosted. --machine-corpus=full stays available here as an
     # explicit opt-in; it is no longer what an unflagged local run boots.
     [ "$MACHINE_CORPUS_SET" = true ] || MACHINE_CORPUS="regression"
-    # Rust and Go are followers in every native local regression run: the
-    # release ships Rust from release-v0.0.2 (owner, 2026-11-13) and Go from
-    # release-v0.0.3, and a follower that does not agree blocks it (#842).
-    # Neither votes, and --no-follower opts out. The containerized lane builds
-    # Rust's image instead (below).
-    if [ "$PROFILE" = local ] && [ "$FOLLOWER_SET" = false ]; then FOLLOWER=rust,go; fi
     # Pin one model for every engine on this lane.
     #
     # The universe model is nemotron-3-nano:4b-mlx (docs/OLLAMA_INTEGRATION.md),
@@ -431,25 +418,17 @@ if [ -n "$FOLLOWER" ]; then
   IFS=',' read -r -a FOLLOWERS <<< "$FOLLOWER"
 fi
 follower_repo() {  # follower_repo <name>: the repository a follower builds from
-  case "$1" in
-    rust) echo RealityEngine_Rust ;;
-    go) echo RealityEngine_GO ;;
-    *) return 1 ;;
-  esac
+  # None today: the follower lane's runtimes were Rust and Go, voters since
+  # 2026-12-09 (owner, #839). A future follower adds its repository here.
+  return 1
 }
 for f in ${FOLLOWERS[@]+"${FOLLOWERS[@]}"}; do
-  repo="$(follower_repo "$f")" || { echo "error: --follower takes rust and/or go (got '$f')" >&2; exit 2; }
+  if is_voting_runtime "$f"; then
+    echo "error: $f is a voter (docs/QUORUM_CONTRACT.md section 1), not a follower; it is in --engines" >&2; exit 2
+  fi
+  repo="$(follower_repo "$f")" || { echo "error: no follower runtime is named '$f'" >&2; exit 2; }
   [[ " ${REPOS[*]} " == *" $repo "* ]] || REPOS+=("$repo")
 done
-# The release ships Rust's image (re-rust, owner 2026-11-12), so the
-# containerized lane pins RealityEngine_Rust to build it; it is still a follower
-# there and never votes.
-# Go's image (re-go, #968) likewise.
-if [ "$PROFILE" = local-containerized ]; then
-  for repo in RealityEngine_Rust RealityEngine_GO; do
-    [[ " ${REPOS[*]} " == *" $repo "* ]] || REPOS+=("$repo")
-  done
-fi
 
 LOCAL_LANE=false
 CONTAINERIZED=false
@@ -876,12 +855,14 @@ start_docker_daemon() {
 # Scala's template PE port, which the run would never have bound — the same
 # defect startUniverse.sh had (#549). The fixed-port services are still checked.
 lane_ports() {
-  local cpp lsp scala
+  local cpp lsp scala rust go
   # shellcheck disable=SC1091
   [ -f "$CI_DIR/.env" ] && . "$CI_DIR/.env" >/dev/null 2>&1 || true
   if [ "${RE_FREE_PORTS:-false}" != "true" ]; then
     cpp="${CPP_PE_BASE:-5300}"; lsp="${LSP_PE_BASE:-5600}"; scala="${SCALA_PE_BASE:-5000}"
-    printf '%s\n' "$cpp" "$(( cpp + 1 ))" "$lsp" "$(( lsp + 1 ))" "$scala" "$(( scala + 1 ))" 5999
+    rust="${RUST_PE_BASE:-5800}"; go="${GO_PE_BASE:-5850}"
+    printf '%s\n' "$cpp" "$(( cpp + 1 ))" "$lsp" "$(( lsp + 1 ))" "$scala" "$(( scala + 1 ))" \
+      "$rust" "$(( rust + 1 ))" "$go" "$(( go + 1 ))" 5999
   fi
   printf '%s\n' 3001 5173 4000 18789 8080 7331 8088
 }
@@ -1278,15 +1259,12 @@ build_repos() {
     containerized_build_images || { log "Release images failed; nothing to install."; exit 1; }
   else
   run_repo_cmd "RealityEngine_CPP" "build" "build-cpp" bash -lc "cd '$(repo_root RealityEngine_CPP)' && make all"
-  for f in ${FOLLOWERS[@]+"${FOLLOWERS[@]}"}; do
-    case "$f" in
-      rust) run_repo_cmd "RealityEngine_Rust" "build" "build-rust" bash -lc \
-              "cd '$(repo_root RealityEngine_Rust)' && cargo build --release --quiet" ;;
-      # The pinned Go (.go-version), never a fetched toolchain (#836).
-      go) run_repo_cmd "RealityEngine_GO" "build" "build-go" bash -c \
-            "source '$(repo_root RealityEngine_CI)/scripts/lib/go-toolchain.sh' && go_build_engines '$(repo_root RealityEngine_GO)'" ;;
-    esac
-  done
+  # Rust and Go are voters (owner, 2026-12-09, #839), built on every native lane.
+  run_repo_cmd "RealityEngine_Rust" "build" "build-rust" bash -lc \
+    "cd '$(repo_root RealityEngine_Rust)' && cargo build --release --quiet"
+  # The pinned Go (.go-version), never a fetched toolchain (#836).
+  run_repo_cmd "RealityEngine_GO" "build" "build-go" bash -c \
+    "source '$(repo_root RealityEngine_CI)/scripts/lib/go-toolchain.sh' && go_build_engines '$(repo_root RealityEngine_GO)'"
   # RealityEngine_LSP/quicklisp/ is untracked, so a cold-start worktree never
   # has it and `make build` dies with "Missing Quicklisp". The hosted lane only
   # worked because the *workflow* bootstrapped Quicklisp into $HOME before
@@ -1591,7 +1569,7 @@ start_universe() {
     log "RE_SKIP_PROVENANCE=1 — skipping (results will not distinguish build skew from engine defects)"
   else
     run_cmd "verify-build-provenance" bash -lc \
-      "cd '$(repo_root RealityEngine_CI)' && python3 scripts/verify-build-provenance.py --repos cpp,scala,lsp${FOLLOWER:+,$FOLLOWER} --lane $PROFILE" || {
+      "cd '$(repo_root RealityEngine_CI)' && python3 scripts/verify-build-provenance.py --repos cpp,scala,lsp,rust,go${FOLLOWER:+,$FOLLOWER} --lane $PROFILE" || {
       log "Engine build provenance failed. A parity result from this state attributes"
       log "build skew to the engines. Rebuild the flagged repos, or set RE_SKIP_PROVENANCE=1."
       exit 1
@@ -2180,7 +2158,7 @@ run_arbitration_retention() {
 }
 
 run_snapshots() {
-  step "Runtime snapshots, 3-of-3 (#287)"
+  step "Runtime snapshots, $QUORUM_NAME (#287)"
   local ci; ci="$(repo_root RealityEngine_CI)"
   # Drives each RE with explicit vectors from its own reset, and resets every
   # voter when it ends, so it may sit anywhere after the stages that want an
@@ -2193,11 +2171,13 @@ run_snapshots() {
     --repo "cpp=$(repo_root RealityEngine_CPP)" \
     --repo "lsp=$(repo_root RealityEngine_LSP)" \
     --repo "scala=$(repo_root RealityEngine_Scala)" \
+    --repo "rust=$(repo_root RealityEngine_Rust)" \
+    --repo "go=$(repo_root RealityEngine_GO)" \
     --out "$REPORT_DIR/snapshots.json"
 }
 
 run_redeploy() {
-  step "Re-deployment through the mutation Source, 3-of-3 (#972)"
+  step "Re-deployment through the mutation Source, $QUORUM_NAME (#972)"
   local ci; ci="$(repo_root RealityEngine_CI)"
   # Re-deploys one corpus machine on every voter through its PE (a moved
   # threshold, then the original form), and resets every voter when it ends.
@@ -2209,7 +2189,7 @@ run_redeploy() {
 }
 
 run_clock_causality() {
-  step "The full Lamport clock, 3-of-3 (#600)"
+  step "The full Lamport clock, $QUORUM_NAME (#600)"
   local ci; ci="$(repo_root RealityEngine_CI)"
   # The marks live in the lane's clock directory; on the containerized lane,
   # in the install's engine-clock volume, read through a container mounting it.
@@ -2235,7 +2215,7 @@ run_clock_causality() {
 }
 
 run_sandbox() {
-  step "Sandboxed replicas seeded from near-misses, 3-of-3 (#605)"
+  step "Sandboxed replicas seeded from near-misses, $QUORUM_NAME (#605)"
   local ci; ci="$(repo_root RealityEngine_CI)"
   # After kline-boundaries, which leaves each voter's store holding abandoned
   # K-lines. Per voter: export its near-misses, boot a replica (a sandbox lane
@@ -2256,11 +2236,13 @@ run_sandbox() {
     --repo "cpp=$(repo_root RealityEngine_CPP)" \
     --repo "lsp=$(repo_root RealityEngine_LSP)" \
     --repo "scala=$(repo_root RealityEngine_Scala)" \
+    --repo "rust=$(repo_root RealityEngine_Rust)" \
+    --repo "go=$(repo_root RealityEngine_GO)" \
     --out "$REPORT_DIR/sandbox.json"
 }
 
 run_kline_boundaries() {
-  step "K-lines, both halves, 3-of-3 (#603)"
+  step "K-lines, both halves, $QUORUM_NAME (#603)"
   local ci machines; ci="$(repo_root RealityEngine_CI)"; machines="$(repo_root RealityEngine_Machines)"
   # The boundaries are the corpus's, so it needs one with sequences longer than
   # a single event; the regression corpus has paths up to 6 events.
@@ -2281,6 +2263,8 @@ run_kline_boundaries() {
     --repo "cpp=$(repo_root RealityEngine_CPP)" \
     --repo "lsp=$(repo_root RealityEngine_LSP)" \
     --repo "scala=$(repo_root RealityEngine_Scala)" \
+    --repo "rust=$(repo_root RealityEngine_Rust)" \
+    --repo "go=$(repo_root RealityEngine_GO)" \
     --out "$REPORT_DIR/kline-boundaries.json"
 }
 
@@ -2628,11 +2612,11 @@ run_healthkit_bridge() {
 
 # The asset workflow (localAssetStorageStack ROADMAP phase 11, RealityEngine_CI#715):
 # the stack's smoke test, then the IFRS approval chain on every voting engine,
-# compared 3-of-3, with Manager running every step. Both scripts are the
+# compared N-of-N, with Manager running every step. Both scripts are the
 # stack's own (scripts/smoke.js, scripts/chain-regression.js); this stage hands
 # them the universe's addresses and the harness's lane trust.
 run_frame_starter() {
-  step "Frames started by the PEs in the document lifecycle, 3-of-3 (#972)"
+  step "Frames started by the PEs in the document lifecycle, $QUORUM_NAME (#972)"
   local ci; ci="$(repo_root RealityEngine_CI)"
   # Each voter's PE as a self starter, then one oracle with two delegates,
   # against the lifecycle --assets started (its address and the starter keys
@@ -3128,10 +3112,10 @@ if [ "$LIVE_TESTS" = true ]; then
   run_stage "mcp"               run_mcp
   run_stage "arbiter"           run_arbiter
   # Beside the arbiter, on the same fixture: retention keyed by step, the legacy
-  # escape byte for byte, and the instance clock, 3-of-3 (#296).
+  # escape byte for byte, and the instance clock, N-of-N (#296).
   run_stage "arbitration-retention" run_arbitration_retention
   # Beside retention: snapshot, round trip, cross-runtime restore and
-  # self-verification, 3-of-3 (#287).
+  # self-verification, N-of-N (#287).
   run_stage "snapshots"         run_snapshots
   run_stage "redeploy"          run_redeploy
   # Beside retention, which checks the clock on retained steps: the full

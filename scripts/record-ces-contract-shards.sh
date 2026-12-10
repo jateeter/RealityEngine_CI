@@ -130,7 +130,7 @@ done
 die() { echo "ERROR: $*" >&2; exit 1; }
 info() { echo "[$(date -u +%H:%M:%S)] $*"; }
 
-# Quorum is 3-of-3 — cpp, lsp and scala, never a majority. Asked again before
+# Quorum is N-of-N over VOTING_RUNTIMES (lib/voting_set.sh), never a majority. Asked again before
 # every scope, because an engine that dies mid-sweep is one universe-level fault
 # and must not be reported as a scope-level failure once per remaining domain.
 quorum_runtimes() {
@@ -145,10 +145,12 @@ print(" ".join(sorted({i.get("runtime") for i in d.get("instances", [])
                        and i.get("role") != "follower"})))
 PY
 }
-quorum_present() { [ "$(quorum_runtimes)" = "cpp lsp scala" ]; }
+# shellcheck source=lib/voting_set.sh
+. "$(dirname "${BASH_SOURCE[0]}")/lib/voting_set.sh"
+quorum_present() { [ "$(quorum_runtimes)" = "$(printf '%s\n' "${VOTING_RUNTIMES[@]}" | sort | xargs)" ]; }
 quorum_missing() {
   present="$(quorum_runtimes)"
-  for r in cpp lsp scala; do case " $present " in *" $r "*) ;; *) printf '%s ' "$r" ;; esac; done
+  for r in "${VOTING_RUNTIMES[@]}"; do case " $present " in *" $r "*) ;; *) printf '%s ' "$r" ;; esac; done
 }
 
 show_status() {

@@ -253,6 +253,7 @@ CERTIFYING_LANE = "local-containerized"
 # ran (#842, owner 2026-11-22; lib/follower_gate.py).
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import follower_gate  # noqa: E402
+from voting_set import QUORUM_NAME, VOTING_RUNTIMES  # noqa: E402
 NATIVE_LANE = "local"
 DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
@@ -383,6 +384,23 @@ def transport_record() -> dict[str, Any]:
 FOLLOWER_GATE_FROM = (0, 0, 3)
 
 
+def voter_problems(label: str, lane: dict[str, Any]) -> list[str]:
+    """A certifying run proves parity only if every voter ran (QUORUM_CONTRACT.md).
+
+    Its engine spec must start at least one instance of each runtime in the
+    voting set: from release-v0.0.3 that is 5-of-5, Rust and Go included
+    (owner, 2026-12-09, #839).
+    """
+    spec = lane.get("engineSpec") or ""
+    present = {part.split(":", 1)[0].strip() for part in spec.split(",") if part.strip()
+               and not part.strip().endswith(":0")}
+    missing = [r for r in VOTING_RUNTIMES if r not in present]
+    if not missing:
+        return []
+    return [f"{label}: run {lane.get('runId', '?')} engine spec '{spec}' lacks {', '.join(missing)}; "
+            f"the quorum is {QUORUM_NAME} over {', '.join(VOTING_RUNTIMES)}"]
+
+
 def follower_gate_applies(version: str) -> bool:
     m = re.match(r"^release-v(\d+)\.(\d+)\.(\d+)", version)
     return bool(m) and tuple(int(x) for x in m.groups()) >= FOLLOWER_GATE_FROM
@@ -402,6 +420,8 @@ def eligibility(manifest: dict[str, Any]) -> list[str]:
         problems.append("the E1 lane is missing: certifiedBy records no structured stage results")
     else:
         problems += lane_problems("E1", certified, CERTIFYING_LANE)
+        if follower_gate_applies(version):
+            problems += voter_problems("E1", certified)
 
     for name, status in sorted((certified.get("stages") or {}).items()):
         if status in ("failed", "unreadable"):
@@ -411,10 +431,11 @@ def eligibility(manifest: dict[str, Any]) -> list[str]:
     native = certified.get("native")
     if native:
         problems += lane_problems("native", native, NATIVE_LANE)
-        # Followers block the release (#842) from release-v0.0.3: each required
-        # follower agrees on every stage of the native run. Earlier releases
+        # From release-v0.0.3 every voter ran (Rust and Go voters, #839), and
+        # any follower that ran agrees on every stage (#842). Earlier releases
         # were cut under "shown, not counted" (#793) and are not re-judged.
         if follower_gate_applies(version):
+            problems += voter_problems("native", native)
             for fid, why in follower_gate.problems(native.get("followers") or {}, strict=True,
                                                    required=follower_gate.RELEASE_FOLLOWERS):
                 problems.append(f"native: follower {fid}: {why}")

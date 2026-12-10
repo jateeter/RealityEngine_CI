@@ -135,13 +135,13 @@ python3 scripts/sandbox.py export --registry "$(cat .universe-registry-url)" --f
     `RE_OWNED_STACK_ROOTS` to its run history so an earlier run's localAI or
     OpenClaw stack is replaced rather than refused as another checkout's.
 - The Docker path (no `--engines`) runs the same engine set as
-  `--engines=cpp:1,lsp:1,scala:1`: compose services `engine-{scala,cpp,lsp}-{re,pe}`
+  `--engines=cpp:1,lsp:1,scala:1,rust:1,go:1`: compose services `engine-{scala,cpp,lsp}-{re,pe}`
   (images in `docker/scala`, `docker/scala-perception-engine`, `docker/cpp`,
   `docker/lsp`), on 6100/6101, 6300/6301, 6600/6601 (PE/RE), registered as
   `scala-1`, `cpp-1`, `lsp-1`: plain HTTP by default, TLS 1.3 with mTLS under
   `RE_TLS=on` from the docker lane's own CA (#732; the Manager pair is not on
-  the lane yet). The followers run beside them, registered with `role:
-  follower`: `rust-1` (`engine-rust-{re,pe}`, 6901/6900) and `go-1`
+  the lane yet). Rust and Go vote beside them (5-of-5 since 2026-12-09, #839),
+  registered without a role: `rust-1` (`engine-rust-{re,pe}`, 6901/6900) and `go-1`
   (`engine-go-{re,pe}`, 6951/6950; image `docker/go`, #968). Under `RE_TLS=on`
   go-1's binaries stay on the container's loopback (public port + 10000)
   behind `scripts/lib/tls_front.py` on the public port, as on the native lane
@@ -167,7 +167,7 @@ python3 scripts/sandbox.py export --registry "$(cat .universe-registry-url)" --f
   `regression-test.sh` passes `--assets` on the local lane when the repo is in the
   run and Docker is up. Its `asset-workflow` stage runs the stack's
   `scripts/smoke.js` and `scripts/chain-regression.js`: the IFRS chain on three
-  engines, compared 3-of-3 (#715). The regression corpus carries the chain's two
+  engines, compared N-of-N (#715). The regression corpus carries the chain's two
   IFRS templates.
 
   **Per-clone OpenClaw agents** (lass ROADMAP phase 8, localOpenClawStack#91):
@@ -193,30 +193,26 @@ python3 scripts/sandbox.py export --registry "$(cat .universe-registry-url)" --f
 
   Lane TLS only: the lifecycle is TLS-only, so `config/prometheus.yml` has no
   asset-workflow job.
-- **Conformance followers, never votes** (`docs/QUORUM_CONTRACT.md`): RealityEngine_Rust
-  (RE and PE), RealityEngine_GO (RE and PE, shipping in v0.0.3) and,
-  since 2026-11-06, the TypeScript PE in RealityEngine_Manager (PE only).
-  Quorum stays 3-of-3 among C++, LSP and Scala. Rust and Go must agree, and a
-  deviation blocks the release (#842). The TypeScript PE is bound to Manager:
-  it follows Manager's lead first, tracks the gate second, and its deviations
-  are decided case by case (owner, 2026-11-22).
-- **RealityEngine_Rust validates itself (owner decision, 2026-10-30).** It is a
-  non-voting follower with its own self-contained lane (R0 static, R1 corpus
-  replay). R2 runs it beside a universe. R3, the follower lane inside
-  `regression-test.sh`, is the default of every regression run on native
-  engines, local and the hosted daily run, since release-v0.0.2 ships Rust
-  (owner, 2026-11-13/14; `--no-follower` opts out). It never votes; without
-  localAI (hosted) its localAI slice is skipped. `summary.md` puts its verdict
-  under each voters' parity result. **It must agree with the voters, and a Rust
-  that differs, is unsupported or is unavailable blocks the release** (owner,
-  2026-11-22, #842, superseding 2026-11-18's "shown, not counted"). Tiers and
-  cadence: `docs/RUST_VALIDATION_WORKFLOW.md`; the bounded exception:
+- **Quorum is 5-of-5** (`docs/QUORUM_CONTRACT.md` v2.0): C++, LSP, Scala, Rust
+  and Go vote, since 2026-12-09 (owner, #839). The set is named once,
+  `scripts/lib/voting_set.py` (`voting_set.sh` for shell), and the default
+  universe everywhere is `cpp:1,lsp:1,scala:1,rust:1,go:1`. Rust and Go are
+  started through `scripts/engine-instance.sh` and registered without a role.
+- **The one conformance follower is the TypeScript PE** in RealityEngine_Manager
+  (PE only, since 2026-11-06). It is bound to Manager: it follows Manager's lead
+  first, is measured against the voters second, and its deviations are decided
+  case by case (owner, 2026-11-22). The follower lane and gate
+  (`follower-conformance.sh`, `lib/follower_gate.py`) remain for an engine
+  follower; none exists today.
+- **RealityEngine_Rust validates itself (owner decision, 2026-10-30)**, in
+  addition to voting: its own self-contained lane (R0 static, R1 corpus
+  replay), with R2 beside a universe. Tiers and cadence:
+  `docs/RUST_VALIDATION_WORKFLOW.md`; the bounded exception:
   `docs/ENGINEERING_CONTRACT.md`.
-- **RealityEngine_GO, a Go RE and PE, is a third follower and ships in
-  release-v0.0.3** (owner, 2026-11-22; `docs/GO_ENGINE_ROADMAP.md`) as image
-  `re-go`, in the default install as `go-1` beside `rust-1` (owner, 2026-12-03;
-  #968). It has the full RE/PE surface and K-lines, follows the same release
-  gate as Rust, and takes no CI exception. Its ports come from `--free-ports`, with 5850 (PE) and
+- **RealityEngine_GO, a Go RE and PE, ships in release-v0.0.3** (owner,
+  2026-11-22; `docs/GO_ENGINE_ROADMAP.md`) as image `re-go`, in the default
+  install as `go-1` beside `rust-1` (owner, 2026-12-03; #968). It has the full
+  RE/PE surface and K-lines, votes, and takes no CI exception. Its ports come from `--free-ports`, with 5850 (PE) and
   5851 (RE) reserved where a fixed port is required.
 - **No parity or proof run against engines that are not built from current source.**
   `scripts/verify-build-provenance.py` gates this, and both `startUniverse.sh`

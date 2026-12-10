@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Followers in the published instance registry (RealityEngine_CI#963): the
-# launch hook's refusals and its remove path, the rust/go port templates, and
-# that every comparison stage drops role: follower, so adding followers to a
-# universe changes no 3-of-3 result. No engines, no Docker, no network.
+# The launch hook and the instance registry's role field (RealityEngine_CI#963,
+# #839): the hook's refusals and its remove path, the rust/go port templates,
+# that every comparison stage drops role: follower, so a follower changes no
+# quorum result, and that rust and go, voters since 2026-12-09, are registered
+# without a role and counted. No engines, no Docker, no network.
 set -euo pipefail
 if [ "${BASH_VERSINFO[0]}" -lt 4 ]; then
   echo "test-engine-instance.sh needs bash 4+" >&2; exit 2
@@ -32,7 +33,9 @@ set +e
 out="$("$HOOK" add cpp --json 2>/dev/null)"; code=$?
 set -e
 check "add cpp is refused: a voter starts with its universe (exit 2)" '[ "$code" = 2 ]'
-check "  and says so in the JSON" 'python3 -c "import json,sys; d=json.loads(sys.argv[1]); sys.exit(0 if not d[\"ok\"] and \"voter\" in d[\"error\"] else 1)" "$out"'
+check "  and says so in the JSON" 'python3 -c "import json,sys; d=json.loads(sys.argv[1]); sys.exit(0 if not d[\"ok\"] and \"started with its universe\" in d[\"error\"] else 1)" "$out"'
+check "rust and go are voters: the hook registers them without a role" \
+  '( source "$CI_DIR/scripts/lib/voting_set.sh"; is_voting_runtime rust && is_voting_runtime go && ! is_voting_runtime ts )'
 set +e
 "$HOOK" add fortran >/dev/null 2>&1; code=$?
 set -e
@@ -131,6 +134,13 @@ m = load("regression-pe-step-contract.py")
 n = len(m.load_instances(Path(with_f + ".joint")))
 print(f"  {'ok  ' if n == 5 else 'FAIL'} the follower lane's joint registry still holds the followers ({n})")
 failed += n != 5
+# Rust and Go as voters (#839): registered without a role, every stage counts them.
+for rel, call in loaders.items():
+    m = load(rel)
+    got = ids(call(m, with_f + ".joint"))
+    good = got == ["cpp-1", "go-1", "lsp-1", "rust-1", "scala-1"]
+    print(f"  {'ok  ' if good else 'FAIL'} {rel} counts rust and go as voters: {got}")
+    failed += not good
 sys.exit(1 if failed else 0)
 PY
 then ok "the Python stages"; else bad "the Python stages"; fi

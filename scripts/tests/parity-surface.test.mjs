@@ -22,6 +22,7 @@ import {
   shapeOnlyKeys,
   unanimousSilence,
   DEFAULT_RULE,
+  RUNTIMES,
 } from '../../e2e/lib/parity-surface.ts';
 
 /** A capture as the spec builds one, from a JSON literal. */
@@ -31,8 +32,12 @@ function capture(value, status = 200) {
 }
 
 function agreeing(value) {
-  return { lsp: capture(value), scala: capture(value), cpp: capture(value) };
+  return Object.fromEntries(RUNTIMES.map(r => [r, capture(value)]));
 }
+
+test('the voting set is the five voters, 5-of-5 (QUORUM_CONTRACT.md section 1)', () => {
+  assert.deepEqual([...RUNTIMES].sort(), ['cpp', 'go', 'lsp', 'rust', 'scala']);
+});
 
 test('control-plane routes are observed, never compared', () => {
   for (const signature of [
@@ -49,6 +54,8 @@ test('control-plane routes are observed, never compared', () => {
     lsp: capture({ active: 'lsp-1' }),
     scala: capture({ active: 'scala-1' }),
     cpp: capture({ active: 'cpp-1' }),
+    rust: capture({ active: 'rust-1' }),
+    go: capture({ active: 'go-1' }),
   });
   assert.equal(finding, null);
 });
@@ -65,6 +72,8 @@ test('an undeclared surface is byte-compared, not waved through', () => {
     lsp: capture({ a: 1 }),
     scala: capture({ a: 2 }),
     cpp: capture({ a: 1 }),
+    rust: capture({ a: 1 }),
+    go: capture({ a: 1 }),
   });
   assert.ok(finding, 'a differing undeclared surface must still fail');
   assert.equal(finding.undeclared, true);
@@ -77,6 +86,8 @@ test('bytes surfaces catch presentation differences, not only value ones', () =>
     lsp: capture('{"a":1,"b":2}'),
     scala: capture('{"b":2,"a":1}'),
     cpp: capture('{"a":1,"b":2}'),
+    rust: capture('{"a":1,"b":2}'),
+    go: capture('{"a":1,"b":2}'),
   });
   assert.ok(finding);
   assert.equal(finding.compare, 'bytes');
@@ -91,7 +102,7 @@ test('#321: bootstrap-from-machines agrees once the history-dependent counters a
   const lsp = capture({ created: 17, errors: [], machinesSeen: 17, skipped: 0, success: true });
   const settled = capture({ created: 0, errors: [], machinesSeen: 17, skipped: 17, success: true });
 
-  assert.equal(compareSurface(signature, { lsp, scala: settled, cpp: settled }), null);
+  assert.equal(compareSurface(signature, { lsp, scala: settled, cpp: settled, rust: settled, go: settled }), null);
 });
 
 test('the bootstrap allowance drops the counters and nothing else', () => {
@@ -110,6 +121,8 @@ test('the bootstrap allowance drops the counters and nothing else', () => {
     lsp: capture({ created: 17, errors: [], machinesSeen: 17, skipped: 0, success: true }),
     scala: capture({ created: 0, errors: [], machinesSeen: 16, skipped: 16, success: true }),
     cpp: capture({ created: 0, errors: [], machinesSeen: 17, skipped: 17, success: true }),
+    rust: capture({ created: 0, errors: [], machinesSeen: 17, skipped: 17, success: true }),
+    go: capture({ created: 0, errors: [], machinesSeen: 17, skipped: 17, success: true }),
   });
   assert.ok(finding, 'a machinesSeen disagreement must survive the allowance');
   assert.deepEqual(finding.allowances, ['created', 'skipped']);
@@ -141,6 +154,8 @@ test('#321: /api/machines fails on a dropped initialEventIds, and names the key'
     lsp: capture(summary),
     scala: capture(withIds),
     cpp: capture(summary),
+    rust: capture(summary),
+    go: capture(summary),
   });
   assert.ok(finding, 'a runtime dropping the key must fail');
   assert.deepEqual(finding.shapeOnly, {
@@ -169,29 +184,33 @@ test('a projection rule on a non-JSON body falls back to bytes', () => {
     lsp: capture('not json'),
     scala: capture('not json either'),
     cpp: capture('not json'),
+    rust: capture('not json'),
+    go: capture('not json'),
   });
   assert.ok(finding, 'an unparseable body must compare as bytes, not as nothing');
 });
 
 // ---------------------------------------------------------------------------
-// Quorum is 3-of-3 — docs/QUORUM_CONTRACT.md
+// Quorum is N-of-N over the voters (5-of-5) — docs/QUORUM_CONTRACT.md
 // ---------------------------------------------------------------------------
 
-test('a 2-1 split is a finding, not a majority with an outlier', () => {
-  // The #349 shape: two runtimes agree, one does not. Under a majority rule
-  // this reads as consensus with a deviant. It must read as a disagreement,
-  // and the finding must carry all three emissions — not two measured against
-  // a designated reference.
+test('one dissenter among five is a finding, not a majority with an outlier', () => {
+  // The #349 shape, at 5-of-5: four runtimes agree, one does not. Under a
+  // majority rule this reads as consensus with a deviant. It must read as a
+  // disagreement, and the finding must carry every emission — not four
+  // measured against a designated reference.
   const finding = compareSurface('GET /api/machine-graph', {
     lsp: capture({ edges: ['a->b', 'b->c'] }),
     scala: capture({ edges: ['a->b', 'b->c'] }),
     cpp: capture({ edges: ['b->c', 'a->b'] }),
+    rust: capture({ edges: ['a->b', 'b->c'] }),
+    go: capture({ edges: ['a->b', 'b->c'] }),
   });
 
-  assert.ok(finding, 'a 2-1 split must produce a finding');
+  assert.ok(finding, 'a 4-1 split must produce a finding');
   // Every runtime is represented. Nothing in the record names a reference,
   // a baseline, a majority or a divergent party.
-  for (const runtime of ['lsp', 'scala', 'cpp']) {
+  for (const runtime of RUNTIMES) {
     assert.ok(finding.sha256[runtime], `${runtime} must be in the record`);
     assert.ok(finding.byteLength[runtime] > 0, `${runtime} byte length`);
   }
@@ -204,20 +223,18 @@ test('a 2-1 split is a finding, not a majority with an outlier', () => {
   }
 });
 
-test('a 2-1 split is reported identically whichever runtime is the odd one out', () => {
+test('a split is reported identically whichever runtime is the odd one out', () => {
   // Symmetry is the property, and it is the one a designated baseline breaks.
-  const odd = value => JSON.stringify(compareSurface('GET /api/machine-graph', value)?.status);
-  const a = odd({ lsp: capture({ e: 1 }), scala: capture({ e: 1 }), cpp: capture({ e: 2 }) });
-  const b = odd({ lsp: capture({ e: 2 }), scala: capture({ e: 1 }), cpp: capture({ e: 1 }) });
-  assert.equal(a, b, 'the verdict must not depend on which runtime dissents');
+  // Each voter in turn dissents, the promoted ones included.
+  const odd = dissenter => JSON.stringify(compareSurface('GET /api/machine-graph',
+    Object.fromEntries(RUNTIMES.map(r => [r, capture({ e: r === dissenter ? 2 : 1 })])))?.status);
+  const verdicts = RUNTIMES.map(odd);
+  assert.ok(verdicts.every(v => v !== undefined), 'every single dissent is a finding');
+  assert.equal(new Set(verdicts).size, 1, 'the verdict must not depend on which runtime dissents');
 });
 
 test('unanimous refusal is a reportable result, not a quiet pass', () => {
-  const captures = {
-    lsp: capture({ error: 'not found' }, 404),
-    scala: capture({ error: 'not found' }, 404),
-    cpp: capture({ error: 'not found' }, 404),
-  };
+  const captures = Object.fromEntries(RUNTIMES.map(r => [r, capture({ error: 'not found' }, 404)]));
 
   // The comparison is right to find nothing: they agree.
   assert.equal(compareSurface('GET /api/scxml/export', captures), null);
@@ -237,6 +254,8 @@ test('unanimous success is not silence, and a split refusal is not unanimous', (
       lsp: capture({}, 404),
       scala: capture({}, 404),
       cpp: capture({}, 200),
+      rust: capture({}, 404),
+      go: capture({}, 404),
     }),
     null,
     'a split status is a disagreement for compareSurface to report, not silence',

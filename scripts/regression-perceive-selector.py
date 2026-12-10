@@ -77,7 +77,7 @@ are minted per runtime and are not comparable across the quorum (#146, #397).
 For the same reason the cross-runtime comparison below is over *counts and
 names*, not over the payloads themselves.
 
-Quorum is 3-of-3 (`docs/QUORUM_CONTRACT.md`). A runtime that does not answer is
+Quorum is N-of-N (`docs/QUORUM_CONTRACT.md`). A runtime that does not answer is
 a failure, not an absent row: two live runtimes agreeing is not a quorum, and a
 selector stage in particular must never report agreement it did not observe.
 
@@ -99,6 +99,7 @@ from typing import Callable
 from urllib import error, request
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
+from voting_set import QUORUM_NAME  # noqa: E402  (QUORUM_CONTRACT.md section 1)
 import re_tls  # noqa: E402
 re_tls.install_lane_opener()  # the lane CA and harness certificate when RE_TLS=on (#732)
 
@@ -487,7 +488,7 @@ def main() -> int:
             if len(seen) < len(report["instances"]):
                 report["failures"].append(
                     f"{surface} {case}: only {len(seen)} of {len(report['instances'])} "
-                    f"runtimes answered — quorum is 3-of-3, and a runtime that did not "
+                    f"runtimes answered — quorum is {QUORUM_NAME}, and a runtime that did not "
                     f"answer is not agreement")
             if len(set(seen.values())) > 1:
                 detail = "; ".join(f"{rid}={counts}" for rid, counts in sorted(seen.items()))

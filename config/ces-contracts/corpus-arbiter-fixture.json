@@ -20,7 +20,9 @@
   "generatedBy": "scripts/record-ces-contracts.py",
   "instances": [
     "cpp-1",
+    "go-1",
     "lsp-1",
+    "rust-1",
     "scala-1"
   ],
   "machines": {
@@ -228,20 +230,24 @@
       "verdict": "agreed"
     }
   },
-  "quorum": "3-of-3",
+  "quorum": "5-of-5",
   "schemaVersion": "2.0.0",
   "scope": "corpus:arbiter-fixture",
   "stimulus": {
     "armed": {
-      "cpp-1": 15,
-      "lsp-1": 15,
-      "scala-1": 15
+      "cpp-1": 26,
+      "go-1": 26,
+      "lsp-1": 26,
+      "rust-1": 26,
+      "scala-1": 26
     },
     "completionPoint": "GET /api/engine/steps/:n/pair (RealityEngine_CI#375)",
     "internedSources": {
-      "cpp-1": 15,
-      "lsp-1": 15,
-      "scala-1": 15
+      "cpp-1": 26,
+      "go-1": 26,
+      "lsp-1": 26,
+      "rust-1": 26,
+      "scala-1": 26
     },
     "isolated": true,
     "model": "corpus-interned test sources (composed ISRESeed)",

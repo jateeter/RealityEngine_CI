@@ -38,7 +38,7 @@
 #  `classify` directly, so the quorum rules keep their coverage. That is why the
 #  guard below sits in main() rather than at import.
 # ─────────────────────────────────────────────────────────────────────────────
-"""Record the CES output-stream contract from 3-of-3 runtime agreement.
+"""Record the CES output-stream contract from N-of-N runtime agreement.
 
 This replaces the replay-engine recording in `scripts/cesgen-contracts.mjs`.
 
@@ -113,7 +113,7 @@ except ModuleNotFoundError:  # pragma: no cover - sibling repo absent
 
 MAX_CHAIN_DEPTH = 4  # same cap as cesgen-oracles and the tool this replaces
 TRAJECTORY_ENABLED = True
-NATIVE_QUORUM = ("cpp", "lsp", "scala")
+from voting_set import QUORUM_NAME, VOTING_RUNTIMES as NATIVE_QUORUM  # noqa: E402  (QUORUM_CONTRACT.md section 1)
 CONTRACT_VERSION = "2.1.0"
 
 
@@ -180,7 +180,7 @@ def quorum_composition(instances: list[dict[str, str]]) -> dict[str, Any]:
     # A conformance follower is never part of the quorum (QUORUM_CONTRACT.md section 1).
     present = {i["runtime"] for i in instances if i.get("role") != "follower"}
     missing = [r for r in NATIVE_QUORUM if r not in present]
-    return {"rule": "3-of-3", "required": list(NATIVE_QUORUM),
+    return {"rule": QUORUM_NAME, "required": list(NATIVE_QUORUM),
             "present": sorted(present), "missing": missing, "formed": not missing}
 
 
@@ -606,7 +606,7 @@ def agreement_clusters(streams: dict[str, Any], order: list[str]) -> list[list[s
     """Group runtimes by identical stream, largest cluster first.
 
     Largest-first is presentation order and carries no authority. Quorum is
-    3-of-3: more than one cluster is a disagreement, and the biggest cluster is
+    N-of-N: more than one cluster is a disagreement, and the biggest cluster is
     not the answer (`docs/QUORUM_CONTRACT.md` §1). Do not add a reference member
     here or in the caller.
     """
@@ -765,7 +765,7 @@ def classify(chain: dict[str, Any], results: dict[str, Any], order: list[str]) -
             "terminalEventId": chain["terminalEventId"],
             "inputRegion": chain["inputRegion"],
             "inputs": chain["inputs"],
-            "quorum": "3-of-3",
+            "quorum": QUORUM_NAME,
             "agreedBy": clusters[0],
             "outputStream": results[order[0]]["stream"],
         }
@@ -779,7 +779,7 @@ def classify(chain: dict[str, Any], results: dict[str, Any], order: list[str]) -
         "machineFile": chain["machineFile"],
         "sequenceId": chain["sequenceId"],
         "terminalEventId": chain["terminalEventId"],
-        "quorum": "3-of-3",
+        "quorum": QUORUM_NAME,
         "clusters": [
             {"instances": members, "outputStream": results[members[0]]["stream"]}
             for members in clusters
@@ -861,7 +861,7 @@ def confirm_disagreement(chain: dict[str, Any], verdict: dict[str, Any],
         "machineFile": verdict["machineFile"],
         "sequenceId": verdict["sequenceId"],
         "terminalEventId": verdict["terminalEventId"],
-        "quorum": "3-of-3",
+        "quorum": QUORUM_NAME,
         "stability": "not-reproduced",
         "attempts": len(observations),
         "observedShapes": observations,
@@ -896,7 +896,7 @@ def build_payload(verdicts: list[dict[str, Any]], quorum: dict[str, Any],
     return {
         "version": CONTRACT_VERSION,
         "generatedBy": "scripts/regression-ces-contracts.py",
-        "derivedFrom": "3-of-3 agreement across the cpp, lsp and scala runtimes",
+        "derivedFrom": f"{QUORUM_NAME} agreement across the {', '.join(NATIVE_QUORUM)} runtimes",
         "contract": "docs/QUORUM_CONTRACT.md",
         "quorum": quorum,
         # Which selection this was recorded from. A contract that does not say
@@ -1014,7 +1014,7 @@ def main() -> int:
     if not quorum["formed"]:
         # Refused rather than recorded-with-a-caveat. A caveat in a file is read
         # by whoever opens the file; a missing runtime is read by nobody (§2).
-        print(f"quorum not formed: 3-of-3 requires {'+'.join(NATIVE_QUORUM)}, "
+        print(f"quorum not formed: {QUORUM_NAME} requires {'+'.join(NATIVE_QUORUM)}, "
               f"missing {'+'.join(quorum['missing'])}", file=sys.stderr)
         print("refusing to derive a contract from an incomplete quorum", file=sys.stderr)
         return 2
@@ -1092,7 +1092,7 @@ def main() -> int:
     # actually *driven*. They are not the same question, and the difference is
     # what let a second invalid energy shard through: scala stayed listed as
     # running while 115 chains recorded it as undriven, so both quorum checks
-    # passed and the artifact was written claiming 3-of-3 agreement.
+    # passed and the artifact was written claiming N-of-N agreement.
     #
     # A runtime that could not be driven for even one chain did not participate
     # in this recording, and no contract in it is a three-way agreement.

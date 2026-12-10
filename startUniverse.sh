@@ -126,7 +126,8 @@ export RE_FREE_PORTS
 SCALA_PE_BASE="${SCALA_PE_BASE:-5000}"
 CPP_PE_BASE="${CPP_PE_BASE:-5300}"
 LSP_PE_BASE="${LSP_PE_BASE:-5600}"
-# The followers (RealityEngine_CI#963): never voters, started after them.
+# Rust and Go: voters since 2026-12-09 (owner, #839), started through
+# scripts/engine-instance.sh once C++, LSP and Scala are up (#963).
 RUST_PE_BASE="${RUST_PE_BASE:-5800}"
 GO_PE_BASE="${GO_PE_BASE:-5850}"
 MQTT_BROKER_URL_OVERRIDE=""
@@ -194,10 +195,12 @@ startUniverse.sh — engine-selectable CI orchestrator
   --engines=SPEC                Multi-engine native mode.  SPEC is a comma-separated list of
                                 <runtime>:<count> pairs, e.g. --engines=scala:2,cpp:1
                                 Spawns N native instances of each runtime on distinct ports.
-                                Runtimes: scala, cpp, lsp (voters); rust, go (followers,
-                                role follower, never a vote; started after the voters by
+                                Runtimes: scala, cpp, lsp, rust, go, all voters
+                                (docs/QUORUM_CONTRACT.md: 5-of-5 since 2026-12-09).
+                                rust and go are started after the other three by
                                 scripts/engine-instance.sh, which also adds or removes one
-                                in a running universe — RealityEngine_CI#963).
+                                in a running universe (RealityEngine_CI#963).
+                                Parity needs one of each: cpp:1,lsp:1,scala:1,rust:1,go:1.
                                 Infrastructure (Loki/Qdrant/Redis) still starts via Docker.
                                 Registry served at http://<HOST_IP>:5999/re-registry.json (an OS-assigned
                                 port under --free-ports; the address in use is
@@ -761,7 +764,7 @@ if lifecycle_url:
          "labels": {"component": "manager-instantiation", "__metrics_path__": "/api/instantiation/metrics", "source": "assets"}},
     ]
 asset_path.write_text(json.dumps(asset_targets, indent=2) + "\n")
-allowed = {"scala", "cpp", "lsp"}
+allowed = {"scala", "cpp", "lsp", "rust", "go"}
 re_targets = []
 pe_targets = []
 
@@ -2313,7 +2316,7 @@ if [ "$DRY_RUN" = true ]; then
                         "${_dr_rt}-${_dr_idx}" "$HOST_IP:$_dr_re" "$HOST_IP:$_dr_pe" \
                         "$_dr_dir/start.sh"
                 else
-                    printf "    %-16s RE=%-6s PE=%-6s follower via scripts/engine-instance.sh\n" \
+                    printf "    %-16s RE=%-6s PE=%-6s via scripts/engine-instance.sh\n" \
                         "${_dr_rt}-${_dr_idx}" "$HOST_IP:$_dr_re" "$HOST_IP:$_dr_pe"
                 fi
             done
@@ -2577,7 +2580,13 @@ if [ "$MULTI_ENGINE_MODE" = true ]; then
     if [ "${RE_SKIP_PROVENANCE:-0}" = "1" ]; then
         warn "RE_SKIP_PROVENANCE=1 — engine build provenance not verified"
     else
-        python3 "$CI_DIR/scripts/verify-build-provenance.py" --repos cpp,scala,lsp --lane "${RE_PROVENANCE_LANE:-local}" \
+        # Rust and Go are voters (#839): when the spec starts them, their
+        # binaries are held to the same gate as the other three.
+        _prov_repos=cpp,scala,lsp
+        for _r in rust go; do
+            [[ ",$ENGINES," == *",$_r:"* ]] && _prov_repos+=",$_r"
+        done
+        python3 "$CI_DIR/scripts/verify-build-provenance.py" --repos "$_prov_repos" --lane "${RE_PROVENANCE_LANE:-local}" \
             || die "engine build provenance failed — rebuild the engines, or set RE_SKIP_PROVENANCE=1 to override deliberately"
     fi
 
@@ -2640,7 +2649,7 @@ if [ "$MULTI_ENGINE_MODE" = true ]; then
 
     # Parse --engines=scala:2,cpp:1 and spawn each set of instances
     INSTANCE_IDX_SCALA=0; INSTANCE_IDX_CPP=0; INSTANCE_IDX_LSP=0
-    _FOLLOWER_SPAWNS=()
+    _HOOK_SPAWNS=()
     IFS=',' read -ra _ENGINE_SPECS <<< "$ENGINES"
     for _spec in "${_ENGINE_SPECS[@]}"; do
         _runtime=$(echo "$_spec" | cut -d: -f1 | tr -d ' ')
@@ -2666,26 +2675,27 @@ if [ "$MULTI_ENGINE_MODE" = true ]; then
                     spawn_lsp_instance "lsp-${INSTANCE_IDX_LSP}" "$INSTANCE_IDX_LSP"
                 done ;;
             rust|go)
-                # Followers (RealityEngine_CI#963), started once every voter is
-                # up: a follower takes the voters' width and never votes.
+                # Voters (owner, 2026-12-09, #839), started through
+                # scripts/engine-instance.sh once cpp, lsp and scala are up:
+                # it reads the universe's width and lane from them (#963).
                 for (( _i=1; _i<=_count; _i++ )); do
-                    _FOLLOWER_SPAWNS+=("$_runtime")
+                    _HOOK_SPAWNS+=("$_runtime")
                 done ;;
             *)
                 die "Unknown runtime in --engines spec: '$_runtime'" ;;
         esac
     done
 
-    # The followers: built through CI, started and registered with role
-    # follower by the launch hook, the same code Manager's settings call and the
-    # follower lane uses (lib/follower-instance.sh). Every comparison drops them
-    # (lib/followers.py voters()), so they change no 3-of-3 result.
-    for _f_runtime in ${_FOLLOWER_SPAWNS[@]+"${_FOLLOWER_SPAWNS[@]}"}; do
-        info "Spawning a $_f_runtime follower (scripts/engine-instance.sh)"
+    # Rust and Go: built through CI, started and registered as voters by the
+    # launch hook, the same code Manager's settings call (lib/follower-instance.sh
+    # starts the pair). Every comparison counts them: the quorum is N-of-N over
+    # all of them (docs/QUORUM_CONTRACT.md section 1).
+    for _f_runtime in ${_HOOK_SPAWNS[@]+"${_HOOK_SPAWNS[@]}"}; do
+        info "Spawning $_f_runtime (scripts/engine-instance.sh)"
         RE_TLS="${RE_TLS:-off}" RE_FREE_PORTS="$RE_FREE_PORTS" \
             "$CI_DIR/scripts/engine-instance.sh" add "$_f_runtime" --corpus "$MACHINES_DIR/machines" \
             > "/tmp/engine-instance-${_f_runtime}.out" 2> "/tmp/engine-instance-${_f_runtime}.log" \
-            || die "$_f_runtime follower did not start — log: /tmp/engine-instance-${_f_runtime}.log"
+            || die "$_f_runtime did not start — log: /tmp/engine-instance-${_f_runtime}.log"
         ok "$(cat "/tmp/engine-instance-${_f_runtime}.out")"
     done
 
@@ -3240,9 +3250,8 @@ if [ "$DRY_RUN" = false ]; then
     DOCKER_PE_UUID_SCALA_1=$(instance_uuid_docker_env scala-1/pe) || die "scala-1: PE UUID allocation failed"
     DOCKER_PE_UUID_CPP_1=$(instance_uuid_docker_env cpp-1/pe)     || die "cpp-1: PE UUID allocation failed"
     DOCKER_PE_UUID_LSP_1=$(instance_uuid_docker_env lsp-1/pe)     || die "lsp-1: PE UUID allocation failed"
-    # rust-1: the conformance follower (owner, 2026-11-12), registered with role follower.
+    # rust-1 and go-1: voters since 2026-12-09 (owner, #839), registered without a role.
     DOCKER_UUID_RUST_1=$(instance_uuid_docker_env rust-1)   || die "rust-1: instance UUID allocation failed"
-    # go-1: the second conformance follower (#968), registered with role follower.
     DOCKER_UUID_GO_1=$(instance_uuid_docker_env go-1)       || die "go-1: instance UUID allocation failed"
     # Lane TLS (#732): each instance's certificate from the docker lane's own CA,
     # linked where its compose services mount it, before they are created. The
@@ -3342,7 +3351,7 @@ ok "RE baseline: $RE_MACHINE_COUNT machines, $PE_SRC_COUNT PE sources"
 
 # ── Instance registry, Docker lane (RealityEngine_CI#363) ──────────────────
 # The Docker footprint runs the same engine set as
-# `--engines=cpp:1,lsp:1,scala:1`: the engine-{scala,cpp,lsp}-{re,pe} services
+# `--engines=cpp:1,lsp:1,scala:1,rust:1,go:1`: the engine-<runtime>-{re,pe} services
 # in docker-compose.yml, each RE paired with its own runtime's PE, plain HTTP
 # on the 6100/6300/6600 band. Registering one pair was not enough — the
 # cross-engine suites in run-all-tests.sh (semantic, metrics and CES-contract
@@ -3365,9 +3374,9 @@ if [ "$MULTI_ENGINE_MODE" != true ] && [ "$DRY_RUN" = false ]; then
     registry_add "lsp-1"   "lsp"   "$(lane_tls_scheme)://$HOST_IP:6601" "$(lane_tls_scheme)://$HOST_IP:6600" "" "" \
         "$DOCKER_UUID_LSP_1" "" "$DOCKER_PE_UUID_LSP_1" || die "lsp-1: not registered (see above)"
     registry_add "rust-1"  "rust"  "$(lane_tls_scheme)://$HOST_IP:6901" "$(lane_tls_scheme)://$HOST_IP:6900" "" "" \
-        "$DOCKER_UUID_RUST_1" follower || die "rust-1: not registered (see above)"
+        "$DOCKER_UUID_RUST_1" || die "rust-1: not registered (see above)"
     registry_add "go-1"    "go"    "$(lane_tls_scheme)://$HOST_IP:6951" "$(lane_tls_scheme)://$HOST_IP:6950" "" "" \
-        "$DOCKER_UUID_GO_1" follower || die "go-1: not registered (see above)"
+        "$DOCKER_UUID_GO_1" || die "go-1: not registered (see above)"
     _publish_service "registry"         "${REGISTRY_PORT}" "/re-registry.json"
     _publish_service "manager_backend"  3001 "/health"  https
     _publish_service "manager_frontend" 5173 "/"        https
@@ -3378,7 +3387,7 @@ if [ "$MULTI_ENGINE_MODE" != true ] && [ "$DRY_RUN" = false ]; then
     [ -n "${MCP_URL:-}" ]         && registry_set_service "mcp" "$MCP_URL"
     [ -n "${SWAGGER_URL:-}" ]     && registry_set_service "swagger" "$SWAGGER_URL"
     export RE_REGISTRY_URL="${RE_REGISTRY_URL:-$(lane_tls_scheme)://$HOST_IP:${REGISTRY_PORT}/re-registry.json}"
-    ok "Instance registry: scala-1 :6101/:6100, cpp-1 :6301/:6300, lsp-1 :6601/:6600, rust-1 :6901/:6900, go-1 :6951/:6950 (followers) (RE/PE) on $HOST_IP"
+    ok "Instance registry: scala-1 :6101/:6100, cpp-1 :6301/:6300, lsp-1 :6601/:6600, rust-1 :6901/:6900, go-1 :6951/:6950 (RE/PE) on $HOST_IP"
 fi
 
 # ── Corpus load phase (Docker RE) ─────────────────────────────────────────

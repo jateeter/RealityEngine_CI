@@ -175,7 +175,7 @@ def update_manifest(manifest_path: Path | None, report_path: Path, status: str) 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--registry", type=Path, default=Path("/tmp/re-registry/re-registry.json"))
-    parser.add_argument("--engine-spec", default="cpp:1,lsp:1,scala:1")
+    parser.add_argument("--engine-spec", default="cpp:1,lsp:1,scala:1,rust:1,go:1")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--manifest", type=Path)
     parser.add_argument("--mcp-url", default="http://127.0.0.1:7331")

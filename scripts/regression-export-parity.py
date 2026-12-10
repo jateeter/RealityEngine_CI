@@ -61,7 +61,7 @@ by path, which is how that rule was found missing.
 
 ## Quorum
 
-3-of-3 (`docs/QUORUM_CONTRACT.md`). A runtime that will not answer is not
+N-of-N (`docs/QUORUM_CONTRACT.md`). A runtime that will not answer is not
 agreement; a machine absent from one runtime is reported as such rather than
 silently dropped from the comparison. Machines are matched by corpus **name**,
 never by id. A differing path is reported with every runtime's value — there is

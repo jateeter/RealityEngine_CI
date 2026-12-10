@@ -2,8 +2,9 @@
 """acs-a2a regression stage (re-a2a-v0.1, task V8 / G9).
 
 Drives every PE in the instance registry through `conformance/a2a/harness/driver.py`,
-checks 3-of-3 agreement among the voting engines (cpp, lsp, scala), and records
-non-voting follower verdicts (rust, go, or any `role: "follower"` entry).
+checks N-of-N agreement among the voting engines (every instance without
+`role: "follower"`: cpp, lsp, scala, rust and go since #839), and records
+non-voting follower verdicts (any `role: "follower"` entry).
 
 Until Phase 3 (V9 / K4-K11) implements K2/A2A routes on each PE, a PE answering
 501 `participation: "unsupported"` exits cleanly as `unsupported` (exit 3 on the

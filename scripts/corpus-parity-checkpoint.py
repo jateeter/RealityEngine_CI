@@ -199,7 +199,7 @@ def cmd_command(args: argparse.Namespace) -> int:
     print("# --no-local-ai matters: the localAI bridge registers ten localai/* machines")
     print("# the original run never had, and they reproduce RealityEngine_Scala#54 instead.")
     print("./startUniverse.sh \\")
-    print("  --engines=cpp:1,lsp:1,scala:1 \\")
+    print("  --engines=cpp:1,lsp:1,scala:1,rust:1,go:1 \\")
     print("  --machine-load=runtime \\")
     print("  --machine-corpus=standard-deployment \\")
     print(f"  --machine-corpus-manifest={manifest} \\")

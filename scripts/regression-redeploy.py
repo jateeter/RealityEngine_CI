@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage `redeploy`: a machine re-deployed through its mutation Source, 3-of-3
+"""Stage `redeploy`: a machine re-deployed through its mutation Source, N-of-N
 (RealityEngine_CI#972, option A B2 and B3; SURFACE_SPEC "Re-deployment").
 
 No runtime is a reference (docs/QUORUM_CONTRACT.md). On each voter, from its
@@ -44,7 +44,7 @@ re_tls.install_lane_opener()  # the lane CA and harness certificate when RE_TLS=
 from followers import voters  # noqa: E402
 from reset_contract import reset_pair  # noqa: E402
 
-VOTERS = ("cpp", "lsp", "scala")
+from voting_set import QUORUM_NAME, VOTING_RUNTIMES as VOTERS  # noqa: E402  (QUORUM_CONTRACT.md section 1)
 OBSERVE_PUSHES = 4
 NOT_EVALUATED = [
     "a machine without a notification cell: B1 gives every corpus machine one",
@@ -319,7 +319,7 @@ def check_unprepared_swap_refusal(vs: list[Voter], name: str, report: dict) -> N
 
 
 def check_isre_composition(vs: list[Voter], name: str, form: dict, changed: dict, cell: int, report: dict) -> None:
-    """B3 & B2: Primary redeploy with ISRE composition capture 3-of-3 and cell verification."""
+    """B3 & B2: Primary redeploy with ISRE composition capture N-of-N and cell verification."""
     per: dict[str, dict] = {}
     comps_view: dict[str, list[dict]] = {}
     for v in vs:
@@ -513,7 +513,7 @@ def main() -> int:
     report: dict[str, Any] = {"stage": "redeploy", "issue": "RealityEngine_CI#972", "notEvaluated": NOT_EVALUATED}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     if missing:
-        report.update(result="not-applicable", reason=f"3-of-3 needs cpp, lsp and scala; this deployment lacks {', '.join(missing)}")
+        report.update(result="not-applicable", reason=f"{QUORUM_NAME} needs {', '.join(VOTERS)}; this deployment lacks {', '.join(missing)}")
         args.out.write_text(json.dumps(report, indent=2) + "\n")
         print(f"redeploy: SKIP {report['reason']}")
         return 0

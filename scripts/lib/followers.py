@@ -1,13 +1,15 @@
 """Conformance followers: runtimes measured against the quorum, never voting in it.
 
-docs/QUORUM_CONTRACT.md section 1, "Conformance followers" (#607). A follower --
-today RealityEngine_Rust -- is an instance carrying `"role": "follower"`. It is
-held against what the three voters agree on and reported, but it can neither
-form nor break a quorum:
+docs/QUORUM_CONTRACT.md section 1, "Conformance followers" (#607). A follower is
+an instance carrying `"role": "follower"`. None is an engine today: Rust and Go,
+the followers this was written for, vote since 2026-12-09 (#839), and Manager's
+TypeScript PE, the one follower, has its own lane. A follower is held against
+what the voters agree on and reported, but it can neither form nor break a
+quorum:
 
 - `voters()` is what every comparison stage reads. A follower in the instance
   data it is given is dropped there, before any composition or verdict, so a
-  2-1 split among the voters stays a disagreement whatever the follower says.
+  split among the voters stays a disagreement whatever the follower says.
 - `follower_verdict()` is how the follower lane (`scripts/rust-conformance.sh`)
   reads one stage. It runs the stage twice -- the voters alone, then the voters
   with the follower presented as one more instance -- and judges the follower

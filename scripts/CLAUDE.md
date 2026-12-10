@@ -6,14 +6,18 @@ This directory contains operational helpers for startup, testing, OpenAPI, and v
 - Prefer explicit `RE_REGISTRY_URL`, `RE_BASE_URL`, `PE_BASE_URL`, `VIZ_BASE_URL`, and `VIZ_FRONTEND_URL`.
 - Preserve compatibility with native multi-engine runs.
 
-## Quorum is 3-of-3
+## Quorum is 5-of-5
 
 Every stage in this directory that compares runtimes is bound by
 `docs/QUORUM_CONTRACT.md`. The short form:
 
-- **All three native runtimes must agree, or it is a disagreement.** No
-  majority, no reference member, no designated baseline. A 2-1 split is not a
-  result with an outlier; it is a disagreement with three parties.
+- **Every voter must agree, or it is a disagreement.** The voters are C++, LSP,
+  Scala, Rust and Go (since 2026-12-09, #839), named once in
+  `lib/voting_set.py` (`VOTING_RUNTIMES`, `QUORUM_NAME`, `DEFAULT_ENGINE_SPEC`;
+  `lib/voting_set.sh` for shell). Import them; never write the list out
+  (`tests/test-voting-set.sh` fails a stage that does). No majority, no
+  reference member, no designated baseline. A 4-1 split is not a result with
+  an outlier; it is a disagreement with five parties.
 - **A runtime that does not answer is not agreement.** `regression-universal-
   vectors.py` reports the composition up front (`quorum_composition`) so a
   two-runtime run is never read as parity.
@@ -25,43 +29,33 @@ If you are adding a stage and reach for "compare everything against
 `instance_order[0]`", that is the defect in #138 and the reason this rule is
 written down.
 
-**A conformance follower never votes** (`"role": "follower"`, QUORUM_CONTRACT.md
-section 1, #607). `lib/followers.py` `voters()` drops followers. A stage that
-reads instance data runs it through `voters()` before composing a quorum, as the
-four RE-only parity stages, `regression-arbitration-retention.py` and both
-`quorum_composition()`s do. A new stage does the
-same. Followers are judged only by the follower lane, `follower-conformance.sh
---follower rust|go` (`rust-conformance.sh` is kept as the Rust name), which runs
-each stage on the voters and then jointly. `regression-test.sh --follower
-rust,go` runs it once per follower (the local default; hosted runs rust). Its
-verdicts are `agrees`, `differs`, `unsupported` and `not-compared`; see
-`docs/RUST_VALIDATION_WORKFLOW.md`.
-
-**A universe can publish followers** (#963). `startUniverse.sh
+**Rust and Go vote** (owner, 2026-12-09, #839). `startUniverse.sh
 --engines=…,rust:N,go:N` and the launch hook `engine-instance.sh add rust|go` /
-`remove <id>` (what Manager's Visualizer Settings call) register them in the
-published instance registry with `role: follower`. All three start a follower
-through `lib/follower-instance.sh`, the single copy of its build and launch.
-So every comparison stage, Python or shell, drops `role: follower` from the
-instance data it is handed (`test-engine-instance.sh` holds them to it), and
-the follower lane leaves the universe's own followers out of its joint run.
-Stopping one removes its K-line store until release-v0.0.3.
+`remove <id>` (what Manager's Visualizer Settings call) start them through
+`lib/follower-instance.sh`, the single copy of their build and launch, and
+register them in the published instance registry **without a role**, so every
+comparison counts them. `regression-test.sh` pins and builds both on every
+native lane, and `release-manifest.py` refuses a release-v0.0.3+ run whose
+engine spec lacks a voter (`voter_problems`).
 
-**A follower that does not agree blocks** (#842, owner 2026-11-22).
-`lib/follower_gate.py` is the one reading of the verdicts:
-- **A run** fails as `follower:<id>` on `differs`, `unsupported`, or a lane
-  exit other than 0. `not-compared` is not the follower's failure: either the
-  voters split, which fails their own stage, or the lane skipped the stage.
-- **A release** (`release-manifest.py`, native lane) is strict:
-  - rust-1 and go-1 must both have run;
-  - every stage must be `agrees`.
-- **The TypeScript PE is not gated here.** The owner decides its deviations
-  case by case.
+**A conformance follower never votes** (`"role": "follower"`, QUORUM_CONTRACT.md
+section 1). `lib/followers.py` `voters()` drops followers. A stage that reads
+instance data runs it through `voters()` before composing a quorum, as the four
+RE-only parity stages, `regression-arbitration-retention.py` and both
+`quorum_composition()`s do; a new stage does the same. No engine is a follower
+today: Manager's TypeScript PE, the one follower, has its own lane and is not
+gated here (the owner decides its deviations case by case). The follower lane
+(`follower-conformance.sh`, `regression-test.sh --follower`) and its gate
+(`lib/follower_gate.py`: a run fails as `follower:<id>` on `differs`,
+`unsupported` or a failed lane; a release is strict) stay for a future engine
+follower. `--follower rust|go` is refused: they are voters.
 
 ## The CES contract
 
 `record-ces-contracts.py` derives the shards in `config/ces-contracts/` from
-**3-of-3 agreement** across the cpp, lsp and scala runtimes. It arms the
+**N-of-N agreement** across the voters (`lib/voting_set.py`; 5-of-5 from
+2026-12-09, shards recorded before then say `"quorum": "3-of-3"` and are
+re-recorded against a five-voter universe, #839). It arms the
 corpus's own interned sources, so one push advances every machine together
 (`ISRESeed(n)`), and projects that drive onto each domain's machines. It never
 registers its own source: a probe that does measures a synthetic stimulus, not

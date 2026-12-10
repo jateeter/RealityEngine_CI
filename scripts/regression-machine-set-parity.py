@@ -47,7 +47,7 @@ that carries no order but is compared as though it does cannot be checked at all
 (#197). The comparison is over sets, and the report names the machines that
 differ rather than the position at which they do.
 
-Quorum is 3-of-3 (`docs/QUORUM_CONTRACT.md`). A runtime that does not answer is
+Quorum is N-of-N (`docs/QUORUM_CONTRACT.md`). A runtime that does not answer is
 not agreement: the composition is reported up front, and a runtime whose corpus
 could not be read is a failure rather than an absent row.
 

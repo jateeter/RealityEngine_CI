@@ -1,8 +1,9 @@
 """The follower release gate (#842): a follower that does not agree blocks.
 
-docs/QUORUM_CONTRACT.md section 1. Followers (rust-1, go-1) never vote: quorum
-is 3-of-3 among C++, LSP and Scala, and a follower can neither form nor break
-it. What a follower decides is the gate: since 2026-11-22 (owner) a run fails,
+docs/QUORUM_CONTRACT.md section 1. A follower never votes: quorum is N-of-N
+over the voters (scripts/lib/voting_set.py; 5-of-5 since 2026-12-09, when
+rust-1 and go-1, the followers this gate was written for, became voters, #839),
+and a follower can neither form nor break it. What a follower decides is the gate: since 2026-11-22 (owner) a run fails,
 and a release is refused, unless every follower agrees with the voters.
 
 The follower lane (`follower-conformance.sh`) writes, per follower,
@@ -50,8 +51,11 @@ DIFFERS = "differs"
 UNSUPPORTED = "unsupported"
 NOT_COMPARED = "not-compared"
 
-# The followers a release must carry (owner, 2026-11-22; #842).
-RELEASE_FOLLOWERS = ("rust-1", "go-1")
+# The followers a release must carry (#842). Rust and Go were (owner,
+# 2026-11-22) until they became voters (owner, 2026-12-09, #839); a release
+# now requires them as voters (release-manifest.py voter_problems), and no
+# follower. A follower that runs is still held strictly.
+RELEASE_FOLLOWERS: tuple[str, ...] = ()
 
 LANE_EXITS = {0: "agrees", 1: "differs, a stale build, or would not start", 3: "unavailable"}
 

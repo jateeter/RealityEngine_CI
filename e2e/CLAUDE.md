@@ -9,9 +9,9 @@ This directory contains full-stack tests for the composed RealityEngine applicat
 
 ## The declared parity surface
 
-Quorum is 3-of-3 — `docs/QUORUM_CONTRACT.md`. All three native runtimes
-agree or the signature is a disagreement; a runtime that did not answer is
-enumerated, never counted as agreement; and a shape all three refuse is
+Quorum is 5-of-5 — `docs/QUORUM_CONTRACT.md`. Every voter (C++, LSP, Scala, Rust, Go; `RUNTIMES` in `e2e/lib/parity-surface.ts`)
+must agree or the signature is a disagreement; a runtime that did not answer is
+enumerated, never counted as agreement; and a shape every voter refuses is
 reported as "no runtime implements this" rather than passing quietly.
 
 `lib/parity-surface.ts` states, per captured signature, what agreement means

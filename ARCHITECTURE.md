@@ -3,7 +3,7 @@
 The Reality Engine universe runs three engine runtimes — C++, Common Lisp and
 Scala/Akka — with Node/React for perception and visualization and localAIStack
 for shared AI infrastructure. No runtime is a reference implementation: each is
-held to `SURFACE_SPEC.md` and to 3-of-3 agreement at every observation point
+held to `SURFACE_SPEC.md` and to 5-of-5 agreement (C++, LSP, Scala, Rust, Go) at every observation point
 (`docs/QUORUM_CONTRACT.md`).
 
 ## System Map
