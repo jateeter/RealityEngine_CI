@@ -1,0 +1,8148 @@
+{
+  "corpusFingerprint": {
+    "algorithm": "sha256/relfile-sorted-v1",
+    "digest": "sha256:329dffcdc92a8b8bdd14795417fc5f7e67b4c5d4a54f100cdb2a6ab4accd9acb",
+    "machineCount": 225,
+    "members": {
+      "domains/ifrs-accounting/IFRS_Sec01_GeneralPurposeFS_Verifier.json": "a58c584f6900c9d73125abd779e4f055b0ca4222e8c4d6fb8fae9de375aa569c",
+      "domains/ifrs-accounting/IFRS_Sec01_IncidentalFiduciary_Assessor.json": "5dc239c1f83c9bf25c010f3b04886b5779c7626b7e3c49255fece3b0211d0c98",
+      "domains/ifrs-accounting/IFRS_Sec01_PrimaryFiduciary_Evaluator.json": "9a8b70f56a40765e373f08c0df5ebeacd35cf9e582fdac2e6e6a32bd4cecd522",
+      "domains/ifrs-accounting/IFRS_Sec01_PublicMarket_DebtEquity_Checker.json": "2c61945e6d4918cd9582405fc2c05254e4200284098c85b39339b238bd613d42",
+      "domains/ifrs-accounting/IFRS_Sec01_SME_Eligibility_Arbiter.json": "46e1d5bc4d1fe8cc94804225ad6a4b80b9a9d7d8e64a8e6d774f6aa5eb80d828",
+      "domains/ifrs-accounting/IFRS_Sec02_Asset_Recognition_Verifier.json": "53afe704428f149bc11a93dcaa0c50ac298306dcdb98c172cf2b31b6f294a6e8",
+      "domains/ifrs-accounting/IFRS_Sec02_Expense_Recognition_Verifier.json": "012de49014cda9982e6843c3a8b9f287fa86f4565f72b44daae23c53010bacab",
+      "domains/ifrs-accounting/IFRS_Sec02_Income_Recognition_Verifier.json": "c1832e1764a49a1f8679c14e52d84801d52fd8d05635910491b2440486faafce",
+      "domains/ifrs-accounting/IFRS_Sec02_Liability_Recognition_Verifier.json": "c4138ac027f6bd96e1a2656af06caa27a6132fe7c567bb822f7f148a4a4c9791",
+      "domains/ifrs-accounting/IFRS_Sec02_Offsetting_Prohibition_Enforcer.json": "ff4e03bd3762f3d1025fbc4e44145b1b8a9bc0c9ae18d80142baabc6821d0e27",
+      "domains/ifrs-accounting/IFRS_Sec02_Prudence_Neutrality_Checker.json": "d25ff335a2cb0d33f0228a504a0441e69986a4783c3e64ba31ca17bd53bbd3a3",
+      "domains/ifrs-accounting/IFRS_Sec02_SubstanceOverForm_Evaluator.json": "87ca389c2d8e1a4b15d3b72b71cf71de5d54ed5405f60debd198635ff894d69c",
+      "domains/ifrs-accounting/IFRS_Sec02_UndueCostEffort_Assessor.json": "7befda860f23a72494f13e072a85cab315de79d70b90f30b5d484fccdb0ae946",
+      "domains/ifrs-accounting/IFRS_Sec03_ComparativeInfo_Enforcer.json": "10f642877ad65328a63a273421c09678256f7d4d443eaf4056802ab8d005b3a2",
+      "domains/ifrs-accounting/IFRS_Sec03_Compliance_Assertion_Arbiter.json": "541fb6b32192c77fd7f328bfd28c2842e89c269c55ea4ef412e38b8d6a6d49c1",
+      "domains/ifrs-accounting/IFRS_Sec03_Consistency_Presentation_Verifier.json": "ebfdd668f95181552114641b30a0284cf032c4d12dc3f50108189a5286c34024",
+      "domains/ifrs-accounting/IFRS_Sec03_GoingConcern_12Mo_Assessor.json": "70e89e3774e60a3ab2e51ef885140fcadebd7cb9f07f368c3b620c2c9476eea7",
+      "domains/ifrs-accounting/IFRS_Sec03_LiquidationBasis_Trigger.json": "bc721d618bf3cc48003c3f9ed212b52d59b26ba45588d4c8dae9c18737179baf",
+      "domains/ifrs-accounting/IFRS_Sec03_Materiality_Aggregation_Evaluator.json": "5905cd6e015e1887437da6b95073212a9079897c8c61c3b0a5be4807a8f5a80e",
+      "domains/ifrs-accounting/IFRS_Sec04_CurrentAsset_Classifier.json": "a05b6357064ea0b834bffc37e70fd2c88d3e315c3532fe902437b78ff30543f2",
+      "domains/ifrs-accounting/IFRS_Sec04_CurrentLiability_Classifier.json": "fbad46d0b537d03c1c8eb55cb3f59f3cc9548ffb431e7687e688703a821c0cfd",
+      "domains/ifrs-accounting/IFRS_Sec04_MandatoryLineItem_Completeness_Checker.json": "80720dd778f4d81f5d4e5a78ab95c84b801034779353e07e214f1dd28e4a63b6",
+      "domains/ifrs-accounting/IFRS_Sec04_NonCurrentAsset_Classifier.json": "6799807c4e42032574fae5fad0ae7ff17eae31c7e8ed7ef79563a8f9ccb5e577",
+      "domains/ifrs-accounting/IFRS_Sec04_NonCurrentLiability_Classifier.json": "1f6371cd3e67dd8be9c38e6281fe4e267a8c3a2806e9f29a325298d7d813edfb",
+      "domains/ifrs-accounting/IFRS_Sec04_Refinancing_Breach_Assessor.json": "45a12d31dd7d7faa24173643f34034cc1df501ce0649128034c09680ded397f6",
+      "domains/ifrs-accounting/IFRS_Sec05_DiscontinuedOps_Segregator.json": "ab711c1e5ef99b4fabfae6572986619d01da720b5b07335c75687ad1f0d6d32a",
+      "domains/ifrs-accounting/IFRS_Sec05_Expense_Nature_vs_Function_Classifier.json": "76e0b9c7a957a0147e42531b28e0195bca632a8b201a8f030a92498b749bcdf1",
+      "domains/ifrs-accounting/IFRS_Sec05_OCI_NonReclassifiable_Tracker.json": "f43d9b7920aa0305d27453d6191979e0d2d11d1ae65d7c8a2940754baec3c885",
+      "domains/ifrs-accounting/IFRS_Sec05_OCI_Reclassifiable_Tracker.json": "1f28f8fc73759b07dc6f81c54d01fbde8ede54ecb52a846ee4f63be09097f2b2",
+      "domains/ifrs-accounting/IFRS_Sec05_Single_vs_TwoStatement_Selector.json": "2d1ca2dc134cd2f0d3d0f915b9e2da570067197fde4ebfe0051f0877cd04a4cb",
+      "domains/ifrs-accounting/IFRS_Sec06_Dividend_Distribution_Validator.json": "8a9245ef8e053d400b717b06a83e1a11bd68389a17ab28d4b47b34d4571faa1c",
+      "domains/ifrs-accounting/IFRS_Sec06_OCI_Reserve_Reconciliation_Engine.json": "f86fb795412d0e5b6dde9c940999a8778636be7a361a23fe2a3557fa384168e5",
+      "domains/ifrs-accounting/IFRS_Sec06_RetainedEarnings_Reconciliation_Engine.json": "52e3f393d226637549e25f958cc711472ff439df117c40bcaf97c3a59a2e8dad",
+      "domains/ifrs-accounting/IFRS_Sec06_ShareCapital_Reconciliation_Engine.json": "c13fe4bbe27d43163edecab85be0fb1ea1a243cccc2418eef5cd707c196a8887",
+      "domains/ifrs-accounting/IFRS_Sec07_FinancingCashFlow_Classifier.json": "0600ab106054f0311064f256b97d54f6398a7479cb5a47336244178a4ea9a9fe",
+      "domains/ifrs-accounting/IFRS_Sec07_ForeignCurrency_CashFlow_Translator.json": "e18c1b2776e3868c8459a7a8152660d5931a15b0af26a9afab9eb2fb43739c44",
+      "domains/ifrs-accounting/IFRS_Sec07_InvestingCashFlow_Classifier.json": "75c5763b1cf9c5b846eb97e8f80240286f1ed80c8cfafa9a1c6f8ea7d35a80ef",
+      "domains/ifrs-accounting/IFRS_Sec07_NonCash_Transaction_Discloser.json": "3889ad85dfe97beeefc45e047460e27becbf4db65238390113690071007c61f8",
+      "domains/ifrs-accounting/IFRS_Sec07_OperatingCashFlow_DirectMethod_Engine.json": "ea9088348cb737462dd8e8de2510ebe7f56d82301d165810d425589d81a0feb3",
+      "domains/ifrs-accounting/IFRS_Sec07_OperatingCashFlow_IndirectMethod_Engine.json": "b7c90676f6a1f65eb58ad03f096be956c2c6b8f80f424946d84b36f9be8caac1",
+      "domains/ifrs-accounting/IFRS_Sec08_AccountingPolicy_Disclosure_Checker.json": "866ac24f4b4ce57e71856176badd821ffb708fa10c46e65a05496756e3aa055b",
+      "domains/ifrs-accounting/IFRS_Sec08_CapitalManagement_Disclosure_Verifier.json": "04528ef95d96618fbb5c3ad334b50d9afb24ef0af798b593fe4805fbf4863881",
+      "domains/ifrs-accounting/IFRS_Sec08_Judgments_Uncertainty_Tracker.json": "37dcd979bb393dda949beed1ef224208a26c6bef4d9ba428677bd433182a9a68",
+      "domains/ifrs-accounting/IFRS_Sec08_NoteStructure_CrossRef_Verifier.json": "06cab4e8e821b38f65de35de8cfb6682e13599e786cac1e0e3ea00dc316fcd15",
+      "domains/ifrs-accounting/IFRS_Sec09_Control_Power_Assessment_Engine.json": "8dddd7ae2240cd62db7a7eb1e9f4a2577237665247424b6afeaea738f3f02633",
+      "domains/ifrs-accounting/IFRS_Sec09_Intercompany_Elimination_Engine.json": "474ed5d22f659f35a5a9f9afac9e2438c57bb0ca5566773b2fbec2d8ae388207",
+      "domains/ifrs-accounting/IFRS_Sec09_LossOfControl_Disposal_Engine.json": "f7717b3d4fd97e1893756325adc925330c7f80978f240c3932ecfab126460a01",
+      "domains/ifrs-accounting/IFRS_Sec09_NCI_ProportionateShare_Calculator.json": "fa6eaf2f258224994c6d3160e9df45985b7c189fc51c1b95b0f4466d7f4b9d26",
+      "domains/ifrs-accounting/IFRS_Sec09_SeparateFS_Cost_vs_FairValue_Selector.json": "331b48c68a0405980571d96bfa72a178cb2b0a705707aeb9e8e2ee816fee5f03",
+      "domains/ifrs-accounting/IFRS_Sec09_UniformAccountingPolicies_Enforcer.json": "9a5645034d5c1487019690fc86a1e769a6e438f81bfc056c4762fa459fd1431d",
+      "domains/ifrs-accounting/IFRS_Sec09_VariableReturns_Exposure_Assessor.json": "faf6f2321f3c283af336187d6f1e1dc036dc298d737a497ec661a40a363a589c",
+      "domains/ifrs-accounting/IFRS_Sec10_AccountingPolicy_Hierarchy_Selector.json": "4df2ddf6d2d3234a1ceaf1e7e4757b31aabf8178332689bce08bbf3e27c52db8",
+      "domains/ifrs-accounting/IFRS_Sec10_Impracticability_Exemption_Assessor.json": "f8cbb4ade1e9671d9bb51502a0102dda2972d3ff8275bbccaf20cf1b74284d00",
+      "domains/ifrs-accounting/IFRS_Sec10_PriorPeriodError_Restatement_Engine.json": "cfb413d115f2ea34b9e870b68ea474cbde9632e54f5d8a60c3dd4c231d51a9cc",
+      "domains/ifrs-accounting/IFRS_Sec10_Prospective_EstimateChange_Engine.json": "3958af9919531ab15b8450e8ea4171709cd96423f667faf0bff683d7265efa6b",
+      "domains/ifrs-accounting/IFRS_Sec10_Retrospective_PolicyChange_Engine.json": "700e208dacdfac48109a2c428e8d167280d6731dfe88c13f1ebb2918e2b3cd67",
+      "domains/ifrs-accounting/IFRS_Sec11_BasicDebt_AmortisedCost_Engine.json": "370f5fa9f30ffc4046d3ed47ceffbbade8ebe814cd77c0c7f39434c9ecdcbf79",
+      "domains/ifrs-accounting/IFRS_Sec11_Derecognition_FinancialAsset_PassThrough.json": "e8c11ddcaa95ba47d8c7e71cf9f4cd985236b48c1c2ee8dd77310952d7e4cb6f",
+      "domains/ifrs-accounting/IFRS_Sec11_Derecognition_FinancialLiability_Extinguisher.json": "30c02831166cc457ece72a43e16806cbd2e54703d230e3d50b7d53bd106f2473",
+      "domains/ifrs-accounting/IFRS_Sec11_EffectiveInterestMethod_Calculator.json": "d427512f97c21bc21d45cc2680035c48f5a670ec00d0759731108c0b291a74f1",
+      "domains/ifrs-accounting/IFRS_Sec11_EquityInvestment_Cost_vs_FV_Selector.json": "63e84bbacfbf118cf795d821e09662455787274cdfc6c2a014ad61ca4c819183",
+      "domains/ifrs-accounting/IFRS_Sec11_FairValueOption_Disqualification_Enforcer.json": "e960969028d9d5c0242a11dc8bb5879b160aa729bf9e0b897cf7e6f9b7bb8348",
+      "domains/ifrs-accounting/IFRS_Sec11_FinancialLiability_AmortisedCost_Engine.json": "e571c149f918fb51c027aae5e5e4ffb9b859d23732498bfdff5c92da2974e1d2",
+      "domains/ifrs-accounting/IFRS_Sec11_Impairment_IncurredLoss_Evaluator.json": "4fb0e3cdb807d21b0313df54fe1282cbbb3541b38593f288e0adf47237b23f7d",
+      "domains/ifrs-accounting/IFRS_Sec11_Impairment_Reversal_Engine.json": "cfb934539097d2438f0623e84344c8af5967e81c8652d706409b6b8eb83c09ee",
+      "domains/ifrs-accounting/IFRS_Sec11_Modification_DebtTerms_Assessor.json": "661c69d0a30ac00f02c56a612509ccd4708cb4f4cb1a367fbf52a377a7a5c8d1",
+      "domains/ifrs-accounting/IFRS_Sec11_SPPI_CashFlow_Classifier.json": "3a4295756d3d398bfa0851e4da2d7b8bfa447b480771541b1c3efbfb2132d38d",
+      "domains/ifrs-accounting/IFRS_Sec11_TradeReceivable_Factoring_Derecognizer.json": "1e4c4067ecb800cc9c1e3ee581f3533dc7554e9303decc43a6b5606cacf5c9d2",
+      "domains/ifrs-accounting/IFRS_Sec12_BidAsk_Spread_Adjuster.json": "df9530dda2aacffd6a6abd1edd06386d7a5c676c57f4625f081f26c5b469e2f2",
+      "domains/ifrs-accounting/IFRS_Sec12_CashFlowHedge_OCI_Engine.json": "4e3894da17edd2fe869d3a181362233e184987957156877770b3a544883287f7",
+      "domains/ifrs-accounting/IFRS_Sec12_FVTPL_Derivative_Valuation_Engine.json": "799c8c28edc9432a659be653cefd368f18e4d9febce601fb1c6e8b0b7973e157",
+      "domains/ifrs-accounting/IFRS_Sec12_HedgeAccounting_Eligibility_Assessor.json": "f201c74cd37ac97409d17e60587abec33c8970d20e019230e26855eb863040be",
+      "domains/ifrs-accounting/IFRS_Sec12_HedgeEffectiveness_Tester.json": "bcbadd037d17e30fe310044ca4b82e8e0127d1c2d962cd67ce1d7c69c98047cc",
+      "domains/ifrs-accounting/IFRS_Sec12_HedgeIneffectiveness_P&L_Engine.json": "1f8f60e40b97169560bbb586bbc73093b6ec67ca0fd192933ee3c519a0035321",
+      "domains/ifrs-accounting/IFRS_Sec12_Level1_ActiveMarket_Price_Verifier.json": "d8ac38bde79cff0d5bd17862fea6513735c09e102ec7ed728bb8b1524dbb1199",
+      "domains/ifrs-accounting/IFRS_Sec12_Level2_ObservableInput_Mapper.json": "29c2d2d47ae17c444e29a3c93fea7522bd59d2a7317599e438dbfa33219e58ab",
+      "domains/ifrs-accounting/IFRS_Sec12_Level3_Unobservable_Valuation_Engine.json": "4dcaf6500ae6a32379f91948fa2d76af2c86ce5205079e2217b874f1f8bbd9aa",
+      "domains/ifrs-accounting/IFRS_Sec12_ValuationTechnique_Consistency_Checker.json": "ac1188804438929cdec959eb4cec7dbcf540cfe8208dc578d508484011a7ded3",
+      "domains/ifrs-accounting/IFRS_Sec13_CostOfConversion_Allocation_Engine.json": "36bba09926f3a7938c72b3e11866b55117caca8ff9fc5cff0a083036928f89a3",
+      "domains/ifrs-accounting/IFRS_Sec13_CostOfPurchase_Inclusion_Engine.json": "92ae4cdeefc6bd00ccfee67c946e299ffa75109f104876aef76aa0fb33c101c6",
+      "domains/ifrs-accounting/IFRS_Sec13_FIFO_vs_WeightedAverage_CostFormula.json": "242b10c5da572735b54abd2a3f2cee09eb36fd2b09857e7076689e37ef9e0cb2",
+      "domains/ifrs-accounting/IFRS_Sec13_NetRealisableValue_NRV_Tester.json": "ca1e6166b84ec6187dd8eaac71d02e2fad2e444d4958583618822e1ba8c03bfd",
+      "domains/ifrs-accounting/IFRS_Sec13_WriteDown_Expense_Engine.json": "7c7952fd44fea0a98523c5426fc24be0e9f02edb609c83858ca023e955613855",
+      "domains/ifrs-accounting/IFRS_Sec13_WriteDown_Reversal_Engine.json": "64690179b071dcd18ff7ddb68f581ac463e6aa0b41849f1c99907247f2f8dbca",
+      "domains/ifrs-accounting/IFRS_Sec14_Associate_Impairment_Tester.json": "6bec2d0009c4bb7e606fd69b24505c07d623759d08f80aab2c2be2a089a9e3ec",
+      "domains/ifrs-accounting/IFRS_Sec14_Cost_vs_FairValue_AlternateModel_Selector.json": "64ee7d3fd2153fc99e183f78c93c22ef6f5f7a87e5b02d2f15729e5982dc1a82",
+      "domains/ifrs-accounting/IFRS_Sec14_EquityMethod_InitialCost_Engine.json": "52b989ae07fc6a886538a12b267a2da804381d5aa8e34fed5cb9a05289cd57f2",
+      "domains/ifrs-accounting/IFRS_Sec14_EquityMethod_PostAcquisition_Share_P&L.json": "c746b3c12376ff4acd4149c7e1bf79767c898e86c4a8b84447854ba39379b522",
+      "domains/ifrs-accounting/IFRS_Sec14_SignificantInfluence_Presumption_Assessor.json": "fe3dc01b3719ca207999e697aa1ee6644ad6040601d13438f46eeb09498248c1",
+      "domains/ifrs-accounting/IFRS_Sec15_JointControl_Contractual_Assessor.json": "b2feb36f58eace620aa55f2e2027757123e97eb7eb6a8f8aa7b629c989603ee2",
+      "domains/ifrs-accounting/IFRS_Sec15_JointOperation_AssetLiab_Proportionator.json": "6dc2bc0408edb1c274974e991ce6eb2f6dc06482270cf798461c323ee5457e19",
+      "domains/ifrs-accounting/IFRS_Sec15_JointVenture_CostModel_Engine.json": "400970183cd0e96b1e26a035bd6c9f02aab988706abaaac9715ac09a421e3bc0",
+      "domains/ifrs-accounting/IFRS_Sec15_JointVenture_EquityMethod_Engine.json": "a5959bf3cd7ed2025d35351de34d4f83fdee1f9d50c958468bd2903cd2761205",
+      "domains/ifrs-accounting/IFRS_Sec15_JointVenture_FairValueModel_Engine.json": "13356485f01038d31748637e022f6b48aacd60c2c6e27f2a03a4dbe5a9fbc988",
+      "domains/ifrs-accounting/IFRS_Sec16_CostModel_FallBack_Engine.json": "edb0f89079eeb715849a0043735c5ceb2a9f4b759726959921758051c204fbb2",
+      "domains/ifrs-accounting/IFRS_Sec16_Disposal_GainLoss_Calculator.json": "c5c585992b16ea414eec937b4bf70a3fbb687ae48960c87dcf8e0061c2bb4325",
+      "domains/ifrs-accounting/IFRS_Sec16_Eligibility_Rental_CapitalAppreciation.json": "2bc2ea1afbd7e56e421883167e0aea0750e4e6b35c7dc3653304fb41f50cbcda",
+      "domains/ifrs-accounting/IFRS_Sec16_FairValueModel_P&L_Engine.json": "990d0dd7c9be983244400069aeb7988016b09c4d0e3c42383e62a061ae91040c",
+      "domains/ifrs-accounting/IFRS_Sec16_Transfer_Property_Classification_Engine.json": "1c3b3c7000d2861a3ea4c252828aa8882f5d7cd4059f687281ac05baa23b8e77",
+      "domains/ifrs-accounting/IFRS_Sec17_ComponentDepreciation_Splitter.json": "4bb3b3eb62fdb8801a159e5d97c0cfd706cfb618131df2187a2b50524da72a92",
+      "domains/ifrs-accounting/IFRS_Sec17_CostModel_Depreciation_Engine.json": "9bae06649a441d435f9158b6c8e117d4a4e9676cccbd439e0f1eda549b5f01df",
+      "domains/ifrs-accounting/IFRS_Sec17_Derecognition_Disposal_GainLoss.json": "1ed5486a2c4f296579d59e44a799ff721218319df1067f5034d9d00b4397e9e7",
+      "domains/ifrs-accounting/IFRS_Sec17_Dismantling_Decommissioning_Provision_Init.json": "29788d0d2b7b7ce4e2475e947ee2cef6ac333d8ea457d8b60e278df0bd82e0e0",
+      "domains/ifrs-accounting/IFRS_Sec17_Impairment_CrossLink_Engine.json": "c2dfa841850615b78ef8998002308d9f3fac8a31bcf177d7adee9bf01e9659fb",
+      "domains/ifrs-accounting/IFRS_Sec17_InitialCost_Recognition_Engine.json": "426b68cec1f518e03b4b507a7dfa2b9957c765717a94ffd5988b779e22d615ea",
+      "domains/ifrs-accounting/IFRS_Sec17_RevaluationModel_Surplus_OCI_Engine.json": "1e8213d747acc232fdbae105f91f5125f637735e5c013aab17e2cf8a3ef7c745",
+      "domains/ifrs-accounting/IFRS_Sec17_UsefulLife_ResidualValue_AnnualReview.json": "c72ad2421eab0ece381e98b282e998dd68624bc958c8ed144d7a8c80f112cf41",
+      "domains/ifrs-accounting/IFRS_Sec18_Derecognition_Disposal_Engine.json": "74f18ccd395c31e4db9788a55bf67dccdc212a7707ef0d4b7be2e93bb4f2da01",
+      "domains/ifrs-accounting/IFRS_Sec18_FiniteLife_Amortisation_Engine.json": "f410d06f164ac20984b1ba6edb6649dc09bd058f365445f66f97feb0fd9968b9",
+      "domains/ifrs-accounting/IFRS_Sec18_Identifiability_Control_FutureBenefits.json": "310e3a1777ba7a8a80fa986b58975d81b99eba1014ea6a83472dd24041ddd57d",
+      "domains/ifrs-accounting/IFRS_Sec18_Impairment_Annual_Tester.json": "1d43e5edabec3cc1f7a262f29df4a58f26867297938352154d505363978613f6",
+      "domains/ifrs-accounting/IFRS_Sec18_IndefiniteLife_Rebuttable_Presumption.json": "1937be6c04e21790809321343008bf7e0aeb9dc680b4e7eaeb110f43e9f0920f",
+      "domains/ifrs-accounting/IFRS_Sec18_Internal_RD_Expense_Mandatory_Enforcer.json": "26970c82ed17c4e6c1ea2d8c9cd97c784d159640bbaf0745c9bb73aec46e3b7f",
+      "domains/ifrs-accounting/IFRS_Sec18_SeparateAcquisition_Cost_Engine.json": "18e8b555548d7c50c44b652e1283a8d67811568fdae7d81a4898db27cc771067",
+      "domains/ifrs-accounting/IFRS_Sec19_Acquirer_Identification_Engine.json": "b9a169f6caec3cbb201265538e9fc49b57b95cfb78751849636719ed6af33f7c",
+      "domains/ifrs-accounting/IFRS_Sec19_AcquisitionDate_ControlTransfer.json": "8a418a589b9d48a56d5dac81c550182163babbd8294adebc6b0c9a24054e6c84",
+      "domains/ifrs-accounting/IFRS_Sec19_BargainPurchase_NegativeGoodwill_P&L.json": "901f218e867543935871503f44d41ab000bb00e1fc3c9ea049b3b1f98ffc7e73",
+      "domains/ifrs-accounting/IFRS_Sec19_ConsiderationTransferred_FairValue.json": "8eaf2d65cdc25c83e0fcba9b478b76044bc1c4d3c94a9c1450b47726eae87538",
+      "domains/ifrs-accounting/IFRS_Sec19_Goodwill_Amortisation_UsefulLife_Engine.json": "9749aad28463598b53b0f8ff0d19d8c8010114ba5387d3f8e0ed911f6e213ea9",
+      "domains/ifrs-accounting/IFRS_Sec19_Goodwill_CGU_Allocation_Impairment.json": "ddffb1f26f4a9f47fed8127e1ead8f1f9d059c913f8d7a06d33578ba4da4e7c6",
+      "domains/ifrs-accounting/IFRS_Sec19_Goodwill_Calculation_Engine.json": "3708f2a45fe45f4715e519fa94c7177daf029e869c8395c927988684675ec4ac",
+      "domains/ifrs-accounting/IFRS_Sec19_IdentifiableAssets_Liabilities_Acquired.json": "a46b26258cc1b66a2da489875f1897258267fef9ed06adae5dc9c0543f20a83a",
+      "domains/ifrs-accounting/IFRS_Sec20_BargainPurchaseOption_Evaluator.json": "c5e21d3e6e36f9446677f69479ed74d777924b0947de1398d6c7962a9c1d6b6f",
+      "domains/ifrs-accounting/IFRS_Sec20_FinanceLease_Liability_Amortizer.json": "d0e11cf51388ed9c35001d2017257a68f9361d6ba38ec856717b41604b594631",
+      "domains/ifrs-accounting/IFRS_Sec20_Lease_Contract_Definition_Checker.json": "8e4ca70d2981c169a36c05a8291657931e3cd00f7582d75b113efaf50f6a55ae",
+      "domains/ifrs-accounting/IFRS_Sec20_MajorLife_UsefulLife_Ratio_Tester.json": "fa5466ae8d74c6adabd9c38bdd0bc9730ff7d4f25807c872217ce32a46e939e9",
+      "domains/ifrs-accounting/IFRS_Sec20_OperatingLease_StraightLine_Engine.json": "6abaf67efb988de8716d5c8718234e9a6c4d24ac00c1800e34e6b0eba23e2c71",
+      "domains/ifrs-accounting/IFRS_Sec20_OwnershipTransfer_Criteria_Evaluator.json": "7618af7e49de385ee66c302172f50460f95fb1084b88433b65c145eabd01485e",
+      "domains/ifrs-accounting/IFRS_Sec20_PV_MinLeasePayments_Ratio_Tester.json": "7d7957886411a2d9a9ec4f40fbca90682113bee85efe81d1a958a268e35d0415",
+      "domains/ifrs-accounting/IFRS_Sec20_ROU_Asset_InitialMeasurement_Engine.json": "158f7ebed27d9289a6ae4d7e0a65f36b05ed048dae5dbca09e61f3535f55952e",
+      "domains/ifrs-accounting/IFRS_Sec20_SpecialisedAsset_Classification_Tester.json": "0278539d15e9c49425b13424149f4fef4e2005fd377e2c59b251ebace826ef43",
+      "domains/ifrs-accounting/IFRS_Sec21_ContingentLiability_Asset_Discloser.json": "cd86cd9d7ce6489d5e19e32c599deb9cc30660a8a3720ceaa27268bd0b84ac63",
+      "domains/ifrs-accounting/IFRS_Sec21_OnerousContract_Provision_Engine.json": "bd0c2be8a910fd3af68d5887e9364b5b34da66740cb91ea846c5be4df9dd7409",
+      "domains/ifrs-accounting/IFRS_Sec21_PresentObligation_PastEvent_Verifier.json": "d33fdd894ace35d01a81662542206f7316fa0eb6049d9cddfd7537be289de019",
+      "domains/ifrs-accounting/IFRS_Sec21_ProbableOutflow_Threshold_Tester.json": "a9594333b6486208aec1e0c6e836e3d44c987c119c807f322973fc3872db3a78",
+      "domains/ifrs-accounting/IFRS_Sec21_ReliableEstimate_Measurement_Engine.json": "f0d3557f13c5ec4115083943f9a196cb5e1a95dc497d469b9a7664a943f2f9f8",
+      "domains/ifrs-accounting/IFRS_Sec21_Restructuring_Provision_Gatekeeper.json": "e3aebd8ed1fea12776a9a70dd21c86d43b435a59f06754c00fa9ce5f11a81956",
+      "domains/ifrs-accounting/IFRS_Sec22_CompoundInstrument_SplitAccounting.json": "bfa244dd9cbe0c4dac07034ab946a1aad5737fb5773ea3eeb622ed7f9ffc2226",
+      "domains/ifrs-accounting/IFRS_Sec22_ExtinguishingLiability_EquityInstruments.json": "92277f0c19b00a2256826bca372c1478a556b7a75c4547258647e0cdb98fcdf6",
+      "domains/ifrs-accounting/IFRS_Sec22_FinancialLiability_vs_Equity_Classifier.json": "e6b76b0df13a88e8b01a74fd57003d03303efd24004f406c003ea99f10f61f6b",
+      "domains/ifrs-accounting/IFRS_Sec22_NonCash_Distribution_EquityHolders.json": "6a1c779a9c136f553a4906b0ff779098a6a7433f32cd77d15bfb8be9aaacd541",
+      "domains/ifrs-accounting/IFRS_Sec22_PuttableInstrument_EquityClassification.json": "9775cba40ed923d88778d4b9b68f3f64a0e2fcef68f7742fae3f15972472ec50",
+      "domains/ifrs-accounting/IFRS_Sec22_ShareIssuance_Cost_Deduction_Engine.json": "289faf73294451dba2f4802cdecc37e64eb8b12fb939f7d70e6b5ba3d6f86563",
+      "domains/ifrs-accounting/IFRS_Sec22_TreasuryShares_Repurchase_Deduction.json": "a369bd3eabc365531c1cd4f9c6381bbc05913843804214a7904b5c4c6ec40507",
+      "domains/ifrs-accounting/IFRS_Sec23_ContractAsset_ContractLiability_Tracker.json": "d7fc9eb58315cd94aacaf2d7968561d8e4bb1797f847d1a8a7e8fa465d4f88fa",
+      "domains/ifrs-accounting/IFRS_Sec23_ContractCriteria_Validation_Engine.json": "eab77f091c2ad49a8012353d8a6d6cb212bf2a46bc2d3cc624a997259d9f72d9",
+      "domains/ifrs-accounting/IFRS_Sec23_IncrementalCosts_ObtainingContract.json": "ca81fbd7f5cdcc2acac8fb1a663ea53281ab1dcb624babe4f7eb986bf49fe193",
+      "domains/ifrs-accounting/IFRS_Sec23_OverTime_Progress_InputOutput_Engine.json": "1575db0a8f74ec6ca2ac27fd912ff5e157f6f887606e0f2e0c18e8865a884a12",
+      "domains/ifrs-accounting/IFRS_Sec23_PerformanceObligation_Identification.json": "c5e9ab14dae7042b184091e712083c638563255df90f1bdfbbc4361cb9d64e12",
+      "domains/ifrs-accounting/IFRS_Sec23_PointInTime_ControlTransfer_Tester.json": "3d53836f09829dc11d04a27ce178c090c38db10ab4ae54674834827257619a61",
+      "domains/ifrs-accounting/IFRS_Sec23_SignificantFinancingComponent_Adjuster.json": "d1dae999d26879c0f8b0118c2380195a241afd8edded899e49e82f23aa4d1bb4",
+      "domains/ifrs-accounting/IFRS_Sec23_StandAlone_Price_Allocation_Engine.json": "7b53d86d5fc94ea5d52b111d9726916b3cac2c553af07e882beb38d692743aa4",
+      "domains/ifrs-accounting/IFRS_Sec23_TransactionPrice_Determination_Engine.json": "7293133685c5a8cb070ae438e43516d98b287e1d5cfdf1fa33b13ffff43effbc",
+      "domains/ifrs-accounting/IFRS_Sec23_VariableConsideration_Constraint_Tester.json": "8094d9fe90631d8cfc4f8d3c827a5a4c983c7d2a87f07f8144c79367a60f894e",
+      "domains/ifrs-accounting/IFRS_Sec24_ConditionalGrant_DeferredIncome_Engine.json": "d942817b64bb5245a50d609fbb43f725f323f5377f14c8939cccafa62ee868c6",
+      "domains/ifrs-accounting/IFRS_Sec24_NonMonetaryGrant_FairValue_Engine.json": "b0d49e35e7c5e828f6fa77db61406903ec35ad2695dd29e0e5cf4b10768493ac",
+      "domains/ifrs-accounting/IFRS_Sec24_Recognition_Conditions_Satisfied.json": "7c60f1208b74646e22668d305b5b22a40ac435ac198c406e72760daef1229c4b",
+      "domains/ifrs-accounting/IFRS_Sec24_UnconditionalGrant_ImmediateIncome.json": "2bef0fb324da43c2059b47fe56194589ea68b99ce452f70dfc3e8cbb23f91237",
+      "domains/ifrs-accounting/IFRS_Sec25_Capitalization_Prohibition_Auditor.json": "6197345fd17d00a41ed667ca85f0762f81f138d690cae3af5576367431e0be33",
+      "domains/ifrs-accounting/IFRS_Sec25_FinancingCost_P&L_Calculator.json": "eacae0d4f2114f8b8712f572f0c2b07263327c429616ed1d9b0ea015449bbb33",
+      "domains/ifrs-accounting/IFRS_Sec25_ImmediateExpense_Mandatory_Enforcer.json": "ea5ec407b2ea7249aba193cf1c9816b1e6674414e13bf4a3698ef50cdc2c161b",
+      "domains/ifrs-accounting/IFRS_Sec26_Cancellation_Settlement_Engine.json": "0c01be1be9df0b66d34fb5dc5be4676f0afc047a9e4ee8ebc301f8e368fca9e7",
+      "domains/ifrs-accounting/IFRS_Sec26_CashSettled_Liability_Revaluation.json": "150c9c7d2cad962ba488275f8b6a12e408787a45c71a08f7f572fac5e224694f",
+      "domains/ifrs-accounting/IFRS_Sec26_EquitySettled_GrantDate_FairValue.json": "023234b51b661e2421e56b43c16520d574b855bc27d17d86858fd122fe147ea9",
+      "domains/ifrs-accounting/IFRS_Sec26_Group_ShareBasedPayment_Allocation.json": "d1dc90ccf0796adcabd1739b7bf1e56861695bf9cee765f0b2b47034cf725554",
+      "domains/ifrs-accounting/IFRS_Sec26_Modification_GrantTerms_Assessor.json": "e0a457b174f895039b3a9d4a9063a21e866405750f7ca2ecf6ad535f54cf5e68",
+      "domains/ifrs-accounting/IFRS_Sec26_VestingConditions_Service_Performance.json": "f28620bb9e56beb7487e7849992e7d71b7a2870e603a3bf2b84a6d2a626a08ba",
+      "domains/ifrs-accounting/IFRS_Sec27_CashGeneratingUnit_CGU_Loss_ProRata.json": "fef19d5f3127fd01f1ba9d8c9e647e85cd812b7c448ecc8c2eb52983b599f418",
+      "domains/ifrs-accounting/IFRS_Sec27_FairValueLessCostsToSell_Estimator.json": "3c411306769f7658787b2a55349ead51c6b03549e80558230cfc9d76569fb1d8",
+      "domains/ifrs-accounting/IFRS_Sec27_ImpairmentLoss_P&L_Allocation_Engine.json": "b2a28ffef0ca68d8c2aa3d2f112e2ee499dd8fd94cbcf6fbb725d4e492095053",
+      "domains/ifrs-accounting/IFRS_Sec27_ImpairmentReversal_Cap_HistoricalCost.json": "fbf1592749db8abc239cec93ff298d55950a913b4a37c1e8261a3c13ebdc8472",
+      "domains/ifrs-accounting/IFRS_Sec27_Inventory_NRV_Impairment_Engine.json": "7cf3637d5f9f1a83f648372d0551967f4df71f6fa80f27914e3884b4f9d60780",
+      "domains/ifrs-accounting/IFRS_Sec27_NonCurrentAsset_Impairment_Indicator.json": "40dc3ab083807032bed06041471ebfe3e15d68ec86b4d35d7e77cf000bb4b02f",
+      "domains/ifrs-accounting/IFRS_Sec27_RecoverableAmount_HigherOf_Selector.json": "600c8fa4f4c73ef2b02ba5ac43eaed171efb8a6f30af4a23ceb40a5511546a33",
+      "domains/ifrs-accounting/IFRS_Sec27_ValueInUse_DiscountedCashFlow_Engine.json": "c10fd14739dca34223b93aa52682584698c5b66cacbb777c032ee8fbdf182217",
+      "domains/ifrs-accounting/IFRS_Sec28_Actuarial_GainsLosses_OCI_Engine.json": "c2b6328c296ea7c9137150c1f5199b965eb44c3578f2e47f10b39ec17e9f3240",
+      "domains/ifrs-accounting/IFRS_Sec28_DefinedBenefit_DBO_Actuarial_Engine.json": "b53cdaedbb9e30b44de2d7bebb416df592bfb937deb8983c217719217f379641",
+      "domains/ifrs-accounting/IFRS_Sec28_DefinedBenefit_NetLiability_AssetCeiling.json": "13f6ee06c659986cc1ae40fc0d0a5c1f4a264c107b674496baa985bb5b2fe73b",
+      "domains/ifrs-accounting/IFRS_Sec28_DefinedContribution_Expense_Engine.json": "41aadc4f7c82c0e19481bb4ec82c0ad1c2480f930f3669f7eae0b447f119de9a",
+      "domains/ifrs-accounting/IFRS_Sec28_OtherLongTerm_Benefits_Engine.json": "b23a91dcbe0de61502a1603835db79c7ded527cca390e8cdd159b39569eba491",
+      "domains/ifrs-accounting/IFRS_Sec28_PlanAssets_FairValue_Reconciliation.json": "56190949f13017569b1082fb3f6cc940ac583a8aa5378dcd0c1706f08f8941bb",
+      "domains/ifrs-accounting/IFRS_Sec28_ShortTerm_EmployeeBenefits_Accrual.json": "b5e167a154c049648c78697d26dd1755e66dad4d5cd53b5bc3f1cb0f5344719a",
+      "domains/ifrs-accounting/IFRS_Sec28_TerminationBenefits_Provision_Engine.json": "b2d860a58365721b35557706848db6a26d3e862ac9ec365a6141665e6d02a7de",
+      "domains/ifrs-accounting/IFRS_Sec29_CurrentTax_Liability_Asset_Engine.json": "93cd665a5d22cee4553078622812c14f64a24b7e8db6ddcac580373d2086d1e4",
+      "domains/ifrs-accounting/IFRS_Sec29_Current_DeferredTax_P&L_OCI_Split.json": "25ded71ac4d579d671fcdb0a4271c0cdad4269a40bf85d92d962c6f58fa15d61",
+      "domains/ifrs-accounting/IFRS_Sec29_DTA_ValuationAllowance_Probability.json": "f476bae1ab0582cb50e41ba598c00f325e59911aae2857f4dbb87dd7c36c5810",
+      "domains/ifrs-accounting/IFRS_Sec29_Deductible_TemporaryDifference_DTA_Engine.json": "b23d988669732da8b34d2c21963af26ddefdac7b0a54d3c47a6ecb8b21b7743e",
+      "domains/ifrs-accounting/IFRS_Sec29_OECD_PillarTwo_Exception_Enforcer.json": "c449b1ba68f628a66e8f19c2bd0e4dd2671ef5b09cf8f296986ef624428d556c",
+      "domains/ifrs-accounting/IFRS_Sec29_TaxBase_Asset_Liability_Calculator.json": "189b44ce2336274b88c14828c343b297093eb4cac971c1e17c626d797ac0a499",
+      "domains/ifrs-accounting/IFRS_Sec29_TaxRate_Enacted_SubstantiallyEnacted.json": "9a9723ab083057a140e9a9f5575a6f8b513714667c2b5810206219430622933b",
+      "domains/ifrs-accounting/IFRS_Sec29_Taxable_TemporaryDifference_DTL_Engine.json": "004942505fad3d1f9c5b7d9bb2db6de39bcd4dc63cf79440bf302725a2331f6b",
+      "domains/ifrs-accounting/IFRS_Sec30_CTA_CumulativeTranslationReserve_OCI.json": "2f8416e23354193bc3a41d0e0d132741eb55d175c2ce0e06fac431f7122d42f3",
+      "domains/ifrs-accounting/IFRS_Sec30_ForeignCurrency_Transaction_SpotRate.json": "f57ae1140477c91d8eedcafa733f7b3568bb0ea321dd99ddefb506e433b1f156",
+      "domains/ifrs-accounting/IFRS_Sec30_FunctionalCurrency_PrimaryIndicators.json": "ab4a407924bf1991de930f929117853bab9f7561dc71eab4bba4a1c0a6688e7b",
+      "domains/ifrs-accounting/IFRS_Sec30_Monetary_Item_ClosingRate_Revaluation.json": "fee2063271714b3b80bbe04a6995da2beea70a0d5c501746dda7a8ac4289cbab",
+      "domains/ifrs-accounting/IFRS_Sec30_NonMonetary_Item_HistoricalRate_Enforcer.json": "ac75e32ca20516244bb1ee08bbc7b0a25e0a5ef9275b77d130848ac890ff0760",
+      "domains/ifrs-accounting/IFRS_Sec30_PresentationCurrency_Translation_Engine.json": "d1b61a12fa3afb132681614f43e7b074ad25541dec8f667f6f24f34dca4194e7",
+      "domains/ifrs-accounting/IFRS_Sec31_Comparative_Restatement_ClosingRate.json": "da298376c52cd471aec4340c2fe37931ef8c65f9ae7447a9dfbc49fc1dbaeb79",
+      "domains/ifrs-accounting/IFRS_Sec31_Hyperinflation_Indicator_Assessor.json": "9865d7293834562a448535661e37ad326903e3812a4209438563b86d242ebc29",
+      "domains/ifrs-accounting/IFRS_Sec31_NetMonetaryPosition_GainLoss_P&L.json": "07f515f1a1e0a22a495c5aa3363ed2660c3d0408f54ba1302ae47c7a6b8b4c2e",
+      "domains/ifrs-accounting/IFRS_Sec31_NonMonetaryItem_Restatement_CPI.json": "870d3f793634ebb10e344cd5066844f4db78ac8b6eb94b7bf7a0a193a4ae5636",
+      "domains/ifrs-accounting/IFRS_Sec32_AdjustingEvent_Evidence_Engine.json": "450b3a9144fad75c9336a8884885699188e916f7e4b96432a66f9994e5def4ff",
+      "domains/ifrs-accounting/IFRS_Sec32_Dividend_Declared_PostPeriod_NonLiability.json": "8b2fd19acdcdec3680bad74d517ddc8049e0dcf5d3eb28871eddc7563b5e1585",
+      "domains/ifrs-accounting/IFRS_Sec32_GoingConcern_Deterioration_Override.json": "52873805a11b94f8dc4bcda11449ecec5184360ffa0e9be8c0dd03ecdf4c7547",
+      "domains/ifrs-accounting/IFRS_Sec32_NonAdjustingEvent_Disclosure_Engine.json": "d7c45a26b7d7937bfe9eb70a8afce702548651fbd716259de100ba3ec49ed1dd",
+      "domains/ifrs-accounting/IFRS_Sec33_KeyManagement_Compensation_Aggregator.json": "17b4d6d9c15c2f0ed129eaf4b175b5048394e67b8b9c0a8177554f85d6e248fa",
+      "domains/ifrs-accounting/IFRS_Sec33_Parent_Subsidiary_Relationship_Discloser.json": "0049a7e8f53fa11332955571cc01efe57ac8124cd14ff57502f740577183af39",
+      "domains/ifrs-accounting/IFRS_Sec33_RelatedParty_Relationship_Classifier.json": "edc24a8e423258d05ec9f669badcdf37f32e0003a29081c6d5195bb80de1a960",
+      "domains/ifrs-accounting/IFRS_Sec33_RelatedParty_Transaction_Balance_Discloser.json": "4b3a79934ae83167796d36a927de69461bf32a064bb315ce637e67f5a9d7a3c6",
+      "domains/ifrs-accounting/IFRS_Sec34_AgriculturalProduce_Harvest_FairValue.json": "8000ebd23b02a989b05fe487fd45e61ea9beea06c810f737fb8960b4f5271e88",
+      "domains/ifrs-accounting/IFRS_Sec34_BiologicalAssets_CostModel_Fallback.json": "9e96990948bb99c66a45258ee6b76fd8985ccfdc37031bae939abc4999a17d39",
+      "domains/ifrs-accounting/IFRS_Sec34_BiologicalAssets_FairValue_Engine.json": "bf6b03ac1afad41ad4412b267792de65d4c9f717c0d75af1e461a9ff6645b6a5",
+      "domains/ifrs-accounting/IFRS_Sec34_Extractive_Exploration_Evaluation_Assets.json": "125509a6c9d4734c436de0c5d777d76fc89efe0dca0fe3a99d5f252375166afc",
+      "domains/ifrs-accounting/IFRS_Sec34_ServiceConcession_FinancialAsset_Model.json": "4db0007369bea924f14f90339c9fa0b7c25ddac649f8cdf26f68d6941a6cf23d",
+      "domains/ifrs-accounting/IFRS_Sec34_ServiceConcession_IntangibleAsset_Model.json": "cf34764bd5ad508a676f3145bd57f8b2938ba2161f9685c275e5f4078514d24d",
+      "domains/ifrs-accounting/IFRS_Sec35_FirstTimeAdoption_Date_OpeningBS.json": "eb45477a8c26988e0bf21f19261cac33193ba1dfb408399c2071af3b5a2772f5",
+      "domains/ifrs-accounting/IFRS_Sec35_Mandatory_Exceptions_Prohibition_Retrospective.json": "21e22b977b020cbc4c806a5f79df2b7ade30fccb0ede2b8b77e6f3f233de004d",
+      "domains/ifrs-accounting/IFRS_Sec35_Optional_Exemptions_DeemedCost_Selector.json": "fcb23c553dbcadf3283075fb198bd88202c22630864f79196f028d1a8ce52c6e",
+      "domains/ifrs-accounting/IFRS_Sec35_Reconciliation_PriorGAAP_Equity.json": "b2470c60398057a8f00433b0a51d13192e5a30cfd33d2820070fdec0d5bad9c0",
+      "domains/ifrs-accounting/IFRS_Sec35_Reconciliation_PriorGAAP_ProfitLoss.json": "340e359416216e5b4f8dfab5743304ae8eb35157ed73d900f947d29a4b4a3bf7",
+      "domains/ifrs-accounting/IFRS_SecA_EarlyAdoption_Disclosure_Enforcer.json": "54818cbc9c516201d0170e01a3705141381d0424535393d972cd03c09a3b852d",
+      "domains/ifrs-accounting/IFRS_SecA_EffectiveDate_Feb2025_Compliance_Checker.json": "ee41bf96733e335fa8e2f7ca3d44627664bc41ef65eccce5e11e70f925a463dc",
+      "domains/ifrs-accounting/IFRS_SecB_CrossStandard_Taxonomy_Integrity_Checker.json": "75e04b9cb2c89ccbbc83aa5421d31c6a5cc9eaa26958d48b697b5bcabbbcd13f",
+      "domains/ifrs-accounting/IFRS_SecB_Glossary_Term_Definition_Validator.json": "c0c74ccd9b678c6b1d4feed8f974612e0cd86ba180a3c4639ddcd8362ce28087",
+      "domains/ifrs-accounting/IFRS_SecB_STA_MemoryMap_Conflict_Resolver.json": "d522da78dda2c37edf3f4ac500820cbe4fd4542336dbe4c3ebff3d981d6ca46b"
+    }
+  },
+  "counts": {
+    "agreed": 225
+  },
+  "generatedBy": "scripts/record-ces-contracts.py",
+  "instances": [
+    "cpp-1",
+    "go-1",
+    "lsp-1",
+    "rust-1",
+    "scala-1"
+  ],
+  "machines": {
+    "IFRS_Sec01_GeneralPurposeFS_Verifier": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec01_IncidentalFiduciary_Assessor": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec01_PrimaryFiduciary_Evaluator": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec01_PublicMarket_DebtEquity_Checker": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec01_SME_Eligibility_Arbiter": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec02_Asset_Recognition_Verifier": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec02_Expense_Recognition_Verifier": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec02_Income_Recognition_Verifier": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec02_Liability_Recognition_Verifier": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec02_Offsetting_Prohibition_Enforcer": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec02_Prudence_Neutrality_Checker": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec02_SubstanceOverForm_Evaluator": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec02_UndueCostEffort_Assessor": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec03_ComparativeInfo_Enforcer": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec03_Compliance_Assertion_Arbiter": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec03_Consistency_Presentation_Verifier": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec03_GoingConcern_12Mo_Assessor": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec03_LiquidationBasis_Trigger": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec03_Materiality_Aggregation_Evaluator": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec04_CurrentAsset_Classifier": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec04_CurrentLiability_Classifier": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec04_MandatoryLineItem_Completeness_Checker": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec04_NonCurrentAsset_Classifier": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec04_NonCurrentLiability_Classifier": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec04_Refinancing_Breach_Assessor": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec05_DiscontinuedOps_Segregator": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec05_Expense_Nature_vs_Function_Classifier": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec05_OCI_NonReclassifiable_Tracker": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec05_OCI_Reclassifiable_Tracker": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec05_Single_vs_TwoStatement_Selector": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec06_Dividend_Distribution_Validator": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec06_OCI_Reserve_Reconciliation_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec06_RetainedEarnings_Reconciliation_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec06_ShareCapital_Reconciliation_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec07_FinancingCashFlow_Classifier": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec07_ForeignCurrency_CashFlow_Translator": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec07_InvestingCashFlow_Classifier": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec07_NonCash_Transaction_Discloser": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec07_OperatingCashFlow_DirectMethod_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec07_OperatingCashFlow_IndirectMethod_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec08_AccountingPolicy_Disclosure_Checker": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec08_CapitalManagement_Disclosure_Verifier": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec08_Judgments_Uncertainty_Tracker": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec08_NoteStructure_CrossRef_Verifier": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec09_Control_Power_Assessment_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec09_Intercompany_Elimination_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec09_LossOfControl_Disposal_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec09_NCI_ProportionateShare_Calculator": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec09_SeparateFS_Cost_vs_FairValue_Selector": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec09_UniformAccountingPolicies_Enforcer": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec09_VariableReturns_Exposure_Assessor": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec10_AccountingPolicy_Hierarchy_Selector": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec10_Impracticability_Exemption_Assessor": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec10_PriorPeriodError_Restatement_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec10_Prospective_EstimateChange_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec10_Retrospective_PolicyChange_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec11_BasicDebt_AmortisedCost_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec11_Derecognition_FinancialAsset_PassThrough": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec11_Derecognition_FinancialLiability_Extinguisher": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec11_EffectiveInterestMethod_Calculator": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec11_EquityInvestment_Cost_vs_FV_Selector": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec11_FairValueOption_Disqualification_Enforcer": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec11_FinancialLiability_AmortisedCost_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec11_Impairment_IncurredLoss_Evaluator": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec11_Impairment_Reversal_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec11_Modification_DebtTerms_Assessor": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec11_SPPI_CashFlow_Classifier": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec11_TradeReceivable_Factoring_Derecognizer": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec12_BidAsk_Spread_Adjuster": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec12_CashFlowHedge_OCI_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec12_FVTPL_Derivative_Valuation_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec12_HedgeAccounting_Eligibility_Assessor": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec12_HedgeEffectiveness_Tester": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec12_HedgeIneffectiveness_P&L_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec12_Level1_ActiveMarket_Price_Verifier": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec12_Level2_ObservableInput_Mapper": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec12_Level3_Unobservable_Valuation_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec12_ValuationTechnique_Consistency_Checker": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec13_CostOfConversion_Allocation_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec13_CostOfPurchase_Inclusion_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec13_FIFO_vs_WeightedAverage_CostFormula": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec13_NetRealisableValue_NRV_Tester": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec13_WriteDown_Expense_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec13_WriteDown_Reversal_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec14_Associate_Impairment_Tester": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec14_Cost_vs_FairValue_AlternateModel_Selector": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec14_EquityMethod_InitialCost_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec14_EquityMethod_PostAcquisition_Share_P&L": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec14_SignificantInfluence_Presumption_Assessor": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec15_JointControl_Contractual_Assessor": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec15_JointOperation_AssetLiab_Proportionator": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec15_JointVenture_CostModel_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec15_JointVenture_EquityMethod_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec15_JointVenture_FairValueModel_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec16_CostModel_FallBack_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec16_Disposal_GainLoss_Calculator": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec16_Eligibility_Rental_CapitalAppreciation": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec16_FairValueModel_P&L_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec16_Transfer_Property_Classification_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec17_ComponentDepreciation_Splitter": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec17_CostModel_Depreciation_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec17_Derecognition_Disposal_GainLoss": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec17_Dismantling_Decommissioning_Provision_Init": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec17_Impairment_CrossLink_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec17_InitialCost_Recognition_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec17_RevaluationModel_Surplus_OCI_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec17_UsefulLife_ResidualValue_AnnualReview": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec18_Derecognition_Disposal_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec18_FiniteLife_Amortisation_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec18_Identifiability_Control_FutureBenefits": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec18_Impairment_Annual_Tester": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec18_IndefiniteLife_Rebuttable_Presumption": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec18_Internal_RD_Expense_Mandatory_Enforcer": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec18_SeparateAcquisition_Cost_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec19_Acquirer_Identification_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec19_AcquisitionDate_ControlTransfer": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec19_BargainPurchase_NegativeGoodwill_P&L": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec19_ConsiderationTransferred_FairValue": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec19_Goodwill_Amortisation_UsefulLife_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec19_Goodwill_CGU_Allocation_Impairment": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec19_Goodwill_Calculation_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec19_IdentifiableAssets_Liabilities_Acquired": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec20_BargainPurchaseOption_Evaluator": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec20_FinanceLease_Liability_Amortizer": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec20_Lease_Contract_Definition_Checker": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec20_MajorLife_UsefulLife_Ratio_Tester": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec20_OperatingLease_StraightLine_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec20_OwnershipTransfer_Criteria_Evaluator": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec20_PV_MinLeasePayments_Ratio_Tester": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec20_ROU_Asset_InitialMeasurement_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec20_SpecialisedAsset_Classification_Tester": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec21_ContingentLiability_Asset_Discloser": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec21_OnerousContract_Provision_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec21_PresentObligation_PastEvent_Verifier": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec21_ProbableOutflow_Threshold_Tester": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec21_ReliableEstimate_Measurement_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec21_Restructuring_Provision_Gatekeeper": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec22_CompoundInstrument_SplitAccounting": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec22_ExtinguishingLiability_EquityInstruments": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec22_FinancialLiability_vs_Equity_Classifier": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec22_NonCash_Distribution_EquityHolders": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec22_PuttableInstrument_EquityClassification": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec22_ShareIssuance_Cost_Deduction_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec22_TreasuryShares_Repurchase_Deduction": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec23_ContractAsset_ContractLiability_Tracker": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec23_ContractCriteria_Validation_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec23_IncrementalCosts_ObtainingContract": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec23_OverTime_Progress_InputOutput_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec23_PerformanceObligation_Identification": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec23_PointInTime_ControlTransfer_Tester": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec23_SignificantFinancingComponent_Adjuster": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec23_StandAlone_Price_Allocation_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec23_TransactionPrice_Determination_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec23_VariableConsideration_Constraint_Tester": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec24_ConditionalGrant_DeferredIncome_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec24_NonMonetaryGrant_FairValue_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec24_Recognition_Conditions_Satisfied": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec24_UnconditionalGrant_ImmediateIncome": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec25_Capitalization_Prohibition_Auditor": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec25_FinancingCost_P&L_Calculator": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec25_ImmediateExpense_Mandatory_Enforcer": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec26_Cancellation_Settlement_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec26_CashSettled_Liability_Revaluation": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec26_EquitySettled_GrantDate_FairValue": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec26_Group_ShareBasedPayment_Allocation": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec26_Modification_GrantTerms_Assessor": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec26_VestingConditions_Service_Performance": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec27_CashGeneratingUnit_CGU_Loss_ProRata": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec27_FairValueLessCostsToSell_Estimator": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec27_ImpairmentLoss_P&L_Allocation_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec27_ImpairmentReversal_Cap_HistoricalCost": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec27_Inventory_NRV_Impairment_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec27_NonCurrentAsset_Impairment_Indicator": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec27_RecoverableAmount_HigherOf_Selector": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec27_ValueInUse_DiscountedCashFlow_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec28_Actuarial_GainsLosses_OCI_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec28_DefinedBenefit_DBO_Actuarial_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec28_DefinedBenefit_NetLiability_AssetCeiling": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec28_DefinedContribution_Expense_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec28_OtherLongTerm_Benefits_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec28_PlanAssets_FairValue_Reconciliation": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec28_ShortTerm_EmployeeBenefits_Accrual": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec28_TerminationBenefits_Provision_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec29_CurrentTax_Liability_Asset_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec29_Current_DeferredTax_P&L_OCI_Split": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec29_DTA_ValuationAllowance_Probability": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec29_Deductible_TemporaryDifference_DTA_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec29_OECD_PillarTwo_Exception_Enforcer": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec29_TaxBase_Asset_Liability_Calculator": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec29_TaxRate_Enacted_SubstantiallyEnacted": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec29_Taxable_TemporaryDifference_DTL_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec30_CTA_CumulativeTranslationReserve_OCI": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec30_ForeignCurrency_Transaction_SpotRate": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec30_FunctionalCurrency_PrimaryIndicators": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec30_Monetary_Item_ClosingRate_Revaluation": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec30_NonMonetary_Item_HistoricalRate_Enforcer": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec30_PresentationCurrency_Translation_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec31_Comparative_Restatement_ClosingRate": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec31_Hyperinflation_Indicator_Assessor": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec31_NetMonetaryPosition_GainLoss_P&L": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec31_NonMonetaryItem_Restatement_CPI": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec32_AdjustingEvent_Evidence_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec32_Dividend_Declared_PostPeriod_NonLiability": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec32_GoingConcern_Deterioration_Override": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec32_NonAdjustingEvent_Disclosure_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec33_KeyManagement_Compensation_Aggregator": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec33_Parent_Subsidiary_Relationship_Discloser": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec33_RelatedParty_Relationship_Classifier": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec33_RelatedParty_Transaction_Balance_Discloser": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec34_AgriculturalProduce_Harvest_FairValue": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec34_BiologicalAssets_CostModel_Fallback": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec34_BiologicalAssets_FairValue_Engine": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec34_Extractive_Exploration_Evaluation_Assets": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec34_ServiceConcession_FinancialAsset_Model": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec34_ServiceConcession_IntangibleAsset_Model": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec35_FirstTimeAdoption_Date_OpeningBS": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec35_Mandatory_Exceptions_Prohibition_Retrospective": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec35_Optional_Exemptions_DeemedCost_Selector": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec35_Reconciliation_PriorGAAP_Equity": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_Sec35_Reconciliation_PriorGAAP_ProfitLoss": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_SecA_EarlyAdoption_Disclosure_Enforcer": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_SecA_EffectiveDate_Feb2025_Compliance_Checker": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_SecB_CrossStandard_Taxonomy_Integrity_Checker": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_SecB_Glossary_Term_Definition_Validator": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "IFRS_SecB_STA_MemoryMap_Conflict_Resolver": {
+      "committed": [
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "verdict": "agreed"
+    }
+  },
+  "quorum": "5-of-5",
+  "schemaVersion": "2.0.0",
+  "scope": "corpus:ifrs-accounting",
+  "stimulus": {
+    "armed": {
+      "cpp-1": 244,
+      "go-1": 244,
+      "lsp-1": 244,
+      "rust-1": 244,
+      "scala-1": 244
+    },
+    "completionPoint": "GET /api/engine/steps/:n/pair (RealityEngine_CI#375)",
+    "internedSources": {
+      "cpp-1": 244,
+      "go-1": 244,
+      "lsp-1": 244,
+      "rust-1": 244,
+      "scala-1": 244
+    },
+    "isolated": true,
+    "model": "corpus-interned test sources (composed ISRESeed)",
+    "residentMachines": 225,
+    "seedDepth": 5,
+    "stepWindowMs": 5000,
+    "steps": 5
+  }
+}
