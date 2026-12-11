@@ -1,7 +1,7 @@
 # RealityEngine Canonical Surface Specification
 
-**Version:** 1.4.0  
-**Date:** 2026-12-09  
+**Version:** 1.5.0  
+**Date:** 2026-12-10  
 **Scope:** All production runtimes — CPP, LSP, Scala, and the TypeScript PE
 
 **This file is the single master.** It lives here, in `RealityEngine_CI`, and
@@ -3186,6 +3186,54 @@ Measured 2026-11-29, over `RealityEngine_Machines/machines` and
 two CESs of a machine, and no next-active reference crosses CESs. In 224
 machines, two CESs share an element pattern, which is a shared Reality Event
 and allowed (above). No machine repeats an event id within one CES.
+
+#### A machine's alphabets: every CES is a regular expression over them *(1.5.0)*
+
+*In force since the first work on this codebase (May 2026); written into this
+spec 2026-12-10 (owner). The theory is `MACHINE_CONCEPT.md` §1: a machine is a
+DFA whose alphabet is the set of perceptual vectors, its acceptance is per
+element ANDed across elements, and each CES contributes a regular
+sub-language. No corpus gate enforces the rule yet.*
+
+**All Critical Event Sequences within a machine MUST be expressible as a
+regular expression over the same input alphabet and the same output alphabet.**
+Every machine instance (corpus definitions, clones and every other
+instance) MUST follow this rule without deviation. It is what makes the
+machines' behaviour deterministic, and what keeps it deterministic.
+
+- **Critical event.** A Reality Event that is a member of a CES is a critical
+  event of that CES. Its attributes (initial, final) are unique to it, so two
+  critical events of one CES may have the same letter and remain distinct.
+  `c*(a+b)*c` has four: an initial `c`, `a`, `b`, and a final `c`.
+- **Input alphabet.** Each machine has one input alphabet. Every critical event
+  of every one of its CESs is a letter of that alphabet, and the CES is a
+  regular expression over it.
+- **Output alphabet.** Each machine has one output alphabet. Every value a final
+  critical event of any of its CESs presents to the OSRE is a letter of it.
+- **Declared with the machine, and every machine already declares them.**
+  - `perceptualMapping.input` (`offset`, `length`) names the input region.
+    The letters of the machine's critical events (`elements`, one value per
+    cell of that region) form its input alphabet.
+  - `perceptualMapping.output` names the output region. The `outputEvents`
+    vectors of its final critical events (one value per cell of that region)
+    form its output alphabet.
+
+  `bitsPerElement` is not the alphabet. It names a packing optimization that
+  is not in use: the ISRE is today one homogeneous array of values.
+- **The ISRE is the composition of the input alphabets of all the corpus's
+  machines.** At each step, every CES of a machine is presented with the value
+  of its machine's input region, and the CES's Active critical events are
+  matched against it. A CES is presented with a value to match; it does not
+  read the region. The regions of different machines may overlap or not, and
+  different machines may have different alphabets.
+
+A CES that cannot be written as a regular expression over its machine's input
+alphabet is invalid. That covers a cell standing for "any value", a letter
+outside the alphabet, and an output outside the output alphabet.
+
+The acceptance rules, the comparators and the machine's recognized language are
+`MACHINE_CONCEPT.md` §1. This section adds nothing to them; it states the rule
+they rest on.
 
 ### Signals
 
