@@ -3207,11 +3207,21 @@ machines' behaviour deterministic, and what keeps it deterministic.
   regular expression over it.
 - **Output alphabet.** Each machine has one output alphabet. Every value a final
   critical event of any of its CESs presents to the OSRE is a letter of it.
-- **Declared with the machine.** Both alphabets belong to the machine
-  definition, not to the corpus, the engine or the CES.
+- **Declared with the machine, and every machine already declares them.**
+  - `perceptualMapping.input` (`offset`, `length`) names the input region.
+    The letters of the machine's critical events (`elements`, one value per
+    cell of that region) form its input alphabet.
+  - `perceptualMapping.output` names the output region. The `outputEvents`
+    vectors of its final critical events (one value per cell of that region)
+    form its output alphabet.
+
+  `bitsPerElement` is not the alphabet. It names a packing optimization that
+  is not in use: the ISRE is today one homogeneous array of values.
 - **The ISRE is the composition of the input alphabets of all the corpus's
-  machines.** Each machine reads its own input region in its own input
-  alphabet. The regions of different machines may overlap or not, and
+  machines.** At each step, every CES of a machine is presented with the value
+  of its machine's input region, and the CES's Active critical events are
+  matched against it. A CES is presented with a value to match; it does not
+  read the region. The regions of different machines may overlap or not, and
   different machines may have different alphabets.
 
 A CES that cannot be written as a regular expression over its machine's input
@@ -3219,11 +3229,10 @@ alphabet is invalid. That covers a cell standing for "any value", a letter
 outside the alphabet, and an output outside the output alphabet.
 
 **Not yet specified** (RealityEngine_CI#1027):
-- the declaration's field and form;
 - the alphabet classes and the operations each supports;
-- what a cell read by several machines with different alphabets may hold;
-- how the output alphabet relates to the input alphabets of the machines that
-  read what it writes.
+- what a cell presented to several machines with different alphabets may hold;
+- how a machine's output alphabet relates to the input alphabets of the
+  machines that are presented with the cells it writes.
 
 ### Signals
 
