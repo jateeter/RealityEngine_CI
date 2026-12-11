@@ -3190,7 +3190,10 @@ and allowed (above). No machine repeats an event id within one CES.
 #### A machine's alphabets: every CES is a regular expression over them *(1.5.0)*
 
 *In force since the first work on this codebase (May 2026); written into this
-spec 2026-12-10 (owner). No gate enforces it yet (RealityEngine_CI#1027).*
+spec 2026-12-10 (owner). The theory is `MACHINE_CONCEPT.md` §1: a machine is a
+DFA whose alphabet is the set of perceptual vectors, its acceptance is per
+element ANDed across elements, and each CES contributes a regular
+sub-language. No corpus gate enforces the rule yet.*
 
 **All Critical Event Sequences within a machine MUST be expressible as a
 regular expression over the same input alphabet and the same output alphabet.**
@@ -3228,11 +3231,9 @@ A CES that cannot be written as a regular expression over its machine's input
 alphabet is invalid. That covers a cell standing for "any value", a letter
 outside the alphabet, and an output outside the output alphabet.
 
-**Not yet specified** (RealityEngine_CI#1027):
-- the alphabet classes and the operations each supports;
-- what a cell presented to several machines with different alphabets may hold;
-- how a machine's output alphabet relates to the input alphabets of the
-  machines that are presented with the cells it writes.
+The acceptance rules, the comparators and the machine's recognized language are
+`MACHINE_CONCEPT.md` §1. This section adds nothing to them; it states the rule
+they rest on.
 
 ### Signals
 
