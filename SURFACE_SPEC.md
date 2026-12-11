@@ -1,7 +1,7 @@
 # RealityEngine Canonical Surface Specification
 
-**Version:** 1.4.0  
-**Date:** 2026-12-09  
+**Version:** 1.5.0  
+**Date:** 2026-12-10  
 **Scope:** All production runtimes — CPP, LSP, Scala, and the TypeScript PE
 
 **This file is the single master.** It lives here, in `RealityEngine_CI`, and
@@ -3186,6 +3186,40 @@ Measured 2026-11-29, over `RealityEngine_Machines/machines` and
 two CESs of a machine, and no next-active reference crosses CESs. In 224
 machines, two CESs share an element pattern, which is a shared Reality Event
 and allowed (above). No machine repeats an event id within one CES.
+
+#### A machine's alphabets: every CES is a regular expression over them *(1.5.0)*
+
+*Owner, 2026-12-10. Specified, not yet enforced (RealityEngine_CI#1027).*
+
+**All Critical Event Sequences within a machine MUST be expressible as a
+regular expression over the same input alphabet and the same output alphabet.**
+
+- **Critical event.** A Reality Event that is a member of a CES is a critical
+  event of that CES. Its attributes (initial, final) are unique to it, so two
+  critical events of one CES may carry the same letter and remain distinct.
+  `c*(a+b)*c` has four: an initial `c`, `a`, `b`, and a final `c`.
+- **Input alphabet.** Each machine has one input alphabet. Every critical event
+  of every one of its CESs is a letter of that alphabet, and the CES is a
+  regular expression over it.
+- **Output alphabet.** Each machine has one output alphabet. Every value a final
+  critical event of any of its CESs presents to the OSRE is a letter of it.
+- **Declared with the machine.** Both alphabets belong to the machine
+  definition, not to the corpus, the engine or the CES.
+- **The ISRE is the composition of the input alphabets of all the corpus's
+  machines.** Each machine reads its own input region in its own input
+  alphabet. The regions of different machines may overlap or not, and
+  different machines may have different alphabets.
+
+A CES that cannot be written as a regular expression over its machine's input
+alphabet is invalid. That covers a cell standing for "any value", a letter
+outside the alphabet, and an output outside the output alphabet.
+
+**Not yet specified** (RealityEngine_CI#1027):
+- the declaration's field and form;
+- the alphabet classes and the operations each supports;
+- what a cell read by several machines with different alphabets may hold;
+- how the output alphabet relates to the input alphabets of the machines that
+  read what it writes.
 
 ### Signals
 
