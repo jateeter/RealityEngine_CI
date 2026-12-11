@@ -3189,10 +3189,14 @@ and allowed (above). No machine repeats an event id within one CES.
 
 #### A machine's alphabets: every CES is a regular expression over them *(1.5.0)*
 
-*Owner, 2026-12-10. Specified, not yet enforced (RealityEngine_CI#1027).*
+*In force since the first work on this codebase (May 2026); written into this
+spec 2026-12-10 (owner). No gate enforces it yet (RealityEngine_CI#1027).*
 
 **All Critical Event Sequences within a machine MUST be expressible as a
 regular expression over the same input alphabet and the same output alphabet.**
+Every machine instance (corpus definitions, clones and every other
+instance) MUST follow this rule without deviation. It is what makes the
+machines' behaviour deterministic, and what keeps it deterministic.
 
 - **Critical event.** A Reality Event that is a member of a CES is a critical
   event of that CES. Its attributes (initial, final) are unique to it, so two
