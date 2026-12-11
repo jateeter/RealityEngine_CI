@@ -3200,7 +3200,7 @@ machines' behaviour deterministic, and what keeps it deterministic.
 
 - **Critical event.** A Reality Event that is a member of a CES is a critical
   event of that CES. Its attributes (initial, final) are unique to it, so two
-  critical events of one CES may carry the same letter and remain distinct.
+  critical events of one CES may have the same letter and remain distinct.
   `c*(a+b)*c` has four: an initial `c`, `a`, `b`, and a final `c`.
 - **Input alphabet.** Each machine has one input alphabet. Every critical event
   of every one of its CESs is a letter of that alphabet, and the CES is a
