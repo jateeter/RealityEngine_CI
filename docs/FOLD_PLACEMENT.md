@@ -411,6 +411,26 @@ is why the two families are distinguished rather than being one list.
 `perceptualMapping.outputAlphabetTop` is declared, rather than guessing a `k`
 (§ "Settle the chain top") — refusing is a defined outcome, not an error path.
 
+**A chain fold reads each contribution as a member of the machine's output
+alphabet** (owner, 2026-12-12; RealityEngine_Machines#503). The chain is the
+machine's output alphabet, every value of its `outputEvents` vectors
+(SURFACE_SPEC.md "A machine's alphabets"), with `0` added as its bottom, ordered
+by value. Before folding, each contributed cell is read as the **nearest member
+of that chain**; a tie goes to the larger member, and a value that is not
+positive, NaN included, reads as `0`. `meet`, `join` and `discrete-median` are
+then min, max and lower median over those members, so what a chain fold
+presents is always a letter of the output alphabet, or `0`. `strong-conjunction`
+and `strong-disjunction` read their contributions the same way, and still
+require `outputAlphabetTop`.
+
+Until 2026-12-12 the runtimes read a contributed cell as the nearest *integer*
+(halves away from zero, saturated at 2^40). For a machine whose output alphabet
+is a set of integers containing every value between 0 and its largest, the two
+rules agree on every member. For IFRS, whose output alphabet is {0, 0.5, 1}, the
+old rule presented an asserted 0.5 as 1; the new rule presents 0.5. Measured on
+the corpus at the time, IFRS (225 machines) was the only domain with
+non-integer output values.
+
 **A name outside the set is a load-time rejection.** The machine does not load,
 and no fold is performed for it.
 

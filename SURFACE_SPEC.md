@@ -3250,10 +3250,16 @@ the matcher that the cell always matches whatever value it is presented with.
   - The symbol appears only in the `elements` of critical events.
 - **Interning.** The engine that interns a machine MUST accept `{"value": -1}`
   in a critical event's elements, and MUST refuse a machine that breaks the
-  rules above, the same way it refuses one whose CESs are not disjoint (not
-  loaded at boot; 422 on a POST that would intern it). It reports the element
-  back unchanged (`GET /api/machines/json/:name` and every view of the event
-  show `{"value": -1}`).
+  rules above, the same way it refuses one whose CESs are not disjoint: at boot
+  it is not loaded and is logged with the reason; a POST that would intern it
+  (`POST /api/machines`, `POST /api/machines/json/import`) answers 422
+  `{"error": "don't-care symbol misused", "machine": "<name>", "events": ["<id>", …]}`,
+  the ids of the events that misuse it, sorted and unique. When a machine is
+  also not disjoint, the disjointness refusal is the one reported.
+- **Views.** The engine reports a don't-care element back as declared: every
+  view of the event (`GET /api/machines/:id`, `GET /api/machines/json/:name`,
+  the sequence and event routes) shows `{"value": -1}`, with no `threshold`
+  and no `comparatorType` filled in from the machine's `matchAlgorithm`.
 - **The match contract.** Don't cares are handled in the match step of the
   Reality Engine's machine step. For each cell of a critical event being
   matched against the presented input region:
