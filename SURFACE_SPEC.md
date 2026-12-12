@@ -1,7 +1,7 @@
 # RealityEngine Canonical Surface Specification
 
-**Version:** 1.4.0  
-**Date:** 2026-12-09  
+**Version:** 1.5.0  
+**Date:** 2026-12-10  
 **Scope:** All production runtimes — CPP, LSP, Scala, and the TypeScript PE
 
 **This file is the single master.** It lives here, in `RealityEngine_CI`, and
@@ -3187,6 +3187,98 @@ two CESs of a machine, and no next-active reference crosses CESs. In 224
 machines, two CESs share an element pattern, which is a shared Reality Event
 and allowed (above). No machine repeats an event id within one CES.
 
+#### A machine's alphabets: every CES is a regular expression over them *(1.5.0)*
+
+*In force since the first work on this codebase (May 2026); written into this
+spec 2026-12-10 (owner). The theory is `MACHINE_CONCEPT.md` §1: a machine is a
+DFA whose alphabet is the set of perceptual vectors, its acceptance is per
+element ANDed across elements, and each CES contributes a regular
+sub-language.*
+
+**All Critical Event Sequences within a machine MUST be expressible as a
+regular expression over the same input alphabet and the same output alphabet.**
+That is the only requirement this section states.
+
+- **Critical event.** A Reality Event that is a member of a CES is a critical
+  event of that CES. Its attributes (initial, final) are unique to it, so two
+  critical events of one CES may have the same letter and remain distinct.
+  `c*(a+b)*c` has four: an initial `c`, `a`, `b`, and a final `c`.
+- **Input alphabet.** Each machine has one input alphabet. Every critical event
+  of every one of its CESs is a letter of that alphabet, except that any of
+  its cells may hold the don't-care symbol `-1` (below). The CES is a regular
+  expression over the alphabet.
+- **Output alphabet.** Each machine has one output alphabet. Every value a final
+  critical event of any of its CESs presents to the OSRE is a letter of it.
+- **Declared with the machine, and every machine already declares them.**
+  - `perceptualMapping.input` (`offset`, `length`) names the input region.
+    The letters of the machine's critical events (`elements`, one value per
+    cell of that region) form its input alphabet.
+  - `perceptualMapping.output` names the output region. The `outputEvents`
+    vectors of its final critical events (one value per cell of that region)
+    form its output alphabet.
+
+  `bitsPerElement` is the quantization depth of a cell, so it bounds the
+  alphabet: an input alphabet may be binary (`1`, the corpus default), ternary
+  or wider. Storage optimized for a narrow alphabet is not yet addressed: the
+  ISRE is today one homogeneous array of values.
+- **The ISRE is the composition of the input alphabets of all the corpus's
+  machines.** At each step, every CES of a machine is presented with the value
+  of its machine's input region, and the CES's Active critical events are
+  matched against it. A CES is presented with a value to match; it does not
+  read the region. The regions of different machines may overlap or not, and
+  different machines may have different alphabets.
+
+**Don't care.** A cell of a critical event may hold the don't-care symbol
+instead of a letter. The symbol is not a member of the input alphabet. It tells
+the matcher that the cell always matches whatever value it is presented with.
+
+- **JSON form.** The symbol is the number `-1` as an element's `value`, with
+  no other matching field:
+
+  ```json
+  "elements": [ { "value": 1, "threshold": 0.5 }, { "value": -1 } ]
+  ```
+
+  - `{"value": -1}` is the whole element. An element whose `value` is `-1`
+    carries no `threshold` and no `comparatorType`; a machine that gives one is
+    invalid. Other fields (`metadata`, and the like) are allowed and ignored by
+    the match.
+  - `-1` and `-1.0` are the same number and the same symbol.
+  - `-1` is reserved. It is never a letter of any machine's input alphabet, and
+    never a value of an `outputEvents` vector: a machine with `-1` in an
+    output vector is invalid.
+  - The symbol appears only in the `elements` of critical events.
+- **Interning.** The engine that interns a machine MUST accept `{"value": -1}`
+  in a critical event's elements, and MUST refuse a machine that breaks the
+  rules above, the same way it refuses one whose CESs are not disjoint: at boot
+  it is not loaded and is logged with the reason; a POST that would intern it
+  (`POST /api/machines`, `POST /api/machines/json/import`) answers 422
+  `{"error": "don't-care symbol misused", "machine": "<name>", "events": ["<id>", …]}`,
+  the ids of the events that misuse it, sorted and unique. When a machine is
+  also not disjoint, the disjointness refusal is the one reported.
+- **Views.** The engine reports a don't-care element back as declared: every
+  view of the event (`GET /api/machines/:id`, `GET /api/machines/json/:name`,
+  the sequence and event routes) shows `{"value": -1}`, with no `threshold`
+  and no `comparatorType` filled in from the machine's `matchAlgorithm`.
+- **The match contract.** Don't cares are handled in the match step of the
+  Reality Engine's machine step. For each cell of a critical event being
+  matched against the presented input region:
+  1. If the element is the don't-care symbol, the cell matches, whatever value
+     is presented. This is decided before any comparator is chosen: the
+     element's comparator, the machine's `matchAlgorithm` and a runtime
+     match-algorithm override all do not apply to it.
+  2. Otherwise the cell is matched by its comparator, as before.
+
+  The event matches when every cell matches (per element ANDed,
+  `MACHINE_CONCEPT.md` §1). An event whose every cell is `-1` matches every
+  step. The graded match score stays outside the contract ("Comparators").
+- **Disjointness is unchanged.** "CESs are disjoint" is about roles and
+  next-active lists, not patterns, so a don't care never makes two CESs
+  overlap in its sense.
+
+The acceptance rules, the comparators and the machine's recognized language are
+`MACHINE_CONCEPT.md` §1.
+
 ### Signals
 
 | Method | Path | CPP | LSP | Scala |
@@ -5571,6 +5663,11 @@ symbol when every element accepts its cell; the elements are ANDed.
   `matchAlgorithm` onto every Reality Event; none reads a `matchAlgorithm` on
   the event itself, and no corpus event declares one. A route that takes an
   explicit comparator override applies it above all three.
+- **The don't-care element `{"value": -1}` comes before all of this** *(1.5.0)*.
+  It accepts every input cell, and no comparator, `matchAlgorithm` or override
+  applies to it ("A machine's alphabets: every CES is a regular expression over
+  them"). Today's engines do not implement it: under `gte` they read `-1` as
+  "off", under `equals` it never matches.
 - **An unknown comparator name answers `500`** with
   `{"error": "Unknown comparator type: <name>"}`, as C++ answers it (owner
   ruling, 2026-11-01). That covers a `comparatorType` posted to `/api/sequences`

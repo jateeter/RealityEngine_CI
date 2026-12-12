@@ -30,7 +30,7 @@ Each individual RealityEvent holds:
 |---|---|---|
 | `id` | string | Unique state identifier |
 | `isInitial` | bool | Whether this is a start state (q₀) |
-| `elements` | `[{value, comparatorType, threshold}]` | Acceptance condition for one input symbol |
+| `elements` | `[{value, comparatorType, threshold}]` | Acceptance condition for one input symbol; `{value: -1}` is a don't-care cell |
 | `outputEvents` | `[{id, vector}]` | Mealy-style emission on acceptance |
 | `nextEventIds` | string[] | State transitions to activate on acceptance |
 | `matchAlgorithm` | string | Copied from the machine's `matchAlgorithm` (`gte` or `equals`) at load; not read from the vector itself |
@@ -51,6 +51,8 @@ summarizes it (`t` is the element's `threshold`, else the default shown):
 | `pattern` | `1 − abs(value − inputCell) ≥ t` (default 0.5) |
 
 Acceptance is checked per element, then ANDed across all elements. An element's own `comparatorType` wins, then the machine's `matchAlgorithm`, then `gte`.
+
+**Don't care.** An element `{"value": -1}` (no `threshold`, no `comparatorType`) is the don't-care symbol. It is not a member of the input alphabet: it accepts every input cell, and is decided before any comparator, so the table above never applies to it. `-1` is reserved: it is never a letter and never an output value. The contract is `SURFACE_SPEC.md`, "A machine's alphabets: every CES is a regular expression over them" (owner, 2026-12-12).
 
 **`gte` is not numeric `≥`**: under it a `0` means "this cell must be off". This
 table said `inputCell ≥ value` until 2026-10-30, which described no engine; the
