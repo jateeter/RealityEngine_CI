@@ -3193,21 +3193,20 @@ and allowed (above). No machine repeats an event id within one CES.
 spec 2026-12-10 (owner). The theory is `MACHINE_CONCEPT.md` §1: a machine is a
 DFA whose alphabet is the set of perceptual vectors, its acceptance is per
 element ANDed across elements, and each CES contributes a regular
-sub-language. No corpus gate enforces the rule yet.*
+sub-language.*
 
 **All Critical Event Sequences within a machine MUST be expressible as a
 regular expression over the same input alphabet and the same output alphabet.**
-Every machine instance (corpus definitions, clones and every other
-instance) MUST follow this rule without deviation. It is what makes the
-machines' behaviour deterministic, and what keeps it deterministic.
+That is the only requirement this section states.
 
 - **Critical event.** A Reality Event that is a member of a CES is a critical
   event of that CES. Its attributes (initial, final) are unique to it, so two
   critical events of one CES may have the same letter and remain distinct.
   `c*(a+b)*c` has four: an initial `c`, `a`, `b`, and a final `c`.
 - **Input alphabet.** Each machine has one input alphabet. Every critical event
-  of every one of its CESs is a letter of that alphabet, and the CES is a
-  regular expression over it.
+  of every one of its CESs is a letter of that alphabet, except that any of
+  its cells may hold the don't-care symbol `i` (below). The CES is a regular
+  expression over the alphabet.
 - **Output alphabet.** Each machine has one output alphabet. Every value a final
   critical event of any of its CESs presents to the OSRE is a letter of it.
 - **Declared with the machine, and every machine already declares them.**
@@ -3218,8 +3217,10 @@ machines' behaviour deterministic, and what keeps it deterministic.
     vectors of its final critical events (one value per cell of that region)
     form its output alphabet.
 
-  `bitsPerElement` is not the alphabet. It names a packing optimization that
-  is not in use: the ISRE is today one homogeneous array of values.
+  `bitsPerElement` is the quantization depth of a cell, so it bounds the
+  alphabet: an input alphabet may be binary (`1`, the corpus default), ternary
+  or wider. Storage optimized for a narrow alphabet is not yet addressed: the
+  ISRE is today one homogeneous array of values.
 - **The ISRE is the composition of the input alphabets of all the corpus's
   machines.** At each step, every CES of a machine is presented with the value
   of its machine's input region, and the CES's Active critical events are
@@ -3227,13 +3228,18 @@ machines' behaviour deterministic, and what keeps it deterministic.
   read the region. The regions of different machines may overlap or not, and
   different machines may have different alphabets.
 
-A CES that cannot be written as a regular expression over its machine's input
-alphabet is invalid. That covers a cell standing for "any value", a letter
-outside the alphabet, and an output outside the output alphabet.
+**Don't care.** A cell of a critical event may hold the special symbol `i`
+instead of a letter. `i` is not a member of the input alphabet. It tells the
+matcher that the cell always matches whatever value it is presented with.
+- The engine that interns a machine MUST accept `i` in a critical event's
+  cells.
+- Don't cares are handled in the match step of the Reality Engine's machine
+  step. The match engines' contract directs how each matching flow acts when a
+  critical event of a CES holds `i`.
+- How `i` is written in the machine JSON is not yet specified.
 
 The acceptance rules, the comparators and the machine's recognized language are
-`MACHINE_CONCEPT.md` §1. This section adds nothing to them; it states the rule
-they rest on.
+`MACHINE_CONCEPT.md` §1.
 
 ### Signals
 
