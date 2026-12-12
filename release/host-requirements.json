@@ -2,7 +2,7 @@
   "schema": 1,
   "release": "release-v0.0.2",
   "milestone": "release-v0.0.1-rc3",
-  "node": { "exact": "26.12.1" },
+  "node": { "exact": "26.15.0" },
   "ollama": {
     "min": "0.40.13",
     "latest_from": "https://api.github.com/repos/ollama/ollama/releases/latest"
