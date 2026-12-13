@@ -173,6 +173,16 @@ assert_contains "$SAN" "IP Address:192.0.2.10" "the certificate covers the LAN a
 assert_contains "$SAN" "DNS:visualizer-backend" "and the TLS backend's name"
 openssl verify -CAfile "$INSTALL/certs/ca.crt" "$INSTALL/certs/server.crt" >/dev/null 2>&1 \
   && { echo "  PASS: signed by the install's CA"; PASS=$((PASS+1)); } || { echo "  FAIL: not signed by the CA"; FAIL=$((FAIL+1)); }
+# One CA per install (#729): certs/ is issued from pki/, re-init's own RSA CA is retired.
+cmp -s "$INSTALL/certs/ca.crt" "$INSTALL/pki/ca/ca.crt" \
+  && { echo "  PASS: certs/ca.crt is the install's re_pki CA"; PASS=$((PASS+1)); } || { echo "  FAIL: certs/ca.crt is not pki/ca/ca.crt"; FAIL=$((FAIL+1)); }
+assert_eq "$([ -e "$INSTALL/certs/ca.key" ] && echo present || echo absent)" absent "no CA private key in certs/"
+assert_contains "$(openssl pkey -in "$INSTALL/certs/server.key" -noout -text 2>/dev/null | head -1)" "Private-Key: (384 bit" "the server key is the profile's P-384, not RSA"
+printf 'stale' > "$INSTALL/certs/ca.key"
+REINIT_OPT="$OPT" HOST_IP=192.0.2.11 python3 "$CI_DIR/release/init/reinit.py" configure --install "$INSTALL" --engines cpp:1 --version dev --skip-openclaw >/dev/null 2>&1
+assert_contains "$(openssl x509 -in "$INSTALL/certs/server.crt" -noout -ext subjectAltName)" "IP Address:192.0.2.11" "a new LAN address re-issues the certificate"
+assert_eq "$([ -e "$INSTALL/certs/ca.key" ] && echo present || echo absent)" absent "an upgraded install loses the retired RSA CA key"
+reinit configure --install "$INSTALL" --engines cpp:1 --version dev --skip-openclaw >/dev/null
 
 echo "an images file pins by digest"
 cat > "$TMP/images.json" <<'J'

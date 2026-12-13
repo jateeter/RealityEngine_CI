@@ -242,7 +242,7 @@ With the lane on:
   observability, the harness), as the native lane's does for `--engines`.
   **Not yet on the lane:** Manager's docker pair (`reality-engine`, the
   TypeScript PE, the visualizer behind `tls-proxy`) still serves the legacy
-  dev certificates (`certs/`, retired by #729), accepts TLS 1.2 and answers
+  dev certificates (`certs/`, to be retired by #1037), accepts TLS 1.2 and answers
   plaintext, and the visualizer backend cannot read the lane's instance
   registry, which needs a lane client certificate. Docker Desktop lets a non-root
   container user read the 0600 key. On Linux the container user must own it,
@@ -351,9 +351,12 @@ ports, which describe the internal surface and are not a route a browser can use
 ## Replacing what exists
 
 Two older CAs are retired by this PKI:
+- `release/init/reinit.py`'s own RSA CA (#729): retired. The install's `certs/`
+  pair, which serves https with the install's TLS off, is issued by the
+  install's re_pki CA, and the RSA CA's key is removed on the next configure;
 - `certs/generate-dev-certs.sh`: one RSA dev CA, with a single shared RSA server
-  certificate for every service name;
-- `release/init/reinit.py`'s own RSA CA (#729).
+  certificate for every service name. It still serves the dev lanes with TLS
+  off; its retirement is #1037.
 
 `scripts/lib/re_tls.py`, which the verification stages use, trusts the lane's
 `re_pki` CA whenever the lane is on, with no fallback. With the lane off it

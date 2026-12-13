@@ -19,7 +19,7 @@ release compose needs there, so nothing is generated on the Mac itself:
                             what Manager, localAI and MCP read)
       config/               Prometheus (with file_sd targets per instance),
                             Loki, Promtail, Grafana, nginx, integrations.json
-      certs/                a local CA and a server certificate, made once
+      certs/                the TLS-off server certificate and CA, from pki/ (#729)
       openclaw/             the OpenClaw gateway home: hardened config and the
                             regression agent profile, by localOpenClawStack's
                             own scripts
@@ -755,41 +755,31 @@ def health(port: int, tls: bool) -> list[str]:
 
 
 def certificates(install: pathlib.Path, ip: str) -> None:
-    """A local CA and a server certificate for localhost, the Mac's LAN address
-    and the container names behind TLS. Made once; remade only when missing or
-    when it does not cover the current LAN address (the iPhone reaches the PE by
-    it)."""
-    d = install / "certs"
-    crt = d / "server.crt"
-    if crt.exists():
-        san = subprocess.run(["openssl", "x509", "-in", str(crt), "-noout", "-ext", "subjectAltName"],
-                             capture_output=True, text=True).stdout
-        if f"IP Address:{ip}" in san:
-            return
-        log(f"server certificate does not cover {ip}; re-issuing it from the existing CA")
-    d.mkdir(parents=True, exist_ok=True)
-    ca_key, ca_crt = d / "ca.key", d / "ca.crt"
-    if not (ca_key.exists() and ca_crt.exists()):
-        subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:3072", "-nodes", "-sha256", "-days", "3650",
-                        "-keyout", str(ca_key), "-out", str(ca_crt),
-                        "-subj", "/CN=RealityEngine Local CA/O=RealityEngine"],
-                       check=True, capture_output=True)
+    """The certs/ pair what serves https with the install's TLS off (Manager, its
+    nginx front, Loki) mounts: a server certificate for localhost, the Mac's LAN
+    address and the container names behind TLS, issued by the install's one CA
+    (re_pki, pki() above; #729). It replaced re-init's own RSA CA, whose private
+    key is removed. re_pki keeps the certificate while its names are current and
+    re-issues it when they change (a new LAN address: the iPhone reaches the PE by
+    it) or inside its renewal window; certs/ is refreshed from it on every run."""
+    env = {**os.environ, "RE_PKI_DIR": str(install / "pki")}
     names = ["localhost", "visualizer-backend", "visualizer-frontend", "tls-proxy", "loki", "registry"]
     ips = sorted({"127.0.0.1", ip})
-    ext = d / "server.ext"
-    ext.write_text("subjectAltName=" + ",".join([f"DNS:{n}" for n in names] + [f"IP:{a}" for a in ips])
-                   + "\nextendedKeyUsage=serverAuth\nbasicConstraints=CA:FALSE\n")
-    key, csr = d / "server.key", d / "server.csr"
-    subprocess.run(["openssl", "req", "-newkey", "rsa:2048", "-nodes", "-sha256", "-keyout", str(key),
-                    "-out", str(csr), "-subj", "/CN=localhost/O=RealityEngine"], check=True, capture_output=True)
-    subprocess.run(["openssl", "x509", "-req", "-in", str(csr), "-CA", str(ca_crt), "-CAkey", str(ca_key),
-                    "-CAcreateserial", "-days", "825", "-sha256", "-extfile", str(ext), "-out", str(crt)],
-                   check=True, capture_output=True)
-    csr.unlink(missing_ok=True)
-    ext.unlink(missing_ok=True)
-    for f in (ca_key, key):
-        os.chmod(f, 0o644)   # read by the containers' own users; the install dir is the user's
-    log("issued the local CA and server certificate")
+    subprocess.run([sys.executable, str(RE_PKI), "issue", "web", "--kind", "server",
+                    *[x for n in names for x in ("--dns", n)], *[x for a in ips for x in ("--ip", a)]],
+                   check=True, capture_output=True, env=env)
+    d = install / "certs"
+    d.mkdir(parents=True, exist_ok=True)
+    web = install / "pki" / "issued" / "web"
+    for src, dst in ((install / "pki" / "ca" / "ca.crt", "ca.crt"), (web / "cert.pem", "server.crt"),
+                     (web / "key.pem", "server.key")):
+        tmp = d / (dst + ".tmp")
+        shutil.copyfile(src, tmp)
+        os.chmod(tmp, 0o644)   # read by the containers' own users; the install dir is the user's
+        os.replace(tmp, d / dst)
+    for stale in ("ca.key", "ca.srl", "server.csr", "server.ext"):   # the retired RSA CA's
+        (d / stale).unlink(missing_ok=True)
+    log("certs/: the server certificate from the install's CA")
 
 
 def secrets_env(install: pathlib.Path) -> dict[str, str]:

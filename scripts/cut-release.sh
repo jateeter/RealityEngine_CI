@@ -137,6 +137,10 @@ if n:
 omitted = {**c.get("omissions", {}), **((n or {}).get("omissions", {}))}
 for name, reason in sorted(omitted.items()):
     lines.append(f"Omitted: {name}: {reason}")
+t = m.get("transport") or {}
+if t.get("profileId"):
+    lines.append(f"Transport profile: {t['profileId']} (link inventory "
+                 f"{'compliant' if t.get('compliant') else 'NOT compliant'}; #729).")
 lines.append(f"Every repo and image in this release is pinned by releases/{m['version']}.json.")
 print("\n".join(lines))
 EOF
