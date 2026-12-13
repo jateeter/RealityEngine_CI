@@ -24,7 +24,10 @@ with no checkout (`docs/ReleaseRoadmap.md`, decisions A1–A11; `RELEASE.md`;
   the install directory's generated files; data is in named volumes.
 - **Engine services are generated, never hand-written** (`reinit.py
   engine_services`), from the operator's spec (A7). Ports: a band per engine
-  type (scala 6100, cpp 6300, lsp 6600), stride 10, PE then RE.
+  type (scala 6100, cpp 6300, lsp 6600, rust 6900; go 5850, its reserved
+  5850/5851, owner 2026-12-13, #838), stride 10, PE then RE; up to 20 of a type.
+  `test-release-init.sh` checks that no band lands on another or on a service
+  port (the instance registry's 5999 sits between two Go instances).
 - **Instance UUIDs come from `scripts/lib/instance_uuids.py`, unchanged**, in lane
   `release`, kept in the install's `state/` (#296). Never mint one elsewhere.
 - **Two views of one instance registry**: host addresses for tools on the Mac,

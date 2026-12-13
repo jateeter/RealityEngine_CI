@@ -81,8 +81,10 @@ RUNTIMES = ("scala", "cpp", "lsp", "rust", "go")
 FOLLOWERS: set[str] = set()
 # Host port bands, PE then RE, a stride of 10 per instance: up to 20 instances of
 # a type without overlap, and nothing near what macOS holds (5000, 7000).
-# Go takes 7100: every band below is taken by another type's 20 instances.
-BAND = {"scala": 6100, "cpp": 6300, "lsp": 6600, "rust": 6900, "go": 7100}
+# Go starts at its reserved fixed ports, 5850 (PE) / 5851 (RE) (owner, 2026-11-22
+# and 2026-12-13; RealityEngine_CI#838): go-1 is 5850/5851, go-20 6040/6041, below
+# Scala's band; the instance registry's 5999 falls between two of its instances.
+BAND = {"scala": 6100, "cpp": 6300, "lsp": 6600, "rust": 6900, "go": 5850}
 STRIDE = 10
 MAX_PER_RUNTIME = 20
 RE_PORT, PE_PORT = 3000, 3004          # inside every engine container

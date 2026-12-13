@@ -260,7 +260,22 @@ assert_eq "$RC" 0 "a spec of rust alone configures: rust is a voter"
 # Go (#968): its own band, its image's entrypoint.
 reinit configure --install "$TMP/go" --engines cpp:1,lsp:1,scala:1,rust:1,go:1 --version dev --skip-openclaw
 assert_eq "$RC" 0 "a spec with go:1 configures"
-assert_eq "$(python3 -c "import json; print([(i['id'], i.get('role', 'voter'), i['pe_port'], i['re_port']) for i in json.load(open('$TMP/go/registry/re-registry.json'))['instances'] if i['runtime']=='go'])")" "[('go-1', 'voter', 7100, 7101)]" "go-1 is a voter on 7100/7101"
+assert_eq "$(python3 -c "import json; print([(i['id'], i.get('role', 'voter'), i['pe_port'], i['re_port']) for i in json.load(open('$TMP/go/registry/re-registry.json'))['instances'] if i['runtime']=='go'])")" "[('go-1', 'voter', 5850, 5851)]" "go-1 is a voter on its reserved 5850/5851 (#838)"
+# The Go band never lands on another fixed release port (the instance registry's 5999 among them).
+GO_CLASH="$(REINIT_OPT="$OPT" python3 - "$CI_DIR/release/init" <<'PY'
+import sys
+sys.path.insert(0, sys.argv[1])
+import reinit as r
+def ports(rt):
+    return set(p for i in r.instances([(rt, r.MAX_PER_RUNTIME)]) for p in (i["pe_port"], i["re_port"]))
+others = set(r.HOST_PORTS.values())
+for rt in r.RUNTIMES:
+    if rt != "go":
+        others |= ports(rt)
+print(sorted(ports("go") & others))
+PY
+)"
+assert_eq "$GO_CLASH" "[]" "20 Go instances collide with no other band or service port"
 GOY="$(python3 -c "import re,sys; y=open('$TMP/go/compose.engines.yml').read(); print('\n'.join(b for b in re.split(r'(?m)^  (?=\S)', y) if b.startswith('engine-go-1')))")"
 assert_contains "$GOY" "RE_IMAGE_GO" "go-1 runs from re-go"
 assert_contains "$GOY" "RE_TLS_CERT" "go-1's services take the instance certificate, which its entrypoint fronts"

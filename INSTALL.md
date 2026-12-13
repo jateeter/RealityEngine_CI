@@ -207,6 +207,8 @@ its own port band:
 | Scala | 6100, 6101 | +10 per instance |
 | C++ | 6300, 6301 | +10 per instance |
 | Common Lisp | 6600, 6601 | +10 per instance |
+| Rust | 6900, 6901 | +10 per instance |
+| Go (from `release-v0.0.3`) | 5850, 5851 | +10 per instance |
 
 Up to 20 instances of each type. Scala instances need the most memory: the RE
 has a 3 GB heap and the PE a 2 GB heap.
