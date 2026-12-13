@@ -631,6 +631,12 @@ jobs:
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-ces-contracts-check.sh
 
+      # startUniverse.sh's native health poll ends when an engine's own
+      # start.sh exits non-zero, rather than polling a stopped engine.
+      - name: Run native health poll unit tests
+        working-directory: RealityEngine_CI
+        run: bash scripts/tests/test-native-health-poll.sh
+
       # A failed deploy is one orchestration finding, not a health failure
       # filed against every stack it tore down (localOpenClawStack#39).
       - name: Run deploy-validate agent unit tests
