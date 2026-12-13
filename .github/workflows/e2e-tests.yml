@@ -519,6 +519,9 @@ jobs:
       - name: Run host preflight unit tests
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-host-preflight.sh
+      - name: Run release --free-ports unit tests
+        working-directory: RealityEngine_CI
+        run: bash scripts/tests/test-free-ports.sh
 
       - name: Run host IP vs Docker subnet unit tests
         working-directory: RealityEngine_CI

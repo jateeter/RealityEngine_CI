@@ -5,6 +5,7 @@
 #   realityengine up      [--engines SPEC]     re-configure for a spec and start
 #   realityengine down                         stop (data is kept)
 #   realityengine status                       what is installed and running
+#   realityengine ports                        the host ports this install uses (or would)
 #   realityengine logs    [SERVICE]
 #   realityengine upgrade --to VERSION         move to another release, data kept
 #   realityengine uninstall [--purge]          remove; --purge also deletes data
@@ -37,6 +38,11 @@
 #   --images FILE    the release's images file (digests); a release install uses it
 #   --local          use images already loaded in Docker, never pull (development)
 #   --registry REG   image registry (default ghcr.io/jateeter)
+#   --free-ports     free ports instead of the fixed ones, for every engine
+#                    instance and every movable service, probed on this Mac;
+#                    kept in state/free-ports.env and reused by up and upgrade
+#                    (the asset pods' 13443/13444 stay fixed). Sticky:
+#                    --fixed-ports goes back to the fixed ports
 #
 # Runs on the stock macOS /bin/bash (3.2): a clean Mac has nothing else. All the
 # configuration is made by the re-init image (ReleaseRoadmap C2, C3); this script
@@ -58,6 +64,7 @@ TO=""
 REF="main"
 ALL=false
 LOAD_ARGS=""
+FREE_PORTS=""
 MIN_MACOS=26
 MIN_DOCKER_MEM_GB=8
 
@@ -85,6 +92,8 @@ while [ $# -gt 0 ]; do
     --to) TO="$2"; shift 2 ;;
     --to=*) TO="${1#*=}"; shift ;;
     --local) LOCAL=true; shift ;;
+    --free-ports) FREE_PORTS=true; shift ;;
+    --fixed-ports) FREE_PORTS=false; shift ;;
     --ref) REF="$2"; shift 2 ;;
     --ref=*) REF="${1#*=}"; shift ;;
     --domain) LOAD_ARGS="$LOAD_ARGS --domain $2"; shift 2 ;;
@@ -108,7 +117,9 @@ if [ -f "$CONF" ]; then
   IMAGES="${IMAGES:-${CONF_IMAGES:-}}"
   [ "$LOCAL" = true ] || LOCAL="${CONF_LOCAL:-false}"
   REGISTRY="${CONF_REGISTRY:-$REGISTRY}"
+  FREE_PORTS="${FREE_PORTS:-${CONF_FREE_PORTS:-}}"
 fi
+FREE_PORTS="${FREE_PORTS:-false}"
 # Go is in the default install from release-v0.0.3, a follower like Rust
 # (owner, 2026-12-03; #968). An existing install keeps the spec it was made
 # with (CONF_ENGINES above); `--engines` changes it.
@@ -126,6 +137,7 @@ save_conf() {
     echo "CONF_IMAGES=$IMAGES"
     echo "CONF_LOCAL=$LOCAL"
     echo "CONF_REGISTRY=$REGISTRY"
+    echo "CONF_FREE_PORTS=$FREE_PORTS"
   } > "$CONF"
 }
 
@@ -623,7 +635,99 @@ check_ollama() {
 
 port_in_use() { lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1; }
 
+# The host ports re-init gives each type's instances, PE then RE, stride 10
+# (release/init/reinit.py BAND; scripts/tests/test-free-ports.sh keeps them equal).
+engine_band() {
+  case "$1" in
+    scala) echo 6100 ;; cpp) echo 6300 ;; lsp) echo 6600 ;; rust) echo 6900 ;; go) echo 5850 ;;
+    *) return 1 ;;
+  esac
+}
+# The services re-init publishes on movable ports (reinit.py HOST_PORTS).
+SERVICE_PORTS="MANAGER_UI MANAGER_API LOCALAI OPENCLAW WEBUI PIM LANGCHAIN CSS MCP REGISTRY GRAFANA PROMETHEUS QDRANT BROWSER_CDP LIFECYCLE TS_PE GRAFANA_PROXY PIM_DEVICE"
+FREE_PORTS_FILE="$DIR/state/free-ports.env"
+
+# Each instance of the spec, "id rt n" per line.
+spec_instances() {
+  local part rt n i
+  local IFS=','
+  for part in $ENGINES; do
+    rt="${part%%:*}"; n="${part#*:}"; [ "$n" != "$part" ] || n=1
+    i=1
+    while [ "$i" -le "$n" ]; do echo "$rt-$i $rt $i"; i=$((i + 1)); done
+  done
+}
+
+# A free port not already taken by this allocation: PICKED, never through $( ),
+# so TAKEN survives. 20000-52767: clear of every fixed port the suite uses.
+TAKEN=""
+pick_port() {
+  local p tries=0
+  while [ "$tries" -lt 4000 ]; do
+    p=$((20000 + RANDOM % 32768)); tries=$((tries + 1))
+    case " $TAKEN " in *" $p "*) continue ;; esac
+    port_in_use "$p" && continue
+    TAKEN="$TAKEN $p"; PICKED="$p"; return 0
+  done
+  die "No free port found for --free-ports."
+}
+recorded_port() { [ -f "$FREE_PORTS_FILE" ] || return 0; sed -n "s/^$1=//p" "$FREE_PORTS_FILE" | tail -1; }
+
+# Sets RE_PORT_* and RE_INSTANCE_PORTS for configure, and ENGINE_PORTS (the
+# instances' host ports) for check_ports. With --free-ports every port is a free
+# one, kept across `up` and `upgrade` in state/free-ports.env; an RE_PORT_<NAME>
+# in the environment still wins. Without it, the fixed ports, as before.
+assign_ports() {
+  local id rt n pe re name v line
+  ENGINE_PORTS=""; RE_INSTANCE_PORTS=""
+  if [ "$FREE_PORTS" != true ]; then
+    while read -r id rt n; do
+      [ -n "$id" ] || continue
+      pe="$(engine_band "$rt")" || continue
+      pe=$((pe + (n - 1) * 10)); ENGINE_PORTS="$ENGINE_PORTS $pe $((pe + 1))"
+    done <<EOF
+$(spec_instances)
+EOF
+    return 0
+  fi
+  TAKEN=""
+  # What is recorded is kept, so it is never handed out twice.
+  if [ -f "$FREE_PORTS_FILE" ]; then
+    for v in $(sed -n 's/^[^=]*=//p' "$FREE_PORTS_FILE" | tr ':' ' '); do TAKEN="$TAKEN $v"; done
+  fi
+  mkdir -p "$DIR/state"
+  : > "$FREE_PORTS_FILE.tmp"
+  for name in $SERVICE_PORTS; do
+    eval "v=\${RE_PORT_$name:-}"
+    [ -n "$v" ] || v="$(recorded_port "RE_PORT_$name")"
+    if [ -z "$v" ]; then pick_port; v="$PICKED"; fi
+    eval "RE_PORT_$name=\$v"; export "RE_PORT_$name"
+    echo "RE_PORT_$name=$v" >> "$FREE_PORTS_FILE.tmp"
+  done
+  while read -r id rt n; do
+    [ -n "$id" ] || continue
+    line="$(recorded_port "INSTANCE_$id")"
+    if [ -n "$line" ]; then pe="${line%%:*}"; re="${line#*:}"
+    else pick_port; pe="$PICKED"; pick_port; re="$PICKED"; fi
+    ENGINE_PORTS="$ENGINE_PORTS $pe $re"
+    RE_INSTANCE_PORTS="${RE_INSTANCE_PORTS:+$RE_INSTANCE_PORTS,}$id=$pe:$re"
+    echo "INSTANCE_$id=$pe:$re" >> "$FREE_PORTS_FILE.tmp"
+  done <<EOF
+$(spec_instances)
+EOF
+  # Instances outside today's spec keep their ports for when they come back.
+  if [ -f "$FREE_PORTS_FILE" ]; then
+    grep '^INSTANCE_' "$FREE_PORTS_FILE" | while IFS= read -r line; do
+      grep -q "^${line%%=*}=" "$FREE_PORTS_FILE.tmp" || echo "$line" >> "$FREE_PORTS_FILE.tmp"
+    done
+  fi
+  mv "$FREE_PORTS_FILE.tmp" "$FREE_PORTS_FILE"
+  export RE_INSTANCE_PORTS
+  say "Free ports (--free-ports): recorded in $FREE_PORTS_FILE"
+}
+
 check_ports() {
+  assign_ports
   # Ports held by this install's own containers are fine (an `up` over a running
   # install); anything else holding one is a conflict.
   busy=""
@@ -632,7 +736,8 @@ check_ports() {
            "${RE_PORT_CSS:-13000}" "${RE_PORT_MCP:-7331}" "${RE_PORT_REGISTRY:-5999}" \
            "${RE_PORT_GRAFANA:-3002}" "${RE_PORT_PROMETHEUS:-9090}" "${RE_PORT_QDRANT:-4333}" \
            "${RE_PORT_BROWSER_CDP:-9222}" 13443 13444 "${RE_PORT_LIFECYCLE:-13445}" \
-           "${RE_PORT_TS_PE:-3004}" "${RE_PORT_GRAFANA_PROXY:-3000}" "${RE_PORT_PIM_DEVICE:-8091}"; do
+           "${RE_PORT_TS_PE:-3004}" "${RE_PORT_GRAFANA_PROXY:-3000}" "${RE_PORT_PIM_DEVICE:-8091}" \
+           $ENGINE_PORTS; do
     # The gateway's port is held by its own LaunchAgent between an `up` and the next.
     if [ "$p" = "${RE_PORT_OPENCLAW:-18789}" ] && gateway_pid >/dev/null; then
       [ "$(lsof -nP -tiTCP:"$p" -sTCP:LISTEN 2>/dev/null | head -1)" = "$(gateway_pid)" ] && continue
@@ -641,7 +746,7 @@ check_ports() {
       busy="$busy $p"
     fi
   done
-  [ -z "$busy" ] || die "Port(s)$busy are in use by something else. Stop it, or move a port: RE_PORT_<NAME>=<port> (see INSTALL.md)."
+  [ -z "$busy" ] || die "Port(s)$busy are in use by something else. Stop it, move a service port (RE_PORT_<NAME>=<port>), or install with --free-ports (see INSTALL.md)."
 }
 
 host_ip() {
@@ -827,6 +932,7 @@ configure() {
     -e "HOST_INSTALL_DIR=$DIR" -e "HOST_UID=$(id -u)" -e "HOST_GID=$(id -g)" \
     -v "${proj}_corpus-catalog:/volumes/catalog:ro" -v "${proj}_localai-machines:/opt/localAIStack/data/machines:ro"
   for v in $(env | sed -n 's/^\(RE_PORT_[A-Z_]*\)=.*/\1/p'); do set -- "$@" -e "$v"; done
+  [ -z "${RE_INSTANCE_PORTS:-}" ] || set -- "$@" -e RE_INSTANCE_PORTS
   set -- "$@" "$img" configure --install /install --engines "$ENGINES" --version "$VERSION" --registry "$REGISTRY" --project "$proj"
   [ -f "$DIR/images.json" ] && set -- "$@" --images /install/images.json
   # The TLS switch (#729, #830): RE_TLS from the environment, else what this install
@@ -1117,6 +1223,15 @@ status() {
 
 # ── commands ─────────────────────────────────────────────────────────────────
 case "$CMD" in
+  ports)
+    # No Docker needed: what check_ports and configure would use.
+    assign_ports
+    if [ "$FREE_PORTS" = true ]; then
+      say "Free ports (--free-ports), from $FREE_PORTS_FILE:"
+      sed 's/^/  /' "$FREE_PORTS_FILE"
+    else
+      say "Fixed ports. Engine instances (PE RE, in spec order):$ENGINE_PORTS"
+    fi ;;
   install)
     VERSION="${VERSION:-release-v0.0.1}"
     HOST_UPDATE=true; preflight; check_ports; configure; pull_images; start; urls ;;

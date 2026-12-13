@@ -635,7 +635,7 @@ phase_health() {
   engine_pair_health lsp   6601 6600
   # Voters since 2026-12-09 (owner, #839).
   engine_pair_health rust  6901 6900
-  engine_pair_health go    6951 6950
+  engine_pair_health go    5851 5850
   probe_unit localai "http://localhost:4000/health" "localAIStack API (:4000)" 15 localai_api \
     "localAIStack API healthy" "localAIStack API unhealthy (:4000)"
   probe_unit localai "http://localhost:4333/collections" "Qdrant (:4333)" 15 localai_qdrant \
@@ -811,7 +811,7 @@ phase_restart_matrix() {
     # recreate would test a pairing the deployment never has.
     # The five voters (QUORUM_CONTRACT.md, #839), each by its PE's compose port.
     local rt pe_port label
-    for rt in scala:6100:Scala cpp:6300:C++ lsp:6600:LSP rust:6900:Rust go:6950:Go; do
+    for rt in scala:6100:Scala cpp:6300:C++ lsp:6600:LSP rust:6900:Rust go:5850:Go; do
       IFS=: read -r rt pe_port label <<< "$rt"
       restart_compose_service "$rt" "http://localhost:$pe_port/api/health" "$label RE+PE containers" \
           "engine-$rt-re" "engine-$rt-pe"

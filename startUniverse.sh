@@ -3396,7 +3396,7 @@ if [ "$MULTI_ENGINE_MODE" != true ] && [ "$DRY_RUN" = false ]; then
         "$DOCKER_UUID_LSP_1" "" "$DOCKER_PE_UUID_LSP_1" || die "lsp-1: not registered (see above)"
     registry_add "rust-1"  "rust"  "$(lane_tls_scheme)://$HOST_IP:6901" "$(lane_tls_scheme)://$HOST_IP:6900" "" "" \
         "$DOCKER_UUID_RUST_1" || die "rust-1: not registered (see above)"
-    registry_add "go-1"    "go"    "$(lane_tls_scheme)://$HOST_IP:6951" "$(lane_tls_scheme)://$HOST_IP:6950" "" "" \
+    registry_add "go-1"    "go"    "$(lane_tls_scheme)://$HOST_IP:5851" "$(lane_tls_scheme)://$HOST_IP:5850" "" "" \
         "$DOCKER_UUID_GO_1" || die "go-1: not registered (see above)"
     _publish_service "registry"         "${REGISTRY_PORT}" "/re-registry.json"
     _publish_service "manager_backend"  3001 "/health"  https
@@ -3408,7 +3408,7 @@ if [ "$MULTI_ENGINE_MODE" != true ] && [ "$DRY_RUN" = false ]; then
     [ -n "${MCP_URL:-}" ]         && registry_set_service "mcp" "$MCP_URL"
     [ -n "${SWAGGER_URL:-}" ]     && registry_set_service "swagger" "$SWAGGER_URL"
     export RE_REGISTRY_URL="${RE_REGISTRY_URL:-$(lane_tls_scheme)://$HOST_IP:${REGISTRY_PORT}/re-registry.json}"
-    ok "Instance registry: scala-1 :6101/:6100, cpp-1 :6301/:6300, lsp-1 :6601/:6600, rust-1 :6901/:6900, go-1 :6951/:6950 (RE/PE) on $HOST_IP"
+    ok "Instance registry: scala-1 :6101/:6100, cpp-1 :6301/:6300, lsp-1 :6601/:6600, rust-1 :6901/:6900, go-1 :5851/:5850 (RE/PE) on $HOST_IP"
 fi
 
 # ── Corpus load phase (Docker RE) ─────────────────────────────────────────
