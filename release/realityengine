@@ -14,9 +14,11 @@
 #                                              on GitHub (default main), validated first
 #   realityengine machines load --domain D | --machine M | --all
 #                                              load catalog machines into every engine
-#   realityengine host-check [--json|--update] check Ollama, OpenClaw and Node against this release
+#   realityengine host-check [--json|--update] check Ollama, and OpenClaw and its Node when present
 #                                              (no Docker needed); records state/host-services.json;
-#                                              --update brings Ollama and OpenClaw to current (#663)
+#                                              --update brings Ollama and OpenClaw to current (#663);
+#                                              OpenClaw is optional (#847): without a usable one,
+#                                              or with RE_OPENCLAW=off, up runs without the gateway
 #   realityengine reembed [status|run|rollback|drop-old] [COLLECTION ...]
 #                                              rebuild localAI's Qdrant collections after the
 #                                              embedding model changes (vectors from two models
@@ -158,13 +160,14 @@ preflight() {
 }
 
 # ── host services (RealityEngine_CI#592) ─────────────────────────────────────
-# Ollama and OpenClaw run natively on the Mac. These constants mirror
+# Ollama and OpenClaw run natively on the Mac; OpenClaw is optional (#847,
+# sunset in favour of localLangChainStack's A2A agent). These constants mirror
 # release/host-requirements.json (scripts/tests/test-host-preflight.sh keeps them
 # equal; this script ships alone, so it cannot read the file).
 HOST_REQ_NODE=26.15.0
 HOST_REQ_OLLAMA_MIN=0.40.13
 HOST_REQ_OPENCLAW_MIN=2026.10.5
-HOST_REQ_OPENCLAW_REQUIRED=true
+HOST_REQ_OPENCLAW_REQUIRED=false
 HOST_MILESTONE=release-v0.0.1-rc3
 HOST_ISSUE_REPO=jateeter/RealityEngine_CI
 # The Ollama the host follows on a Mac: read when it is not running, replaced by update_ollama.
@@ -306,17 +309,13 @@ host_check() {
   OPENCLAW_STATUS=ok
   if [ -z "$OPENCLAW_BIN" ]; then
     OPENCLAW_STATUS=missing
-    if [ "$HOST_REQ_OPENCLAW_REQUIRED" = true ]; then
-      finding OpenClaw fail "" ">= $HOST_REQ_OPENCLAW_MIN" "$OPENCLAW_FIX"
-    else
-      warn "OpenClaw was not found on PATH (the gateway still runs in a container in this release)."
-    fi
+    openclaw_unmet OpenClaw "" ">= $HOST_REQ_OPENCLAW_MIN" "$OPENCLAW_FIX"
   elif [ -z "$OPENCLAW_VER" ]; then
     OPENCLAW_STATUS=unreadable
-    finding OpenClaw fail "?" ">= $HOST_REQ_OPENCLAW_MIN" "$OPENCLAW_FIX"
+    openclaw_unmet OpenClaw "?" ">= $HOST_REQ_OPENCLAW_MIN" "$OPENCLAW_FIX"
   elif ! ver_ge "$OPENCLAW_VER" "$HOST_REQ_OPENCLAW_MIN"; then
     OPENCLAW_STATUS=below-min
-    finding OpenClaw fail "$OPENCLAW_VER" ">= $HOST_REQ_OPENCLAW_MIN" "$OPENCLAW_FIX"
+    openclaw_unmet OpenClaw "$OPENCLAW_VER" ">= $HOST_REQ_OPENCLAW_MIN" "$OPENCLAW_FIX"
   elif [ -n "$lc" ] && ! ver_ge "$OPENCLAW_VER" "$lc"; then
     OPENCLAW_STATUS=behind
     finding OpenClaw behind "$OPENCLAW_VER" "$lc" "$OPENCLAW_FIX"
@@ -326,17 +325,33 @@ host_check() {
   if [ -n "$OPENCLAW_BIN" ]; then
     if [ -z "$OPENCLAW_NODE_VER" ]; then
       NODE_STATUS=unreadable
-      finding Node fail "?" "$HOST_REQ_NODE" "$NODE_FIX"
+      openclaw_unmet Node "?" "$HOST_REQ_NODE" "$NODE_FIX"
     elif [ "$OPENCLAW_NODE_VER" != "$HOST_REQ_NODE" ]; then
       NODE_STATUS=mismatch
-      if [ "$HOST_REQ_OPENCLAW_REQUIRED" = true ]; then
-        finding Node fail "$OPENCLAW_NODE_VER" "$HOST_REQ_NODE" "$NODE_FIX"
-      else
-        warn "OpenClaw runs on Node $OPENCLAW_NODE_VER; this release pins $HOST_REQ_NODE. $NODE_FIX"
-      fi
+      openclaw_unmet Node "$OPENCLAW_NODE_VER" "$HOST_REQ_NODE" "$NODE_FIX"
     fi
   fi
   host_record
+}
+
+# An unmet OpenClaw (or Node-under-OpenClaw) requirement: a failure while the
+# release requires OpenClaw, otherwise a warning, and the gateway is skipped (#847).
+openclaw_unmet() { # service installed wanted fix
+  if [ "$HOST_REQ_OPENCLAW_REQUIRED" = true ]; then
+    finding "$1" fail "$2" "$3" "$4"
+  else
+    warn "$1 ${2:-not found} does not meet the OpenClaw gateway's needs ($3); OpenClaw is optional in this release, so the gateway will not run. $4"
+  fi
+}
+
+# Whether `up` starts the OpenClaw gateway: off when RE_OPENCLAW=off, and, OpenClaw
+# being optional, when no OpenClaw on the Mac meets openclaw.min on node.exact.
+openclaw_usable() {
+  [ "${RE_OPENCLAW:-auto}" != off ] || return 1
+  [ "$HOST_REQ_OPENCLAW_REQUIRED" = true ] && return 0
+  probe_openclaw
+  [ -n "$OPENCLAW_BIN" ] && [ -n "$OPENCLAW_VER" ] && ver_ge "$OPENCLAW_VER" "$HOST_REQ_OPENCLAW_MIN" \
+    && [ "$OPENCLAW_NODE_VER" = "$HOST_REQ_NODE" ]
 }
 
 json_str() { printf '"%s"' "$(printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g')"; }
@@ -665,6 +680,10 @@ gateway_env() {
     OPENCLAW_NODE_EXACT="$HOST_REQ_NODE" "$@"
 }
 gateway_up() {
+  if ! openclaw_usable; then
+    say "Not starting the OpenClaw gateway: OpenClaw is optional and $( [ "${RE_OPENCLAW:-auto}" = off ] && echo "RE_OPENCLAW=off" || echo "none usable is on this Mac") (#847). The A2A agent (langchain-agent) runs."
+    return 0
+  fi
   [ -x "$DIR/ocs/scripts/native-gateway.sh" ] || die "The OpenClaw scripts are missing from $DIR/ocs; run: $PROG up"
   say "Starting the OpenClaw gateway (the Mac's openclaw, LaunchAgent $GATEWAY_LABEL)"
   gateway_env bash "$DIR/ocs/scripts/native-gateway.sh" up --no-generate \
@@ -1051,7 +1070,7 @@ urls() {
   Manager (Visualizer)   https://localhost:${RE_PORT_MANAGER_UI}
   Instance registry      $s://localhost:${RE_PORT_REGISTRY}/re-registry.json
   localAI API            $s://localhost:${RE_PORT_LOCALAI}
-  OpenClaw gateway       $s://localhost:${RE_PORT_OPENCLAW}
+  A2A agent (LangChain)  $s://localhost:${RE_PORT_LANGCHAIN:-8095}
   Open WebUI             http://localhost:${RE_PORT_WEBUI}   (${WEBUI_ADMIN_EMAIL})
   PIM                    $s://localhost:${RE_PORT_PIM}
   Grafana                $s://localhost:${RE_PORT_GRAFANA}  (admin)
@@ -1062,6 +1081,7 @@ urls() {
   Engines ($RE_ENGINES): see '$PROG status'. Passwords: $DIR/state/secrets.json
   Trust the local CA so browsers accept https://localhost: $PROG trust-ca
 EOF
+  if gateway_pid >/dev/null; then echo "  OpenClaw gateway       $s://localhost:${RE_PORT_OPENCLAW}   (optional, #847)"; fi
   # The iPhone HealthKit bridge reaches the PEs and PIM's device listener by
   # the Mac's LAN address, with the install's bridge token (#808, INSTALL.md).
   [ "${RE_TLS:-off}" = on ] && cat <<EOF
@@ -1081,8 +1101,10 @@ status() {
   if pid="$(gateway_pid)"; then
     s=http; [ "$(sed -n 's/^RE_TLS=//p' "$DIR/.env" 2>/dev/null | tail -1)" = on ] && s=https
     ok "OpenClaw gateway: LaunchAgent $GATEWAY_LABEL, pid $pid, $s://127.0.0.1:${RE_PORT_OPENCLAW:-18789} (log $DIR/openclaw/logs/gateway.log)"
-  else
+  elif openclaw_usable; then
     warn "OpenClaw gateway: LaunchAgent $GATEWAY_LABEL is not running. Start it with: $PROG up"
+  else
+    say "OpenClaw gateway: not used on this Mac (optional, #847); A2A is served by langchain-agent"
   fi
   if [ -f "$DIR/state/host-services.json" ]; then
     say "Host services (checked $(sed -n 's/.*"checked_at": *"\([^"]*\)".*/\1/p' "$DIR/state/host-services.json" | head -1)):"

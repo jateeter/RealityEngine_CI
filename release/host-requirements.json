@@ -2,7 +2,9 @@
   "schema": 1,
   "release": "release-v0.0.2",
   "milestone": "release-v0.0.1-rc3",
-  "node": { "exact": "26.15.0" },
+  "node": {
+    "exact": "26.15.0"
+  },
   "ollama": {
     "min": "0.40.13",
     "latest_from": "https://api.github.com/repos/ollama/ollama/releases/latest"
@@ -10,8 +12,10 @@
   "openclaw": {
     "min": "2026.10.5",
     "npm_tag": "latest",
-    "required": true
+    "required": false
   },
-  "models": { "defaults_run_on": "mlx" },
-  "notes": "ollama.min is the floor the stack needs (0.40.13, owner 2026-11-01); hosts follow the current release from latest_from and are never pinned (RealityEngine_CI#663). MLX-supported models run on MLX from 0.40.0, and the MLX build of the universe model from 0.40.5. The OpenClaw gateway runs natively (RealityEngine_CI#592), so a missing OpenClaw, or one on a Node other than node.exact, fails install. The constants in release/realityengine are checked against this file by scripts/tests/test-host-preflight.sh."
+  "models": {
+    "defaults_run_on": "mlx"
+  },
+  "notes": "ollama.min is the floor the stack needs (0.40.13, owner 2026-11-01); hosts follow the current release from latest_from and are never pinned (RealityEngine_CI#663). MLX-supported models run on MLX from 0.40.0, and the MLX build of the universe model from 0.40.5. OpenClaw is optional (RealityEngine_CI#847, its sunset in favour of localLangChainStack's A2A agent, which ships as the langchain-agent container): when a usable OpenClaw is on the Mac the gateway runs natively (RealityEngine_CI#592) and must meet openclaw.min on node.exact; when none is, or it does not meet them, host-check warns and `realityengine up` runs without the gateway. The constants in release/realityengine are checked against this file by scripts/tests/test-host-preflight.sh."
 }

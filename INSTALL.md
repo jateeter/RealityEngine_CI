@@ -70,6 +70,13 @@ in to this repository an issue is opened. Below the minimum, a failed update is
 an error. `realityengine host-check` only reports; `host-check --update` updates.
 A Node version other than the pinned one is an error (Node stays exact).
 
+**From `release-v0.0.3`, OpenClaw is optional** (RealityEngine_CI#847): its
+agents move to the A2A agent (`langchain-agent`, a container in the
+install). Without a usable OpenClaw, or with `RE_OPENCLAW=off`, `host-check`
+warns and `realityengine up` runs without the gateway; Node is then checked
+only as OpenClaw's. `install.sh` still installs OpenClaw until it moves to
+that release.
+
 ## Preparing a clean Mac
 
 Run these in Terminal, in order. Each download comes from the vendor and is
