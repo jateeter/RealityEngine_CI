@@ -1612,13 +1612,33 @@ _native_health_attempts() {
     echo $(( 45 + machines / 40 ))
 }
 
+# _poll_native_health URL LABEL [MAX] [LAUNCHER_PID LAUNCHER_LOG]
+#
+# With a launcher (an engine's own start.sh, backgrounded), a launcher that
+# exits non-zero ends the wait at once, naming its exit status and the tail of
+# its log. Each start.sh has its own health wait and stops its engine when that
+# expires; polling on after that measured a process already gone, and the
+# timeout reported read as a slow engine rather than as the launcher's verdict
+# (the Scala RE killed mid-load on the full corpus, 2026-12-13). A launcher
+# that exits 0 has started its engine and the poll carries on.
 _poll_native_health() {
     local url="$1" label="$2" max="${3:-$(_native_health_attempts)}"
-    local n=0
+    local launcher="${4:-}" launcher_log="${5:-}"
+    local n=0 rc
     while [ "$n" -lt "$max" ]; do
         if lane_curl_get "$url" -sf --max-time 2 > /dev/null 2>&1; then
             ok "$label"
             return 0
+        fi
+        if [ -n "$launcher" ] && ! kill -0 "$launcher" 2>/dev/null; then
+            rc=0; wait "$launcher" 2>/dev/null || rc=$?
+            # 127: already collected by an earlier poll, which saw it succeed.
+            if [ "$rc" -ne 0 ] && [ "$rc" -ne 127 ]; then
+                echo ""; warn "$label — its launcher exited $rc before it answered, after $((n*2))s"
+                [ -n "$launcher_log" ] && [ -f "$launcher_log" ] && tail -5 "$launcher_log" | sed 's/^/      /' >&2
+                return 1
+            fi
+            launcher=""
         fi
         n=$((n+1)); echo -n "."; sleep 2
     done
@@ -1666,6 +1686,7 @@ spawn_scala_instance() {
     QDRANT_URL="${QDRANT_URL:-$scheme://localhost:4333}" \
     OLLAMA_BASE_URL="${OLLAMA_BASE_URL:-$(lane_ollama_url host)}" \
     RE_LOAD_MACHINES="$_RE_LOAD_MACHINES" \
+    RE_HEALTH_ATTEMPTS="${RE_HEALTH_ATTEMPTS:-$(( $(_native_health_attempts) * 2 ))}" \
     FRESH_START="$FRESH_START" \
     HOST="0.0.0.0" \
     REALITY_ENGINE_PORT="$re_port" \
@@ -1677,9 +1698,9 @@ spawn_scala_instance() {
     local pid_re=$!
 
     echo -n "  $id RE "
-    _poll_native_health "$scheme://$HOST_IP:$re_port/api/health" "$id RE ready"
+    _poll_native_health "$scheme://$HOST_IP:$re_port/api/health" "$id RE ready" "" "$pid_re" "/tmp/re-${id}.log"
     echo -n "  $id PE "
-    _poll_native_health "$scheme://$HOST_IP:$pe_port/api/health" "$id PE ready"
+    _poll_native_health "$scheme://$HOST_IP:$pe_port/api/health" "$id PE ready" "" "$pid_re" "/tmp/re-${id}.log"
 
     # Scala start.sh backgrounds both JVMs and exits; read actual engine PIDs from disk.
     local pid_re_actual pid_pe_actual
@@ -1739,9 +1760,9 @@ spawn_cpp_instance() {
     local pid_re=$!
 
     echo -n "  $id RE "
-    _poll_native_health "$scheme://$HOST_IP:$re_port/api/health" "$id RE ready"
+    _poll_native_health "$scheme://$HOST_IP:$re_port/api/health" "$id RE ready" "" "$pid_re" "/tmp/re-${id}.log"
     echo -n "  $id PE "
-    _poll_native_health "$scheme://$HOST_IP:$pe_port/api/health" "$id PE ready"
+    _poll_native_health "$scheme://$HOST_IP:$pe_port/api/health" "$id PE ready" "" "$pid_re" "/tmp/re-${id}.log"
 
     # CPP start.sh backgrounds the binaries and exits; read the actual engine PIDs from disk
     local pid_re_actual pid_pe_actual
@@ -1801,9 +1822,9 @@ spawn_lsp_instance() {
     local pid_re=$!
 
     echo -n "  $id RE "
-    _poll_native_health "$scheme://$HOST_IP:$re_port/api/health" "$id RE ready"
+    _poll_native_health "$scheme://$HOST_IP:$re_port/api/health" "$id RE ready" "" "$pid_re" "/tmp/re-${id}.log"
     echo -n "  $id PE "
-    _poll_native_health "$scheme://$HOST_IP:$pe_port/api/health" "$id PE ready"
+    _poll_native_health "$scheme://$HOST_IP:$pe_port/api/health" "$id PE ready" "" "$pid_re" "/tmp/re-${id}.log"
 
     # LSP start.sh backgrounds sbcl and exits; read the actual engine PIDs from disk
     local pid_re_actual pid_pe_actual
