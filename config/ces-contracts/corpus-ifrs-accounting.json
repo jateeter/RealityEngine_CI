@@ -1,234 +1,234 @@
 {
   "corpusFingerprint": {
     "algorithm": "sha256/relfile-sorted-v1",
-    "digest": "sha256:329dffcdc92a8b8bdd14795417fc5f7e67b4c5d4a54f100cdb2a6ab4accd9acb",
+    "digest": "sha256:e745ff7f3b581542bdfd815caa8cdcef83184f7e98a119c82217006d08893a54",
     "machineCount": 225,
     "members": {
-      "domains/ifrs-accounting/IFRS_Sec01_GeneralPurposeFS_Verifier.json": "a58c584f6900c9d73125abd779e4f055b0ca4222e8c4d6fb8fae9de375aa569c",
-      "domains/ifrs-accounting/IFRS_Sec01_IncidentalFiduciary_Assessor.json": "5dc239c1f83c9bf25c010f3b04886b5779c7626b7e3c49255fece3b0211d0c98",
-      "domains/ifrs-accounting/IFRS_Sec01_PrimaryFiduciary_Evaluator.json": "9a8b70f56a40765e373f08c0df5ebeacd35cf9e582fdac2e6e6a32bd4cecd522",
-      "domains/ifrs-accounting/IFRS_Sec01_PublicMarket_DebtEquity_Checker.json": "2c61945e6d4918cd9582405fc2c05254e4200284098c85b39339b238bd613d42",
-      "domains/ifrs-accounting/IFRS_Sec01_SME_Eligibility_Arbiter.json": "46e1d5bc4d1fe8cc94804225ad6a4b80b9a9d7d8e64a8e6d774f6aa5eb80d828",
-      "domains/ifrs-accounting/IFRS_Sec02_Asset_Recognition_Verifier.json": "53afe704428f149bc11a93dcaa0c50ac298306dcdb98c172cf2b31b6f294a6e8",
-      "domains/ifrs-accounting/IFRS_Sec02_Expense_Recognition_Verifier.json": "012de49014cda9982e6843c3a8b9f287fa86f4565f72b44daae23c53010bacab",
-      "domains/ifrs-accounting/IFRS_Sec02_Income_Recognition_Verifier.json": "c1832e1764a49a1f8679c14e52d84801d52fd8d05635910491b2440486faafce",
-      "domains/ifrs-accounting/IFRS_Sec02_Liability_Recognition_Verifier.json": "c4138ac027f6bd96e1a2656af06caa27a6132fe7c567bb822f7f148a4a4c9791",
-      "domains/ifrs-accounting/IFRS_Sec02_Offsetting_Prohibition_Enforcer.json": "ff4e03bd3762f3d1025fbc4e44145b1b8a9bc0c9ae18d80142baabc6821d0e27",
-      "domains/ifrs-accounting/IFRS_Sec02_Prudence_Neutrality_Checker.json": "d25ff335a2cb0d33f0228a504a0441e69986a4783c3e64ba31ca17bd53bbd3a3",
-      "domains/ifrs-accounting/IFRS_Sec02_SubstanceOverForm_Evaluator.json": "87ca389c2d8e1a4b15d3b72b71cf71de5d54ed5405f60debd198635ff894d69c",
-      "domains/ifrs-accounting/IFRS_Sec02_UndueCostEffort_Assessor.json": "7befda860f23a72494f13e072a85cab315de79d70b90f30b5d484fccdb0ae946",
-      "domains/ifrs-accounting/IFRS_Sec03_ComparativeInfo_Enforcer.json": "10f642877ad65328a63a273421c09678256f7d4d443eaf4056802ab8d005b3a2",
-      "domains/ifrs-accounting/IFRS_Sec03_Compliance_Assertion_Arbiter.json": "541fb6b32192c77fd7f328bfd28c2842e89c269c55ea4ef412e38b8d6a6d49c1",
-      "domains/ifrs-accounting/IFRS_Sec03_Consistency_Presentation_Verifier.json": "ebfdd668f95181552114641b30a0284cf032c4d12dc3f50108189a5286c34024",
-      "domains/ifrs-accounting/IFRS_Sec03_GoingConcern_12Mo_Assessor.json": "70e89e3774e60a3ab2e51ef885140fcadebd7cb9f07f368c3b620c2c9476eea7",
-      "domains/ifrs-accounting/IFRS_Sec03_LiquidationBasis_Trigger.json": "bc721d618bf3cc48003c3f9ed212b52d59b26ba45588d4c8dae9c18737179baf",
-      "domains/ifrs-accounting/IFRS_Sec03_Materiality_Aggregation_Evaluator.json": "5905cd6e015e1887437da6b95073212a9079897c8c61c3b0a5be4807a8f5a80e",
-      "domains/ifrs-accounting/IFRS_Sec04_CurrentAsset_Classifier.json": "a05b6357064ea0b834bffc37e70fd2c88d3e315c3532fe902437b78ff30543f2",
-      "domains/ifrs-accounting/IFRS_Sec04_CurrentLiability_Classifier.json": "fbad46d0b537d03c1c8eb55cb3f59f3cc9548ffb431e7687e688703a821c0cfd",
-      "domains/ifrs-accounting/IFRS_Sec04_MandatoryLineItem_Completeness_Checker.json": "80720dd778f4d81f5d4e5a78ab95c84b801034779353e07e214f1dd28e4a63b6",
-      "domains/ifrs-accounting/IFRS_Sec04_NonCurrentAsset_Classifier.json": "6799807c4e42032574fae5fad0ae7ff17eae31c7e8ed7ef79563a8f9ccb5e577",
-      "domains/ifrs-accounting/IFRS_Sec04_NonCurrentLiability_Classifier.json": "1f6371cd3e67dd8be9c38e6281fe4e267a8c3a2806e9f29a325298d7d813edfb",
-      "domains/ifrs-accounting/IFRS_Sec04_Refinancing_Breach_Assessor.json": "45a12d31dd7d7faa24173643f34034cc1df501ce0649128034c09680ded397f6",
-      "domains/ifrs-accounting/IFRS_Sec05_DiscontinuedOps_Segregator.json": "ab711c1e5ef99b4fabfae6572986619d01da720b5b07335c75687ad1f0d6d32a",
-      "domains/ifrs-accounting/IFRS_Sec05_Expense_Nature_vs_Function_Classifier.json": "76e0b9c7a957a0147e42531b28e0195bca632a8b201a8f030a92498b749bcdf1",
-      "domains/ifrs-accounting/IFRS_Sec05_OCI_NonReclassifiable_Tracker.json": "f43d9b7920aa0305d27453d6191979e0d2d11d1ae65d7c8a2940754baec3c885",
-      "domains/ifrs-accounting/IFRS_Sec05_OCI_Reclassifiable_Tracker.json": "1f28f8fc73759b07dc6f81c54d01fbde8ede54ecb52a846ee4f63be09097f2b2",
-      "domains/ifrs-accounting/IFRS_Sec05_Single_vs_TwoStatement_Selector.json": "2d1ca2dc134cd2f0d3d0f915b9e2da570067197fde4ebfe0051f0877cd04a4cb",
-      "domains/ifrs-accounting/IFRS_Sec06_Dividend_Distribution_Validator.json": "8a9245ef8e053d400b717b06a83e1a11bd68389a17ab28d4b47b34d4571faa1c",
-      "domains/ifrs-accounting/IFRS_Sec06_OCI_Reserve_Reconciliation_Engine.json": "f86fb795412d0e5b6dde9c940999a8778636be7a361a23fe2a3557fa384168e5",
-      "domains/ifrs-accounting/IFRS_Sec06_RetainedEarnings_Reconciliation_Engine.json": "52e3f393d226637549e25f958cc711472ff439df117c40bcaf97c3a59a2e8dad",
-      "domains/ifrs-accounting/IFRS_Sec06_ShareCapital_Reconciliation_Engine.json": "c13fe4bbe27d43163edecab85be0fb1ea1a243cccc2418eef5cd707c196a8887",
-      "domains/ifrs-accounting/IFRS_Sec07_FinancingCashFlow_Classifier.json": "0600ab106054f0311064f256b97d54f6398a7479cb5a47336244178a4ea9a9fe",
-      "domains/ifrs-accounting/IFRS_Sec07_ForeignCurrency_CashFlow_Translator.json": "e18c1b2776e3868c8459a7a8152660d5931a15b0af26a9afab9eb2fb43739c44",
-      "domains/ifrs-accounting/IFRS_Sec07_InvestingCashFlow_Classifier.json": "75c5763b1cf9c5b846eb97e8f80240286f1ed80c8cfafa9a1c6f8ea7d35a80ef",
-      "domains/ifrs-accounting/IFRS_Sec07_NonCash_Transaction_Discloser.json": "3889ad85dfe97beeefc45e047460e27becbf4db65238390113690071007c61f8",
-      "domains/ifrs-accounting/IFRS_Sec07_OperatingCashFlow_DirectMethod_Engine.json": "ea9088348cb737462dd8e8de2510ebe7f56d82301d165810d425589d81a0feb3",
-      "domains/ifrs-accounting/IFRS_Sec07_OperatingCashFlow_IndirectMethod_Engine.json": "b7c90676f6a1f65eb58ad03f096be956c2c6b8f80f424946d84b36f9be8caac1",
-      "domains/ifrs-accounting/IFRS_Sec08_AccountingPolicy_Disclosure_Checker.json": "866ac24f4b4ce57e71856176badd821ffb708fa10c46e65a05496756e3aa055b",
-      "domains/ifrs-accounting/IFRS_Sec08_CapitalManagement_Disclosure_Verifier.json": "04528ef95d96618fbb5c3ad334b50d9afb24ef0af798b593fe4805fbf4863881",
-      "domains/ifrs-accounting/IFRS_Sec08_Judgments_Uncertainty_Tracker.json": "37dcd979bb393dda949beed1ef224208a26c6bef4d9ba428677bd433182a9a68",
-      "domains/ifrs-accounting/IFRS_Sec08_NoteStructure_CrossRef_Verifier.json": "06cab4e8e821b38f65de35de8cfb6682e13599e786cac1e0e3ea00dc316fcd15",
-      "domains/ifrs-accounting/IFRS_Sec09_Control_Power_Assessment_Engine.json": "8dddd7ae2240cd62db7a7eb1e9f4a2577237665247424b6afeaea738f3f02633",
-      "domains/ifrs-accounting/IFRS_Sec09_Intercompany_Elimination_Engine.json": "474ed5d22f659f35a5a9f9afac9e2438c57bb0ca5566773b2fbec2d8ae388207",
-      "domains/ifrs-accounting/IFRS_Sec09_LossOfControl_Disposal_Engine.json": "f7717b3d4fd97e1893756325adc925330c7f80978f240c3932ecfab126460a01",
-      "domains/ifrs-accounting/IFRS_Sec09_NCI_ProportionateShare_Calculator.json": "fa6eaf2f258224994c6d3160e9df45985b7c189fc51c1b95b0f4466d7f4b9d26",
-      "domains/ifrs-accounting/IFRS_Sec09_SeparateFS_Cost_vs_FairValue_Selector.json": "331b48c68a0405980571d96bfa72a178cb2b0a705707aeb9e8e2ee816fee5f03",
-      "domains/ifrs-accounting/IFRS_Sec09_UniformAccountingPolicies_Enforcer.json": "9a5645034d5c1487019690fc86a1e769a6e438f81bfc056c4762fa459fd1431d",
-      "domains/ifrs-accounting/IFRS_Sec09_VariableReturns_Exposure_Assessor.json": "faf6f2321f3c283af336187d6f1e1dc036dc298d737a497ec661a40a363a589c",
-      "domains/ifrs-accounting/IFRS_Sec10_AccountingPolicy_Hierarchy_Selector.json": "4df2ddf6d2d3234a1ceaf1e7e4757b31aabf8178332689bce08bbf3e27c52db8",
-      "domains/ifrs-accounting/IFRS_Sec10_Impracticability_Exemption_Assessor.json": "f8cbb4ade1e9671d9bb51502a0102dda2972d3ff8275bbccaf20cf1b74284d00",
-      "domains/ifrs-accounting/IFRS_Sec10_PriorPeriodError_Restatement_Engine.json": "cfb413d115f2ea34b9e870b68ea474cbde9632e54f5d8a60c3dd4c231d51a9cc",
-      "domains/ifrs-accounting/IFRS_Sec10_Prospective_EstimateChange_Engine.json": "3958af9919531ab15b8450e8ea4171709cd96423f667faf0bff683d7265efa6b",
-      "domains/ifrs-accounting/IFRS_Sec10_Retrospective_PolicyChange_Engine.json": "700e208dacdfac48109a2c428e8d167280d6731dfe88c13f1ebb2918e2b3cd67",
-      "domains/ifrs-accounting/IFRS_Sec11_BasicDebt_AmortisedCost_Engine.json": "370f5fa9f30ffc4046d3ed47ceffbbade8ebe814cd77c0c7f39434c9ecdcbf79",
-      "domains/ifrs-accounting/IFRS_Sec11_Derecognition_FinancialAsset_PassThrough.json": "e8c11ddcaa95ba47d8c7e71cf9f4cd985236b48c1c2ee8dd77310952d7e4cb6f",
-      "domains/ifrs-accounting/IFRS_Sec11_Derecognition_FinancialLiability_Extinguisher.json": "30c02831166cc457ece72a43e16806cbd2e54703d230e3d50b7d53bd106f2473",
-      "domains/ifrs-accounting/IFRS_Sec11_EffectiveInterestMethod_Calculator.json": "d427512f97c21bc21d45cc2680035c48f5a670ec00d0759731108c0b291a74f1",
-      "domains/ifrs-accounting/IFRS_Sec11_EquityInvestment_Cost_vs_FV_Selector.json": "63e84bbacfbf118cf795d821e09662455787274cdfc6c2a014ad61ca4c819183",
-      "domains/ifrs-accounting/IFRS_Sec11_FairValueOption_Disqualification_Enforcer.json": "e960969028d9d5c0242a11dc8bb5879b160aa729bf9e0b897cf7e6f9b7bb8348",
-      "domains/ifrs-accounting/IFRS_Sec11_FinancialLiability_AmortisedCost_Engine.json": "e571c149f918fb51c027aae5e5e4ffb9b859d23732498bfdff5c92da2974e1d2",
-      "domains/ifrs-accounting/IFRS_Sec11_Impairment_IncurredLoss_Evaluator.json": "4fb0e3cdb807d21b0313df54fe1282cbbb3541b38593f288e0adf47237b23f7d",
-      "domains/ifrs-accounting/IFRS_Sec11_Impairment_Reversal_Engine.json": "cfb934539097d2438f0623e84344c8af5967e81c8652d706409b6b8eb83c09ee",
-      "domains/ifrs-accounting/IFRS_Sec11_Modification_DebtTerms_Assessor.json": "661c69d0a30ac00f02c56a612509ccd4708cb4f4cb1a367fbf52a377a7a5c8d1",
-      "domains/ifrs-accounting/IFRS_Sec11_SPPI_CashFlow_Classifier.json": "3a4295756d3d398bfa0851e4da2d7b8bfa447b480771541b1c3efbfb2132d38d",
-      "domains/ifrs-accounting/IFRS_Sec11_TradeReceivable_Factoring_Derecognizer.json": "1e4c4067ecb800cc9c1e3ee581f3533dc7554e9303decc43a6b5606cacf5c9d2",
-      "domains/ifrs-accounting/IFRS_Sec12_BidAsk_Spread_Adjuster.json": "df9530dda2aacffd6a6abd1edd06386d7a5c676c57f4625f081f26c5b469e2f2",
-      "domains/ifrs-accounting/IFRS_Sec12_CashFlowHedge_OCI_Engine.json": "4e3894da17edd2fe869d3a181362233e184987957156877770b3a544883287f7",
-      "domains/ifrs-accounting/IFRS_Sec12_FVTPL_Derivative_Valuation_Engine.json": "799c8c28edc9432a659be653cefd368f18e4d9febce601fb1c6e8b0b7973e157",
-      "domains/ifrs-accounting/IFRS_Sec12_HedgeAccounting_Eligibility_Assessor.json": "f201c74cd37ac97409d17e60587abec33c8970d20e019230e26855eb863040be",
-      "domains/ifrs-accounting/IFRS_Sec12_HedgeEffectiveness_Tester.json": "bcbadd037d17e30fe310044ca4b82e8e0127d1c2d962cd67ce1d7c69c98047cc",
-      "domains/ifrs-accounting/IFRS_Sec12_HedgeIneffectiveness_P&L_Engine.json": "1f8f60e40b97169560bbb586bbc73093b6ec67ca0fd192933ee3c519a0035321",
-      "domains/ifrs-accounting/IFRS_Sec12_Level1_ActiveMarket_Price_Verifier.json": "d8ac38bde79cff0d5bd17862fea6513735c09e102ec7ed728bb8b1524dbb1199",
-      "domains/ifrs-accounting/IFRS_Sec12_Level2_ObservableInput_Mapper.json": "29c2d2d47ae17c444e29a3c93fea7522bd59d2a7317599e438dbfa33219e58ab",
-      "domains/ifrs-accounting/IFRS_Sec12_Level3_Unobservable_Valuation_Engine.json": "4dcaf6500ae6a32379f91948fa2d76af2c86ce5205079e2217b874f1f8bbd9aa",
-      "domains/ifrs-accounting/IFRS_Sec12_ValuationTechnique_Consistency_Checker.json": "ac1188804438929cdec959eb4cec7dbcf540cfe8208dc578d508484011a7ded3",
-      "domains/ifrs-accounting/IFRS_Sec13_CostOfConversion_Allocation_Engine.json": "36bba09926f3a7938c72b3e11866b55117caca8ff9fc5cff0a083036928f89a3",
-      "domains/ifrs-accounting/IFRS_Sec13_CostOfPurchase_Inclusion_Engine.json": "92ae4cdeefc6bd00ccfee67c946e299ffa75109f104876aef76aa0fb33c101c6",
-      "domains/ifrs-accounting/IFRS_Sec13_FIFO_vs_WeightedAverage_CostFormula.json": "242b10c5da572735b54abd2a3f2cee09eb36fd2b09857e7076689e37ef9e0cb2",
-      "domains/ifrs-accounting/IFRS_Sec13_NetRealisableValue_NRV_Tester.json": "ca1e6166b84ec6187dd8eaac71d02e2fad2e444d4958583618822e1ba8c03bfd",
-      "domains/ifrs-accounting/IFRS_Sec13_WriteDown_Expense_Engine.json": "7c7952fd44fea0a98523c5426fc24be0e9f02edb609c83858ca023e955613855",
-      "domains/ifrs-accounting/IFRS_Sec13_WriteDown_Reversal_Engine.json": "64690179b071dcd18ff7ddb68f581ac463e6aa0b41849f1c99907247f2f8dbca",
-      "domains/ifrs-accounting/IFRS_Sec14_Associate_Impairment_Tester.json": "6bec2d0009c4bb7e606fd69b24505c07d623759d08f80aab2c2be2a089a9e3ec",
-      "domains/ifrs-accounting/IFRS_Sec14_Cost_vs_FairValue_AlternateModel_Selector.json": "64ee7d3fd2153fc99e183f78c93c22ef6f5f7a87e5b02d2f15729e5982dc1a82",
-      "domains/ifrs-accounting/IFRS_Sec14_EquityMethod_InitialCost_Engine.json": "52b989ae07fc6a886538a12b267a2da804381d5aa8e34fed5cb9a05289cd57f2",
-      "domains/ifrs-accounting/IFRS_Sec14_EquityMethod_PostAcquisition_Share_P&L.json": "c746b3c12376ff4acd4149c7e1bf79767c898e86c4a8b84447854ba39379b522",
-      "domains/ifrs-accounting/IFRS_Sec14_SignificantInfluence_Presumption_Assessor.json": "fe3dc01b3719ca207999e697aa1ee6644ad6040601d13438f46eeb09498248c1",
-      "domains/ifrs-accounting/IFRS_Sec15_JointControl_Contractual_Assessor.json": "b2feb36f58eace620aa55f2e2027757123e97eb7eb6a8f8aa7b629c989603ee2",
-      "domains/ifrs-accounting/IFRS_Sec15_JointOperation_AssetLiab_Proportionator.json": "6dc2bc0408edb1c274974e991ce6eb2f6dc06482270cf798461c323ee5457e19",
-      "domains/ifrs-accounting/IFRS_Sec15_JointVenture_CostModel_Engine.json": "400970183cd0e96b1e26a035bd6c9f02aab988706abaaac9715ac09a421e3bc0",
-      "domains/ifrs-accounting/IFRS_Sec15_JointVenture_EquityMethod_Engine.json": "a5959bf3cd7ed2025d35351de34d4f83fdee1f9d50c958468bd2903cd2761205",
-      "domains/ifrs-accounting/IFRS_Sec15_JointVenture_FairValueModel_Engine.json": "13356485f01038d31748637e022f6b48aacd60c2c6e27f2a03a4dbe5a9fbc988",
-      "domains/ifrs-accounting/IFRS_Sec16_CostModel_FallBack_Engine.json": "edb0f89079eeb715849a0043735c5ceb2a9f4b759726959921758051c204fbb2",
-      "domains/ifrs-accounting/IFRS_Sec16_Disposal_GainLoss_Calculator.json": "c5c585992b16ea414eec937b4bf70a3fbb687ae48960c87dcf8e0061c2bb4325",
-      "domains/ifrs-accounting/IFRS_Sec16_Eligibility_Rental_CapitalAppreciation.json": "2bc2ea1afbd7e56e421883167e0aea0750e4e6b35c7dc3653304fb41f50cbcda",
-      "domains/ifrs-accounting/IFRS_Sec16_FairValueModel_P&L_Engine.json": "990d0dd7c9be983244400069aeb7988016b09c4d0e3c42383e62a061ae91040c",
-      "domains/ifrs-accounting/IFRS_Sec16_Transfer_Property_Classification_Engine.json": "1c3b3c7000d2861a3ea4c252828aa8882f5d7cd4059f687281ac05baa23b8e77",
-      "domains/ifrs-accounting/IFRS_Sec17_ComponentDepreciation_Splitter.json": "4bb3b3eb62fdb8801a159e5d97c0cfd706cfb618131df2187a2b50524da72a92",
-      "domains/ifrs-accounting/IFRS_Sec17_CostModel_Depreciation_Engine.json": "9bae06649a441d435f9158b6c8e117d4a4e9676cccbd439e0f1eda549b5f01df",
-      "domains/ifrs-accounting/IFRS_Sec17_Derecognition_Disposal_GainLoss.json": "1ed5486a2c4f296579d59e44a799ff721218319df1067f5034d9d00b4397e9e7",
-      "domains/ifrs-accounting/IFRS_Sec17_Dismantling_Decommissioning_Provision_Init.json": "29788d0d2b7b7ce4e2475e947ee2cef6ac333d8ea457d8b60e278df0bd82e0e0",
-      "domains/ifrs-accounting/IFRS_Sec17_Impairment_CrossLink_Engine.json": "c2dfa841850615b78ef8998002308d9f3fac8a31bcf177d7adee9bf01e9659fb",
-      "domains/ifrs-accounting/IFRS_Sec17_InitialCost_Recognition_Engine.json": "426b68cec1f518e03b4b507a7dfa2b9957c765717a94ffd5988b779e22d615ea",
-      "domains/ifrs-accounting/IFRS_Sec17_RevaluationModel_Surplus_OCI_Engine.json": "1e8213d747acc232fdbae105f91f5125f637735e5c013aab17e2cf8a3ef7c745",
-      "domains/ifrs-accounting/IFRS_Sec17_UsefulLife_ResidualValue_AnnualReview.json": "c72ad2421eab0ece381e98b282e998dd68624bc958c8ed144d7a8c80f112cf41",
-      "domains/ifrs-accounting/IFRS_Sec18_Derecognition_Disposal_Engine.json": "74f18ccd395c31e4db9788a55bf67dccdc212a7707ef0d4b7be2e93bb4f2da01",
-      "domains/ifrs-accounting/IFRS_Sec18_FiniteLife_Amortisation_Engine.json": "f410d06f164ac20984b1ba6edb6649dc09bd058f365445f66f97feb0fd9968b9",
-      "domains/ifrs-accounting/IFRS_Sec18_Identifiability_Control_FutureBenefits.json": "310e3a1777ba7a8a80fa986b58975d81b99eba1014ea6a83472dd24041ddd57d",
-      "domains/ifrs-accounting/IFRS_Sec18_Impairment_Annual_Tester.json": "1d43e5edabec3cc1f7a262f29df4a58f26867297938352154d505363978613f6",
-      "domains/ifrs-accounting/IFRS_Sec18_IndefiniteLife_Rebuttable_Presumption.json": "1937be6c04e21790809321343008bf7e0aeb9dc680b4e7eaeb110f43e9f0920f",
-      "domains/ifrs-accounting/IFRS_Sec18_Internal_RD_Expense_Mandatory_Enforcer.json": "26970c82ed17c4e6c1ea2d8c9cd97c784d159640bbaf0745c9bb73aec46e3b7f",
-      "domains/ifrs-accounting/IFRS_Sec18_SeparateAcquisition_Cost_Engine.json": "18e8b555548d7c50c44b652e1283a8d67811568fdae7d81a4898db27cc771067",
-      "domains/ifrs-accounting/IFRS_Sec19_Acquirer_Identification_Engine.json": "b9a169f6caec3cbb201265538e9fc49b57b95cfb78751849636719ed6af33f7c",
-      "domains/ifrs-accounting/IFRS_Sec19_AcquisitionDate_ControlTransfer.json": "8a418a589b9d48a56d5dac81c550182163babbd8294adebc6b0c9a24054e6c84",
-      "domains/ifrs-accounting/IFRS_Sec19_BargainPurchase_NegativeGoodwill_P&L.json": "901f218e867543935871503f44d41ab000bb00e1fc3c9ea049b3b1f98ffc7e73",
-      "domains/ifrs-accounting/IFRS_Sec19_ConsiderationTransferred_FairValue.json": "8eaf2d65cdc25c83e0fcba9b478b76044bc1c4d3c94a9c1450b47726eae87538",
-      "domains/ifrs-accounting/IFRS_Sec19_Goodwill_Amortisation_UsefulLife_Engine.json": "9749aad28463598b53b0f8ff0d19d8c8010114ba5387d3f8e0ed911f6e213ea9",
-      "domains/ifrs-accounting/IFRS_Sec19_Goodwill_CGU_Allocation_Impairment.json": "ddffb1f26f4a9f47fed8127e1ead8f1f9d059c913f8d7a06d33578ba4da4e7c6",
-      "domains/ifrs-accounting/IFRS_Sec19_Goodwill_Calculation_Engine.json": "3708f2a45fe45f4715e519fa94c7177daf029e869c8395c927988684675ec4ac",
-      "domains/ifrs-accounting/IFRS_Sec19_IdentifiableAssets_Liabilities_Acquired.json": "a46b26258cc1b66a2da489875f1897258267fef9ed06adae5dc9c0543f20a83a",
-      "domains/ifrs-accounting/IFRS_Sec20_BargainPurchaseOption_Evaluator.json": "c5e21d3e6e36f9446677f69479ed74d777924b0947de1398d6c7962a9c1d6b6f",
-      "domains/ifrs-accounting/IFRS_Sec20_FinanceLease_Liability_Amortizer.json": "d0e11cf51388ed9c35001d2017257a68f9361d6ba38ec856717b41604b594631",
-      "domains/ifrs-accounting/IFRS_Sec20_Lease_Contract_Definition_Checker.json": "8e4ca70d2981c169a36c05a8291657931e3cd00f7582d75b113efaf50f6a55ae",
-      "domains/ifrs-accounting/IFRS_Sec20_MajorLife_UsefulLife_Ratio_Tester.json": "fa5466ae8d74c6adabd9c38bdd0bc9730ff7d4f25807c872217ce32a46e939e9",
-      "domains/ifrs-accounting/IFRS_Sec20_OperatingLease_StraightLine_Engine.json": "6abaf67efb988de8716d5c8718234e9a6c4d24ac00c1800e34e6b0eba23e2c71",
-      "domains/ifrs-accounting/IFRS_Sec20_OwnershipTransfer_Criteria_Evaluator.json": "7618af7e49de385ee66c302172f50460f95fb1084b88433b65c145eabd01485e",
-      "domains/ifrs-accounting/IFRS_Sec20_PV_MinLeasePayments_Ratio_Tester.json": "7d7957886411a2d9a9ec4f40fbca90682113bee85efe81d1a958a268e35d0415",
-      "domains/ifrs-accounting/IFRS_Sec20_ROU_Asset_InitialMeasurement_Engine.json": "158f7ebed27d9289a6ae4d7e0a65f36b05ed048dae5dbca09e61f3535f55952e",
-      "domains/ifrs-accounting/IFRS_Sec20_SpecialisedAsset_Classification_Tester.json": "0278539d15e9c49425b13424149f4fef4e2005fd377e2c59b251ebace826ef43",
-      "domains/ifrs-accounting/IFRS_Sec21_ContingentLiability_Asset_Discloser.json": "cd86cd9d7ce6489d5e19e32c599deb9cc30660a8a3720ceaa27268bd0b84ac63",
-      "domains/ifrs-accounting/IFRS_Sec21_OnerousContract_Provision_Engine.json": "bd0c2be8a910fd3af68d5887e9364b5b34da66740cb91ea846c5be4df9dd7409",
-      "domains/ifrs-accounting/IFRS_Sec21_PresentObligation_PastEvent_Verifier.json": "d33fdd894ace35d01a81662542206f7316fa0eb6049d9cddfd7537be289de019",
-      "domains/ifrs-accounting/IFRS_Sec21_ProbableOutflow_Threshold_Tester.json": "a9594333b6486208aec1e0c6e836e3d44c987c119c807f322973fc3872db3a78",
-      "domains/ifrs-accounting/IFRS_Sec21_ReliableEstimate_Measurement_Engine.json": "f0d3557f13c5ec4115083943f9a196cb5e1a95dc497d469b9a7664a943f2f9f8",
-      "domains/ifrs-accounting/IFRS_Sec21_Restructuring_Provision_Gatekeeper.json": "e3aebd8ed1fea12776a9a70dd21c86d43b435a59f06754c00fa9ce5f11a81956",
-      "domains/ifrs-accounting/IFRS_Sec22_CompoundInstrument_SplitAccounting.json": "bfa244dd9cbe0c4dac07034ab946a1aad5737fb5773ea3eeb622ed7f9ffc2226",
-      "domains/ifrs-accounting/IFRS_Sec22_ExtinguishingLiability_EquityInstruments.json": "92277f0c19b00a2256826bca372c1478a556b7a75c4547258647e0cdb98fcdf6",
-      "domains/ifrs-accounting/IFRS_Sec22_FinancialLiability_vs_Equity_Classifier.json": "e6b76b0df13a88e8b01a74fd57003d03303efd24004f406c003ea99f10f61f6b",
-      "domains/ifrs-accounting/IFRS_Sec22_NonCash_Distribution_EquityHolders.json": "6a1c779a9c136f553a4906b0ff779098a6a7433f32cd77d15bfb8be9aaacd541",
-      "domains/ifrs-accounting/IFRS_Sec22_PuttableInstrument_EquityClassification.json": "9775cba40ed923d88778d4b9b68f3f64a0e2fcef68f7742fae3f15972472ec50",
-      "domains/ifrs-accounting/IFRS_Sec22_ShareIssuance_Cost_Deduction_Engine.json": "289faf73294451dba2f4802cdecc37e64eb8b12fb939f7d70e6b5ba3d6f86563",
-      "domains/ifrs-accounting/IFRS_Sec22_TreasuryShares_Repurchase_Deduction.json": "a369bd3eabc365531c1cd4f9c6381bbc05913843804214a7904b5c4c6ec40507",
-      "domains/ifrs-accounting/IFRS_Sec23_ContractAsset_ContractLiability_Tracker.json": "d7fc9eb58315cd94aacaf2d7968561d8e4bb1797f847d1a8a7e8fa465d4f88fa",
-      "domains/ifrs-accounting/IFRS_Sec23_ContractCriteria_Validation_Engine.json": "eab77f091c2ad49a8012353d8a6d6cb212bf2a46bc2d3cc624a997259d9f72d9",
-      "domains/ifrs-accounting/IFRS_Sec23_IncrementalCosts_ObtainingContract.json": "ca81fbd7f5cdcc2acac8fb1a663ea53281ab1dcb624babe4f7eb986bf49fe193",
-      "domains/ifrs-accounting/IFRS_Sec23_OverTime_Progress_InputOutput_Engine.json": "1575db0a8f74ec6ca2ac27fd912ff5e157f6f887606e0f2e0c18e8865a884a12",
-      "domains/ifrs-accounting/IFRS_Sec23_PerformanceObligation_Identification.json": "c5e9ab14dae7042b184091e712083c638563255df90f1bdfbbc4361cb9d64e12",
-      "domains/ifrs-accounting/IFRS_Sec23_PointInTime_ControlTransfer_Tester.json": "3d53836f09829dc11d04a27ce178c090c38db10ab4ae54674834827257619a61",
-      "domains/ifrs-accounting/IFRS_Sec23_SignificantFinancingComponent_Adjuster.json": "d1dae999d26879c0f8b0118c2380195a241afd8edded899e49e82f23aa4d1bb4",
-      "domains/ifrs-accounting/IFRS_Sec23_StandAlone_Price_Allocation_Engine.json": "7b53d86d5fc94ea5d52b111d9726916b3cac2c553af07e882beb38d692743aa4",
-      "domains/ifrs-accounting/IFRS_Sec23_TransactionPrice_Determination_Engine.json": "7293133685c5a8cb070ae438e43516d98b287e1d5cfdf1fa33b13ffff43effbc",
-      "domains/ifrs-accounting/IFRS_Sec23_VariableConsideration_Constraint_Tester.json": "8094d9fe90631d8cfc4f8d3c827a5a4c983c7d2a87f07f8144c79367a60f894e",
-      "domains/ifrs-accounting/IFRS_Sec24_ConditionalGrant_DeferredIncome_Engine.json": "d942817b64bb5245a50d609fbb43f725f323f5377f14c8939cccafa62ee868c6",
-      "domains/ifrs-accounting/IFRS_Sec24_NonMonetaryGrant_FairValue_Engine.json": "b0d49e35e7c5e828f6fa77db61406903ec35ad2695dd29e0e5cf4b10768493ac",
-      "domains/ifrs-accounting/IFRS_Sec24_Recognition_Conditions_Satisfied.json": "7c60f1208b74646e22668d305b5b22a40ac435ac198c406e72760daef1229c4b",
-      "domains/ifrs-accounting/IFRS_Sec24_UnconditionalGrant_ImmediateIncome.json": "2bef0fb324da43c2059b47fe56194589ea68b99ce452f70dfc3e8cbb23f91237",
-      "domains/ifrs-accounting/IFRS_Sec25_Capitalization_Prohibition_Auditor.json": "6197345fd17d00a41ed667ca85f0762f81f138d690cae3af5576367431e0be33",
-      "domains/ifrs-accounting/IFRS_Sec25_FinancingCost_P&L_Calculator.json": "eacae0d4f2114f8b8712f572f0c2b07263327c429616ed1d9b0ea015449bbb33",
-      "domains/ifrs-accounting/IFRS_Sec25_ImmediateExpense_Mandatory_Enforcer.json": "ea5ec407b2ea7249aba193cf1c9816b1e6674414e13bf4a3698ef50cdc2c161b",
-      "domains/ifrs-accounting/IFRS_Sec26_Cancellation_Settlement_Engine.json": "0c01be1be9df0b66d34fb5dc5be4676f0afc047a9e4ee8ebc301f8e368fca9e7",
-      "domains/ifrs-accounting/IFRS_Sec26_CashSettled_Liability_Revaluation.json": "150c9c7d2cad962ba488275f8b6a12e408787a45c71a08f7f572fac5e224694f",
-      "domains/ifrs-accounting/IFRS_Sec26_EquitySettled_GrantDate_FairValue.json": "023234b51b661e2421e56b43c16520d574b855bc27d17d86858fd122fe147ea9",
-      "domains/ifrs-accounting/IFRS_Sec26_Group_ShareBasedPayment_Allocation.json": "d1dc90ccf0796adcabd1739b7bf1e56861695bf9cee765f0b2b47034cf725554",
-      "domains/ifrs-accounting/IFRS_Sec26_Modification_GrantTerms_Assessor.json": "e0a457b174f895039b3a9d4a9063a21e866405750f7ca2ecf6ad535f54cf5e68",
-      "domains/ifrs-accounting/IFRS_Sec26_VestingConditions_Service_Performance.json": "f28620bb9e56beb7487e7849992e7d71b7a2870e603a3bf2b84a6d2a626a08ba",
-      "domains/ifrs-accounting/IFRS_Sec27_CashGeneratingUnit_CGU_Loss_ProRata.json": "fef19d5f3127fd01f1ba9d8c9e647e85cd812b7c448ecc8c2eb52983b599f418",
-      "domains/ifrs-accounting/IFRS_Sec27_FairValueLessCostsToSell_Estimator.json": "3c411306769f7658787b2a55349ead51c6b03549e80558230cfc9d76569fb1d8",
-      "domains/ifrs-accounting/IFRS_Sec27_ImpairmentLoss_P&L_Allocation_Engine.json": "b2a28ffef0ca68d8c2aa3d2f112e2ee499dd8fd94cbcf6fbb725d4e492095053",
-      "domains/ifrs-accounting/IFRS_Sec27_ImpairmentReversal_Cap_HistoricalCost.json": "fbf1592749db8abc239cec93ff298d55950a913b4a37c1e8261a3c13ebdc8472",
-      "domains/ifrs-accounting/IFRS_Sec27_Inventory_NRV_Impairment_Engine.json": "7cf3637d5f9f1a83f648372d0551967f4df71f6fa80f27914e3884b4f9d60780",
-      "domains/ifrs-accounting/IFRS_Sec27_NonCurrentAsset_Impairment_Indicator.json": "40dc3ab083807032bed06041471ebfe3e15d68ec86b4d35d7e77cf000bb4b02f",
-      "domains/ifrs-accounting/IFRS_Sec27_RecoverableAmount_HigherOf_Selector.json": "600c8fa4f4c73ef2b02ba5ac43eaed171efb8a6f30af4a23ceb40a5511546a33",
-      "domains/ifrs-accounting/IFRS_Sec27_ValueInUse_DiscountedCashFlow_Engine.json": "c10fd14739dca34223b93aa52682584698c5b66cacbb777c032ee8fbdf182217",
-      "domains/ifrs-accounting/IFRS_Sec28_Actuarial_GainsLosses_OCI_Engine.json": "c2b6328c296ea7c9137150c1f5199b965eb44c3578f2e47f10b39ec17e9f3240",
-      "domains/ifrs-accounting/IFRS_Sec28_DefinedBenefit_DBO_Actuarial_Engine.json": "b53cdaedbb9e30b44de2d7bebb416df592bfb937deb8983c217719217f379641",
-      "domains/ifrs-accounting/IFRS_Sec28_DefinedBenefit_NetLiability_AssetCeiling.json": "13f6ee06c659986cc1ae40fc0d0a5c1f4a264c107b674496baa985bb5b2fe73b",
-      "domains/ifrs-accounting/IFRS_Sec28_DefinedContribution_Expense_Engine.json": "41aadc4f7c82c0e19481bb4ec82c0ad1c2480f930f3669f7eae0b447f119de9a",
-      "domains/ifrs-accounting/IFRS_Sec28_OtherLongTerm_Benefits_Engine.json": "b23a91dcbe0de61502a1603835db79c7ded527cca390e8cdd159b39569eba491",
-      "domains/ifrs-accounting/IFRS_Sec28_PlanAssets_FairValue_Reconciliation.json": "56190949f13017569b1082fb3f6cc940ac583a8aa5378dcd0c1706f08f8941bb",
-      "domains/ifrs-accounting/IFRS_Sec28_ShortTerm_EmployeeBenefits_Accrual.json": "b5e167a154c049648c78697d26dd1755e66dad4d5cd53b5bc3f1cb0f5344719a",
-      "domains/ifrs-accounting/IFRS_Sec28_TerminationBenefits_Provision_Engine.json": "b2d860a58365721b35557706848db6a26d3e862ac9ec365a6141665e6d02a7de",
-      "domains/ifrs-accounting/IFRS_Sec29_CurrentTax_Liability_Asset_Engine.json": "93cd665a5d22cee4553078622812c14f64a24b7e8db6ddcac580373d2086d1e4",
-      "domains/ifrs-accounting/IFRS_Sec29_Current_DeferredTax_P&L_OCI_Split.json": "25ded71ac4d579d671fcdb0a4271c0cdad4269a40bf85d92d962c6f58fa15d61",
-      "domains/ifrs-accounting/IFRS_Sec29_DTA_ValuationAllowance_Probability.json": "f476bae1ab0582cb50e41ba598c00f325e59911aae2857f4dbb87dd7c36c5810",
-      "domains/ifrs-accounting/IFRS_Sec29_Deductible_TemporaryDifference_DTA_Engine.json": "b23d988669732da8b34d2c21963af26ddefdac7b0a54d3c47a6ecb8b21b7743e",
-      "domains/ifrs-accounting/IFRS_Sec29_OECD_PillarTwo_Exception_Enforcer.json": "c449b1ba68f628a66e8f19c2bd0e4dd2671ef5b09cf8f296986ef624428d556c",
-      "domains/ifrs-accounting/IFRS_Sec29_TaxBase_Asset_Liability_Calculator.json": "189b44ce2336274b88c14828c343b297093eb4cac971c1e17c626d797ac0a499",
-      "domains/ifrs-accounting/IFRS_Sec29_TaxRate_Enacted_SubstantiallyEnacted.json": "9a9723ab083057a140e9a9f5575a6f8b513714667c2b5810206219430622933b",
-      "domains/ifrs-accounting/IFRS_Sec29_Taxable_TemporaryDifference_DTL_Engine.json": "004942505fad3d1f9c5b7d9bb2db6de39bcd4dc63cf79440bf302725a2331f6b",
-      "domains/ifrs-accounting/IFRS_Sec30_CTA_CumulativeTranslationReserve_OCI.json": "2f8416e23354193bc3a41d0e0d132741eb55d175c2ce0e06fac431f7122d42f3",
-      "domains/ifrs-accounting/IFRS_Sec30_ForeignCurrency_Transaction_SpotRate.json": "f57ae1140477c91d8eedcafa733f7b3568bb0ea321dd99ddefb506e433b1f156",
-      "domains/ifrs-accounting/IFRS_Sec30_FunctionalCurrency_PrimaryIndicators.json": "ab4a407924bf1991de930f929117853bab9f7561dc71eab4bba4a1c0a6688e7b",
-      "domains/ifrs-accounting/IFRS_Sec30_Monetary_Item_ClosingRate_Revaluation.json": "fee2063271714b3b80bbe04a6995da2beea70a0d5c501746dda7a8ac4289cbab",
-      "domains/ifrs-accounting/IFRS_Sec30_NonMonetary_Item_HistoricalRate_Enforcer.json": "ac75e32ca20516244bb1ee08bbc7b0a25e0a5ef9275b77d130848ac890ff0760",
-      "domains/ifrs-accounting/IFRS_Sec30_PresentationCurrency_Translation_Engine.json": "d1b61a12fa3afb132681614f43e7b074ad25541dec8f667f6f24f34dca4194e7",
-      "domains/ifrs-accounting/IFRS_Sec31_Comparative_Restatement_ClosingRate.json": "da298376c52cd471aec4340c2fe37931ef8c65f9ae7447a9dfbc49fc1dbaeb79",
-      "domains/ifrs-accounting/IFRS_Sec31_Hyperinflation_Indicator_Assessor.json": "9865d7293834562a448535661e37ad326903e3812a4209438563b86d242ebc29",
-      "domains/ifrs-accounting/IFRS_Sec31_NetMonetaryPosition_GainLoss_P&L.json": "07f515f1a1e0a22a495c5aa3363ed2660c3d0408f54ba1302ae47c7a6b8b4c2e",
-      "domains/ifrs-accounting/IFRS_Sec31_NonMonetaryItem_Restatement_CPI.json": "870d3f793634ebb10e344cd5066844f4db78ac8b6eb94b7bf7a0a193a4ae5636",
-      "domains/ifrs-accounting/IFRS_Sec32_AdjustingEvent_Evidence_Engine.json": "450b3a9144fad75c9336a8884885699188e916f7e4b96432a66f9994e5def4ff",
-      "domains/ifrs-accounting/IFRS_Sec32_Dividend_Declared_PostPeriod_NonLiability.json": "8b2fd19acdcdec3680bad74d517ddc8049e0dcf5d3eb28871eddc7563b5e1585",
-      "domains/ifrs-accounting/IFRS_Sec32_GoingConcern_Deterioration_Override.json": "52873805a11b94f8dc4bcda11449ecec5184360ffa0e9be8c0dd03ecdf4c7547",
-      "domains/ifrs-accounting/IFRS_Sec32_NonAdjustingEvent_Disclosure_Engine.json": "d7c45a26b7d7937bfe9eb70a8afce702548651fbd716259de100ba3ec49ed1dd",
-      "domains/ifrs-accounting/IFRS_Sec33_KeyManagement_Compensation_Aggregator.json": "17b4d6d9c15c2f0ed129eaf4b175b5048394e67b8b9c0a8177554f85d6e248fa",
-      "domains/ifrs-accounting/IFRS_Sec33_Parent_Subsidiary_Relationship_Discloser.json": "0049a7e8f53fa11332955571cc01efe57ac8124cd14ff57502f740577183af39",
-      "domains/ifrs-accounting/IFRS_Sec33_RelatedParty_Relationship_Classifier.json": "edc24a8e423258d05ec9f669badcdf37f32e0003a29081c6d5195bb80de1a960",
-      "domains/ifrs-accounting/IFRS_Sec33_RelatedParty_Transaction_Balance_Discloser.json": "4b3a79934ae83167796d36a927de69461bf32a064bb315ce637e67f5a9d7a3c6",
-      "domains/ifrs-accounting/IFRS_Sec34_AgriculturalProduce_Harvest_FairValue.json": "8000ebd23b02a989b05fe487fd45e61ea9beea06c810f737fb8960b4f5271e88",
-      "domains/ifrs-accounting/IFRS_Sec34_BiologicalAssets_CostModel_Fallback.json": "9e96990948bb99c66a45258ee6b76fd8985ccfdc37031bae939abc4999a17d39",
-      "domains/ifrs-accounting/IFRS_Sec34_BiologicalAssets_FairValue_Engine.json": "bf6b03ac1afad41ad4412b267792de65d4c9f717c0d75af1e461a9ff6645b6a5",
-      "domains/ifrs-accounting/IFRS_Sec34_Extractive_Exploration_Evaluation_Assets.json": "125509a6c9d4734c436de0c5d777d76fc89efe0dca0fe3a99d5f252375166afc",
-      "domains/ifrs-accounting/IFRS_Sec34_ServiceConcession_FinancialAsset_Model.json": "4db0007369bea924f14f90339c9fa0b7c25ddac649f8cdf26f68d6941a6cf23d",
-      "domains/ifrs-accounting/IFRS_Sec34_ServiceConcession_IntangibleAsset_Model.json": "cf34764bd5ad508a676f3145bd57f8b2938ba2161f9685c275e5f4078514d24d",
-      "domains/ifrs-accounting/IFRS_Sec35_FirstTimeAdoption_Date_OpeningBS.json": "eb45477a8c26988e0bf21f19261cac33193ba1dfb408399c2071af3b5a2772f5",
-      "domains/ifrs-accounting/IFRS_Sec35_Mandatory_Exceptions_Prohibition_Retrospective.json": "21e22b977b020cbc4c806a5f79df2b7ade30fccb0ede2b8b77e6f3f233de004d",
-      "domains/ifrs-accounting/IFRS_Sec35_Optional_Exemptions_DeemedCost_Selector.json": "fcb23c553dbcadf3283075fb198bd88202c22630864f79196f028d1a8ce52c6e",
-      "domains/ifrs-accounting/IFRS_Sec35_Reconciliation_PriorGAAP_Equity.json": "b2470c60398057a8f00433b0a51d13192e5a30cfd33d2820070fdec0d5bad9c0",
-      "domains/ifrs-accounting/IFRS_Sec35_Reconciliation_PriorGAAP_ProfitLoss.json": "340e359416216e5b4f8dfab5743304ae8eb35157ed73d900f947d29a4b4a3bf7",
-      "domains/ifrs-accounting/IFRS_SecA_EarlyAdoption_Disclosure_Enforcer.json": "54818cbc9c516201d0170e01a3705141381d0424535393d972cd03c09a3b852d",
-      "domains/ifrs-accounting/IFRS_SecA_EffectiveDate_Feb2025_Compliance_Checker.json": "ee41bf96733e335fa8e2f7ca3d44627664bc41ef65eccce5e11e70f925a463dc",
-      "domains/ifrs-accounting/IFRS_SecB_CrossStandard_Taxonomy_Integrity_Checker.json": "75e04b9cb2c89ccbbc83aa5421d31c6a5cc9eaa26958d48b697b5bcabbbcd13f",
-      "domains/ifrs-accounting/IFRS_SecB_Glossary_Term_Definition_Validator.json": "c0c74ccd9b678c6b1d4feed8f974612e0cd86ba180a3c4639ddcd8362ce28087",
-      "domains/ifrs-accounting/IFRS_SecB_STA_MemoryMap_Conflict_Resolver.json": "d522da78dda2c37edf3f4ac500820cbe4fd4542336dbe4c3ebff3d981d6ca46b"
+      "domains/ifrs-accounting/IFRS_Sec01_GeneralPurposeFS_Verifier.json": "b1002a7783d56f2d08416ad015d59186fb9a85ef9f672bca27505c2479cac9d2",
+      "domains/ifrs-accounting/IFRS_Sec01_IncidentalFiduciary_Assessor.json": "c4f3d117728bdd9846a514874f07f075af19c2ed9b53bf9d32c58a73a0c1aed9",
+      "domains/ifrs-accounting/IFRS_Sec01_PrimaryFiduciary_Evaluator.json": "c9343398c272a114c27812e01baaf7cbf6a7227f2ae357df5b493a6babde13d5",
+      "domains/ifrs-accounting/IFRS_Sec01_PublicMarket_DebtEquity_Checker.json": "d008aa80e27f4dd860a7a82b0526b1b48d2501ceab6b74ad939b2fd12d24b31f",
+      "domains/ifrs-accounting/IFRS_Sec01_SME_Eligibility_Arbiter.json": "94228bed8b5d81f2a89753abfc09d761b75c9f3a178bab084a829cb9f4a30c31",
+      "domains/ifrs-accounting/IFRS_Sec02_Asset_Recognition_Verifier.json": "d447922400d6c513eb20a162da1096c7db4aca09d57345e585e1f8fd30fcf69d",
+      "domains/ifrs-accounting/IFRS_Sec02_Expense_Recognition_Verifier.json": "b7a07a83037a87da6c63ca4ced384c650a0aa6a1ce37d320ea5067876fab2199",
+      "domains/ifrs-accounting/IFRS_Sec02_Income_Recognition_Verifier.json": "5b68a71ca48e953b229c8ee8b60e698695ff212fbf8e34a1292bbc1596871155",
+      "domains/ifrs-accounting/IFRS_Sec02_Liability_Recognition_Verifier.json": "0a06470dcd275caaf27d46736de72d4a2187cab720aec4842263fe5c7487d92d",
+      "domains/ifrs-accounting/IFRS_Sec02_Offsetting_Prohibition_Enforcer.json": "60ec65e98ba2a9c292a79bd4b41fa026f9799f23cbf3a6cf241623ace1d63aab",
+      "domains/ifrs-accounting/IFRS_Sec02_Prudence_Neutrality_Checker.json": "711341d029d0a1f4b17b816a21556d216e543f509db5cfaa787cab801502e7c6",
+      "domains/ifrs-accounting/IFRS_Sec02_SubstanceOverForm_Evaluator.json": "308b84fc5b0d40c6cc26b873d54d1e4a33ed659056fa79d51840d04318945308",
+      "domains/ifrs-accounting/IFRS_Sec02_UndueCostEffort_Assessor.json": "6c2561be6d91384eac5733e78458dbf2b955c18b5ddfeea6667258919b72df2c",
+      "domains/ifrs-accounting/IFRS_Sec03_ComparativeInfo_Enforcer.json": "bf07d6df7c9a3d08a48f7b462b5191ffa16a2b85ee6eaa5fc380dbbb029b89bf",
+      "domains/ifrs-accounting/IFRS_Sec03_Compliance_Assertion_Arbiter.json": "9548e7d61e89be22da297a121a739ee43dc4db6d771f95eb3d7511eb8bc747fe",
+      "domains/ifrs-accounting/IFRS_Sec03_Consistency_Presentation_Verifier.json": "70810c01b8b51f04f26a4411074fa243acf90d5c0ba6eb315cefc6dcdc774749",
+      "domains/ifrs-accounting/IFRS_Sec03_GoingConcern_12Mo_Assessor.json": "6fc6e7a28e32be80aefac6be326da01db1fa760183f034f2d46d334a3105fec9",
+      "domains/ifrs-accounting/IFRS_Sec03_LiquidationBasis_Trigger.json": "a35c41b318fa63796b5009366a8f0082134abb9229047f4ab8c3d28680f220e1",
+      "domains/ifrs-accounting/IFRS_Sec03_Materiality_Aggregation_Evaluator.json": "0b08fadd30b62fcb431ad3dba7eb57b8b8a9ddbdd8124c90e4eabc7946444158",
+      "domains/ifrs-accounting/IFRS_Sec04_CurrentAsset_Classifier.json": "fb04b5330338079051b70b29b561e2c6923e5292d63962d64718d7fab4f10108",
+      "domains/ifrs-accounting/IFRS_Sec04_CurrentLiability_Classifier.json": "a1fc04f76c389ed0a7b65a9a386ef457cc31e5d1fb963879201f250315502994",
+      "domains/ifrs-accounting/IFRS_Sec04_MandatoryLineItem_Completeness_Checker.json": "4082ccf6f9d1520b0acd680b9084d270c53d92815c050211209b38060233ec8b",
+      "domains/ifrs-accounting/IFRS_Sec04_NonCurrentAsset_Classifier.json": "e6080e9b8f96bce07a3ce11ebeeedcb6084996ee6321ae0fea6db67d8ebd758a",
+      "domains/ifrs-accounting/IFRS_Sec04_NonCurrentLiability_Classifier.json": "6d77bb599ee16467102b9b471c5c5883af79c926661633138219d352400db00c",
+      "domains/ifrs-accounting/IFRS_Sec04_Refinancing_Breach_Assessor.json": "b032f0ef8fe2e4ddbac6a6f293d52e11db0e56dcc5d954ba313c02e0f47a817f",
+      "domains/ifrs-accounting/IFRS_Sec05_DiscontinuedOps_Segregator.json": "878769875d2ed7141b4909dcb59086da176b438c86d8fdc5f9db6686bcb1e87c",
+      "domains/ifrs-accounting/IFRS_Sec05_Expense_Nature_vs_Function_Classifier.json": "3e099c02a95180f65912a84780558c9c3df222ab5fed50ca93a8641135618aab",
+      "domains/ifrs-accounting/IFRS_Sec05_OCI_NonReclassifiable_Tracker.json": "083d9ab12319ea1e6fb3b3d63b9b867d91a302033ee695cb848a50f12a543ae4",
+      "domains/ifrs-accounting/IFRS_Sec05_OCI_Reclassifiable_Tracker.json": "6b86eba452bc00e094645a96416c3216e24e8e79668c5a4742a9f421bc3e0804",
+      "domains/ifrs-accounting/IFRS_Sec05_Single_vs_TwoStatement_Selector.json": "984658e1eafdd082f8dc18a5f7b924eff12f138a43f9d8d01d665b468e9c6f40",
+      "domains/ifrs-accounting/IFRS_Sec06_Dividend_Distribution_Validator.json": "024887d7c000fdce100945c2f39581e088bb48288ae01655b202441e04d0f90d",
+      "domains/ifrs-accounting/IFRS_Sec06_OCI_Reserve_Reconciliation_Engine.json": "ec2f51a6091e5b6392f8776e58b207c771ddb79414aa0eade941843b45452093",
+      "domains/ifrs-accounting/IFRS_Sec06_RetainedEarnings_Reconciliation_Engine.json": "bb846e94b4ff76b4b8e5bb14e87cb61351a3c0c8dfc0027d8ebcd620538aa794",
+      "domains/ifrs-accounting/IFRS_Sec06_ShareCapital_Reconciliation_Engine.json": "4c06125c1c2538d45e035901708cd8b69f84caec82430a741e99a21374613709",
+      "domains/ifrs-accounting/IFRS_Sec07_FinancingCashFlow_Classifier.json": "c29bbb6b91207a7e20da7115eae672d52c28a1093127b2c35c05cb208b24e3fa",
+      "domains/ifrs-accounting/IFRS_Sec07_ForeignCurrency_CashFlow_Translator.json": "6ef288f5628a46c4a783ed3401e4425733ff048bc6f64e722d591af1e467af89",
+      "domains/ifrs-accounting/IFRS_Sec07_InvestingCashFlow_Classifier.json": "866c8623560ed850ddcf8e9072dcb341b8ac0bee21d77232df4822e2d660c5e8",
+      "domains/ifrs-accounting/IFRS_Sec07_NonCash_Transaction_Discloser.json": "80c5f28f84312e48420b6ea97f6fff3b0fdd06284c1cbc1e7284668947b44516",
+      "domains/ifrs-accounting/IFRS_Sec07_OperatingCashFlow_DirectMethod_Engine.json": "a2312cd633bf79ddfbdeb02877aef38a38eab668e57bbf2fbf56bfbe2f80f863",
+      "domains/ifrs-accounting/IFRS_Sec07_OperatingCashFlow_IndirectMethod_Engine.json": "1524873d4ac28c8993d6b9506d9718eed1909b236adab590272ec955a3f57f16",
+      "domains/ifrs-accounting/IFRS_Sec08_AccountingPolicy_Disclosure_Checker.json": "2d36f99e8705dfa88e3338f1a2c93438fdaa01553b6ab82ad9ddec766a1211cb",
+      "domains/ifrs-accounting/IFRS_Sec08_CapitalManagement_Disclosure_Verifier.json": "e0c9e9a627e8d3846290bc96fd3f85a64aa53775c059275ca11a085680f9efd0",
+      "domains/ifrs-accounting/IFRS_Sec08_Judgments_Uncertainty_Tracker.json": "fd115fc82b5f300bdfe9f31e7f51e485eb789ee0032cb4315b2b7fb4855d1075",
+      "domains/ifrs-accounting/IFRS_Sec08_NoteStructure_CrossRef_Verifier.json": "84a9d77033204b3da4daa6f8b48661c7a7b0839da7b826c365faa31dba869f6d",
+      "domains/ifrs-accounting/IFRS_Sec09_Control_Power_Assessment_Engine.json": "1e99f8e9b388528141515a2dd25cc374c98507fce288f22868900f8832b02fb6",
+      "domains/ifrs-accounting/IFRS_Sec09_Intercompany_Elimination_Engine.json": "dedc45c59e3c8943d1ac94400d2f7be3823242fb03e33dd35d0255432ed5820f",
+      "domains/ifrs-accounting/IFRS_Sec09_LossOfControl_Disposal_Engine.json": "d50e11fb71184a4a46197100ffbd0a975582210382cef32c13e0e208796ff912",
+      "domains/ifrs-accounting/IFRS_Sec09_NCI_ProportionateShare_Calculator.json": "a95ee5951a807dd4aa7e28780f60b947384b70a77c220bb7fe91cdddb8c6db31",
+      "domains/ifrs-accounting/IFRS_Sec09_SeparateFS_Cost_vs_FairValue_Selector.json": "1aad2ab5f65719ef65f2ec545e107ec96bd97707bedf5b50d23944c0527f1fab",
+      "domains/ifrs-accounting/IFRS_Sec09_UniformAccountingPolicies_Enforcer.json": "5d155e85d1f57eec00f163ba64838261cbed958857827edec3df0249ce5728fe",
+      "domains/ifrs-accounting/IFRS_Sec09_VariableReturns_Exposure_Assessor.json": "6c3a0feb27cb4a5d651c4ea7f68151d4506a31414afdd4fccba1367164198862",
+      "domains/ifrs-accounting/IFRS_Sec10_AccountingPolicy_Hierarchy_Selector.json": "107719613c9ed864e91106460c3b65674e4351e320b299ec00f0510843a1b17b",
+      "domains/ifrs-accounting/IFRS_Sec10_Impracticability_Exemption_Assessor.json": "f9e991024b08f0d8357bba422e90bea1e50b6833be2c23a4977fcdceba77eabb",
+      "domains/ifrs-accounting/IFRS_Sec10_PriorPeriodError_Restatement_Engine.json": "3be550e4b5e6a682c8f916ad610853a5390960d6add6641e551e768d4be7e169",
+      "domains/ifrs-accounting/IFRS_Sec10_Prospective_EstimateChange_Engine.json": "f78a0fae04c22eac94903ba3eed61242d4206d3b7c565974c1d3502e881c8990",
+      "domains/ifrs-accounting/IFRS_Sec10_Retrospective_PolicyChange_Engine.json": "16a567580ceb461d628e1a131d21abde4c73cd827cb7be37a4f31300823efb95",
+      "domains/ifrs-accounting/IFRS_Sec11_BasicDebt_AmortisedCost_Engine.json": "66f07aa73efa2006e6f1ca1f43be8cee404bfabfa69e6c0d2e661722bcfd6d2f",
+      "domains/ifrs-accounting/IFRS_Sec11_Derecognition_FinancialAsset_PassThrough.json": "3d5e23b88b28ff684d38c7fd877a6e9e5411b9c5ca0d89985360289a21a23bdc",
+      "domains/ifrs-accounting/IFRS_Sec11_Derecognition_FinancialLiability_Extinguisher.json": "9a6ffb19228783fa09310ea40fb2902cec43ea45702205d4dca848e2337d4412",
+      "domains/ifrs-accounting/IFRS_Sec11_EffectiveInterestMethod_Calculator.json": "429bb1769bea40332e6d7805f429126cf2528c621115e900333da3ace59804a1",
+      "domains/ifrs-accounting/IFRS_Sec11_EquityInvestment_Cost_vs_FV_Selector.json": "0e01744e02c544d2f98684e98f25d608827cae57bb98960afb91acc6ec0353e2",
+      "domains/ifrs-accounting/IFRS_Sec11_FairValueOption_Disqualification_Enforcer.json": "2b23396a0aff56184cf2735fad22bdbf32c4b700160139fc0c8baaa6d6157f4a",
+      "domains/ifrs-accounting/IFRS_Sec11_FinancialLiability_AmortisedCost_Engine.json": "ab47d403b8055ed56b023ced2b8fbb414ba68a03dbc6b9cdefa38b72aeac9807",
+      "domains/ifrs-accounting/IFRS_Sec11_Impairment_IncurredLoss_Evaluator.json": "dafd2e0663ea61a6d3a97052f3e08f90e5dd6a88b5a505181efe987cdbb4baa0",
+      "domains/ifrs-accounting/IFRS_Sec11_Impairment_Reversal_Engine.json": "8cb5647fb66585da302c0fa6743448f45340aad0ecec09d8b8ee3564b3f01ffa",
+      "domains/ifrs-accounting/IFRS_Sec11_Modification_DebtTerms_Assessor.json": "200d3d73663673e1b2c7f930d38c680a679f6db3bee1a5d021df77b93cca2496",
+      "domains/ifrs-accounting/IFRS_Sec11_SPPI_CashFlow_Classifier.json": "74795bd3b6b913c79ffaa25a2d36c586dfa25e37ebe270378b2698d791278d9f",
+      "domains/ifrs-accounting/IFRS_Sec11_TradeReceivable_Factoring_Derecognizer.json": "f253e915d828f256b45d852f9c73c137a131da2732cbfc7c199504d7b5b968b1",
+      "domains/ifrs-accounting/IFRS_Sec12_BidAsk_Spread_Adjuster.json": "2cb99e21e930284e58f2f6a9f01ea1da6be2e411aa5dac6fa3d370e31be8f346",
+      "domains/ifrs-accounting/IFRS_Sec12_CashFlowHedge_OCI_Engine.json": "664056b6da26d4c8c6212a121b7d3758cf7562c8e6d7f6827f9bc42d9f9d7712",
+      "domains/ifrs-accounting/IFRS_Sec12_FVTPL_Derivative_Valuation_Engine.json": "8bc31f416c23d1fcc78646a803fbac2d59786fac77656eea692cc9df612b880d",
+      "domains/ifrs-accounting/IFRS_Sec12_HedgeAccounting_Eligibility_Assessor.json": "14ed8ee9b198cd4e9da35701ee3e07e73fd0d6ec16e869ff83d63d46105f91c1",
+      "domains/ifrs-accounting/IFRS_Sec12_HedgeEffectiveness_Tester.json": "d3f69289eb577da7f9c1eb06d8e370386eaa1f16373a1b6164026b9fbfc981fb",
+      "domains/ifrs-accounting/IFRS_Sec12_HedgeIneffectiveness_P&L_Engine.json": "e54f988f0b2788f98dfe50ee446cae6a2eba3c711247a990cefc7be2f172adde",
+      "domains/ifrs-accounting/IFRS_Sec12_Level1_ActiveMarket_Price_Verifier.json": "6526fe44ae096121ffd56b9d153d8a044b35105e005860568bc7b6623f9c83bc",
+      "domains/ifrs-accounting/IFRS_Sec12_Level2_ObservableInput_Mapper.json": "d7ddbbac42655a07821d857ea4e136f0dd934cde8887d8177336a71d3212169c",
+      "domains/ifrs-accounting/IFRS_Sec12_Level3_Unobservable_Valuation_Engine.json": "ae4a7f0207cc52cbe96b16f274e3e1a00519b8c470eb124e51043060da647975",
+      "domains/ifrs-accounting/IFRS_Sec12_ValuationTechnique_Consistency_Checker.json": "40a8ad123e85441a179f3fc7d8af2c30a5d68d66b9397e3048a5e4012309fad2",
+      "domains/ifrs-accounting/IFRS_Sec13_CostOfConversion_Allocation_Engine.json": "45b405a49e5f83218e95bdc325999f73af0e4078747be150e5d40c9bf4d67603",
+      "domains/ifrs-accounting/IFRS_Sec13_CostOfPurchase_Inclusion_Engine.json": "e6f3f3e8d9eabda303e56e56bb1c2fed2ad8c8c8479da85ce9ff159f92d57dd7",
+      "domains/ifrs-accounting/IFRS_Sec13_FIFO_vs_WeightedAverage_CostFormula.json": "ee2aebfb02db498c06a65261ef2fdadac1644789437a12ef0415f9cd8ba92236",
+      "domains/ifrs-accounting/IFRS_Sec13_NetRealisableValue_NRV_Tester.json": "34e884134363cc4c85a3831d9b645abb3a67d8a6c328b028eb90c5950325e044",
+      "domains/ifrs-accounting/IFRS_Sec13_WriteDown_Expense_Engine.json": "ccc31f051c76781b788de3c993f9a789feb731e5c849a2f599d394289050bb40",
+      "domains/ifrs-accounting/IFRS_Sec13_WriteDown_Reversal_Engine.json": "e6db7609fe6a9f98cf676f6b4777bb9cc5ed79220648118d9acdb80c90410fe4",
+      "domains/ifrs-accounting/IFRS_Sec14_Associate_Impairment_Tester.json": "57c1edb1573e5a3704b30884b71b711ded4e4d12e4b7e477ee67633c58b2d55c",
+      "domains/ifrs-accounting/IFRS_Sec14_Cost_vs_FairValue_AlternateModel_Selector.json": "f8582b0900d22dd3f93eb6066a5c6a6066550bac7fed29e49c75538b411866ab",
+      "domains/ifrs-accounting/IFRS_Sec14_EquityMethod_InitialCost_Engine.json": "c1f121cfa5112b9b03742cb8d0597ef80e81a922cc39100f41046c598b854dee",
+      "domains/ifrs-accounting/IFRS_Sec14_EquityMethod_PostAcquisition_Share_P&L.json": "5fe5c328b749e97b1dcbd99f45bbe9b180afb51f07656203d2f4731e9b29718f",
+      "domains/ifrs-accounting/IFRS_Sec14_SignificantInfluence_Presumption_Assessor.json": "32bebb8014c50c45300e8a7665b008f83900013af90530cea97bd1f0b128d3fe",
+      "domains/ifrs-accounting/IFRS_Sec15_JointControl_Contractual_Assessor.json": "e079821863a4ac653aa624975299d0049fa72075061b544e7d6e369ef5c73108",
+      "domains/ifrs-accounting/IFRS_Sec15_JointOperation_AssetLiab_Proportionator.json": "6b9c6e00196593fadb6cd6aa2bce2a3dd7aab323c52689a7b92e57d1a6eb07a3",
+      "domains/ifrs-accounting/IFRS_Sec15_JointVenture_CostModel_Engine.json": "3778ecdae02d7dc02be7720384d29381d228aea5c07965dfdcad8f69e8905095",
+      "domains/ifrs-accounting/IFRS_Sec15_JointVenture_EquityMethod_Engine.json": "e60ae4ce91137e3bf1d9400cc9e20cbbd10fdde726092e27aa651cee74a04522",
+      "domains/ifrs-accounting/IFRS_Sec15_JointVenture_FairValueModel_Engine.json": "4be4cbbd4f459157197ee7c88705dbb8e52d55d63f74902253053c641fdaa688",
+      "domains/ifrs-accounting/IFRS_Sec16_CostModel_FallBack_Engine.json": "2293b21e899d7af0e4cbdbd6bc8b05d137bfc0769b3bfda991aec1fb2d04c553",
+      "domains/ifrs-accounting/IFRS_Sec16_Disposal_GainLoss_Calculator.json": "45bd7fece5c1d0aa107742de93676a88ad10a131b5b89771eaac7ce16c0c11fd",
+      "domains/ifrs-accounting/IFRS_Sec16_Eligibility_Rental_CapitalAppreciation.json": "eaa4930bd7d4e5e2ba324ec0836741da85b5592c7f7fe7f7e63824a2a9d6fbd6",
+      "domains/ifrs-accounting/IFRS_Sec16_FairValueModel_P&L_Engine.json": "15fc79294dde8aefaeb2261187a54b033b80de1a39e0bf31dabe9aa5f609960a",
+      "domains/ifrs-accounting/IFRS_Sec16_Transfer_Property_Classification_Engine.json": "5b835065be033d27794333c0a5568aa3eb2dd7e8c1c740b8129493711c3ac480",
+      "domains/ifrs-accounting/IFRS_Sec17_ComponentDepreciation_Splitter.json": "c5f963410c5b32b19d0ca30916d4da8696a95bf42098660689c3f724a63ea9eb",
+      "domains/ifrs-accounting/IFRS_Sec17_CostModel_Depreciation_Engine.json": "194963b06559433970de86fd7eee42d3ef7858950bb081c41de0afd0a17a2c57",
+      "domains/ifrs-accounting/IFRS_Sec17_Derecognition_Disposal_GainLoss.json": "d0e3d7207b4744ff7400c5937bb3e06d85250f6cb994386d243492c665b27932",
+      "domains/ifrs-accounting/IFRS_Sec17_Dismantling_Decommissioning_Provision_Init.json": "3d61e6f9f79f2d0576d17b4521913b4407dc85ea265ac77594c760ec03bac8f6",
+      "domains/ifrs-accounting/IFRS_Sec17_Impairment_CrossLink_Engine.json": "ae2a136dc388ff712c55f5e4e4ac228c02e01030b6c117e20b4d5c3e133f5e4e",
+      "domains/ifrs-accounting/IFRS_Sec17_InitialCost_Recognition_Engine.json": "e328dc36fbed82a0d5792b14d3f1136a3a89b5964fc75eabf2c7f3155b1c8852",
+      "domains/ifrs-accounting/IFRS_Sec17_RevaluationModel_Surplus_OCI_Engine.json": "7e840e0bcb8ff0d1413c5dc8b208ec754f790ba2600b7fad2c090d49f96ee58d",
+      "domains/ifrs-accounting/IFRS_Sec17_UsefulLife_ResidualValue_AnnualReview.json": "555dff35205c69b71cd68283756cb02cf184e8f531d638acec82542adc71294c",
+      "domains/ifrs-accounting/IFRS_Sec18_Derecognition_Disposal_Engine.json": "47bc7f8b97f274fd465ec8010c08b4337d47727827046a887712155292fd2c71",
+      "domains/ifrs-accounting/IFRS_Sec18_FiniteLife_Amortisation_Engine.json": "c1bd953c04ba5cee143eded430a5859417405bc6c9c58e64969a98c02cb78b4a",
+      "domains/ifrs-accounting/IFRS_Sec18_Identifiability_Control_FutureBenefits.json": "14b19cb038a2c42ecad4c8607b914c9b0a0e42c4ee805b0f163a97a7a0bbecc7",
+      "domains/ifrs-accounting/IFRS_Sec18_Impairment_Annual_Tester.json": "8dc6fe55bcb12db91fe9a8a8bebad5b141561ca4cbf5877dbca88a037566069c",
+      "domains/ifrs-accounting/IFRS_Sec18_IndefiniteLife_Rebuttable_Presumption.json": "b4c9191dd20e3e38133e939efa41cb110a9658ceb9216069eec0f83539bde4e9",
+      "domains/ifrs-accounting/IFRS_Sec18_Internal_RD_Expense_Mandatory_Enforcer.json": "f5f44e3556980168de50396bdefdf9bdf8120c197954b486e5554a51a676c783",
+      "domains/ifrs-accounting/IFRS_Sec18_SeparateAcquisition_Cost_Engine.json": "bf2a439d0589b7fd563089a46a886c5a5fec22c418c906505106bcff8b836dba",
+      "domains/ifrs-accounting/IFRS_Sec19_Acquirer_Identification_Engine.json": "d5c4786a7984709a5d9e1bceb17f089b3e2ed4b8d92eec1dfcef5c2c907f13ee",
+      "domains/ifrs-accounting/IFRS_Sec19_AcquisitionDate_ControlTransfer.json": "7de1fc81059d007c3a1126329cd5c44f0a4bef385f28eb9bdb6c0c5d50d501ac",
+      "domains/ifrs-accounting/IFRS_Sec19_BargainPurchase_NegativeGoodwill_P&L.json": "f69051723cd97210a2060cfaf82a39cf525e8363fac49ccbcda5b349d393a8b8",
+      "domains/ifrs-accounting/IFRS_Sec19_ConsiderationTransferred_FairValue.json": "f2b6ef5654308faca286b6cbf7e8c6bff198ae228b4aa13346b61cf37f9becfc",
+      "domains/ifrs-accounting/IFRS_Sec19_Goodwill_Amortisation_UsefulLife_Engine.json": "b87b2433960264919dfa7f2ee0d0e33608ada216d2dc793c571afd699028f874",
+      "domains/ifrs-accounting/IFRS_Sec19_Goodwill_CGU_Allocation_Impairment.json": "fd2236e60321b992b757727ec0d0f143c032995018431ae01e465cb25cddd923",
+      "domains/ifrs-accounting/IFRS_Sec19_Goodwill_Calculation_Engine.json": "61c7ac5ac459fa629881248cdcd2d3dac6fd4ed2c3830cca3406b0ec234205bb",
+      "domains/ifrs-accounting/IFRS_Sec19_IdentifiableAssets_Liabilities_Acquired.json": "3a90089b0140432cbc208ffc4d5a5eecc8f7d8b8ac366c44c940815a8589dad3",
+      "domains/ifrs-accounting/IFRS_Sec20_BargainPurchaseOption_Evaluator.json": "2059791a37b84ae584ee5dbcb7b63db9fb4f979bf989da4a017d7d75dff609d7",
+      "domains/ifrs-accounting/IFRS_Sec20_FinanceLease_Liability_Amortizer.json": "9f73fd0cb7499d88c6feda9aad502597cf1c95234554eca23f311d0e96a361be",
+      "domains/ifrs-accounting/IFRS_Sec20_Lease_Contract_Definition_Checker.json": "66ff2a3d5ace26bc090a581ebcf1fe34ad605389ed376559532a939e7bcebb2d",
+      "domains/ifrs-accounting/IFRS_Sec20_MajorLife_UsefulLife_Ratio_Tester.json": "b5115ce7db9f8f7f87b629bead8507583c57e23ee97e55a13166f60c8cbd9453",
+      "domains/ifrs-accounting/IFRS_Sec20_OperatingLease_StraightLine_Engine.json": "e76b32b7d6ed25cdbc80c6e977b87e4acc7117331ec7ae88e653522962a6d70d",
+      "domains/ifrs-accounting/IFRS_Sec20_OwnershipTransfer_Criteria_Evaluator.json": "be3fdb3ea2144ea0ce59d04c1df703da0e410f36986c3b2f854a027798cd0d0a",
+      "domains/ifrs-accounting/IFRS_Sec20_PV_MinLeasePayments_Ratio_Tester.json": "912d7fb69f0aaf89448f625e901d06f0234023c4ece8039123aa8911e2c96451",
+      "domains/ifrs-accounting/IFRS_Sec20_ROU_Asset_InitialMeasurement_Engine.json": "f743d19820f0d68485802db453b76827edcb3bc93fdcad7f82ca0f36d380336c",
+      "domains/ifrs-accounting/IFRS_Sec20_SpecialisedAsset_Classification_Tester.json": "73915572e8079afb3f465e50359d47b0824846ca7aaafb8ea3648bd25e238735",
+      "domains/ifrs-accounting/IFRS_Sec21_ContingentLiability_Asset_Discloser.json": "cc355054ddd5af80bb31ffda2a6569067e30c2dddc20b7087daac8b5ac2db568",
+      "domains/ifrs-accounting/IFRS_Sec21_OnerousContract_Provision_Engine.json": "9a392071ebb5a561997344679fa91d10e076ab924efc7b1fa9bb83753eb17fbc",
+      "domains/ifrs-accounting/IFRS_Sec21_PresentObligation_PastEvent_Verifier.json": "93410431c1860fe5b88bab8aec90bbb7e39ca29e40c8ef27eb69dc535603cf4c",
+      "domains/ifrs-accounting/IFRS_Sec21_ProbableOutflow_Threshold_Tester.json": "ef6693403220211a53e57893ae2ac7df17d85a6bcd14263c9b57a7ad842edc76",
+      "domains/ifrs-accounting/IFRS_Sec21_ReliableEstimate_Measurement_Engine.json": "98db164801c783a7a52c02727949754120c19d016518f825dddfea1c2b541929",
+      "domains/ifrs-accounting/IFRS_Sec21_Restructuring_Provision_Gatekeeper.json": "567476dc5f790a8ee41d8c307f4e0867da9c09eb39c333997fafdf72ab179019",
+      "domains/ifrs-accounting/IFRS_Sec22_CompoundInstrument_SplitAccounting.json": "d001000910d365e2e88c872f86814be6e01c491104b31851a71e0edfbe028fbf",
+      "domains/ifrs-accounting/IFRS_Sec22_ExtinguishingLiability_EquityInstruments.json": "33cda39bc5a6072c8c3e8350a4581934b5102c53557a00fbafcd12d14cdc8ba0",
+      "domains/ifrs-accounting/IFRS_Sec22_FinancialLiability_vs_Equity_Classifier.json": "8846fbf348f8967f19617f2b0d6875948d22a1cb0ea12a2d02244eb94afadab9",
+      "domains/ifrs-accounting/IFRS_Sec22_NonCash_Distribution_EquityHolders.json": "0926f41308125f2a2afae8aefd0e083f233aa43cae9f2376bb36f0dc13a08eea",
+      "domains/ifrs-accounting/IFRS_Sec22_PuttableInstrument_EquityClassification.json": "1dea2d918dd961253c0dabd28753eeee35bdae5b525610ae33c8b15a858a675e",
+      "domains/ifrs-accounting/IFRS_Sec22_ShareIssuance_Cost_Deduction_Engine.json": "daa9ef52c5eefb6b43406f9e287afd5852b66f9a57723a3eaed07187414cc73e",
+      "domains/ifrs-accounting/IFRS_Sec22_TreasuryShares_Repurchase_Deduction.json": "2aa99d76179523fad9343f288ebff2c7d552efe8089be32384082c282e871932",
+      "domains/ifrs-accounting/IFRS_Sec23_ContractAsset_ContractLiability_Tracker.json": "f35cc4ecd28af32746ae58ad82c04e23741a414132d764fe914177d94f408636",
+      "domains/ifrs-accounting/IFRS_Sec23_ContractCriteria_Validation_Engine.json": "9b4bb78657fb25103ee28c7eb36d388a185ce923c9fb5cfa24b76499642b34d2",
+      "domains/ifrs-accounting/IFRS_Sec23_IncrementalCosts_ObtainingContract.json": "12422169ec0f6747279a50d4ebb636739de737515ec7415ecb2be13f4bf440c9",
+      "domains/ifrs-accounting/IFRS_Sec23_OverTime_Progress_InputOutput_Engine.json": "861a06dd5d006b676ba3c576e714dc90ac19adf8fcb2e2ff2de671d143ba6972",
+      "domains/ifrs-accounting/IFRS_Sec23_PerformanceObligation_Identification.json": "cc241c1e0172d8ef3c28de78871dac52adfe2cbac5a2e8662d305d6a2a12ed2a",
+      "domains/ifrs-accounting/IFRS_Sec23_PointInTime_ControlTransfer_Tester.json": "fbad44c21187fcf731e2705b3b4ff262370f184ef19f550c26ff32c4f347fcf4",
+      "domains/ifrs-accounting/IFRS_Sec23_SignificantFinancingComponent_Adjuster.json": "b2db6eca1f69a37d81493a97e35bca550d7cea6a5ac3f02dde70df4924ec5013",
+      "domains/ifrs-accounting/IFRS_Sec23_StandAlone_Price_Allocation_Engine.json": "d575580f8b51d74507494409892843f7223dd6912a7ed504b5ab433a9aaff5c7",
+      "domains/ifrs-accounting/IFRS_Sec23_TransactionPrice_Determination_Engine.json": "1d4b0661f6fd4d7d86b9829c19397ccb0d7c9a44a4c2414a1499acfbd114165f",
+      "domains/ifrs-accounting/IFRS_Sec23_VariableConsideration_Constraint_Tester.json": "7a75754ea5570b513d13a2a0a7429364858a3a723f1c68afd813a112815c13f7",
+      "domains/ifrs-accounting/IFRS_Sec24_ConditionalGrant_DeferredIncome_Engine.json": "3bf856db781e8d07a422128b39349ff9572917bd844b7edc5d1e307a5bdf494b",
+      "domains/ifrs-accounting/IFRS_Sec24_NonMonetaryGrant_FairValue_Engine.json": "70418584c429c6e5e56f35fb9b0e642f04d3421e6bc7a8b590a170445168157c",
+      "domains/ifrs-accounting/IFRS_Sec24_Recognition_Conditions_Satisfied.json": "69949b38acae6363fa839846400692063a3408bc32008e0418292609b334ca46",
+      "domains/ifrs-accounting/IFRS_Sec24_UnconditionalGrant_ImmediateIncome.json": "14034a03b613986eacd1a2924e569ae8bbe821d9412dc775e3bce0973e71ec13",
+      "domains/ifrs-accounting/IFRS_Sec25_Capitalization_Prohibition_Auditor.json": "42c1b2b5b96efc26c871efdc66395bbfd10d60198d2239b9bcebc6162cbcb8d7",
+      "domains/ifrs-accounting/IFRS_Sec25_FinancingCost_P&L_Calculator.json": "babf67d6f2a70d8f2a193e12931562ca756eec00ba6a8398dc461656452a617c",
+      "domains/ifrs-accounting/IFRS_Sec25_ImmediateExpense_Mandatory_Enforcer.json": "399474d7d2ecf76017ab23496fa33a8cbe07a306cbe9c6f40535f082dea94e0a",
+      "domains/ifrs-accounting/IFRS_Sec26_Cancellation_Settlement_Engine.json": "48aee6cd1ecdb80da08c767bdcb252bf0ae4ac54b1a75be4493d75a33db6935d",
+      "domains/ifrs-accounting/IFRS_Sec26_CashSettled_Liability_Revaluation.json": "71f5cf7096d70f5c5730e83a6fbb7150dcbd728cf6dbf29dd8addbb6f8b4c827",
+      "domains/ifrs-accounting/IFRS_Sec26_EquitySettled_GrantDate_FairValue.json": "86354481cffa2e9f2c2527a9ba4812d23010cf8dde055f3bd588f06b88bd4ad3",
+      "domains/ifrs-accounting/IFRS_Sec26_Group_ShareBasedPayment_Allocation.json": "7fd687f6bfed07f8582f6b29f8b3b5e119d14d1fb74b202e31380e17d8b259b6",
+      "domains/ifrs-accounting/IFRS_Sec26_Modification_GrantTerms_Assessor.json": "8bd02beb00b046bc9854676ba1c649547461eb7d8a640f1ef04f36409070492a",
+      "domains/ifrs-accounting/IFRS_Sec26_VestingConditions_Service_Performance.json": "1659400be48faa1ff5ed641c7fdff1b0ca6c79d69b010fdacaf650911a460209",
+      "domains/ifrs-accounting/IFRS_Sec27_CashGeneratingUnit_CGU_Loss_ProRata.json": "f1d0eb46cdc5db855527bf8d528fb869741155630b65bf2121dcd07c8cc34597",
+      "domains/ifrs-accounting/IFRS_Sec27_FairValueLessCostsToSell_Estimator.json": "29fc94d8460e04840389f293b78cc00089e8e97da2e35d8dd3ceb4f21ee293a7",
+      "domains/ifrs-accounting/IFRS_Sec27_ImpairmentLoss_P&L_Allocation_Engine.json": "6f0e54da343069dd67d8d3e65457a2d6144059e9a7b7f23241137d93d78bff8f",
+      "domains/ifrs-accounting/IFRS_Sec27_ImpairmentReversal_Cap_HistoricalCost.json": "53a769de904b8c5ab7985c152e22f054d98614b6d8454524ebe30c5f0333e2c9",
+      "domains/ifrs-accounting/IFRS_Sec27_Inventory_NRV_Impairment_Engine.json": "a2f75290c75f7007a987b93ce1589df74f2acbe7f551b81d20d100bb29310ff6",
+      "domains/ifrs-accounting/IFRS_Sec27_NonCurrentAsset_Impairment_Indicator.json": "c01577d5b6fb996cbfd8b991656a7f4d52f1bc611c49f42765a87b7273c1b47a",
+      "domains/ifrs-accounting/IFRS_Sec27_RecoverableAmount_HigherOf_Selector.json": "47c81e8a8e15570c7e072eda1320fa45192847f2345bfa2b67b07681d48c8078",
+      "domains/ifrs-accounting/IFRS_Sec27_ValueInUse_DiscountedCashFlow_Engine.json": "f516e7e943fdba893350f6f0b6741904fe00b1f37ed6f89cd1201ecb435fed1a",
+      "domains/ifrs-accounting/IFRS_Sec28_Actuarial_GainsLosses_OCI_Engine.json": "1c6994947e859821c3eb2c16e7009eeee971e3b469b5e1347800fb26eb96af55",
+      "domains/ifrs-accounting/IFRS_Sec28_DefinedBenefit_DBO_Actuarial_Engine.json": "bd8e5ae68611cd786cb771360efb3fbc50f8802335770abe94c333bf9eaa5f72",
+      "domains/ifrs-accounting/IFRS_Sec28_DefinedBenefit_NetLiability_AssetCeiling.json": "60861bf5150e571c9577f8812735126f9dc02b3580d49def10dba4cea0d18861",
+      "domains/ifrs-accounting/IFRS_Sec28_DefinedContribution_Expense_Engine.json": "39e9ac1456e2526ccf672b6ab568c2f5114587e707cf43b1e698afefb919de29",
+      "domains/ifrs-accounting/IFRS_Sec28_OtherLongTerm_Benefits_Engine.json": "b7e378fc5b360ffd8a87dd87ddedbf834bfc9a1a8f0efed0e12179448a22c05f",
+      "domains/ifrs-accounting/IFRS_Sec28_PlanAssets_FairValue_Reconciliation.json": "28b5cc719c31c3fdc28c12f0251b3211756f509e01d123bce3a9306f1b0a9111",
+      "domains/ifrs-accounting/IFRS_Sec28_ShortTerm_EmployeeBenefits_Accrual.json": "5c700812df6bfe442872e51ef3f47e063678cf3bb19740f59891bf43b6e74e9b",
+      "domains/ifrs-accounting/IFRS_Sec28_TerminationBenefits_Provision_Engine.json": "2e23286db4e7f4af14b84153c4c0221ef23c6fea67b550de54f559a98933dfc8",
+      "domains/ifrs-accounting/IFRS_Sec29_CurrentTax_Liability_Asset_Engine.json": "dae7883a83d4f51964668b0b559c2fab7240970f473173837f17b86f7933d5c8",
+      "domains/ifrs-accounting/IFRS_Sec29_Current_DeferredTax_P&L_OCI_Split.json": "df5492fb6caa37832e80c87fed9b9a1d422d2eb1334cb06e6eee6110517241e4",
+      "domains/ifrs-accounting/IFRS_Sec29_DTA_ValuationAllowance_Probability.json": "ceae0b0783614145aa4e448f1a38056beddc67d923be7b24a1900d05aa3f6096",
+      "domains/ifrs-accounting/IFRS_Sec29_Deductible_TemporaryDifference_DTA_Engine.json": "70054177d97c97e0e17c6c9fcb36758e394013493cc6390fd5d12ac050c74eb6",
+      "domains/ifrs-accounting/IFRS_Sec29_OECD_PillarTwo_Exception_Enforcer.json": "6a8a0e9f8c5b9f268c2bb35ef7d9f70c72a768e7fa347baa25bf9da033207276",
+      "domains/ifrs-accounting/IFRS_Sec29_TaxBase_Asset_Liability_Calculator.json": "6314f37bca5a6514d17d90dff32d4579069f066742656789c1733ed87246464b",
+      "domains/ifrs-accounting/IFRS_Sec29_TaxRate_Enacted_SubstantiallyEnacted.json": "fc7861a17d0b905331e08f96002d642b696e505b013a3266d4991a42d44d3886",
+      "domains/ifrs-accounting/IFRS_Sec29_Taxable_TemporaryDifference_DTL_Engine.json": "ec0ba9e42b150c867b57d67ec1b8660a0b44d531a21d48fa98de91ffb69e3dab",
+      "domains/ifrs-accounting/IFRS_Sec30_CTA_CumulativeTranslationReserve_OCI.json": "239d315a890f22ee25da994aec5bd9c4ddc52902f948a2e4d8f49d602c2e1121",
+      "domains/ifrs-accounting/IFRS_Sec30_ForeignCurrency_Transaction_SpotRate.json": "1e10cb2c979777c1447fbd8f530e56fb43383c283b338ed354c562ad827ad25d",
+      "domains/ifrs-accounting/IFRS_Sec30_FunctionalCurrency_PrimaryIndicators.json": "31c4bf1d08998223076436d13af415c615a68bce6bdee9a02b95a5094123948f",
+      "domains/ifrs-accounting/IFRS_Sec30_Monetary_Item_ClosingRate_Revaluation.json": "a04e6baa43cd25b1a8bf2d83ddcae9d5441d48ff817a021d1c8b12ff991cd12b",
+      "domains/ifrs-accounting/IFRS_Sec30_NonMonetary_Item_HistoricalRate_Enforcer.json": "943d1e7d4d52fb69d5c158852adac499e845e11bc6a7cd1614ba31d5e456434f",
+      "domains/ifrs-accounting/IFRS_Sec30_PresentationCurrency_Translation_Engine.json": "3147e950b213b8e4a8c9b5bdee196f0f3b585db493e042ae6b4448e78265cc29",
+      "domains/ifrs-accounting/IFRS_Sec31_Comparative_Restatement_ClosingRate.json": "1ea92eae24bdb4d8b592d8f59f34bd78fdbce0877a55d64220d3af20bc18f0b4",
+      "domains/ifrs-accounting/IFRS_Sec31_Hyperinflation_Indicator_Assessor.json": "7a7aa48d7847a911583767bb8bfa40bd87457297870e146dec0110d80a3d7e8d",
+      "domains/ifrs-accounting/IFRS_Sec31_NetMonetaryPosition_GainLoss_P&L.json": "82f4639cd87ddcb96baacb7f4b896ffbe2766fc1c06e92ec0977b467614bf094",
+      "domains/ifrs-accounting/IFRS_Sec31_NonMonetaryItem_Restatement_CPI.json": "403e1722b0185a872efcf3a1e7320be6db333f6edad6f5558190db90cd8d38fd",
+      "domains/ifrs-accounting/IFRS_Sec32_AdjustingEvent_Evidence_Engine.json": "88489297473c9996af205f9e4628dfe94f2227e760c1ae30402f60b255f6882e",
+      "domains/ifrs-accounting/IFRS_Sec32_Dividend_Declared_PostPeriod_NonLiability.json": "6d6faeb7b3b0df3f899bd32f07afeaf083eaf6349c929c05489679fe671e662e",
+      "domains/ifrs-accounting/IFRS_Sec32_GoingConcern_Deterioration_Override.json": "41695b97e8904874449a69fcef7658e08c9b6bf65880f3b6e188ca3f2ee3f44f",
+      "domains/ifrs-accounting/IFRS_Sec32_NonAdjustingEvent_Disclosure_Engine.json": "0cfcf5b5ad72b4a06005cd1c19d7572317b164743a0f9ee54a6e2a50fcf92807",
+      "domains/ifrs-accounting/IFRS_Sec33_KeyManagement_Compensation_Aggregator.json": "e456a325ba0f8137aa41e40eae189d513d3f0b5dbcfe2f15536a18e82b9c0756",
+      "domains/ifrs-accounting/IFRS_Sec33_Parent_Subsidiary_Relationship_Discloser.json": "1688c46a578f45cea6b471c1a2dc4ffb565460e3e68139334408df4d198bb475",
+      "domains/ifrs-accounting/IFRS_Sec33_RelatedParty_Relationship_Classifier.json": "f2e98d579503b3d837d774296d09eb2ee7fd831d6dc7bc4f9db5195c1cc76f4f",
+      "domains/ifrs-accounting/IFRS_Sec33_RelatedParty_Transaction_Balance_Discloser.json": "b5dc9a55dc1809d12719571881814196085db2fe88baaa3b26ac67aabd7fcb2a",
+      "domains/ifrs-accounting/IFRS_Sec34_AgriculturalProduce_Harvest_FairValue.json": "ad6ad66e620d7a2ced6eb15f890fcdef8282f999cafb8b42192f797924239be1",
+      "domains/ifrs-accounting/IFRS_Sec34_BiologicalAssets_CostModel_Fallback.json": "b983e9c16d20a8da266d758475e6959265bf6ec8aa729a9ce27b8b8d9a5ce513",
+      "domains/ifrs-accounting/IFRS_Sec34_BiologicalAssets_FairValue_Engine.json": "acddc871231c28d414b2994877720626349a04d4119b0e7ff02e31e0ff1d9179",
+      "domains/ifrs-accounting/IFRS_Sec34_Extractive_Exploration_Evaluation_Assets.json": "d877458c26f18a712ad8346aa3342667722db62dbef7c741297cb497ce722e43",
+      "domains/ifrs-accounting/IFRS_Sec34_ServiceConcession_FinancialAsset_Model.json": "ff6156b5721b5e95865b69ca3d69999f3d1c8fc09e870707558b12e48d72cedd",
+      "domains/ifrs-accounting/IFRS_Sec34_ServiceConcession_IntangibleAsset_Model.json": "32461501594f953b486aed62185fdde7f10a0011d97f6b784b8310e20b0cf80e",
+      "domains/ifrs-accounting/IFRS_Sec35_FirstTimeAdoption_Date_OpeningBS.json": "a9b49e533c2b53efed0aead307a025b820e8f108205005dc3abf159ebdfa02a1",
+      "domains/ifrs-accounting/IFRS_Sec35_Mandatory_Exceptions_Prohibition_Retrospective.json": "5481b317f8685633e1232eb209e9fb1af808ca4681d98157350ade10c6ce6e54",
+      "domains/ifrs-accounting/IFRS_Sec35_Optional_Exemptions_DeemedCost_Selector.json": "e8ac157f4fcff4a0dd339544f3cef0913874714a6b7da20e28d7531ef29670e6",
+      "domains/ifrs-accounting/IFRS_Sec35_Reconciliation_PriorGAAP_Equity.json": "a45b502f5e7af78ef514c5462d71af4c4d2b2a3dce0d978fd64d77f4e3a8a947",
+      "domains/ifrs-accounting/IFRS_Sec35_Reconciliation_PriorGAAP_ProfitLoss.json": "46f9321561414c355c3eccdb54a01f16a595dc98ccb330bf87de24ac787ab2ca",
+      "domains/ifrs-accounting/IFRS_SecA_EarlyAdoption_Disclosure_Enforcer.json": "8086a422e52f8c51038417c54405408797cdd23ed928fee6e9e8bc484a65e2f7",
+      "domains/ifrs-accounting/IFRS_SecA_EffectiveDate_Feb2025_Compliance_Checker.json": "af3a1b17e1fb3c5e7d981403d636d2f0016b4d8e380541bdeeb9b372042320a0",
+      "domains/ifrs-accounting/IFRS_SecB_CrossStandard_Taxonomy_Integrity_Checker.json": "89235e73baee47e9531cdbe32ad952683b18455d809b5a2ad565b9fa05c30c46",
+      "domains/ifrs-accounting/IFRS_SecB_Glossary_Term_Definition_Validator.json": "5911d457021b508c84f2101a6a6efbc6fbf1da13b93fa5585731f1e8508bdd1c",
+      "domains/ifrs-accounting/IFRS_SecB_STA_MemoryMap_Conflict_Resolver.json": "b2c6143531a5ec5e6d15f07fbebf4d72934f8ccf2bc4f72548f56028498859cc"
     }
   },
   "counts": {
@@ -246,7 +246,7 @@
     "IFRS_Sec01_GeneralPurposeFS_Verifier": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -264,13 +264,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -281,7 +281,7 @@
     "IFRS_Sec01_IncidentalFiduciary_Assessor": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -299,13 +299,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -316,7 +316,7 @@
     "IFRS_Sec01_PrimaryFiduciary_Evaluator": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -334,13 +334,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -351,7 +351,7 @@
     "IFRS_Sec01_PublicMarket_DebtEquity_Checker": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -369,13 +369,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -386,7 +386,7 @@
     "IFRS_Sec01_SME_Eligibility_Arbiter": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -404,13 +404,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -421,7 +421,7 @@
     "IFRS_Sec02_Asset_Recognition_Verifier": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -439,13 +439,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -456,7 +456,7 @@
     "IFRS_Sec02_Expense_Recognition_Verifier": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -474,13 +474,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -491,7 +491,7 @@
     "IFRS_Sec02_Income_Recognition_Verifier": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -509,13 +509,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -526,7 +526,7 @@
     "IFRS_Sec02_Liability_Recognition_Verifier": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -544,13 +544,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -561,7 +561,7 @@
     "IFRS_Sec02_Offsetting_Prohibition_Enforcer": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -579,13 +579,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -596,7 +596,7 @@
     "IFRS_Sec02_Prudence_Neutrality_Checker": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -614,13 +614,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -631,7 +631,7 @@
     "IFRS_Sec02_SubstanceOverForm_Evaluator": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -649,13 +649,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -666,7 +666,7 @@
     "IFRS_Sec02_UndueCostEffort_Assessor": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -684,13 +684,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -701,7 +701,7 @@
     "IFRS_Sec03_ComparativeInfo_Enforcer": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -719,13 +719,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -736,7 +736,7 @@
     "IFRS_Sec03_Compliance_Assertion_Arbiter": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -754,13 +754,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -771,7 +771,7 @@
     "IFRS_Sec03_Consistency_Presentation_Verifier": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -789,13 +789,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -806,7 +806,7 @@
     "IFRS_Sec03_GoingConcern_12Mo_Assessor": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -824,13 +824,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -841,7 +841,7 @@
     "IFRS_Sec03_LiquidationBasis_Trigger": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -859,13 +859,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -876,7 +876,7 @@
     "IFRS_Sec03_Materiality_Aggregation_Evaluator": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -894,13 +894,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -911,7 +911,7 @@
     "IFRS_Sec04_CurrentAsset_Classifier": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -929,13 +929,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -946,7 +946,7 @@
     "IFRS_Sec04_CurrentLiability_Classifier": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -964,13 +964,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -981,7 +981,7 @@
     "IFRS_Sec04_MandatoryLineItem_Completeness_Checker": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -999,13 +999,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1016,7 +1016,7 @@
     "IFRS_Sec04_NonCurrentAsset_Classifier": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1034,13 +1034,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1051,7 +1051,7 @@
     "IFRS_Sec04_NonCurrentLiability_Classifier": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1069,13 +1069,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1086,7 +1086,7 @@
     "IFRS_Sec04_Refinancing_Breach_Assessor": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1104,13 +1104,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1121,7 +1121,7 @@
     "IFRS_Sec05_DiscontinuedOps_Segregator": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1139,13 +1139,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1156,7 +1156,7 @@
     "IFRS_Sec05_Expense_Nature_vs_Function_Classifier": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1174,13 +1174,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1191,7 +1191,7 @@
     "IFRS_Sec05_OCI_NonReclassifiable_Tracker": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1209,13 +1209,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1226,7 +1226,7 @@
     "IFRS_Sec05_OCI_Reclassifiable_Tracker": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1244,13 +1244,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1261,7 +1261,7 @@
     "IFRS_Sec05_Single_vs_TwoStatement_Selector": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1279,13 +1279,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1296,7 +1296,7 @@
     "IFRS_Sec06_Dividend_Distribution_Validator": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1314,13 +1314,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1331,7 +1331,7 @@
     "IFRS_Sec06_OCI_Reserve_Reconciliation_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1349,13 +1349,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1366,7 +1366,7 @@
     "IFRS_Sec06_RetainedEarnings_Reconciliation_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1384,13 +1384,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1401,7 +1401,7 @@
     "IFRS_Sec06_ShareCapital_Reconciliation_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1419,13 +1419,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1436,7 +1436,7 @@
     "IFRS_Sec07_FinancingCashFlow_Classifier": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1454,13 +1454,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1471,7 +1471,7 @@
     "IFRS_Sec07_ForeignCurrency_CashFlow_Translator": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1489,13 +1489,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1506,7 +1506,7 @@
     "IFRS_Sec07_InvestingCashFlow_Classifier": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1524,13 +1524,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1541,7 +1541,7 @@
     "IFRS_Sec07_NonCash_Transaction_Discloser": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1559,13 +1559,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1576,7 +1576,7 @@
     "IFRS_Sec07_OperatingCashFlow_DirectMethod_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1594,13 +1594,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1611,7 +1611,7 @@
     "IFRS_Sec07_OperatingCashFlow_IndirectMethod_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1629,13 +1629,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1646,7 +1646,7 @@
     "IFRS_Sec08_AccountingPolicy_Disclosure_Checker": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1664,13 +1664,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1681,7 +1681,7 @@
     "IFRS_Sec08_CapitalManagement_Disclosure_Verifier": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1699,13 +1699,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1716,7 +1716,7 @@
     "IFRS_Sec08_Judgments_Uncertainty_Tracker": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1734,13 +1734,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1751,7 +1751,7 @@
     "IFRS_Sec08_NoteStructure_CrossRef_Verifier": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1769,13 +1769,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1786,7 +1786,7 @@
     "IFRS_Sec09_Control_Power_Assessment_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1804,13 +1804,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1821,7 +1821,7 @@
     "IFRS_Sec09_Intercompany_Elimination_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1839,13 +1839,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1856,7 +1856,7 @@
     "IFRS_Sec09_LossOfControl_Disposal_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1874,13 +1874,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1891,7 +1891,7 @@
     "IFRS_Sec09_NCI_ProportionateShare_Calculator": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1909,13 +1909,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1926,7 +1926,7 @@
     "IFRS_Sec09_SeparateFS_Cost_vs_FairValue_Selector": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1944,13 +1944,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1961,7 +1961,7 @@
     "IFRS_Sec09_UniformAccountingPolicies_Enforcer": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1979,13 +1979,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -1996,7 +1996,7 @@
     "IFRS_Sec09_VariableReturns_Exposure_Assessor": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2014,13 +2014,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2031,7 +2031,7 @@
     "IFRS_Sec10_AccountingPolicy_Hierarchy_Selector": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2049,13 +2049,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2066,7 +2066,7 @@
     "IFRS_Sec10_Impracticability_Exemption_Assessor": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2084,13 +2084,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2101,7 +2101,7 @@
     "IFRS_Sec10_PriorPeriodError_Restatement_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2119,13 +2119,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2136,7 +2136,7 @@
     "IFRS_Sec10_Prospective_EstimateChange_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2154,13 +2154,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2171,7 +2171,7 @@
     "IFRS_Sec10_Retrospective_PolicyChange_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2189,13 +2189,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2206,7 +2206,7 @@
     "IFRS_Sec11_BasicDebt_AmortisedCost_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2224,13 +2224,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2241,7 +2241,7 @@
     "IFRS_Sec11_Derecognition_FinancialAsset_PassThrough": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2259,13 +2259,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2276,7 +2276,7 @@
     "IFRS_Sec11_Derecognition_FinancialLiability_Extinguisher": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2294,13 +2294,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2311,7 +2311,7 @@
     "IFRS_Sec11_EffectiveInterestMethod_Calculator": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2329,13 +2329,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2346,7 +2346,7 @@
     "IFRS_Sec11_EquityInvestment_Cost_vs_FV_Selector": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2364,13 +2364,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2381,7 +2381,7 @@
     "IFRS_Sec11_FairValueOption_Disqualification_Enforcer": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2399,13 +2399,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2416,7 +2416,7 @@
     "IFRS_Sec11_FinancialLiability_AmortisedCost_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2434,13 +2434,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2451,7 +2451,7 @@
     "IFRS_Sec11_Impairment_IncurredLoss_Evaluator": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2469,13 +2469,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2486,7 +2486,7 @@
     "IFRS_Sec11_Impairment_Reversal_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2504,13 +2504,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2521,7 +2521,7 @@
     "IFRS_Sec11_Modification_DebtTerms_Assessor": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2539,13 +2539,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2556,7 +2556,7 @@
     "IFRS_Sec11_SPPI_CashFlow_Classifier": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2574,13 +2574,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2591,7 +2591,7 @@
     "IFRS_Sec11_TradeReceivable_Factoring_Derecognizer": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2609,13 +2609,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2626,7 +2626,7 @@
     "IFRS_Sec12_BidAsk_Spread_Adjuster": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2644,13 +2644,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2661,7 +2661,7 @@
     "IFRS_Sec12_CashFlowHedge_OCI_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2679,13 +2679,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2696,7 +2696,7 @@
     "IFRS_Sec12_FVTPL_Derivative_Valuation_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2714,13 +2714,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2731,7 +2731,7 @@
     "IFRS_Sec12_HedgeAccounting_Eligibility_Assessor": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2749,13 +2749,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2766,7 +2766,7 @@
     "IFRS_Sec12_HedgeEffectiveness_Tester": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2784,13 +2784,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2801,7 +2801,7 @@
     "IFRS_Sec12_HedgeIneffectiveness_P&L_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2819,13 +2819,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2836,7 +2836,7 @@
     "IFRS_Sec12_Level1_ActiveMarket_Price_Verifier": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2854,13 +2854,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2871,7 +2871,7 @@
     "IFRS_Sec12_Level2_ObservableInput_Mapper": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2889,13 +2889,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2906,7 +2906,7 @@
     "IFRS_Sec12_Level3_Unobservable_Valuation_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2924,13 +2924,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2941,7 +2941,7 @@
     "IFRS_Sec12_ValuationTechnique_Consistency_Checker": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2959,13 +2959,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2976,7 +2976,7 @@
     "IFRS_Sec13_CostOfConversion_Allocation_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -2994,13 +2994,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3011,7 +3011,7 @@
     "IFRS_Sec13_CostOfPurchase_Inclusion_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3029,13 +3029,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3046,7 +3046,7 @@
     "IFRS_Sec13_FIFO_vs_WeightedAverage_CostFormula": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3064,13 +3064,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3081,7 +3081,7 @@
     "IFRS_Sec13_NetRealisableValue_NRV_Tester": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3099,13 +3099,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3116,7 +3116,7 @@
     "IFRS_Sec13_WriteDown_Expense_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3134,13 +3134,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3151,7 +3151,7 @@
     "IFRS_Sec13_WriteDown_Reversal_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3169,13 +3169,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3186,7 +3186,7 @@
     "IFRS_Sec14_Associate_Impairment_Tester": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3204,13 +3204,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3221,7 +3221,7 @@
     "IFRS_Sec14_Cost_vs_FairValue_AlternateModel_Selector": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3239,13 +3239,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3256,7 +3256,7 @@
     "IFRS_Sec14_EquityMethod_InitialCost_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3274,13 +3274,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3291,7 +3291,7 @@
     "IFRS_Sec14_EquityMethod_PostAcquisition_Share_P&L": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3309,13 +3309,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3326,7 +3326,7 @@
     "IFRS_Sec14_SignificantInfluence_Presumption_Assessor": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3344,13 +3344,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3361,7 +3361,7 @@
     "IFRS_Sec15_JointControl_Contractual_Assessor": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3379,13 +3379,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3396,7 +3396,7 @@
     "IFRS_Sec15_JointOperation_AssetLiab_Proportionator": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3414,13 +3414,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3431,7 +3431,7 @@
     "IFRS_Sec15_JointVenture_CostModel_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3449,13 +3449,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3466,7 +3466,7 @@
     "IFRS_Sec15_JointVenture_EquityMethod_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3484,13 +3484,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3501,7 +3501,7 @@
     "IFRS_Sec15_JointVenture_FairValueModel_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3519,13 +3519,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3536,7 +3536,7 @@
     "IFRS_Sec16_CostModel_FallBack_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3554,13 +3554,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3571,7 +3571,7 @@
     "IFRS_Sec16_Disposal_GainLoss_Calculator": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3589,13 +3589,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3606,7 +3606,7 @@
     "IFRS_Sec16_Eligibility_Rental_CapitalAppreciation": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3624,13 +3624,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3641,7 +3641,7 @@
     "IFRS_Sec16_FairValueModel_P&L_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3659,13 +3659,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3676,7 +3676,7 @@
     "IFRS_Sec16_Transfer_Property_Classification_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3694,13 +3694,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3711,7 +3711,7 @@
     "IFRS_Sec17_ComponentDepreciation_Splitter": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3729,13 +3729,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3746,7 +3746,7 @@
     "IFRS_Sec17_CostModel_Depreciation_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3764,13 +3764,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3781,7 +3781,7 @@
     "IFRS_Sec17_Derecognition_Disposal_GainLoss": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3799,13 +3799,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3816,7 +3816,7 @@
     "IFRS_Sec17_Dismantling_Decommissioning_Provision_Init": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3834,13 +3834,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3851,7 +3851,7 @@
     "IFRS_Sec17_Impairment_CrossLink_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3869,13 +3869,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3886,7 +3886,7 @@
     "IFRS_Sec17_InitialCost_Recognition_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3904,13 +3904,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3921,7 +3921,7 @@
     "IFRS_Sec17_RevaluationModel_Surplus_OCI_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3939,13 +3939,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3956,7 +3956,7 @@
     "IFRS_Sec17_UsefulLife_ResidualValue_AnnualReview": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3974,13 +3974,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -3991,7 +3991,7 @@
     "IFRS_Sec18_Derecognition_Disposal_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4009,13 +4009,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4026,7 +4026,7 @@
     "IFRS_Sec18_FiniteLife_Amortisation_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4044,13 +4044,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4061,7 +4061,7 @@
     "IFRS_Sec18_Identifiability_Control_FutureBenefits": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4079,13 +4079,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4096,7 +4096,7 @@
     "IFRS_Sec18_Impairment_Annual_Tester": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4114,13 +4114,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4131,7 +4131,7 @@
     "IFRS_Sec18_IndefiniteLife_Rebuttable_Presumption": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4149,13 +4149,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4166,7 +4166,7 @@
     "IFRS_Sec18_Internal_RD_Expense_Mandatory_Enforcer": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4184,13 +4184,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4201,7 +4201,7 @@
     "IFRS_Sec18_SeparateAcquisition_Cost_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4219,13 +4219,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4236,7 +4236,7 @@
     "IFRS_Sec19_Acquirer_Identification_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4254,13 +4254,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4271,7 +4271,7 @@
     "IFRS_Sec19_AcquisitionDate_ControlTransfer": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4289,13 +4289,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4306,7 +4306,7 @@
     "IFRS_Sec19_BargainPurchase_NegativeGoodwill_P&L": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4324,13 +4324,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4341,7 +4341,7 @@
     "IFRS_Sec19_ConsiderationTransferred_FairValue": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4359,13 +4359,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4376,7 +4376,7 @@
     "IFRS_Sec19_Goodwill_Amortisation_UsefulLife_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4394,13 +4394,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4411,7 +4411,7 @@
     "IFRS_Sec19_Goodwill_CGU_Allocation_Impairment": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4429,13 +4429,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4446,7 +4446,7 @@
     "IFRS_Sec19_Goodwill_Calculation_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4464,13 +4464,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4481,7 +4481,7 @@
     "IFRS_Sec19_IdentifiableAssets_Liabilities_Acquired": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4499,13 +4499,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4516,7 +4516,7 @@
     "IFRS_Sec20_BargainPurchaseOption_Evaluator": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4534,13 +4534,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4551,7 +4551,7 @@
     "IFRS_Sec20_FinanceLease_Liability_Amortizer": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4569,13 +4569,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4586,7 +4586,7 @@
     "IFRS_Sec20_Lease_Contract_Definition_Checker": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4604,13 +4604,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4621,7 +4621,7 @@
     "IFRS_Sec20_MajorLife_UsefulLife_Ratio_Tester": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4639,13 +4639,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4656,7 +4656,7 @@
     "IFRS_Sec20_OperatingLease_StraightLine_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4674,13 +4674,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4691,7 +4691,7 @@
     "IFRS_Sec20_OwnershipTransfer_Criteria_Evaluator": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4709,13 +4709,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4726,7 +4726,7 @@
     "IFRS_Sec20_PV_MinLeasePayments_Ratio_Tester": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4744,13 +4744,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4761,7 +4761,7 @@
     "IFRS_Sec20_ROU_Asset_InitialMeasurement_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4779,13 +4779,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4796,7 +4796,7 @@
     "IFRS_Sec20_SpecialisedAsset_Classification_Tester": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4814,13 +4814,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4831,7 +4831,7 @@
     "IFRS_Sec21_ContingentLiability_Asset_Discloser": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4849,13 +4849,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4866,7 +4866,7 @@
     "IFRS_Sec21_OnerousContract_Provision_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4884,13 +4884,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4901,7 +4901,7 @@
     "IFRS_Sec21_PresentObligation_PastEvent_Verifier": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4919,13 +4919,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4936,7 +4936,7 @@
     "IFRS_Sec21_ProbableOutflow_Threshold_Tester": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4954,13 +4954,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4971,7 +4971,7 @@
     "IFRS_Sec21_ReliableEstimate_Measurement_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -4989,13 +4989,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5006,7 +5006,7 @@
     "IFRS_Sec21_Restructuring_Provision_Gatekeeper": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5024,13 +5024,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5041,7 +5041,7 @@
     "IFRS_Sec22_CompoundInstrument_SplitAccounting": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5059,13 +5059,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5076,7 +5076,7 @@
     "IFRS_Sec22_ExtinguishingLiability_EquityInstruments": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5094,13 +5094,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5111,7 +5111,7 @@
     "IFRS_Sec22_FinancialLiability_vs_Equity_Classifier": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5129,13 +5129,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5146,7 +5146,7 @@
     "IFRS_Sec22_NonCash_Distribution_EquityHolders": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5164,13 +5164,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5181,7 +5181,7 @@
     "IFRS_Sec22_PuttableInstrument_EquityClassification": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5199,13 +5199,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5216,7 +5216,7 @@
     "IFRS_Sec22_ShareIssuance_Cost_Deduction_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5234,13 +5234,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5251,7 +5251,7 @@
     "IFRS_Sec22_TreasuryShares_Repurchase_Deduction": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5269,13 +5269,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5286,7 +5286,7 @@
     "IFRS_Sec23_ContractAsset_ContractLiability_Tracker": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5304,13 +5304,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5321,7 +5321,7 @@
     "IFRS_Sec23_ContractCriteria_Validation_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5339,13 +5339,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5356,7 +5356,7 @@
     "IFRS_Sec23_IncrementalCosts_ObtainingContract": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5374,13 +5374,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5391,7 +5391,7 @@
     "IFRS_Sec23_OverTime_Progress_InputOutput_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5409,13 +5409,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5426,7 +5426,7 @@
     "IFRS_Sec23_PerformanceObligation_Identification": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5444,13 +5444,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5461,7 +5461,7 @@
     "IFRS_Sec23_PointInTime_ControlTransfer_Tester": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5479,13 +5479,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5496,7 +5496,7 @@
     "IFRS_Sec23_SignificantFinancingComponent_Adjuster": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5514,13 +5514,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5531,7 +5531,7 @@
     "IFRS_Sec23_StandAlone_Price_Allocation_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5549,13 +5549,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5566,7 +5566,7 @@
     "IFRS_Sec23_TransactionPrice_Determination_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5584,13 +5584,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5601,7 +5601,7 @@
     "IFRS_Sec23_VariableConsideration_Constraint_Tester": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5619,13 +5619,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5636,7 +5636,7 @@
     "IFRS_Sec24_ConditionalGrant_DeferredIncome_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5654,13 +5654,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5671,7 +5671,7 @@
     "IFRS_Sec24_NonMonetaryGrant_FairValue_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5689,13 +5689,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5706,7 +5706,7 @@
     "IFRS_Sec24_Recognition_Conditions_Satisfied": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5724,13 +5724,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5741,7 +5741,7 @@
     "IFRS_Sec24_UnconditionalGrant_ImmediateIncome": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5759,13 +5759,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5776,7 +5776,7 @@
     "IFRS_Sec25_Capitalization_Prohibition_Auditor": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5794,13 +5794,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5811,7 +5811,7 @@
     "IFRS_Sec25_FinancingCost_P&L_Calculator": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5829,13 +5829,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5846,7 +5846,7 @@
     "IFRS_Sec25_ImmediateExpense_Mandatory_Enforcer": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5864,13 +5864,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5881,7 +5881,7 @@
     "IFRS_Sec26_Cancellation_Settlement_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5899,13 +5899,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5916,7 +5916,7 @@
     "IFRS_Sec26_CashSettled_Liability_Revaluation": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5934,13 +5934,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5951,7 +5951,7 @@
     "IFRS_Sec26_EquitySettled_GrantDate_FairValue": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5969,13 +5969,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -5986,7 +5986,7 @@
     "IFRS_Sec26_Group_ShareBasedPayment_Allocation": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6004,13 +6004,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6021,7 +6021,7 @@
     "IFRS_Sec26_Modification_GrantTerms_Assessor": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6039,13 +6039,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6056,7 +6056,7 @@
     "IFRS_Sec26_VestingConditions_Service_Performance": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6074,13 +6074,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6091,7 +6091,7 @@
     "IFRS_Sec27_CashGeneratingUnit_CGU_Loss_ProRata": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6109,13 +6109,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6126,7 +6126,7 @@
     "IFRS_Sec27_FairValueLessCostsToSell_Estimator": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6144,13 +6144,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6161,7 +6161,7 @@
     "IFRS_Sec27_ImpairmentLoss_P&L_Allocation_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6179,13 +6179,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6196,7 +6196,7 @@
     "IFRS_Sec27_ImpairmentReversal_Cap_HistoricalCost": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6214,13 +6214,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6231,7 +6231,7 @@
     "IFRS_Sec27_Inventory_NRV_Impairment_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6249,13 +6249,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6266,7 +6266,7 @@
     "IFRS_Sec27_NonCurrentAsset_Impairment_Indicator": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6284,13 +6284,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6301,7 +6301,7 @@
     "IFRS_Sec27_RecoverableAmount_HigherOf_Selector": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6319,13 +6319,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6336,7 +6336,7 @@
     "IFRS_Sec27_ValueInUse_DiscountedCashFlow_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6354,13 +6354,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6371,7 +6371,7 @@
     "IFRS_Sec28_Actuarial_GainsLosses_OCI_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6389,13 +6389,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6406,7 +6406,7 @@
     "IFRS_Sec28_DefinedBenefit_DBO_Actuarial_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6424,13 +6424,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6441,7 +6441,7 @@
     "IFRS_Sec28_DefinedBenefit_NetLiability_AssetCeiling": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6459,13 +6459,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6476,7 +6476,7 @@
     "IFRS_Sec28_DefinedContribution_Expense_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6494,13 +6494,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6511,7 +6511,7 @@
     "IFRS_Sec28_OtherLongTerm_Benefits_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6529,13 +6529,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6546,7 +6546,7 @@
     "IFRS_Sec28_PlanAssets_FairValue_Reconciliation": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6564,13 +6564,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6581,7 +6581,7 @@
     "IFRS_Sec28_ShortTerm_EmployeeBenefits_Accrual": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6599,13 +6599,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6616,7 +6616,7 @@
     "IFRS_Sec28_TerminationBenefits_Provision_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6634,13 +6634,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6651,7 +6651,7 @@
     "IFRS_Sec29_CurrentTax_Liability_Asset_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6669,13 +6669,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6686,7 +6686,7 @@
     "IFRS_Sec29_Current_DeferredTax_P&L_OCI_Split": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6704,13 +6704,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6721,7 +6721,7 @@
     "IFRS_Sec29_DTA_ValuationAllowance_Probability": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6739,13 +6739,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6756,7 +6756,7 @@
     "IFRS_Sec29_Deductible_TemporaryDifference_DTA_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6774,13 +6774,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6791,7 +6791,7 @@
     "IFRS_Sec29_OECD_PillarTwo_Exception_Enforcer": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6809,13 +6809,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6826,7 +6826,7 @@
     "IFRS_Sec29_TaxBase_Asset_Liability_Calculator": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6844,13 +6844,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6861,7 +6861,7 @@
     "IFRS_Sec29_TaxRate_Enacted_SubstantiallyEnacted": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6879,13 +6879,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6896,7 +6896,7 @@
     "IFRS_Sec29_Taxable_TemporaryDifference_DTL_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6914,13 +6914,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6931,7 +6931,7 @@
     "IFRS_Sec30_CTA_CumulativeTranslationReserve_OCI": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6949,13 +6949,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6966,7 +6966,7 @@
     "IFRS_Sec30_ForeignCurrency_Transaction_SpotRate": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -6984,13 +6984,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7001,7 +7001,7 @@
     "IFRS_Sec30_FunctionalCurrency_PrimaryIndicators": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7019,13 +7019,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7036,7 +7036,7 @@
     "IFRS_Sec30_Monetary_Item_ClosingRate_Revaluation": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7054,13 +7054,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7071,7 +7071,7 @@
     "IFRS_Sec30_NonMonetary_Item_HistoricalRate_Enforcer": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7089,13 +7089,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7106,7 +7106,7 @@
     "IFRS_Sec30_PresentationCurrency_Translation_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7124,13 +7124,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7141,7 +7141,7 @@
     "IFRS_Sec31_Comparative_Restatement_ClosingRate": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7159,13 +7159,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7176,7 +7176,7 @@
     "IFRS_Sec31_Hyperinflation_Indicator_Assessor": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7194,13 +7194,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7211,7 +7211,7 @@
     "IFRS_Sec31_NetMonetaryPosition_GainLoss_P&L": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7229,13 +7229,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7246,7 +7246,7 @@
     "IFRS_Sec31_NonMonetaryItem_Restatement_CPI": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7264,13 +7264,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7281,7 +7281,7 @@
     "IFRS_Sec32_AdjustingEvent_Evidence_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7299,13 +7299,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7316,7 +7316,7 @@
     "IFRS_Sec32_Dividend_Declared_PostPeriod_NonLiability": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7334,13 +7334,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7351,7 +7351,7 @@
     "IFRS_Sec32_GoingConcern_Deterioration_Override": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7369,13 +7369,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7386,7 +7386,7 @@
     "IFRS_Sec32_NonAdjustingEvent_Disclosure_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7404,13 +7404,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7421,7 +7421,7 @@
     "IFRS_Sec33_KeyManagement_Compensation_Aggregator": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7439,13 +7439,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7456,7 +7456,7 @@
     "IFRS_Sec33_Parent_Subsidiary_Relationship_Discloser": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7474,13 +7474,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7491,7 +7491,7 @@
     "IFRS_Sec33_RelatedParty_Relationship_Classifier": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7509,13 +7509,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7526,7 +7526,7 @@
     "IFRS_Sec33_RelatedParty_Transaction_Balance_Discloser": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7544,13 +7544,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7561,7 +7561,7 @@
     "IFRS_Sec34_AgriculturalProduce_Harvest_FairValue": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7579,13 +7579,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7596,7 +7596,7 @@
     "IFRS_Sec34_BiologicalAssets_CostModel_Fallback": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7614,13 +7614,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7631,7 +7631,7 @@
     "IFRS_Sec34_BiologicalAssets_FairValue_Engine": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7649,13 +7649,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7666,7 +7666,7 @@
     "IFRS_Sec34_Extractive_Exploration_Evaluation_Assets": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7684,13 +7684,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7701,7 +7701,7 @@
     "IFRS_Sec34_ServiceConcession_FinancialAsset_Model": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7719,13 +7719,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7736,7 +7736,7 @@
     "IFRS_Sec34_ServiceConcession_IntangibleAsset_Model": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7754,13 +7754,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7771,7 +7771,7 @@
     "IFRS_Sec35_FirstTimeAdoption_Date_OpeningBS": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7789,13 +7789,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7806,7 +7806,7 @@
     "IFRS_Sec35_Mandatory_Exceptions_Prohibition_Retrospective": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7824,13 +7824,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7841,7 +7841,7 @@
     "IFRS_Sec35_Optional_Exemptions_DeemedCost_Selector": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7859,13 +7859,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7876,7 +7876,7 @@
     "IFRS_Sec35_Reconciliation_PriorGAAP_Equity": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7894,13 +7894,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7911,7 +7911,7 @@
     "IFRS_Sec35_Reconciliation_PriorGAAP_ProfitLoss": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7929,13 +7929,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7946,7 +7946,7 @@
     "IFRS_SecA_EarlyAdoption_Disclosure_Enforcer": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7964,13 +7964,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7981,7 +7981,7 @@
     "IFRS_SecA_EffectiveDate_Feb2025_Compliance_Checker": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -7999,13 +7999,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -8016,7 +8016,7 @@
     "IFRS_SecB_CrossStandard_Taxonomy_Integrity_Checker": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -8034,13 +8034,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -8051,7 +8051,7 @@
     "IFRS_SecB_Glossary_Term_Definition_Validator": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -8069,13 +8069,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -8086,7 +8086,7 @@
     "IFRS_SecB_STA_MemoryMap_Conflict_Resolver": {
       "committed": [
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0
@@ -8104,13 +8104,13 @@
           0.0
         ],
         [
-          0.0,
-          0.0,
+          0.5,
+          1,
           0.0,
           0.0
         ],
         [
-          1,
+          0.5,
           0.0,
           0.0,
           0.0

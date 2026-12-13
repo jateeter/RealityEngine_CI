@@ -52,6 +52,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any, Iterable
@@ -70,7 +71,12 @@ from reset_contract import reset_instances  # noqa: E402
 Json = dict[str, Any]
 
 REPO_ROOT = SCRIPT_DIR.parent
-MACHINES_ROOT = REPO_ROOT.parent / "RealityEngine_Machines"
+# The corpus the universe booted on. startUniverse.sh reads the same variable,
+# so a universe started on a worktree of the corpus (MACHINES_DIR=...) is
+# recorded against that worktree and not against whatever branch the sibling
+# checkout happens to be on: a shard's fingerprint must describe the machines
+# the runtimes actually ran.
+MACHINES_ROOT = Path(os.environ.get("MACHINES_DIR") or REPO_ROOT.parent / "RealityEngine_Machines")
 # A corpus selection may name machines another repo owns: the regression corpus
 # draws rag_corrective_cycle, session_rag_context and session_agent_context from
 # localAIStack. The cesgen registry builder resolves them there, so the recorder
@@ -189,6 +195,37 @@ def factory_machine_files() -> list[Path]:
     return sorted(factory.glob("*/machines/*.json"))
 
 
+def factory_package_files(package: str) -> list[Path]:
+    """One machine-factory package's machine files: machines/ and candidate-machines/.
+
+    The whole package, as it stands. energyInfrastructure's machines/ are its
+    historical import clones and share basenames with machines/domains/energy/,
+    so a factory scope is booted from its own root (the package's files only),
+    never resolved through the corpus by basename.
+    """
+    pkg = MACHINES_ROOT / "machine_factory" / "domains" / package
+    return [f for sub in ("machines", "candidate-machines") if (pkg / sub).is_dir()
+            for f in sorted((pkg / sub).glob("*.json"))]
+
+
+def load_factory(package: str) -> dict[str, Json]:
+    """machineName -> facts for one factory package, as load_corpus describes a corpus machine."""
+    out: dict[str, Json] = {}
+    for path in factory_package_files(package):
+        try:
+            machine = json.loads(path.read_text(encoding="utf-8")).get("machine")
+        except Exception:  # noqa: BLE001
+            continue
+        if not isinstance(machine, dict):
+            continue
+        mapping = machine.get("perceptualMapping") or {}
+        if isinstance(machine.get("name"), str) and isinstance(mapping.get("output"), dict):
+            out[machine["name"]] = {"domain": package, "output": mapping["output"],
+                                    "input": mapping.get("input"), "relFile": path.name,
+                                    "path": str(path), "candidate": True}
+    return out
+
+
 def _outside_root(rel: str) -> Path:
     """A basename-keyed file outside the corpus root: localAIStack's, else a factory candidate's."""
     local = LOCAL_AI_MACHINES / rel
@@ -220,6 +257,13 @@ def corpus_fingerprint(rel_files: Iterable[str] | None = None) -> Json:
               for rel in sorted(rel_files)] if rel_files is not None
              else sorted(root.rglob("*.json")))
     return fp.fingerprint_paths(paths, root)
+
+
+def factory_fingerprint(package: str) -> Json:
+    """The package's files, keyed by basename as a file outside the corpus root keys."""
+    sys.path.insert(0, str(MACHINES_ROOT / "scripts"))
+    import ces_corpus_fingerprint as fp  # noqa: E402
+    return fp.fingerprint_paths(factory_package_files(package), MACHINES_ROOT / "machines")
 
 
 # ── the run ─────────────────────────────────────────────────────────────────
@@ -433,6 +477,13 @@ def main() -> int:
                          "as corpus-<NAME>.json. The scope is a manifest rather than a "
                          "directory, so it may span domains and need not be a subset of "
                          "the floor — arbiter-fixture is neither.")
+    ap.add_argument("--factory", default=None, metavar="PACKAGE",
+                    help="record one machine-factory package (RealityEngine_Machines "
+                         "machine_factory/domains/PACKAGE: machines/ and candidate-machines/), "
+                         "from a universe booted on that package alone, as "
+                         "factory-PACKAGE.json. Factory work is outside the cesgen "
+                         "registry until admitted, so this shard is a record, never a "
+                         "gate: --check reports its drift and exits 0.")
     ap.add_argument("--only", default=None, metavar="DOMAIN",
                     help="write only this domain's shard. Required when recording "
                          "under isolation: the floor corpus the universe boots on "
@@ -441,6 +492,8 @@ def main() -> int:
                          "the handful resident, overwriting a complete shard with a "
                          "partial one that looks just as authoritative.")
     args = ap.parse_args()
+    if args.factory and (args.corpus or args.only):
+        ap.error("--factory records one package's own boot; it does not combine with --corpus or --only")
 
     instances = instances_from_registry(args.registry)
     if len(instances) != len(VOTING_RUNTIMES):
@@ -460,6 +513,26 @@ def main() -> int:
     if res_err:
         print(f"FAIL could not read the machine registry: {res_err}")
         return 1
+    if args.factory:
+        corpus = load_factory(args.factory)
+        if not corpus:
+            print(f"FAIL --factory={args.factory}: no machine files under "
+                  f"machine_factory/domains/{args.factory}/ in {MACHINES_ROOT}")
+            return 1
+        absent = sorted(set(corpus) - resident)
+        if absent:
+            print(f"FAIL --factory={args.factory}: {len(absent)} of the package's machine(s) not resident: "
+                  f"{', '.join(absent[:4])}")
+            return 1
+        # localAIStack registers its own machines into every universe at its
+        # startup (localai/...), the corpus scopes' boots included; anything
+        # else resident is a different stimulus wearing this package's name.
+        extra = sorted(n for n in resident - set(corpus) if not n.startswith("localai/"))
+        if extra:
+            print(f"FAIL --factory={args.factory}: {len(extra)} resident machine(s) outside the package "
+                  f"(boot the package alone): {', '.join(extra[:4])}")
+            return 1
+        resident = set(corpus)
     if args.corpus:
         manifest = REPO_ROOT / "config" / f"{args.corpus}-corpus.txt"
         if not manifest.exists():
@@ -545,6 +618,24 @@ def main() -> int:
         stimulus_now = {"residentMachines": len(resident), "seedDepth": report["seedDepth"],
                         "steps": report["steps"]}
 
+        if args.factory:
+            label = f"factory:{args.factory}"
+            path = SHARD_DIR / f"factory-{args.factory}.json"
+            if not path.exists():
+                print(f"\n  {label}: no shard on disk (record with --factory {args.factory} --write); not gating")
+                return 0
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            lines = corpus_membership_drift(label, doc, factory_fingerprint(args.factory))
+            n, more, why = compare_shard(label, doc, shards.get(args.factory, {}).get("machines", {}),
+                                         stimulus_now)
+            lines += more
+            if why:
+                print(f"\n  {label}: not comparable under this universe: {why}")
+            print(f"\n  {label}: {len(lines)} drift line(s) across {n} machine(s), not gating"
+                  + ("" if not lines else ": re-record when the package is settled"))
+            for line in lines[:20]:
+                print(f"    {line}")
+            return 0
         if args.corpus:
             # A corpus scope is recorded as one artifact, corpus-<NAME>.json, so
             # that is what it is checked against. This used to fall through to
@@ -614,6 +705,34 @@ def main() -> int:
             return 0
         print(f"\n  no drift across {checked} machines checked")
         return 0
+
+    if args.write and args.factory:
+        SHARD_DIR.mkdir(parents=True, exist_ok=True)
+        shard = shards.get(args.factory, {"machines": {}, "counts": {}})
+        doc = {
+            "schemaVersion": "2.0.0", "scope": f"factory:{args.factory}", "quorum": QUORUM_NAME,
+            "generatedBy": "scripts/record-ces-contracts.py",
+            "stimulus": {
+                "model": "corpus-interned test sources (composed ISRESeed)",
+                "internedSources": report["internedSources"], "armed": report["armed"],
+                "seedDepth": report["seedDepth"], "steps": report["steps"],
+                "stepWindowMs": args.step_window_ms, "residentMachines": len(resident),
+                "sourcelessMachines": report.get("sourcelessMachines", {}).get(order[0], []),
+                "isolated": True,
+                "completionPoint": "GET /api/engine/steps/:n/pair (RealityEngine_CI#375)",
+            },
+            "corpusFingerprint": factory_fingerprint(args.factory),
+            "instances": order,
+            "counts": shard["counts"], "machines": shard["machines"],
+            "registryPolicy": ("machine-factory package: not admitted, so outside the cesgen registry "
+                               "(RealityEngine_Machines domains/ces-contract-registry.json); a record of "
+                               "what the voters did with the package as it stood, checked non-gating "
+                               "by --check --factory"),
+        }
+        (SHARD_DIR / f"factory-{args.factory}.json").write_text(
+            json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        print(f"  wrote factory-{args.factory}.json ({len(shard['machines'])} machines)")
+        return 1 if shard["counts"].get("disagreement") else 0
 
     if args.write and args.corpus:
         SHARD_DIR.mkdir(parents=True, exist_ok=True)
