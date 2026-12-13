@@ -15,7 +15,7 @@ with no checkout (`docs/ReleaseRoadmap.md`, decisions A1–A11; `RELEASE.md`;
 | `init/` | `re-init`: configures an install (engine services per instance spec, instance UUIDs, both instance-registry views, config, certificates, secrets, OpenClaw), serves the instance registry, and loads machines (C1, C2, C6) |
 | `corpus/` | `re-corpus`: the regression corpus the engines boot with, the Load Machines catalog, localAI's machines (A8) |
 | `config/` | Release-only config: Prometheus (file_sd per instance, and the `bridge-metrics` service running `scripts/bridge-metrics-exporter.mjs`), Promtail (Docker API, streams labelled `source=compose`; the dashboards select `source=~"host|compose"`), the TLS proxy |
-| `host-requirements.json` | What the Mac's own Ollama, OpenClaw and Node must be (#592). The CLI carries the same constants; `scripts/tests/test-host-preflight.sh` keeps them equal |
+| `host-requirements.json` | What the Mac's own Ollama must be, and OpenClaw and its Node when present (#592; OpenClaw optional, #847). The CLI carries the same constants; `scripts/tests/test-host-preflight.sh` keeps them equal |
 | `realityengine` | The installer CLI. **Runs on the stock macOS `/bin/bash` 3.2**: no arrays of arrays, no `${v,,}`, no `mapfile`. All logic beyond checking the Mac and driving compose lives in `re-init` |
 
 ## Invariants
@@ -58,9 +58,14 @@ with no checkout (`docs/ReleaseRoadmap.md`, decisions A1–A11; `RELEASE.md`;
   one `host-update` issue is filed per service and version (or
   `state/host-updates.md` written where `gh` cannot file); a failed lookup says
   so, keeps what is installed, and is never read as current. `RE_HOST_UPDATE=0`
-  turns updating off. `openclaw.required` is `true`: the gateway
-  runs natively, so a missing OpenClaw, or a Node other than `node.exact`,
-  fails install. The probe resolves the `openclaw` the LaunchAgent runs
+  turns updating off. `openclaw.required` is `false` (#847, the sunset in
+  favour of localLangChainStack's A2A agent, the `langchain-agent` service): a
+  missing OpenClaw, one below `openclaw.min` (after any update), or one on a
+  Node other than `node.exact` is a warning, and `up` runs without the native
+  gateway (`openclaw_usable`); `RE_OPENCLAW=off` skips it on a Mac that has
+  one. With `required` back at `true` each of those fails install. re-init
+  still generates the gateway's home and certificates, so an OpenClaw installed
+  later is picked up by the next `up`. The probe resolves the `openclaw` the LaunchAgent runs
   (`RE_OPENCLAW_BIN`/`OPENCLAW_BIN`, Homebrew's prefix, then PATH).
 - **The install's PKI and the TLS switch** (#729, #668). `re-init configure`
   issues, on every run, a CA per install under `<install>/pki` with the suite's

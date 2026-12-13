@@ -160,21 +160,30 @@ env FAKE_OLLAMA_API=0.40.14 FAKE_OC=2026.10.7 RE_LATEST_OLLAMA=0.40.20 RE_LATEST
   GH_PERM=READ REALITYENGINE_DIR="$T/c5b" PATH="$BIN:$SYS" /bin/bash "$CLI" host-check >/dev/null 2>&1
 [ -f "$T/c5b/state/host-updates.md" ]; expect "without write access it falls back to the note" $?
 
-# ── 6. Node and OpenClaw are required: the gateway runs on the Mac (#592) ────
+# ── 6. OpenClaw is optional (#847): unmet, it warns and the gateway is skipped ─
 set +e
 env FAKE_OLLAMA_API=0.40.20 FAKE_OC=2026.10.7 FAKE_NODE=25.6.1 RE_LATEST_OLLAMA=0.40.20 RE_LATEST_OPENCLAW=2026.10.7 RE_HOST_UPDATE_ISSUES=0 \
   REALITYENGINE_DIR="$T/c6" PATH="$BIN:$SYS" /bin/bash "$CLI" host-check >"$T/c6.out" 2>&1
 rc=$?
 set -e
-[ "$rc" -ne 0 ]; expect "OpenClaw on Node 25.6.1 fails" $?
-grep -q "26.15.0" "$T/c6.out"; expect "...and names the pinned version" $?
+[ "$rc" -eq 0 ]; expect "OpenClaw on Node 25.6.1 does not fail host-check" $? "rc=$rc: $(cat "$T/c6.out")"
+grep -q "26.15.0" "$T/c6.out" && grep -q "the gateway will not run" "$T/c6.out"
+expect "...but warns, naming the pinned version and the skipped gateway" $?
+grep -q "mismatch" "$T/c6/state/host-services.json"; expect "...and records the mismatch" $?
+set +e
+env FAKE_OLLAMA_API=0.40.20 FAKE_OC=2026.9.1 RE_LATEST_OLLAMA=0.40.20 RE_LATEST_OPENCLAW=2026.10.7 RE_HOST_UPDATE_ISSUES=0 \
+  REALITYENGINE_DIR="$T/c6b" PATH="$BIN:$SYS" /bin/bash "$CLI" host-check >"$T/c6b.out" 2>&1
+rc=$?
+set -e
+[ "$rc" -eq 0 ] && grep -q "the gateway will not run" "$T/c6b.out"; expect "an OpenClaw below the minimum warns, not fails" $? "rc=$rc"
 without_openclaw
 set +e
 env FAKE_OLLAMA_API=0.40.20 RE_LATEST_OLLAMA=0.40.20 RE_LATEST_OPENCLAW=2026.10.7 RE_HOST_UPDATE_ISSUES=0 \
   REALITYENGINE_DIR="$T/c6c" PATH="$BIN:$SYS" /bin/bash "$CLI" host-check >"$T/c6c.out" 2>&1
 rc=$?
 set -e
-[ "$rc" -ne 0 ] && grep -q "npm install -g openclaw@latest" "$T/c6c.out"; expect "a missing OpenClaw fails, naming the install" $?
+[ "$rc" -eq 0 ] && grep -q "OpenClaw not found" "$T/c6c.out" && grep -q "npm install -g openclaw@latest" "$T/c6c.out"
+expect "a missing OpenClaw warns, naming the install, and does not fail" $? "rc=$rc: $(cat "$T/c6c.out")"
 
 # ── 7. --json is what the regression manifest embeds ─────────────────────────
 js="$(FAKE_OLLAMA_API=0.40.20 RE_LATEST_OLLAMA=0.40.20 RE_LATEST_OPENCLAW=2026.10.7 REALITYENGINE_DIR="$T/c7" PATH="$BIN:$SYS" /bin/bash "$CLI" host-check --json 2>/dev/null)"
@@ -242,7 +251,8 @@ env FAKE_OLLAMA_API=0.40.20 FAKE_OC=2026.9.1 RE_LATEST_OLLAMA=0.40.20 RE_LATEST_
   REALITYENGINE_DIR="$T/c9f" PATH="$BIN:$SYS" /bin/bash "$CLI" host-check --update >"$T/c9f.out" 2>&1
 rc=$?
 set -e
-[ "$rc" -ne 0 ]; expect "below the floor and the update fails: refused" $? "exit $rc"
+[ "$rc" -eq 0 ] && grep -q "the gateway will not run" "$T/c9f.out"
+expect "below the floor and the update fails: OpenClaw is optional, so a warning and no gateway (#847)" $? "exit $rc"
 
 # ── 10. not running: the app is the installed Ollama, not a CLI shadowing it ──
 # Homebrew's ollama earlier on PATH reported 0.40.16 after the app was updated to
