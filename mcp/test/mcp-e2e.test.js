@@ -170,10 +170,10 @@ async function startGateway(env, reUrl, peUrl) {
     log += d;
   });
   const deadline = Date.now() + 15000;
-  while (Date.now() < deadline && !log.includes('listening on http://')) {
+  while (Date.now() < deadline && !log.includes('listening on ')) {
     await new Promise((r) => setTimeout(r, 100));
   }
-  if (!log.includes('listening on http://')) {
+  if (!log.includes('listening on ')) {
     child.kill('SIGKILL');
     throw new Error(`MCP gateway did not start: ${log}`);
   }
