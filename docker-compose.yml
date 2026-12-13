@@ -652,7 +652,7 @@ services:
       - ${RE_INSTANCE_STATE_DIR:-${HOME}/.reality-engine}/docker/tls/ca.crt:/run/re-tls/ca.crt:ro
       - ${RE_INSTANCE_STATE_DIR:-${HOME}/.reality-engine}/docker/tls/ca.crl:/run/re-tls/ca.crl:ro
     ports:
-      - "6951:3000"
+      - "5851:3000"
     healthcheck:
       # One URL, its scheme the lane's (as RE_URL's ${RE_LANE_SCHEME:-http}): https with the
       # lane certificate under RE_TLS=on, plain http off the lane (#968).
@@ -709,7 +709,7 @@ services:
       - ${RE_INSTANCE_STATE_DIR:-${HOME}/.reality-engine}/docker/tls/ca.crt:/run/re-tls/ca.crt:ro
       - ${RE_INSTANCE_STATE_DIR:-${HOME}/.reality-engine}/docker/tls/ca.crl:/run/re-tls/ca.crl:ro
     ports:
-      - "6950:3004"
+      - "5850:3004"
     depends_on:
       engine-go-re:
         condition: service_healthy

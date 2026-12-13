@@ -169,13 +169,32 @@ def parse_spec(spec: str) -> list[tuple[str, int]]:
     return [(rt, counts.get(rt, 0)) for rt in RUNTIMES if counts.get(rt, 0)]
 
 
+def instance_port_overrides() -> dict[str, tuple[int, int]]:
+    """An install made with `realityengine --free-ports`: the CLI probes the Mac
+    for free ports (this container cannot see them) and passes each instance's
+    as RE_INSTANCE_PORTS="cpp-1=PE:RE,go-1=PE:RE"."""
+    out: dict[str, tuple[int, int]] = {}
+    for part in os.environ.get("RE_INSTANCE_PORTS", "").split(","):
+        if not part.strip():
+            continue
+        iid, sep, pair = part.strip().partition("=")
+        pe, sep2, re_ = pair.partition(":")
+        if not (sep and sep2 and pe.isdigit() and re_.isdigit()):
+            raise SystemExit(f"re-init: RE_INSTANCE_PORTS entry {part!r} is not id=PE:RE")
+        out[iid] = (int(pe), int(re_))
+    return out
+
+
 def instances(spec: list[tuple[str, int]]) -> list[dict]:
+    """PE then RE on the type's band, stride 10; or the ports the CLI allocated."""
+    given = instance_port_overrides()
     out = []
     for rt, n in spec:
         for i in range(1, n + 1):
-            pe = BAND[rt] + (i - 1) * STRIDE
             iid = f"{rt}-{i}"
-            out.append({"id": iid, "runtime": rt, "pe_port": pe, "re_port": pe + 1,
+            pe = BAND[rt] + (i - 1) * STRIDE
+            pe, re_ = given.get(iid, (pe, pe + 1))
+            out.append({"id": iid, "runtime": rt, "pe_port": pe, "re_port": re_,
                         "re_service": f"engine-{iid}-re", "pe_service": f"engine-{iid}-pe"})
     return out
 

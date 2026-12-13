@@ -210,6 +210,13 @@ its own port band:
 | Rust | 6900, 6901 | +10 per instance |
 | Go (from `release-v0.0.3`) | 5850, 5851 | +10 per instance |
 
+With `--free-ports` (from `release-v0.0.3`; `install`, `up` or `upgrade`) none of
+these fixed ports is used: every engine instance and every service gets a port
+that is free on your Mac, chosen once, recorded in
+`~/.realityengine/state/free-ports.env` and kept by later `up`s and upgrades.
+Only the asset pods' 13443 and 13444 stay fixed. `realityengine ports` lists them,
+and `urls` prints the addresses. `--fixed-ports` goes back to the table above.
+
 Up to 20 instances of each type. Scala instances need the most memory: the RE
 has a 3 GB heap and the PE a 2 GB heap.
 
@@ -427,7 +434,8 @@ pod until you approve that batch's preview
 ## Troubleshooting
 
 **A port is in use.** `install` names the ports it needs that something else
-holds. Stop that program, or move a port by setting it before `install` or
+holds, engine ports included. Install with `--free-ports` to stay clear of
+them all, stop that program, or move a port by setting it before `install` or
 `up`, for example `RE_PORT_WEBUI=18080 ./realityengine up`. The names are
 `MANAGER_UI`, `MANAGER_API`, `LOCALAI`, `OPENCLAW`, `WEBUI`, `PIM`, `CSS`,
 `MCP`, `REGISTRY`, `GRAFANA`, `PROMETHEUS`, `QDRANT` and `BROWSER_CDP`

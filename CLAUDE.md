@@ -142,7 +142,7 @@ python3 scripts/sandbox.py export --registry "$(cat .universe-registry-url)" --f
   `RE_TLS=on` from the docker lane's own CA (#732; the Manager pair is not on
   the lane yet). Rust and Go vote beside them (5-of-5 since 2026-12-09, #839),
   registered without a role: `rust-1` (`engine-rust-{re,pe}`, 6901/6900) and `go-1`
-  (`engine-go-{re,pe}`, 6951/6950; image `docker/go`, #968). Under `RE_TLS=on`
+  (`engine-go-{re,pe}`, 5851/5850, its reserved ports (owner, 2026-12-13); image `docker/go`, #968). Under `RE_TLS=on`
   go-1's binaries stay on the container's loopback (public port + 10000)
   behind `scripts/lib/tls_front.py` on the public port, as on the native lane
   (RealityEngine_GO#6); off the lane they bind `0.0.0.0` (`RE_BIND_HOST`).

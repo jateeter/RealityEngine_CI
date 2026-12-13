@@ -28,6 +28,13 @@ with no checkout (`docs/ReleaseRoadmap.md`, decisions A1–A11; `RELEASE.md`;
   5850/5851, owner 2026-12-13, #838), stride 10, PE then RE; up to 20 of a type.
   `test-release-init.sh` checks that no band lands on another or on a service
   port (the instance registry's 5999 sits between two Go instances).
+  `--free-ports` (sticky, `CONF_FREE_PORTS`; `--fixed-ports` undoes it): the CLI,
+  not re-init, picks free ports with `lsof` (the container cannot see the
+  Mac's), records them in `state/free-ports.env`, exports `RE_PORT_*` and passes
+  `RE_INSTANCE_PORTS=id=PE:RE,...`, which `instances()` honours. The CLI's
+  `engine_band` and `SERVICE_PORTS` mirror `BAND` and `HOST_PORTS`;
+  `scripts/tests/test-free-ports.sh` keeps them equal. `check_ports` now checks
+  the engine ports too.
 - **Instance UUIDs come from `scripts/lib/instance_uuids.py`, unchanged**, in lane
   `release`, kept in the install's `state/` (#296). Never mint one elsewhere.
 - **Two views of one instance registry**: host addresses for tools on the Mac,
