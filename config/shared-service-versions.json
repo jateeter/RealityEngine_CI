@@ -16,7 +16,12 @@
     "",
     "scripts/check-shared-service-versions.py compares every declaration against",
     "this file. Change a version here and in the compose files together; the",
-    "checker fails when they disagree."
+    "checker fails when they disagree.",
+    "",
+    "Base images are not listed here (#707): the Node minor in every node:* base is",
+    "governed by scripts/advance-node.sh and .nvmrc (26.15 everywhere since #1019 and",
+    "its sibling PRs), and python/debian/ubuntu bases are build bases chosen per",
+    "runtime image, not services that two repos run together."
   ],
   "services": {
     "grafana/loki": {
@@ -64,6 +69,41 @@
         "localOpenClawStack/.env.example"
       ],
       "migration_note": "localOpenClawStack resolves a @sha256 digest into .env via scripts/update-versions.sh; the tag here is what that digest must correspond to. localAIStack tracked :main, which is not a version at all."
+    },
+    "solidproject/community-server": {
+      "version": "7.3.0",
+      "declared_in": [
+        "OpenCommons-Health---Personal-Information-Management/Dockerfile.css",
+        "localAssetStorageStack/docker-compose.yml",
+        "RealityEngine_CI/release/init/reinit.py"
+      ],
+      "migration_note": "One VERSION, several INSTANCES (#707): PIM's authoritative POD server and the asset storage stack's document server are separate Solid Community Servers, each with its own data, accounts, port and base URL, and neither depends on the other's container. Never merge them or share an address. PIM's is found from its own configuration, the asset storage stack's from its runtime/registry.json (GET /registry). PIM moved from 7.1.8 (PIM#94; the pim-mirror leg passed on both lanes)."
+    },
+    "nginx": {
+      "version": "1.29-alpine",
+      "declared_in": [
+        "RealityEngine_CI/release/compose.yml",
+        "RealityEngine_CI/docker-compose.observability-tls.yml",
+        "RealityEngine_CI/docker-compose.yml",
+        "RealityEngine_Manager/visualizer/frontend/Dockerfile",
+        "RealityEngine_Manager/perception-engine/frontend/Dockerfile"
+      ],
+      "migration_note": "Every TLS front and static frontend in the suite. Manager's frontends and the docker lane's tls-proxy floated on nginx:alpine (#707); the observability fronts and the release proxy were already on 1.29-alpine by digest. nginxinc/nginx-unprivileged is the same nginx line, built to run unprivileged, and moves with it. 1.29 is an ended mainline line; the move to the 1.30 stable line is #1039."
+    },
+    "nginxinc/nginx-unprivileged": {
+      "version": "1.29-alpine",
+      "declared_in": [
+        "localAssetStorageStack/dokieli/Dockerfile"
+      ],
+      "migration_note": "The unprivileged build of nginx; kept on nginx's version (#707, lass#5)."
+    },
+    "redis": {
+      "version": "7.4-alpine",
+      "declared_in": [
+        "RealityEngine_CI/release/compose.yml",
+        "localAIStack/docker-compose.yml"
+      ],
+      "migration_note": "localAIStack's cache, which the release bundle ships as its own redis service."
     }
   }
 }

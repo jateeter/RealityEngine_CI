@@ -40,9 +40,10 @@ MANIFEST = CI_DIR / "config" / "shared-service-versions.json"
 REPOS = [
     "RealityEngine_CI", "RealityEngine_Manager", "RealityEngine_Machines",
     "RealityEngine_CPP", "RealityEngine_LSP", "RealityEngine_Scala",
+    "RealityEngine_Rust", "RealityEngine_GO",
     "localAIStack", "localOpenClawStack", "localHealthkitBridge",
     "OpenCommons-Health---Personal-Information-Management",
-    "localAssetStorageStack",
+    "localAssetStorageStack", "localLangChainStack", "localBACnetSstack",
 ]
 
 # Where a declaration can hide. Compose files and Dockerfiles are the obvious
@@ -54,6 +55,9 @@ REPOS = [
 FILE_GLOBS = [
     "docker-compose*.yml", "docker-compose*.yaml", "compose*.yml", "compose*.yaml",
     "Dockerfile*", ".env.example",
+    # re-init's own image constants (ASSETS_CSS_IMAGE: the release install's
+    # asset-storage CSS, #707).
+    "reinit.py",
 ]
 
 SKIP_DIRS = {"node_modules", ".regression-tests", ".git", "target", "build", ".venv"}
@@ -73,21 +77,34 @@ def repo_roots():
 
 
 def iter_candidate_files():
+    """Pruned while walking: rglob enumerated every node_modules before the
+    SKIP_DIRS test discarded it, which took minutes on a full workspace."""
+    import fnmatch
     for _repo, root in repo_roots():
-        for pattern in FILE_GLOBS:
-            for path in root.rglob(pattern):
-                if any(part in SKIP_DIRS for part in path.parts):
-                    continue
-                if path.is_file():
-                    yield root, path
+        for dirpath, dirnames, filenames in os.walk(root):
+            dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+            for name in filenames:
+                if any(fnmatch.fnmatchcase(name, pattern) for pattern in FILE_GLOBS):
+                    yield root, pathlib.Path(dirpath) / name
+
+
+# A declaration line: a compose `image:`, a Dockerfile `FROM`, or an IMAGE
+# variable (.env.example's NODE_IMAGE=..., re-init's ASSETS_CSS_IMAGE = "...").
+# Anything else that merely mentions the name (an nginx.conf mount, `command:
+# nginx`, a comment) is not a pin.
+DECLARATION = re.compile(r"^\s*(?:-\s*)?(?:image\s*:|FROM\s|[A-Z0-9_]*IMAGE\s*[:=])", re.IGNORECASE)
 
 
 def scan(image: str):
     """Every (path, line, tag) where `image` is pinned, tag None when floating."""
     # Matches `image:tag`, bare `image`, and `image@sha256:...` so a digest pin
     # is reported rather than silently passing as "not found".
+    # The name stands alone, is a ${VAR:-default}, or sits behind the suite's
+    # ghcr.io/jateeter/mirror/, so
+    # nginx does not match nginxinc/nginx-unprivileged.
     pat = re.compile(
-        re.escape(image) + r"(?:@(?P<digest>sha256:[0-9a-f]{64})|:(?P<tag>[A-Za-z0-9._-]+))?"
+        r"(?:^|(?<=[\s\"'=])|(?<=:-))(?:ghcr\.io/jateeter/mirror/)?" + re.escape(image)
+        + r"(?![\w./-])(?:@(?P<digest>sha256:[0-9a-f]{64})|:(?P<tag>[A-Za-z0-9._-]+))?"
     )
     for root, path in iter_candidate_files():
         try:
@@ -95,7 +112,7 @@ def scan(image: str):
         except OSError:
             continue
         for lineno, line in enumerate(text.splitlines(), 1):
-            if line.lstrip().startswith("#"):
+            if line.lstrip().startswith("#") or not DECLARATION.search(line):
                 continue
             m = pat.search(line)
             if not m:
