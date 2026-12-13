@@ -13,7 +13,6 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import * as https from 'node:https';
-import * as net from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import * as tls from 'node:tls';
@@ -105,13 +104,17 @@ function handshake(port, options) {
   });
 }
 
+
+// The gateway binds port 0 and logs the port the OS gave it. Probing a free
+// port, closing it and handing the number over raced every other process on
+// the host: a hosted regression run lost the port in between (EADDRINUSE,
+// RealityEngine_CI#1030).
+const boundPort = (log) => Number((/listening on https?:\/\/[^\s/]+:(\d+)\/mcp/.exec(log) || [])[1]);
+
 async function startGateway(env) {
-  const probe = net.createServer();
-  const port = await listenOn(probe);
-  await new Promise((r) => probe.close(r));
   const child = spawn(process.execPath, [gatewayEntry], {
     env: {
-      ...process.env, RE_REGISTRY_URL: '', RE_MCP_UNIVERSE_FILE: 'off', RE_MCP_HTTP_PORT: String(port), RE_MCP_HTTP_HOST: '127.0.0.1',
+      ...process.env, RE_REGISTRY_URL: '', RE_MCP_UNIVERSE_FILE: 'off', RE_MCP_HTTP_PORT: '0', RE_MCP_HTTP_HOST: '127.0.0.1',
       RE_MCP_TIMEOUT_MS: '5000', RE_TLS_CERT: file('gateway.chain'), RE_TLS_KEY: file('gateway.key'), RE_TLS_CA: file('ca.crt'), ...env,
     },
     stdio: ['ignore', 'ignore', 'pipe'],
@@ -121,7 +124,7 @@ async function startGateway(env) {
   const deadline = Date.now() + 15000;
   while (Date.now() < deadline && !log.includes('listening on')) await new Promise((r) => setTimeout(r, 100));
   assert.ok(log.includes('listening on https://'), `gateway did not start on https: ${log}`);
-  return { child, port, log: () => log };
+  return { child, port: boundPort(log), log: () => log };
 }
 
 const text = (res) => (res.result?.content ?? []).map((c) => c.text).join('');

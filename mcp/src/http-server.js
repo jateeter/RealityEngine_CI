@@ -122,8 +122,11 @@ const { server: httpServer, scheme, note } = createListener(async (req, res) => 
 });
 
 httpServer.listen(settings.httpPort, settings.httpHost, () => {
+  // The port actually bound: the configured one, or the OS's pick when it is 0.
+  // A caller that wants a free port passes 0 and reads it here, rather than
+  // probing a port, closing it, and racing every other process for it.
   process.stderr.write(
-    `[realityengine-mcp:http] listening on ${scheme}://${settings.httpHost}:${settings.httpPort}/mcp ` +
+    `[realityengine-mcp:http] listening on ${scheme}://${settings.httpHost}:${httpServer.address().port}/mcp ` +
       `(health: /healthz)${note}\n`
   );
 });

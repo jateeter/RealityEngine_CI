@@ -3,7 +3,6 @@ import { execFile, execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, request as httpsRequestRaw } from 'node:https';
-import { createServer as createNetServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -95,19 +94,20 @@ function parseSseOrJson(text) {
   return JSON.parse(text);
 }
 
-async function startHttpsGateway(pki, env = {}) {
-  const probe = createNetServer();
-  const port = await listen(probe);
-  probe.close();
-  await once(probe, 'close');
+// The gateway binds port 0 and logs the port the OS gave it. Probing a free
+// port, closing it and handing the number over raced every other process on
+// the host: a hosted regression run lost the port in between (EADDRINUSE,
+// RealityEngine_CI#1030).
+const boundPort = (log) => Number((/listening on https?:\/\/[^\s/]+:(\d+)\/mcp/.exec(log) || [])[1]);
 
+async function startHttpsGateway(pki, env = {}) {
   const child = spawn(process.execPath, [gatewayEntry], {
     env: {
       ...process.env,
       RE_MCP_UNIVERSE_FILE: 'off',
       RE_REGISTRY_URL: '',
       RE_MCP_HTTP_HOST: '127.0.0.1',
-      RE_MCP_HTTP_PORT: String(port),
+      RE_MCP_HTTP_PORT: '0',
       RE_TLS_CERT: pki.file('gateway.chain'),
       RE_TLS_KEY: pki.file('gateway.key'),
       RE_TLS_CA: pki.file('ca.crt'),
@@ -128,6 +128,7 @@ async function startHttpsGateway(pki, env = {}) {
     child.kill('SIGKILL');
     throw new Error(`MCP gateway failed TLS startup: ${log}`);
   }
+  const port = boundPort(log);
   return { child, port };
 }
 

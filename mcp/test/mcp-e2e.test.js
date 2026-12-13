@@ -143,13 +143,14 @@ async function waitForHealth(baseUrl, timeoutMs = 15000) {
   throw new Error(`MCP gateway did not become healthy at ${baseUrl}`);
 }
 
+// The gateway binds port 0 and logs the port the OS gave it. Probing a free
+// port, closing it and handing the number over raced every other process on
+// the host: a hosted regression run lost the port in between (EADDRINUSE,
+// RealityEngine_CI#1030).
+const boundPort = (log) => Number((/listening on https?:\/\/[^\s/]+:(\d+)\/mcp/.exec(log) || [])[1]);
+
 /** Boot a gateway process wired to the stub engines. */
 async function startGateway(env, reUrl, peUrl) {
-  const probe = createServer();
-  const port = await listen(probe);
-  probe.close();
-  await once(probe, 'close');
-
   const child = spawn(process.execPath, [gatewayEntry], {
     env: {
       ...process.env,
@@ -157,16 +158,27 @@ async function startGateway(env, reUrl, peUrl) {
       PE_URL: peUrl,
       RE_REGISTRY_URL: '',
       RE_MCP_UNIVERSE_FILE: 'off',
-      RE_MCP_HTTP_PORT: String(port),
+      RE_MCP_HTTP_PORT: '0',
       RE_MCP_HTTP_HOST: '127.0.0.1',
       RE_MCP_TIMEOUT_MS: '5000',
       ...env,
     },
     stdio: ['ignore', 'ignore', 'pipe'],
   });
-  child.stderr.resume();
+  let log = '';
+  child.stderr.on('data', (d) => {
+    log += d;
+  });
+  const deadline = Date.now() + 15000;
+  while (Date.now() < deadline && !log.includes('listening on http://')) {
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  if (!log.includes('listening on http://')) {
+    child.kill('SIGKILL');
+    throw new Error(`MCP gateway did not start: ${log}`);
+  }
 
-  const baseUrl = `http://127.0.0.1:${port}`;
+  const baseUrl = `http://127.0.0.1:${boundPort(log)}`;
   await waitForHealth(baseUrl);
   return { child, baseUrl };
 }
