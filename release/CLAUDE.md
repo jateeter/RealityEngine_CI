@@ -96,8 +96,9 @@ with no checkout (`docs/ReleaseRoadmap.md`, decisions A1–A11; `RELEASE.md`;
   and the PEs reach the gateway at `wss://`. `machines-load` presents the
   harness certificate and trusts the install CA; `urls` and `trust-ca` follow
   the switch, and `configure` keeps an install's switch across `up`; the default flips once all have (the release gate,
-  `--require-compliant`). With TLS off the legacy `certs/` RSA pair serves the
-  proxy as before.
+  `--require-compliant`). With TLS off the `certs/` pair serves the proxy, Manager
+  and Loki as before, now issued by the same install CA (`web`, re_pki P-384;
+  re-init's own RSA CA is retired and its key removed, #729).
 - **K-lines** (#603, RealityEngine_Manager#372). Capture is off at boot unless the
   install is configured with `RE_KLINE_CAPTURE=on` (`reinit --kline-capture on`,
   kept in `.env`). Manager's K-line panel switches it at runtime, so
