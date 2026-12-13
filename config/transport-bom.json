@@ -376,7 +376,7 @@
           "services": [
             {
               "service": "tls-proxy",
-              "image": "nginx:alpine"
+              "image": "nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de"
             }
           ]
         },
@@ -940,7 +940,7 @@
           "services": [
             {
               "service": "css",
-              "image": "opencommons-health-css:7.1.8-local"
+              "image": "opencommons-health-css:7.3.0-local"
             }
           ]
         },
@@ -949,7 +949,7 @@
           "services": [
             {
               "service": "css",
-              "image": "opencommons-health-css:7.1.8-local"
+              "image": "opencommons-health-css:7.3.0-local"
             }
           ]
         },
@@ -1850,8 +1850,7 @@
     "grafana/grafana:11.6.1",
     "grafana/loki:3.5.10",
     "grafana/promtail:3.5.10",
-    "nginx:alpine",
-    "opencommons-health-css:7.1.8-local",
+    "opencommons-health-css:7.3.0-local",
     "prom/prometheus:v3.15.1",
     "qdrant/qdrant:v1.20.0",
     "redis:7.4-alpine",
