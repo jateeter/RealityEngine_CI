@@ -997,7 +997,7 @@ services:
   # Terminates HTTPS/WSS from clients and re-encrypts to internal HTTPS backends.
   # Requires: run bash certs/generate-dev-certs.sh first.
   tls-proxy:
-    image: nginx:alpine
+    image: nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de
     container_name: reality-engine-tls-proxy
     ports:
       - "3000:3000"
