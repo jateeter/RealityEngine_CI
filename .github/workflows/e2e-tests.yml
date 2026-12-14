@@ -550,6 +550,13 @@ jobs:
       - name: Transport inventory checker tests
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-transport-inventory.sh
+      # The signature list is the lifecycle's asset library entry (owner, 2026-12-14).
+      - name: Transport signature list is the lifecycle library entry
+        working-directory: RealityEngine_CI
+        run: python3 scripts/check-transport-signatures.py
+      - name: Transport signature gate tests
+        working-directory: RealityEngine_CI
+        run: bash scripts/tests/test-transport-signatures.sh
       - name: Transport probe tests (#728; skips without OpenSSL 3.5+)
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-transport-probe.sh
