@@ -5666,8 +5666,10 @@ symbol when every element accepts its cell; the elements are ANDed.
 - **The don't-care element `{"value": -1}` comes before all of this** *(1.5.0)*.
   It accepts every input cell, and no comparator, `matchAlgorithm` or override
   applies to it ("A machine's alphabets: every CES is a regular expression over
-  them"). Today's engines do not implement it: under `gte` they read `-1` as
-  "off", under `equals` it never matches.
+  them"). All five voters implement it (2026-12-12: RealityEngine_CPP#249,
+  RealityEngine_LSP#247, RealityEngine_Scala#264, RealityEngine_Rust#118,
+  RealityEngine_GO#70). Before them, `gte` read `-1` as "off" and `equals`
+  never matched it.
 - **An unknown comparator name answers `500`** with
   `{"error": "Unknown comparator type: <name>"}`, as C++ answers it (owner
   ruling, 2026-11-01). That covers a `comparatorType` posted to `/api/sequences`
