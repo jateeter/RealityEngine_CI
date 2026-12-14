@@ -191,7 +191,7 @@ The Machine JSON format provides a complete, serializable representation of a Re
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `value` | number | Yes | Element value |
-| `comparatorType` | string | Yes | Comparator type (equals, threshold, pattern, custom) |
+| `comparatorType` | string | No | `gte`, `equals`, `threshold`, `pattern`, or `custom` (named, not implemented: matched as `equals`). Any other name loads with a warning and matches as `gte` (SURFACE_SPEC 1.6.0, "The comparator names") |
 | `threshold` | number | No | Threshold for comparator |
 
 ### Output Vector Object
@@ -354,7 +354,7 @@ await writeFile('examples/MyMachine.json', json, 'utf8');
 2. **IDs**: Auto-generated if not provided, must be unique within machine
 3. **References**: nextVectorIds must reference valid vector IDs in same sequence
 4. **Dimensions**: All vectors in a sequence must have same dimension
-5. **Comparators**: comparatorType must be valid enum value
+5. **Comparators**: a comparatorType outside the five names loads with a warning (SURFACE_SPEC 1.6.0)
 6. **Arbiter**: arbiterRule must be valid enum value
 
 ---

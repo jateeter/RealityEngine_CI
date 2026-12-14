@@ -423,6 +423,37 @@ presents is always a letter of the output alphabet, or `0`. `strong-conjunction`
 and `strong-disjunction` read their contributions the same way, and still
 require `outputAlphabetTop`.
 
+**How a contribution is read is declared per machine: `alphabet` or `binary`.**
+(owner, 2026-12-14; RealityEngine_Machines#503; SURFACE_SPEC 1.6.0).
+`perceptualMapping.outputCellRead` names the read, and it applies to every
+contribution before every fold, the Boolean gates included:
+
+| `outputCellRead` | a contributed cell `x` reads as |
+|---|---|
+| `alphabet` (the default, and absent) | the nearest member of the chain above; a Boolean gate counts `x` as asserted when `x ≠ 0` |
+| `binary` | `0` when `x < 0.5`, else `1`. The comparison is strict, so `0.5` reads `1`; a value that is not a number reads `0`. The fold then sees only `0` and `1`, and a Boolean gate counts the cell as asserted when it reads `1` |
+
+- `binary` is the same cut the `gte` comparator makes at its default threshold
+  (`input ≥ 0.5` is high), so a machine that binarizes its input binarizes its
+  output the same way.
+- A name other than these two is a load-time rejection, like an unrecognised
+  `outputMergeTransformation`: the machine does not load, and the reason is
+  logged.
+- The read changes nothing for a machine whose outputs are already `0` and `1`.
+  For a wider integer alphabet `binary` collapses every positive value to `1`.
+- **IFRS keeps `alphabet`, verified against its own sources (2026-12-14).**
+  The domain defines its outputs as three categorical tokens, not as a rounded
+  truth value. `machine_factory/domains/ifrs-accounting/tools/bounded_assertions.py`
+  says the values "are categorical assertion tokens, not confidence or
+  accounting measures". Its `canonicalize_bounded` maps to exactly {0, 0.5, 1},
+  with band edges at 0.25 and 0.75 that go to the larger value, which is this
+  chain read. Its `decode_assertion_lane` decodes them as the three native
+  levels {0, 1, 2}. The domain's acceptance review
+  (`acceptance/certificate-reconciliation/FOURTH_RESPONSE_REVIEW.md`) fails
+  a candidate whose "binary-only output flags … conflict with nominal 0/0.5/1
+  assertions". Rounding 0.5 to 1 is what IFRS rejects, so no IFRS machine
+  declares `binary`.
+
 Until 2026-12-12 the runtimes read a contributed cell as the nearest *integer*
 (halves away from zero, saturated at 2^40). For a machine whose output alphabet
 is a set of integers containing every value between 0 and its largest, the two
