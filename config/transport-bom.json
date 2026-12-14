@@ -782,7 +782,7 @@
           "services": [
             {
               "service": "assets-css",
-              "image": "solidproject/community-server:7.3.0"
+              "image": "solidproject/community-server:7.3.1"
             }
           ]
         },
@@ -791,7 +791,7 @@
           "services": [
             {
               "service": "assets-css",
-              "image": "solidproject/community-server:7.3.0"
+              "image": "solidproject/community-server:7.3.1"
             }
           ]
         },
@@ -799,7 +799,7 @@
           "services": [
             {
               "service": "ASSETS_CSS_IMAGE",
-              "image": "ghcr.io/jateeter/mirror/solidproject/community-server:7.3.0@sha256:58073541889f0cd113dc482b4ddbb834bcd39463dc077d49fd1cf9f55337c4b6"
+              "image": "ghcr.io/jateeter/mirror/solidproject/community-server:7.3.1@sha256:93a1c84f40c8e6091cf4a845f9ed1929db95b416783530c9c0ac86f998f8ea84"
             }
           ],
           "from": "RealityEngine_CI/release/init/reinit.py ASSETS_CSS_IMAGE"
@@ -940,7 +940,7 @@
           "services": [
             {
               "service": "css",
-              "image": "opencommons-health-css:7.3.0-local"
+              "image": "opencommons-health-css:7.3.1-local"
             }
           ]
         },
@@ -949,7 +949,7 @@
           "services": [
             {
               "service": "css",
-              "image": "opencommons-health-css:7.3.0-local"
+              "image": "opencommons-health-css:7.3.1-local"
             }
           ]
         },
@@ -1850,11 +1850,11 @@
     "grafana/grafana:11.6.1",
     "grafana/loki:3.5.10",
     "grafana/promtail:3.5.10",
-    "opencommons-health-css:7.3.0-local",
+    "opencommons-health-css:7.3.1-local",
     "prom/prometheus:v3.15.1",
     "qdrant/qdrant:v1.20.0",
     "redis:7.4-alpine",
-    "solidproject/community-server:7.3.0"
+    "solidproject/community-server:7.3.1"
   ],
   "planned": [],
   "unresolved": []
