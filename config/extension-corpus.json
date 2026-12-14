@@ -9,8 +9,8 @@
       "package": "ai-governance-regime",
       "source": "RealityEngine_Machines/machine_factory/domains/ai-governance-regime/machines",
       "status": "candidate-not-admitted",
-      "band": "[16960:17429]",
-      "why": "Driven by its 145 simulated-Source simulations (GOV-SD-16). Live run 2026-11-27: 145/145 3-of-3, followers agree (RealityEngine_Machines#328). Its 16 agents run as A2A skills (localLangChainStack#14) and carry no OpenClaw agent as candidates (localOpenClawStack#107).",
+      "band": "[19456:19925]",
+      "why": "Driven by its 154 simulated-Source simulations (GOV-SD-16); relocated above mutation-notification [17408:19455] (GOV-SD-33) and aligned to 5-of-5 quorum (GOV-SD-34, CI#839). Its 16 agents run as A2A skills (localLangChainStack#14) and carry no OpenClaw agent as candidates (localOpenClawStack#107).",
       "machines": "every machines/*.json in the package as it stands, composed at boot (scripts/write-extension-corpus.py)",
       "lastKnown": [
         "GOV00_governance-verdict-aggregator.json",
@@ -37,8 +37,8 @@
       "package": "threat-dynamics",
       "source": "RealityEngine_Machines/machine_factory/domains/threat-dynamics/machines",
       "status": "candidate-not-admitted",
-      "band": "[17440:17759]",
-      "why": "Observers only, no agents: driven by its 45 simulated-Source simulations (TD-SD-04). Live run 2026-11-26: 45/45 3-of-3, followers agree (RealityEngine_Machines#313).",
+      "band": "[19936:20255]",
+      "why": "Observers only, no agents: driven by its 45 simulated-Source simulations (TD-SD-04); relocated above ai-governance-regime [19456:19925] and mutation-notification [17408:19455] (TD-SD-09).",
       "lastKnown": [
         "THR00_threat-level-rollup.json",
         "THR01_agent-hijacking-detector.json",

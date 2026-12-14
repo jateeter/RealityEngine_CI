@@ -37,7 +37,7 @@ session_agent_context.json
 domains/ifrs-accounting/IFRS_Sec01_GeneralPurposeFS_Verifier.json
 domains/ifrs-accounting/IFRS_Sec03_Compliance_Assertion_Arbiter.json
 
-# --- candidates: ai-governance-regime (candidate-not-admitted, band [16960:17429]) ---
+# --- candidates: ai-governance-regime (candidate-not-admitted, band [19456:19925]) ---
 domains/ai-governance-regime/GOV00_governance-verdict-aggregator.json
 domains/ai-governance-regime/GOV01_impact-dossier-lifecycle.json
 domains/ai-governance-regime/GOV02_task-sufficiency-gate.json
@@ -57,7 +57,7 @@ domains/ai-governance-regime/GOV15_break-glass-emergency-override.json
 domains/ai-governance-regime/GOV16_cross-domain-delegation-cap.json
 domains/ai-governance-regime/GOV17_quorum-key-revocation-lifecycle.json
 
-# --- candidates: threat-dynamics (candidate-not-admitted, band [17440:17759]) ---
+# --- candidates: threat-dynamics (candidate-not-admitted, band [19936:20255]) ---
 domains/threat-dynamics/THR00_threat-level-rollup.json
 domains/threat-dynamics/THR01_agent-hijacking-detector.json
 domains/threat-dynamics/THR02_memory-poisoning-detector.json
