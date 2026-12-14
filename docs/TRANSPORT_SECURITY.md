@@ -91,6 +91,14 @@ repository's TLS issue implements the same thing.
 - **TLS 1.3 only,** with the profile's suites and groups (`X25519MLKEM768`
   first). A stack whose TLS library lacks the hybrid group uses a fallback group
   from the profile and reports it.
+- **The signature list is an asset library entry** (owner, 2026-12-14): the
+  localAssetStorageStack lifecycle keeps it, `transport-profile/signature-algorithms`
+  (`GET /library/transport-profile/signature-algorithms`), and the profile's
+  `tls.signatureAlgorithms` names it by version and SHA-256. A stack that sets
+  its own list sets that one: today RealityEngine_LSP (#245), and the lifecycle
+  on its own listener. Go offers it by default. C++, Scala and Rust set no list
+  and offer their TLS library's default. `scripts/check-transport-signatures.py`
+  fails a profile, library or LSP list that disagrees.
 - **The same ports, `https`/`wss` instead of `http`/`ws`.** There is no plaintext
   listener and no redirect from one.
 - **Service ports require a client certificate** from the install CA (mTLS):

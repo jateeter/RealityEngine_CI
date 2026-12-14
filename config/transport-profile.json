@@ -6,6 +6,13 @@
   "tls": {
     "versions": ["TLSv1.3"],
     "cipherSuites": ["TLS_AES_256_GCM_SHA384", "TLS_CHACHA20_POLY1305_SHA256"],
+    "signatureAlgorithms": {
+      "library": "localAssetStorageStack lifecycle asset library (GET /library/transport-profile/signature-algorithms)",
+      "entry": "transport-profile/signature-algorithms",
+      "version": "1.0.0",
+      "sha256": "9fdf47e9fca4531f26e5b98afa539f75cab6c148adc041ca983f98876fc38835",
+      "note": "The TLS 1.3 signature schemes an endpoint offers are kept in the lifecycle's asset library (owner, 2026-12-14). scripts/check-transport-signatures.py holds this reference and every engine that sets its own list to that entry."
+    },
     "keyExchangeGroups": {
       "preferred": ["X25519MLKEM768"],
       "fallback": ["X25519", "secp384r1"],
