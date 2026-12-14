@@ -1,6 +1,6 @@
 # RealityEngine Canonical Surface Specification
 
-**Version:** 1.6.0  
+**Version:** 1.6.1  
 **Date:** 2026-12-14  
 **Scope:** All production runtimes — CPP, LSP, Scala, and the TypeScript PE
 
@@ -3218,7 +3218,9 @@ That is the only requirement this section states.
     form its output alphabet.
     How a fold reads a contribution against it is declared by
     `perceptualMapping.outputCellRead`: `alphabet` (the default) or `binary`
-    *(1.6.0; `docs/FOLD_PLACEMENT.md`, "How a contribution is read")*. Every
+    *(1.6.0; `docs/FOLD_PLACEMENT.md`, "How a contribution is read")*. Under
+    `binary` a NaN contribution reads `-1`, the don't-care, and abstains from
+    the fold; a cell every contribution abstains from folds to `-1` *(1.6.1)*. Every
     view of the machine's `perceptualMapping` reports `outputCellRead` only
     when the machine declares it, and then as declared, exactly as it reports
     `bitsPerElement` and `outputAlphabetTop`.
