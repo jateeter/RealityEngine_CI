@@ -21,14 +21,16 @@ bad() { FAIL=$((FAIL + 1)); printf '  FAIL %s\n' "$1"; }
 
 ENTRY_REL=localAssetStorageStack/lifecycle/library/transport-profile/signature-algorithms.json
 LSP_REL=RealityEngine_LSP/src/tls.lisp
+CPP_REL=RealityEngine_CPP/src/http.cpp
 fixture() {
   rm -rf "$TMP/ws"
   mkdir -p "$TMP/ws/RealityEngine_CI/scripts" "$TMP/ws/RealityEngine_CI/config" \
-    "$(dirname "$TMP/ws/$ENTRY_REL")" "$(dirname "$TMP/ws/$LSP_REL")"
+    "$(dirname "$TMP/ws/$ENTRY_REL")" "$(dirname "$TMP/ws/$LSP_REL")" "$(dirname "$TMP/ws/$CPP_REL")"
   cp "$CI_DIR/scripts/check-transport-signatures.py" "$TMP/ws/RealityEngine_CI/scripts/"
   cp "$CI_DIR/config/transport-profile.json" "$TMP/ws/RealityEngine_CI/config/"
   cp "$WS/$ENTRY_REL" "$TMP/ws/$ENTRY_REL"
   cp "$WS/$LSP_REL" "$TMP/ws/$LSP_REL"
+  cp "$WS/$CPP_REL" "$TMP/ws/$CPP_REL"
 }
 run() { RE_WORKSPACE="$TMP/ws" python3 "$TMP/ws/RealityEngine_CI/scripts/check-transport-signatures.py" 2>&1; }
 expect_fail() {
@@ -36,8 +38,8 @@ expect_fail() {
   if out="$(run)"; then bad "$name: the gate passed"; elif grep -q -- "$pattern" <<<"$out"; then ok "$name"; else bad "$name: no '$pattern' in: $out"; fi
 }
 
-if [[ ! -f "$WS/$ENTRY_REL" || ! -f "$WS/$LSP_REL" ]]; then
-  echo "  skip: localAssetStorageStack and RealityEngine_LSP must be checked out beside RealityEngine_CI"
+if [[ ! -f "$WS/$ENTRY_REL" || ! -f "$WS/$LSP_REL" || ! -f "$WS/$CPP_REL" ]]; then
+  echo "  skip: localAssetStorageStack, RealityEngine_LSP and RealityEngine_CPP must be checked out beside RealityEngine_CI"
   exit 0
 fi
 
@@ -55,6 +57,10 @@ expect_fail "a library edit the profile does not name" "sha256"
 fixture
 sed -i.bak 's/ECDSA+SHA256:ECDSA+SHA384/ECDSA+SHA384:ECDSA+SHA256/' "$TMP/ws/$LSP_REL"
 expect_fail "an LSP list that is not the entry" "RealityEngine_LSP"
+
+fixture
+sed -i.bak 's/ed25519:rsa_pss_rsae_sha256/rsa_pss_rsae_sha256:ed25519/' "$TMP/ws/$CPP_REL"
+expect_fail "a C++ list that is not the entry" "RealityEngine_CPP"
 
 fixture
 python3 - "$TMP/ws/RealityEngine_CI/config/transport-profile.json" <<'EOF'

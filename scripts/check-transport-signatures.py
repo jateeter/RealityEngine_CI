@@ -13,9 +13,10 @@ This gate fails when:
     without the other);
   - an engine that sets the list itself carries anything but the entry's
     OpenSSL string. Today that is RealityEngine_LSP `src/tls.lisp`
-    `+tls-signature-algorithms+` (RealityEngine_LSP#245). Go offers crypto/tls's
-    defaults, the source of the entry. C++, Scala and Rust set no list and
-    offer their TLS library's default: recorded under `notSet`, not failed.
+    `+tls-signature-algorithms+` (RealityEngine_LSP#245) and RealityEngine_CPP
+    `src/http.cpp` `kProfileSigalgs`. Go offers crypto/tls's defaults, the
+    source of the entry. Scala and Rust set no list and offer their TLS
+    library's default, which LibreSSL clients accept today.
 
 Siblings are read from the workspace (RE_WORKSPACE, else this checkout's parent).
 """
@@ -35,6 +36,8 @@ PROFILE = CI / "config" / "transport-profile.json"
 ENTRY = WORKSPACE / "localAssetStorageStack" / "lifecycle" / "library" / "transport-profile" / "signature-algorithms.json"
 LSP_TLS = WORKSPACE / "RealityEngine_LSP" / "src" / "tls.lisp"
 LSP_CONSTANT = re.compile(r'\(defparameter \+tls-signature-algorithms\+\s+"([^"]*)"\)')
+CPP_HTTP = WORKSPACE / "RealityEngine_CPP" / "src" / "http.cpp"
+CPP_CONSTANT = re.compile(r'constexpr const char\* kProfileSigalgs =\s*"([^"]*)";')
 
 
 def canonical(value) -> str:
@@ -73,6 +76,14 @@ def problems() -> list[str]:
             out.append(f"RealityEngine_LSP +tls-signature-algorithms+ is not the library entry:\n  lsp     {m.group(1)}\n  library {entry.get('openssl')}")
     else:
         out.append(f"{LSP_TLS} is missing (check out RealityEngine_LSP beside RealityEngine_CI)")
+    if CPP_HTTP.is_file():
+        m = CPP_CONSTANT.search(CPP_HTTP.read_text())
+        if not m:
+            out.append(f"{CPP_HTTP}: kProfileSigalgs not found")
+        elif m.group(1) != entry.get("openssl"):
+            out.append(f"RealityEngine_CPP kProfileSigalgs is not the library entry:\n  cpp     {m.group(1)}\n  library {entry.get('openssl')}")
+    else:
+        out.append(f"{CPP_HTTP} is missing (check out RealityEngine_CPP beside RealityEngine_CI)")
     return out
 
 
@@ -82,7 +93,7 @@ def main() -> int:
         print(f"FAIL {p}")
     if found:
         return 1
-    print("transport signature list: the profile, the lifecycle library and RealityEngine_LSP agree")
+    print("transport signature list: the profile, the lifecycle library, RealityEngine_LSP and RealityEngine_CPP agree")
     return 0
 
 
