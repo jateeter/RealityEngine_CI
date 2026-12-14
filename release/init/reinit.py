@@ -117,7 +117,7 @@ HOST_PORTS = {
 # localAssetStorageStack ROADMAP D7: https://assets-css.localhost:13443/ and
 # https://assets-dokieli.localhost:13444/, the same inside and outside.
 ASSETS_FIXED_PORTS = {"assets-css": 13443, "assets-dokieli": 13444}
-ASSETS_CSS_IMAGE = "ghcr.io/jateeter/mirror/solidproject/community-server:7.3.0@sha256:58073541889f0cd113dc482b4ddbb834bcd39463dc077d49fd1cf9f55337c4b6"
+ASSETS_CSS_IMAGE = "ghcr.io/jateeter/mirror/solidproject/community-server:7.3.1@sha256:93a1c84f40c8e6091cf4a845f9ed1929db95b416783530c9c0ac86f998f8ea84"
 # The OpenClaw gateway runs on the Mac (#592); containers reach it here.
 GATEWAY_HOST = "host.docker.internal"
 # Ollama's TLS front on the Mac (release/ollama-tls-front.mjs, owner 2026-11-12):

@@ -71,13 +71,13 @@
       "migration_note": "localOpenClawStack resolves a @sha256 digest into .env via scripts/update-versions.sh; the tag here is what that digest must correspond to. localAIStack tracked :main, which is not a version at all."
     },
     "solidproject/community-server": {
-      "version": "7.3.0",
+      "version": "7.3.1",
       "declared_in": [
         "OpenCommons-Health---Personal-Information-Management/Dockerfile.css",
         "localAssetStorageStack/docker-compose.yml",
         "RealityEngine_CI/release/init/reinit.py"
       ],
-      "migration_note": "One VERSION, several INSTANCES (#707): PIM's authoritative POD server and the asset storage stack's document server are separate Solid Community Servers, each with its own data, accounts, port and base URL, and neither depends on the other's container. Never merge them or share an address. PIM's is found from its own configuration, the asset storage stack's from its runtime/registry.json (GET /registry). PIM moved from 7.1.8 (PIM#94; the pim-mirror leg passed on both lanes)."
+      "migration_note": "One VERSION, several INSTANCES (#707): PIM's authoritative POD server and the asset storage stack's document server are separate Solid Community Servers, each with its own data, accounts, port and base URL, and neither depends on the other's container. Never merge them or share an address. PIM's is found from its own configuration, the asset storage stack's from its runtime/registry.json (GET /registry). PIM moved from 7.1.8 (PIM#94; the pim-mirror leg passed on both lanes). Both moved 7.3.0 -> 7.3.1 (2026-12-13): 7.3.0 halted on an uncaught TypeError when a read lock expired under the expiring-storage sweep (localAssetStorageStack#37; upstream CommunitySolidServer#2297, fixed by #2298 in 7.3.1)."
     },
     "nginx": {
       "version": "1.29-alpine",

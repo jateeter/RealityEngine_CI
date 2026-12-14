@@ -287,7 +287,7 @@ assert_contains "$(grep '^ENGINES="${ENGINES:-' "$CI_DIR/release/realityengine")
 
 # The asset storage stack and Rust (owner, 2026-11-12).
 ASSETSY="$(cat "$INSTALL/compose.assets.yml" 2>/dev/null)"
-assert_contains "$ASSETSY" "solidproject/community-server:7.3.0@sha256:" "assets-css runs the pinned upstream CSS"
+assert_contains "$ASSETSY" "solidproject/community-server:7.3.1@sha256:" "assets-css runs the pinned upstream CSS"
 assert_contains "$ASSETSY" "RE_IMAGE_DOKIELI" "assets-dokieli runs the release image"
 assert_contains "$ASSETSY" "RE_IMAGE_LIFECYCLE" "the lifecycle runs the release image"
 assert_contains "$ASSETSY" "assets-grant" "a one-shot grants the lifecycle its access"
