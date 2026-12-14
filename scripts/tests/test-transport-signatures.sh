@@ -4,7 +4,8 @@
 # localAssetStorageStack lifecycle).
 #
 # Offline. Builds a fixture workspace in a temp directory: this checkout's
-# profile, the sibling library entry and the sibling LSP tls.lisp, then breaks
+# profile, the sibling library entry and the sibling engines' lists (LSP, C++,
+# Rust, both Scala builds), then breaks
 # one thing per case and asserts the gate goes red and names it.
 #
 # Usage: bash scripts/tests/test-transport-signatures.sh
@@ -22,15 +23,21 @@ bad() { FAIL=$((FAIL + 1)); printf '  FAIL %s\n' "$1"; }
 ENTRY_REL=localAssetStorageStack/lifecycle/library/transport-profile/signature-algorithms.json
 LSP_REL=RealityEngine_LSP/src/tls.lisp
 CPP_REL=RealityEngine_CPP/src/http.cpp
+RUST_REL=RealityEngine_Rust/src/tls.rs
+SCALA_RE_REL=RealityEngine_Scala/src/main/scala/com/realityengine/tls/LaneTls.scala
+SCALA_PE_REL=RealityEngine_Scala/perception-engine/src/main/scala/com/realityengine/tls/LaneTls.scala
+ENGINES=("$LSP_REL" "$CPP_REL" "$RUST_REL" "$SCALA_RE_REL" "$SCALA_PE_REL")
 fixture() {
   rm -rf "$TMP/ws"
-  mkdir -p "$TMP/ws/RealityEngine_CI/scripts" "$TMP/ws/RealityEngine_CI/config" \
-    "$(dirname "$TMP/ws/$ENTRY_REL")" "$(dirname "$TMP/ws/$LSP_REL")" "$(dirname "$TMP/ws/$CPP_REL")"
+  mkdir -p "$TMP/ws/RealityEngine_CI/scripts" "$TMP/ws/RealityEngine_CI/config" "$(dirname "$TMP/ws/$ENTRY_REL")"
   cp "$CI_DIR/scripts/check-transport-signatures.py" "$TMP/ws/RealityEngine_CI/scripts/"
   cp "$CI_DIR/config/transport-profile.json" "$TMP/ws/RealityEngine_CI/config/"
   cp "$WS/$ENTRY_REL" "$TMP/ws/$ENTRY_REL"
-  cp "$WS/$LSP_REL" "$TMP/ws/$LSP_REL"
-  cp "$WS/$CPP_REL" "$TMP/ws/$CPP_REL"
+  local rel
+  for rel in "${ENGINES[@]}"; do
+    mkdir -p "$(dirname "$TMP/ws/$rel")"
+    cp "$WS/$rel" "$TMP/ws/$rel"
+  done
 }
 run() { RE_WORKSPACE="$TMP/ws" python3 "$TMP/ws/RealityEngine_CI/scripts/check-transport-signatures.py" 2>&1; }
 expect_fail() {
@@ -38,13 +45,15 @@ expect_fail() {
   if out="$(run)"; then bad "$name: the gate passed"; elif grep -q -- "$pattern" <<<"$out"; then ok "$name"; else bad "$name: no '$pattern' in: $out"; fi
 }
 
-if [[ ! -f "$WS/$ENTRY_REL" || ! -f "$WS/$LSP_REL" || ! -f "$WS/$CPP_REL" ]]; then
-  echo "  skip: localAssetStorageStack, RealityEngine_LSP and RealityEngine_CPP must be checked out beside RealityEngine_CI"
-  exit 0
-fi
+for rel in "$ENTRY_REL" "${ENGINES[@]}"; do
+  if [[ ! -f "$WS/$rel" ]]; then
+    echo "  skip: $rel is not checked out beside RealityEngine_CI"
+    exit 0
+  fi
+done
 
 fixture
-if out="$(run)"; then ok "the committed profile, library and LSP agree"; else bad "committed state: $out"; fi
+if out="$(run)"; then ok "the committed profile, library and engines agree"; else bad "committed state: $out"; fi
 
 fixture
 python3 - "$TMP/ws/$ENTRY_REL" <<'EOF'
@@ -61,6 +70,18 @@ expect_fail "an LSP list that is not the entry" "RealityEngine_LSP"
 fixture
 sed -i.bak 's/ed25519:rsa_pss_rsae_sha256/rsa_pss_rsae_sha256:ed25519/' "$TMP/ws/$CPP_REL"
 expect_fail "a C++ list that is not the entry" "RealityEngine_CPP"
+
+fixture
+sed -i.bak 's/ecdsa_secp256r1_sha256:ecdsa_secp384r1_sha384/ecdsa_secp384r1_sha384:ecdsa_secp256r1_sha256/' "$TMP/ws/$RUST_REL"
+expect_fail "a Rust list that is not the entry" "RealityEngine_Rust"
+
+fixture
+sed -i.bak 's/:rsa_pkcs1_sha512"/"/' "$TMP/ws/$SCALA_PE_REL"
+expect_fail "a Scala PE list that is not the entry" "perception-engine"
+
+fixture
+sed -i.bak 's/val SignatureSchemes: String =/val Schemes: String =/' "$TMP/ws/$SCALA_RE_REL"
+expect_fail "a Scala RE without the constant" "LaneTls.SignatureSchemes not found"
 
 fixture
 python3 - "$TMP/ws/RealityEngine_CI/config/transport-profile.json" <<'EOF'

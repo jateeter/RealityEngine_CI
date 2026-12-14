@@ -11,12 +11,14 @@ SHA-256 of its RFC 8785 form. `config/transport-profile.json`
 This gate fails when:
   - the profile's reference and the library entry disagree (an edit to one
     without the other);
-  - an engine that sets the list itself carries anything but the entry's
-    OpenSSL string. Today that is RealityEngine_LSP `src/tls.lisp`
-    `+tls-signature-algorithms+` (RealityEngine_LSP#245) and RealityEngine_CPP
-    `src/http.cpp` `kProfileSigalgs`. Go offers crypto/tls's defaults, the
-    source of the entry. Scala and Rust set no list and offer their TLS
-    library's default, which LibreSSL clients accept today.
+  - an engine carries anything but the entry's list. mTLS is the required
+    standard (owner, 2026-12-14), so every engine but Go sets it:
+    RealityEngine_LSP `src/tls.lisp` `+tls-signature-algorithms+`
+    (RealityEngine_LSP#245) and RealityEngine_CPP `src/http.cpp`
+    `kProfileSigalgs` as the OpenSSL string; RealityEngine_Rust `src/tls.rs`
+    `PROFILE_SIGNATURE_SCHEMES` and RealityEngine_Scala `LaneTls.SignatureSchemes`
+    (both sbt builds) as the IANA names joined by `:`. Go offers crypto/tls's
+    defaults, the source of the entry.
 
 Siblings are read from the workspace (RE_WORKSPACE, else this checkout's parent).
 """
@@ -38,6 +40,11 @@ LSP_TLS = WORKSPACE / "RealityEngine_LSP" / "src" / "tls.lisp"
 LSP_CONSTANT = re.compile(r'\(defparameter \+tls-signature-algorithms\+\s+"([^"]*)"\)')
 CPP_HTTP = WORKSPACE / "RealityEngine_CPP" / "src" / "http.cpp"
 CPP_CONSTANT = re.compile(r'constexpr const char\* kProfileSigalgs =\s*"([^"]*)";')
+RUST_TLS = WORKSPACE / "RealityEngine_Rust" / "src" / "tls.rs"
+RUST_CONSTANT = re.compile(r'pub const PROFILE_SIGNATURE_SCHEMES: &str =\s*"([^"]*)";')
+SCALA_TLS = [WORKSPACE / "RealityEngine_Scala" / sub / "src" / "main" / "scala" / "com" / "realityengine" / "tls" / "LaneTls.scala"
+             for sub in (".", "perception-engine")]
+SCALA_CONSTANT = re.compile(r'val SignatureSchemes: String =\s*"([^"]*)"')
 
 
 def canonical(value) -> str:
@@ -84,6 +91,17 @@ def problems() -> list[str]:
             out.append(f"RealityEngine_CPP kProfileSigalgs is not the library entry:\n  cpp     {m.group(1)}\n  library {entry.get('openssl')}")
     else:
         out.append(f"{CPP_HTTP} is missing (check out RealityEngine_CPP beside RealityEngine_CI)")
+    iana = ":".join(entry.get("iana") or [])
+    for repo, path, pattern, name in [("RealityEngine_Rust", RUST_TLS, RUST_CONSTANT, "PROFILE_SIGNATURE_SCHEMES")] + \
+            [("RealityEngine_Scala", p, SCALA_CONSTANT, "LaneTls.SignatureSchemes") for p in SCALA_TLS]:
+        if not path.is_file():
+            out.append(f"{path} is missing (check out {repo} beside RealityEngine_CI)")
+            continue
+        m = pattern.search(path.read_text())
+        if not m:
+            out.append(f"{path}: {name} not found")
+        elif m.group(1) != iana:
+            out.append(f"{repo} {name} ({path.relative_to(WORKSPACE)}) is not the library entry:\n  {repo}  {m.group(1)}\n  library {iana}")
     return out
 
 
@@ -93,7 +111,7 @@ def main() -> int:
         print(f"FAIL {p}")
     if found:
         return 1
-    print("transport signature list: the profile, the lifecycle library, RealityEngine_LSP and RealityEngine_CPP agree")
+    print("transport signature list: the profile, the lifecycle library, and the four engines that set it (LSP, C++, Rust, Scala) agree")
     return 0
 
 

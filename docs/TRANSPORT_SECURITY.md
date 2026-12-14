@@ -95,10 +95,13 @@ repository's TLS issue implements the same thing.
   localAssetStorageStack lifecycle keeps it, `transport-profile/signature-algorithms`
   (`GET /library/transport-profile/signature-algorithms`), and the profile's
   `tls.signatureAlgorithms` names it by version and SHA-256. A stack that sets
-  its own list sets that one: RealityEngine_LSP (#245), RealityEngine_CPP, and
-  the lifecycle on its own listener. Go offers it by default. Scala and Rust set
-  no list and offer their TLS library's default. `scripts/check-transport-signatures.py`
-  fails a profile, library or LSP list that disagrees.
+  its own list sets that one. mTLS is the required standard (owner, 2026-12-14),
+  so no endpoint offers its TLS library's default: RealityEngine_LSP (#245),
+  RealityEngine_CPP, RealityEngine_Rust and RealityEngine_Scala set it, server
+  and client, and the lifecycle sets it on its own listener. Go offers it by
+  default. Scala's JSSE leaves the `rsa_pkcs1_*` entries out of a TLS 1.3
+  handshake list, as RFC 8446 §4.2.3 requires. `scripts/check-transport-signatures.py`
+  fails a profile, library or engine list that disagrees.
 - **The same ports, `https`/`wss` instead of `http`/`ws`.** There is no plaintext
   listener and no redirect from one.
 - **Service ports require a client certificate** from the install CA (mTLS):
