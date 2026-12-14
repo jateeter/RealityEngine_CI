@@ -95,9 +95,9 @@ repository's TLS issue implements the same thing.
   localAssetStorageStack lifecycle keeps it, `transport-profile/signature-algorithms`
   (`GET /library/transport-profile/signature-algorithms`), and the profile's
   `tls.signatureAlgorithms` names it by version and SHA-256. A stack that sets
-  its own list sets that one: today RealityEngine_LSP (#245), and the lifecycle
-  on its own listener. Go offers it by default. C++, Scala and Rust set no list
-  and offer their TLS library's default. `scripts/check-transport-signatures.py`
+  its own list sets that one: RealityEngine_LSP (#245), RealityEngine_CPP, and
+  the lifecycle on its own listener. Go offers it by default. Scala and Rust set
+  no list and offer their TLS library's default. `scripts/check-transport-signatures.py`
   fails a profile, library or LSP list that disagrees.
 - **The same ports, `https`/`wss` instead of `http`/`ws`.** There is no plaintext
   listener and no redirect from one.
