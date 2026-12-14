@@ -1,7 +1,7 @@
 # RealityEngine Canonical Surface Specification
 
-**Version:** 1.5.0  
-**Date:** 2026-12-10  
+**Version:** 1.6.0  
+**Date:** 2026-12-14  
 **Scope:** All production runtimes — CPP, LSP, Scala, and the TypeScript PE
 
 **This file is the single master.** It lives here, in `RealityEngine_CI`, and
@@ -3216,6 +3216,12 @@ That is the only requirement this section states.
   - `perceptualMapping.output` names the output region. The `outputEvents`
     vectors of its final critical events (one value per cell of that region)
     form its output alphabet.
+    How a fold reads a contribution against it is declared by
+    `perceptualMapping.outputCellRead`: `alphabet` (the default) or `binary`
+    *(1.6.0; `docs/FOLD_PLACEMENT.md`, "How a contribution is read")*. Every
+    view of the machine's `perceptualMapping` reports `outputCellRead` only
+    when the machine declares it, and then as declared, exactly as it reports
+    `bitsPerElement` and `outputAlphabetTop`.
 
   `bitsPerElement` is the quantization depth of a cell, so it bounds the
   alphabet: an input alphabet may be binary (`1`, the corpus default), ternary
@@ -5657,7 +5663,55 @@ symbol when every element accepts its cell; the elements are ANDed.
 
 - `t` is the element's own `threshold`, else the default in the table. No
   engine-wide or machine-wide threshold enters the comparison.
-- `custom` is accepted as an alias of `equals` by all three engines.
+- `custom` is accepted as an alias of `equals` by all five voters.
+
+#### The comparator names, and what a load does with any other *(1.6.0)*
+
+*Owner, 2026-12-14.* These five names are the whole list. A `comparatorType`
+on an element, or a machine's `matchAlgorithm`, names one of them; the match is
+case-insensitive.
+
+| name | status |
+|---|---|
+| `gte` | implemented (table above) |
+| `equals` | implemented |
+| `threshold` | implemented |
+| `pattern` | implemented |
+| `custom` | **named but not implemented**: no comparator has been defined for it, and every voter matches it as `equals` |
+
+No other name is valid. In particular `exact`, which Scala alone once read as
+`equals`, is not on the list.
+
+**For now a load warns and goes on; it does not refuse.** The warning exists so
+that a corpus needing a comparator the engines lack is found, not hidden.
+
+- When an engine interns a machine (boot load, `POST /api/machines`,
+  `POST /api/machines/json/import`) whose `matchAlgorithm` or any of whose
+  elements' `comparatorType` is not one of the four implemented names, it
+  loads the machine and logs one line per machine and distinct
+  (field, name):
+
+  ```
+  comparator warning: machine <machine name>: matchAlgorithm "<name>" <reason>
+  comparator warning: machine <machine name>: comparatorType "<name>" <reason>
+  ```
+
+  `<reason>` is `is not implemented; matched as equals` for `custom`, and
+  `is unknown; matched as gte` for any other name. `<name>` is written as
+  declared.
+- An unknown name is then matched as `gte`, the default at the bottom of the
+  precedence: the element's `comparatorType`, else the machine's
+  `matchAlgorithm`, else `gte`. An unknown element name is not skipped in
+  favour of the machine's `matchAlgorithm`.
+- Before 1.6.0 the voters split silently: C++ and Scala refused the machine
+  (C++ threw from `comparator_from_string`, Scala from
+  `ComparatorType.fromString`), while LSP, Rust and Go loaded it and matched the
+  name as `gte`. The corpus on 2026-12-14 uses only `equals` (450 elements) and
+  `threshold` (4), plus `gte` and `equals` as `matchAlgorithm`, so nothing in
+  it warns.
+- A request is not a load. An unknown name in a `comparatorType` posted to
+  `/api/sequences` or a `matchAlgorithmOverride` on `POST /api/perceive` still
+  answers `500`, as below.
 - Precedence: the element's `comparatorType`, else the machine's
   `matchAlgorithm`, else `gte`. Each engine's loader copies the machine's
   `matchAlgorithm` onto every Reality Event; none reads a `matchAlgorithm` on
@@ -5680,8 +5734,9 @@ symbol when every element accepts its cell; the elements are ANDed.
   own declared outputs (RealityEngine_CI#672).
 
 C++ `RealityEvent::match` (`src/reality.cpp`), LSP `match-element`
-(`src/model.lisp`) and Scala `RealityEvent.match`
-(`models/RealityEvent.scala`) implement exactly this table, and each also
+(`src/model.lisp`), Scala `RealityEvent.match`
+(`models/RealityEvent.scala`), Rust `Event::matches` (`src/lib.rs`) and Go
+`Event.Matches` (`internal/machine/machine.go`) implement exactly this table, and each also
 computes a graded match score that is not part of the contract. The comparator
 is the subject of a line of experiments whose stated goal is a quantum
 resolution (RealityEngine_CI#672). Until one is agreed, this table is the
