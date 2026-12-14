@@ -431,7 +431,7 @@ contribution before every fold, the Boolean gates included:
 | `outputCellRead` | a contributed cell `x` reads as |
 |---|---|
 | `alphabet` (the default, and absent) | the nearest member of the chain above; a Boolean gate counts `x` as asserted when `x ≠ 0` |
-| `binary` | `0` when `x < 0.5`, else `1`. The comparison is strict, so `0.5` reads `1`. NaN reads `-1`, the don't-care (owner, 2026-12-14; SURFACE_SPEC 1.6.1), which **abstains**: the cell is folded over the other contributions only, and a cell every contribution abstains from folds to `-1`. The fold then sees only `0` and `1`, and a Boolean gate counts the cell as asserted when it reads `1` |
+| `binary` | `0` when `x < 0.5`, else `1`. The comparison is strict, so `0.5` reads `1`. NaN reads `-1`, the don't-care (owner, 2026-12-14; SURFACE_SPEC 1.6.1), which **abstains**: the cell is folded over the other contributions only. `-1` is a reading, never a value: it is in no input or output alphabet, so it never appears in an ISRE or an OSRE, and a cell every contribution abstains from presents `0`, the value of a cell nothing asserts (owner, 2026-12-14; SURFACE_SPEC 1.6.2). The fold then sees only `0` and `1`, and a Boolean gate counts the cell as asserted when it reads `1` |
 
 - `binary` is the same cut the `gte` comparator makes at its default threshold
   (`input ≥ 0.5` is high), so a machine that binarizes its input binarizes its
@@ -441,7 +441,7 @@ contribution before every fold, the Boolean gates included:
   logged.
 - An abstaining contribution leaves `n`, the number of contributions a gate
   counts, as well as `k`: `and` over `{NaN, 1}` is `1`, `or` over `{NaN, 0}` is
-  `0`, `nor` over `{NaN, NaN}` is `-1`. A contribution shorter than the cell
+  `0`, `nor` over `{NaN, NaN}` is `0` (not the vacuous `nor` of no contributions). A contribution shorter than the cell
   still reads `0` there; only a NaN abstains. The `alphabet` read is unchanged:
   a NaN there reads `0`, the chain bottom.
 - The read changes nothing for a machine whose outputs are already `0` and `1`.
