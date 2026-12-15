@@ -96,16 +96,32 @@ repository's TLS issue implements the same thing.
   (`GET /library/transport-profile/signature-algorithms`), and the profile's
   `tls.signatureAlgorithms` names it by version and SHA-256. A stack that sets
   its own list sets that one. mTLS is the required standard (owner, 2026-12-14),
-  so no endpoint offers its TLS library's default: RealityEngine_LSP (#245),
-  RealityEngine_CPP, RealityEngine_Rust and RealityEngine_Scala set it, server
-  and client, and the lifecycle sets it on its own listener. Go's crypto/tls
-  cannot set it, and Go 1.27's defaults put ML-DSA first, so a Go listener is
-  reached on the lane through `scripts/lib/tls_front.py`, which sets it on both
-  sides, and Go's outbound calls go through its `--egress` relay on loopback
-  (`RE_TLS_EGRESS`, RealityEngine_GO#76), so Go opens no TLS to a peer itself.
-  Scala's JSSE leaves the `rsa_pkcs1_*` entries out of a TLS 1.3
-  handshake list, as RFC 8446 §4.2.3 requires. `scripts/check-transport-signatures.py`
-  fails a profile, library or engine list that disagrees.
+  so no endpoint offers its TLS library's default, server or client (#1059):
+  - the voters: RealityEngine_LSP (#245), RealityEngine_CPP,
+    RealityEngine_Rust and RealityEngine_Scala set it. Go's crypto/tls cannot
+    set it (Go 1.27 puts ML-DSA first), so on the lane Go speaks no TLS to a
+    peer itself: its listeners are reached through `scripts/lib/tls_front.py`,
+    and its outbound calls go through the same front's `--egress` relay
+    (`RE_TLS_EGRESS`, RealityEngine_GO#76). Scala's JSSE leaves the
+    `rsa_pkcs1_*` entries out of a TLS 1.3 handshake list, as RFC 8446 §4.2.3
+    requires;
+  - this repository: the instance registry and every `re_tls_server.py`
+    listener (its OpenSSL `system_default`), the lane tls-proxy
+    (`tls_proxy_lane_conf.py`, both sides), the observability fronts
+    (`obs_front_conf.py`, both sides), the release's Ollama front
+    (`release/ollama-tls-front.mjs`) and the MCP gateway (`mcp/src/lane-tls.js`);
+  - the siblings: Manager's backend and the TypeScript PE (`laneTls.ts`),
+    localAIStack (`core/lane_tls.py`: the API, its clients and Ollama's
+    front), the LangChain A2A service (`lane_tls.py`), PIM (`src/laneTls.ts`,
+    Epic included), the lifecycle (its listener and its engine calls) and
+    dokieli's nginx, and the OpenClaw CDP proxy.
+
+  `scripts/check-transport-signatures.py` holds every one of them to the entry
+  (`--sites` lists them) and fails a profile, library or site that disagrees.
+  Not yet held: the lifecycle's built-in `fetch` to its Solid server
+  (localAssetStorageStack#58), and the third-party listeners that set their own
+  TLS (both Community Solid Servers, the native OpenClaw gateway, Qdrant);
+  #1059 records them.
 - **The same ports, `https`/`wss` instead of `http`/`ws`.** There is no plaintext
   listener and no redirect from one.
 - **Service ports require a client certificate** from the install CA (mTLS):

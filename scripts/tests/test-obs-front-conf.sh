@@ -23,12 +23,14 @@ NGINX="nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e5919
 echo "observability fronts"
 python3 "$CI_DIR/scripts/lib/obs_front_conf.py" "$TMP/fronts" || { echo "generation failed"; exit 1; }
 suites=$(python3 -c "import json; print(':'.join(json.load(open('$CI_DIR/config/transport-profile.json'))['tls']['cipherSuites']))")
+sigalgs=$(sed -n 's/^PROFILE_SIGALGS = "\(.*\)"$/\1/p' "$CI_DIR/scripts/lib/obs_front_conf.py")
 
 for svc in loki prometheus grafana; do
   f="$TMP/fronts/$svc.conf"
   if [ -f "$f" ] && grep -q "ssl_protocols       TLSv1.3;" "$f" && grep -q "Ciphersuites $suites;" "$f" \
-     && grep -q "proxy_ssl_conf_command        Ciphersuites $suites;" "$f"; then
-    ok "$svc: TLS 1.3 at the profile's suites, toward the client and toward $svc"
+     && grep -q "proxy_ssl_conf_command        Ciphersuites $suites;" "$f" \
+     && [ "$(grep -cE "^ +(proxy_)?ssl_conf_command +(Client)?SignatureAlgorithms ${sigalgs//+/\\+};" "$f")" -eq $((4 * $(grep -c 'ssl_protocols       TLSv1.3;' "$f"))) ]; then
+    ok "$svc: TLS 1.3 at the profile's suites and signature list, toward the client and toward $svc"
   else
     bad "$svc: profile directives missing in $f"
   fi

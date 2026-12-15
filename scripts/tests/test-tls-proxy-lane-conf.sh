@@ -43,6 +43,13 @@ if [[ "$device" == *"proxy_set_header   X-Client-Certificate \$ssl_client_verify
 else
   bad "device routes do not forward X-Client-Certificate: $device"
 fi
+sigalgs=$(sed -n 's/^PROFILE_SIGALGS = "\(.*\)"$/\1/p' "$CI_DIR/scripts/lib/tls_proxy_lane_conf.py")
+servers=$(grep -cE '^ +ssl_protocols +TLSv1.3;' "$TMP/lane.conf")
+lists=$(grep -cE "^ +ssl_conf_command +(Client)?SignatureAlgorithms ${sigalgs//+/\\+};" "$TMP/lane.conf")
+upstream=$(grep -cE "^ +proxy_ssl_conf_command +(Client)?SignatureAlgorithms ${sigalgs//+/\\+};" "$TMP/lane.conf")
+if [ -n "$sigalgs" ] && [ "$servers" -gt 0 ] && [ "$lists" -eq $((servers * 2)) ] && [ "$upstream" -eq 2 ]; then
+  ok "every TLS server ($servers) and the upstream hop carry the library signature list (#1059)"
+else bad "signature lists: $servers servers, $lists server lines, $upstream upstream lines"; fi
 if [ "$(grep -c 'ssl_verify_client' "$TMP/lane.conf")" -eq 1 ]; then ok "no other server asks for a client certificate"; else bad "ssl_verify_client outside 3004"; fi
 
 if grep -q 'proxy_pass         https://grafana:3443;' "$TMP/lane.conf"; then ok "Grafana is reached on its front's mTLS port"; else bad "Grafana upstream"; fi

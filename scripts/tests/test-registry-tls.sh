@@ -90,6 +90,15 @@ out=$(sc -tls1_3 -ciphersuites TLS_AES_128_GCM_SHA256)
 case "$out" in *"Cipher is (NONE)"*|*"handshake failure"*|*"alert"*) ok "a suite outside the profile (AES-128-GCM) is refused";; *) bad "AES-128: $(echo "$out" | grep -E 'Cipher' | head -2)";; esac
 out=$(sc -tls1_3)
 case "$out" in *"TLS_AES_256_GCM_SHA384"*|*"TLS_CHACHA20_POLY1305_SHA256"*) ok "the negotiated suite is in the profile";; *) bad "suite: $(echo "$out" | grep -E 'Cipher' | head -2)";; esac
+# The CertificateRequest's list is the library entry (#1059). s_client prints
+# the rsae schemes as RSA-PSS+SHAn; LibreSSL prints no list at all.
+if openssl version 2>/dev/null | grep -q '^OpenSSL 3'; then
+  want=$(sed -n 's/^PROFILE_SIGALGS = "\(.*\)"$/\1/p' "$CI_DIR/scripts/lib/re_tls_server.py" | sed 's/rsa_pss_rsae_sha/RSA-PSS+SHA/g')
+  got=$(sed -n 's/^Requested Signature Algorithms: //p' <<<"$out")
+  [ -n "$want" ] && [ "$got" = "$want" ] && ok "the registry requests the library signature list" || bad "requested list: '$got', want '$want'"
+else
+  echo "  skip: the requested signature list needs the OpenSSL 3 CLI"
+fi
 if python3 -c 'import ssl,sys; sys.exit(0 if ssl.OPENSSL_VERSION_INFO[:2] >= (3,5) else 1)' && openssl list -tls-groups 2>/dev/null | grep -q X25519MLKEM768; then
   case "$out" in *"X25519MLKEM768"*) ok "the PQ hybrid group X25519MLKEM768 is negotiated";; *) bad "group: $(echo "$out" | grep -iE 'temp key|group' | head -2)";; esac
 else
