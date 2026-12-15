@@ -231,6 +231,7 @@
       "links": [
         "go-re-pe",
         "go-front-to-go",
+        "go-to-egress-relay",
         "pe-to-langchain"
       ],
       "lanes": {
@@ -1572,6 +1573,9 @@
       "go-engine"
     ],
     "go-front-to-go": [
+      "go-engine"
+    ],
+    "go-to-egress-relay": [
       "go-engine"
     ],
     "manager-ts-pe": [

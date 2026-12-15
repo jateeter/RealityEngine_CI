@@ -169,6 +169,17 @@ follower_start() {
         return 1
     }
 
+    # Outbound too (RealityEngine_GO#76): a fronted runtime on the lane reaches
+    # its peers through an egress relay on loopback, which opens the TLS at the
+    # profile with the instance's certificate. Its RE and PE share it.
+    if lane_tls_enabled && [ "$FOLLOWER_FRONTED" = true ]; then
+        local egress_port; egress_port="$(_follower_free_port)"
+        nohup env ${tls_env[@]+"${tls_env[@]}"} python3 "$lib/tls_front.py" --egress \
+            --listen "127.0.0.1:$egress_port" > "$FS_LOG_DIR/$FS_ID-egress.log" 2>&1 &
+        FS_FRONT_PIDS+=("$!")
+        tls_env+=(RE_TLS_EGRESS="127.0.0.1:$egress_port")
+    fi
+
     local re_log="$FS_LOG_DIR/$FS_ID.log" pe_log="$FS_LOG_DIR/$FS_ID-pe.log"
     nohup env ${tls_env[@]+"${tls_env[@]}"} ${bind_env[@]+"${bind_env[@]}"} INSTANCE_ID="$FS_ID" INSTANCE_UUID="$FS_UUID" \
         INSTANCE_CLOCK_DIR="$clock_dir" INSTANCE_KLINE_DIR="$kline_dir" MACHINES_DIR="$FS_CORPUS" \
