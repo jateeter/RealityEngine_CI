@@ -534,7 +534,8 @@
       "links": [
         "localai-to-qdrant",
         "bridge-metrics-to-services",
-        "re-to-qdrant-snapshots"
+        "re-to-qdrant-snapshots",
+        "qdrant-front-to-qdrant"
       ],
       "lanes": {
         "native": {
@@ -562,6 +563,44 @@
               "service": "qdrant",
               "image": "ghcr.io/jateeter/mirror/qdrant/qdrant:v1.20.0@sha256:9bfc89f9914fc14876a88c05270685921a55b8877b254a98bcc1cc2f0a424cd2"
             }
+          ]
+        }
+      }
+    },
+    {
+      "id": "qdrant-front",
+      "name": "Qdrant's OpenSSL front (nginx)",
+      "kind": "proxy",
+      "repo": "localAIStack",
+      "links": [
+        "localai-to-qdrant",
+        "re-to-qdrant-snapshots",
+        "bridge-metrics-to-services",
+        "qdrant-front-to-qdrant"
+      ],
+      "lanes": {
+        "native": {
+          "compose": "localAIStack/docker-compose.tls.yml",
+          "services": [
+            {
+              "service": "qdrant-front",
+              "image": "nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de"
+            }
+          ]
+        },
+        "docker": {
+          "compose": "localAIStack/docker-compose.tls.yml",
+          "services": [
+            {
+              "service": "qdrant-front",
+              "image": "nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de"
+            }
+          ]
+        },
+        "release": {
+          "source": "RealityEngine_CI",
+          "artifacts": [
+            "release/init/reinit.py localai_tls_services (tls-proxy's image)"
           ]
         }
       }
@@ -1629,13 +1668,19 @@
     ],
     "localai-to-qdrant": [
       "localai-api",
-      "qdrant"
+      "qdrant",
+      "qdrant-front"
     ],
     "re-to-qdrant-snapshots": [
       "cpp-engine",
       "lsp-engine",
       "scala-engine",
-      "qdrant"
+      "qdrant",
+      "qdrant-front"
+    ],
+    "qdrant-front-to-qdrant": [
+      "qdrant",
+      "qdrant-front"
     ],
     "localai-to-redis": [
       "localai-api",
@@ -1736,6 +1781,7 @@
     "bridge-metrics-to-services": [
       "localai-api",
       "qdrant",
+      "qdrant-front",
       "openclaw-gateway",
       "bridge-metrics"
     ],

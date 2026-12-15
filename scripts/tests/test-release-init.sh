@@ -353,11 +353,45 @@ assert_contains "$(cat "$INSTALL/compose.tls.yml")" "https://registry:8000/re-re
 assert_contains "$(cat "$INSTALL/compose.tls.yml")" "./pki/issued/manager:/run/re-tls/instance:ro" "Manager carries its lane certificate"
 assert_contains "$(cat "$INSTALL/compose.tls.yml")" "./pki/issued/langchain-agent:/run/re-tls/instance:ro" "langchain-agent carries its lane certificate"
 assert_contains "$(cat "$INSTALL/config/nginx.lane.conf")" "ssl_protocols       TLSv1.3;" "tls-proxy's lane config: TLS 1.3 only"
+# Third-party listeners and the signature list (#1062): Qdrant behind its front,
+# joining the front's namespace; CSS, PIM's bootstrap and Redis read the list
+# through OPENSSL_CONF from the install's copy of release/config/openssl-profile.cnf.
+LOCALAI_TLS="$(python3 -c '
+import json, sys, yaml
+class L(yaml.SafeLoader): pass
+L.add_constructor("!reset", lambda l, n: "RESET")
+s = yaml.load(open(sys.argv[1]), Loader=L)["services"]
+print(json.dumps({k: s[k] for k in ("qdrant", "qdrant-front", "redis", "css", "pim-bootstrap")}))' "$INSTALL/compose.tls.yml")"
+assert_contains "$LOCALAI_TLS" '"network_mode": "service:qdrant-front"' "Qdrant joins its front's network namespace"
+assert_contains "$LOCALAI_TLS" '"QDRANT__SERVICE__HOST": "127.0.0.1"' "Qdrant listens on loopback only"
+assert_contains "$LOCALAI_TLS" '"aliases": ["qdrant"]' "the front holds the network name qdrant"
+assert_contains "$LOCALAI_TLS" '"ports": "RESET"' "Qdrant's own ports are reset (the front publishes)"
+assert_contains "$LOCALAI_TLS" '"127.0.0.1:${RE_PORT_QDRANT:-4333}:6333"' "the front publishes Qdrant's host port"
+assert_eq "$(grep -o 'OPENSSL_CONF' "$INSTALL/compose.tls.yml" | wc -l | tr -d ' ')" 3 "PIM's CSS, its bootstrap and Redis read the signature list"
+assert_contains "$(cat "$INSTALL/compose.assets.yml")" "openssl-profile.cnf:/etc/re-tls/openssl-profile.cnf:ro" "assets-css reads the signature list"
+assert_contains "$(cat "$INSTALL/config/openssl-profile.cnf" 2>/dev/null)" "ClientSignatureAlgorithms = " "the install carries the signature list's OpenSSL config"
+assert_contains "$(cat "$INSTALL/config/qdrant-front.conf" 2>/dev/null)" "grpc_pass                    grpcs://127.0.0.1:6344;" "the install carries Qdrant's front"
+# Compose itself reads the overlay as written (`!reset`, a network_mode joined to
+# a service that holds the ports and the name).
+if command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; then
+  CC_ERR="$( (cd "$INSTALL" && docker compose config -q) 2>&1)"
+  assert_eq "$?" 0 "docker compose reads the TLS install's files ${CC_ERR:+($CC_ERR)}"
+else
+  echo "  SKIP docker compose is not installed: the install's compose files were not parsed"
+fi
+LAS_FRONT="$CI_DIR/../localAIStack/config/qdrant-front.conf"
+if [ -f "$LAS_FRONT" ]; then
+  assert_eq "$(cmp -s "$LAS_FRONT" "$CI_DIR/release/config/qdrant-front.conf"; echo $?)" 0 "release/config/qdrant-front.conf is localAIStack's, unchanged"
+else
+  echo "  SKIP localAIStack has no config/qdrant-front.conf beside this checkout: the vendored copy was not compared"
+fi
 # PIM's device listener for the iPhone (PIM#91, #808): TLS on only, on every
 # interface (no 127.0.0.1 bind), with the lane certificate naming the LAN IP.
 PIM_TLS="$(python3 -c '
 import json, sys, yaml
-print(json.dumps(yaml.safe_load(open(sys.argv[1]))["services"]["pim"]))' "$INSTALL/compose.tls.yml")"
+class L(yaml.SafeLoader): pass
+L.add_constructor("!reset", lambda l, n: None)
+print(json.dumps(yaml.load(open(sys.argv[1]), Loader=L)["services"]["pim"]))' "$INSTALL/compose.tls.yml")"
 assert_contains "$PIM_TLS" '"PIM_DEVICE_PORT": "8443"' "PIM opens its device listener on the lane"
 assert_contains "$PIM_TLS" '"${RE_PORT_PIM_DEVICE:-8091}:8443"' "and publishes it on every interface"
 assert_contains "$(cat "$INSTALL/.env")" "RE_PORT_PIM_DEVICE=8091" "the device port is an install port"

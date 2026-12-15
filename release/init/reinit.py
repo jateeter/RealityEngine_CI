@@ -405,7 +405,23 @@ def yaml_dump(data, indent: int = 0) -> str:
     return "\n".join(lines)
 
 
+class Raw(str):
+    """A scalar written as is, unquoted: compose's `!reset []`."""
+
+
+RESET = Raw("!reset []")
+
+# The signature list for TLS the suite cannot set in code (CSS, Redis): OpenSSL
+# reads it through OPENSSL_CONF from release/config/openssl-profile.cnf, which
+# copy_config puts in <install>/config (RealityEngine_CI#1062).
+SIGLIST_CONF = "/etc/re-tls/openssl-profile.cnf"
+SIGLIST_ENV = {"OPENSSL_CONF": SIGLIST_CONF}
+SIGLIST_MOUNT = f"./config/openssl-profile.cnf:{SIGLIST_CONF}:ro"
+
+
 def scalar(v) -> str:
+    if isinstance(v, Raw):
+        return str(v)
     if v == {} or v == []:
         return "{}" if v == {} else "[]"
     if isinstance(v, bool):
@@ -693,8 +709,8 @@ def pim_tls_services() -> dict:
             "command": ["-c", "/config/css-https.json", "-f", "/data", "-p", "13000", "-b", f"{css}/",
                         "--httpsKey", f"{TLS_DIR}/service/key.pem", "--httpsCert", f"{TLS_DIR}/service/chain.pem"],
             "environment": {"NODE_OPTIONS": "--tls-min-v1.3 --tls-cipher-list=TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256",
-                            "NODE_EXTRA_CA_CERTS": f"{TLS_DIR}/ca.crt"},
-            "volumes": ["./config/css-https.json:/config/css-https.json:ro",
+                            "NODE_EXTRA_CA_CERTS": f"{TLS_DIR}/ca.crt", **SIGLIST_ENV},
+            "volumes": ["./config/css-https.json:/config/css-https.json:ro", SIGLIST_MOUNT,
                         f"./pki/issued/pim-css:{TLS_DIR}/service:ro", *ca],
             "healthcheck": {"test": ["CMD", "node", "-e",
                                      "require('https').get({host:'127.0.0.1',port:13000,path:'/',servername:'css.localhost',"
@@ -702,8 +718,8 @@ def pim_tls_services() -> dict:
                                      "r=>process.exit(r.statusCode<500?0:1)).on('error',()=>process.exit(1))"]}},
         "pim-bootstrap": {
             "environment": {"CSS_BASE_URL": f"{css}/", "NODE_EXTRA_CA_CERTS": f"{TLS_DIR}/ca.crt",
-                            "NODE_OPTIONS": "--tls-min-v1.3"},
-            "volumes": ca},
+                            "NODE_OPTIONS": "--tls-min-v1.3", **SIGLIST_ENV},
+            "volumes": [*ca, SIGLIST_MOUNT]},
         "pim": {
             "environment": {**TLS_ENV, "SOLID_POD_SERVER_URL": css, "SOLID_OIDC_ISSUER": css,
                             "SOLID_POD_BASE_URL": f"{css}/owner/",
@@ -722,11 +738,37 @@ def localai_tls_services() -> dict:
     """localAIStack on the lane, as its docker-compose.tls.yml puts it (#729):
     Qdrant and Redis serve TLS 1.3 with client certificates required, and the
     API serves and calls on the lane, reaching Ollama through its TLS front on
-    the Mac (release/ollama-tls-front.mjs, owner 2026-11-12)."""
+    the Mac (release/ollama-tls-front.mjs, owner 2026-11-12).
+
+    Qdrant (rustls) cannot be restricted, so it listens on loopback only inside
+    qdrant-front's network namespace and the front (nginx,
+    release/config/qdrant-front.conf, vendored from localAIStack's
+    config/qdrant-front.conf) serves 6333 at the profile, signature list
+    included. Qdrant joins the front rather than the reverse: a joiner rejoins
+    on its own restart, while an owner's restart strands the joiner (#1062).
+    Redis reads the signature list through OPENSSL_CONF."""
     svc_tls = lambda name: [f"./pki/issued/{name}:{TLS_DIR}/service:ro", f"./pki/ca/ca.crt:{TLS_DIR}/ca.crt:ro"]
+    m = re.search(r"^  tls-proxy:\n(?:    .*\n)*?    image: (\S+)", (RELEASE / "compose.yml").read_text(), flags=re.M)
+    if not m:
+        raise SystemExit("re-init: release/compose.yml names no tls-proxy image for Qdrant's front")
     return {
+        "qdrant-front": {
+            "image": m.group(1), "restart": "unless-stopped",
+            "networks": {"realityengine": {"aliases": ["qdrant"]}},
+            "extra_hosts": ["host.docker.internal:host-gateway"],
+            "ports": ["127.0.0.1:${RE_PORT_QDRANT:-4333}:6333"],
+            "volumes": ["./config/qdrant-front.conf:/etc/nginx/nginx.conf:ro", *svc_tls("localai-qdrant"),
+                        f"./pki/ca/ca.crl:{TLS_DIR}/ca.crl:ro"],
+            "healthcheck": {"test": ["CMD", "nc", "-z", "127.0.0.1", "6333"],
+                            "interval": "10s", "timeout": "5s", "retries": 6}},
         "qdrant": {
-            "environment": {"QDRANT__SERVICE__ENABLE_TLS": "true",
+            "network_mode": "service:qdrant-front", "networks": RESET, "extra_hosts": RESET, "ports": RESET,
+            "depends_on": {"qdrant-front": {"condition": "service_started", "restart": True}},
+            "healthcheck": {"test": ["CMD-SHELL",
+                                     "bash -c ':> /dev/tcp/127.0.0.1/6343 && :> /dev/tcp/127.0.0.1/6333' || exit 1"]},
+            "environment": {"QDRANT__SERVICE__HOST": "127.0.0.1", "QDRANT__SERVICE__HTTP_PORT": "6343",
+                            "QDRANT__SERVICE__GRPC_PORT": "6344",
+                            "QDRANT__SERVICE__ENABLE_TLS": "true",
                             "QDRANT__SERVICE__VERIFY_HTTPS_CLIENT_CERTIFICATE": "true",
                             "QDRANT__TLS__CERT": f"{TLS_DIR}/service/chain.pem",
                             "QDRANT__TLS__KEY": f"{TLS_DIR}/service/key.pem",
@@ -739,7 +781,8 @@ def localai_tls_services() -> dict:
                         "--tls-ca-cert-file", f"{TLS_DIR}/ca.crt", "--tls-auth-clients", "yes",
                         "--tls-protocols", "TLSv1.3",
                         "--tls-ciphersuites", "TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256"],
-            "volumes": svc_tls("localai-redis"),
+            "environment": SIGLIST_ENV,
+            "volumes": [*svc_tls("localai-redis"), SIGLIST_MOUNT],
             "healthcheck": {"test": ["CMD", "redis-cli", "--tls", "--cacert", f"{TLS_DIR}/ca.crt",
                                      "--cert", f"{TLS_DIR}/service/chain.pem", "--key", f"{TLS_DIR}/service/key.pem",
                                      "-h", "localhost", "ping"]}},
@@ -1062,8 +1105,9 @@ def assets_services(ports: dict[str, int]) -> dict:
                         "-p", "13443", "--httpsKey", "/pki/self/key.pem", "--httpsCert", "/pki/self/chain.pem",
                         "--seedConfig", "/run/secrets/assets-css-seed"],
             "environment": {"NODE_OPTIONS": "--tls-min-v1.3 --tls-cipher-list=TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256",
-                            "NODE_EXTRA_CA_CERTS": "/pki/ca.crt"},
-            "volumes": ["assets-css-data:/data", "./assets/css/config.json:/config/config.json:ro", *pki("assets-css")],
+                            "NODE_EXTRA_CA_CERTS": "/pki/ca.crt", **SIGLIST_ENV},
+            "volumes": ["assets-css-data:/data", "./assets/css/config.json:/config/config.json:ro", SIGLIST_MOUNT,
+                        *pki("assets-css")],
             "secrets": ["assets-css-seed"],
             "ports": [f"127.0.0.1:{ASSETS_FIXED_PORTS['assets-css']}:13443"],
             "networks": {"realityengine": {"aliases": ["assets-css.localhost"]}},
@@ -1146,7 +1190,10 @@ def copy_config(install: pathlib.Path) -> None:
     shutil.copytree(CI / "config" / "dashboards", cfg / "dashboards")
     # css-https.json: OpenCommons-Health PIM's config/css-https.json, vendored
     # (the init image does not carry PIM); CSS on the TLS switch reads it (#729).
-    for name in ("prometheus.yml", "promtail.yml", "nginx.conf", "css-https.json"):
+    # openssl-profile.cnf: the signature list for CSS and Redis; qdrant-front.conf:
+    # localAIStack's config/qdrant-front.conf, vendored (#1062).
+    for name in ("prometheus.yml", "promtail.yml", "nginx.conf", "css-https.json",
+                 "openssl-profile.cnf", "qdrant-front.conf"):
         shutil.copyfile(RELEASE / "config" / name, cfg / name)
     # Run by the bridge-metrics service: the same exporter as the native lane's.
     shutil.copyfile(CI / "scripts" / "bridge-metrics-exporter.mjs", cfg / "bridge-metrics-exporter.mjs")
