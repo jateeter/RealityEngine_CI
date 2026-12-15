@@ -90,3 +90,10 @@ actual readback; exercise producer
 failure, changed identities and lost replies. Shared subscriptions remain blocked
 until a genuinely scoped unsubscribe contract exists. These are broader connector
 qualifications, not additional blockers on the already accepted local R06-C04 scope.
+
+The current C++ MQTT client does not implement a TLS connection. CI's existing
+Yuma regression uses the owner-disclosed plaintext broker exception recorded in
+`docs/TRANSPORT_SECURITY.md`; that is not an authenticated connector qualification
+for this energy workflow. A dedicated trusted MQTT specialist/connector endpoint
+and identity are requested for the next live binding. No shared bridge is adopted
+or disabled while that information is unresolved.
