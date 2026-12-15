@@ -9,7 +9,10 @@ listener; the front sits before it. Checks:
 - material is all or nothing, and an upstream off loopback is refused;
 - a lane client reaches the upstream through the front;
 - the front refuses a client without a certificate, TLS 1.2, and a suite
-  outside the profile, which the upstream itself would have accepted.
+  outside the profile, which the upstream itself would have accepted;
+- the front asks for the profile's signature schemes in its CertificateRequest,
+  and offers them in its ClientHello upstream (RealityEngine_Scala#272), read
+  with the openssl CLI.
 Starts nothing beyond loopback listeners in this process.
 """
 
@@ -29,6 +32,8 @@ sys.path.insert(0, str(LIB))
 import tls_front  # noqa: E402  # pyright: ignore[reportMissingImports]
 
 FAILURES: list[str] = []
+OPENSSL = next((p for p in ("/opt/homebrew/opt/openssl@3/bin/openssl", "/usr/local/opt/openssl@3/bin/openssl")
+                if os.access(p, os.X_OK)), "openssl")
 
 
 def check(name: str, cond: bool) -> None:
@@ -83,6 +88,58 @@ async def attempt(port: int, ctx: ssl.SSLContext) -> bytes | None:
         return None
 
 
+# OpenSSL prints some schemes by their legacy names; compare IANA names.
+LEGACY = {"ECDSA+SHA256": "ecdsa_secp256r1_sha256", "ECDSA+SHA384": "ecdsa_secp384r1_sha384",
+          "ECDSA+SHA512": "ecdsa_secp521r1_sha512", "RSA-PSS+SHA256": "rsa_pss_rsae_sha256",
+          "RSA-PSS+SHA384": "rsa_pss_rsae_sha384", "RSA-PSS+SHA512": "rsa_pss_rsae_sha512",
+          "RSA+SHA256": "rsa_pkcs1_sha256", "RSA+SHA384": "rsa_pkcs1_sha384", "RSA+SHA512": "rsa_pkcs1_sha512",
+          "Ed25519": "ed25519"}
+
+
+def _sigalgs(text: str, label: str) -> list[str] | None:
+    for line in text.splitlines():
+        if line.startswith(label):
+            return [LEGACY.get(n, n) for n in line[len(label):].strip().split(":")]
+    return None
+
+
+async def requested_sigalgs(port: int, m: dict[str, str]) -> list[str] | None:
+    """The CertificateRequest's list, as openssl s_client reports it."""
+    proc = await asyncio.create_subprocess_exec(
+        OPENSSL, "s_client", "-tls1_3", "-connect", f"127.0.0.1:{port}", "-servername", "localhost",
+        "-CAfile", m["ca"], "-cert", m["client_cert"], "-key", m["client_key"],
+        stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
+    out, _ = await asyncio.wait_for(proc.communicate(), 10)
+    return _sigalgs(out.decode(errors="replace"), "Requested Signature Algorithms:")
+
+
+async def offered_upstream_sigalgs(material: dict[str, str | None], m: dict[str, str]) -> list[str] | None:
+    """The ClientHello's list the front sends upstream, as openssl s_server -www echoes it."""
+    port = free_port()
+    proc = await asyncio.create_subprocess_exec(
+        OPENSSL, "s_server", "-tls1_3", "-accept", f"127.0.0.1:{port}", "-cert", m["cert"], "-key", m["key"],
+        "-CAfile", m["ca"], "-Verify", "1", "-www",
+        stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
+    try:
+        page = b""
+        for _ in range(50):
+            try:
+                r, w = await asyncio.open_connection("127.0.0.1", port, ssl=tls_front.upstream_context(material),
+                                                     server_hostname="127.0.0.1")
+            except OSError:
+                await asyncio.sleep(0.1)
+                continue
+            w.write(b"GET / HTTP/1.0\r\n\r\n")
+            await w.drain()
+            page = await asyncio.wait_for(r.read(), 10)
+            w.close()
+            break
+        return _sigalgs(page.decode(errors="replace"), "Signature Algorithms:")
+    finally:
+        proc.kill()
+        await proc.wait()
+
+
 async def scenario(m: dict[str, str]) -> None:
     material = {"cert": m["cert"], "key": m["key"], "ca": m["ca"], "crl": m["crl"]}
     # The upstream: TLS 1.3 + mTLS, any TLS 1.3 suite, as a Go listener behaves.
@@ -112,6 +169,11 @@ async def scenario(m: dict[str, str]) -> None:
         check("the front refuses a client without a certificate", await attempt(front_port, client_ctx(m, cert=False)) is None)
         check("the front refuses TLS 1.2", await attempt(front_port, client_ctx(m, tls12=True)) is None)
         check("the front refuses a suite outside the profile", await attempt(front_port, client_ctx(m, suite=aes128)) is None)
+        profile = [LEGACY.get(n, n) for n in tls_front.PROFILE_SIGALGS.split(":")]
+        check("the front asks for the profile's signature schemes, in order",
+              await requested_sigalgs(front_port, m) == profile)
+        check("the front offers the profile's signature schemes upstream, in order",
+              await offered_upstream_sigalgs(material, m) == profile)
         ctx = tls_front.server_context(material)
         check("the front offers only the profile's TLS 1.3 suites",
               {c["name"] for c in ctx.get_ciphers() if c["protocol"] == "TLSv1.3"} <= set(tls_front.profile_tls()[0]))

@@ -44,6 +44,14 @@ import sys
 from pathlib import Path
 
 PROFILE = Path(__file__).resolve().parents[2] / "config" / "transport-profile.json"
+# The profile's TLS 1.3 signature schemes, in OpenSSL's names: the lifecycle
+# library's transport-profile/signature-algorithms entry (owner, 2026-12-14),
+# which scripts/check-transport-signatures.py holds this constant to. Set as
+# both lists, as C++ does: what this end signs with and offers in its
+# ClientHello, and what it asks for in its CertificateRequest. Without it the
+# front offered OpenSSL's default list, ML-DSA, SLH-DSA and brainpool among
+# them, on go-1's lane ports (RealityEngine_Scala#272, RealityEngine_GO#76).
+PROFILE_SIGALGS = "ECDSA+SHA256:ECDSA+SHA384:ECDSA+SHA512:ed25519:rsa_pss_rsae_sha256:rsa_pss_rsae_sha384:rsa_pss_rsae_sha512:RSA+SHA256:RSA+SHA384:RSA+SHA512"
 _CHUNK = 64 * 1024
 
 
@@ -76,13 +84,15 @@ def groups_for(groups: list[str], openssl: tuple[int, ...]) -> list[str]:
 
 
 def _harden(ctx: ssl.SSLContext, m: dict[str, str | None]) -> ssl.SSLContext:
-    if not (hasattr(ctx, "set_ciphersuites") and hasattr(ctx, "set_groups")):
-        raise FrontError("this Python cannot set TLS 1.3 suites and groups (needs Python 3.15+)")
+    if not all(hasattr(ctx, a) for a in ("set_ciphersuites", "set_groups", "set_server_sigalgs", "set_client_sigalgs")):
+        raise FrontError("this Python cannot set TLS 1.3 suites, groups and signature schemes (needs Python 3.15+)")
     suites, groups = profile_tls()
     ctx.minimum_version = ssl.TLSVersion.TLSv1_3
     ctx.maximum_version = ssl.TLSVersion.TLSv1_3
     ctx.set_ciphersuites(":".join(suites))  # pyright: ignore[reportAttributeAccessIssue]
     ctx.set_groups(":".join(groups_for(groups, ssl.OPENSSL_VERSION_INFO)))  # pyright: ignore[reportAttributeAccessIssue]
+    ctx.set_server_sigalgs(PROFILE_SIGALGS)  # pyright: ignore[reportAttributeAccessIssue]
+    ctx.set_client_sigalgs(PROFILE_SIGALGS)  # pyright: ignore[reportAttributeAccessIssue]
     ctx.load_cert_chain(m["cert"], m["key"])  # type: ignore[arg-type]
     ctx.load_verify_locations(cafile=m["ca"])
     ctx.verify_mode = ssl.CERT_REQUIRED

@@ -45,6 +45,10 @@ RUST_CONSTANT = re.compile(r'pub const PROFILE_SIGNATURE_SCHEMES: &str =\s*"([^"
 SCALA_TLS = [WORKSPACE / "RealityEngine_Scala" / sub / "src" / "main" / "scala" / "com" / "realityengine" / "tls" / "LaneTls.scala"
              for sub in (".", "perception-engine")]
 SCALA_CONSTANT = re.compile(r'val SignatureSchemes: String =\s*"([^"]*)"')
+# Go's crypto/tls cannot set the list (RealityEngine_GO#76); a Go listener is
+# reached on the lane through this OpenSSL front, which sets it.
+GO_FRONT = CI / "scripts" / "lib" / "tls_front.py"
+GO_FRONT_CONSTANT = re.compile(r'^PROFILE_SIGALGS = "([^"]*)"$', re.M)
 
 
 def canonical(value) -> str:
@@ -91,6 +95,13 @@ def problems() -> list[str]:
             out.append(f"RealityEngine_CPP kProfileSigalgs is not the library entry:\n  cpp     {m.group(1)}\n  library {entry.get('openssl')}")
     else:
         out.append(f"{CPP_HTTP} is missing (check out RealityEngine_CPP beside RealityEngine_CI)")
+    m = GO_FRONT_CONSTANT.search(GO_FRONT.read_text()) if GO_FRONT.is_file() else None
+    if not GO_FRONT.is_file():
+        out.append(f"{GO_FRONT} is missing")
+    elif not m:
+        out.append(f"{GO_FRONT}: PROFILE_SIGALGS not found")
+    elif m.group(1) != entry.get("openssl"):
+        out.append(f"RealityEngine_CI tls_front.py PROFILE_SIGALGS (Go's lane front) is not the library entry:\n  front   {m.group(1)}\n  library {entry.get('openssl')}")
     iana = ":".join(entry.get("iana") or [])
     for repo, path, pattern, name in [("RealityEngine_Rust", RUST_TLS, RUST_CONSTANT, "PROFILE_SIGNATURE_SCHEMES")] + \
             [("RealityEngine_Scala", p, SCALA_CONSTANT, "LaneTls.SignatureSchemes") for p in SCALA_TLS]:
@@ -111,7 +122,7 @@ def main() -> int:
         print(f"FAIL {p}")
     if found:
         return 1
-    print("transport signature list: the profile, the lifecycle library, and the four engines that set it (LSP, C++, Rust, Scala) agree")
+    print("transport signature list: the profile, the lifecycle library, and the lists set for the five voters (LSP, C++, Rust, Scala, and Go's lane front) agree")
     return 0
 
 
