@@ -38,6 +38,11 @@ FRONTS: dict[str, tuple[int, list[tuple[int, bool]], str]] = {
 }
 
 
+# The TLS 1.3 signature schemes offered and accepted, in order: the lifecycle library's transport-profile/signature-algorithms entry (owner, 2026-12-14;
+# RealityEngine_CI#1059). scripts/check-transport-signatures.py holds it to the entry.
+PROFILE_SIGALGS = "ECDSA+SHA256:ECDSA+SHA384:ECDSA+SHA512:ed25519:rsa_pss_rsae_sha256:rsa_pss_rsae_sha384:rsa_pss_rsae_sha512:RSA+SHA256:RSA+SHA384:RSA+SHA512"
+
+
 def server(port: int, mtls: bool, inner: int, name: str, suites: str, groups: str) -> str:
     client = (f"        ssl_verify_client      on;\n"
               f"        ssl_client_certificate {TLS_DIR}/ca.crt;\n"
@@ -49,6 +54,8 @@ def server(port: int, mtls: bool, inner: int, name: str, suites: str, groups: st
         ssl_protocols       TLSv1.3;
         ssl_conf_command    Ciphersuites {suites};
         ssl_ecdh_curve      {groups};
+        ssl_conf_command    SignatureAlgorithms {PROFILE_SIGALGS};
+        ssl_conf_command    ClientSignatureAlgorithms {PROFILE_SIGALGS};
         ssl_session_tickets off;
 {client}        client_max_body_size 0;
 
@@ -59,6 +66,8 @@ def server(port: int, mtls: bool, inner: int, name: str, suites: str, groups: st
             proxy_ssl_name                {name};
             proxy_ssl_protocols           TLSv1.3;
             proxy_ssl_conf_command        Ciphersuites {suites};
+            proxy_ssl_conf_command        SignatureAlgorithms {PROFILE_SIGALGS};
+            proxy_ssl_conf_command        ClientSignatureAlgorithms {PROFILE_SIGALGS};
             proxy_http_version            1.1;
             proxy_set_header              Host $host;
             proxy_set_header              Upgrade $http_upgrade;
