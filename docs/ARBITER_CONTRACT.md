@@ -1058,6 +1058,7 @@ and needs no live gateway.
 
 ## 10. Open
 
+- **Domain fail-safe vector ($\mathbf{s}_{\mathrm{safe}}$, GOV-R25):** Implemented as a post-L2 containment override in `SURFACE_SPEC.md` (`GET|PUT /api/engine/failsafe`, `POST /api/engine/failsafe/activate|release`). After L2 arbitration resolves contended cells and before `OSRE(n)` is recorded, an asserted trigger cell (`> 0.0` in OSRE) or explicit activation forces configured `failSafeVector` cells onto the live space and `OSRE(n)` identically across all five voters (T5: domain $\mathbf{s}_{\mathrm{safe}}$ instead of zero output). When unconfigured, arbitration and OSRE are byte-unchanged.
 - ~~`SEVERITY` needs `ragStatusCode` on the contribution.~~ **Decided: implement
   the trigger-rule join as part of the arbiter work.** Specified in §4.3.1 and in
   scope for every runtime. The 270 registry entries that depend on `SEVERITY`
