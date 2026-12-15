@@ -98,8 +98,11 @@ repository's TLS issue implements the same thing.
   its own list sets that one. mTLS is the required standard (owner, 2026-12-14),
   so no endpoint offers its TLS library's default: RealityEngine_LSP (#245),
   RealityEngine_CPP, RealityEngine_Rust and RealityEngine_Scala set it, server
-  and client, and the lifecycle sets it on its own listener. Go offers it by
-  default. Scala's JSSE leaves the `rsa_pkcs1_*` entries out of a TLS 1.3
+  and client, and the lifecycle sets it on its own listener. Go's crypto/tls
+  cannot set it, and Go 1.27's defaults put ML-DSA first, so a Go listener is
+  reached on the lane through `scripts/lib/tls_front.py`, which sets it on both
+  sides; Go's own outbound client still offers its defaults (RealityEngine_GO#76).
+  Scala's JSSE leaves the `rsa_pkcs1_*` entries out of a TLS 1.3
   handshake list, as RFC 8446 §4.2.3 requires. `scripts/check-transport-signatures.py`
   fails a profile, library or engine list that disagrees.
 - **The same ports, `https`/`wss` instead of `http`/`ws`.** There is no plaintext

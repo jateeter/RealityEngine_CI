@@ -4,8 +4,8 @@
 # localAssetStorageStack lifecycle).
 #
 # Offline. Builds a fixture workspace in a temp directory: this checkout's
-# profile, the sibling library entry and the sibling engines' lists (LSP, C++,
-# Rust, both Scala builds), then breaks
+# profile, the sibling library entry, the sibling engines' lists (LSP, C++,
+# Rust, both Scala builds) and Go's lane front (scripts/lib/tls_front.py), then breaks
 # one thing per case and asserts the gate goes red and names it.
 #
 # Usage: bash scripts/tests/test-transport-signatures.sh
@@ -32,6 +32,8 @@ fixture() {
   mkdir -p "$TMP/ws/RealityEngine_CI/scripts" "$TMP/ws/RealityEngine_CI/config" "$(dirname "$TMP/ws/$ENTRY_REL")"
   cp "$CI_DIR/scripts/check-transport-signatures.py" "$TMP/ws/RealityEngine_CI/scripts/"
   cp "$CI_DIR/config/transport-profile.json" "$TMP/ws/RealityEngine_CI/config/"
+  mkdir -p "$TMP/ws/RealityEngine_CI/scripts/lib"
+  cp "$CI_DIR/scripts/lib/tls_front.py" "$TMP/ws/RealityEngine_CI/scripts/lib/"
   cp "$WS/$ENTRY_REL" "$TMP/ws/$ENTRY_REL"
   local rel
   for rel in "${ENGINES[@]}"; do
@@ -78,6 +80,10 @@ expect_fail "a Rust list that is not the entry" "RealityEngine_Rust"
 fixture
 sed -i.bak 's/:rsa_pkcs1_sha512"/"/' "$TMP/ws/$SCALA_PE_REL"
 expect_fail "a Scala PE list that is not the entry" "perception-engine"
+
+fixture
+sed -i.bak 's/^PROFILE_SIGALGS = "ECDSA+SHA256:/PROFILE_SIGALGS = "ECDSA+SHA384:/' "$TMP/ws/RealityEngine_CI/scripts/lib/tls_front.py"
+expect_fail "a Go lane front list that is not the entry" "tls_front.py PROFILE_SIGALGS"
 
 fixture
 sed -i.bak 's/val SignatureSchemes: String =/val Schemes: String =/' "$TMP/ws/$SCALA_RE_REL"
