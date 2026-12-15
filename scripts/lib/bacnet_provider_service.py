@@ -48,6 +48,7 @@ class ProviderService:
         self.manifest=validate_manifest(manifest);self.root=Path(directory).absolute()
         if create:self.root.mkdir(mode=0o700,parents=False,exist_ok=False)
         self.native=None;self.fleet=None;self.threads=[];self.server=None;self.errors=[]
+        self.cleanup_result=None;self.cleanup_attempted=False
         self.lock=threading.RLock();self.stop_event=threading.Event();self.device_rows=device_rows
         self.rpm_reader=rpm_reader;self.pe=pe;self.model=None
         try:
@@ -160,6 +161,7 @@ class ProviderService:
         return {'ownerId':self.owner,'ready':bool(getattr(self,'ready',False)) and not self.stop_event.is_set(),
                 'errors':list(self.errors),'modelStateRevision':self.model.observe()['stateRevision'] if self.model else None,
                 'controlIntents':self.journal.rows() if hasattr(self,'journal') else [],
+                'sourceCleanup':self.cleanup_result,
                 'domainAdmission':False,'syntheticOnly':True}
 
     def close(self):
@@ -168,7 +170,14 @@ class ProviderService:
             self.server.shutdown();self.server.server_close();self.server=None
         for thread in self.threads:
             if thread is not threading.current_thread():thread.join(timeout=30)
-        if self.fleet:
-            try:self.fleet.retire()
+        if self.fleet and not self.cleanup_attempted:
+            self.cleanup_attempted=True
+            try:
+                from scoped_source_cleanup import cleanup_bacnet_fleet
+                result=cleanup_bacnet_fleet(self.fleet,self.enrollment,self.pe,
+                    self.pe.expected_peer_sha256,self.stop_event,self.threads)
+                atomic(self.root/'source-cleanup-receipt.json',
+                       json.dumps(result,sort_keys=True).encode())
+                self.cleanup_result=result
             except Exception:self.errors.append('OWNED_SOURCE_RETIREMENT_UNCONFIRMED')
         if self.native:self.native.close();self.native=None
