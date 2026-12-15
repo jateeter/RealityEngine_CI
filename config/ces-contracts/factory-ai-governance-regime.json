@@ -1,27 +1,27 @@
 {
   "corpusFingerprint": {
     "algorithm": "sha256/relfile-sorted-v1",
-    "digest": "sha256:76611c5f113726d50958c8f921cbc5ceea99b57c1851e4856b865d587571fbf8",
+    "digest": "sha256:931e5a2d2a58a1e71ed84525ea9568ca72d6bad82e17e4338937d2497c9259cf",
     "machineCount": 18,
     "members": {
-      "GOV00_governance-verdict-aggregator.json": "531882ee176fa176410f8cc05ae5ae53fbc8a93159ebcbd0ea96484f479ad60b",
-      "GOV01_impact-dossier-lifecycle.json": "224d93e13b916333dd03192c2c2fccca87f6122a379f7a7976c0ef048e42bac1",
-      "GOV02_task-sufficiency-gate.json": "d4136d8b0c47976517cfb3aa18025283f7cc524550254e2791d337848b525ddc",
-      "GOV03_socio-technical-bias-audit.json": "137fba9604e87fe1b6d7d38e31bdcd1040278ecafa13fa8a62c9532db724d0cb",
-      "GOV04_rule-epoch-promotion.json": "d8665aa0fd906be5d97f8ed09a14e9306ee07abee4d10ad1ed3e9a306474c9f4",
-      "GOV05_aibom-provenance-pin.json": "a16228055f1f2aaf8ff73048c7e3e999607749d36f9818e3300ce338e222778d",
-      "GOV06_quorum-consensus-monitor.json": "cb5d1aafd521102c871072be9aa8b9fa69c6a3af0c77c7934174dd25787c9e37",
-      "GOV07_exposure-budget-watchdog.json": "264c9edbdb650ffca3753c3d6d275e80b9465fcd3fd899bed13abce9f24e122f",
-      "GOV08_latency-gate-sentinel.json": "ee7b98f87a9641581d8c384c5f4366e2ac647b7aa179afff1f9b7817254d114a",
-      "GOV09_near-miss-backlog-enforcer.json": "a969308f13b458ceed30fd5e394a7825d326973571721b07dc43a20b30268b91",
-      "GOV10_synthetic-transparency-gate.json": "25682b92999835af2509a77666bfca501c707a93b5a8ce538da16e3560f2077d",
-      "GOV11_human-review-anti-bias-gate.json": "f44d07828b7d6242b5e03d450ec19c824be5bc7b15d89cffc5700ec0cb90c3bd",
-      "GOV12_serious-incident-responder.json": "2570da901f39991b2ed06e2a43374f56c2a25f3c9168fa71da75517d20324ab7",
-      "GOV13_control-crosswalk-assembler.json": "16e0e421676b73a4f5ac09edb1d830eb7577ff5f4a9de87b3da1cbcd87274ecd",
-      "GOV14_periodic-recertification-timer.json": "023b6d57b17e613d1280b8059d91715cd96b70908b8d29c238d97f5e58f9834d",
-      "GOV15_break-glass-emergency-override.json": "103a187f06300ebb889d8771fcc0ba9813aa043cb26b18b147ee5e2a2339b786",
-      "GOV16_cross-domain-delegation-cap.json": "b1fbf2da6314d0b6ffb741d96bb350e4fac4dfa82645a6564837f97980a421d1",
-      "GOV17_quorum-key-revocation-lifecycle.json": "25bf83c1779eba5b5cd612ecc2fee9d0cd9ef53aa54a6fd2782dcb817dedfdbc"
+      "GOV00_governance-verdict-aggregator.json": "9aab2c7871d4daf0375ee736b0beaa7b544fb90335522bc7fc8736232dd119b1",
+      "GOV01_impact-dossier-lifecycle.json": "064583d7ca4101d0f8a65080a32b784009433936376e95638823e16ccbc0417d",
+      "GOV02_task-sufficiency-gate.json": "3eeed93b11e059c7fe4ce3cac4a82ac9ab250acb982ce63c8eeaac494482d28f",
+      "GOV03_socio-technical-bias-audit.json": "4fde1278d894c2da50a1850278be68355cc9e8cb16319413fd4e04e717a0879c",
+      "GOV04_rule-epoch-promotion.json": "55c48916d95e768051684f0f45fa3098ec62679bc9f833eb74b55590aa0f9a0f",
+      "GOV05_aibom-provenance-pin.json": "f6c7daaefb1bbc0b04490185c6b9bb31fa4e80c568360042a2d3cd2cf5e988f2",
+      "GOV06_quorum-consensus-monitor.json": "f8de41570e6deaebe82e77093a2e07e6f11d1a7caea678a3bd27e7d0d9b71b0d",
+      "GOV07_exposure-budget-watchdog.json": "3f3fd0047012c76cfb22b9306097d78ff18ea5293ca14107bb6cdfb84cddf593",
+      "GOV08_latency-gate-sentinel.json": "c0307a1b712197427e483f276deb0e1975e62074aafb51df8c9781badc0bdb42",
+      "GOV09_near-miss-backlog-enforcer.json": "0df8c08f43b683040888665f3f7fe974d2369bccad0f235fa7a0a28112de385b",
+      "GOV10_synthetic-transparency-gate.json": "7fc052d3ca98386efccd8820d4c77f30895b2b8b67b4e9e9ca303042cd89da4e",
+      "GOV11_human-review-anti-bias-gate.json": "62ea20a7513677d42cf80e053e503fd02433cea6b3e2617529eea4d9fb67bda0",
+      "GOV12_serious-incident-responder.json": "abf0fa256a8ed3fc254f8abf8269a4fad3dae128c75c246687957467a334a452",
+      "GOV13_control-crosswalk-assembler.json": "fcb33a83d9ffe5cd2e3c496f2dae44f78079c0d39425bcaa58b581b626eec697",
+      "GOV14_periodic-recertification-timer.json": "ccf2f4515c9f608de576ce43119ba47288409b37cba11cac14b5ec19671aabb1",
+      "GOV15_break-glass-emergency-override.json": "349dad5b6138b5d946c76a538f1ea011a4d376bce421793a5deb16cfcb241089",
+      "GOV16_cross-domain-delegation-cap.json": "2121bac99120cc4c156cbd6d09d3a4af117b8d966e394c71be910b9b2059b244",
+      "GOV17_quorum-key-revocation-lifecycle.json": "9c0f2f5bc473922a7d82bc5bc4be0036b243beaed10506747f804c283b5d5a7b"
     }
   },
   "counts": {
@@ -10633,28 +10633,25 @@
   "scope": "factory:ai-governance-regime",
   "stimulus": {
     "armed": {
-      "cpp-1": 37,
-      "go-1": 37,
-      "lsp-1": 37,
-      "rust-1": 37,
-      "scala-1": 37
+      "cpp-1": 18,
+      "go-1": 18,
+      "lsp-1": 18,
+      "rust-1": 18,
+      "scala-1": 18
     },
     "completionPoint": "GET /api/engine/steps/:n/pair (RealityEngine_CI#375)",
     "internedSources": {
-      "cpp-1": 37,
-      "go-1": 37,
-      "lsp-1": 37,
-      "rust-1": 37,
-      "scala-1": 37
+      "cpp-1": 18,
+      "go-1": 18,
+      "lsp-1": 18,
+      "rust-1": 18,
+      "scala-1": 18
     },
     "isolated": true,
     "model": "corpus-interned test sources (composed ISRESeed)",
     "residentMachines": 18,
     "seedDepth": 50,
-    "sourcelessMachines": [
-      "localai/agent_topology",
-      "localai/rag_topology"
-    ],
+    "sourcelessMachines": [],
     "stepWindowMs": 5000,
     "steps": 50
   }
