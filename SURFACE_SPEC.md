@@ -1028,6 +1028,29 @@ the drift this issue exists to prevent visible on the first run.
 | POST | `/api/runtime/restore` | ✓ | ✓ | ✓ |
 | POST | `/api/engine/process` | ✓ | ✓ | ✓ |
 | POST | `/api/engine/reset` | ✓ | ✓ | ✓ |
+| GET | `/api/engine/failsafe` | ✓ | ✓ | ✓ |
+| PUT | `/api/engine/failsafe` | ✓ | ✓ | ✓ |
+| POST | `/api/engine/failsafe/activate` | ✓ | ✓ | ✓ |
+| POST | `/api/engine/failsafe/release` | ✓ | ✓ | ✓ |
+
+#### `GET|PUT /api/engine/failsafe`, `POST /api/engine/failsafe/activate|release` — domain fail-safe vector ($\mathbf{s}_{\mathrm{safe}}$, GOV-R25)
+
+Every voting Reality Engine supports a domain-declared fail-safe vector
+`failSafeVector` (sparse map of non-negative integer cell index string → finite
+float value, e.g. `{"14090": 1.0, "14091": 0.0}`) and optional sorted
+`triggerCells` (OSRE cell indices such as `GOV12`'s `REVOKE_EPOCH` that
+auto-activate containment when asserted `> 0.0`).
+
+- **`GET /api/engine/failsafe`** returns:
+  `{"configured": bool, "active": bool, "reason": string|null, "triggerCells": [int], "failSafeVector": {"<cell>": number}, "activatedAtStep": int|null, "engineFailSafeVectorAsserted": bool}`.
+  `engineFailSafeVectorAsserted` is `active && configured`.
+- **`PUT /api/engine/failsafe`** accepts `{"failSafeVector": {...}, "triggerCells": [...]}` (non-negative integer cell indices, finite numeric values; `400` on invalid input). An empty `failSafeVector` clears the configuration and deactivates containment. The perceptual space grows if needed to cover every configured cell.
+- **`POST /api/engine/failsafe/activate`** (optional `{"reason": "..."}`, default `"manual"`) activates fail-safe containment immediately (`409` if `!configured`), applies `failSafeVector` to the current space, and returns the `GET` shape.
+- **`POST /api/engine/failsafe/release`** clears `active`, `reason` and `activatedAtStep` while preserving `failSafeVector` and `triggerCells`.
+- **Step phase 4 (post-arbitration OSRE commit):** after L2 arbitration resolves machine outputs into the step's OSRE and before `OSRE(n)` is recorded:
+  1. If `configured && !active`, check `triggerCells` in ascending order; on the first cell `c` with OSRE value `> 0.0`, set `active = true`, `reason = "trigger-cell:<c>"`, `activatedAtStep = stepNumber`.
+  2. If `active && configured`, overwrite every `(cell, value)` in `failSafeVector` (ascending cell order) into both the live space and `OSRE(n)` (removing `cell` from sparse `OSRE(n)` when `value == 0.0`).
+- **`POST /api/engine/reset`** clears `active`, `reason` and `activatedAtStep` while preserving `failSafeVector` and `triggerCells`. When unconfigured (default at boot), step output is byte-identical to prior behavior.
 
 #### `POST /api/engine/process` — map across machines, in parallel
 
