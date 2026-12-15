@@ -47,7 +47,8 @@ class ProviderTests(unittest.TestCase):
         self.assertLess(stop.index('  bacnet_stop_managed || fail'),stop.index('  stop_all_engines',stop.index('# ── Full teardown')))
 
     def test_real_fork_descriptor(self):
-        candidates=[ROOT.parent/'localBACnetStack',ROOT.parent/'localBACnetSstack']
+        candidates=([Path(os.environ['BACNET_REPO_DIR'])] if os.environ.get('BACNET_REPO_DIR') else [])
+        candidates += [ROOT.parent/'localBACnetStack',ROOT.parent/'localBACnetSstack']
         repo=next((p for p in candidates if (p/'integration/realityengine/universe.py').is_file()),None)
         if repo is None:self.skipTest('Provider fork not installed on this runner')
         r=subprocess.run(['python3',str(repo/'integration/realityengine/universe.py'),'describe'],text=True,capture_output=True,check=True)

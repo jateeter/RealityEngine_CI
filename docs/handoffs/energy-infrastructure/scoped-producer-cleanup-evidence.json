@@ -1,0 +1,404 @@
+{
+  "kind": "TEST_ONLY_OWNED_BACNET_MQTT_CLEANUP_QUALIFICATION",
+  "date": "2026-12-15",
+  "executionInputCommit": "c10327ba6db8214db4411b541987bd8007725677",
+  "inputCommits": {
+    "cpp": "f5e10c56215113304832f28d90ad9f6fb5d93386",
+    "bacnet": "f3863e7eb6fa3156d0034ba5b46c351f0d4b115a",
+    "machines": "92e79870e0df960702068cecacf1bc38e89be4b8",
+    "ci": "c10327ba6db8214db4411b541987bd8007725677"
+  },
+  "nativePEBinarySHA256": "7675cc4b5736be6190d80d45f5e4db56be6b0265bd67b8687947dd4b6b7fc611",
+  "nativePEBinaryUnchangedAcrossRun": true,
+  "implementationSHA256": {
+    "scripts/lib/scoped_source_cleanup.py": "999d4dec047d15d3bc1653afe75bd5ffb600ae5b553a0c13437f41500b9d3e15",
+    "scripts/lib/bacnet_provider_service.py": "30964783a730d71c1ab2efb1b7bb809b303398db24ac71b5f35e9db429f3068c",
+    "scripts/lib/bacnet_source_client.py": "26ecd387fc693b4e9c99b45b033e40f5e4615f3ef3d5e1efed86316c43a50a6b",
+    "scripts/lib/bacnet_topology.py": "0c6417ae55cff208aec10cf2be397025f0d00c34b28c16d20d2664f209a2f623",
+    "scripts/test-bacnet-service.py": "b5c7e81d8acdbd46093b3a298ceae6516f6c660bfba0864ed3f7f8afaa319e7e",
+    "scripts/test-scoped-bacnet-enrollment.py": "37b5b6a8567696339f6fbdd4a2f10e88aa3e3ef25a6e6711125af638798b9b5a",
+    "scripts/tests/test-scoped-source-cleanup.py": "46c66324445c8b031ed43705c9b1107e400be9851525f11fcc9fd588cbb98ccb"
+  },
+  "transportProfileSHA256": "b65ade1b27d0c0314d16387e61cfb539562d12b7a8fb2a58e6e43c6f4f142384",
+  "bacnetBinariesSHA256": {
+    "bacbtm": "97b53d60278305ac4229be2c70f5a7895c659378f83e1e461a20d16fcb05d246",
+    "bacschub": "a2458f5533bb9bf5da6d7fe7b79e0f2443e474c3371f5f3562cdc23adb2cdd3f",
+    "bacrp": "58d8a99e5ea96b5dd78011c8935fc8d2ead909c5335c8400c052ac434a199cfd",
+    "bacrpm": "8a95b2fb7f81260479252a46e906a4a25b01343c7188e2900b8d46e5c2e88a0d",
+    "bacwp": "506958c2f171df0305378d5f525788d5201b47bbc43850098ca21dfff735a7ae"
+  },
+  "bacnetSourceInputs": {
+    "CMakeLists.txt": "1f2f89df2a96ff3f5455a2909ec9f21ba9c1b92071390c25156fdd25e6fdef0b",
+    "apps/realityengine-btm/main.c": "4239e31eae4d53f954acbd23a25684223c734f6c29548432e6fbb5e3f88ba611",
+    "ports/bsd/websocket-cli.c": "226c5cdcbb665cd01c33d4312bd012ce8bc68be331412e87f2966d02d75b0045",
+    "ports/bsd/websocket-srv.c": "4977856a700446af41d90980f86aaa0c395408c555ec573c0f15afc5189f4342",
+    "ports/posix/realityengine-tls.h": "f6b7bb01c7deeee129c1d6280dfd13bce339fc3a911284d85a638e4f553e5ae1",
+    "ports/linux/websocket-cli.c": "1f727102277b9e9ccae3b78193f2bc554a1c3526ac0d38e8819bec99cdfa3f5f",
+    "ports/linux/websocket-srv.c": "1f05749c19e48f13fe1984a79ce1397246bfb073a498b554924c7eabd47d1124",
+    "apps/sc-hub/main.c": "2daad6945c27c7ba95ee2277218c045b1c311756eb5b49b078f72f3c8ee6fbd1",
+    "ports/posix/realityengine-parent.h": "c7ce6e847c2518c1c6acd87faf50c6946e4445c459f568207176d534b2540d99"
+  },
+  "reports": {
+    "report.json": {
+      "kind": "ACTUAL_ISOLATED_BACNET_SC_COMPONENT_NOT_DOMAIN_ACCEPTANCE",
+      "passed": true,
+      "results": [
+        {
+          "case": "TLS1_3_ACCEPTED",
+          "result": "PASS"
+        },
+        {
+          "case": "TLS12_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "MISSING_CLIENT_CERTIFICATE_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "BACNET_SC_READ_BEFORE_DISPATCH",
+          "result": "PASS"
+        },
+        {
+          "case": "SIGNED_HARNESS_DISPATCH_THEN_NATIVE_BACNET_READBACK",
+          "result": "PASS"
+        },
+        {
+          "case": "REMOTE_BACNET_WRITE_REJECTED_UNCHANGED_READBACK",
+          "result": "PASS"
+        },
+        {
+          "case": "STALE_PUBLISHER_READBACK_UNRELIABLE",
+          "result": "PASS"
+        },
+        {
+          "case": "CERTIFICATE_BYPASS_CONFIGURATION_REFUSED",
+          "result": "PASS"
+        }
+      ],
+      "rawSHA256": "6e229d934154edad4e19300c49e1e40e84f0035635c8739d3d75fe4770e66594"
+    },
+    "source-readback-report.json": {
+      "kind": "TEST_ONLY_ACTUAL_SC_NATIVE_PE_MCP_READBACK_COMPONENT",
+      "passed": true,
+      "results": [
+        {
+          "case": "ISOLATED_NATIVE_PE_TLS13_MTLS",
+          "result": "PASS"
+        },
+        {
+          "case": "EXPLICIT_SOURCES_PROVISIONED_INACTIVE",
+          "result": "PASS"
+        },
+        {
+          "case": "MCP_INITIALIZATION_DISCOVERY_OVER_MTLS",
+          "result": "PASS"
+        },
+        {
+          "case": "UNPINNED_PEER_AND_INVALID_ORIGIN_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "BACNET_SC_VALUES_IN_ACTUAL_NATIVE_PE_ASSEMBLY",
+          "result": "PASS"
+        },
+        {
+          "case": "EXPIRED_COMMAND_REFUSED_AFTER_RESERVATION",
+          "result": "PASS"
+        },
+        {
+          "case": "ASSET_ENVELOPE_REFUSED_AFTER_RESERVATION",
+          "result": "PASS"
+        },
+        {
+          "case": "PROTECTION_HOLD_REFUSED_AFTER_RESERVATION",
+          "result": "PASS"
+        },
+        {
+          "case": "UNTRUSTED_AUTHORITY_AND_WRONG_OBSERVATION_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "MCP_DISPATCH_RESERVED_APPLIED_AWAITING_READBACK",
+          "result": "PASS"
+        },
+        {
+          "case": "REPLAY_AND_PRE_ACTUATION_READBACK_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "WRONG_INTENT_READBACK_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "UNREACHABLE_SC_DEVICE_READBACK_PENDING_AND_SOURCES_INACTIVE",
+          "result": "PASS"
+        },
+        {
+          "case": "DISPATCH_REPLAY_AFTER_READ_FAILURE_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "MISMATCHED_BACNET_READBACK_REMAINS_PENDING",
+          "result": "PASS"
+        },
+        {
+          "case": "MCP_DISPATCH_BACNET_READBACK_NATIVE_PE_ACKNOWLEDGED",
+          "result": "PASS"
+        },
+        {
+          "case": "REPEATED_ACK_OR_DISPATCH_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "EXISTING_DOMAIN_INTENT_STORE_ACK_DURABLE",
+          "result": "PASS"
+        },
+        {
+          "case": "ACTUAL_NATIVE_SOURCE_TTL_EXPIRY",
+          "result": "PASS"
+        },
+        {
+          "case": "STALE_BACNET_QUALITY_FAILS_CLOSED",
+          "result": "PASS"
+        },
+        {
+          "case": "OWNED_SOURCE_RETIREMENT_VERIFIED",
+          "result": "PASS"
+        }
+      ],
+      "rawSHA256": "de51fbdaada6cab70a74c61d280d7974780d513110313612e7b4a20b859c7333"
+    },
+    "service-report.json": {
+      "kind": "ACTUAL_MANAGED_BACNET_SERVICE_RECOVERY",
+      "passed": true,
+      "results": [
+        {
+          "case": "MANAGED_SERVICE_NATIVE_SC_SOURCE_READINESS",
+          "result": "PASS"
+        },
+        {
+          "case": "UNAPPLIED_RESERVATION_HAS_NO_FALSE_READBACK_ACK",
+          "result": "PASS"
+        },
+        {
+          "case": "SIGNED_OWNER_ABANDONMENT_PRESERVES_CONSUMED_PENDING_LEDGER",
+          "result": "PASS"
+        },
+        {
+          "case": "ABANDONED_INTENT_REPLAY_REFUSED",
+          "result": "PASS"
+        },
+        {
+          "case": "COMMITTED_ACTUATION_REMAINS_PENDING_READBACK",
+          "result": "PASS"
+        },
+        {
+          "case": "OWNER_UNAPPLIED_RESOLUTION_PERSISTS_ACROSS_SUPERVISOR_RESTART",
+          "result": "PASS"
+        },
+        {
+          "case": "SIGKILL_RECOVERY_REUSES_COMMITTED_EFFECT_AND_ENROLLED_SOURCES",
+          "result": "PASS"
+        },
+        {
+          "case": "FRESH_NATIVE_READBACK_ACK_AFTER_PROCESS_RECOVERY",
+          "result": "PASS"
+        },
+        {
+          "case": "SERVICE_SHUTDOWN_RETIRES_ONLY_OWNED_SOURCES",
+          "result": "PASS"
+        }
+      ],
+      "rawSHA256": "1fe223fec5374c32cb3f1f9751144f72df2d07eb2bd6d859f2f9dda50472c38c"
+    },
+    "operator-report.json": {
+      "kind": "ACTUAL_NATIVE_BACNET_OPERATOR_LIFECYCLE",
+      "passed": true,
+      "results": [
+        {
+          "case": "OPERATOR_RUN_NATIVE_SOURCE_READINESS",
+          "result": "PASS"
+        },
+        {
+          "case": "OPERATOR_STATUS_AND_FOREIGN_STOP_REFUSAL",
+          "result": "PASS"
+        },
+        {
+          "case": "OPERATOR_OWNED_STOP_RETIREMENT_AND_STALE_STATUS_REFUSAL",
+          "result": "PASS"
+        },
+        {
+          "case": "UNIVERSE_MANAGED_HELPER_STARTS_AND_PROBES_OWNED_PROVIDER",
+          "result": "PASS"
+        },
+        {
+          "case": "MANAGED_PER_ASSET_PROFILE_POLICY_DURABLY_BOUND",
+          "result": "PASS"
+        },
+        {
+          "case": "UNIVERSE_STOP_REFUSES_FOREIGN_OWNER_RECEIPT",
+          "result": "PASS"
+        },
+        {
+          "case": "UNIVERSE_STOP_CONFIRMS_EXACT_OWNED_SOURCE_RETIREMENT",
+          "result": "PASS"
+        },
+        {
+          "case": "MANAGED_CONTROL_PROFILE_DOWNGRADE_REFUSED_WITHOUT_SOURCE_EFFECT",
+          "result": "PASS"
+        }
+      ],
+      "rawSHA256": "b6a4c33f4cadcd81863b1bebe120112bf6b7b6bb7d729fe17c6769965c1b159f"
+    }
+  },
+  "actualNativeCheckCount": 46,
+  "scopedCleanupReceipts": [
+    {
+      "receipt": {
+        "actuationAuthorized": false,
+        "commandRetried": false,
+        "covSubscriptionsUsed": false,
+        "domainAdmission": false,
+        "kind": "TEST_ONLY_SCOPED_PRODUCER_CLEANUP",
+        "ownedConfigurationSHA256": "fd2121007aece5f034d77eeabe164d69aa76c831c98a9324477c0f01c4e2750e",
+        "ownedSourceIds": [
+          "synthetic.bacnet.facility.battery.active_power_kw",
+          "synthetic.bacnet.facility.battery.soc_fraction",
+          "synthetic.bacnet.facility.load.active_power_kw",
+          "synthetic.bacnet.facility.pcc.net_import_kw",
+          "synthetic.bacnet.facility.pv.active_power_kw"
+        ],
+        "ownedSourcesAbsent": true,
+        "ownerId": "ce3e7800-0da1-4fa1-b3b6-417348965be2",
+        "peerSHA256": "3e4f54ab921b453f998ed56a7ec8fefc9d8ed59420d0e9b0acccfd7ad07f76b1",
+        "producerQuiesced": true,
+        "protocol": "BACNET_SC_RPM_POLLING",
+        "removedSourceIds": [
+          "synthetic.bacnet.facility.pcc.net_import_kw",
+          "synthetic.bacnet.facility.load.active_power_kw",
+          "synthetic.bacnet.facility.pv.active_power_kw",
+          "synthetic.bacnet.facility.battery.active_power_kw",
+          "synthetic.bacnet.facility.battery.soc_fraction"
+        ],
+        "serviceRetirementAuthorized": false,
+        "unrelatedConfigurationsPreserved": true
+      },
+      "rawSHA256": "74cfd14347ff67a7b045ea7f673a1c63ba71eb908bbf1419ebc3dec328e5c4a1"
+    },
+    {
+      "receipt": {
+        "actuationAuthorized": false,
+        "commandRetried": false,
+        "covSubscriptionsUsed": false,
+        "domainAdmission": false,
+        "kind": "TEST_ONLY_SCOPED_PRODUCER_CLEANUP",
+        "ownedConfigurationSHA256": "4f9a9dc2e70739bd5b27f786797f2e288d942c2bf24657fc06a2093edac85a96",
+        "ownedSourceIds": [
+          "synthetic.bacnet.facility.battery.active_power_kw",
+          "synthetic.bacnet.facility.battery.soc_fraction",
+          "synthetic.bacnet.facility.load.active_power_kw",
+          "synthetic.bacnet.facility.pcc.net_import_kw",
+          "synthetic.bacnet.facility.pv.active_power_kw"
+        ],
+        "ownedSourcesAbsent": true,
+        "ownerId": "e8022f03-6e32-4450-b84a-bb7b1fe18088",
+        "peerSHA256": "3e4f54ab921b453f998ed56a7ec8fefc9d8ed59420d0e9b0acccfd7ad07f76b1",
+        "producerQuiesced": true,
+        "protocol": "BACNET_SC_RPM_POLLING",
+        "removedSourceIds": [
+          "synthetic.bacnet.facility.pcc.net_import_kw",
+          "synthetic.bacnet.facility.load.active_power_kw",
+          "synthetic.bacnet.facility.pv.active_power_kw",
+          "synthetic.bacnet.facility.battery.active_power_kw",
+          "synthetic.bacnet.facility.battery.soc_fraction"
+        ],
+        "serviceRetirementAuthorized": false,
+        "unrelatedConfigurationsPreserved": true
+      },
+      "rawSHA256": "4889d7bab9070bfb9858d59a111278b3d5a5db9023be18b2ca07be4e02422d45"
+    },
+    {
+      "receipt": {
+        "actuationAuthorized": false,
+        "commandRetried": false,
+        "covSubscriptionsUsed": false,
+        "domainAdmission": false,
+        "kind": "TEST_ONLY_SCOPED_PRODUCER_CLEANUP",
+        "ownedConfigurationSHA256": "ca027e4bcff11acfccbd18b924908c8bd3dc44380c98c0d64beae2729ea70bf7",
+        "ownedSourceIds": [
+          "synthetic.bacnet.facility.battery.active_power_kw",
+          "synthetic.bacnet.facility.battery.soc_fraction",
+          "synthetic.bacnet.facility.load.active_power_kw",
+          "synthetic.bacnet.facility.pcc.net_import_kw",
+          "synthetic.bacnet.facility.pv.active_power_kw"
+        ],
+        "ownedSourcesAbsent": true,
+        "ownerId": "1522c93b-c575-492b-97d0-923573184417",
+        "peerSHA256": "3e4f54ab921b453f998ed56a7ec8fefc9d8ed59420d0e9b0acccfd7ad07f76b1",
+        "producerQuiesced": true,
+        "protocol": "BACNET_SC_RPM_POLLING",
+        "removedSourceIds": [
+          "synthetic.bacnet.facility.pcc.net_import_kw",
+          "synthetic.bacnet.facility.load.active_power_kw",
+          "synthetic.bacnet.facility.pv.active_power_kw",
+          "synthetic.bacnet.facility.battery.active_power_kw",
+          "synthetic.bacnet.facility.battery.soc_fraction"
+        ],
+        "serviceRetirementAuthorized": false,
+        "unrelatedConfigurationsPreserved": true
+      },
+      "rawSHA256": "cfa4f29af975b11b97525841c69bf24070baa947c4c01190d3c8637b703ad951"
+    }
+  ],
+  "localTestsPassed": 44,
+  "localTestsSkipped": 0,
+  "localTestCounts": {
+    "cleanupComponent": 18,
+    "realForkEnrollmentAndProviderClose": 4,
+    "provider": 9,
+    "sourceClient": 8,
+    "operator": 5
+  },
+  "rawLogSHA256": {
+    "live.stdout.log": "0733a21ab2da8ad4105e1a9f3d02766713871483b9abd6e1c9e3a0308a7cf43d",
+    "build.stdout.log": "cb538326c38055a56dd4b30073119cdb836f9e88952db341c059af6186c3bc0e",
+    "component-tests.log": "f6a7ca1bb8354dd4a96ce5b18e6ef9a20fa2a4585a46b6c12a17980ea1dc4087",
+    "provider-tests.log": "c642759343965b2860dba2365250d789b44803df58fcfe1624a35aea654079b2",
+    "operator-tests.log": "eeadcf5288d904278f0106c11d5f698f9ac9b1b26e0da0cbe3002c03abc7cd24",
+    "enrollment-tests.log": "e118810635968309af494306dffa6d36bf8530decae5bfb5745eb0a18d5fe790",
+    "source-client-tests.log": "8511476ade8de90f5517cc722fe4e78a712af4c32884f34c51335fc83e873772",
+    "build.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "nativeBACnetCleanupQualified": true,
+  "mqttCleanupComponentQualified": true,
+  "mqttLiveWireQualified": false,
+  "sharedBridgeCleanupQualified": false,
+  "restartedMqttOwnerQualified": false,
+  "fullAcceptanceCasesRun": 0,
+  "allEngineQualification": false,
+  "domainAdmission": false,
+  "independentCertification": false,
+  "findings": [
+    {
+      "attempt": "initial retained legacy build",
+      "result": "REFUSED_BEFORE_MANAGED_PROVIDER_READINESS",
+      "reason": "Pinned canonical-profile native build required",
+      "stderrSHA256": "d3abfc83b99ab5dce6f9a100186759bfa9eee69ff49a74fcdbfcb440e2abb900"
+    },
+    {
+      "attempt": "fresh build before current-main integration",
+      "result": "BUILD_RETAINED_NOT_PROMOTED",
+      "reason": "Current main advanced its transport signature-policy version/hash; final native run used a fresh build against incorporated current main."
+    }
+  ],
+  "limitations": [
+    "Actual wire coverage is isolated BACnet/SC and a single native C++ PE using the explicitly hashed existing binary, not current-main multi-engine release qualification.",
+    "Binary bytes were stable; no independent proof that the existing C++ binary was reproduced from its recorded checkout commit is inferred.",
+    "The new MQTT API has component coverage, not a live authenticated broker/connector binding; shared MQTT bridges and restarted-owner adoption refuse.",
+    "Privileged Source writers are in the trusted service zone; no per-Source conditional-delete or hostile privileged-writer race assurance is claimed.",
+    "No model, intent, enrollment or review record is deleted; no command retry, new actuation or service retirement permission is granted.",
+    "This does not reopen the accepted pinned nominal R06-C04 disposition or complete R06-C05, full AC01, certification or corpus admission."
+  ]
+}

@@ -156,6 +156,12 @@ def exercise_service(*,repo,build,output,environment,pe,tls_material,machines):
         errors=call('close');child.wait(timeout=10)
         if errors:raise ValueError('Provider reported lifecycle errors: '+str(errors))
         child=None
+        cleanup=json.loads((output/'managed-provider/source-cleanup-receipt.json').read_text())
+        if (cleanup['ownerId']!=cfg['owner'] or cleanup['ownedSourcesAbsent'] is not True
+                or cleanup['producerQuiesced'] is not True
+                or cleanup['serviceRetirementAuthorized'] is not False
+                or cleanup['covSubscriptionsUsed'] is not False):
+            raise ValueError('Guarded scoped cleanup receipt missing or inconsistent')
         if pe('GET','/api/sources')['sources']!=baseline:raise ValueError('Shutdown changed foreign Sources')
         passed('SERVICE_SHUTDOWN_RETIRES_ONLY_OWNED_SOURCES')
     finally:
@@ -241,6 +247,11 @@ def exercise_operator(*,repo,build,output,environment,pe,tls_material,machines):
                                 env=env,capture_output=True,text=True,timeout=60)
             if (stop.returncode or json.loads(receipt.read_text())['phase']!='STOPPED'
                     or pe('GET','/api/sources')['sources']!=baseline):raise ValueError('Universe stop retirement not confirmed')
+            cleanup=json.loads((Path(cfg['state'])/'source-cleanup-receipt.json').read_text())
+            if (cleanup['ownerId']!=ownership['ownerId'] or cleanup['ownedSourcesAbsent'] is not True
+                    or cleanup['producerQuiesced'] is not True
+                    or cleanup['serviceRetirementAuthorized'] is not False):
+                raise ValueError('Managed stop lacks verified scoped cleanup receipt')
             results.append({'case':'UNIVERSE_STOP_CONFIRMS_EXACT_OWNED_SOURCE_RETIREMENT','result':'PASS'})
             downgrade={k:v for k,v in cfg.items() if k!='controlProfile'}
             downgrade.update(create=False,owner=ownership['ownerId'])

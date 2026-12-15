@@ -30,6 +30,7 @@
     "test:report": "playwright show-report e2e-report",
     "typecheck": "tsc --noEmit",
     "test:bacnet": "python3 scripts/tests/test-bacnet-provider.py",
+    "test:energy-scoped-cleanup": "python3 scripts/tests/test-scoped-source-cleanup.py",
     "test:bacnet-source-readback": "python3 scripts/test-bacnet-source-readback.py"
   },
   "engines": {
