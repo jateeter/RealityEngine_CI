@@ -9,8 +9,8 @@
     "signatureAlgorithms": {
       "library": "localAssetStorageStack lifecycle asset library (GET /library/transport-profile/signature-algorithms)",
       "entry": "transport-profile/signature-algorithms",
-      "version": "1.0.3",
-      "sha256": "bc183ab0c451da4f54bfeb6e4500ecac69cbf659be6e9d712fbf5818a724d065",
+      "version": "1.0.4",
+      "sha256": "0d140978b5a75ed6116477918b95b5aa7a550082eec79d4ba93a2254ab3aa40a",
       "note": "The TLS 1.3 signature schemes an endpoint offers are kept in the lifecycle's asset library (owner, 2026-12-14). scripts/check-transport-signatures.py holds this reference and every engine that sets its own list to that entry."
     },
     "keyExchangeGroups": {

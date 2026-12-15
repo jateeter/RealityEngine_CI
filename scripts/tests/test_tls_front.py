@@ -12,7 +12,11 @@ listener; the front sits before it. Checks:
   outside the profile, which the upstream itself would have accepted;
 - the front asks for the profile's signature schemes in its CertificateRequest,
   and offers them in its ClientHello upstream (RealityEngine_Scala#272), read
-  with the openssl CLI.
+  with the openssl CLI;
+- --egress (RealityEngine_GO#76): a CONNECT over the loopback mTLS hop reaches a
+  peer at the profile (its ClientHello offers the profile's signature list,
+  read by openssl s_server -www), and the relay answers anything else 405,
+  a malformed target 400, an unreachable peer 502, and listens on loopback only.
 Starts nothing beyond loopback listeners in this process.
 """
 
@@ -140,6 +144,56 @@ async def offered_upstream_sigalgs(material: dict[str, str | None], m: dict[str,
         await proc.wait()
 
 
+async def connect_through(relay_port: int, m: dict[str, str], line: bytes) -> tuple[bytes, asyncio.StreamReader | None, asyncio.StreamWriter | None]:
+    """Send one request line over the loopback hop; the relay's status line, and the open stream on 200."""
+    r, w = await asyncio.wait_for(asyncio.open_connection("127.0.0.1", relay_port, ssl=client_ctx(m),
+                                                          server_hostname="127.0.0.1"), 5)
+    w.write(line)
+    await w.drain()
+    head = await asyncio.wait_for(r.readuntil(b"\r\n\r\n"), 10)
+    status = head.split(b"\r\n", 1)[0]
+    if b" 200 " in status:
+        return status, r, w
+    w.close()
+    return status, None, None
+
+
+async def egress_scenario(m: dict[str, str]) -> None:
+    relay_port = free_port()
+    task = asyncio.create_task(tls_front.serve_egress(("127.0.0.1", relay_port), None))
+    peer_port = free_port()
+    peer = await asyncio.create_subprocess_exec(
+        OPENSSL, "s_server", "-tls1_3", "-accept", f"127.0.0.1:{peer_port}", "-cert", m["cert"], "-key", m["key"],
+        "-CAfile", m["ca"], "-Verify", "1", "-www",
+        stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
+    await asyncio.sleep(0.8)
+    try:
+        status, r, w = await connect_through(relay_port, m, f"CONNECT 127.0.0.1:{peer_port} HTTP/1.1\r\nHost: 127.0.0.1:{peer_port}\r\n\r\n".encode())
+        check("egress: a CONNECT to a lane peer is established", r is not None and w is not None)
+        if r is not None and w is not None:
+            w.write(b"GET / HTTP/1.0\r\n\r\n")
+            await w.drain()
+            page = (await asyncio.wait_for(r.read(), 10)).decode(errors="replace")
+            w.close()
+            profile = [LEGACY.get(n, n) for n in tls_front.PROFILE_SIGALGS.split(":")]
+            check("egress: the peer sees the profile's signature schemes, in order", _sigalgs(page, "Signature Algorithms:") == profile)
+            check("egress: the peer sees TLS 1.3 at a profile suite",
+                  "TLSv1.3" in page and any(c in page for c in tls_front.profile_tls()[0]))
+        status, _, _ = await connect_through(relay_port, m, b"GET / HTTP/1.1\r\nHost: x\r\n\r\n")
+        check("egress: anything but CONNECT is answered 405", b" 405 " in status)
+        status, _, _ = await connect_through(relay_port, m, b"CONNECT no-port HTTP/1.1\r\n\r\n")
+        check("egress: a malformed target is answered 400", b" 400 " in status)
+        dead = free_port()
+        status, _, _ = await connect_through(relay_port, m, f"CONNECT 127.0.0.1:{dead} HTTP/1.1\r\n\r\n".encode())
+        check("egress: an unreachable peer is answered 502", b" 502 " in status)
+        check("egress: the hop refuses a client without a lane certificate",
+              await attempt(relay_port, client_ctx(m, cert=False)) is None)
+    finally:
+        peer.kill()
+        await peer.wait()
+        task.cancel()
+
+
 async def scenario(m: dict[str, str]) -> None:
     material = {"cert": m["cert"], "key": m["key"], "ca": m["ca"], "crl": m["crl"]}
     # The upstream: TLS 1.3 + mTLS, any TLS 1.3 suite, as a Go listener behaves.
@@ -207,8 +261,12 @@ def main() -> int:
     if not hasattr(ssl.SSLContext, "set_ciphersuites"):
         print("skip: this Python cannot set TLS 1.3 suites (needs 3.15+)")
         return 0 if not FAILURES else 1
+    check("egress: --egress listens on loopback only", tls_front.main(["--egress", "--listen", "0.0.0.0:1"]) == 1)
     with tempfile.TemporaryDirectory() as root:
-        asyncio.run(scenario(pki(root)))
+        m = pki(root)
+        asyncio.run(scenario(m))
+        os.environ.update({"RE_TLS_CERT": m["cert"], "RE_TLS_KEY": m["key"], "RE_TLS_CA": m["ca"], "RE_TLS_CRL": m["crl"]})
+        asyncio.run(egress_scenario(m))
     print(f"\n{len(FAILURES)} failure(s)")
     return 1 if FAILURES else 0
 

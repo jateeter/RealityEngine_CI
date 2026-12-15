@@ -101,7 +101,8 @@ repository's TLS issue implements the same thing.
   and client, and the lifecycle sets it on its own listener. Go's crypto/tls
   cannot set it, and Go 1.27's defaults put ML-DSA first, so a Go listener is
   reached on the lane through `scripts/lib/tls_front.py`, which sets it on both
-  sides; Go's own outbound client still offers its defaults (RealityEngine_GO#76).
+  sides, and Go's outbound calls go through its `--egress` relay on loopback
+  (`RE_TLS_EGRESS`, RealityEngine_GO#76), so Go opens no TLS to a peer itself.
   Scala's JSSE leaves the `rsa_pkcs1_*` entries out of a TLS 1.3
   handshake list, as RFC 8446 §4.2.3 requires. `scripts/check-transport-signatures.py`
   fails a profile, library or engine list that disagrees.

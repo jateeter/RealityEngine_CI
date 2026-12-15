@@ -10,7 +10,9 @@
 # the CRL (RealityEngine_GO#6; TRANSPORT_SECURITY.md, Go services), as
 # lib/follower-instance.sh does natively. RealityEngine_GO refuses a non-loopback
 # RE_BIND_HOST with lane TLS on, so the listener cannot be exposed by mistake.
-# Both processes run under this shell; either one exiting stops the container.
+# Outbound, Go reaches its peers through tls_front.py --egress on loopback
+# (RE_TLS_EGRESS; RealityEngine_GO#76). All three processes run under this
+# shell; any one exiting stops the container.
 set -euo pipefail
 
 case "${1:-}" in
@@ -26,16 +28,22 @@ if [ -z "${RE_TLS_CERT:-}" ]; then
 fi
 
 inner=$((public + 10000))
-export "$var=$inner" RE_BIND_HOST=127.0.0.1
+# Outbound, Go reaches its peers through the egress relay on loopback, which
+# opens the TLS at the profile with the instance's certificate
+# (RealityEngine_GO#76).
+egress=$((public + 20000))
+python3 /app/front/scripts/lib/tls_front.py --egress --listen "127.0.0.1:$egress" &
+egress_pid=$!
+export "$var=$inner" RE_BIND_HOST=127.0.0.1 RE_TLS_EGRESS="127.0.0.1:$egress"
 "$bin" &
 go_pid=$!
 python3 /app/front/scripts/lib/tls_front.py --listen "0.0.0.0:$public" --upstream "127.0.0.1:$inner" &
 front_pid=$!
 
-stop() { kill -TERM "$go_pid" "$front_pid" 2>/dev/null || true; }
+stop() { kill -TERM "$go_pid" "$front_pid" "$egress_pid" 2>/dev/null || true; }
 trap stop TERM INT
 status=0
-wait -n "$go_pid" "$front_pid" || status=$?
+wait -n "$go_pid" "$front_pid" "$egress_pid" || status=$?
 stop
 wait || true
 exit "$status"
