@@ -520,7 +520,9 @@ stop_ai_stack() {
       :
     elif [ -d "$LAS_DIR" ] && [ -f "$LAS_DIR/docker-compose.yml" ]; then
       info "Stopping localAIStack..."
-      (cd "$LAS_DIR" && docker compose down 2>/dev/null) || warn "localAIStack compose down returned non-zero"
+      # --remove-orphans: the lane starts it with docker-compose.tls.yml, whose
+      # overlay-only services (qdrant-front, #1062) a base-file down would leave running.
+      (cd "$LAS_DIR" && docker compose down --remove-orphans 2>/dev/null) || warn "localAIStack compose down returned non-zero"
       ok "localAIStack stopped"
     fi
     stop_regression_release_install
