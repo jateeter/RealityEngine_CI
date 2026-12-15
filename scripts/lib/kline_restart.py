@@ -57,6 +57,25 @@ def pki(*args: str) -> dict:
     return json.loads(out.stdout) if args[0] == "paths" else {}
 
 
+def harness_trust() -> dict:
+    """The CA and CRL a replica trusts the harness by.
+
+    The lane exports the harness's own material as RE_HARNESS_TLS_* (lane-tls.sh
+    on the native and docker lanes, containerized_install on the release lane),
+    and that is the authority, as in re_tls.py and transport-probe.py. On the
+    release lane it is the install's PKI, which re_pki.py's lane directory does
+    not hold: asking re_pki.py for "harness" there fails (#1073). Without the
+    exports, the lane PKI's own harness certificate.
+    """
+    ca = os.environ.get("RE_HARNESS_TLS_CA")
+    if ca and os.environ.get("RE_HARNESS_TLS_CERT") and os.environ.get("RE_HARNESS_TLS_KEY"):
+        crl = Path(ca).parent / "ca.crl"
+        if Path(ca).is_file() and crl.is_file():
+            return {"ca": ca, "crl": str(crl)}
+    found = pki("paths", "harness")
+    return {"ca": found["ca"], "crl": found["crl"]}
+
+
 def launch(runtime: str, repo: Path, port: int, machines: str, dimension: int) -> list[str]:
     """The RE launch of RUNTIME, as its start.sh runs it."""
     if runtime == "cpp":
@@ -124,7 +143,7 @@ def check(runtime: str, repo: Path, voter: dict, store_parent: Path, machines: s
         planted = plant_partial(store)
         name = f"kline-restart-{runtime}"
         pki("issue", name, "--kind", "both", "--dns", "localhost", "--ip", "127.0.0.1", "--instance-uuid", replica)
-        mine, harness = pki("paths", name), pki("paths", "harness")
+        mine, harness = pki("paths", name), harness_trust()
         port = free_port()
         env = {**os.environ,
                "INSTANCE_UUID": replica, "INSTANCE_ID": name,
