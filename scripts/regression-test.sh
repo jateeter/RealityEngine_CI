@@ -2747,7 +2747,8 @@ run_transport_probe() {
     probe_namespaces "$ci" "$lane" "$pki" "$cert" "$image" \
       "$(docker ps -q --filter label=com.docker.compose.project=localopenclawstack \
            --filter label=com.docker.compose.service=browser 2>/dev/null | head -1)" \
-      reality-engine-loki reality-engine-prometheus reality-engine-grafana || rc=$?
+      reality-engine-loki reality-engine-prometheus reality-engine-grafana \
+      "$(docker ps -q --filter name='^localai_qdrant_front$' 2>/dev/null | head -1)" || rc=$?
     return "$rc"
   fi
   # The release lane: the install names its other listeners; those only on its
@@ -2769,7 +2770,7 @@ run_transport_probe() {
     "$image" /ci/scripts/transport-probe.py --lane release --only-endpoints \
       --endpoints /eps/network.json --report /reports/transport-probe-network.json || rc=$?
   local svc ids=()
-  for svc in browser loki prometheus grafana; do
+  for svc in browser loki prometheus grafana qdrant-front; do
     ids+=("$(docker ps -q --filter "label=com.docker.compose.project=$network" \
       --filter "label=com.docker.compose.service=$svc" 2>/dev/null | head -1)")
   done
@@ -2780,21 +2781,24 @@ run_transport_probe() {
 # probe_namespaces CI LANE PKI CERT IMAGE BROWSER LOKI PROMETHEUS GRAFANA: the
 # hops that live on a container's own loopback, probed from inside that
 # container's network namespace with IMAGE (localAI's, OpenSSL 3.5+): the CDP
-# proxy to Chromium, and each Go service behind its OpenSSL front (#729), with
-# Grafana's mTLS port as tls-proxy reaches it. A container that is not running
-# is skipped; a link the lane does not list is left alone by the probe.
+# proxy to Chromium, each Go service behind its OpenSSL front (#729), with
+# Grafana's mTLS port as tls-proxy reaches it, and Qdrant on the loopback of its
+# front's namespace (#1062; the front owns the namespace, so it is probed from
+# the front's container). A container that is not running is skipped; a link
+# the lane does not list is left alone by the probe.
 probe_namespaces() {
   local ci="$1" lane="$2" pki="$3" cert="$4" image="$5"; shift 5
-  local -a names=(browser loki prometheus grafana)
+  local -a names=(browser loki prometheus grafana qdrant)
   local -A eps=(
     [browser]='{"browser-cdp-proxy-to-chromium": [{"url": "https://127.0.0.1:9222", "path": "/json/version"}]}'
     [loki]='{"loki-front-to-loki": [{"url": "https://127.0.0.1:3101", "path": "/ready"}]}'
     [prometheus]='{"prometheus-front-to-prometheus": [{"url": "https://127.0.0.1:9091", "path": "/-/ready"}]}'
     [grafana]='{"grafana-front-to-grafana": [{"url": "https://127.0.0.1:3001", "path": "/api/health"}], "tls-proxy-to-grafana": [{"url": "https://127.0.0.1:3443", "path": "/api/health"}]}'
+    [qdrant]='{"qdrant-front-to-qdrant": [{"url": "https://127.0.0.1:6343", "path": "/healthz"}]}'
   )
   local i rc=0 name container
   [ -n "$image" ] || { log "transport-probe: no localAI image to probe the container namespaces with"; return 0; }
-  for i in 0 1 2 3; do
+  for i in 0 1 2 3 4; do
     name="${names[$i]}"; container="${1:-}"; shift || true
     [ -n "$container" ] || continue
     printf '%s\n' "${eps[$name]}" > "$RUN_DIR/transport-probe-$name.json"
