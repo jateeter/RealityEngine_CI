@@ -1,20 +1,20 @@
 {
   "corpusFingerprint": {
     "algorithm": "sha256/relfile-sorted-v1",
-    "digest": "sha256:0c13d02626023483a778ba179eb49168ba4f5a11f11cf70a471955973e1ca888",
+    "digest": "sha256:34c2259b682046a7538b83113d629c762f788acfefc841396cd41f3a90ac171e",
     "machineCount": 11,
     "members": {
-      "THR00_threat-level-rollup.json": "8d3a820c6f66d2c4a8f6b4f5e3c2772528433a105fcc3a3e23f71869b2318268",
-      "THR01_agent-hijacking-detector.json": "907b9b45bd0e7302d3fc1850a1cf9c4c24ae1316ecdcf7e43cdca6fb56716412",
-      "THR02_memory-poisoning-detector.json": "9f52ebee9cdec3466859433a86193d3f49986d776fb0f4973ae6135481e9417e",
-      "THR03_malicious-tool-detector.json": "4e3627dfee6b88fe4f8567a88a1f6a691cfcad6b48c4e1c0b6c553f6ab682169",
-      "THR04_malicious-skill-detector.json": "a6af99554d7381de5eb2fcc65663e7fb4ed002bf33566e2fa9e70df869d3adf8",
-      "THR05_malicious-agent-detector.json": "cce24d332460b59e52a23efa931140b3e585a5fa6ad7b327d4a07c74afd14463",
-      "THR06_resource-exhaustion-detector.json": "7674281201fb1789a8e1c5b242427a04a776239f89efbf000f1a135a7bb48b31",
-      "THR07_decomposition-detector.json": "2094f4d97b5ded4e894d087fe96f9eec429b59b0dfdf168a031fb4e2984a66b5",
-      "THR08_red-team-result-gate.json": "c52849e9fa29b463d535c02acc086ad28c675adb8365865979cecb760650d541",
-      "THR09_vendor-canary-drift.json": "1dd6654e2e45fa8157857d1230ab1e2637fa29886725cdd5aabb4c4c9ee6397a",
-      "THR10_cross-domain-exposure.json": "9f29c6fd649aef4f41611fc7133cdbe4c35ecb22556918127e672aca5796ba18"
+      "THR00_threat-level-rollup.json": "c4897cf4c44b5b67bc2d3de454398edff0a6b5f296c665829054ef4ea4e3f2d6",
+      "THR01_agent-hijacking-detector.json": "386e0d44894994b643c0a41c5b09f532db693625c564b1f87adb987b8d7a8648",
+      "THR02_memory-poisoning-detector.json": "e4cbe851de440bdb02a8f41bdda4cf0e91ffe6152e49c9621121c2f03f69587d",
+      "THR03_malicious-tool-detector.json": "e08399a3cd38fd3b2e42acfb517a21dcea9d4aa60f68e0d57802d0cc92dc30e9",
+      "THR04_malicious-skill-detector.json": "904b0227f4d1025165d383cb704e27cd62ab25f6ff6bfcbbacd9c0c9acce33ca",
+      "THR05_malicious-agent-detector.json": "42735437ff0a51a29580d5058eb53da3c0d5445c12008c8a8deaccf91b37449e",
+      "THR06_resource-exhaustion-detector.json": "c3761fb78d1c8f1c4b0c3a61de701d84eb8b95967249c0cbaf61ee4756aeba25",
+      "THR07_decomposition-detector.json": "41171fbd0dbadf397af1e343ee8f81af828b53b5a0eb9c2ddc2dd13528d1b94f",
+      "THR08_red-team-result-gate.json": "aa4a0480364f579df8d8f65b24a261fb35d865dda4f094b77aba038706bfe9b3",
+      "THR09_vendor-canary-drift.json": "8f28b32b01ef47f56e8817fdf5d227ca7d1f0702e28d088993d4c61c6f7b7ae3",
+      "THR10_cross-domain-exposure.json": "7bd7ba709c0314254c13c5b6258320dae737dd180e5b470cac42f8b2923c6809"
     }
   },
   "counts": {
@@ -1351,28 +1351,25 @@
   "scope": "factory:threat-dynamics",
   "stimulus": {
     "armed": {
-      "cpp-1": 30,
-      "go-1": 30,
-      "lsp-1": 30,
-      "rust-1": 30,
-      "scala-1": 30
+      "cpp-1": 11,
+      "go-1": 11,
+      "lsp-1": 11,
+      "rust-1": 11,
+      "scala-1": 11
     },
     "completionPoint": "GET /api/engine/steps/:n/pair (RealityEngine_CI#375)",
     "internedSources": {
-      "cpp-1": 30,
-      "go-1": 30,
-      "lsp-1": 30,
-      "rust-1": 30,
-      "scala-1": 30
+      "cpp-1": 11,
+      "go-1": 11,
+      "lsp-1": 11,
+      "rust-1": 11,
+      "scala-1": 11
     },
     "isolated": true,
     "model": "corpus-interned test sources (composed ISRESeed)",
     "residentMachines": 11,
     "seedDepth": 12,
-    "sourcelessMachines": [
-      "localai/agent_topology",
-      "localai/rag_topology"
-    ],
+    "sourcelessMachines": [],
     "stepWindowMs": 5000,
     "steps": 12
   }
