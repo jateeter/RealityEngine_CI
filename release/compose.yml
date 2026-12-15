@@ -31,7 +31,8 @@ services:
   # ── One-shot preparation ─────────────────────────────────────────────────────
 
   # Copies the release corpus into its volumes: the regression corpus the
-  # engines boot with, localAI's machines, and (once) the Load Machines catalog.
+  # engines boot with, localAI's machines, the domains' review rules the
+  # lifecycle enacts (#1056), and (once) the Load Machines catalog.
   corpus:
     image: ${RE_IMAGE_CORPUS}
     restart: "no"
@@ -42,6 +43,7 @@ services:
       - corpus-boot:/volumes/boot
       - corpus-catalog:/volumes/catalog
       - localai-machines:/volumes/localai-machines
+      - review-rules:/volumes/review-rules
 
   # Makes the engines' shared clock volume and the K-line and ISRE store volumes
   # (#603) writable by every engine's user.
@@ -466,6 +468,7 @@ volumes:
   corpus-boot:
   corpus-catalog:
   localai-machines:
+  review-rules:
   engine-clock:
   engine-klines:
   pe-isre:
