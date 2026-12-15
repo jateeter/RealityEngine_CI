@@ -91,11 +91,12 @@ case "$out" in *"Cipher is (NONE)"*|*"handshake failure"*|*"alert"*) ok "a suite
 out=$(sc -tls1_3)
 case "$out" in *"TLS_AES_256_GCM_SHA384"*|*"TLS_CHACHA20_POLY1305_SHA256"*) ok "the negotiated suite is in the profile";; *) bad "suite: $(echo "$out" | grep -E 'Cipher' | head -2)";; esac
 # The CertificateRequest's list is the library entry (#1059). s_client prints
-# the rsae schemes as RSA-PSS+SHAn; LibreSSL prints no list at all.
+# the rsae schemes as RSA-PSS+SHAn, and ed25519 as Ed25519 or ed25519 by
+# version (so the comparison ignores case); LibreSSL prints no list at all.
 if openssl version 2>/dev/null | grep -q '^OpenSSL 3'; then
   want=$(sed -n 's/^PROFILE_SIGALGS = "\(.*\)"$/\1/p' "$CI_DIR/scripts/lib/re_tls_server.py" | sed 's/rsa_pss_rsae_sha/RSA-PSS+SHA/g')
   got=$(sed -n 's/^Requested Signature Algorithms: //p' <<<"$out")
-  [ -n "$want" ] && [ "$got" = "$want" ] && ok "the registry requests the library signature list" || bad "requested list: '$got', want '$want'"
+  [ -n "$want" ] && [ "$(tr '[:upper:]' '[:lower:]' <<<"$got")" = "$(tr '[:upper:]' '[:lower:]' <<<"$want")" ] && ok "the registry requests the library signature list" || bad "requested list: '$got', want '$want'"
 else
   echo "  skip: the requested signature list needs the OpenSSL 3 CLI"
 fi
