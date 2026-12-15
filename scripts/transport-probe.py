@@ -201,6 +201,8 @@ def resolve(ctx: ssl.SSLContext, manifest_path: Path, integrations_path: Path,
         ("promtail-to-loki", "loki_url", "/ready"),
         ("openclaw-to-browser-cdp", "openclaw_browser_cdp_url", "/json/version"),
         ("localai-to-qdrant", "qdrant_url", "/healthz"),
+        # The engines' snapshot store reaches the same listener (Qdrant's front, #1062).
+        ("re-to-qdrant-snapshots", "qdrant_url", "/healthz"),
         ("localai-to-redis", "redis_url", "/"),
         # Ollama itself, behind its TLS front: plaintext on the host's loopback.
         ("ollama-front-to-ollama", "ollama_url", "/"),
