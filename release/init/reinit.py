@@ -1085,12 +1085,20 @@ def assets_services(ports: dict[str, int]) -> dict:
                 "RE_REGISTRY_URL": "https://registry:8000/re-registry.internal.json",
                 "SERVICE_ACCOUNT_FILE": "/run/secrets/assets-lifecycle-account",
                 "TLS_KEY_FILE": "/pki/self/key.pem", "TLS_CERT_FILE": "/pki/self/chain.pem",
-                "NODE_EXTRA_CA_CERTS": "/pki/ca.crt"},
-            "volumes": ["assets-lifecycle-data:/data", "./assets/runtime:/registry:ro", *pki("lifecycle")],
+                "NODE_EXTRA_CA_CERTS": "/pki/ca.crt",
+                # The domains' review rules, which the lifecycle enacts (owner,
+                # 2026-12-14; localAssetStorageStack#8): RealityEngine_Machines
+                # domains/review-rules/, carried by the release corpus and seeded
+                # into their volume by the corpus job. Unset, every frame was held
+                # to the baseline (#1056).
+                "REVIEW_RULES_DIR": "/review-rules"},
+            "volumes": ["assets-lifecycle-data:/data", "./assets/runtime:/registry:ro",
+                        "review-rules:/review-rules:ro", *pki("lifecycle")],
             "secrets": ["assets-lifecycle-account"],
             "ports": [f"127.0.0.1:{ports['LIFECYCLE']}:8443"],
             "networks": ["realityengine"],
-            "depends_on": {"assets-css": {"condition": "service_healthy"}}},
+            "depends_on": {"assets-css": {"condition": "service_healthy"},
+                           "corpus": {"condition": "service_completed_successfully"}}},
         # One-shot: each person's assets/ container and inbox ACLs, the profile's
         # pim:storage (grant-assets.js; idempotent, so every `up` runs it).
         "assets-grant": {

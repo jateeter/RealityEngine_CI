@@ -25,6 +25,10 @@ COPY --from=machines machines/ /corpus/catalog/machines/
 COPY --from=machines semantics/abox-manifest.json /corpus/catalog/semantics/abox-manifest.json
 # hadolint ignore=DL3022
 COPY --from=localai / /corpus/localai-machines/
+# The domains' review rules, which the lifecycle enacts (owner, 2026-12-14;
+# localAssetStorageStack#8, RealityEngine_CI#1056). They version with the
+# release, so they are refreshed on every boot like the boot corpus.
+COPY --from=machines domains/review-rules/ /corpus/review-rules/
 
 # Copy the shipped corpus into the mounted volumes. The script is written with
 # single quotes on purpose: it expands when it runs, not at build time. boot and localai-machines are
@@ -35,7 +39,7 @@ COPY --from=localai / /corpus/localai-machines/
 RUN printf '%s\n' \
   '#!/bin/sh' \
   'set -eu' \
-  'for d in boot localai-machines; do' \
+  'for d in boot localai-machines review-rules; do' \
   '  mkdir -p "/volumes/$d"' \
   '  find "/volumes/$d" -mindepth 1 -delete' \
   '  cp -a "/corpus/$d/." "/volumes/$d/"' \
