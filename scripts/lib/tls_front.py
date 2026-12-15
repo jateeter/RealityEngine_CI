@@ -23,6 +23,16 @@ restricted, has to stay on loopback.
 
 It relays bytes, not HTTP, so streams pass through as they are produced.
 
+--egress is the same front facing the other way (RealityEngine_GO#76; owner,
+2026-12-14). Go's crypto/tls cannot set the signature schemes its ClientHello
+offers either, so on the lane a Go process does not open TLS to a peer itself:
+it sends `CONNECT host:port` to this relay over a loopback mTLS hop
+(RE_TLS_EGRESS, RealityEngine_GO internal/lanetls), and the relay opens the
+TLS to the peer at the profile, presenting the instance certificate and
+verifying the peer against the lane CA, its name and the CRL. It listens on
+loopback only, since it holds the instance's key, and answers anything but a
+CONNECT with 405.
+
     tls_front.py --listen HOST:PORT --upstream 127.0.0.1:PORT [--pid-file PATH]
 
 Material comes from the runtime contract, all of RE_TLS_CERT, RE_TLS_KEY and
@@ -127,6 +137,17 @@ def address(spec: str) -> tuple[str, int]:
     return host, int(port)
 
 
+def target(spec: str) -> tuple[str, int]:
+    """host:port a CONNECT names: a DNS name or an IP address, and a port."""
+    host, sep, port = spec.rpartition(":")
+    host = host.strip("[]")
+    if not sep or not host or not port.isdigit() or not 0 < int(port) < 65536:
+        raise FrontError(f"{spec!r} is not host:port")
+    if any(c.isspace() or c in "/@" for c in host):
+        raise FrontError(f"{host!r} is not a host")
+    return host, int(port)
+
+
 def loopback(spec: str) -> tuple[str, int]:
     """host:port for the upstream Go listener, which must stay on loopback."""
     host, port = address(spec)
@@ -157,6 +178,57 @@ async def _relay(client_r, client_w, upstream: tuple[str, int], up_ctx: ssl.SSLC
     await asyncio.gather(_pipe(client_r, up_w), _pipe(up_r, client_w))
 
 
+async def _answer(w: asyncio.StreamWriter, status: str) -> None:
+    with contextlib.suppress(OSError, RuntimeError, ssl.SSLError, ConnectionError):
+        w.write(f"HTTP/1.1 {status}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".encode())
+        await w.drain()
+        w.close()
+
+
+async def _egress(client_r, client_w, up_ctx: ssl.SSLContext) -> None:
+    """One CONNECT: the peer at the profile, then bytes both ways."""
+    try:
+        head = await asyncio.wait_for(client_r.readuntil(b"\r\n\r\n"), 10)
+    except (asyncio.LimitOverrunError, asyncio.IncompleteReadError, asyncio.TimeoutError,
+            ConnectionError, OSError, ssl.SSLError):
+        await _answer(client_w, "400 Bad Request")
+        return
+    parts = head.split(b"\r\n", 1)[0].decode("latin-1").split()
+    if len(parts) != 3 or parts[0] != "CONNECT" or not parts[2].startswith("HTTP/1."):
+        await _answer(client_w, "405 Method Not Allowed")
+        return
+    try:
+        host, port = target(parts[1])
+    except FrontError:
+        await _answer(client_w, "400 Bad Request")
+        return
+    try:
+        up_r, up_w = await asyncio.wait_for(
+            asyncio.open_connection(host, port, ssl=up_ctx, server_hostname=host), 15)
+    except (OSError, ssl.SSLError, asyncio.TimeoutError) as exc:
+        print(f"tls_front: egress to {host}:{port} refused: {exc}", file=sys.stderr)
+        await _answer(client_w, "502 Bad Gateway")
+        return
+    client_w.write(b"HTTP/1.1 200 Connection established\r\n\r\n")
+    await client_w.drain()
+    await asyncio.gather(_pipe(client_r, up_w), _pipe(up_r, client_w))
+
+
+async def serve_egress(listen: tuple[str, int], pid_file: str | None) -> None:
+    m = material()
+    srv_ctx, up_ctx = server_context(m), upstream_context(m)
+    server = await asyncio.start_server(lambda r, w: _egress(r, w, up_ctx), *listen, ssl=srv_ctx)
+    if pid_file:
+        Path(pid_file).write_text(f"{os.getpid()}\n")
+    print(f"tls_front: egress relay on https://{listen[0]}:{listen[1]} (CONNECT host:port)", flush=True)
+    stop = asyncio.Event()
+    loop = asyncio.get_running_loop()
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        loop.add_signal_handler(sig, stop.set)
+    async with server:
+        await stop.wait()
+
+
 async def serve(listen: tuple[str, int], upstream: tuple[str, int], pid_file: str | None) -> None:
     m = material()
     srv_ctx, up_ctx = server_context(m), upstream_context(m)
@@ -175,11 +247,18 @@ async def serve(listen: tuple[str, int], upstream: tuple[str, int], pid_file: st
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=(__doc__ or "tls_front").splitlines()[0])
     ap.add_argument("--listen", required=True, help="host:port to serve the profile on (any address; 0.0.0.0 for every interface)")
-    ap.add_argument("--upstream", required=True, help="the Go listener's host:port (loopback)")
+    ap.add_argument("--upstream", help="the Go listener's host:port (loopback); not with --egress")
+    ap.add_argument("--egress", action="store_true",
+                    help="relay a Go process's outbound CONNECTs at the profile; --listen must be loopback")
     ap.add_argument("--pid-file")
     args = ap.parse_args(argv)
+    if args.egress == bool(args.upstream):
+        ap.error("give --upstream for a front, or --egress for a relay, not both")
     try:
-        asyncio.run(serve(address(args.listen), loopback(args.upstream), args.pid_file))
+        if args.egress:
+            asyncio.run(serve_egress(loopback(args.listen), args.pid_file))
+        else:
+            asyncio.run(serve(address(args.listen), loopback(args.upstream), args.pid_file))
     except FrontError as exc:
         print(f"tls_front: {exc}", file=sys.stderr)
         return 1

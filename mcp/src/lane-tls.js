@@ -21,6 +21,11 @@ import { isIP } from 'node:net';
 import * as tls from 'node:tls';
 
 export const PROFILE_SUITES = 'TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256';
+// The TLS 1.3 signature schemes offered and accepted, in order: the lifecycle library's
+// transport-profile/signature-algorithms entry (owner, 2026-12-14; RealityEngine_CI#1059).
+// Node's `sigalgs` sets the handshake list and the CertificateRequest list alike.
+// scripts/check-transport-signatures.py holds it to the entry.
+export const PROFILE_SIGALGS = 'ECDSA+SHA256:ECDSA+SHA384:ECDSA+SHA512:ed25519:rsa_pss_rsae_sha256:rsa_pss_rsae_sha384:rsa_pss_rsae_sha512:RSA+SHA256:RSA+SHA384:RSA+SHA512';
 export const GROUPS_PQ = 'X25519MLKEM768:X25519:secp384r1';
 export const GROUPS_FALLBACK = 'X25519:secp384r1';
 
@@ -66,6 +71,7 @@ function material(s) {
     maxVersion: 'TLSv1.3',
     ciphers: PROFILE_SUITES,
     ecdhCurve: profileGroups(),
+    sigalgs: PROFILE_SIGALGS,
     cert: read(s.cert, 'RE_TLS_CERT'),
     key: read(s.key, 'RE_TLS_KEY'),
     ca: read(s.ca, 'RE_TLS_CA'),

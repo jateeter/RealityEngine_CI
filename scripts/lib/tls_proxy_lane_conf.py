@@ -40,6 +40,11 @@ LANE = "/etc/nginx/lane"
 DEVICE_ROUTES = "/api/integrations/healthkit/"
 
 
+# The TLS 1.3 signature schemes offered and accepted, in order: the lifecycle library's transport-profile/signature-algorithms entry (owner, 2026-12-14;
+# RealityEngine_CI#1059). scripts/check-transport-signatures.py holds it to the entry.
+PROFILE_SIGALGS = "ECDSA+SHA256:ECDSA+SHA384:ECDSA+SHA512:ed25519:rsa_pss_rsae_sha256:rsa_pss_rsae_sha384:rsa_pss_rsae_sha512:RSA+SHA256:RSA+SHA384:RSA+SHA512"
+
+
 def ts_pe_client_certificates(text: str) -> str:
     """The 3004 server: ask for the lane certificate; 403 without it, device routes aside."""
     m = re.search(r"server \{\n(?:(?!\n    server \{).)*?listen 3004 ssl;.*?\n    \}\n", text, flags=re.S)
@@ -96,7 +101,9 @@ def main() -> int:
     sub(r"^(\s*)ssl_certificate\s+\S+;", rf"\1ssl_certificate     {LANE}/instance/chain.pem;")
     sub(r"^(\s*)ssl_certificate_key\s+\S+;", rf"\1ssl_certificate_key {LANE}/instance/key.pem;")
     sub(r"^(\s*)ssl_protocols\s+[^;]+;",
-        rf"\1ssl_protocols       TLSv1.3;\n\1ssl_conf_command    Ciphersuites {suites};\n\1ssl_ecdh_curve      {groups};")
+        rf"\1ssl_protocols       TLSv1.3;\n\1ssl_conf_command    Ciphersuites {suites};\n\1ssl_ecdh_curve      {groups};\n"
+        rf"\1ssl_conf_command    SignatureAlgorithms {PROFILE_SIGALGS};\n"
+        rf"\1ssl_conf_command    ClientSignatureAlgorithms {PROFILE_SIGALGS};")
     # Absent from some configs (the release's nginx.conf): optional.
     sub(r"^\s*ssl_ciphers\s+[^;]+;\n", "", 0)
     sub(r"^\s*ssl_prefer_server_ciphers\s+[^;]+;\n", "", 0)
@@ -105,7 +112,9 @@ def main() -> int:
         rf"\1proxy_ssl_trusted_certificate {LANE}/ca.crt;\n"
         rf"\1proxy_ssl_certificate         {LANE}/instance/chain.pem;\n"
         rf"\1proxy_ssl_certificate_key     {LANE}/instance/key.pem;\n"
-        rf"\1proxy_ssl_conf_command        Ciphersuites {suites};")
+        rf"\1proxy_ssl_conf_command        Ciphersuites {suites};\n"
+        rf"\1proxy_ssl_conf_command        SignatureAlgorithms {PROFILE_SIGALGS};\n"
+        rf"\1proxy_ssl_conf_command        ClientSignatureAlgorithms {PROFILE_SIGALGS};")
     sub(r"^(\s*)proxy_ssl_protocols\s+[^;]+;", r"\1proxy_ssl_protocols           TLSv1.3;")
     text = ts_pe_client_certificates(text)
     # Grafana's front serves tls-proxy on 3443 with mTLS; name it for verification.

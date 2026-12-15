@@ -18,7 +18,7 @@ import { dirname, join, resolve } from 'node:path';
 import * as tls from 'node:tls';
 import { fileURLToPath } from 'node:url';
 
-import { isInternalHost } from '../src/lane-tls.js';
+import { isInternalHost, PROFILE_SIGALGS, serverOptions } from '../src/lane-tls.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const gatewayEntry = resolve(here, '../src/http-server.js');
@@ -201,4 +201,35 @@ test('a plaintext engine URL is refused on the lane', async () => {
   const res = await client.call('re.read_machine', { id: 'probe' });
   assert.ok(res.result?.isError || res.error, 'a plaintext call was made');
   assert.match(text(res) || JSON.stringify(res.error), /refusing plaintext/);
+});
+
+// The signature list (RealityEngine_CI#1059). The server side's getSharedSigalgs()
+// is what the client offered that the server accepts: against Node's wide default
+// on the other side, exactly the list of the side under test.
+const LEGACY = {
+  'ECDSA+SHA256': 'ecdsa_secp256r1_sha256', 'ECDSA+SHA384': 'ecdsa_secp384r1_sha384',
+  'ECDSA+SHA512': 'ecdsa_secp521r1_sha512', 'RSA-PSS+SHA256': 'rsa_pss_rsae_sha256',
+  'RSA-PSS+SHA384': 'rsa_pss_rsae_sha384', 'RSA-PSS+SHA512': 'rsa_pss_rsae_sha512',
+  'RSA+SHA256': 'rsa_pkcs1_sha256', 'RSA+SHA384': 'rsa_pkcs1_sha384', 'RSA+SHA512': 'rsa_pkcs1_sha512',
+  Ed25519: 'ed25519', 'Ed25519+UNDEF': 'ed25519',
+};
+const schemeNames = (list) => list.map((n) => LEGACY[n] ?? n).sort();
+
+test('the listener accepts the library signature list alone', async () => {
+  const settings = { cert: file('gateway.chain'), key: file('gateway.key'), ca: file('ca.crt') };
+  let shared = [];
+  const server = https.createServer(serverOptions(settings), (_req, res) => res.end('ok'));
+  server.on('secureConnection', (s) => { shared = s.getSharedSigalgs(); });
+  const port = await listenOn(server);
+  try {
+    await new Promise((resolve, reject) => {
+      const s = tls.connect({ host: '127.0.0.1', port, servername: 'localhost', ca: readFileSync(file('ca.crt')),
+        cert: readFileSync(file('harness.chain')), key: readFileSync(file('harness.key')) }, () => { s.end(); resolve(); });
+      s.on('error', reject);
+    });
+  } finally {
+    server.closeAllConnections();
+    await new Promise((r) => server.close(r));
+  }
+  assert.deepEqual(schemeNames(shared), schemeNames(PROFILE_SIGALGS.split(':')));
 });

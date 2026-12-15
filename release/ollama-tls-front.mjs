@@ -22,6 +22,12 @@ import fs from 'node:fs';
 import net from 'node:net';
 import tls from 'node:tls';
 
+// The TLS 1.3 signature schemes offered and accepted, in order: the lifecycle library's
+// transport-profile/signature-algorithms entry (owner, 2026-12-14; RealityEngine_CI#1059).
+// Node's `sigalgs` sets the handshake list and the CertificateRequest list alike.
+// scripts/check-transport-signatures.py holds it to the entry.
+const PROFILE_SIGALGS = 'ECDSA+SHA256:ECDSA+SHA384:ECDSA+SHA512:ed25519:rsa_pss_rsae_sha256:rsa_pss_rsae_sha384:rsa_pss_rsae_sha512:RSA+SHA256:RSA+SHA384:RSA+SHA512';
+
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);
   return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
@@ -50,6 +56,7 @@ const server = tls.createServer({
   maxVersion: 'TLSv1.3',
   ciphers: process.env.RE_TLS_SUITES || 'TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256',
   ecdhCurve: process.env.RE_TLS_GROUPS || 'X25519MLKEM768:X25519:secp384r1',
+  sigalgs: PROFILE_SIGALGS,
 }, (client) => {
   const upstream = net.connect(Number(upPort), upHost);
   client.pipe(upstream);

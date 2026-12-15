@@ -203,6 +203,7 @@
       "links": [
         "go-re-pe",
         "go-front-to-go",
+        "go-to-egress-relay",
         "pe-to-langchain"
       ]
     },

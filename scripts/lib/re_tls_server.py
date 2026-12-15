@@ -42,6 +42,11 @@ def _pq_capable() -> bool:
     return ssl.OPENSSL_VERSION_INFO[:2] >= (3, 5)
 
 
+# The TLS 1.3 signature schemes offered and accepted, in order: the lifecycle library's transport-profile/signature-algorithms entry (owner, 2026-12-14;
+# RealityEngine_CI#1059). scripts/check-transport-signatures.py holds it to the entry.
+PROFILE_SIGALGS = "ECDSA+SHA256:ECDSA+SHA384:ECDSA+SHA512:ed25519:rsa_pss_rsae_sha256:rsa_pss_rsae_sha384:rsa_pss_rsae_sha512:RSA+SHA256:RSA+SHA384:RSA+SHA512"
+
+
 def openssl_conf_text(pq: bool) -> str:
     tls = _profile_tls()
     groups = list(tls["keyExchangeGroups"]["fallback"])
@@ -57,6 +62,8 @@ def openssl_conf_text(pq: bool) -> str:
         "MaxProtocol = TLSv1.3\n"
         f"Ciphersuites = {':'.join(tls['cipherSuites'])}\n"
         f"Groups = {':'.join(groups)}\n"
+        f"SignatureAlgorithms = {PROFILE_SIGALGS}\n"
+        f"ClientSignatureAlgorithms = {PROFILE_SIGALGS}\n"
     )
 
 

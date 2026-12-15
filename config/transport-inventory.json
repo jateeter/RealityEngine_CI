@@ -943,6 +943,70 @@
       }
     },
     {
+      "id": "go-to-egress-relay",
+      "from": "the Go RE or PE (internal/lanetls UseEgress, every outbound lane call)",
+      "to": "its egress relay on the host's or container's loopback (scripts/lib/tls_front.py --egress), which opens the TLS to the peer",
+      "protocol": "HTTPS",
+      "lanes": [
+        "native",
+        "docker"
+      ],
+      "owner": "RealityEngine_GO",
+      "issue": "RealityEngine_GO#76",
+      "status": "compliant",
+      "mtls": true,
+      "note": "Go's crypto/tls cannot set the signature schemes its ClientHello offers (Go 1.27: ML-DSA first, SHA-1 in signature_algorithms_cert), nor restrict TLS 1.3 suites, so on the lane Go opens no TLS to a peer itself (owner, 2026-12-14). Each outbound connection is a loopback mTLS hop to the relay carrying CONNECT host:port; the relay opens the TLS to the peer at the profile, signature list included, presenting the instance certificate and verifying the peer against the lane CA, its name and the CRL.",
+      "deficiency": {
+        "accepted": "owner, 2026-12-14 (RealityEngine_GO#76): the egress mirror of go-front-to-go, on its terms.",
+        "what": "The loopback hop is Go's TLS: Go's default signature schemes and TLS 1.3 suites are offered on it.",
+        "compensation": "It never leaves the loopback interface; the relay accepts only the lane certificate (mTLS) and offers the profile alone; every peer on the lane is reached by the relay at the profile.",
+        "remedy": "Go adds TLS 1.3 suite and signature scheme configuration; then Go speaks the profile itself and the relay is removed.",
+        "allows": {
+          "status": "tls"
+        }
+      },
+      "probe": {
+        "native": {
+          "profileId": "re-transport-2026.11",
+          "at": "2026-12-15T04:40:17Z",
+          "run": "",
+          "verdict": "compliant",
+          "mtls": true,
+          "endpoints": [
+            {
+              "path": "/",
+              "version": "TLSv1.3",
+              "cipher": "TLS_AES_256_GCM_SHA384",
+              "group": "X25519MLKEM768",
+              "mtls": "handshake",
+              "tls12": "refused",
+              "nonProfileSuite": "refused",
+              "plaintext": "refused"
+            }
+          ]
+        },
+        "docker": {
+          "profileId": "re-transport-2026.11",
+          "at": "2026-12-15T04:41:42Z",
+          "run": "",
+          "verdict": "compliant",
+          "mtls": true,
+          "endpoints": [
+            {
+              "path": "/",
+              "version": "TLSv1.3",
+              "cipher": "TLS_AES_256_GCM_SHA384",
+              "group": "X25519MLKEM768",
+              "mtls": "handshake",
+              "tls12": "refused",
+              "nonProfileSuite": "refused",
+              "plaintext": "refused"
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "manager-ts-pe",
       "from": "clients",
       "to": "TypeScript PE (Manager)",

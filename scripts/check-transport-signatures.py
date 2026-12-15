@@ -11,14 +11,19 @@ SHA-256 of its RFC 8785 form. `config/transport-profile.json`
 This gate fails when:
   - the profile's reference and the library entry disagree (an edit to one
     without the other);
-  - an engine carries anything but the entry's list. mTLS is the required
-    standard (owner, 2026-12-14), so every engine but Go sets it:
-    RealityEngine_LSP `src/tls.lisp` `+tls-signature-algorithms+`
-    (RealityEngine_LSP#245) and RealityEngine_CPP `src/http.cpp`
-    `kProfileSigalgs` as the OpenSSL string; RealityEngine_Rust `src/tls.rs`
-    `PROFILE_SIGNATURE_SCHEMES` and RealityEngine_Scala `LaneTls.SignatureSchemes`
-    (both sbt builds) as the IANA names joined by `:`. Go offers crypto/tls's
-    defaults, the source of the entry.
+  - any site that sets the list carries anything but the entry's list (SITES
+    below). Owner, 2026-12-14: mTLS is the required standard and no endpoint
+    offers its TLS library's default (RealityEngine_CI#1059). The sites are
+    the five voters (LSP and C++ as the OpenSSL string, Rust and both Scala
+    builds as the IANA names joined by `:`; Go, whose crypto/tls cannot set
+    the list, through tls_front.py's front and egress relay), this
+    repository's endpoints (the instance registry, the lane tls-proxy, the
+    observability fronts, the release's Ollama front, the MCP gateway), and
+    the siblings' (Manager and the TypeScript PE, localAIStack, the LangChain
+    A2A service, PIM, dokieli's nginx, the OpenClaw CDP proxy). A site must be
+    found at least the number of times its row says.
+
+`--sites` prints every file the gate reads, workspace-relative, for its tests.
 
 Siblings are read from the workspace (RE_WORKSPACE, else this checkout's parent).
 """
@@ -36,20 +41,41 @@ CI = Path(__file__).resolve().parents[1]
 WORKSPACE = Path(os.environ.get("RE_WORKSPACE") or CI.parent)
 PROFILE = CI / "config" / "transport-profile.json"
 ENTRY = WORKSPACE / "localAssetStorageStack" / "lifecycle" / "library" / "transport-profile" / "signature-algorithms.json"
-LSP_TLS = WORKSPACE / "RealityEngine_LSP" / "src" / "tls.lisp"
-LSP_CONSTANT = re.compile(r'\(defparameter \+tls-signature-algorithms\+\s+"([^"]*)"\)')
-CPP_HTTP = WORKSPACE / "RealityEngine_CPP" / "src" / "http.cpp"
-CPP_CONSTANT = re.compile(r'constexpr const char\* kProfileSigalgs =\s*"([^"]*)";')
-RUST_TLS = WORKSPACE / "RealityEngine_Rust" / "src" / "tls.rs"
-RUST_CONSTANT = re.compile(r'pub const PROFILE_SIGNATURE_SCHEMES: &str =\s*"([^"]*)";')
-SCALA_TLS = [WORKSPACE / "RealityEngine_Scala" / sub / "src" / "main" / "scala" / "com" / "realityengine" / "tls" / "LaneTls.scala"
-             for sub in (".", "perception-engine")]
-SCALA_CONSTANT = re.compile(r'val SignatureSchemes: String =\s*"([^"]*)"')
-# Go's crypto/tls cannot set the list (RealityEngine_GO#76); a Go listener is
-# reached on the lane through this OpenSSL front, which sets it.
-GO_FRONT = CI / "scripts" / "lib" / "tls_front.py"
-GO_FRONT_CONSTANT = re.compile(r'^PROFILE_SIGALGS = "([^"]*)"$', re.M)
-
+# Every site that sets the list (owner, 2026-12-14: no endpoint offers its TLS
+# library's default; RealityEngine_CI#1059): (repository, path in it, what it
+# is, the pattern, the minimum number of matches, the form). Every match must be
+# the entry, in the form named: "openssl" (OpenSSL's names, `openssl`) or "iana"
+# (the IANA names, `iana`). A site whose repository is not checked out beside
+# RealityEngine_CI is a failure, never a skip.
+PY_CONST = r'^PROFILE_SIGALGS = "([^"]*)"$'
+JS_CONST = r"^(?:export )?const PROFILE_SIGALGS = '([^']*)';$"
+NGINX = r"^\s*(?:proxy_)?ssl_conf_command\s+(?:Client)?SignatureAlgorithms\s+([^;\s]+);"
+SITES = [
+    ("RealityEngine_LSP", "src/tls.lisp", "+tls-signature-algorithms+",
+     r'\(defparameter \+tls-signature-algorithms\+\s+"([^"]*)"\)', 1, "openssl"),
+    ("RealityEngine_CPP", "src/http.cpp", "kProfileSigalgs", r'constexpr const char\* kProfileSigalgs =\s*"([^"]*)";', 1, "openssl"),
+    ("RealityEngine_Rust", "src/tls.rs", "PROFILE_SIGNATURE_SCHEMES",
+     r'pub const PROFILE_SIGNATURE_SCHEMES: &str =\s*"([^"]*)";', 1, "iana"),
+    ("RealityEngine_Scala", "src/main/scala/com/realityengine/tls/LaneTls.scala", "LaneTls.SignatureSchemes",
+     r'val SignatureSchemes: String =\s*"([^"]*)"', 1, "iana"),
+    ("RealityEngine_Scala", "perception-engine/src/main/scala/com/realityengine/tls/LaneTls.scala", "LaneTls.SignatureSchemes",
+     r'val SignatureSchemes: String =\s*"([^"]*)"', 1, "iana"),
+    # Go's crypto/tls cannot set the list (RealityEngine_GO#76): its listeners and
+    # its outbound calls go through this OpenSSL front and its egress relay.
+    ("RealityEngine_CI", "scripts/lib/tls_front.py", "tls_front.py PROFILE_SIGALGS (Go's lane front and egress relay)", PY_CONST, 1, "openssl"),
+    ("RealityEngine_CI", "scripts/lib/re_tls_server.py", "re_tls_server.py PROFILE_SIGALGS (the instance registry, the OpenAPI portal)", PY_CONST, 1, "openssl"),
+    ("RealityEngine_CI", "scripts/lib/tls_proxy_lane_conf.py", "tls_proxy_lane_conf.py PROFILE_SIGALGS (the lane tls-proxy)", PY_CONST, 1, "openssl"),
+    ("RealityEngine_CI", "scripts/lib/obs_front_conf.py", "obs_front_conf.py PROFILE_SIGALGS (Loki, Prometheus, Grafana fronts)", PY_CONST, 1, "openssl"),
+    ("RealityEngine_CI", "release/ollama-tls-front.mjs", "ollama-tls-front.mjs PROFILE_SIGALGS (the release's Ollama front)", JS_CONST, 1, "openssl"),
+    ("RealityEngine_CI", "mcp/src/lane-tls.js", "mcp lane-tls.js PROFILE_SIGALGS (the MCP gateway)", JS_CONST, 1, "openssl"),
+    ("RealityEngine_Manager", "visualizer/backend/src/laneTls.ts", "visualizer laneTls.ts PROFILE_SIGALGS", JS_CONST, 1, "openssl"),
+    ("RealityEngine_Manager", "perception-engine/backend/src/laneTls.ts", "TypeScript PE laneTls.ts PROFILE_SIGALGS", JS_CONST, 1, "openssl"),
+    ("localAIStack", "services/api/core/lane_tls.py", "lane_tls.py PROFILE_SIGALGS (the API, its clients, Ollama's front)", PY_CONST, 1, "openssl"),
+    ("localLangChainStack", "lane_tls.py", "lane_tls.py PROFILE_SIGALGS (the A2A listener and clients)", PY_CONST, 1, "openssl"),
+    ("OpenCommons-Health---Personal-Information-Management", "src/laneTls.ts", "laneTls.ts PROFILE_SIGALGS", JS_CONST, 1, "openssl"),
+    ("localAssetStorageStack", "dokieli/nginx.conf", "dokieli nginx SignatureAlgorithms", NGINX, 2, "openssl"),
+    ("localOpenClawStack", "docker/browser/cdp-proxy-tls.conf", "CDP proxy nginx SignatureAlgorithms", NGINX, 2, "openssl"),
+]
 
 def canonical(value) -> str:
     """RFC 8785 for the JSON the library holds: objects, arrays, strings, integers."""
@@ -79,50 +105,34 @@ def problems() -> list[str]:
     schemes = entry.get("openssl", "").split(":")
     if len(schemes) != len(entry.get("iana") or []):
         out.append("library: openssl and iana do not name the same number of schemes")
-    if LSP_TLS.is_file():
-        m = LSP_CONSTANT.search(LSP_TLS.read_text())
-        if not m:
-            out.append(f"{LSP_TLS}: +tls-signature-algorithms+ not found")
-        elif m.group(1) != entry.get("openssl"):
-            out.append(f"RealityEngine_LSP +tls-signature-algorithms+ is not the library entry:\n  lsp     {m.group(1)}\n  library {entry.get('openssl')}")
-    else:
-        out.append(f"{LSP_TLS} is missing (check out RealityEngine_LSP beside RealityEngine_CI)")
-    if CPP_HTTP.is_file():
-        m = CPP_CONSTANT.search(CPP_HTTP.read_text())
-        if not m:
-            out.append(f"{CPP_HTTP}: kProfileSigalgs not found")
-        elif m.group(1) != entry.get("openssl"):
-            out.append(f"RealityEngine_CPP kProfileSigalgs is not the library entry:\n  cpp     {m.group(1)}\n  library {entry.get('openssl')}")
-    else:
-        out.append(f"{CPP_HTTP} is missing (check out RealityEngine_CPP beside RealityEngine_CI)")
-    m = GO_FRONT_CONSTANT.search(GO_FRONT.read_text()) if GO_FRONT.is_file() else None
-    if not GO_FRONT.is_file():
-        out.append(f"{GO_FRONT} is missing")
-    elif not m:
-        out.append(f"{GO_FRONT}: PROFILE_SIGALGS not found")
-    elif m.group(1) != entry.get("openssl"):
-        out.append(f"RealityEngine_CI tls_front.py PROFILE_SIGALGS (Go's lane front) is not the library entry:\n  front   {m.group(1)}\n  library {entry.get('openssl')}")
-    iana = ":".join(entry.get("iana") or [])
-    for repo, path, pattern, name in [("RealityEngine_Rust", RUST_TLS, RUST_CONSTANT, "PROFILE_SIGNATURE_SCHEMES")] + \
-            [("RealityEngine_Scala", p, SCALA_CONSTANT, "LaneTls.SignatureSchemes") for p in SCALA_TLS]:
+    forms = {"openssl": entry.get("openssl"), "iana": ":".join(entry.get("iana") or [])}
+    for repo, rel, name, pattern, least, form in SITES:
+        path = (CI if repo == "RealityEngine_CI" else WORKSPACE / repo) / rel
         if not path.is_file():
-            out.append(f"{path} is missing (check out {repo} beside RealityEngine_CI)")
+            out.append(f"{repo}/{rel} is missing (check out {repo} beside RealityEngine_CI)")
             continue
-        m = pattern.search(path.read_text())
-        if not m:
-            out.append(f"{path}: {name} not found")
-        elif m.group(1) != iana:
-            out.append(f"{repo} {name} ({path.relative_to(WORKSPACE)}) is not the library entry:\n  {repo}  {m.group(1)}\n  library {iana}")
+        found = re.findall(pattern, path.read_text(), re.M)
+        if len(found) < least:
+            out.append(f"{repo}/{rel}: {name} not found ({len(found)} of {least})")
+            continue
+        for value in found:
+            if value != forms[form]:
+                out.append(f"{repo} {name} ({rel}) is not the library entry:\n  {repo}  {value}\n  library {forms[form]}")
     return out
 
 
 def main() -> int:
+    if sys.argv[1:] == ["--sites"]:
+        # For the gate's tests: every file it reads, workspace-relative.
+        for repo, rel, *_ in SITES:
+            print(f"{repo}/{rel}")
+        return 0
     found = problems()
     for p in found:
         print(f"FAIL {p}")
     if found:
         return 1
-    print("transport signature list: the profile, the lifecycle library, and the lists set for the five voters (LSP, C++, Rust, Scala, and Go's lane front) agree")
+    print(f"transport signature list: the profile, the lifecycle library and the {len(SITES)} sites that set the list agree")
     return 0
 
 

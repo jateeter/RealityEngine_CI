@@ -4,8 +4,8 @@
 # localAssetStorageStack lifecycle).
 #
 # Offline. Builds a fixture workspace in a temp directory: this checkout's
-# profile, the sibling library entry, the sibling engines' lists (LSP, C++,
-# Rust, both Scala builds) and Go's lane front (scripts/lib/tls_front.py), then breaks
+# profile, the sibling library entry and every site the gate reads
+# (check-transport-signatures.py --sites), then breaks
 # one thing per case and asserts the gate goes red and names it.
 #
 # Usage: bash scripts/tests/test-transport-signatures.sh
@@ -26,19 +26,21 @@ CPP_REL=RealityEngine_CPP/src/http.cpp
 RUST_REL=RealityEngine_Rust/src/tls.rs
 SCALA_RE_REL=RealityEngine_Scala/src/main/scala/com/realityengine/tls/LaneTls.scala
 SCALA_PE_REL=RealityEngine_Scala/perception-engine/src/main/scala/com/realityengine/tls/LaneTls.scala
-ENGINES=("$LSP_REL" "$CPP_REL" "$RUST_REL" "$SCALA_RE_REL" "$SCALA_PE_REL")
+# Every file the gate reads (RealityEngine_CI#1059), from the gate itself.
+SITES=()
+while IFS= read -r rel; do SITES+=("$rel"); done < <(python3 "$CI_DIR/scripts/check-transport-signatures.py" --sites)
 fixture() {
   rm -rf "$TMP/ws"
   mkdir -p "$TMP/ws/RealityEngine_CI/scripts" "$TMP/ws/RealityEngine_CI/config" "$(dirname "$TMP/ws/$ENTRY_REL")"
   cp "$CI_DIR/scripts/check-transport-signatures.py" "$TMP/ws/RealityEngine_CI/scripts/"
   cp "$CI_DIR/config/transport-profile.json" "$TMP/ws/RealityEngine_CI/config/"
-  mkdir -p "$TMP/ws/RealityEngine_CI/scripts/lib"
-  cp "$CI_DIR/scripts/lib/tls_front.py" "$TMP/ws/RealityEngine_CI/scripts/lib/"
   cp "$WS/$ENTRY_REL" "$TMP/ws/$ENTRY_REL"
-  local rel
-  for rel in "${ENGINES[@]}"; do
+  local rel src
+  for rel in "${SITES[@]}"; do
+    src="$WS/$rel"
+    [[ "$rel" == RealityEngine_CI/* ]] && src="$CI_DIR/${rel#RealityEngine_CI/}"
     mkdir -p "$(dirname "$TMP/ws/$rel")"
-    cp "$WS/$rel" "$TMP/ws/$rel"
+    cp "$src" "$TMP/ws/$rel"
   done
 }
 run() { RE_WORKSPACE="$TMP/ws" python3 "$TMP/ws/RealityEngine_CI/scripts/check-transport-signatures.py" 2>&1; }
@@ -47,7 +49,8 @@ expect_fail() {
   if out="$(run)"; then bad "$name: the gate passed"; elif grep -q -- "$pattern" <<<"$out"; then ok "$name"; else bad "$name: no '$pattern' in: $out"; fi
 }
 
-for rel in "$ENTRY_REL" "${ENGINES[@]}"; do
+for rel in "$ENTRY_REL" "${SITES[@]}"; do
+  [[ "$rel" == RealityEngine_CI/* ]] && continue
   if [[ ! -f "$WS/$rel" ]]; then
     echo "  skip: $rel is not checked out beside RealityEngine_CI"
     exit 0
@@ -99,6 +102,31 @@ expect_fail "a profile version the library does not carry" "version"
 fixture
 rm "$TMP/ws/$ENTRY_REL"
 expect_fail "a missing library entry" "missing"
+
+fixture
+sed -i.bak "s/^export const PROFILE_SIGALGS = 'ECDSA+SHA256:/export const PROFILE_SIGALGS = 'ECDSA+SHA384:/" \
+  "$TMP/ws/RealityEngine_Manager/perception-engine/backend/src/laneTls.ts"
+expect_fail "a TypeScript PE list that is not the entry" "TypeScript PE laneTls.ts"
+
+fixture
+sed -i.bak 's/^PROFILE_SIGALGS = "ECDSA+SHA256:/PROFILE_SIGALGS = "ed25519:/' "$TMP/ws/localAIStack/services/api/core/lane_tls.py"
+expect_fail "a localAIStack list that is not the entry" "localAIStack"
+
+fixture
+sed -i.bak '/ClientSignatureAlgorithms/d' "$TMP/ws/localOpenClawStack/docker/browser/cdp-proxy-tls.conf"
+expect_fail "an nginx conf that sets only one of its two lists" "1 of 2"
+
+fixture
+sed -i.bak 's/SignatureAlgorithms ECDSA+SHA256:/SignatureAlgorithms ECDSA+SHA1:ECDSA+SHA256:/' "$TMP/ws/localAssetStorageStack/dokieli/nginx.conf"
+expect_fail "an nginx list that is not the entry" "dokieli nginx"
+
+fixture
+sed -i.bak '/^PROFILE_SIGALGS = /d' "$TMP/ws/RealityEngine_CI/scripts/lib/obs_front_conf.py"
+expect_fail "a CI site without its constant" "obs_front_conf.py PROFILE_SIGALGS"
+
+fixture
+rm "$TMP/ws/localLangChainStack/lane_tls.py"
+expect_fail "a sibling site that is not checked out" "localLangChainStack/lane_tls.py is missing"
 
 printf '\n  %d passed, %d failed\n' "$PASS" "$FAIL"
 [[ "$FAIL" -eq 0 ]]
