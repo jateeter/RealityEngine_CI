@@ -58,3 +58,32 @@ claimed. Retain the historical Machines SOAP/WSDL branch and its assets.
 Assurance content review: the reply only says “carbon intensity is uncomputed.”
 Its receipt reference and response schema passed; substantive readback explanation
 is not qualified. The native ACK remains the completion authority.
+
+
+## 15 December 2026 — owned BACnet/MQTT cleanup
+
+Machines [PR #545](https://github.com/jateeter/RealityEngine_Machines/pull/545)
+merged the nominal reconciliation API and John Teeter's scoped author/owner
+acceptance of R06-C04. The user then selected broader BACnet/MQTT cleanup as
+the next integration step; this does not reopen the accepted nominal condition.
+
+The [workflow](../../ENERGY_SCOPED_PRODUCER_CLEANUP.md) and
+[portable evidence](scoped-producer-cleanup-evidence.json) record 44 local tests
+with zero skips and 46 isolated native BACnet/SC/C++ checks. Three provider
+shutdowns each confirmed absence of five owned Sources while preserving baseline
+Sources. Cleanup requires joined original producers, complete durable enrollment,
+pinned PE identity and exact configuration/readback; ambiguous outcomes do not
+automatically retry. Model, enrollment, intents and review evidence are retained.
+
+The dedicated MQTT owner API is component-tested, including shared/changed-scope
+refusal and concurrent calls. **MQTT live wire qualification remains pending** an
+authenticated original-owner connector binding. No shared broker, retained topic,
+physical asset or unrelated provider is stopped. Shared MQTT unsubscribe and
+restarted-owner adoption remain unqualified. R06-C05/full AC01, independent
+certification and corpus admission retain separate gates.
+
+`python3 scripts/verify-energy-scoped-cleanup.py` verifies 16 portable joins,
+source pins, actual receipt bytes and explicit scope limits. Four negative
+mutations (source pin, absence, service permission and MQTT wire claim) refuse.
+Raw fixture state/PKI/logs and both earlier build attempts remain protected outside
+source control; published hashes do not make raw evidence independently accessible.

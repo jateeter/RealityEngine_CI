@@ -57,6 +57,21 @@ assert exclusive ownership or receive an automatic actuation/restart capability.
 
 ## Verification and next qualification
 
+The [published qualification](handoffs/energy-infrastructure/scoped-producer-cleanup-evidence.json)
+records 44 local tests with zero skips and 46 actual isolated native-lane checks:
+8 SC component, 21 native Source/readback, 9 managed recovery and 8 operator
+lifecycle checks. Three real provider shutdowns each removed their five owned
+Sources, confirmed absence and preserved baseline Sources. The build and native
+binary hashes are explicit; stable existing binary bytes do not prove independent
+source-build reproducibility or current-main multi-engine release qualification.
+The first old-profile refusal and the subsequent profile-update rebuild are retained.
+
+Run `python3 scripts/verify-energy-scoped-cleanup.py` for portable source/evidence
+joins. It verifies recorded bytes and scope limits, not independent execution or
+approval. Actual wire evidence covers BACnet/SC and one native C++ PE. MQTT wire
+qualification remains pending an authenticated connector; its API tests do not
+establish live broker behavior or shared unsubscribe capability.
+
 Run `npm run test:energy-scoped-cleanup`. The standard-library component suite uses
 a native API test double, actual owned-thread joins, ambiguous mutation faults,
 replacement/extra Sources, stale identity/mappings and concurrent callers. It is
@@ -69,9 +84,9 @@ close, persists a verified receipt and checks failed/duplicate-close behavior. I
 PE transport remains simulated. No installed package or trust-store change is
 needed. Raw ephemeral fixture state stays outside source control.
 
-Next: qualify this shutdown path against fresh isolated BACnet/SC and native PE
-instances, and bind the MQTT owner API to an equally isolated authenticated
-producer lane. Capture original identity and actual readback; exercise producer
+Next: bind the MQTT owner API to an isolated authenticated producer lane and
+qualify its actual disconnect/absence behavior. Capture original identity and
+actual readback; exercise producer
 failure, changed identities and lost replies. Shared subscriptions remain blocked
 until a genuinely scoped unsubscribe contract exists. These are broader connector
 qualifications, not additional blockers on the already accepted local R06-C04 scope.
