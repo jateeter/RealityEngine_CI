@@ -1252,6 +1252,12 @@ build_repos() {
   run_repo_cmd "RealityEngine_CI" "build" "build-ci-mcp-routes-regen" bash -lc \
     "cd '$(repo_root RealityEngine_CI)/mcp' && REALITY_ENGINE_CPP_DIR='$(repo_root RealityEngine_CPP)' node scripts/gen-engine-routes.mjs --require-source"
   run_repo_cmd "RealityEngine_CI" "build" "build-ci-mcp-test" bash -lc "cd '$(repo_root RealityEngine_CI)/mcp' && npm install && npm test"
+  # The repaired table served the e2e above; its log keeps what changed. The
+  # worktree goes back to the run's pinned SHA, because the release images are
+  # built from committed source and build-release-images refuses a dirty tree:
+  # left repaired, a stale fixture failed every local-containerized run.
+  run_repo_cmd "RealityEngine_CI" "build" "build-ci-mcp-routes-restore" \
+    git -C "$(repo_root RealityEngine_CI)" checkout -- mcp/test/fixtures/engine-routes.json
   if [ "$CONTAINERIZED" = true ]; then
     # The engines, Manager, localAI and OpenClaw run from the release images,
     # so the images are what this lane builds and checks; the native builds
