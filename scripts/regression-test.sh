@@ -1378,14 +1378,15 @@ build_repos() {
     log "SKIP HealthKit bridge build — hosted profile"
   fi
   # localAssetStorageStack (release-v0.0.2). The lifecycle API's tests need only
-  # Node, so they run wherever the repo is checked out. Its two images are
+  # Node and its one dependency, undici (npm ci; localAssetStorageStack#58), so
+  # they run wherever the repo is checked out. Its two images are
   # built directly, not through `docker compose build`: the compose file
   # requires every token in .env (`${VAR:?}`), and a build should neither need
   # credentials nor copy the operator's. dokieli builds from a pinned commit
   # with Yarn 4 and its own lockfile (localAssetStorageStack#5).
   if repo_present "localAssetStorageStack"; then
     run_repo_cmd "localAssetStorageStack" "build" "test-asset-lifecycle" bash -lc \
-      "cd '$(repo_root localAssetStorageStack)/lifecycle' && npm test"
+      "cd '$(repo_root localAssetStorageStack)/lifecycle' && npm ci && npm test"
   else
     write_skip_report "test-asset-lifecycle-skipped.json" \
       "localAssetStorageStack is not checked out on this lane; nothing to test"
