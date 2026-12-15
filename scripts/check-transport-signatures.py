@@ -20,8 +20,12 @@ This gate fails when:
     repository's endpoints (the instance registry, the lane tls-proxy, the
     observability fronts, the release's Ollama front, the MCP gateway), and
     the siblings' (Manager and the TypeScript PE, localAIStack, the LangChain
-    A2A service, PIM, dokieli's nginx, the OpenClaw CDP proxy). A site must be
-    found at least the number of times its row says.
+    A2A service, PIM, dokieli's nginx, the OpenClaw CDP proxy), and the
+    third-party listeners that cannot set it in code (RealityEngine_CI#1062):
+    both Solid Community Servers, PIM's bootstrap, the native OpenClaw gateway
+    and Redis read it from an OpenSSL config through OPENSSL_CONF, and Qdrant
+    (rustls) sits behind an nginx front. A site must be found at least the
+    number of times its row says.
 
 `--sites` prints every file the gate reads, workspace-relative, for its tests.
 
@@ -49,7 +53,9 @@ ENTRY = WORKSPACE / "localAssetStorageStack" / "lifecycle" / "library" / "transp
 # RealityEngine_CI is a failure, never a skip.
 PY_CONST = r'^PROFILE_SIGALGS = "([^"]*)"$'
 JS_CONST = r"^(?:export )?const PROFILE_SIGALGS = '([^']*)';$"
-NGINX = r"^\s*(?:proxy_)?ssl_conf_command\s+(?:Client)?SignatureAlgorithms\s+([^;\s]+);"
+NGINX = r"^\s*(?:proxy_|grpc_)?ssl_conf_command\s+(?:Client)?SignatureAlgorithms\s+([^;\s]+);"
+# An OpenSSL config read through OPENSSL_CONF (system_default): both lines.
+OPENSSL_CNF = r"^(?:Client)?SignatureAlgorithms = (\S+)$"
 SITES = [
     ("RealityEngine_LSP", "src/tls.lisp", "+tls-signature-algorithms+",
      r'\(defparameter \+tls-signature-algorithms\+\s+"([^"]*)"\)', 1, "openssl"),
@@ -75,6 +81,17 @@ SITES = [
     ("OpenCommons-Health---Personal-Information-Management", "src/laneTls.ts", "laneTls.ts PROFILE_SIGALGS", JS_CONST, 1, "openssl"),
     ("localAssetStorageStack", "dokieli/nginx.conf", "dokieli nginx SignatureAlgorithms", NGINX, 2, "openssl"),
     ("localOpenClawStack", "docker/browser/cdp-proxy-tls.conf", "CDP proxy nginx SignatureAlgorithms", NGINX, 2, "openssl"),
+    # Third-party listeners (RealityEngine_CI#1062): an OpenSSL config where the
+    # program has no setting, a front where its TLS library has none.
+    ("localAssetStorageStack", "css/openssl-profile.cnf", "assets-css OPENSSL_CONF", OPENSSL_CNF, 2, "openssl"),
+    ("OpenCommons-Health---Personal-Information-Management", "config/openssl-profile.cnf",
+     "PIM's CSS and bootstrap OPENSSL_CONF", OPENSSL_CNF, 2, "openssl"),
+    ("localOpenClawStack", "scripts/lib/openssl-profile.cnf", "native OpenClaw gateway OPENSSL_CONF", OPENSSL_CNF, 2, "openssl"),
+    ("localAIStack", "config/openssl-profile.cnf", "Redis OPENSSL_CONF", OPENSSL_CNF, 2, "openssl"),
+    ("localAIStack", "config/qdrant-front.conf", "Qdrant's front (REST and gRPC, both hops)", NGINX, 8, "openssl"),
+    ("RealityEngine_CI", "release/config/openssl-profile.cnf", "release OPENSSL_CONF (CSSes, PIM's bootstrap, Redis)",
+     OPENSSL_CNF, 2, "openssl"),
+    ("RealityEngine_CI", "release/config/qdrant-front.conf", "release Qdrant's front (vendored)", NGINX, 8, "openssl"),
 ]
 
 def canonical(value) -> str:

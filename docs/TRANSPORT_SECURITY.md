@@ -113,15 +113,23 @@ repository's TLS issue implements the same thing.
   - the siblings: Manager's backend and the TypeScript PE (`laneTls.ts`),
     localAIStack (`core/lane_tls.py`: the API, its clients and Ollama's
     front), the LangChain A2A service (`lane_tls.py`), PIM (`src/laneTls.ts`,
-    Epic included), the lifecycle (its listener and its engine calls) and
-    dokieli's nginx, and the OpenClaw CDP proxy.
+    Epic included), the lifecycle (its listener, its engine calls, and its
+    built-in fetch and WebSocket through an undici dispatcher,
+    localAssetStorageStack#58) and dokieli's nginx, and the OpenClaw CDP proxy;
+  - the third-party listeners, which cannot set it in code (#1062). Node and
+    OpenSSL programs read it from an OpenSSL config through `OPENSSL_CONF`
+    (`system_default`, server and client): both Community Solid Servers and
+    PIM's bootstrap, the native OpenClaw gateway (with the lane on) and Redis,
+    each from its repository's `openssl-profile.cnf` and, in a release
+    install, from `release/config/openssl-profile.cnf`. Qdrant's rustls has no
+    setting at all, so on the lane Qdrant listens on loopback only inside an
+    nginx front's network namespace and the front serves its ports at the full
+    profile (localAIStack `config/qdrant-front.conf`, vendored as
+    `release/config/qdrant-front.conf`); the hop behind it is the accepted
+    `qdrant-front-to-qdrant` deficiency.
 
   `scripts/check-transport-signatures.py` holds every one of them to the entry
   (`--sites` lists them) and fails a profile, library or site that disagrees.
-  Not yet held: the lifecycle's built-in `fetch` to its Solid server
-  (localAssetStorageStack#58), and the third-party listeners that set their own
-  TLS (both Community Solid Servers, the native OpenClaw gateway, Qdrant);
-  #1059 records them.
 - **The same ports, `https`/`wss` instead of `http`/`ws`.** There is no plaintext
   listener and no redirect from one.
 - **Service ports require a client certificate** from the install CA (mTLS):

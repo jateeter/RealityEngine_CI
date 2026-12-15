@@ -1993,12 +1993,12 @@
       "issue": "localAIStack#172",
       "status": "tls",
       "mtls": true,
-      "note": "Verified by hand 2026-11-08 under the localAIStack lane overlay (localAIStack#174, throwaway lane CA): Qdrant's own TLS with client-certificate verification; localai-api offers TLS 1.3 and the profile's suites only.",
+      "note": "Verified by hand 2026-11-08 under the localAIStack lane overlay (localAIStack#174, throwaway lane CA): Qdrant's own TLS with client-certificate verification; localai-api offers TLS 1.3 and the profile's suites only. Since RealityEngine_CI#1062 (2026-12-15) the listener is Qdrant's OpenSSL front: Qdrant listens only on loopback inside the front's network namespace, and the front (nginx, localAIStack config/qdrant-front.conf, vendored as release/config/qdrant-front.conf) serves 6333 and 6334 at the full profile with mTLS, signature list included. Verified by hand 2026-12-15 on the localAIStack lane overlay and on a generated release install: TLS 1.3, X25519MLKEM768, the library's ten schemes requested; TLS 1.2, TLS_AES_128_GCM_SHA256 and no client certificate refused; REST and gRPC answered through the front; Qdrant's own port unreachable from the network; the front recovers when either container restarts. The hop behind the front is qdrant-front-to-qdrant.",
       "deficiency": {
         "accepted": "owner, 2026-11-08 (RealityEngine_CI#668, localAIStack#172)",
-        "what": "Qdrant v1.20 (rustls) cannot be restricted: with client-certificate verification on it still accepts TLS 1.2 and TLS_AES_128_GCM_SHA256 and offers no post-quantum group, so the server side can never be verified compliant.",
+        "what": "Qdrant v1.20 (rustls) cannot be restricted: with client-certificate verification on it still accepts TLS 1.2 and TLS_AES_128_GCM_SHA256 and offers no post-quantum group, so the server side can never be verified compliant. The records below predate the front. The deficiency stands until the probe stage (#728) records the front on every lane; then it is removed and the link is compliant.",
         "compensation": "Its clients, localai-api and the engines' snapshot store (re-to-qdrant-snapshots, owner 2026-11-27, RealityEngine_CI#900), offer TLS 1.3 and the profile's suites alone, so every connection they make meets the profile and cannot be downgraded; mTLS is required; the host ports bind 127.0.0.1 only.",
-        "remedy": "A Qdrant setting that restricts protocol versions and suites; then this deficiency is removed.",
+        "remedy": "The probe stage records qdrant-front on every lane (RealityEngine_CI#1062 put it in front); then this deficiency is removed. Qdrant's own listener stays qdrant-front-to-qdrant's.",
         "allows": {
           "status": "tls"
         },
@@ -2079,12 +2079,12 @@
       "issue": "RealityEngine_CI#900",
       "status": "tls",
       "mtls": true,
-      "note": "Only with RE_SNAPSHOT_STORE=qdrant:<url>, which is never a default. https only: an http: URL leaves the store off (SURFACE_SPEC \"The Qdrant store\"). The engines call it as an internal peer: TLS 1.3 and the profile's suites alone, the lane CA alone, and the engine's lane certificate. Verified by hand 2026-11-27 against Qdrant v1.20.0 with client-certificate verification, on C++, LSP and Scala: answered with the lane certificate, the handshake refused without one. The server is localai-to-qdrant's Qdrant. Native lane only: neither the docker lane's compose nor re-init passes RE_SNAPSHOT_STORE to an engine; a lane that does is added here, with its probe.",
+      "note": "Only with RE_SNAPSHOT_STORE=qdrant:<url>, which is never a default. https only: an http: URL leaves the store off (SURFACE_SPEC \"The Qdrant store\"). The engines call it as an internal peer: TLS 1.3 and the profile's suites alone, the lane CA alone, and the engine's lane certificate. Verified by hand 2026-11-27 against Qdrant v1.20.0 with client-certificate verification, on C++, LSP and Scala: answered with the lane certificate, the handshake refused without one. The server is localai-to-qdrant's Qdrant. Native lane only: neither the docker lane's compose nor re-init passes RE_SNAPSHOT_STORE to an engine; a lane that does is added here, with its probe. Since RealityEngine_CI#1062 (2026-12-15) the listener is Qdrant's OpenSSL front: Qdrant listens only on loopback inside the front's network namespace, and the front (nginx, localAIStack config/qdrant-front.conf, vendored as release/config/qdrant-front.conf) serves 6333 and 6334 at the full profile with mTLS, signature list included. Verified by hand 2026-12-15 on the localAIStack lane overlay and on a generated release install: TLS 1.3, X25519MLKEM768, the library's ten schemes requested; TLS 1.2, TLS_AES_128_GCM_SHA256 and no client certificate refused; REST and gRPC answered through the front; Qdrant's own port unreachable from the network; the front recovers when either container restarts. The hop behind the front is qdrant-front-to-qdrant.",
       "deficiency": {
         "accepted": "owner, 2026-11-27 (RealityEngine_CI#900), on the terms of localai-to-qdrant",
-        "what": "Qdrant v1.20 (rustls) cannot be restricted: with client-certificate verification on it still accepts TLS 1.2 and TLS_AES_128_GCM_SHA256 and offers no post-quantum group, so the server side can never be verified compliant.",
+        "what": "Qdrant v1.20 (rustls) cannot be restricted: with client-certificate verification on it still accepts TLS 1.2 and TLS_AES_128_GCM_SHA256 and offers no post-quantum group, so the server side can never be verified compliant. The records below predate the front. The deficiency stands until the probe stage (#728) records the front on every lane; then it is removed and the link is compliant.",
         "compensation": "Every client of this Qdrant, the engines here and localai-api, offers TLS 1.3 and the profile's suites alone, so the connection always meets the profile and cannot be downgraded; mTLS is required; the host ports bind 127.0.0.1 only.",
-        "remedy": "A Qdrant setting that restricts protocol versions and suites; then this deficiency is removed.",
+        "remedy": "The probe stage records qdrant-front on every lane (RealityEngine_CI#1062 put it in front); then this deficiency is removed. Qdrant's own listener stays qdrant-front-to-qdrant's.",
         "allows": {
           "status": "tls"
         },
@@ -2116,6 +2116,36 @@
       }
     },
     {
+      "id": "qdrant-front-to-qdrant",
+      "from": "Qdrant's OpenSSL front (nginx, Qdrant joins its network namespace)",
+      "to": "Qdrant on the namespace's loopback (127.0.0.1:6343 REST, 6344 gRPC)",
+      "protocol": "HTTPS",
+      "lanes": [
+        "native",
+        "docker",
+        "release"
+      ],
+      "owner": "localAIStack",
+      "issue": "RealityEngine_CI#1062",
+      "status": "tls",
+      "mtls": false,
+      "note": "Qdrant serves TLS with rustls, which cannot be restricted, so on the lane it listens only on the loopback of qdrant-front's network namespace and the front serves its ports at the profile (localAIStack docker-compose.tls.yml and config/qdrant-front.conf; release/init/reinit.py localai_tls_services). Qdrant joins the front rather than the reverse: a joiner rejoins on its own restart, while an owner's restart strands the joiner. On this hop the front offers only the profile's suites and signature list and presents Qdrant's own certificate, which Qdrant requires (verified by hand 2026-12-15; not recorded as mTLS until the probe records it).",
+      "deficiency": {
+        "accepted": "owner, 2026-11-08 (RealityEngine_CI#668, localAIStack#172), on the terms of localai-to-qdrant; narrowed to this hop 2026-12-15 (RealityEngine_CI#1062)",
+        "what": "Qdrant v1.20 (rustls) cannot be restricted: its own listener also accepts TLS 1.2 and TLS_AES_128_GCM_SHA256, offers no post-quantum group and requests rustls's own nine signature schemes (all within the library's list, ECDSA+SHA512 missing).",
+        "compensation": "Reachable only inside the front's network namespace (127.0.0.1), and only by the front, which offers the profile's suites and signature list alone and verifies Qdrant against the lane CA; every caller of the front presents a lane client certificate.",
+        "remedy": "A Qdrant setting that restricts protocol versions, suites and signature schemes; then Qdrant serves its ports itself and the front is removed.",
+        "allows": {
+          "status": "tls",
+          "mtls": false
+        },
+        "probeAccepts": [
+          "TLS 1.2 accepted",
+          "a suite outside the profile accepted"
+        ]
+      }
+    },
+    {
       "id": "localai-to-redis",
       "from": "localai-api",
       "to": "Redis",
@@ -2129,7 +2159,7 @@
       "issue": "localAIStack#172",
       "status": "compliant",
       "mtls": true,
-      "note": "Verified by hand 2026-11-08 under the localAIStack lane overlay (localAIStack#174, throwaway lane CA): rediss://, Redis restricted to TLS 1.3 and the profile's suites with tls-auth-clients yes; TLS 1.2, AES-128, no client certificate and plaintext refused. The Alpine build has no PQ group (X25519 fallback).",
+      "note": "Verified by hand 2026-11-08 under the localAIStack lane overlay (localAIStack#174, throwaway lane CA): rediss://, Redis restricted to TLS 1.3 and the profile's suites with tls-auth-clients yes; TLS 1.2, AES-128, no client certificate and plaintext refused. The Alpine build has no PQ group (X25519 fallback). The TLS signature list is the lifecycle library's (owner, 2026-12-14): Redis has no setting for it, so it reads localAIStack config/openssl-profile.cnf (release/config/openssl-profile.cnf in a release install) through OPENSSL_CONF. Verified 2026-12-15 on the localAIStack overlay and a generated release install: Redis requests exactly the list (OpenSSL's 20-scheme default without it; RealityEngine_CI#1062).",
       "probe": {
         "release": {
           "profileId": "re-transport-2026.11",
@@ -2324,7 +2354,7 @@
       "issue": "localOpenClawStack#92",
       "status": "compliant",
       "mtls": false,
-      "note": "Verified by hand 2026-11-08 against OpenClaw 2026.10.8 with a throwaway lane CA (localOpenClawStack#93): the native gateway serves HTTPS/WSS with the lane certificate; TLS 1.3, X25519MLKEM768, TLS_AES_256_GCM_SHA384; AES-128, P-256, TLS 1.2 and plaintext refused. The PEs record wss://127.0.0.1:18789 on the lane; the ACP adapter (scripts/openclaw-acp-adapter.mjs) still has to move to the lane CA. Not `compliant` until the probe (#728) records it. Live 2026-11-08 (run tls-lane-20261108c, RE_TLS=on, native universe with OpenClaw on): verify-deployment.sh passed on the lane (TLS health, token 401, 0-critical security audit, agents read from all three engines over mTLS); the listener negotiated X25519MLKEM768 + AES-256-GCM and refused TLS 1.2, AES-128, P-256 and plaintext.",
+      "note": "Verified by hand 2026-11-08 against OpenClaw 2026.10.8 with a throwaway lane CA (localOpenClawStack#93): the native gateway serves HTTPS/WSS with the lane certificate; TLS 1.3, X25519MLKEM768, TLS_AES_256_GCM_SHA384; AES-128, P-256, TLS 1.2 and plaintext refused. The PEs record wss://127.0.0.1:18789 on the lane; the ACP adapter (scripts/openclaw-acp-adapter.mjs) still has to move to the lane CA. Not `compliant` until the probe (#728) records it. Live 2026-11-08 (run tls-lane-20261108c, RE_TLS=on, native universe with OpenClaw on): verify-deployment.sh passed on the lane (TLS health, token 401, 0-critical security audit, agents read from all three engines over mTLS); the listener negotiated X25519MLKEM768 + AES-256-GCM and refused TLS 1.2, AES-128, P-256 and plaintext. The TLS signature list is the lifecycle library's (owner, 2026-12-14): Node has no default to set, so native-gateway-run.sh points OPENSSL_CONF at localOpenClawStack scripts/lib/openssl-profile.cnf with the lane on: the gateway's server and its clients use exactly that list (scripts/test-lane-tls.sh: requested list, offered list, and OpenSSL's default without it; RealityEngine_CI#1062).",
       "deficiency": {
         "accepted": "owner, 2026-11-08 (RealityEngine_CI#668, localOpenClawStack#92)",
         "what": "OpenClaw 2026.10.8's gateway TLS server cannot require client certificates (no requestCert; gateway.tls.caPath is a trust chain only), so its inbound links are TLS 1.3 without mTLS.",
@@ -2408,7 +2438,7 @@
       "issue": "localOpenClawStack#92",
       "status": "compliant",
       "mtls": false,
-      "note": "Open WebUI is not on the dev lanes' TLS (owner, 2026-11-08). In a release install with TLS on it reaches the gateway at https://host.docker.internal:18789, trusting the install CA (RealityEngine_CI#729); the gateway cannot require a client certificate (pe-to-openclaw's deficiency). The browser sidecar is reached by the gateway, not the other way round (openclaw-to-browser-cdp).",
+      "note": "Open WebUI is not on the dev lanes' TLS (owner, 2026-11-08). In a release install with TLS on it reaches the gateway at https://host.docker.internal:18789, trusting the install CA (RealityEngine_CI#729); the gateway cannot require a client certificate (pe-to-openclaw's deficiency). The browser sidecar is reached by the gateway, not the other way round (openclaw-to-browser-cdp). The TLS signature list is the lifecycle library's (owner, 2026-12-14): Node has no default to set, so native-gateway-run.sh points OPENSSL_CONF at localOpenClawStack scripts/lib/openssl-profile.cnf with the lane on: the gateway's server and its clients use exactly that list (scripts/test-lane-tls.sh: requested list, offered list, and OpenSSL's default without it; RealityEngine_CI#1062).",
       "deficiency": {
         "accepted": "owner, 2026-11-08 (RealityEngine_CI#668, localOpenClawStack#92); release lane 2026-11-12 (#729)",
         "what": "The OpenClaw gateway serves TLS 1.3 without client certificates (no requestCert in OpenClaw), so Open WebUI's calls to it are server TLS only.",
@@ -2747,7 +2777,7 @@
       "issue": "OpenCommons-Health---Personal-Information-Management#86",
       "status": "compliant",
       "mtls": false,
-      "note": "PIM's own CSS (docker-compose.host-local.yml / docker-compose.yml, not the asset-storage one) serves TLS 1.3 itself through config/css-https.json and the docker-compose*.tls.yml overlays, with the profile's suites. PIM verifies it against the install CA and presents its own lane certificate (src/laneTls.ts covers both fetch and node:https). Not `compliant` until the probe (#728) records it. A release install carries it too: PIM and its CSS (127.0.0.1:8090, :13000) (2026-11-12).",
+      "note": "PIM's own CSS (docker-compose.host-local.yml / docker-compose.yml, not the asset-storage one) serves TLS 1.3 itself through config/css-https.json and the docker-compose*.tls.yml overlays, with the profile's suites. PIM verifies it against the install CA and presents its own lane certificate (src/laneTls.ts covers both fetch and node:https). Not `compliant` until the probe (#728) records it. A release install carries it too: PIM and its CSS (127.0.0.1:8090, :13000) (2026-11-12). The TLS signature list is the lifecycle library's (owner, 2026-12-14): CSS has no setting for it, so the server reads it from an OpenSSL config through OPENSSL_CONF (PIM config/openssl-profile.cnf, read by the CSS and the bootstrap; release/config/openssl-profile.cnf in a release install; RealityEngine_CI#1062). Verified 2026-12-15 against solidproject/community-server:7.3.1 with an Ed448 certificate: a client offering only ed448 is served without the config and refused with it.",
       "deficiency": {
         "accepted": "owner, 2026-11-09 (RealityEngine_CI#668)",
         "what": "The Solid Community Server does not verify client certificates, so this link is TLS 1.3 without mTLS.",
@@ -2908,7 +2938,7 @@
       "issue": "localAssetStorageStack#15",
       "status": "compliant",
       "mtls": false,
-      "note": "Verified by hand 2026-11-07 against the running stack (localAssetStorageStack#16): TLS 1.3, TLS_AES_256_GCM_SHA384, X25519MLKEM768 negotiated, certificate verifies by name; TLS 1.2 refused; plaintext answered with 0 bytes. Not `compliant` until the probe (#728) records it.sh --assets starts the stack in multi-engine mode only. Every lane listed is in scope (owner, 2026-11-12: nothing is removed from the inventory); a lane without a probe record has the link not yet deployed or not yet probed there.",
+      "note": "Verified by hand 2026-11-07 against the running stack (localAssetStorageStack#16): TLS 1.3, TLS_AES_256_GCM_SHA384, X25519MLKEM768 negotiated, certificate verifies by name; TLS 1.2 refused; plaintext answered with 0 bytes. Not `compliant` until the probe (#728) records it.sh --assets starts the stack in multi-engine mode only. Every lane listed is in scope (owner, 2026-11-12: nothing is removed from the inventory); a lane without a probe record has the link not yet deployed or not yet probed there. The TLS signature list is the lifecycle library's (owner, 2026-12-14): CSS has no setting for it, so the server reads it from an OpenSSL config through OPENSSL_CONF (localAssetStorageStack css/openssl-profile.cnf; release/config/openssl-profile.cnf in a release install; RealityEngine_CI#1062). Verified 2026-12-15 against solidproject/community-server:7.3.1 with an Ed448 certificate: a client offering only ed448 is served without the config and refused with it.",
       "probe": {
         "native": {
           "profileId": "re-transport-2026.11",
@@ -2983,7 +3013,7 @@
       "issue": "localAssetStorageStack#15",
       "status": "compliant",
       "mtls": false,
-      "note": "Verified by hand 2026-11-07 against the running stack (localAssetStorageStack#16): TLS 1.3, TLS_AES_256_GCM_SHA384, X25519MLKEM768 negotiated, certificate verifies by name; TLS 1.2 refused; plaintext answered with 0 bytes. Not `compliant` until the probe (#728) records it. lifecycle verifies against the install CA, and is refused without it.sh --assets starts the stack in multi-engine mode only. Every lane listed is in scope (owner, 2026-11-12: nothing is removed from the inventory); a lane without a probe record has the link not yet deployed or not yet probed there.",
+      "note": "Verified by hand 2026-11-07 against the running stack (localAssetStorageStack#16): TLS 1.3, TLS_AES_256_GCM_SHA384, X25519MLKEM768 negotiated, certificate verifies by name; TLS 1.2 refused; plaintext answered with 0 bytes. Not `compliant` until the probe (#728) records it. lifecycle verifies against the install CA, and is refused without it.sh --assets starts the stack in multi-engine mode only. Every lane listed is in scope (owner, 2026-11-12: nothing is removed from the inventory); a lane without a probe record has the link not yet deployed or not yet probed there. The TLS signature list is the lifecycle library's (owner, 2026-12-14): CSS has no setting for it, so the server reads it from an OpenSSL config through OPENSSL_CONF (localAssetStorageStack css/openssl-profile.cnf; release/config/openssl-profile.cnf in a release install; RealityEngine_CI#1062). Verified 2026-12-15 against solidproject/community-server:7.3.1 with an Ed448 certificate: a client offering only ed448 is served without the config and refused with it. The lifecycle's own calls offer exactly that list through an undici dispatcher (localAssetStorageStack#58).",
       "deficiency": {
         "accepted": "owner, 2026-11-07 (RealityEngine_CI#668)",
         "what": "The Solid Community Server does not verify client certificates, so this link is TLS 1.3 without mTLS.",

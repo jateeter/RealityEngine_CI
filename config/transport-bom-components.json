@@ -440,7 +440,40 @@
       "links": [
         "localai-to-qdrant",
         "bridge-metrics-to-services",
-        "re-to-qdrant-snapshots"
+        "re-to-qdrant-snapshots",
+        "qdrant-front-to-qdrant"
+      ]
+    },
+    {
+      "id": "qdrant-front",
+      "name": "Qdrant's OpenSSL front (nginx)",
+      "kind": "proxy",
+      "repo": "localAIStack",
+      "lanes": {
+        "native": {
+          "compose": "localAIStack/docker-compose.tls.yml",
+          "services": [
+            "qdrant-front"
+          ]
+        },
+        "docker": {
+          "compose": "localAIStack/docker-compose.tls.yml",
+          "services": [
+            "qdrant-front"
+          ]
+        },
+        "release": {
+          "source": "RealityEngine_CI",
+          "artifacts": [
+            "release/init/reinit.py localai_tls_services (tls-proxy's image)"
+          ]
+        }
+      },
+      "links": [
+        "localai-to-qdrant",
+        "re-to-qdrant-snapshots",
+        "bridge-metrics-to-services",
+        "qdrant-front-to-qdrant"
       ]
     },
     {
