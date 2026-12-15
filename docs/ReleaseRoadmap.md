@@ -1076,27 +1076,35 @@ kept as it stood.
     are filed.
   - Still to rule: whether #611's stale-detection script stays in scope.
 
-**`release-v0.0.3` task table** (2026-12-02). Order and exit conditions:
+**`release-v0.0.3` task table** (updated 2026-12-15; first written
+2026-12-02). Order and exit conditions:
 [`V0_0_3_GAP_REVIEW.md`](V0_0_3_GAP_REVIEW.md) § 5. An item is done on
 evidence, not on a merge.
 
+Rust and Go became voters on 2026-12-09 (#839), so quorum is 5-of-5 and the
+TypeScript PE is the only follower. Where V2 says "followers", read it as the
+2026-12-02 framing.
+
 | ID | Task | Tracking | Phase | Status |
 |---|---|---|---|---|
-| V1 | Scope rulings and milestone cleanup | #952 | 0 | in progress: four rulings recorded 2026-12-02; on-hold items open |
-| V2 | Followers block the release: verdict, exit status, `release-manifest.py` refusal, tests | #842 | 1 | gate landed (`lib/follower_gate.py`, `regression-test.sh`, `release-manifest.py`); awaiting full green run |
-| V3 | Voter defects repeated on all three engines | #674, #691, #692, #693, #697 and their engine issues | 1 | open |
-| V4 | Memory under autopush and full-corpus load | CPP#204, Scala#222, LSP#191 | 1 | open |
-| V5 | Install, uninstall and rollback deficiencies of v0.0.2 | #810, #817, #819, #825–#831, #834, #835 | 1 | open |
-| V6 | Go follower: surface, conformance validation, packaging | Go#2, #9, #14; #838 | 1 | open |
-| V7 | Rust follower: the three remaining surface rows, load baseline | Rust#81, #14 | 1 | open: K-lines and snapshots done |
-| V8 | A2A specification and kit frozen: K1–K3, K7, K8 (with the Guardian), K12, `acs-a2a` | #841, #928 | 2 | frozen (`re-a2a-v0.1`); `conformance/a2a/` + `scripts/regression-acs-a2a.py` landed |
-| V9 | A2A framework in every PE: K4–K11, voters then followers and the TypeScript PE | `docs/A2A_PHASE3_HANDOFF.md` | 3 | K2/K7/K8 + `CI#929` verdict signing landed across all 6 PEs (`CPP#244`, `LSP#239`, `Scala#257`, `Manager#404`, `GO#61`, `Rust#105`) and `acs-a2a` (`G9`) wired in CI; outbound K4/K5/K6/K9/K10 and live `localLangChainStack` remain |
-| V10 | localLangChainStack in the suite; OpenClaw migration (L1, L2, K14) | #847, localLangChainStack#2–#6, #8, #16 | 3 | `localLangChainStack#6` landed (`re-a2a-v0.1` K3); focus set, build control, `release/images.json`, `startUniverse.sh --langchain`, `stopUniverse.sh`, and `acs-a2a --integrations-config` wired; `localLangChainStack#8` TLS, release compose/`re-init`, and L2 OpenClaw issue disposition remain |
-| V11 | Asset workflow and IFRS chain | #715, Machines#240, #229, #231, localAI#160–#163, lass#8, lass#37 | 4 | open |
-| V12 | Transport: release gate on the shared PKI; remaining links | #729, #730, #668, #854 | 4 | open: #728 and #732 closed 2026-12-02 |
-| V13 | Parity discrepancies and full-corpus drift | #677, #678, #686 | 4 | open: #678 and #677 ruled 2026-12-02, PRs open (#955, #956 and the engine PRs); #686 open |
-| V14 | Remaining leftovers | gap review § 4 | 4 | open |
-| V15 | Certifying run with followers blocking and `acs-a2a` passing; cut and notes | — | 5 | open |
+| V1 | Scope rulings and milestone cleanup | #952 | 0 | close-out: the 2026-12-02 rulings are applied and the voter promotion (#839) is recorded; #611's scope is still to rule |
+| V2 | Followers block the release: verdict, exit status, `release-manifest.py` refusal, tests | #842 | 1 | close-out: the gate landed and now applies to the TypeScript PE only; #842 closes on the certifying run |
+| V3 | Voter defects repeated on all three engines | #674, #691, #692, #693, #697 and their engine issues | 1 | done: the C++, LSP and Scala issues are closed (CPP#180, #185–#188 and their LSP and Scala counterparts) |
+| V4 | Memory under autopush and full-corpus load | CPP#204, Scala#222, LSP#191 | 1 | in progress: Scala#222 and LSP#191 closed 2026-12-14; CPP#204 open |
+| V5 | Install, uninstall and rollback deficiencies of v0.0.2 | #810, #817, #819, #825–#831, #834, #835 | 1 | close-out: all closed 2026-12-07 (#1006, #1007) except #835 (hosted scala-1 health) |
+| V6 | Go: surface, conformance validation, packaging | Go#1, #2, #14, #68; #838 | 1 | blocked: `re-go` packaged on 5850/5851 (#838, closed 2026-12-13); in the 2026-12-15 release probe go-1 declares 25 test sources where the other voters declare 53 (GO#68 under #1024), and nine stages fail on it |
+| V7 | Rust: the three remaining surface rows, load baseline | Rust#2, #14, #81, #116; #1014 | 1 | in progress: passes every stage of the 2026-12-15 release probe; aws-lc-rs and X25519MLKEM768 landed (Rust#109, #110); the PQ re-probe #1014 is open |
+| V8 | A2A specification and kit frozen: K1–K3, K7, K8 (with the Guardian), K12, `acs-a2a` | #841, #928 | 2 | done: frozen (`re-a2a-v0.1`); `conformance/a2a/` and `scripts/regression-acs-a2a.py` landed |
+| V9 | A2A framework in every PE: K4–K11 | `docs/A2A_PHASE3_HANDOFF.md`; #841, #850, #928, #934 | 3 | close-out: K2–K11 landed in all six PEs 2026-12-07 (CPP#243, LSP#238, Scala#256, Rust#104, GO#60, Manager#403); ACS #929–#933 closed; `acs-a2a` passes 5-of-5 in the release probe; #841, #850 and the Guardian epic #928 close on evidence |
+| V10 | localLangChainStack in the suite; OpenClaw migration (L1, L2, K14) | #847 | 3 | close-out: the localLangChainStack and localOpenClawStack milestones are closed (13/13, 9/9); OpenClaw is optional on the host (#1036), but the release probe's service inventory still requires it |
+| V11 | Asset workflow and IFRS chain | #715, Machines#229, #231, #240, localAI#160–#163 | 4 | in progress: asset-workflow and the asset chain pass in the release probe; lass#8 ruled (review rules live in `RealityEngine_Machines/domains/review-rules/`, 2026-12-14) and closed with lass#37, lass#54 and #1056 |
+| V12 | Transport: release gate on the shared PKI; remaining links | #668, #730, #854, #1037, #1039 | 4 | in progress: #729 closed 2026-12-13; the mTLS signature list is on every suite endpoint (#1059, #1062); the transport probe passes |
+| V13 | Parity discrepancies and full-corpus drift | #1024, #1025 | 4 | in progress: #677, #678, #681 and #686 closed; the corpus resolution contract #1024 is open in every engine (CPP#247, LSP#242, Scala#261, Rust#116, GO#68) |
+| V14 | Remaining leftovers | gap review § 4 | 4 | open: about 40 issues (Machines 12, C++ 10, localAI 6, LSP 5, Scala 3, CI 8 more), each to be done or ruled into `release-v0.0.4` |
+| V15 | Certifying run with `acs-a2a` passing; cut and notes | #1073 | 5 | blocked: the release probe `probe-release-20261215b` failed 11 of 31 stages: nine on go-1 (V6), snapshots and sandbox on the release-lane PKI (#1073), and service inventory on OpenClaw readiness (V10); the deployment suite did not run |
+
+**Milestone totals** (2026-12-15): 74 open and 180 closed across 13
+repositories, against 129 open and 44 closed on 2026-11-27.
 
 **Carried from the `release-v0.0.1` task table** (2026-12-02). The table above
 it is kept as it stood.
