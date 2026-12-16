@@ -652,19 +652,19 @@
   "scope": "corpus:standard-deployment-plus-ring",
   "stimulus": {
     "armed": {
-      "cpp-1": 33,
-      "go-1": 33,
-      "lsp-1": 33,
-      "rust-1": 33,
-      "scala-1": 33
+      "cpp-1": 14,
+      "go-1": 14,
+      "lsp-1": 14,
+      "rust-1": 14,
+      "scala-1": 14
     },
     "completionPoint": "GET /api/engine/steps/:n/pair (RealityEngine_CI#375)",
     "internedSources": {
-      "cpp-1": 33,
-      "go-1": 33,
-      "lsp-1": 33,
-      "rust-1": 33,
-      "scala-1": 33
+      "cpp-1": 14,
+      "go-1": 14,
+      "lsp-1": 14,
+      "rust-1": 14,
+      "scala-1": 14
     },
     "isolated": true,
     "model": "corpus-interned test sources (composed ISRESeed)",

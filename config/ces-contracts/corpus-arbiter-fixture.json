@@ -235,19 +235,19 @@
   "scope": "corpus:arbiter-fixture",
   "stimulus": {
     "armed": {
-      "cpp-1": 26,
-      "go-1": 26,
-      "lsp-1": 26,
-      "rust-1": 26,
-      "scala-1": 26
+      "cpp-1": 7,
+      "go-1": 7,
+      "lsp-1": 7,
+      "rust-1": 7,
+      "scala-1": 7
     },
     "completionPoint": "GET /api/engine/steps/:n/pair (RealityEngine_CI#375)",
     "internedSources": {
-      "cpp-1": 26,
-      "go-1": 26,
-      "lsp-1": 26,
-      "rust-1": 26,
-      "scala-1": 26
+      "cpp-1": 7,
+      "go-1": 7,
+      "lsp-1": 7,
+      "rust-1": 7,
+      "scala-1": 7
     },
     "isolated": true,
     "model": "corpus-interned test sources (composed ISRESeed)",
