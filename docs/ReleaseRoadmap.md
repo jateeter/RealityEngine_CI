@@ -1179,16 +1179,18 @@ it is kept as it stood.
 
 ## Proposed release-v0.0.4 research workstream — judgement bubbles and causal cones
 
-Owner-requested draft 0.3, 2026-12-16; scope and gates pending owner review.
+Owner-requested draft 0.4, 2026-12-16; scope and gates pending owner review.
 See [Judgement Bubbles and Causal Cones](JUDGEMENT_BUBBLES_CAUSAL_CONES.md)
 for the public narrative, per-deployment PE/RE design framework and the
 JB-01–JB-08 development plan.
 
 Proposed core: per-deployment historical K-line cone reconstruction,
 decision provenance and life-safety/fail-safe gate evidence, synthetic advisory
-experiments and a fleet-scale read-only Universe view (Manager #393, grouped
-inventory and historical inspector), with separately reviewed operational
-handoff to existing K-lines and Settings controls (two draft mock-ups).
+experiments and a fleet-scale read-only Universe directed mesh (Manager #393,
+instance corpus graph, historical causal and judgement overlays, semantic zoom
+and detailed inspector), with alternate grouped inventory and separately
+reviewed operational handoff to existing K-lines and Settings controls (three
+mock-ups).
 Reuse the existing governance and K-line surfaces; align with CI #1076–1078.
 JB-05 (conserved exposure/staging) is a conditional research increment
 requiring an approved policy and invariant/fault-injection evidence. The
