@@ -1179,21 +1179,25 @@ it is kept as it stood.
 
 ## Proposed release-v0.0.4 research workstream — judgement bubbles and causal cones
 
-Owner-requested draft, 2026-12-16; scope and gates pending owner review.
+Owner-requested draft 0.2, 2026-12-16; scope and gates pending owner review.
 See [Judgement Bubbles and Causal Cones](JUDGEMENT_BUBBLES_CAUSAL_CONES.md)
 for the public narrative, per-deployment PE/RE design framework and the
 JB-01–JB-08 development plan.
 
-Proposed core: per-deployment context and causal evidence reconstruction,
-decision provenance, bounded advisory experiments and a read-only Manager
-view. JB-05 (conserved exposure/staging) is a conditional research increment
+Proposed core: per-deployment historical K-line cone reconstruction,
+decision provenance and life-safety/fail-safe gate evidence, synthetic advisory
+experiments and a read-only Universe view (Manager #393, with draft mock-up).
+Reuse the existing governance and K-line surfaces; align with CI #1076–1078. JB-05 (conserved exposure/staging) is a conditional research increment
 requiring an approved policy and invariant/fault-injection evidence. The
 proposal does not assert deployed enforcement, domain admission or release
 certification, and does not change the existing v0.0.3 or v0.0.4 obligations.
 
-All work packages are open. Begin JB-01 baseline inventory before behavioral
-or normative changes. Following owner review, link issues and milestone
-tracking here or in the linked plan; acceptance remains evidence, not merge.
+All work packages are open. Before v0.0.3 ships, restrict this proposal to
+JB-01 read-only inventory and documentation; existing issues retain their
+release scope. The draft identifies carry-in gates G0–G3 for quorum/corpus,
+K-line traces/sandbox, governance/admission and secure release lanes. No new
+behavior before the v0.0.3 cut and owner review. Acceptance remains evidence,
+not merge.
 
 ## Mapping from R01–R15
 
