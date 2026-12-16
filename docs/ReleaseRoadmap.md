@@ -1177,6 +1177,33 @@ it is kept as it stood.
 - localHealthkitBridge#40 (silence watchdog).
 - localAIStack#113 (Lang* docs).
 
+## Proposed release-v0.0.4 research workstream — judgement bubbles and causal cones
+
+Owner-requested draft 0.4, 2026-12-16; scope and gates pending owner review.
+See [Judgement Bubbles and Causal Cones](JUDGEMENT_BUBBLES_CAUSAL_CONES.md)
+for the public narrative, per-deployment PE/RE design framework and the
+JB-01–JB-08 development plan.
+
+Proposed core: per-deployment historical K-line cone reconstruction,
+decision provenance and life-safety/fail-safe gate evidence, synthetic advisory
+experiments and a fleet-scale read-only Universe directed mesh (Manager #393,
+instance corpus graph, historical causal and judgement overlays, semantic zoom
+and detailed inspector), with alternate grouped inventory and separately
+reviewed operational handoff to existing K-lines and Settings controls (three
+mock-ups).
+Reuse the existing governance and K-line surfaces; align with CI #1076–1078.
+JB-05 (conserved exposure/staging) is a conditional research increment
+requiring an approved policy and invariant/fault-injection evidence. The
+proposal does not assert deployed enforcement, domain admission or release
+certification, and does not change the existing v0.0.3 or v0.0.4 obligations.
+
+All work packages are open. Before v0.0.3 ships, restrict this proposal to
+JB-01 read-only inventory and documentation; existing issues retain their
+release scope. The draft identifies carry-in gates G0–G3 for quorum/corpus,
+K-line traces/sandbox, governance/admission and secure release lanes. No new
+behavior before the v0.0.3 cut and owner review. Acceptance remains evidence,
+not merge.
+
 ## Mapping from R01–R15
 
 | Draft task (PR #560) | Here |
