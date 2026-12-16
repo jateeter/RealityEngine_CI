@@ -1177,6 +1177,24 @@ it is kept as it stood.
 - localHealthkitBridge#40 (silence watchdog).
 - localAIStack#113 (Lang* docs).
 
+## Proposed release-v0.0.4 research workstream — judgement bubbles and causal cones
+
+Owner-requested draft, 2026-12-16; scope and gates pending owner review.
+See [Judgement Bubbles and Causal Cones](JUDGEMENT_BUBBLES_CAUSAL_CONES.md)
+for the public narrative, per-deployment PE/RE design framework and the
+JB-01–JB-08 development plan.
+
+Proposed core: per-deployment context and causal evidence reconstruction,
+decision provenance, bounded advisory experiments and a read-only Manager
+view. JB-05 (conserved exposure/staging) is a conditional research increment
+requiring an approved policy and invariant/fault-injection evidence. The
+proposal does not assert deployed enforcement, domain admission or release
+certification, and does not change the existing v0.0.3 or v0.0.4 obligations.
+
+All work packages are open. Begin JB-01 baseline inventory before behavioral
+or normative changes. Following owner review, link issues and milestone
+tracking here or in the linked plan; acceptance remains evidence, not merge.
+
 ## Mapping from R01–R15
 
 | Draft task (PR #560) | Here |
