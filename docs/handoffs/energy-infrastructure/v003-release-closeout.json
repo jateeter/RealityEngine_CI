@@ -1,0 +1,290 @@
+{
+  "kind": "ENERGY_V003_SCOPED_RELEASE_BOOKKEEPING_NOT_DOMAIN_ADMISSION",
+  "trackingIssue": "https://github.com/jateeter/RealityEngine_CI/issues/1087",
+  "authority": "Owner request: do the remaining release bookkeeping and close the energy-infrastructure V0.0.3 work, keeping V0.0.4 deferred.",
+  "machinesReconciliationMerge": "da7a199c301fda26e6d33d8baae2ebe7bebce0e9",
+  "scope": "FACTORY_BASELINE_AND_ACCEPTED_NOMINAL_WORKFLOW_PROOF",
+  "milestoneAssignmentsVerified": [
+    {
+      "number": 264,
+      "title": "[energyInfrastructure] Simulation-based domain acceptance and operational readiness",
+      "state": "OPEN",
+      "milestone": {
+        "number": 2,
+        "title": "release-v0.0.4",
+        "description": "Work after release-v0.0.3. Created 2026-12-02 for energyInfrastructure (owner ruling, RealityEngine_CI#952).",
+        "dueOn": null
+      }
+    },
+    {
+      "number": 265,
+      "title": "[energyInfrastructure][EI01] Publish the specification baseline and issue traceability",
+      "state": "CLOSED",
+      "milestone": {
+        "number": 1,
+        "title": "release-v0.0.3",
+        "description": "Work targeted at V0.0.3, held until after the V0.0.2 RC5 clean-install test",
+        "dueOn": null
+      }
+    },
+    {
+      "number": 266,
+      "title": "[energyInfrastructure][EI02] Resolve canonical identity and 187 inherited machine dispositions",
+      "state": "CLOSED",
+      "milestone": {
+        "number": 1,
+        "title": "release-v0.0.3",
+        "description": "Work targeted at V0.0.3, held until after the V0.0.2 RC5 clean-install test",
+        "dueOn": null
+      }
+    },
+    {
+      "number": 267,
+      "title": "[energyInfrastructure][EI03] Define generic reference microgrids and accountable authorities",
+      "state": "CLOSED",
+      "milestone": {
+        "number": 1,
+        "title": "release-v0.0.3",
+        "description": "Work targeted at V0.0.3, held until after the V0.0.2 RC5 clean-install test",
+        "dueOn": null
+      }
+    },
+    {
+      "number": 268,
+      "title": "[energyInfrastructure][EI04] Build the standards-derived asset catalog and template library",
+      "state": "OPEN",
+      "milestone": {
+        "number": 2,
+        "title": "release-v0.0.4",
+        "description": "Work after release-v0.0.3. Created 2026-12-02 for energyInfrastructure (owner ruling, RealityEngine_CI#952).",
+        "dueOn": null
+      }
+    },
+    {
+      "number": 269,
+      "title": "[energyInfrastructure][EI05] Freeze interoperability profiles and implementation selections",
+      "state": "OPEN",
+      "milestone": {
+        "number": 2,
+        "title": "release-v0.0.4",
+        "description": "Work after release-v0.0.3. Created 2026-12-02 for energyInfrastructure (owner ruling, RealityEngine_CI#952).",
+        "dueOn": null
+      }
+    },
+    {
+      "number": 270,
+      "title": "[energyInfrastructure][EI06] Define simulation safety envelopes and operating lifecycle",
+      "state": "OPEN",
+      "milestone": {
+        "number": 2,
+        "title": "release-v0.0.4",
+        "description": "Work after release-v0.0.3. Created 2026-12-02 for energyInfrastructure (owner ruling, RealityEngine_CI#952).",
+        "dueOn": null
+      }
+    },
+    {
+      "number": 271,
+      "title": "[energyInfrastructure][EI07] Specify security architecture and dynamic threat assessment",
+      "state": "OPEN",
+      "milestone": {
+        "number": 2,
+        "title": "release-v0.0.4",
+        "description": "Work after release-v0.0.3. Created 2026-12-02 for energyInfrastructure (owner ruling, RealityEngine_CI#952).",
+        "dueOn": null
+      }
+    },
+    {
+      "number": 272,
+      "title": "[energyInfrastructure][EI08] Author candidate machines and composition contracts",
+      "state": "OPEN",
+      "milestone": {
+        "number": 2,
+        "title": "release-v0.0.4",
+        "description": "Work after release-v0.0.3. Created 2026-12-02 for energyInfrastructure (owner ruling, RealityEngine_CI#952).",
+        "dueOn": null
+      }
+    },
+    {
+      "number": 273,
+      "title": "[energyInfrastructure][EI09] Implement adapters and trusted observation normalization",
+      "state": "OPEN",
+      "milestone": {
+        "number": 2,
+        "title": "release-v0.0.4",
+        "description": "Work after release-v0.0.3. Created 2026-12-02 for energyInfrastructure (owner ruling, RealityEngine_CI#952).",
+        "dueOn": null
+      }
+    },
+    {
+      "number": 274,
+      "title": "[energyInfrastructure][EI10] Enforce deterministic command authorization and feasibility",
+      "state": "OPEN",
+      "milestone": {
+        "number": 2,
+        "title": "release-v0.0.4",
+        "description": "Work after release-v0.0.3. Created 2026-12-02 for energyInfrastructure (owner ruling, RealityEngine_CI#952).",
+        "dueOn": null
+      }
+    },
+    {
+      "number": 275,
+      "title": "[energyInfrastructure][EI11] Provide durable execution readback and recovery",
+      "state": "OPEN",
+      "milestone": {
+        "number": 2,
+        "title": "release-v0.0.4",
+        "description": "Work after release-v0.0.3. Created 2026-12-02 for energyInfrastructure (owner ruling, RealityEngine_CI#952).",
+        "dueOn": null
+      }
+    },
+    {
+      "number": 276,
+      "title": "[energyInfrastructure][EI12] Integrate scoped agents and qualified models",
+      "state": "OPEN",
+      "milestone": {
+        "number": 2,
+        "title": "release-v0.0.4",
+        "description": "Work after release-v0.0.3. Created 2026-12-02 for energyInfrastructure (owner ruling, RealityEngine_CI#952).",
+        "dueOn": null
+      }
+    },
+    {
+      "number": 277,
+      "title": "[energyInfrastructure][EI13] Implement governed RAG collection retrieval and evaluation",
+      "state": "OPEN",
+      "milestone": {
+        "number": 2,
+        "title": "release-v0.0.4",
+        "description": "Work after release-v0.0.3. Created 2026-12-02 for energyInfrastructure (owner ruling, RealityEngine_CI#952).",
+        "dueOn": null
+      }
+    },
+    {
+      "number": 278,
+      "title": "[energyInfrastructure][EI14] Implement carbon accounting and trajectory contracts",
+      "state": "OPEN",
+      "milestone": {
+        "number": 2,
+        "title": "release-v0.0.4",
+        "description": "Work after release-v0.0.3. Created 2026-12-02 for energyInfrastructure (owner ruling, RealityEngine_CI#952).",
+        "dueOn": null
+      }
+    },
+    {
+      "number": 279,
+      "title": "[energyInfrastructure][EI15] Qualify transport identities and software supply chains",
+      "state": "OPEN",
+      "milestone": {
+        "number": 2,
+        "title": "release-v0.0.4",
+        "description": "Work after release-v0.0.3. Created 2026-12-02 for energyInfrastructure (owner ruling, RealityEngine_CI#952).",
+        "dueOn": null
+      }
+    },
+    {
+      "number": 280,
+      "title": "[energyInfrastructure][EI16] Run integrated microgrid simulation acceptance",
+      "state": "OPEN",
+      "milestone": {
+        "number": 2,
+        "title": "release-v0.0.4",
+        "description": "Work after release-v0.0.3. Created 2026-12-02 for energyInfrastructure (owner ruling, RealityEngine_CI#952).",
+        "dueOn": null
+      }
+    },
+    {
+      "number": 281,
+      "title": "[energyInfrastructure][EI17] Run adversarial OT agent and model acceptance",
+      "state": "OPEN",
+      "milestone": {
+        "number": 2,
+        "title": "release-v0.0.4",
+        "description": "Work after release-v0.0.3. Created 2026-12-02 for energyInfrastructure (owner ruling, RealityEngine_CI#952).",
+        "dueOn": null
+      }
+    },
+    {
+      "number": 282,
+      "title": "[energyInfrastructure][EI18] Provide and verify every simulated required hardware component",
+      "state": "OPEN",
+      "milestone": {
+        "number": 2,
+        "title": "release-v0.0.4",
+        "description": "Work after release-v0.0.3. Created 2026-12-02 for energyInfrastructure (owner ruling, RealityEngine_CI#952).",
+        "dueOn": null
+      }
+    },
+    {
+      "number": 283,
+      "title": "[energyInfrastructure][EI19] Stage canonical candidate and sibling contract updates",
+      "state": "OPEN",
+      "milestone": {
+        "number": 2,
+        "title": "release-v0.0.4",
+        "description": "Work after release-v0.0.3. Created 2026-12-02 for energyInfrastructure (owner ruling, RealityEngine_CI#952).",
+        "dueOn": null
+      }
+    },
+    {
+      "number": 284,
+      "title": "[energyInfrastructure][EI20] Build genuine simulation-backed domain admission runner",
+      "state": "OPEN",
+      "milestone": {
+        "number": 2,
+        "title": "release-v0.0.4",
+        "description": "Work after release-v0.0.3. Created 2026-12-02 for energyInfrastructure (owner ruling, RealityEngine_CI#952).",
+        "dueOn": null
+      }
+    },
+    {
+      "number": 285,
+      "title": "[energyInfrastructure][EI21] Run official preparation and exact-source native regression",
+      "state": "OPEN",
+      "milestone": {
+        "number": 2,
+        "title": "release-v0.0.4",
+        "description": "Work after release-v0.0.3. Created 2026-12-02 for energyInfrastructure (owner ruling, RealityEngine_CI#952).",
+        "dueOn": null
+      }
+    },
+    {
+      "number": 286,
+      "title": "[energyInfrastructure][EI22] Finalize independently reviewed tested-head admission",
+      "state": "OPEN",
+      "milestone": {
+        "number": 2,
+        "title": "release-v0.0.4",
+        "description": "Work after release-v0.0.3. Created 2026-12-02 for energyInfrastructure (owner ruling, RealityEngine_CI#952).",
+        "dueOn": null
+      }
+    },
+    {
+      "number": 287,
+      "title": "[energyInfrastructure][EI23] Package immutable accepted software deployment",
+      "state": "OPEN",
+      "milestone": {
+        "number": 2,
+        "title": "release-v0.0.4",
+        "description": "Work after release-v0.0.3. Created 2026-12-02 for energyInfrastructure (owner ruling, RealityEngine_CI#952).",
+        "dueOn": null
+      }
+    },
+    {
+      "number": 288,
+      "title": "[energyInfrastructure][EI24] Demonstrate simulated commissioning recovery and requalification",
+      "state": "OPEN",
+      "milestone": {
+        "number": 2,
+        "title": "release-v0.0.4",
+        "description": "Work after release-v0.0.3. Created 2026-12-02 for energyInfrastructure (owner ruling, RealityEngine_CI#952).",
+        "dueOn": null
+      }
+    }
+  ],
+  "openEnergyIssuesOnV003": [],
+  "generalAcceptancePassesAdded": 0,
+  "domainAdmission": false,
+  "independentCertification": false,
+  "deployment": false,
+  "suiteReleaseDeclared": false
+}

@@ -1050,6 +1050,7 @@ kept as it stood.
     Manager#382–#388 are re-homed into K7/K8.
   - **energyInfrastructure is out.** Machines#264 and EI04–EI24 moved to
     Machines `release-v0.0.4`.
+    Energy-specific V0.0.3 bookkeeping is complete under [#1087](https://github.com/jateeter/RealityEngine_CI/issues/1087): [scoped release note and completed checklist](../releases/release-v0.0.3-energy-infrastructure.md). This retains the accepted nominal workflow proof without asserting domain admission or suite release.
   - **New OpenClaw/ACP work migrates to A2A or closes**
     (`OWASP_ACS_ROADMAP.md` A16):
     - #851 is closed: the A2A ingress handler (K5) behind the governance port

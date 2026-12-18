@@ -1,5 +1,7 @@
 # Energy Infrastructure integration handoff
 
+**Current release disposition:** [V0.0.3 energy closeout and completed checklist](../../../releases/release-v0.0.3-energy-infrastructure.md), tracked by CI #1087. Unfinished domain work remains V0.0.4. [Machines current status](https://github.com/jateeter/RealityEngine_Machines/blob/main/docs/handoffs/energy-infrastructure/CURRENT_STATUS.md) supersedes historical pending-run descriptions below; no full domain admission or suite release is asserted.
+
 This tracked directory owns durable CI-side energy integration findings. Domain engineering and condition decisions live in the [Machines handoff](https://github.com/jateeter/RealityEngine_Machines/blob/main/docs/handoffs/energy-infrastructure/README.md), not a local worktree. The workspace persistence rule is in [ENGINEERING_CONTRACT.md](../../ENGINEERING_CONTRACT.md).
 
 ## CI991 transport verification
@@ -14,7 +16,7 @@ This verifies transport inventory/BOM and bounded native integration, not full A
 
 Use repository-relative files or commit/permalink references when handing work to another machine. Runtime credentials, private PKI, raw grant-bearing histories and mutable service state require a separately authorized protected evidence store; an index or redaction is not the original evidence. Local caches/builds and retained worktrees are disposable execution locations, subject to owner retention/deletion authorization, not the only home for directives or findings.
 
-Current domain work is the Machines status: complete-path boundary/refusal evidence, recovery qualification and a reviewed complete-case runner with fresh execution. Do not treat the merged CI transport work as completion of those gates.
+Historical pending work at this handoff snapshot was complete-path boundary/refusal evidence, recovery qualification and a reviewed complete-case runner with fresh execution. Later nominal execution and owner acceptance are reconciled in the current status linked above. Do not treat the merged CI transport work as completion of those gates.
 
 ## Persistence-publication validation finding
 
