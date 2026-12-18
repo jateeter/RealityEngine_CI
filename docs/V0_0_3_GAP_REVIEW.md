@@ -59,6 +59,7 @@ application map is `/Users/johnt/workspace/GitHub/CLAUDE.md`.
 - **Item 2:** K14 stands, so Manager hosts no ACS orchestrator or endpoint.
   Manager#382–#388 are re-homed.
 - **Item 3:** energyInfrastructure moved to Machines `release-v0.0.4`.
+  The V0.0.3 energy bookkeeping is closed by [CI #1087](https://github.com/jateeter/RealityEngine_CI/issues/1087) and the [scoped release checklist](../releases/release-v0.0.3-energy-infrastructure.md); EI04–EI24 remain deferred. The original decision questions below are historical, not reopened scope requests.
 - **Item 4:** CI#851 closed, localOpenClawStack#108 moved to
   localLangChainStack#16, CI#592 closed.
 - **Item 5 (2026-12-02):**
