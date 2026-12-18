@@ -20,6 +20,9 @@ reports and obsolete fixed-vector notes have been removed.
 | [MVP_ROADMAP.md](MVP_ROADMAP.md) | Route from the baseline tag to a tagged MVP release, and current gate status. |
 | [ReleaseRoadmap.md](ReleaseRoadmap.md) | Release 0.01 / MVP task tracker: downloadable Docker images for a full deployment on macOS 26+, and every task to the tagged release. |
 | [V0_0_3_GAP_REVIEW.md](V0_0_3_GAP_REVIEW.md) | Working review of `release-v0.0.3`: what each scope item still needs, scope drift needing owner decisions, and a phased plan. Not the scope of record. |
+| [OWASP_ACS_ROADMAP.md](OWASP_ACS_ROADMAP.md) | Authoritative plan for OWASP Agentic Control System (ACS) governance and the A2A framework (K1–K14). |
+| [owasp_acs.md](owasp_acs.md) | Concise summary of OWASP ACS v0.1.5 hooks, policies, and RealityEngine mapping. |
+| [LLM_CHAOS_DYNAMICS.md](LLM_CHAOS_DYNAMICS.md) | Non-authoritative research notes linking LLM activation chaos dynamics, Minsky's K-lines, and Winstonian near-miss governance. |
 | [../RELEASE.md](../RELEASE.md) | What a release is, how it is cut, certified, verified and rolled back. |
 | [../INSTALL.md](../INSTALL.md) | Installing and running the suite on a Mac from the release images. |
 | [../releases/release-v0.0.1.md](../releases/release-v0.0.1.md) | Release notes for `release-v0.0.1`: contents, certification, what it does not cover, and known limitations. |
