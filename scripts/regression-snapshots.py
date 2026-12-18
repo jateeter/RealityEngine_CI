@@ -384,7 +384,7 @@ def qdrant_leg(vs: list[Voter], args: argparse.Namespace, registry: dict, report
             name = f"snapshots-qdrant-{rt}"
             kline_restart.pki("issue", name, "--kind", "both", "--dns", "localhost", "--ip", "127.0.0.1",
                               "--instance-uuid", uuid)
-            mine, harness = kline_restart.pki("paths", name), kline_restart.pki("paths", "harness")
+            mine, harness = kline_restart.pki("paths", name), kline_restart.harness_trust()
             port = kline_restart.free_port()
             env = {**os.environ, "INSTANCE_UUID": uuid, "INSTANCE_ID": name,
                    "INSTANCE_CLOCK_DIR": str(instance_uuids.clock_dir()),

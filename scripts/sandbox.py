@@ -437,7 +437,7 @@ def cmd_up(args: argparse.Namespace) -> int:
     cert_name = f"sandbox-{name}"
     kline_restart.pki("issue", cert_name, "--kind", "both", "--dns", "localhost", "--ip", "127.0.0.1",
                       "--instance-uuid", replica)
-    mine, harness = kline_restart.pki("paths", cert_name), kline_restart.pki("paths", "harness")
+    mine, harness = kline_restart.pki("paths", cert_name), kline_restart.harness_trust()
     port = kline_restart.free_port()
     env = {k: v for k, v in os.environ.items() if not k.startswith(PROVIDER_ENV) and k not in ("PE_FRAME_STARTER", "PE_FRAME_ORACLE")}
     env.update({"INSTANCE_UUID": replica, "INSTANCE_ID": f"sandbox-{name}",
