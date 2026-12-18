@@ -799,6 +799,8 @@ jobs:
           node scripts/cesgen.mjs --all --check
           node scripts/cesgen-oracles.mjs --check
           python3 scripts/build-semantic-guardrails-dashboard.py --check
+          bash scripts/check-deployments.sh
+          bash scripts/tests/test-check-deployments.sh
 
       # The rule that sizes the perceptual space from the corpus. An undersized
       # space is silent by construction, so this asserts the exact requirement

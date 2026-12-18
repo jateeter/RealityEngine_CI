@@ -182,3 +182,17 @@ all three are running the code you think they are.
 5. **A build that quietly does not happen is the same failure as a stage that
    quietly does not run.** Where a build is skipped for lane reasons, the harness
    records why; keep it that way.
+
+## 7. Domain deployment promotion & drift gate
+
+After a domain version is formally approved (`domain/<domain>/v<version>`),
+runtime corpus promotion (`machine_factory/domains/<domain>/` →
+`machines/domains/<domain>/`) is owned by
+`RealityEngine_Machines/scripts/approve-domain.sh promote` (see
+`RealityEngine_Machines/docs/DOMAIN_APPROVAL_WORKFLOW.md`). Both
+`RealityEngine_Machines/scripts/validate-corpus.sh` and
+`RealityEngine_CI/scripts/check-deployments.sh` (exercised in hosted CI and
+`scripts/tests/test-check-deployments.sh`) verify every
+`domains/deployments/<domain>/current.json` against its frozen factory payload,
+approval evidence, and runtime machine files, failing hard on any `PRODUCTION`
+deployment drift while listing pre-deployment domains without receipts.
