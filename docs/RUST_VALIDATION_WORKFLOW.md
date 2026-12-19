@@ -43,7 +43,7 @@ voter; promotion is the rule in `QUORUM_CONTRACT.md` section 1.
 | tier | what it is | where it runs | needs | proves |
 |---|---|---|---|---|
 | **R0** static | `cargo fmt --check`, `clippy -D warnings`, unit tests, release build, toolchain pin | hosted, `RealityEngine_Rust/.github/workflows/validate.yml` | the Rust checkout | it builds, lints and its unit tests pass |
-| **R1** conformance | the regression corpus, vendored, replayed through the HTTP router against what the corpus declares; and every route `SURFACE_SPEC.md` defines, probed for its implementation status | hosted, same workflow | the Rust checkout | Rust conforms to the corpus snapshot it carries, and the implementation status of every specified route is known |
+| **R1** conformance | the current regression corpus (resolved by [`config/STANDALONE_CORPUS_CONTRACT.md`](../config/STANDALONE_CORPUS_CONTRACT.md): explicit env → sibling checkouts → runtime upstream fetch, never a stored copy or count), replayed through the HTTP router against what the corpus declares; and every route `SURFACE_SPEC.md` defines, probed for its implementation status | hosted, same workflow | the Rust checkout (+ runtime upstream fetch when siblings are absent) | Rust conforms to the current regression corpus, and the implementation status of every specified route is known |
 | **R2** follower | Rust beside a live 3-of-3 universe as a non-voting extra RE+PE pair: the RE parity stages, the stages that push through each PE, plus the corpus declarations held against the three engines | local, `scripts/validate.sh r2` → `RealityEngine_CI/scripts/rust-conformance.sh` | sibling checkouts, a universe | Rust agrees with the voters on what it implements |
 | **R3** full suite | `scripts/regression-test.sh` with Rust registered as a follower | local, from `RealityEngine_CI` | the whole workspace | the release candidate, Rust included, end to end |
 
@@ -73,13 +73,17 @@ These cadences are the starting point; changing them is an edit to this table.
 
 `RealityEngine_Rust/tests/conformance.rs`, run by `scripts/validate.sh r1`.
 
-- **The corpus snapshot.** `conformance/corpus/` holds the 23 machines
-  `config/regression-corpus.txt` takes from `RealityEngine_Machines` (the three
-  localAIStack entries are recorded as excluded, with the reason).
-  `conformance/corpus.lock.json` pins the Machines commit, the manifest's commit
-  and digest, and a sha256 per file. R1 refuses a file that is missing,
-  unlocked or edited by hand. `scripts/refresh-corpus.sh` re-vendors from a
-  clean Machines checkout; it is local maintenance, never a hosted step.
+- **The regression corpus (owner decision 2026-12-09, RealityEngine_CI#1024 /
+  RealityEngine_Rust#116).** The vendored `conformance/corpus/` snapshot,
+  `conformance/corpus.lock.json`, and `scripts/refresh-corpus.sh` are retired.
+  R1 resolves `config/regression-corpus.txt` and the machines it names at run
+  time via [`config/STANDALONE_CORPUS_CONTRACT.md`](../config/STANDALONE_CORPUS_CONTRACT.md):
+  explicit `RE_CORPUS_MANIFEST` / `RE_MACHINES_DIR` → sibling checkouts
+  (reporting commit/branch/behind when off `origin/main`) → runtime sparse
+  shallow fetch from `RealityEngine_CI` and `RealityEngine_Machines` `main`
+  into a temporary directory → hard failure. Non-corpus `localAIStack` entries
+  are explicitly reported as excluded, and every run prints one summary line
+  naming both sources/commits, the manifest `sha256`, and the file count.
 - **Black box.** Each machine is registered through `POST /api/machines` on a
   fresh engine and each declared input sequence is driven through
   `POST /api/engine/reset` and `POST /api/engine/process` as universal Reality
