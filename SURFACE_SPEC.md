@@ -5629,9 +5629,10 @@ envelope, and RealityEngine_Rust answered `400 {"error": "invalid JSON body:
 ```
 
 **This shape is authoritative** (owner ruling, 2026-10-31, RealityEngine_CI#610).
-C++, LSP and Scala return `{status}` and are brought to it. `version` is a
-deliberate release value, not a build string. `timestamp` changes on every call,
-so no gate compares health bodies byte for byte.
+All five voters (C++, LSP, Scala, Rust, and Go) emit `{status, timestamp, version}`
+on both RE and PE `GET /api/health` (plus optional `warnings` when store budgets
+warn). `version` is a deliberate release value, not a build string. `timestamp`
+changes on every call, so no gate compares health bodies byte for byte.
 
 ### Streaming events (SSE and WebSocket)
 

@@ -261,3 +261,27 @@ test('unanimous success is not silence, and a split refusal is not unanimous', (
     'a split status is a disagreement for compareSurface to report, not silence',
   );
 });
+
+test('#610: health endpoints compare status while ignoring per-call timestamp and per-runtime version', () => {
+  for (const sig of ['GET /api/health', 'GET /api/pe/health']) {
+    assert.equal(ruleFor(sig).compare, 'projection', sig);
+    assert.deepEqual(ruleFor(sig).historyDependent, ['timestamp', 'version'], sig);
+    const ok = compareSurface(sig, {
+      lsp: capture({ status: 'healthy', timestamp: 1748000000001, version: '0.1.0' }),
+      scala: capture({ status: 'healthy', timestamp: 1748000000002, version: '1.0.0' }),
+      cpp: capture({ status: 'healthy', timestamp: 1748000000003, version: '1.0.0' }),
+      rust: capture({ status: 'healthy', timestamp: 1748000000004, version: '0.1.0' }),
+      go: capture({ status: 'healthy', timestamp: 1748000000005, version: '0.0.3-dev' }),
+    });
+    assert.equal(ok, null, `${sig}: agreeing status with differing timestamp/version should pass`);
+
+    const split = compareSurface(sig, {
+      lsp: capture({ status: 'healthy', timestamp: 1, version: '0.1.0' }),
+      scala: capture({ status: 'degraded', timestamp: 2, version: '1.0.0' }),
+      cpp: capture({ status: 'healthy', timestamp: 3, version: '1.0.0' }),
+      rust: capture({ status: 'healthy', timestamp: 4, version: '0.1.0' }),
+      go: capture({ status: 'healthy', timestamp: 5, version: '0.0.3-dev' }),
+    });
+    assert.ok(split, `${sig}: differing status must still fail`);
+  }
+});
