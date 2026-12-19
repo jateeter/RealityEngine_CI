@@ -4,6 +4,10 @@
 
 This tracked directory owns durable CI-side energy integration findings. Domain engineering and condition decisions live in the [Machines handoff](https://github.com/jateeter/RealityEngine_Machines/blob/main/docs/handoffs/energy-infrastructure/README.md), not a local worktree. The workspace persistence rule is in [ENGINEERING_CONTRACT.md](../../ENGINEERING_CONTRACT.md).
 
+## V0.0.4 MQTT component progress
+
+[Owned TLS component evidence and remaining gates](MQTT_V004_COMPONENT.md) records 27 passing live component checks after explicit owner installation approval, with five failed attempts retained and vulnerability scanning blocked by Docker Scout login. This does not close V0.0.4 integration/acceptance or reopen V0.0.3.
+
 ## CI991 transport verification
 
 [PR991](https://github.com/jateeter/RealityEngine_CI/pull/991) merged tested head 63f38c3df7bba9cece10b17e11e60c66563e924c as d40afa0683143e7f72ec91ab01bac1c56e6e0c3c after [run47886225188](https://github.com/jateeter/RealityEngine_CI/actions/runs/47886225188) passed all nine checks. The missing AC01 transport BOM component was added; four changed paths were verified equal to the tested head. [The exact verification summary](ci991-verification-summary.json) records sibling revisions, local log digests, merged paths and limits. Its log names identify historical local evidence; the public hosted run is the portable source for hosted output, not a promise every historical local log is copied here.
