@@ -14,5 +14,16 @@
   },
   "guardBaselineChanged": false,
   "originalRunRelabeledAsPass": false,
-  "freshHostedValidationRequired": true
+  "freshHostedValidationRequired": true,
+  "subsequentFailures": [
+    {
+      "failedRun": "https://github.com/jateeter/RealityEngine_CI/actions/runs/50506363501",
+      "diagnostic": "New MQTT guard step omitted working-directory: RealityEngine_CI; Python could not find scripts/tests/test-energy-mqtt-fixture.py from workspace root.",
+      "cause": "Workflow integration mistake in this PR, not MQTT behavior failure.",
+      "logSHA256": "9961012656aa6c82c4493c2184353b072886ce5adc2efc0283141df19898af13",
+      "repair": "Set the explicit checkout working directory matching neighboring steps.",
+      "sharedCore": "SKIPPED_NOT_PASS",
+      "originalFailureRetained": true
+    }
+  ]
 }

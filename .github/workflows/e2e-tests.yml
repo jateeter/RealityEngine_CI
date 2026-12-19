@@ -662,6 +662,7 @@ jobs:
       # An absent Loki plugin used to be read as $'\n'missing and skipped
       # silently, so services declaring driver: loki failed to create (#362).
       - name: Run isolated energy MQTT ownership and evidence guards
+        working-directory: RealityEngine_CI
         run: |
           python3 scripts/tests/test-energy-mqtt-fixture.py
           python3 scripts/verify-energy-mqtt-component.py

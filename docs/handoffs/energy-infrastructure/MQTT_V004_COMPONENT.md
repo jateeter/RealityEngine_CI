@@ -28,3 +28,5 @@ V0.0.3 remains closed for the bounded factory/workflow-proof deliverable. This w
 ## Hosted finding
 
 The first hosted run [50505840952](https://github.com/jateeter/RealityEngine_CI/actions/runs/50505840952) failed before the new MQTT guard tests because the latest LSP test corpus introduced two plaintext fixture URLs (28 → 30). Shared-core was skipped, not passed. [LSP PR #261](https://github.com/jateeter/RealityEngine_LSP/pull/261) changes only those two unused fixture configuration values to HTTPS; its exact checker count returns to 28, with no baseline/exemption change. [Retained finding](mqtt-v004-hosted-finding.json) records the failure, log commitment and merged repair. Fresh hosted validation remains required; the original failure is never relabeled.
+
+The second hosted attempt [50506363501](https://github.com/jateeter/RealityEngine_CI/actions/runs/50506363501) passed the transport guard but found a new workflow integration mistake: the MQTT guard step lacked `working-directory: RealityEngine_CI`. The explicit checkout path is now set. Its failure and skipped shared-core result remain retained; another fresh hosted run is required.
