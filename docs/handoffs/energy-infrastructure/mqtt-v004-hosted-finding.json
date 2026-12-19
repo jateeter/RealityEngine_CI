@@ -1,0 +1,18 @@
+{
+  "kind": "HOSTED_FAILURE_RETAINED_NOT_WAIVED",
+  "failedRun": "https://github.com/jateeter/RealityEngine_CI/actions/runs/50505840952",
+  "failedJob": "Scripts Unit Tests / No new insecure transport (#727)",
+  "diagnostic": "RealityEngine_LSP/tests/core-tests.lisp: plaintext-url 28 -> 30",
+  "logSHA256": "1a06921030744433badd22eba64f157d93f63ef7367f79a7a808e2f0dc86ac0b",
+  "sharedCoreInFailedRun": "SKIPPED_NOT_PASS",
+  "resolutionPR": "https://github.com/jateeter/RealityEngine_LSP/pull/261",
+  "resolutionMerge": "572c27f7cc01ad70877db923f0518c5e2ef4e1d9",
+  "fix": "Two localAI operation-lookup fixture URLs use HTTPS; runtime and assertions unchanged.",
+  "actualCheckerCounts": {
+    "before": 30,
+    "after": 28
+  },
+  "guardBaselineChanged": false,
+  "originalRunRelabeledAsPass": false,
+  "freshHostedValidationRequired": true
+}
