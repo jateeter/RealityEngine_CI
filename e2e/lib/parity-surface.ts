@@ -115,12 +115,17 @@ export const DEFAULT_RULE: SurfaceRule = {
 
 const EXACT: Readonly<Record<string, SurfaceRule>> = {
   'GET /api/health': {
-    compare: 'bytes',
-    why: '`{"status":"healthy"}` — no clock, no counter, nothing runtime-local',
+    compare: 'projection',
+    historyDependent: ['timestamp', 'version'],
+    why:
+      '`{"status":"healthy","timestamp":<ms>,"version":"<release>"}` (SURFACE_SPEC.md ' +
+      '"Health response", owner ruling RealityEngine_CI#610). `timestamp` varies per ' +
+      'call and `version` is per-runtime; `status` (and any store `warnings`) stay compared',
   },
   'GET /api/pe/health': {
-    compare: 'bytes',
-    why: 'as `GET /api/health`, on the PE half of the pair',
+    compare: 'projection',
+    historyDependent: ['timestamp', 'version'],
+    why: 'as `GET /api/health`, on the PE half of the pair (RealityEngine_CI#610)',
   },
   'GET /api/engine/active': {
     compare: 'bytes',
