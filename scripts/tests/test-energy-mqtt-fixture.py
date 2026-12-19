@@ -22,6 +22,15 @@ class GuardTests(unittest.TestCase):
                 self.assertEqual(summary.read_text(),'preserved')
                 run.assert_not_called()
 
+    def test_arbitrary_nonempty_directory_is_refused_before_writes(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory=Path(temp);marker=directory/'unrelated.txt';marker.write_text('preserved')
+            with patch.object(sys,'argv',[str(PATH),'--run-dir',temp,'--machines',temp]), patch.object(module,'run') as run:
+                with self.assertRaises(SystemExit): module.main()
+                self.assertEqual(sorted(p.name for p in directory.iterdir()),['unrelated.txt'])
+                self.assertEqual(marker.read_text(),'preserved')
+                run.assert_not_called()
+
     def test_foreign_container_label_refuses_removal(self):
         import subprocess,json
         with tempfile.TemporaryDirectory() as temp:

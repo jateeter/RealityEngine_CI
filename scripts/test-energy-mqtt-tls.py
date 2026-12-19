@@ -343,7 +343,7 @@ def main():
     parser.add_argument('--run-dir',required=True,type=Path)
     parser.add_argument('--machines',required=True,type=Path)
     args=parser.parse_args()
-    if args.run_dir.is_symlink() or any((args.run_dir/name).exists() for name in ('pki','summary.json','executed-runner.py')):
+    if args.run_dir.is_symlink() or (args.run_dir.exists() and (not args.run_dir.is_dir() or any(args.run_dir.iterdir()))):
         parser.error('Fresh run directory required; existing evidence is never overwritten')
     fixture=Fixture(args.run_dir,args.machines)
     error=None
