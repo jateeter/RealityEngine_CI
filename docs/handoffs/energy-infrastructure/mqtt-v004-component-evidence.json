@@ -1,0 +1,329 @@
+{
+  "kind": "OWNED_SYNTHETIC_MQTT_TLS_COMPONENT_EVIDENCE_NOT_DOMAIN_ACCEPTANCE",
+  "image": "docker.io/library/eclipse-mosquitto@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4",
+  "tlsProbeImage": "alpine/openssl@sha256:5a8034c63380257ea9aa9b7e3f34a0c3a454103cadc1ac5f401a11ead041736c",
+  "fixtureId": "ei-mqtt-c7671d0ec363",
+  "results": [
+    {
+      "name": "TLS13_TRUSTED_MUTUAL_HANDSHAKE",
+      "result": "PASS",
+      "details": {
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      }
+    },
+    {
+      "name": "AUTHORIZED_QOS1_TELEMETRY",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "EXACT_PAYLOAD_READBACK",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "consumer-cannot-publish",
+      "result": "PASS",
+      "details": {
+        "exitCode": 0,
+        "mqttReason": 135
+      }
+    },
+    {
+      "name": "intruder-denied",
+      "result": "PASS",
+      "details": {
+        "exitCode": 0,
+        "mqttReason": 135
+      }
+    },
+    {
+      "name": "foreign-session-denied",
+      "result": "PASS",
+      "details": {
+        "exitCode": 0,
+        "mqttReason": 135
+      }
+    },
+    {
+      "name": "commands-denied",
+      "result": "PASS",
+      "details": {
+        "exitCode": 0,
+        "mqttReason": 135
+      }
+    },
+    {
+      "name": "wrong-ca-refused",
+      "result": "PASS",
+      "details": {
+        "exitCode": 7,
+        "serverDiagnostic": "certificate verify failed"
+      }
+    },
+    {
+      "name": "revoked-cert-refused",
+      "result": "PASS",
+      "details": {
+        "exitCode": 7,
+        "serverDiagnostic": "certificate verify failed"
+      }
+    },
+    {
+      "name": "REVOKED_IDENTITY_CONFIRMED_BY_CRL",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PLAINTEXT_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "TLS12_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "ACTUAL_WIRE_DUPLICATE_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "ACTUAL_RETAINED_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OWNED_RETAINED_ABSENCE_READBACK",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "ACTUAL_WIRE_EXPIRED_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "ACTUAL_WIRE_BAD-QUALITY_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "ACTUAL_WIRE_UNIT-DRIFT_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "ACTUAL_WIRE_WRONG-OWNER_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "ACTUAL_WIRE_WRONG-EPOCH_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "REJECTIONS_DO_NOT_ADVANCE_RECEIVER",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "BROKER_RESTART_DOES_NOT_REGRANT_OBSERVATION",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "FRESH_NEW_OBSERVATION_ACCEPTED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "SYNTHETIC_SOURCE_LABEL_PRESERVED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "NO_COMMAND_OR_SOURCE_AUTHORITY",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OWNED_CONTAINERS_ABSENT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OWNED_NETWORK_ABSENT",
+      "result": "PASS",
+      "details": null
+    }
+  ],
+  "sourceSHA256": "d655b90aec0fcb0cfdc9d0e346dc7f7539723ba8dcdac9fa868f6e40aa12859c",
+  "machinesCommit": "e805674def71523c8381e3502f3a8bd5ad4f046a",
+  "machinesModuleSHA256": {
+    "coverage.py": "cbbd9ae4223b20d8761af49834a49f80dd3b561934cadb5830e6977864939244",
+    "mqtt_telemetry.py": "412e09ca595d41a133ea7c5f908c173d1ac37f2c9070cbff49d75f4da8824ff0"
+  },
+  "rawLogSHA256": {
+    "version.stderr": "742809a513d3a33ac7c666763d38e6c7872bde4aef6bff5a08d238f8aa58a1f0",
+    "duplicate-pub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-revoke-revoked.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "plaintext-refused.stderr": "9fde7cfb48fc03ea2e7addd72740d4213d9d205d629209be1e3bdcfbac7af6d9",
+    "image-inspect.stdout": "a14123eb91c0b99904f0a91ba54058f5523f41d0f0ac1612ac0003752b2d3a0f",
+    "revoked-cert-refused.stderr": "78c4e13dcf72b073ebad0836e48e71d3c74b88a9d7db86e895030ee621f12872",
+    "wrong-epoch-pub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "positive-pub.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "restart-replay-pub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "expired-sub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "revocation-oracle.stderr": "24d710c09a7fe24c157d3eaa0cbdee88c9f866bd3a0ba0a770d5dabcbba698ff",
+    "tls12-refused.stderr": "3459884294430c92efe3bccc4ea16ab0fd685b4abdf58b436ff3c3e12a25d107",
+    "consumer-cannot-publish.stderr": "6d0744b8536c9544a2ff77a693e796df390180d2019a182c7f61dde77a47ed40",
+    "wrong-owner-sub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-init-init.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-intruder.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "owned-broker-restart.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "broker-start.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-consumer.stdout": "5037f82ca27735dc96d4bd152be6f50e48c1813307924586441f4212e20d9940",
+    "pki-issue-mqtt-broker.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "unit-drift-pub.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bad-quality-sub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fresh-after-refusals-pub.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retained-pub.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-consumer.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fresh-after-refusals-pub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retained-pub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-mqtt-broker.stdout": "8d56504183c22de4647d2150cb4d21f77dcd68133b947e5c622cd0d9d4fe8098",
+    "bad-quality-sub.stdout": "aadef3631b677022179b3747c97472554b6b1fad9d1d3732bc0085057b9fa6ce",
+    "unit-drift-pub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "revocation-oracle.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "positive-pub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "restart-replay-pub.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wrong-epoch-pub.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "expired-sub.stdout": "db175471ea0a70fa3aa6591dc4d264c260c9890c2d128a656588a612ad22092a",
+    "pki-init-init.stdout": "452fe983032e2a6a60c00e32e6ac4f3d9047d51a7b62880002bedd75e2fc26bd",
+    "wrong-owner-sub.stdout": "548929cc94859ff01ce1f5f9017e3ac43906460ef6d17fda939f645dad976231",
+    "broker-start.stdout": "3ffb009346a2a952a7aeb5a213d4b7802d58e4b480ecb9d9ef897583e9bec575",
+    "owned-broker-restart.stdout": "cc8db187a6dba1a7afd42dac8219d6d29660988d97c197ab643181f2d573c583",
+    "pki-issue-intruder.stdout": "ed38f01dae13e5a19f402711b81c61255ca90ee71d1155d70fe6a1d8784a97c1",
+    "consumer-cannot-publish.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tls12-refused.stdout": "29785f600e0aa3f8ee10f6818e4ea84fc1f7d78d756e57e5fe29e6e94fbb84c4",
+    "revoked-cert-refused.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "image-inspect.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "plaintext-refused.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "version.stdout": "c0b2f8ba4369b591d4960a6f6b3fddbd719e23028b9a3c10d5f7851fa22a7343",
+    "pki-revoke-revoked.stdout": "22e5fbd6be9a6f3c3f5010920c51b442d549d85b1d1f1060090d8c13dca9f23f",
+    "duplicate-pub.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "commands-denied.stderr": "6d0744b8536c9544a2ff77a693e796df390180d2019a182c7f61dde77a47ed40",
+    "tls13-handshake.stderr": "fe7e39718de03978f0165f38fc956fedad07d515af8c7629c6623435023f1d70",
+    "pki-issue-revoked.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wrong-pki-init-init.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-producer.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bad-quality-pub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "unit-drift-sub.stdout": "f1badc3488655609f987f19dc5b74c64c58db6ec9e62568d1761ccf80620a858",
+    "fresh-after-refusals-sub.stdout": "cba929bceef90f10cba64862d32a6d496610dafd0b7cc6028f7812e22a1a83b4",
+    "owned-retained-absence.stderr": "9cfd24177651081443794f21a523d072dbed25c7dfbb7899d6d00ffe14633425",
+    "retained-sub.stdout": "d8832c5f26dea19261e6ec5ab0e43ad1b6d394bfeac28288c2da7328812aafd5",
+    "positive-sub.stdout": "c736efa32f310b555a401f84f43db97c4f2595ac810cb985950b57cc54a027d2",
+    "restart-replay-sub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wrong-epoch-sub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "network-create.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "telemetry-fixture.json": "6e6015e7373872b644fc685aafbdf64af4b7c0303c1ff5fd24cb1bf8d7df7950",
+    "probe-image-inspect.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "expired-pub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wrong-owner-pub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "broker.log": "4146f66fbdc59f0e9c8b50188086bd2837353b2afccd8c5d91ac34061a917844",
+    "clear-owned-retained.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wrong-pki-issue-wrong-ca.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "foreign-session-denied.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wrong-ca-refused.stderr": "78c4e13dcf72b073ebad0836e48e71d3c74b88a9d7db86e895030ee621f12872",
+    "intruder-denied.stderr": "6d0744b8536c9544a2ff77a693e796df390180d2019a182c7f61dde77a47ed40",
+    "duplicate-sub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wrong-ca-refused.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "intruder-denied.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "foreign-session-denied.stderr": "6d0744b8536c9544a2ff77a693e796df390180d2019a182c7f61dde77a47ed40",
+    "duplicate-sub.stdout": "20b71b4ea35b3b0f4c44c83c1017a7ec85dd658258577ed6e4b8370e1eaae4c3",
+    "wrong-pki-issue-wrong-ca.stdout": "c876bb91f1d2683e350286b9018c2d7477562e2cb22d8738bfa243827acf16c3",
+    "clear-owned-retained.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wrong-epoch-sub.stdout": "76ccf1a8901451edd24fac733425d8b9b11a18de9a316fa246abd70be9a47c0f",
+    "network-create.stdout": "70d4e38539eedde9552e9220959e7fffb6e279555143edbaded2530930bce7ac",
+    "positive-sub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "restart-replay-sub.stdout": "ada1d06e8a738c9c992bf9c1a9d3662234de862cf3cdc03ac2c08ed22819d834",
+    "expired-pub.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "probe-image-inspect.stdout": "f1859140d7ab8d66fd52af5ba436a29c6f0721d0b8d2584d0542ab7466f6dce1",
+    "wrong-owner-pub.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wrong-pki-init-init.stdout": "5ffcef28af98b385fb22ae9745fb5eeaeb4dc997d55ad1545dea6b2dd9c0ab74",
+    "commands-denied.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-revoked.stdout": "392889626f602fe23ba9ab8fb832c9ebfb31e18bf10219809a1ac263af4d6e59",
+    "tls13-handshake.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "owned-retained-absence.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fresh-after-refusals-sub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retained-sub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-producer.stdout": "64cf2016fa736d877eecbb2097290456cbf9311265628b7e5e7e0a488bf1e02e",
+    "unit-drift-sub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bad-quality-pub.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "vulnerabilityScan": "BLOCKED_DOCKER_SCOUT_LOGIN_REQUIRED",
+  "physicalRadioQualified": false,
+  "sourceIngressQualified": false,
+  "independentBacnetReadbackQualified": false,
+  "domainAdmission": false,
+  "productionSecurityQualified": false,
+  "result": "PASS_COMPONENT_SCOPE_ONLY",
+  "sourceRunner": "scripts/test-energy-mqtt-tls.py",
+  "rawEvidenceDirectory": "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-mqtt-v004-58e35y4r",
+  "ownerAuthorization": "Approve the isolated Mosquitto image pull and task-owned test containers. Continue with the live MQTT tests and EI04\u2013EI24 on V0.0.4, keeping V0.0.3 closed.",
+  "authorizationClass": "DIRECT_CHAT_OWNER_AUTHORIZATION_NOT_SIGNED_CERTIFICATE",
+  "failedAttempts": [
+    {
+      "directory": "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-mqtt-v004-0_fhitd6",
+      "error": "IndexError: list index out of range",
+      "summarySHA256": "89a12ab5bbc4f1e7a4c4e68a190523978e34ff3f906053a6cdca4e663b1b227a",
+      "finding": "Docker internal network did not expose the assumed host port; corrected to internal-only TLS probe with no host publishing.",
+      "failuresRetained": true
+    },
+    {
+      "directory": "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-mqtt-v004-0ymrbs65",
+      "error": "RuntimeError: docker ['run', '--pull=never'] failed: Error: Unknown option '-W'.\n\nUse 'mosquitto_pub --help' to see usage.\n",
+      "summarySHA256": "75fcecec3c84a48fa6acb6447e952b79b20649dcebe959efd43931e40b4e14bf",
+      "finding": "Pinned mosquitto_pub does not support -W; removed unsupported flag and retained host-side timeout.",
+      "failuresRetained": true
+    },
+    {
+      "directory": "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-mqtt-v004-pwbjdbzc",
+      "error": "AssertionError: consumer-cannot-publish",
+      "summarySHA256": "5517d6f16070fb67b6a8aba88d5ad1bea7ed8baad69a4ec142ff66b66632ac1b",
+      "finding": "Publisher exited 0 on MQTT PUBACK reason 135; authorization assertions now require correlated broker refusal, not process exit.",
+      "failuresRetained": true
+    },
+    {
+      "directory": "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-mqtt-v004-a6681mz7",
+      "error": "AssertionError: wrong-ca-refused",
+      "summarySHA256": "088105810614beaa30cf265e1e83b4f640fefa9d0112dc9ca684d3c29676666c",
+      "finding": "Wrong-CA refusal exposed generic connection-lost client text; corrected assertion uses fresh broker certificate-verification failure.",
+      "failuresRetained": true
+    },
+    {
+      "directory": "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-mqtt-v004-fijydv5x",
+      "error": "AssertionError: revoked-cert-refused",
+      "summarySHA256": "a70025c3191b4bfe53650b10c8429c47533dc9034e4f10eb1025a2894c94ffd4",
+      "finding": "Revoked-client server error was generic certificate-verification failure; added independent CRL oracle rather than asserting unavailable text.",
+      "failuresRetained": true
+    }
+  ],
+  "scanFinding": {
+    "exitCode": 1,
+    "result": "BLOCKED_DOCKER_SCOUT_LOGIN_REQUIRED",
+    "logSHA256": "026084345bfc0e16a15f013a1ed99f685bd37549aca78ecc5fc303f99933a4ff",
+    "notClaimed": "No absence-of-vulnerabilities or production security assertion."
+  },
+  "boundaries": [
+    "Synthetic collector-shaped fixture input, not a live BACnet read.",
+    "One mapped Source point exercised on the MQTT wire; all 49 mappings covered offline, not a 49-point live feed.",
+    "No native PE/RE Source ingress, cleanup API enrollment or independent BACnet actuation/readback performed.",
+    "Receiver replay cursor remains in-memory; broker restart evidence is not consumer-process restart durability.",
+    "No LoRa variant, radio path, full standards equivalence or organizational certification qualified.",
+    "Task-only CA, broker and client identities; no global trust or owner signing key used."
+  ]
+}
