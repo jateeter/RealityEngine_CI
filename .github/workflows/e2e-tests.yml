@@ -666,6 +666,7 @@ jobs:
         run: |
           python3 scripts/tests/test-energy-mqtt-fixture.py
           python3 scripts/verify-energy-mqtt-component.py
+          python3 scripts/verify-energy-chirpstack-component.py
 
       - name: Run Loki driver probe unit tests
         working-directory: RealityEngine_CI
