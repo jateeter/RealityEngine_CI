@@ -69,7 +69,7 @@ jobs:
           versions=sorted(p.parent.name.split('_')[0].replace('-','') for p in Path('upstream/chirpstack/migrations_postgres').glob('*/up.sql'))
           path=Path(os.environ['RUNNER_TEMP'])/'native-build/migrations.json'
           path.write_text(json.dumps(versions))
-          with open(os.environ['GITHUB_ENV'],'a') as f:f.write('EI_EXPECTED_MIGRATIONS='+str(path)+'\n')
+          with open(os.environ['GITHUB_ENV'],'a') as f:print('EI_EXPECTED_MIGRATIONS='+str(path),file=f)
           PYMIG
       - name: Create exact candidate and pull approved fixtures
         shell: bash
