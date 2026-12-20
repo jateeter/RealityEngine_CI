@@ -1,3 +1,5 @@
+V0.0.4 extension: [native operational-retirement publication](PUBLICATION.md) adds separate signed publication, native outbox delivery and local readback confirmation. Earlier pending-publication/audit-HOLD-only statements below describe their original stage; the original HTTP INTENT is never relabeled as completion.
+
 # Production validator binding and operational reconciliation — V0.0.4
 
 The owner selected the existing non-author validator used by ai-governance-regime and threat-dynamics. Live GitHub inspection identified `johnt-opencommons` (stable numeric account ID **370036696**), with exact-head APPROVED reviews 6382063210 on [Machines #573](https://github.com/jateeter/RealityEngine_Machines/pull/573) and 6404564647 on [Machines #575](https://github.com/jateeter/RealityEngine_Machines/pull/575). Their PR author was `jateeter`. This is a distinct authenticated account, not evidence of a distinct human or professional competence. Earlier CI #1079/#1080 have no reviews and are not the appointment evidence.

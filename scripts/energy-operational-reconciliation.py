@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Explicit V0.0.4 prepare/apply/inspect; source pinned, authenticated GET only.
+"""Explicit V0.0.4 reconciliation and publication; source pinned, mTLS audit delivery.
 
 A fresh GitHub approval must quote the printed marker on its own line. This
 program does not sign approvals, choose review credentials or grant commands.

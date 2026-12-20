@@ -1,3 +1,5 @@
+V0.0.4 extension: [native operational-retirement publication](PUBLICATION.md) adds separate signed publication, native outbox delivery and local readback confirmation. Earlier pending-publication/audit-HOLD-only statements below describe their original stage; the original HTTP INTENT is never relabeled as completion.
+
 # Durable API audit outbox and receipts — V0.0.4
 
 The maintained candidate's normal API startup requires `EI_CHIRPSTACK_AUDIT_OUTBOX=required`. Transport-only isolated qualification can omit it; that mode is not production admission. The outbox schema is project-owned and separate from the 31 upstream migrations. It currently uses the configured verified PostgreSQL connection identity; deployment least-privilege/schema provisioning remains a separate review.

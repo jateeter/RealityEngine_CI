@@ -1,0 +1,20 @@
+{
+  "kind": "V004_NATIVE_PUBLICATION_QUALIFICATION_ATTEMPTS",
+  "attempts": [
+    {
+      "run": "https://github.com/jateeter/RealityEngine_CI/actions/runs/50664318666",
+      "commit": "ef6bf5a4b327297265228be3851e801d3bdc33dc",
+      "result": "FIXTURE_SETUP_FAILED_BEFORE_PUBLICATION",
+      "diagnostic": "Original governed registration attempted before native API startup initialized ei_governed_operations",
+      "nativeBuildSucceeded": true,
+      "transportChecksPassed": 34,
+      "storageChecksPassed": 53,
+      "outboxChecksPassed": 44,
+      "publicationQualified": false,
+      "governanceSuiteSkippedAfterFailure": true,
+      "ownedCleanupPassed": true
+    }
+  ],
+  "V003Reopened": false,
+  "mosquittoFindingsDisposition": "OPEN_UNCHANGED"
+}

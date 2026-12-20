@@ -1,3 +1,5 @@
+V0.0.4 extension: [native operational-retirement publication](PUBLICATION.md) adds separate signed publication, native outbox delivery and local readback confirmation. Earlier pending-publication/audit-HOLD-only statements below describe their original stage; the original HTTP INTENT is never relabeled as completion.
+
 [V0.0.4 operational bridge and owner-selected non-author validator](OPERATIONS.md); deployment template remains disabled pending exact runtime bindings and fresh approval.
 
 V0.0.4: [governed audit trust and API contract](GOVERNANCE.md); [57-check qualification and limits](../../docs/handoffs/energy-infrastructure/GOVERNED_AUDIT_RECONCILIATION_QUALIFICATION.md). Underlying operations remain held; Mosquitto findings remain open and V0.0.3 closed.

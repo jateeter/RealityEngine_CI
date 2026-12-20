@@ -1,3 +1,5 @@
+V0.0.4 extension: [native operational-retirement publication](PUBLICATION.md) adds separate signed publication, native outbox delivery and local readback confirmation. Earlier pending-publication/audit-HOLD-only statements below describe their original stage; the original HTTP INTENT is never relabeled as completion.
+
 V0.0.4 follow-up: [production validator binding and original-service operational reconciliation](OPERATIONS.md). The new bridge has separate GitHub authorization and local service retirement; audit disposition remains unchanged until explicit publication.
 
 # Governed operation IDs and accountable audit reconciliation — V0.0.4

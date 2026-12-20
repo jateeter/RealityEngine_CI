@@ -58,6 +58,7 @@ class Fixture(gov.Fixture):
             error=future.exception(timeout=20)
             self.check('PUB_LOST_RESPONSE_'+phase,error is not None)
     def tests(self):
+        self.start_api()  # Initialize the actual native audit schema before registration.
         receipt=self.create_unresolved(self.opid);self.receipt=receipt
         native=self.request('/energy/audit/operations/'+self.opid)['body']
         local=self.original;local.audit=native;local.prepare_operation();before=local.bytes()
@@ -102,6 +103,11 @@ class Fixture(gov.Fixture):
         conflict=self.sign({**body,'publicationId':str(uuid.uuid4())});r=self.request(path,'POST',conflict)
         self.check('PUB_CONFLICTING_PUBLICATION_REFUSED',r['status']==409)
         self.command('publication-redis-restart',['docker','start',self.redis])
+        deadline=time.monotonic()+5
+        while time.monotonic()<deadline:
+            if self.redis_probe('publication-redis-ready',['PING'],check=False).stdout.strip()=='PONG':break
+            time.sleep(.05)
+        else:raise ValueError('Owned Redis did not become ready')
         self.check('PUB_NATIVE_REDIS_DRAIN',self.drain('publication-drain').returncode==0)
         final=self.request('/energy/audit/receipts/'+receipt)['body']
         self.check('PUB_REDIS_DELIVERY_READBACK',final['delivery']=='DELIVERED' and all(e['redisStreamID'] for e in final['events']))
