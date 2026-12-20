@@ -1981,6 +1981,38 @@ run_reset_trace_clean() {
     --out "$RUN_DIR/responses/reset-trace-clean.json"
 }
 
+run_live_trace() {
+  step "Live runtime-trace RDF & ROBOT validation (Machines#514)"
+  if [ "$LOCAL_LANE" != true ]; then
+    log "SKIP live-trace: requires local lane with ROBOT (reference_semantic_toolchain)"
+    write_skip_report "live-trace-skipped.json" \
+      "live-trace requires the local lane with ROBOT (reference_semantic_toolchain)"
+    return 0
+  fi
+  if [ -z "${ROBOT_BIN:-}" ] && ! command -v robot >/dev/null 2>&1; then
+    log "SKIP live-trace: ROBOT not on PATH and ROBOT_BIN unset (reference_semantic_toolchain required)"
+    write_skip_report "live-trace-skipped.json" \
+      "ROBOT not on PATH and ROBOT_BIN unset (reference_semantic_toolchain required)"
+    return 0
+  fi
+  local ci machines_repo reg
+  ci="$(repo_root RealityEngine_CI)"
+  machines_repo="$(repo_root RealityEngine_Machines)"
+  reg="${RE_REGISTRY_URL:-$(cat "$ci/.universe-registry-url" 2>/dev/null || true)}"
+  if [ -z "$reg" ]; then
+    log "live-trace: FAIL — no RE_REGISTRY_URL and no .universe-registry-url in $ci"
+    return 1
+  fi
+  run_cmd "live-trace" env \
+    RE_REGISTRY_URL="$reg" \
+    REALITY_ENGINE_CI_DIR="$ci" \
+    python3 "$ci/scripts/run-live-trace.py" \
+      --machines-repo "$machines_repo" \
+      --registry "$REGISTRY_FILE" \
+      --registry-url "$reg" \
+      --out "$REPORT_DIR/live-trace.json"
+}
+
 run_universal_vectors() {
   step "Universal input event vector parity"
   local ci machines
@@ -2136,7 +2168,7 @@ run_mqtt_parity() {
   local rc=0
   run_cmd "mqtt-parity" python3 "$ci/scripts/verify-mqtt-parity.py" \
     --reports-dir "$REPORT_DIR" \
-    --registry "$RE_REGISTRY_FILE" \
+    --registry "$REGISTRY_FILE" \
     --check-live \
     --out "$REPORT_DIR/mqtt-parity.json" || rc=$?
   mqtt_bridges mute
@@ -3197,6 +3229,7 @@ if [ "$LIVE_TESTS" = true ]; then
   # stage and holds wherever the stage runs.
   run_stage "reset-contract"    run_reset_contract
   run_stage "reset-trace-clean" run_reset_trace_clean
+  run_stage "live-trace"        run_live_trace
   run_stage "localai-machines"  run_localai_machines
   run_stage "local-ai"          run_local_ai
   run_stage "openclaw"          run_openclaw
