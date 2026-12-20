@@ -16,9 +16,9 @@ CREATE INDEX IF NOT EXISTS ei_audit_outbox_pending ON ei_audit_outbox(seq) WHERE
 CREATE TABLE IF NOT EXISTS ei_governed_operations (
  scope text NOT NULL, operation_id text NOT NULL, identity_sha text NOT NULL,
  service text NOT NULL, method text NOT NULL, binding text NOT NULL,
- binding_sha text NOT NULL, expires_ms bigint NOT NULL,
+ binding_sha text NOT NULL, expires_ms bigint NOT NULL, binding_envelope text NOT NULL,
  receipt uuid UNIQUE REFERENCES ei_audit_receipts(id),
- evidence text, evidence_sha text,
+ evidence text, evidence_sha text, evidence_envelope text,
  PRIMARY KEY(scope,operation_id)
 );
 ALTER TABLE ei_audit_receipts ADD COLUMN IF NOT EXISTS operation_id text;
@@ -39,3 +39,9 @@ DO $$ BEGIN
   ALTER TABLE ei_audit_outbox ADD CONSTRAINT ei_audit_outbox_phase_check CHECK(phase IN ('INTENT','RESPONSE_HEADERS','RECONCILIATION'));
  END IF;
 END $$;
+
+CREATE TABLE IF NOT EXISTS ei_governed_evidence_history (
+ scope text NOT NULL, operation_id text NOT NULL, evidence_sha text NOT NULL,
+ body text NOT NULL, envelope text NOT NULL,
+ PRIMARY KEY(scope,operation_id,evidence_sha)
+);

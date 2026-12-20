@@ -146,28 +146,40 @@ async fn verify(envelope: &Value, role: &str) -> Result<Value> {
     let sigfile = directory.join("signature.der");
     fs::write(&keyfile, key)?;
     fs::write(&sigfile, signature)?;
-    let mut child = tokio::process::Command::new("/usr/bin/openssl")
-        .args(["dgst", "-sha384", "-verify"])
-        .arg(&keyfile)
-        .arg("-signature")
-        .arg(&sigfile)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .kill_on_drop(true)
-        .spawn()?;
-    use tokio::io::AsyncWriteExt;
-    child
-        .stdin
-        .take()
-        .context("Verifier stdin")?
-        .write_all(&bytes)
-        .await?;
-    let result = tokio::time::timeout(Duration::from_secs(5), child.wait()).await;
-    let _ = fs::remove_file(keyfile);
-    let _ = fs::remove_file(sigfile);
+    let bodyfile = directory.join("body.json");
+    fs::write(&bodyfile, &bytes)?;
+    let k = keyfile.clone();
+    let sig = sigfile.clone();
+    let status = tokio::task::spawn_blocking(move || -> Result<bool> {
+        let mut child = std::process::Command::new("/usr/bin/openssl")
+            .args(["dgst", "-sha384", "-verify"])
+            .arg(k)
+            .arg("-signature")
+            .arg(sig)
+            .arg(bodyfile)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()?;
+        let start = std::time::Instant::now();
+        loop {
+            if let Some(status) = child.try_wait()? {
+                return Ok(status.success());
+            }
+            if start.elapsed() > Duration::from_secs(5) {
+                let _ = child.kill();
+                let _ = child.wait();
+                bail!("Verification timeout")
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+    })
+    .await;
+    for name in ["body.json", "public.pem", "signature.der"] {
+        let _ = fs::remove_file(directory.join(name));
+    }
     let _ = fs::remove_dir(directory);
-    if !result??.success() {
+    if !status?? {
         bail!("Signed governance verification failed")
     }
     Ok(body.clone())
@@ -251,7 +263,7 @@ pub async fn import(path: &str) -> Result<()> {
                 bail!("Conflicting governed registration")
             }
         } else {
-            tx.execute("INSERT INTO ei_governed_operations(scope,operation_id,identity_sha,service,method,binding,binding_sha,expires_ms) VALUES($1,$2,$3,$4,$5,$6,$7,$8)",&[&namespace,&op,&who,&text(&body,"service")?,&text(&body,"method")?,&encoded,&hash,&expires]).await?;
+            tx.execute("INSERT INTO ei_governed_operations(scope,operation_id,identity_sha,service,method,binding,binding_sha,expires_ms,binding_envelope) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)",&[&namespace,&op,&who,&text(&body,"service")?,&text(&body,"method")?,&encoded,&hash,&expires,&serde_json::to_string(&envelope)?]).await?;
         }
     } else if body["kind"] == "EI_GOVERNED_RECONCILIATION_EVIDENCE" {
         let id = text(&body, "receiptId")?;
@@ -280,11 +292,19 @@ pub async fn import(path: &str) -> Result<()> {
         }
         let encoded = serde_json::to_string(&body)?;
         let hash = sha(&body)?;
-        let old=tx.query_one("SELECT evidence_sha FROM ei_governed_operations WHERE scope=$1 AND operation_id=$2",&[&namespace,&op]).await?.get::<_,Option<String>>(0);
-        if old.as_ref().is_some_and(|v| v != &hash) {
-            bail!("Conflicting reconciliation evidence")
+        let old=tx.query_one("SELECT evidence,evidence_sha FROM ei_governed_operations WHERE scope=$1 AND operation_id=$2",&[&namespace,&op]).await?;
+        if let Some(previous) = old.get::<_, Option<String>>(0) {
+            let previous: Value = serde_json::from_str(&previous)?;
+            if old.get::<_, Option<String>>(1).as_deref() != Some(hash.as_str())
+                && previous["issuedAtMs"].as_i64().unwrap_or(i64::MAX)
+                    >= body["issuedAtMs"].as_i64().unwrap()
+            {
+                bail!("Non-monotonic authority evidence")
+            }
         }
-        tx.execute("UPDATE ei_governed_operations SET evidence=$3,evidence_sha=$4 WHERE scope=$1 AND operation_id=$2",&[&namespace,&op,&encoded,&hash]).await?;
+        let signed = serde_json::to_string(&envelope)?;
+        tx.execute("INSERT INTO ei_governed_evidence_history(scope,operation_id,evidence_sha,body,envelope) VALUES($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING",&[&namespace,&op,&hash,&encoded,&signed]).await?;
+        tx.execute("UPDATE ei_governed_operations SET evidence=$3,evidence_sha=$4,evidence_envelope=$5 WHERE scope=$1 AND operation_id=$2",&[&namespace,&op,&encoded,&hash,&signed]).await?;
     } else {
         bail!("Unsupported authority statement")
     }
@@ -332,10 +352,10 @@ pub async fn operation(
     axum::extract::Path(op): axum::extract::Path<String>,
 ) -> Result<axum::Json<Value>, (http::StatusCode, String)> {
     async fn read(op: &str) -> Result<Value> {
-        let row=crate::energy_outbox::db().await?.query_one("SELECT binding,receipt::text FROM ei_governed_operations WHERE scope=$1 AND operation_id=$2 AND identity_sha=$3",&[&scope(),&op,&identity()?]).await?;
+        let row=crate::energy_outbox::db().await?.query_one("SELECT binding,receipt::text,binding_envelope FROM ei_governed_operations WHERE scope=$1 AND operation_id=$2 AND identity_sha=$3",&[&scope(),&op,&identity()?]).await?;
         let binding: Value = serde_json::from_str(&row.get::<_, String>(0))?;
         Ok(
-            json!({"operationId":op,"binding":binding,"receiptId":row.get::<_,Option<String>>(1),"operationalAuthorizationIssued":false,"controlAction":"DENY"}),
+            json!({"operationId":op,"binding":binding,"registrationEnvelope":serde_json::from_str::<Value>(&row.get::<_,String>(2))?,"receiptId":row.get::<_,Option<String>>(1),"operationalAuthorizationIssued":false,"controlAction":"DENY"}),
         )
     }
     read(&op).await.map(axum::Json).map_err(|_| {
@@ -344,6 +364,13 @@ pub async fn operation(
             "Operation mapping unavailable".into(),
         )
     })
+}
+fn evidence_current(encoded: &str, expected: &str) -> Result<()> {
+    let body: Value = serde_json::from_str(encoded)?;
+    if sha(&body)? != expected || body["expiresAtMs"].as_i64().unwrap_or(0) <= now() {
+        bail!("Stale or altered authority evidence")
+    }
+    Ok(())
 }
 pub async fn assess(
     axum::extract::Path(id): axum::extract::Path<String>,
@@ -358,7 +385,7 @@ pub async fn assess(
             &[&namespace],
         )
         .await?;
-        let row=tx.query_one("SELECT r.state,g.operation_id,g.binding_sha,g.evidence_sha FROM ei_audit_receipts r JOIN ei_governed_operations g ON g.receipt=r.id WHERE r.id=$1::text::uuid AND r.scope=$2 AND r.identity_sha=$3 FOR UPDATE OF r,g",&[&id,&namespace,&who]).await?;
+        let row=tx.query_one("SELECT r.state,g.operation_id,g.binding_sha,g.evidence_sha,g.evidence FROM ei_audit_receipts r JOIN ei_governed_operations g ON g.receipt=r.id WHERE r.id=$1::text::uuid AND r.scope=$2 AND r.identity_sha=$3 FOR UPDATE OF r,g",&[&id,&namespace,&who]).await?;
         if row.get::<_, String>(0) != "INTENT" {
             bail!("Unresolved intent required")
         }
@@ -375,6 +402,11 @@ pub async fn assess(
         {
             bail!("Already reconciled")
         }
+        evidence_current(
+            &row.get::<_, Option<String>>(4)
+                .context("Evidence body unavailable")?,
+            &evidence,
+        )?;
         let proposal = json!({"kind":"EI_AUDIT_RECONCILIATION_PROPOSAL","proposalId":Uuid::new_v4().to_string(),"receiptId":id,"scope":namespace,"clientCertificateSHA256":who,"operationId":row.get::<_,String>(1),"bindingSHA256":row.get::<_,String>(2),"evidenceSHA256":evidence,"receiptState":"INTENT","decision":"RECORD_HOLD_WITHOUT_REPLAY","issuedAtMs":now(),"expiresAtMs":now()+300000,"operationalAuthorizationIssued":false,"controlAction":"DENY"});
         let encoded = serde_json::to_string(&proposal)?;
         let hash = sha(&proposal)?;
@@ -416,13 +448,21 @@ pub async fn reconcile(
         )
         .await?;
         let decision_sha = sha(envelope)?;
-        let target=tx.query_one("SELECT r.state,g.operation_id,g.binding_sha,g.evidence_sha FROM ei_audit_receipts r JOIN ei_governed_operations g ON g.receipt=r.id WHERE r.id=$1::text::uuid AND r.scope=$2 AND r.identity_sha=$3 FOR UPDATE OF r,g",&[&id,&namespace,&who]).await?;
+        let target=tx.query_one("SELECT r.state,g.operation_id,g.binding_sha,g.evidence_sha,g.evidence FROM ei_audit_receipts r JOIN ei_governed_operations g ON g.receipt=r.id WHERE r.id=$1::text::uuid AND r.scope=$2 AND r.identity_sha=$3 FOR UPDATE OF r,g",&[&id,&namespace,&who]).await?;
         if target.get::<_, String>(0) != "INTENT" {
             bail!("Unresolved intent required")
         }
         if let Some(old)=tx.query_opt("SELECT decision_sha,result,result_sha FROM ei_audit_reconciliations WHERE receipt=$1::text::uuid",&[&id]).await?{
    let result:String=old.get(1);if old.get::<_,String>(0)!=decision_sha||digest(result.as_bytes())!=old.get::<_,String>(2){bail!("Conflicting or corrupted disposition")};return Ok(serde_json::from_str(&result)?)
   }
+        evidence_current(
+            &target
+                .get::<_, Option<String>>(4)
+                .context("Evidence body unavailable")?,
+            &target
+                .get::<_, Option<String>>(3)
+                .context("Evidence digest unavailable")?,
+        )?;
         let row=tx.query_one("SELECT proposal,expires_ms FROM ei_audit_assessments WHERE proposal_sha=$1 AND receipt=$2::text::uuid",&[&text(&body,"proposalSHA256")?,&id]).await?;
         let proposed: Value = serde_json::from_str(&row.get::<_, String>(0))?;
         if row.get::<_, i64>(1) <= now()
@@ -436,7 +476,7 @@ pub async fn reconcile(
         {
             bail!("Stale or substituted proposal")
         }
-        let result = json!({"kind":"EI_ACCOUNTABLE_AUDIT_RECONCILIATION","receiptId":id,"operationId":target.get::<_,String>(1),"decisionId":decision_id,"proposalSHA256":text(&body,"proposalSHA256")?,"decisionSHA256":decision_sha,"reviewerPrincipal":text(&body,"signerPrincipal")?,"disposition":"AUDIT_REVIEWED_OPERATION_HELD","auditReconciliationComplete":true,"underlyingOperationOutcome":"UNRESOLVED_NOT_INFERRED","controlAction":"DENY","commandRetried":false,"ackWritten":false,"permissionRestored":false,"operationalAuthorizationIssued":false});
+        let result = json!({"kind":"EI_ACCOUNTABLE_AUDIT_RECONCILIATION","receiptId":id,"operationId":target.get::<_,String>(1),"decisionId":decision_id,"proposalSHA256":text(&body,"proposalSHA256")?,"decisionSHA256":decision_sha,"reviewerPrincipal":text(&body,"signerPrincipal")?,"disposition":"AUDIT_REVIEWED_OPERATION_HELD","auditReconciliationComplete":true,"evidenceBasis":"AUTHORITY_SIGNED_EXTERNAL_ATTESTATION_NOT_NATIVE_REOBSERVATION","underlyingOperationOutcome":"UNRESOLVED_NOT_INFERRED","controlAction":"DENY","commandRetried":false,"ackWritten":false,"permissionRestored":false,"operationalAuthorizationIssued":false});
         let encoded = serde_json::to_string(&result)?;
         let result_sha = digest(encoded.as_bytes());
         let signed = serde_json::to_string(envelope)?;
