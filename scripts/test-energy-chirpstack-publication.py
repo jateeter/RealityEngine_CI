@@ -27,6 +27,10 @@ class Fixture(gov.Fixture):
         self.original.identity.update(auditScope=self.audit_prefix,permittedBindings=[{k:self.binding[k] for k in op.BINDING_FIELDS}])
         self.policy['operationalReviewer']=self.original.identity['reviewer']
         (self.public/'policy.json').write_bytes(op.canonical(self.policy));self.policy_sha=hashlib.sha256((self.public/'policy.json').read_bytes()).hexdigest()
+    def count(self,table):
+        if table=='ei_operational_publications':
+            return int(self.query('count-operational-publications','SELECT count(*) FROM ei_operational_publications;').stdout.strip())
+        return super().count(table)
     def operation_body(self,name,**updates):
         if name!=self.opid:raise ValueError('Only exact original operation fixture supported')
         self.registry[name]=self.binding

@@ -85,6 +85,12 @@ jobs:
           docker pull --platform linux/arm64 docker.io/library/postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
           docker pull --platform linux/arm64 alpine/openssl@sha256:5a8034c63380257ea9aa9b7e3f34a0c3a454103cadc1ac5f401a11ead041736c
           docker pull --platform linux/arm64 redis@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+      - name: Restore lock-pinned local simulator dependencies
+        shell: bash
+        run: npm ci --prefix machines --ignore-scripts --no-audit --no-fund
+      - name: Qualify operational retirement publication and readback
+        shell: bash
+        run: python3 scripts/test-energy-chirpstack-publication.py --run-dir "$RUNNER_TEMP/publication-runtime" --machines "$GITHUB_WORKSPACE/machines"
       - name: Qualify real API and PostgreSQL connector
         shell: bash
         run: python3 scripts/test-energy-chirpstack-native.py --run-dir "$RUNNER_TEMP/native-runtime" --machines "$GITHUB_WORKSPACE/machines"
@@ -94,12 +100,6 @@ jobs:
       - name: Qualify durable audit outbox receipts and outage recovery
         shell: bash
         run: python3 scripts/test-energy-chirpstack-outbox.py --run-dir "$RUNNER_TEMP/outbox-runtime" --machines "$GITHUB_WORKSPACE/machines"
-      - name: Restore lock-pinned local simulator dependencies
-        shell: bash
-        run: npm ci --prefix machines --ignore-scripts --no-audit --no-fund
-      - name: Qualify operational retirement publication and readback
-        shell: bash
-        run: python3 scripts/test-energy-chirpstack-publication.py --run-dir "$RUNNER_TEMP/publication-runtime" --machines "$GITHUB_WORKSPACE/machines"
       - name: Qualify governed identity and accountable audit reconciliation
         shell: bash
         run: python3 scripts/test-energy-chirpstack-governance.py --run-dir "$RUNNER_TEMP/governance-runtime" --machines "$GITHUB_WORKSPACE/machines"
