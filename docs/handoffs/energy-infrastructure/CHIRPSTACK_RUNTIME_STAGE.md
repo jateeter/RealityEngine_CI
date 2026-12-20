@@ -4,6 +4,12 @@
 
 [CI #1091](https://github.com/jateeter/RealityEngine_CI/pull/1091) is merged as `325918d2be4a5ea0041d461fb9a83fc803871c00` after exact-head [run 50509394556](https://github.com/jateeter/RealityEngine_CI/actions/runs/50509394556) completed successfully, including actual shared-core smoke, integration/e2e, multi-instance, contract and parity steps. Its task branch was removed. This does not promote component evidence to domain acceptance. V0.0.3 remains closed.
 
+## Approved resource recovery and hosted continuation
+
+The owner subsequently replied **yes** to the exact one-file deletion and 3 GiB RAM-only retry. [Recovery receipt](chirpstack-runtime-approved-recovery.json) records the hash-verified deletion and the local retry. It also hit the disk guard; that is a retained failure, not a completed scan or permission for further deletion. All local scan containers were removed. Host free space remains below the local floor, so local runtime starts remain held.
+
+The same approved image/database pins and RAM limits now have an isolated `ubuntu-24.04-arm` GitHub-hosted scan workflow. It uploads reports/failure logs and verifies ownership before cleanup; it does not mount credentials or the Docker socket. Hosting changes the execution location, not the approved artifact or scan scope. The earlier proposal and initial failure records below remain historical snapshots. V0.0.3 remains closed.
+
 ## Actual failures and holds
 
 - Trivy's first two attempts could not fit the public database download's temporary copies in the selected tmpfs. The third completed the download but hit the disk-margin guard during extraction. The archive header declares a **2,016,931,840-byte** database. Scanning is INCOMPLETE, and vulnerability finding count is unknown—not zero. No clean-image assertion is made.

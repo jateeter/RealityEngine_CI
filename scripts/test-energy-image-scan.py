@@ -44,6 +44,7 @@ def main():
     info=json.loads(subprocess.check_output(['docker','image','inspect',MOSQUITTO],text=True))[0]
     if info['Size']>256*2**20:raise SystemExit('Input image exceeds this bounded export fixture')
     subprocess.run(['docker','image','save','--output',str(root/'input/mosquitto.tar'),MOSQUITTO],check=True)
+    (root/'execution-context.json').write_text(json.dumps({'container':name,'ownershipLabel':LABEL,'ownershipValue':name})+'\n')
     command=scanner_command(root,name,args.ram_db_cache)
     start=time.monotonic()
     with (root/'scanner.log').open('w') as logs:

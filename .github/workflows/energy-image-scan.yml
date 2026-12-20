@@ -1,0 +1,69 @@
+name: Energy V0.0.4 pinned image scan
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/energy-image-scan.yml'
+      - 'scripts/test-energy-image-scan.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: energy-image-scan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mosquitto-arm64-scan:
+    name: Approved Mosquitto ARM64 vulnerability scan
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Check runner capacity and pull only approved image pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = aarch64
+          python3 -c 'import shutil; assert shutil.disk_usage(".").free >= 4.25*2**30'
+          docker pull --platform linux/arm64 docker.io/library/eclipse-mosquitto@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4
+          docker pull --platform linux/arm64 ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+      - name: Scan exact image and database with approved RAM limits
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/test-energy-image-scan.py --run-dir "$RUNNER_TEMP/energy-image-scan" --ram-db-cache
+      - name: Stop only this runner's exact owned scan container
+        if: always()
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json,os,subprocess
+          from pathlib import Path
+          path=Path(os.environ['RUNNER_TEMP'])/'energy-image-scan/execution-context.json'
+          if path.exists():
+              owner=json.loads(path.read_text());name=owner['container']
+              assert name.startswith('ei-scan-') and owner['ownershipValue']==name
+              result=subprocess.run(['docker','inspect',name],capture_output=True,text=True)
+              if result.returncode==0:
+                  info=json.loads(result.stdout)[0]
+                  assert info['Config']['Labels'].get(owner['ownershipLabel'])==name
+                  subprocess.run(['docker','rm','-f',name],check=True)
+          PY
+      - name: Retain report, failure log and provenance
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: energy-mosquitto-arm64-scan-${{ github.run_id }}
+          retention-days: 30
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/energy-image-scan/summary.json
+            ${{ runner.temp }}/energy-image-scan/scanner.log
+            ${{ runner.temp }}/energy-image-scan/execution-context.json
+            ${{ runner.temp }}/energy-image-scan/output/scan.json
