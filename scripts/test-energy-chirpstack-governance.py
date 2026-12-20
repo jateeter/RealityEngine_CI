@@ -26,7 +26,7 @@ class Fixture(outbox.Fixture):
         contract=json.loads((tools.parent/'assets/ac01-operating-service.json').read_text());self.action_id=contract['actionId']
     def outbox_args(self,*args,**kwargs):
         cname,command=super().outbox_args(*args,**kwargs)
-        if hasattr(self,'policy_sha'):command+=['--mount',f'type=bind,src={self.public},dst=/governance,readonly','--mount',f'type=bind,src={self.inputs},dst=/governance-inputs,readonly','--env','EI_CHIRPSTACK_GOVERNED_BINDING=required','--env','EI_CHIRPSTACK_GOVERNANCE_POLICY=/governance/policy.json','--env','EI_CHIRPSTACK_GOVERNANCE_POLICY_SHA256='+self.policy_sha]
+        if hasattr(self,'policy_sha'):command+=['--mount',f'type=bind,src={self.public},dst=/governance,readonly','--mount',f'type=bind,src={self.inputs},dst=/governance-inputs,readonly','--env','EI_CHIRPSTACK_API_CLIENT_SHA256='+self.client_pin,'--env','EI_CHIRPSTACK_GOVERNED_BINDING=required','--env','EI_CHIRPSTACK_GOVERNANCE_POLICY=/governance/policy.json','--env','EI_CHIRPSTACK_GOVERNANCE_POLICY_SHA256='+self.policy_sha]
         return cname,command
     def sign(self,body,role='authority'):
         import subprocess
@@ -53,10 +53,10 @@ class Fixture(outbox.Fixture):
         if getattr(self,'operation_id',None):headers['x-ei-governed-operation-id']=self.operation_id
         return super().api_call(name,extra_headers=headers,**kwargs)
     def request(self,path,method='GET',body=None,name='governance-http'):
-        self.serial+=1;cname=self.ident+'-gov-http-'+str(self.serial);self.resources.append(cname)
+        self.serial+=1;nonce=uuid.uuid4().hex[:12];cname=self.ident+'-gov-http-'+nonce;self.resources.append(cname)
         data=canonical(body).decode() if body is not None else ''
         code="import ssl,http.client,json\nc=ssl.create_default_context(cafile='/identity/ca.crt')\nc.minimum_version=c.maximum_version=ssl.TLSVersion.TLSv1_3\nc.load_cert_chain('/identity/cert.pem','/identity/key.pem')\nh=http.client.HTTPSConnection('api-fixture',8080,context=c,timeout=5)\nh.request("+repr(method)+','+repr(path)+',body='+repr(data)+",headers={'Content-Type':'application/json'})\nr=h.getresponse()\nb=r.read()\nprint(json.dumps({'status':r.status,'body':json.loads(b) if r.status==200 else b.decode()}))\n"
-        r=self.command(name+'-'+str(self.serial),self.base_container(cname,'probe')+['--rm','--entrypoint','python',self.image,'-c',code],check=False,timeout=12)
+        r=self.command(name+'-'+nonce,self.base_container(cname,'probe')+['--rm','--entrypoint','python',self.image,'-c',code],check=False,timeout=12)
         return json.loads(r.stdout)
     def create_unresolved(self,name):
         self.register(name);self.operation_id=name;self.start_api(fault='after-handler-before-headers')
@@ -76,7 +76,7 @@ class Fixture(outbox.Fixture):
         at=int(time.time()*1000);body={'kind':'EI_GOVERNED_RECONCILIATION_EVIDENCE','operationId':name,'receiptId':receipt,'bindingSHA256':digest(self.registry[name]),'scope':self.audit_prefix,'signerPrincipal':self.policy['authority']['principal'],'ownerEnded':True,'authorityRevoked':True,'sourceRetired':True,'authorityEvidenceSHA256':hashlib.sha256(('authority-'+name).encode()).hexdigest(),'sourceEvidenceSHA256':hashlib.sha256(('source-'+name).encode()).hexdigest(),'readbackEvidenceSHA256':hashlib.sha256(('readback-'+name).encode()).hexdigest(),'issuedAtMs':at,'expiresAtMs':at+600000,'operationalAuthorizationIssued':False};body.update(updates);return body
     def proposal(self,receipt):return self.request('/energy/audit/receipts/'+receipt+'/assessment','POST',{})
     def decision(self,receipt,proposal,**updates):
-        at=int(time.time()*1000);body={'kind':'EI_AUDIT_RECONCILIATION_DECISION','decisionId':str(uuid.uuid4()),'receiptId':receipt,'proposalSHA256':proposal['proposalSHA256'],'decision':'RECORD_HOLD_WITHOUT_REPLAY','rationale':'Fixture review of exactly pinned external authority/source/readback attestations; underlying operation remains blocked.','scope':self.audit_prefix,'signerPrincipal':self.policy['reviewer']['principal'],'issuedAtMs':at,'expiresAtMs':at+240000,'operationalAuthorizationIssued':False};body.update(updates);return self.sign(body,'reviewer')
+        at=int(time.time()*1000);body={'kind':'EI_AUDIT_RECONCILIATION_DECISION','decisionId':str(uuid.uuid4()),'receiptId':receipt,'proposalSHA256':proposal['proposalSHA256'],'decision':'RECORD_HOLD_WITHOUT_REPLAY','competenceStatement':'Synthetic software-workflow test role; no human engineering qualification claimed.','conflictStatement':'Generated fixture roles, not organizational independence or owner acceptance.','rationale':'Fixture review of exactly pinned external authority/source/readback attestations; underlying operation remains blocked.','scope':self.audit_prefix,'signerPrincipal':self.policy['reviewer']['principal'],'issuedAtMs':at,'expiresAtMs':at+240000,'operationalAuthorizationIssued':False};body.update(updates);return self.sign(body,'reviewer')
     def reconcile(self,receipt,envelope):return self.request('/energy/audit/receipts/'+receipt+'/reconcile','POST',envelope)
     def tests(self):
         self.start_api()
@@ -86,11 +86,15 @@ class Fixture(outbox.Fixture):
         self.operation_id=None;r,_=self.api_call('missing-operation',parse_rpc=False)
         self.check('GOV_MISSING_ID_NO_RECEIPT',self.count('ei_audit_receipts')==before and 'x-ei-audit-receipt' not in r.stdout)
         body=self.operation_body('invalid-command');body['commandSHA256']='0'*64
-        self.check('GOV_COMMAND_DIGEST_SUBSTITUTION_REFUSED',self.import_statement(self.sign(body),'invalid').returncode==1)
+        r=self.import_statement(self.sign(body),'invalid');self.check('GOV_COMMAND_DIGEST_SUBSTITUTION_REFUSED',r.returncode==1 and 'Original command bytes differ' in r.stderr)
         body=self.operation_body('wrong-client',clientCertificateSHA256='0'*64)
-        self.check('GOV_OTHER_CLIENT_BINDING_REFUSED',self.import_statement(self.sign(body),'invalid').returncode==1)
+        r=self.import_statement(self.sign(body),'invalid');self.check('GOV_OTHER_CLIENT_BINDING_REFUSED',r.returncode==1 and 'Audit identity/purpose differs' in r.stderr)
         body=self.operation_body('untrusted-signature');signed=self.sign(body);signed['body']['actionId']='tampered'
-        self.check('GOV_TAMPERED_AUTHORITY_SIGNATURE_REFUSED',self.import_statement(signed,'invalid').returncode==1)
+        r=self.import_statement(signed,'invalid');self.check('GOV_TAMPERED_AUTHORITY_SIGNATURE_REFUSED',r.returncode==1 and 'Signed governance verification failed' in r.stderr)
+        expired=self.operation_body('expired-registration',issuedAtMs=int(time.time()*1000)-2000,expiresAtMs=int(time.time()*1000)-1)
+        r=self.import_statement(self.sign(expired),'invalid');self.check('GOV_EXPIRED_REGISTRATION_REFUSED',r.returncode==1 and 'Expired or invalid signed decision' in r.stderr)
+        unauthorized=self.operation_body('false-grant',operationalAuthorizationIssued=True)
+        r=self.import_statement(self.sign(unauthorized),'invalid');self.check('GOV_REGISTRATION_CANNOT_GRANT_AUTHORITY',r.returncode==1 and 'Audit identity/purpose differs' in r.stderr)
         self.register('route-bound',method='Profile');self.operation_id='route-bound';r,_=self.api_call('route-substitution',parse_rpc=False)
         self.check('GOV_ROUTE_SUBSTITUTION_NO_RECEIPT',self.count('ei_audit_receipts')==before and 'x-ei-audit-receipt' not in r.stdout)
         receipt=self.create_unresolved('review-precommit')
@@ -103,6 +107,12 @@ class Fixture(outbox.Fixture):
         self.check('GOV_MISSING_REVOCATION_ATTESTATION_REFUSED',self.import_statement(self.sign(evidence),'evidence').returncode==1)
         self.check('GOV_EXACT_EVIDENCE_IMPORTED',self.import_statement(self.sign(self.evidence('review-precommit',receipt)),'evidence').returncode==0)
         proposal=self.proposal(receipt);self.check('GOV_PROPOSAL_CAPTURED',proposal['status']==200,{'proposal':proposal})
+        stale_decision=self.decision(receipt,proposal['body'])
+        time.sleep(.02)
+        refreshed=self.evidence('review-precommit',receipt,readbackEvidenceSHA256=hashlib.sha256(b'renewed-readback-fixture').hexdigest())
+        self.check('GOV_REFRESHED_EVIDENCE_APPENDED',self.import_statement(self.sign(refreshed),'evidence').returncode==0)
+        self.check('GOV_STALE_CAPTURED_PROPOSAL_REFUSED',self.reconcile(receipt,stale_decision)['status']!=200)
+        proposal=self.proposal(receipt)
         decision=self.decision(receipt,proposal['body'])
         invalid=copy.deepcopy(decision);invalid['body']['rationale']='tampered'
         self.check('GOV_REVIEW_SIGNATURE_TAMPER_REFUSED',self.reconcile(receipt,invalid)['status']!=200)
@@ -134,6 +144,13 @@ class Fixture(outbox.Fixture):
         self.operation_id='review-precommit';count=self.count('ei_audit_receipts');self.api_call('post-review-reuse',parse_rpc=False);self.operation_id=None
         self.check('GOV_REVIEW_DOES_NOT_REUSE_OLD_OPERATION',self.count('ei_audit_receipts')==count)
         self.check('GOV_RECONCILIATION_EVENT_ONCE',self.query('review-events',"SELECT count(*) FROM ei_audit_outbox WHERE phase='RECONCILIATION';").stdout.strip()=='1')
+        concurrent_receipt=self.create_unresolved('concurrent-review')
+        self.check('GOV_CONCURRENT_EVIDENCE_IMPORTED',self.import_statement(self.sign(self.evidence('concurrent-review',concurrent_receipt)),'evidence').returncode==0)
+        concurrent_proposal=self.proposal(concurrent_receipt)
+        approval=self.decision(concurrent_receipt,concurrent_proposal['body'])
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:results=list(pool.map(lambda _:self.reconcile(concurrent_receipt,approval),range(2)))
+        self.check('GOV_CONCURRENT_DUPLICATE_IDENTICAL_RECEIPTS',results[0]['status']==200 and results[0]==results[1],{'receipts':results})
+        self.check('GOV_CONCURRENT_DECISION_EVENT_ONCE',self.query('concurrent-events',"SELECT count(*) FROM ei_audit_outbox WHERE phase='RECONCILIATION' AND receipt='"+concurrent_receipt+"'::uuid;").stdout.strip()=='1')
         self.check('GOV_RECONCILIATION_AUDIT_DELIVERED',self.drain('review-drain').returncode==0)
         self.check('GOV_EXTERNAL_INTENTS_ACKS_UNCHANGED',all(hashlib.sha256(store.path.read_bytes()).hexdigest()==sha and store.inspect()['state']=='PENDING' for store,sha in self.tokens.values()))
         self.final_result=result['body']

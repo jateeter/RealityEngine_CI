@@ -1,1 +1,24 @@
-{"kind":"GOVERNED_AUDIT_QUALIFICATION_ATTEMPTS","attempts":[{"run":"https://github.com/jateeter/RealityEngine_CI/actions/runs/50655647382","commit":"82cf2d09d891cbf84797031c3a28e1d0e3352007","result":"BUILD_FAILED_LOCK_CHANGE_REFUSED","runtimeExecuted":false,"resolution":"Use existing bounded OpenSSL process verification without introducing process-feature dependency changes"}],"V003Reopened":false,"mosquittoFindings":"OPEN_UNCHANGED"}
+{
+  "kind": "GOVERNED_AUDIT_QUALIFICATION_ATTEMPTS",
+  "attempts": [
+    {
+      "run": "https://github.com/jateeter/RealityEngine_CI/actions/runs/50655647382",
+      "commit": "82cf2d09d891cbf84797031c3a28e1d0e3352007",
+      "result": "BUILD_FAILED_LOCK_CHANGE_REFUSED",
+      "runtimeExecuted": false,
+      "resolution": "Use existing bounded OpenSSL process verification without introducing process-feature dependency changes"
+    },
+    {
+      "run": "https://github.com/jateeter/RealityEngine_CI/actions/runs/50655970254",
+      "commit": "cfe24e4579d2288e0222aa97f3470b013912e5d8",
+      "result": "REGISTRATION_FIXTURE_IDENTITY_MISSING",
+      "transportRegression": 34,
+      "storageRegression": 53,
+      "outboxRegression": 44,
+      "governanceQualified": false,
+      "reason": "Valid registration failed because CLI fixture omitted assigned API client fingerprint; previous negative exits do not qualify their intended refusal branches."
+    }
+  ],
+  "V003Reopened": false,
+  "mosquittoFindings": "OPEN_UNCHANGED"
+}

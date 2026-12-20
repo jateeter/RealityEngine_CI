@@ -184,6 +184,16 @@ async fn verify(envelope: &Value, role: &str) -> Result<Value> {
     }
     Ok(body.clone())
 }
+fn archived(envelope: &Value, role: &str) -> Result<String> {
+    let p = policy()?;
+    let bytes = fs::read(text(&p[role], "publicKeyFile")?)?;
+    if digest(&bytes) != text(&p[role], "keySHA256")? {
+        bail!("Archived role key changed")
+    }
+    Ok(serde_json::to_string(
+        &json!({"signedEnvelope":envelope,"policySHA256":std::env::var("EI_CHIRPSTACK_GOVERNANCE_POLICY_SHA256")?,"publicKeySHA256":p[role]["keySHA256"],"publicKeyPEM":std::str::from_utf8(&bytes)?}),
+    )?)
+}
 pub async fn import(path: &str) -> Result<()> {
     let bytes = fs::read(path)?;
     if bytes.len() > 65536 {
@@ -263,7 +273,7 @@ pub async fn import(path: &str) -> Result<()> {
                 bail!("Conflicting governed registration")
             }
         } else {
-            tx.execute("INSERT INTO ei_governed_operations(scope,operation_id,identity_sha,service,method,binding,binding_sha,expires_ms,binding_envelope) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)",&[&namespace,&op,&who,&text(&body,"service")?,&text(&body,"method")?,&encoded,&hash,&expires,&serde_json::to_string(&envelope)?]).await?;
+            tx.execute("INSERT INTO ei_governed_operations(scope,operation_id,identity_sha,service,method,binding,binding_sha,expires_ms,binding_envelope) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)",&[&namespace,&op,&who,&text(&body,"service")?,&text(&body,"method")?,&encoded,&hash,&expires,&archived(&envelope,"authority")?]).await?;
         }
     } else if body["kind"] == "EI_GOVERNED_RECONCILIATION_EVIDENCE" {
         let id = text(&body, "receiptId")?;
@@ -302,7 +312,7 @@ pub async fn import(path: &str) -> Result<()> {
                 bail!("Non-monotonic authority evidence")
             }
         }
-        let signed = serde_json::to_string(&envelope)?;
+        let signed = archived(&envelope, "authority")?;
         tx.execute("INSERT INTO ei_governed_evidence_history(scope,operation_id,evidence_sha,body,envelope) VALUES($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING",&[&namespace,&op,&hash,&encoded,&signed]).await?;
         tx.execute("UPDATE ei_governed_operations SET evidence=$3,evidence_sha=$4,evidence_envelope=$5 WHERE scope=$1 AND operation_id=$2",&[&namespace,&op,&encoded,&hash,&signed]).await?;
     } else {
@@ -434,6 +444,8 @@ pub async fn reconcile(
             || body["receiptId"] != id
             || body["operationalAuthorizationIssued"] != false
             || text(&body, "rationale")?.len() > 4096
+            || text(&body, "competenceStatement")?.len() > 2048
+            || text(&body, "conflictStatement")?.len() > 2048
         {
             bail!("Exact non-authorizing review decision required")
         }
@@ -476,10 +488,10 @@ pub async fn reconcile(
         {
             bail!("Stale or substituted proposal")
         }
-        let result = json!({"kind":"EI_ACCOUNTABLE_AUDIT_RECONCILIATION","receiptId":id,"operationId":target.get::<_,String>(1),"decisionId":decision_id,"proposalSHA256":text(&body,"proposalSHA256")?,"decisionSHA256":decision_sha,"reviewerPrincipal":text(&body,"signerPrincipal")?,"disposition":"AUDIT_REVIEWED_OPERATION_HELD","auditReconciliationComplete":true,"evidenceBasis":"AUTHORITY_SIGNED_EXTERNAL_ATTESTATION_NOT_NATIVE_REOBSERVATION","underlyingOperationOutcome":"UNRESOLVED_NOT_INFERRED","controlAction":"DENY","commandRetried":false,"ackWritten":false,"permissionRestored":false,"operationalAuthorizationIssued":false});
+        let result = json!({"kind":"EI_ACCOUNTABLE_AUDIT_RECONCILIATION","receiptId":id,"operationId":target.get::<_,String>(1),"decisionId":decision_id,"proposalSHA256":text(&body,"proposalSHA256")?,"decisionSHA256":decision_sha,"reviewerPrincipal":text(&body,"signerPrincipal")?,"reviewerPolicySHA256":std::env::var("EI_CHIRPSTACK_GOVERNANCE_POLICY_SHA256")?,"reviewerKeySHA256":policy()?["reviewer"]["keySHA256"],"rationale":text(&body,"rationale")?,"competenceStatement":text(&body,"competenceStatement")?,"conflictStatement":text(&body,"conflictStatement")?,"disposition":"AUDIT_REVIEWED_OPERATION_HELD","auditReconciliationComplete":true,"evidenceBasis":"AUTHORITY_SIGNED_EXTERNAL_ATTESTATION_NOT_NATIVE_REOBSERVATION","underlyingOperationOutcome":"UNRESOLVED_NOT_INFERRED","controlAction":"DENY","commandRetried":false,"ackWritten":false,"permissionRestored":false,"operationalAuthorizationIssued":false});
         let encoded = serde_json::to_string(&result)?;
         let result_sha = digest(encoded.as_bytes());
-        let signed = serde_json::to_string(envelope)?;
+        let signed = archived(envelope, "reviewer")?;
         tx.execute("INSERT INTO ei_audit_reconciliations(receipt,decision_id,proposal_sha,decision_sha,decision,result,result_sha) VALUES($1::text::uuid,$2::text::uuid,$3,$4,$5,$6,$7)",&[&id,&decision_id,&text(&body,"proposalSHA256")?,&decision_sha,&signed,&encoded,&result_sha]).await?;
         crate::energy_outbox::reconciliation_event(
             &tx,
