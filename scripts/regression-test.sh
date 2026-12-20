@@ -2106,6 +2106,32 @@ run_mqtt_yuma() {
   return "$status"
 }
 
+run_mqtt_parity() {
+  step "MQTT cross-engine parity (#317)"
+  if [ -n "$MQTT_SKIP_REASON" ]; then
+    log "SKIP mqtt-parity: $MQTT_SKIP_REASON"
+    write_skip_report "mqtt-parity-skipped.json" "$MQTT_SKIP_REASON"
+    return 0
+  fi
+  if [ -z "$MQTT_BROKER_URL" ]; then
+    log "SKIP mqtt-parity: opted out (--mqtt-broker-url none/off/skip)"
+    write_skip_report "mqtt-parity-skipped.json" "opted out via --mqtt-broker-url none/off/skip"
+    return 0
+  fi
+  local ci
+  ci="$(repo_root RealityEngine_CI)"
+  # Guarantee bridges are muted before checking post-mute exclusivity and source parity.
+  mqtt_bridges mute
+  local rc=0
+  run_cmd "mqtt-parity" python3 "$ci/scripts/verify-mqtt-parity.py" \
+    --reports-dir "$REPORT_DIR" \
+    --registry "$RE_REGISTRY_FILE" \
+    --check-live \
+    --out "$REPORT_DIR/mqtt-parity.json" || rc=$?
+  mqtt_bridges mute
+  return "$rc"
+}
+
 # Arbiter conformance (ARBITER_CONTRACT.md 9). Runs only when the lane booted a
 # corpus that actually contains contended cells: standard-deployment has zero,
 # so on that corpus the stage would report success without exercising anything,
@@ -3177,10 +3203,13 @@ if [ "$LIVE_TESTS" = true ]; then
   # the same ones: Scala declares a source per mapping when the bridge is
   # enabled, C++ and LSP on a mapping's first message. Run mid-sequence, that
   # residue reached reset-contract (2026-10-18, the first night Yuma answered
-  # since early October). MQTT parity itself is the deterministic stage of #317,
-  # deferred to the next release (ReleaseRoadmap A11); this stage is the live
-  # Yuma ingest check, and is measured last so it measures only itself.
+  # since early October). mqtt-yuma runs the live Yuma ingest check and hands
+  # exclusivity back via mqtt_bridges mute; mqtt-parity (#317) immediately
+  # verifies live-traffic-invariant parity (mapping acceptance, on-change push
+  # invariants, shared source regions, and post-mute exclusivity) across all
+  # voting PEs.
   run_stage "mqtt-yuma"         run_mqtt_yuma
+  run_stage "mqtt-parity"       run_mqtt_parity
   # Independent of the universe: its own CSS and PIM, torn down on exit.
   run_stage "pim-mirror"        run_pim_mirror
   # Last: it drives a simulator and is the slowest stage, so a failure here
