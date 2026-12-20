@@ -125,7 +125,7 @@ def main():
                 assert len(values) == source['perceptualMapping']['output']['length']
                 assert all(type(v) in (int, float) and v in (0, .5, 1) for v in values)
                 normalized[(mid, canonical_id)] = (values, {'rawFile': filename, 'operationIndex': index, 'runtimeSequenceId': sid})
-        assert {key[0] for key in normalized} == set(authored), 'Native push did not emit all 225 machines'
+        assert {key[0] for key in normalized} == set(authored), f'Native push did not emit all {len(authored)} machines'
         emissions[runtime] = normalized
     keys = set.union(*(set(e) for e in emissions.values()))
     assert all(set(e) == keys for e in emissions.values()), 'Native contributor membership disagrees'
@@ -143,7 +143,7 @@ def main():
               'observations': observations}
     path = out / 'observations.json'; path.write_text(json.dumps(bundle, indent=2) + '\n')
     validate_bundle(path, args.machines)
-    print(f'PASS: {len(observations)} actual native contribution observations, 225 machines, {QUORUM_NAME} agreement')
+    print(f'PASS: {len(observations)} actual native contribution observations, {len(authored)} machines, {QUORUM_NAME} agreement')
 
 
 if __name__ == '__main__':
