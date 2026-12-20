@@ -1,0 +1,128 @@
+{
+  "kind": "V004_OPERATIONAL_RECONCILIATION_BRIDGE_QUALIFICATION",
+  "result": "PASS",
+  "testsRun": 17,
+  "results": [
+    {
+      "name": "test_energy_operational_identity.TLSIdentityTests.test_actual_tls13_mutual_identity_and_exact_receipt",
+      "result": "PASS"
+    },
+    {
+      "name": "test_energy_operational_identity.TLSIdentityTests.test_client_identity_substitution_refuses_before_network",
+      "result": "PASS"
+    },
+    {
+      "name": "test_energy_operational_identity.TLSIdentityTests.test_missing_client_certificate_is_refused",
+      "result": "PASS"
+    },
+    {
+      "name": "test_energy_operational_identity.TLSIdentityTests.test_publicly_readable_client_key_refused",
+      "result": "PASS"
+    },
+    {
+      "name": "test_energy_operational_identity.TLSIdentityTests.test_redirect_or_receipt_substitution_is_not_followed",
+      "result": "PASS"
+    },
+    {
+      "name": "test_energy_operational_identity.TLSIdentityTests.test_server_pin_substitution_prevents_http_request",
+      "result": "PASS"
+    },
+    {
+      "name": "test_energy_operational_identity.TLSIdentityTests.test_tls12_peer_is_refused",
+      "result": "PASS"
+    },
+    {
+      "name": "test_energy_operational_identity.TLSIdentityTests.test_wrong_hostname_refused_by_chain_verifier",
+      "result": "PASS"
+    },
+    {
+      "name": "test_energy_operational_reconciliation.OperationalTests.test_actual_service_retired_four_command_outcomes_without_replay_or_ack",
+      "result": "PASS"
+    },
+    {
+      "name": "test_energy_operational_reconciliation.OperationalTests.test_corrupt_durable_receipt_refuses_readback",
+      "result": "PASS"
+    },
+    {
+      "name": "test_energy_operational_reconciliation.OperationalTests.test_live_owner_and_unrevoked_authority_block_actual_assessment",
+      "result": "PASS"
+    },
+    {
+      "name": "test_energy_operational_reconciliation.OperationalTests.test_no_reused_domain_approval_self_approval_stale_head_or_failed_check",
+      "result": "PASS"
+    },
+    {
+      "name": "test_energy_operational_reconciliation.OperationalTests.test_original_service_metadata_substitution_refuses_readback",
+      "result": "PASS"
+    },
+    {
+      "name": "test_energy_operational_reconciliation.OperationalTests.test_policy_pin_disabled_expired_wildcard_and_binding_substitution",
+      "result": "PASS"
+    },
+    {
+      "name": "test_energy_operational_reconciliation.OperationalTests.test_process_crashes_before_and_after_commit_and_durable_publication",
+      "result": "PASS"
+    },
+    {
+      "name": "test_energy_operational_reconciliation.OperationalTests.test_stale_original_plant_and_wrong_audit_receipt_refused",
+      "result": "PASS"
+    },
+    {
+      "name": "test_energy_operational_reconciliation.SourceLockTests.test_backend_drift_is_refused_before_import",
+      "result": "PASS"
+    }
+  ],
+  "durationSeconds": 88.389,
+  "machinesCommit": "3225bea86f93de7b06b77cf52604f844c3bdec93",
+  "backendSourceLockSHA256": "741b81fe1ebd641a59acb2c26dfacfe2a0f3e5f810153a9cfb2f9a77916fd4dd",
+  "machinesSourceUnchanged": true,
+  "dependencyLockSHA256": "da379469dee65c41779b0b1bbeab9bc8e4865937bacffa7a680947dc35bf6b5b",
+  "nodeVersion": "v22.24.0",
+  "opensslVersion": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+  "pythonVersion": "3.13.18",
+  "pythonTLSVersion": "OpenSSL 3.0.13 30 Jan 2024",
+  "sourceSHA256": {
+    "scripts/test-energy-operational-reconciliation.py": "ee38a24a4a26bcc432212b3ab93c4273ae508a5f1ce3d4f4a41795311340ce43",
+    "scripts/lib/energy_operational_reconciliation.py": "aae283f5a6c0bfbd5f0ebd3295befdc9d0bcf86e31896efccbcdc337ea977612",
+    "scripts/energy-operational-reconciliation.py": "ff584db04dfb7a9757a717c3869a79e85d240ab133054855128fa3911261e1ca",
+    "scripts/tests/test-energy-operational-identity.py": "8c24511193c0c041c802c2cb4b4ab6242503914617425a8d7ca0adc4a78dc0be",
+    "scripts/tests/test-energy-operational-reconciliation.py": "c47f426dc15e55c78c9f1673fdb1852a04810e81ecac687f92e6e34d58c7d4dc"
+  },
+  "evidenceBoundary": "Real TLS1.3/mTLS loopback transport, original SQLite/process/revocation/plant reconstruction; synthetic GitHub REST reviews and native Source event history. No live approval, native ChirpStack API lookup or deployed production retirement claimed.",
+  "liveGitHubApproval": false,
+  "productionDeploymentBound": false,
+  "domainAdmission": false,
+  "V003Reopened": false,
+  "mosquittoFindingsDisposition": "OPEN_UNCHANGED",
+  "hostedRun": "https://github.com/jateeter/RealityEngine_CI/actions/runs/50662902296",
+  "executedCommit": "e6a5e3dc43e66ec15da1f4e4e33aff67251f399b",
+  "backendSourceLockFileSHA256": "2f0a1d84065dec724cb1999989a9b6908c00660c5532888502b6c6dc059931c9",
+  "reviewerAppointment": {
+    "provider": "github",
+    "login": "johnt-opencommons",
+    "accountId": 370036696,
+    "ownerSelected": true,
+    "freshOperationApprovalObserved": false,
+    "humanIndependenceClaimed": false
+  },
+  "priorHostedRun": {
+    "url": "https://github.com/jateeter/RealityEngine_CI/actions/runs/50662476375",
+    "commit": "e8596dc55118bea3f607b8079e8657705eb1a605",
+    "testsPassed": 15
+  },
+  "productionBindingStatus": "DISABLED_PENDING_ENDPOINT_AND_EXACT_RUNTIME_BINDINGS",
+  "nativeAuditDispositionUpdated": false,
+  "operationalPublicationStatus": "LOCAL_OUTBOX_IMPLEMENTED_PENDING_QUALIFIED_NATIVE_PUBLICATION",
+  "broaderPRBlockers": [
+    {
+      "check": "Dockerfile Lint & Scan (hadolint + trivy)",
+      "finding": "DS-0002 HIGH, missing non-root USER in existing integrations/chirpstack-secure/Dockerfile",
+      "run": "https://github.com/jateeter/RealityEngine_CI/actions/runs/50662476298"
+    },
+    {
+      "check": "Scripts Unit Tests",
+      "finding": "Historical MQTT packet sourceSHA256 differs from current sourceRunner; MQTT runner unchanged by this task",
+      "run": "https://github.com/jateeter/RealityEngine_CI/actions/runs/50662476298"
+    }
+  ]
+}
