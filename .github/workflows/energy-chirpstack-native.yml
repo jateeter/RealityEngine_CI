@@ -7,6 +7,7 @@ on:
       - 'integrations/chirpstack-secure/**'
       - 'scripts/test-energy-chirpstack-native.py'
       - 'scripts/test-energy-chirpstack-audit.py'
+      - 'scripts/test-energy-chirpstack-outbox.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -86,6 +87,9 @@ jobs:
       - name: Qualify Redis audit migrations and confirmed-record crash recovery
         shell: bash
         run: python3 scripts/test-energy-chirpstack-audit.py --run-dir "$RUNNER_TEMP/application-runtime" --machines "$GITHUB_WORKSPACE/machines"
+      - name: Qualify durable audit outbox receipts and outage recovery
+        shell: bash
+        run: python3 scripts/test-energy-chirpstack-outbox.py --run-dir "$RUNNER_TEMP/outbox-runtime" --machines "$GITHUB_WORKSPACE/machines"
       - uses: actions/cache/save@v4
         if: always()
         with:
@@ -101,6 +105,12 @@ jobs:
           name: energy-chirpstack-native-${{ github.run_id }}
           retention-days: 30
           path: |
+            ${{ runner.temp }}/outbox-runtime/summary.json
+            ${{ runner.temp }}/outbox-runtime/*.stderr
+            ${{ runner.temp }}/outbox-runtime/read-audit-stream.stdout
+            ${{ runner.temp }}/outbox-runtime/native-api.log
+            ${{ runner.temp }}/outbox-runtime/redis.log
+            ${{ runner.temp }}/outbox-runtime/postgres-server.log
             ${{ runner.temp }}/native-build/build.log
             ${{ runner.temp }}/native-build/linked-libraries.txt
             ${{ runner.temp }}/native-build/binary.sha256

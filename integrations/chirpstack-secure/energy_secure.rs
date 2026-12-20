@@ -217,7 +217,36 @@ pub async fn qualify(database: bool, application: bool) -> Result<()> {
 }
 
 /// Native Redis connection: no downgrade, cluster/sentinel fallback or automatic retry.
+pub fn validate_redis_configuration() -> Result<()> {
+    let conf = crate::config::get();
+    if conf.redis.cluster || !conf.redis.master_name.is_empty() || conf.redis.servers.len() != 1 {
+        bail!("Single secure Redis endpoint required")
+    }
+    let url = url::Url::parse(&conf.redis.servers[0])?;
+    if url.scheme() != "rediss"
+        || url.fragment().is_some()
+        || url.query().is_some()
+        || !url.username().is_empty()
+        || url.password().is_some()
+        || url.path() != "/0"
+    {
+        bail!("Strict rediss endpoint /0 required; credentials supplied separately")
+    }
+    let host = url
+        .host_str()
+        .context("Redis hostname required")?
+        .to_owned();
+    let ca = path("EI_CHIRPSTACK_REDIS_CA")?;
+    let tls = client_tls(&ca, "EI_CHIRPSTACK_REDIS")?;
+    let password = fs::read_to_string(path("EI_CHIRPSTACK_REDIS_PASSWORD_FILE")?)?;
+    if password.trim().len() < 32 {
+        bail!("Redis credential required")
+    }
+    let _ = (host, tls);
+    Ok(())
+}
 pub async fn redis_connect() -> Result<redis::aio::MultiplexedConnection> {
+    validate_redis_configuration()?;
     let conf = crate::config::get();
     if conf.redis.cluster || !conf.redis.master_name.is_empty() || conf.redis.servers.len() != 1 {
         bail!("Single secure Redis endpoint required")

@@ -9,6 +9,14 @@ for name,digest in expected.items():
     if hashlib.sha256((root/name).read_bytes()).hexdigest()!=digest:raise ValueError('Upstream source drift: '+name)
 p=root/'chirpstack/src/api/mod.rs';s=p.read_text().replace('pub async fn setup() -> Result<()> {','pub async fn setup() -> Result<()> { setup_with_auxiliary(true).await }\npub async fn setup_secure_transport_only() -> Result<()> { setup_with_auxiliary(false).await }\nasync fn setup_with_auxiliary(auxiliary: bool) -> Result<()> {',1)
 s=s.replace('    let backend_handle = tokio::spawn(backend::setup());','    let incoming = crate::energy_secure::api_incoming(bind).await?;\n    if auxiliary {\n    let backend_handle = tokio::spawn(backend::setup());').replace('grpc.serve(bind)','grpc.serve_with_incoming(incoming)').replace('    Ok(())\n}\n\nasync fn service_static_handler', '    } else {\n        tokio::spawn(async move { if let Err(e) = grpc.serve_with_incoming(incoming).await { error!(error = %e, "Secure API error"); std::process::exit(1); } });\n    }\n    Ok(())\n}\n\nasync fn service_static_handler',1);p.write_text(s)
+p=root/'chirpstack/src/api/mod.rs';s=p.read_text()
+s=s.replace('async fn setup_with_auxiliary(auxiliary: bool) -> Result<()> {','async fn setup_with_auxiliary(auxiliary: bool) -> Result<()> {\n    crate::energy_outbox::prepare(auxiliary).await?;',1)
+s=s.replace('.route("/auth/oidc/login", get(oidc::login_handler))','.route("/energy/audit/receipts/{id}", get(crate::energy_outbox::receipt))\n        .route("/auth/oidc/login", get(oidc::login_handler))',1)
+s=s.replace('.layer(ApiLoggerLayer {})','.layer(ApiLoggerLayer {})\n        .layer(crate::energy_outbox::AuditLayer)',1)
+start=s.index('                    task::spawn(async move {',s.index('// Log API request to Redis'))
+end=s.index('                    });',start)+len('                    });')
+s=s[:start]+'                    if !crate::energy_outbox::enabled() {\n'+s[start:end]+'\n                    }'+s[end:]
+p.write_text(s)
 p=root/'chirpstack/src/storage/postgres.rs';s=p.read_text();start=s.index('        let root_certs =');end=s.index('        tokio::spawn(async move {',start)
 s=s[:start]+'''        let parsed: tokio_postgres::Config = config.parse().map_err(|e: tokio_postgres::Error| ConnectionError::BadConnection(e.to_string()))?;
         if parsed.get_ssl_mode() != tokio_postgres::config::SslMode::Require {
@@ -27,16 +35,17 @@ s=s.replace('AsyncRedisPoolConnection::Client(v) => v.req_packed_command(cmd),',
 s=s.replace('AsyncRedisPoolConnection::Client(v) => v.req_packed_commands(cmd, offset, count),','AsyncRedisPoolConnection::SecureClient(v) => v.req_packed_commands(cmd, offset, count),\n            AsyncRedisPoolConnection::Client(v) => v.req_packed_commands(cmd, offset, count),')
 s=s.replace('AsyncRedisPoolConnection::Client(v) => v.get_db(),','AsyncRedisPoolConnection::SecureClient(v) => v.get_db(),\n            AsyncRedisPoolConnection::Client(v) => v.get_db(),')
 start=s.index('    if conf.redis.cluster {');end=s.index('    if !conf.redis.key_prefix.is_empty()',start)
-s=s[:start]+'    let _verified_redis = crate::energy_secure::redis_connect().await?;\n\n'+s[end:]
+s=s[:start]+'    if crate::energy_outbox::enabled() { crate::energy_secure::validate_redis_configuration()?; } else { let _verified_redis = crate::energy_secure::redis_connect().await?; }\n\n'+s[end:]
 start=s.index('    let pool = get_async_redis_pool().await?;',s.index('pub async fn get_async_redis_conn'))
 end=s.index('\npub async fn run_db_migrations()',start)
 s=s[:start]+'    Ok(AsyncRedisPoolConnection::SecureClient(crate::energy_secure::redis_connect().await?))\n}\n'+s[end:]
 s=s.replace('    .await?;\n\n    #[cfg(feature = "sqlite")]', '    .await??;\n\n    #[cfg(feature = "sqlite")]')
 p.write_text(s)
-p=root/'chirpstack/src/main.rs';s=p.read_text().replace('mod adr;','mod energy_secure;\nmod adr;',1).replace('enum Commands {','enum Commands {\n    /// Bounded qualification using the production API/connector transport. No radio/Redis/MQTT startup.\n    EnergyTransportCheck { #[arg(long)] database: bool, #[arg(long)] application: bool },',1).replace('    match &cli.command {','    match &cli.command {\n        Some(Commands::EnergyTransportCheck { database, application }) => energy_secure::qualify(*database,*application).await?,',1);p.write_text(s)
+p=root/'chirpstack/src/main.rs';s=p.read_text().replace('mod adr;','mod energy_outbox;\nmod energy_secure;\nmod adr;',1).replace('enum Commands {','enum Commands {\n    /// Bounded qualification using the production API/connector transport. No radio/Redis/MQTT startup.\n    EnergyAuditDrain {},\n    EnergyTransportCheck { #[arg(long)] database: bool, #[arg(long)] application: bool },',1).replace('    match &cli.command {','    match &cli.command {\n        Some(Commands::EnergyAuditDrain {}) => { let n=energy_outbox::drain().await?; println!(\"EI_AUDIT_DRAINED {}\",n); },\n        Some(Commands::EnergyTransportCheck { database, application }) => energy_secure::qualify(*database,*application).await?,',1);p.write_text(s)
 p=root/'chirpstack/Cargo.toml';s=p.read_text().replace('[dependencies]','[dependencies]\n  tokio-rustls = { version = "=0.26.6", default-features = false, features = ["ring"] }',1);p.write_text(s)
 p=root/'Cargo.lock';s=p.read_text();start=s.index('name = "chirpstack"');end=s.index('\n[[package]]',start);chunk=s[start:end];assert ' "tokio-rustls",' not in chunk;chunk=chunk.replace(' "tokio",',' "tokio",\n "tokio-rustls",');p.write_text(s[:start]+chunk+s[end:])
 shutil.copyfile(Path(__file__).with_name('energy_secure.rs'),root/'chirpstack/src/energy_secure.rs')
+for name in ('energy_outbox.rs','energy_outbox_schema.sql'):shutil.copyfile(Path(__file__).with_name(name),root/'chirpstack/src'/name)
 # Deliberate API-only build has no UI; it does not deliver the upstream web UI.
 (root/'ui/build').mkdir(parents=True,exist_ok=True)
 (root/'ui/build/index.html').write_text('RealityEngine secure API qualification candidate; no UI delivery.\n')
