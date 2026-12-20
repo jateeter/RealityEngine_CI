@@ -89,7 +89,7 @@ services:
       test: ["CMD", "curl", "-fsS", "--cacert", "/run/re-tls/ca.crt", "-o", "/dev/null", "https://localhost:3000/api/health"]
 
   loki-front:
-    image: nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de
+    image: nginx:1.30-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
     network_mode: "service:loki"
     depends_on:
       - loki
@@ -101,7 +101,7 @@ services:
     restart: unless-stopped
 
   prometheus-front:
-    image: nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de
+    image: nginx:1.30-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
     network_mode: "service:prometheus"
     depends_on:
       - prometheus
@@ -113,7 +113,7 @@ services:
     restart: unless-stopped
 
   grafana-front:
-    image: nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de
+    image: nginx:1.30-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
     network_mode: "service:grafana"
     depends_on:
       - grafana
