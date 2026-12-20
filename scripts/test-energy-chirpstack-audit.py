@@ -35,7 +35,7 @@ class Fixture(native.Fixture):
         self.command('redis-start',args)
         deadline=time.monotonic()+15
         while time.monotonic()<deadline:
-            if self.redis_cli('redis-ready',['PING'],check=False).stdout.strip()=='PONG':break
+            if self.redis_probe('redis-ready',['PING'],check=False).stdout.strip()=='PONG':break
             time.sleep(.2)
         else:raise TimeoutError('Redis readiness')
         for folder in self.config.iterdir():
@@ -47,10 +47,15 @@ class Fixture(native.Fixture):
         self.pg_exec('reload-hba',['psql','-h','/runtime','-U','postgres','-c','SELECT pg_reload_conf();'])
         r=self.app_run('migration-denied',config='denied')
         self.check('APP_MIGRATION_PERMISSION_FAILURE_PROPAGATED',r.returncode==1 and 'permission denied' in r.stderr.lower() and 'EI_MIGRATIONS_REDIS_READY' not in r.stdout,{'diagnostic':r.stderr[-1500:]})
+        self.pg_exec('provision-required-trigram-extension',['psql','-h','/runtime','-U','postgres','-d','chirpstack','-v','ON_ERROR_STOP=1','-c','CREATE EXTENSION pg_trgm;'])
+        self.extension=self.query('required-extension-version',"SELECT extname||'|'||extversion FROM pg_extension WHERE extname='pg_trgm';").stdout.strip()
+        self.check('APP_REQUIRED_EXTENSION_PROVISIONED',self.extension.startswith('pg_trgm|'),{'observed':self.extension})
         r=self.app_run('migrate-application')
         self.check('APP_REAL_MIGRATIONS_SUCCEEDED',r.returncode==0 and 'EI_MIGRATIONS_REDIS_READY' in r.stdout,{'observed':r.stdout[-1200:]})
         # Upstream seed account is not an authorized operational identity.
         self.query('disable-default-seed-admin',"UPDATE \"user\" SET is_active=false WHERE email='admin';")
+        disabled=self.query('seed-admin-disabled',"SELECT is_active::text FROM \"user\" WHERE email='admin';").stdout.strip()
+        self.check('APP_SEED_ADMIN_DISABLED',disabled=='false')
         self.versions=self.query('migration-ledger','SELECT version FROM __diesel_schema_migrations ORDER BY version;').stdout.strip().splitlines()
         expected=json.loads(Path(os.environ['EI_EXPECTED_MIGRATIONS']).read_text())
         self.check('APP_COMPLETE_MIGRATION_LEDGER_MATCHES_SOURCE',self.versions==expected,{'actual':self.versions,'expected':expected})
@@ -73,15 +78,21 @@ class Fixture(native.Fixture):
     def app_run(self,name,config='good'):
         cname,args=self.candidate(name,config=config)
         return self.command(name,args+['--rm',self.image,'-c','/config','energy-transport-check','--application','--database'],check=False,timeout=60)
-    def redis_cli(self,name,arguments,check=True,role='probe',no_cert=False,plaintext=False,host='redis-fixture'):
+    def redis_probe(self,name,arguments,check=True,role='probe',no_cert=False,plaintext=False,host='redis-fixture'):
         cname=self.ident+'-'+name;self.resources.append(cname)
-        script='export REDISCLI_AUTH="$(cat /identity/redis-password)"; exec redis-cli --no-auth-warning --user app '
-        if not plaintext:script+='--tls --cacert /identity/ca.crt '
-        if not no_cert and not plaintext:script+='--cert /identity/cert.pem --key /identity/key.pem '
-        script+='-h '+host+' -p 6380 "$@"'
-        return self.command(name,self.base_container(cname,role)+['--rm','--entrypoint','sh',REDIS,'-c',script,'redis-cli',*arguments],check=check,timeout=12)
+        commands=[x for x in arguments if x!='--json']
+        code="import ssl,socket,json,sys\n"
+        code+="s=socket.create_connection(("+repr(host)+",6380),timeout=4)\n"
+        if not plaintext:
+            code+="c=ssl.create_default_context(cafile='/identity/ca.crt')\nc.minimum_version=c.maximum_version=ssl.TLSVersion.TLSv1_3\n"
+            if not no_cert:code+="c.load_cert_chain('/identity/cert.pem','/identity/key.pem')\n"
+            code+="s=c.wrap_socket(s,server_hostname="+repr(host)+")\nprint('Verified Redis TLS '+s.version()+' '+s.cipher()[0],file=sys.stderr)\n"
+        code+="f=s.makefile('rb')\ndef read():\n t=f.read(1); line=f.readline()\n if not t or not line.endswith(b'\\r\\n'):raise RuntimeError('Incomplete Redis response')\n value=line[:-2]\n if t==b'+':return value.decode('latin-1')\n if t==b'-':raise RuntimeError(value.decode('latin-1'))\n if t==b':':return int(value)\n if t==b'*':return [read() for _ in range(int(value))]\n if t==b'$':\n  n=int(value)\n  if n<0:return None\n  data=f.read(n); tail=f.read(2)\n  if len(data)!=n or tail!=b'\\r\\n':raise RuntimeError('Incomplete Redis bulk response')\n  return data.decode('latin-1')\n raise RuntimeError('Unknown Redis response type')\ndef send(args):\n values=[x.encode() for x in args]\n s.sendall(b'*'+str(len(values)).encode()+b'\\r\\n'+b''.join(b'$'+str(len(v)).encode()+b'\\r\\n'+v+b'\\r\\n' for v in values))\n return read()\n"
+        if not plaintext:code+="with open('/identity/redis-password') as p:password=p.read().strip()\nsend(['AUTH','app',password])\n"
+        code+="value=send("+repr(commands)+")\nprint(json.dumps(value) if isinstance(value,(list,dict)) else value)\n"
+        return self.command(name,self.base_container(cname,role)+['--rm','--entrypoint','python',self.image,'-c',code],check=check,timeout=12)
     def stream_records(self):
-        r=self.redis_cli('read-audit-stream',['--json','XRANGE',self.audit_key,'-','+'])
+        r=self.redis_probe('read-audit-stream',['--json','XRANGE',self.audit_key,'-','+'])
         return json.loads(r.stdout)
     def tests(self):
         # Native transport suite now runs the API with real migrations and Redis auditing.
@@ -99,17 +110,17 @@ class Fixture(native.Fixture):
             if 'Profile' in payload:methods.append('Profile')
         self.check('APP_REAL_API_REDIS_AUDIT_READBACK',methods.count('Settings')>=2 and 'Profile' in methods,{'streamIDs':[v[0] for v in rows],'methods':methods})
         self.confirmed_audit=rows
-        info=self.redis_cli('redis-persistence',['INFO','persistence']).stdout
+        info=self.redis_probe('redis-persistence',['INFO','persistence']).stdout
         self.check('APP_REDIS_AOF_ENABLED','aof_enabled:1' in info)
         for name,kwargs in [('missing-cert',{'no_cert':True}),('wrong-ca',{'role':'wrong-ca'}),('wrong-host',{'host':'wrong-redis'}),('plaintext',{'plaintext':True})]:
-            r=self.redis_cli('redis-refuse-'+name,['PING'],check=False,**kwargs)
+            r=self.redis_probe('redis-refuse-'+name,['PING'],check=False,**kwargs)
             self.check('APP_REDIS_'+name.upper().replace('-','_')+'_REFUSED',r.returncode!=0 and 'PONG' not in r.stdout,{'diagnostic':r.stderr[-1000:]})
         # Kill rather than clean shutdown, and preserve the acknowledged stream entries.
         self.command('redis-crash',['docker','kill','--signal','KILL',self.redis])
         self.command('redis-restart',['docker','start',self.redis])
         deadline=time.monotonic()+10
         while time.monotonic()<deadline:
-            if self.redis_cli('redis-recovery-ready',['PING'],check=False).stdout.strip()=='PONG':break
+            if self.redis_probe('redis-recovery-ready',['PING'],check=False).stdout.strip()=='PONG':break
             time.sleep(.2)
         recovered=self.stream_records()
         self.check('APP_CONFIRMED_AUDIT_SURVIVES_REDIS_CRASH',recovered==self.confirmed_audit,{'streamIDs':[v[0] for v in recovered]})
@@ -132,6 +143,8 @@ class Fixture(native.Fixture):
         self.check('APP_POSTGRES_COMMIT_SURVIVES_UNCOMMITTED_ROLLS_BACK',ids=='1')
         versions=self.query('migrations-after-crash','SELECT version FROM __diesel_schema_migrations ORDER BY version;').stdout.strip().splitlines()
         self.check('APP_MIGRATIONS_SURVIVE_POSTGRES_CRASH',versions==self.versions)
+        extension=self.query('extension-after-crash',"SELECT extname||'|'||extversion FROM pg_extension WHERE extname='pg_trgm';").stdout.strip()
+        self.check('APP_EXTENSION_SURVIVES_POSTGRES_CRASH',extension==self.extension)
         self.command('native-api-stop',['docker','stop','--time','2',self.api])
         self.command('native-api-restart',['docker','start',self.api])
         deadline=time.monotonic()+20
