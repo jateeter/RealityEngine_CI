@@ -221,7 +221,10 @@ where
         let clone = self.inner.clone();
         let mut inner = std::mem::replace(&mut self.inner, clone);
         Box::pin(async move {
-            if !enabled() {
+            if !enabled()
+                || (request.method() == http::Method::GET
+                    && request.uri().path().starts_with("/energy/audit/receipts/"))
+            {
                 return inner.call(request).await.map_err(Into::into);
             }
             let route = request.uri().path().to_string();
@@ -231,6 +234,7 @@ where
             let id = intent(&service, &method).await?;
             // The handler is not invoked until the intent transaction is committed.
             let mut response = inner.call(request).await.map_err(Into::into)?;
+            fault("after-handler-before-headers").await;
             headers(&id, &service, &method, response.headers()).await?;
             response
                 .headers_mut()
@@ -327,12 +331,19 @@ pub async fn receipt(
         Uuid::parse_str(id)?;
         let scope = scope()?;
         let who = identity()?;
-        let client = db().await?;
-        let row=client.query_opt("SELECT state,service,method FROM ei_audit_receipts WHERE id=$1::text::uuid AND scope=$2 AND identity_sha=$3",&[&id,&scope,&who]).await?.context("Receipt not found in assigned scope")?;
-        let events=client.query("SELECT seq,phase,payload_sha,delivered_id FROM ei_audit_outbox WHERE receipt=$1::text::uuid ORDER BY seq",&[&id]).await?;
+        let mut client = db().await?;
+        let snapshot = client
+            .build_transaction()
+            .isolation_level(tokio_postgres::IsolationLevel::RepeatableRead)
+            .read_only(true)
+            .start()
+            .await?;
+        let row=snapshot.query_opt("SELECT state,service,method,created_at::text FROM ei_audit_receipts WHERE id=$1::text::uuid AND scope=$2 AND identity_sha=$3",&[&id,&scope,&who]).await?.context("Receipt not found in assigned scope")?;
+        let events=snapshot.query("SELECT seq,phase,payload_sha,delivered_id FROM ei_audit_outbox WHERE receipt=$1::text::uuid ORDER BY seq",&[&id]).await?;
         let records:Vec<_>=events.iter().map(|r|serde_json::json!({"sequence":r.get::<_,i64>(0),"phase":r.get::<_,String>(1),"sha256":r.get::<_,String>(2),"redisStreamID":r.get::<_,Option<String>>(3)})).collect();
+        snapshot.commit().await?;
         Ok(
-            serde_json::json!({"receipt":id,"state":row.get::<_,String>(0),"service":row.get::<_,String>(1),"method":row.get::<_,String>(2),"delivery":if records.iter().all(|r|!r["redisStreamID"].is_null()){"DELIVERED"}else{"PENDING"},"requiresReconciliation":row.get::<_,String>(0)=="INTENT","events":records,"operationReplayAuthorized":false,"responseScope":"HEADERS_ONLY"}),
+            serde_json::json!({"receipt":id,"state":row.get::<_,String>(0),"service":row.get::<_,String>(1),"method":row.get::<_,String>(2),"delivery":if records.iter().all(|r|!r["redisStreamID"].is_null()){"DELIVERED"}else{"PENDING"},"requiresReconciliation":row.get::<_,String>(0)=="INTENT","events":records,"operationReplayAuthorized":false,"responseScope":"HEADERS_ONLY","recordedAtDatabaseClock":row.get::<_,String>(3),"deliveryEvidence":"CONFIRMED_MARK_NOT_CURRENT_REDIS_LIVENESS"}),
         )
     }
     read(&id).await.map(axum::Json).map_err(|_| {

@@ -57,9 +57,11 @@ class Fixture(audit.Fixture):
     def tests(self):
         self.start_api();self.check('OUTBOX_SCHEMA_READY',self.count('ei_audit_receipts')==0)
         self.barrier('before-intent-commit',0,None)
+        self.check('OUTBOX_PRECOMMIT_NO_ORPHAN_EVENT',self.count('ei_audit_outbox')==0)
         unresolved=self.barrier('after-intent-commit',1,'INTENT')
+        self.barrier('after-handler-before-headers',1,'INTENT')
         self.barrier('after-headers-commit',1,'RESPONSE_HEADERS')
-        self.start_api();self.check('OUTBOX_RESTART_NO_API_REPLAY',self.count('ei_audit_receipts')==2)
+        self.start_api();self.check('OUTBOX_RESTART_NO_API_REPLAY',self.count('ei_audit_receipts')==3)
         value=self.receipt(unresolved)
         self.check('OUTBOX_UNRESOLVED_INTENT_DISCLOSED',value['status']==200 and value['body']['requiresReconciliation'] and not value['body']['operationReplayAuthorized'],{'receipt':value})
         self.command('outbox-redis-outage',['docker','kill','--signal','KILL',self.redis])
@@ -84,9 +86,11 @@ class Fixture(audit.Fixture):
         self.check('OUTBOX_REPLAY_IDEMPOTENT',len(recovered)==events and recovered[0]==first,{'streamIDs':[v[0] for v in recovered],'eventCount':events})
         self.check('OUTBOX_NO_FABRICATED_OPERATION_OUTCOME',self.receipt(unresolved)['body']['state']=='INTENT' and self.receipt(unresolved)['body']['requiresReconciliation'])
         value=self.receipt(id);self.check('OUTBOX_ACTUAL_DELIVERY_RECEIPT',value['status']==200 and value['body']['delivery']=='DELIVERED' and len(value['body']['events'])==2,{'receipt':value})
+        self.api_call('outbox-concurrent-enqueue')
         before=self.count('ei_audit_receipts')
         with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:results=list(pool.map(self.drain,['parallel-a','parallel-b']))
-        self.check('OUTBOX_CONCURRENT_REPLAY_NO_DUPLICATES',all(r.returncode==0 for r in results) and self.stream_records()==recovered and self.count('ei_audit_receipts')==before)
+        concurrent_rows=self.stream_records()
+        self.check('OUTBOX_CONCURRENT_REPLAY_NO_DUPLICATES',all(r.returncode==0 for r in results) and concurrent_rows[:len(recovered)]==recovered and len(concurrent_rows)==self.count('ei_audit_outbox') and len({v[0] for v in concurrent_rows})==len(concurrent_rows) and self.count('ei_audit_receipts')==before)
         self.check('OUTBOX_UNKNOWN_RECEIPT_REFUSED',self.receipt('00000000-0000-0000-0000-000000000000')['status']!=200)
         self.start_api(manual=False)
         r,out=self.api_call('outbox-automatic');newid=json.loads(r.stdout)['headers'].get('x-ei-audit-receipt');deadline=time.monotonic()+8
@@ -97,9 +101,16 @@ class Fixture(audit.Fixture):
         self.check('OUTBOX_AUTOMATIC_DELIVERY',value['body']['delivery']=='DELIVERED')
         self.check('OUTBOX_RECOVERY_NEVER_REPLAYS_API',self.count('ei_audit_receipts')==before+1)
         self.final_records=self.stream_records()
+        sql=self.query('outbox-final-ledger',"SELECT seq::text||'-0',receipt::text||':'||phase,payload_sha,encode(payload,'hex'),delivered_id FROM ei_audit_outbox ORDER BY seq;").stdout.strip().splitlines()
+        expected={row.split('|')[0]:row.split('|')[1:] for row in sql}
+        verified=True
+        for stream_id,fields in self.final_records:
+            values=dict(zip(fields[::2],fields[1::2]));payload=values['request'].encode('latin-1');event,sha,hexdata,marked=expected[stream_id]
+            verified=verified and len(fields)==6 and values['event']==event and values['sha256']==sha==hashlib.sha256(payload).hexdigest() and payload.hex()==hexdata and marked==stream_id
+        self.check('OUTBOX_INDEPENDENT_SQL_REDIS_BYTE_RECEIPT_JOIN',verified and len(expected)==len(self.final_records),{'events':len(expected)})
     def save(self,error=None):
         super().save(error)
-        p=self.directory/'summary.json';s=json.loads(p.read_text());s.update(kind='NATIVE_DURABLE_AUDIT_OUTBOX_RECEIPT_FAULT_QUALIFICATION',outboxHarnessSHA256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),outboxChecks=[x for x in self.results if x['name'].startswith('OUTBOX_')],finalRecords=getattr(self,'final_records',None),auditDeliveryLimit='PostgreSQL intent precedes handler invocation; response-header receipt precedes response release. Idempotent Redis audit replay only. Unresolved intents need reconciliation. No business-transaction/audit atomicity, streaming completion or host-loss guarantee.',V003Reopened=False,mosquittoFindingsDisposition='OPEN_UNCHANGED');p.write_text(json.dumps(s,indent=2)+'\n')
+        p=self.directory/'summary.json';s=json.loads(p.read_text());s.update(kind='NATIVE_DURABLE_AUDIT_OUTBOX_RECEIPT_FAULT_QUALIFICATION',outboxHarnessSHA256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),apiOnlyCandidateStarted=any(c['name'].startswith('outbox-api-start-') and c['exitCode']==0 for c in self.commands),heldReasons=['Business-operation/audit transaction coupling, streaming completion, host-loss and production qualification remain separate.'],outboxChecks=[x for x in self.results if x['name'].startswith('OUTBOX_')],finalRecords=getattr(self,'final_records',None),auditDeliveryLimit='PostgreSQL intent precedes handler invocation; response-header receipt precedes response release. Idempotent Redis audit replay only. Unresolved intents need reconciliation. No business-transaction/audit atomicity, streaming completion or host-loss guarantee.',V003Reopened=False,mosquittoFindingsDisposition='OPEN_UNCHANGED');p.write_text(json.dumps(s,indent=2)+'\n')
 def main():
     p=argparse.ArgumentParser();p.add_argument('--run-dir',type=Path,required=True);p.add_argument('--machines',type=Path,required=True);a=p.parse_args()
     if a.run_dir.exists() or a.run_dir.is_symlink():p.error('Fresh nonexistent directory required')
