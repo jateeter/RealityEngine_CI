@@ -138,6 +138,8 @@ class Fixture(gov.Fixture):
             self.policy['scope']=self.audit_prefix
             (self.public/'policy.json').write_bytes(op.canonical(self.policy));self.policy_sha=hashlib.sha256((self.public/'policy.json').read_bytes()).hexdigest()
             self.active_config='publication-'+origin;self.write_config(self.active_config,'pg-fixture','require')
+            config_file=self.config/self.active_config/'chirpstack.toml'
+            config_file.write_text(config_file.read_text()+f'\n[redis]\nservers=["rediss://redis-fixture:6380/0"]\nkey_prefix="{self.audit_prefix}"\nmax_open_connections=4\n[monitoring]\napi_request_log_max_history=1000\n')
             self.start_api();receipt=self.create_unresolved(self.opid)
             local.audit=self.request('/energy/audit/operations/'+self.opid)['body'];local.prepare_operation();before=local.bytes()
             retired=local.apply()['receipt']
