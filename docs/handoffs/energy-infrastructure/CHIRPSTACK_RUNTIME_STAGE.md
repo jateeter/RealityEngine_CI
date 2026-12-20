@@ -1,3 +1,9 @@
+# Latest: PostgreSQL secure runtime
+
+[Strict PostgreSQL component qualification](CHIRPSTACK_SECURE_RUNTIME_QUALIFICATION.md) now has 13 actual passing checks. Stock ChirpStack, Redis and application compatibility remain unqualified. Mosquitto findings remain open; V0.0.3 stays closed.
+
+---
+
 # Patched Mosquitto candidate review — V0.0.4
 
 [Hosted run 50625155360](https://github.com/jateeter/RealityEngine_CI/actions/runs/50625155360) built and scanned image ID `sha256:e3d09a6d1b0216d0f60062616eda20dd72bf80deaaa1078095662912a5354b19`, then passed all 27 MQTT TLS checks and 16 synthetic ChirpStack application-event MQTT checks against that exact image. These are component checks, not the domain's 43 integrated acceptance cases or live ChirpStack/radio qualification.
