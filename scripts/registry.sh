@@ -180,6 +180,11 @@ instance_uuid_live() {
     python3 "$(dirname "${BASH_SOURCE[0]}")/lib/instance_uuids.py" live
 }
 
+# "<key> <uuid> <pid>" for every held lock, mapping UUID back to "<lane>/<id>".
+instance_uuid_live_named() {
+    python3 "$(dirname "${BASH_SOURCE[0]}")/lib/instance_uuids.py" live-named
+}
+
 # Docker lane: allocate docker/<id> and write the env file its compose service
 # loads. Prints the UUID.
 instance_uuid_docker_env() {

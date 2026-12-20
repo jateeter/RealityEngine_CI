@@ -1612,19 +1612,93 @@ _native_health_attempts() {
     echo $(( 45 + machines / 40 ))
 }
 
-# _poll_native_health URL LABEL [MAX] [LAUNCHER_PID LAUNCHER_LOG]
+# _clear_stale_pid_file PID_FILE
+# Drop a leftover PID file from an earlier run whose process is already dead so
+# _poll_native_health does not mistake it for the engine about to be spawned.
+_clear_stale_pid_file() {
+    local pid_file="${1:-}"
+    [ -n "$pid_file" ] && [ -f "$pid_file" ] || return 0
+    local old_pid
+    old_pid=$(tr -d '[:space:]' < "$pid_file" 2>/dev/null || true)
+    if ! [[ "$old_pid" =~ ^[0-9]+$ ]] || ! kill -0 "$old_pid" 2>/dev/null; then
+        rm -f "$pid_file"
+    fi
+}
+
+# _dump_native_health_diagnostics LABEL LAUNCHER LAUNCHER_LOG ENGINE_PID_FILE ENGINE_LOG [MODE]
+# Print actionable diagnostics when a native engine dies before answering or
+# exceeds its health wait (#636, #835): process liveness, log tails, JVM thread
+# dump when the stalled process is a JVM, and host free memory.
+_dump_native_health_diagnostics() {
+    local label="${1:-}" launcher="${2:-}" launcher_log="${3:-}"
+    local engine_pid_file="${4:-}" engine_log="${5:-}" mode="${6:-timeout}"
+    local ep="" pcmd=""
+    if [ -n "$engine_pid_file" ] && [ -f "$engine_pid_file" ]; then
+        ep=$(tr -d '[:space:]' < "$engine_pid_file" 2>/dev/null || true)
+    fi
+    if [ "$mode" = "timeout" ]; then
+        if [ -n "$launcher" ]; then
+            if kill -0 "$launcher" 2>/dev/null; then
+                echo "      launcher PID $launcher: alive" >&2
+            else
+                echo "      launcher PID $launcher: exited" >&2
+            fi
+        fi
+        if [ -n "$ep" ] && [[ "$ep" =~ ^[0-9]+$ ]]; then
+            if kill -0 "$ep" 2>/dev/null; then
+                pcmd=$(ps -o pid=,ppid=,stat=,rss=,etime=,command= -p "$ep" 2>/dev/null || true)
+                echo "      engine PID $ep: alive (${pcmd})" >&2
+            else
+                echo "      engine PID $ep: dead" >&2
+            fi
+        elif [ -n "$engine_pid_file" ]; then
+            echo "      engine PID file not written: $engine_pid_file" >&2
+        fi
+    fi
+    if [ -n "$launcher_log" ] && [ -f "$launcher_log" ] && [ -s "$launcher_log" ]; then
+        echo "      --- tail $launcher_log ---" >&2
+        tail -20 "$launcher_log" | sed 's/^/      /' >&2
+    fi
+    if [ -n "$engine_log" ] && [ "$engine_log" != "$launcher_log" ] && [ -f "$engine_log" ] && [ -s "$engine_log" ]; then
+        echo "      --- tail $engine_log ---" >&2
+        tail -40 "$engine_log" | sed 's/^/      /' >&2
+    fi
+    if [ "$mode" = "timeout" ]; then
+        if [ -n "$ep" ] && [[ "$ep" =~ ^[0-9]+$ ]] && kill -0 "$ep" 2>/dev/null; then
+            if printf '%s' "$pcmd" | grep -qi 'java'; then
+                echo "      --- JVM thread dump (PID $ep) ---" >&2
+                if command -v jcmd >/dev/null 2>&1; then
+                    jcmd "$ep" Thread.print 2>&1 | head -200 | sed 's/^/      /' >&2 || true
+                elif command -v jstack >/dev/null 2>&1; then
+                    jstack "$ep" 2>&1 | head -200 | sed 's/^/      /' >&2 || true
+                else
+                    echo "      (neither jcmd nor jstack available)" >&2
+                fi
+            fi
+        fi
+        echo "      --- host memory ---" >&2
+        if command -v free >/dev/null 2>&1; then
+            free -m 2>&1 | sed 's/^/      /' >&2 || true
+        elif command -v vm_stat >/dev/null 2>&1; then
+            vm_stat 2>&1 | head -12 | sed 's/^/      /' >&2 || true
+        fi
+    fi
+}
+
+# _poll_native_health URL LABEL [MAX] [LAUNCHER_PID LAUNCHER_LOG] [ENGINE_PID_FILE ENGINE_LOG]
 #
 # With a launcher (an engine's own start.sh, backgrounded), a launcher that
 # exits non-zero ends the wait at once, naming its exit status and the tail of
-# its log. Each start.sh has its own health wait and stops its engine when that
-# expires; polling on after that measured a process already gone, and the
-# timeout reported read as a slow engine rather than as the launcher's verdict
-# (the Scala RE killed mid-load on the full corpus, 2026-12-13). A launcher
-# that exits 0 has started its engine and the poll carries on.
+# its log (and the engine's own log when given). When ENGINE_PID_FILE is given,
+# an engine process that exits after spawning (e.g. held instance lock, port
+# collision, bad corpus path, OOM — #636, #835) also ends the wait immediately
+# instead of polling a dead process for the full budget. On timeout, dumps
+# process liveness, log tails, JVM thread dump (if Java), and free memory.
 _poll_native_health() {
     local url="$1" label="$2" max="${3:-$(_native_health_attempts)}"
     local launcher="${4:-}" launcher_log="${5:-}"
-    local n=0 rc
+    local engine_pid_file="${6:-}" engine_log="${7:-}"
+    local n=0 rc ep="" saw_engine_pid=""
     while [ "$n" -lt "$max" ]; do
         if lane_curl_get "$url" -sf --max-time 2 > /dev/null 2>&1; then
             ok "$label"
@@ -1635,14 +1709,38 @@ _poll_native_health() {
             # 127: already collected by an earlier poll, which saw it succeed.
             if [ "$rc" -ne 0 ] && [ "$rc" -ne 127 ]; then
                 echo ""; warn "$label — its launcher exited $rc before it answered, after $((n*2))s"
-                [ -n "$launcher_log" ] && [ -f "$launcher_log" ] && tail -5 "$launcher_log" | sed 's/^/      /' >&2
+                if declare -F _dump_native_health_diagnostics >/dev/null 2>&1; then
+                    _dump_native_health_diagnostics "$label" "" "$launcher_log" "$engine_pid_file" "$engine_log" "dead"
+                else
+                    [ -n "$launcher_log" ] && [ -f "$launcher_log" ] && tail -5 "$launcher_log" | sed 's/^/      /' >&2
+                fi
                 return 1
             fi
             launcher=""
         fi
+        if [ -n "$engine_pid_file" ] && [ -f "$engine_pid_file" ]; then
+            ep=$(tr -d '[:space:]' < "$engine_pid_file" 2>/dev/null || true)
+            if [[ "$ep" =~ ^[0-9]+$ ]]; then
+                if kill -0 "$ep" 2>/dev/null; then
+                    saw_engine_pid="$ep"
+                elif [ "$saw_engine_pid" = "$ep" ] || [ -z "$launcher" ]; then
+                    echo ""; warn "$label — engine process (PID $ep) exited before it answered, after $((n*2))s"
+                    if declare -F _dump_native_health_diagnostics >/dev/null 2>&1; then
+                        _dump_native_health_diagnostics "$label" "" "$launcher_log" "$engine_pid_file" "$engine_log" "dead"
+                    else
+                        [ -n "$engine_log" ] && [ -f "$engine_log" ] && tail -20 "$engine_log" | sed 's/^/      /' >&2
+                        [ -n "$launcher_log" ] && [ -f "$launcher_log" ] && tail -5 "$launcher_log" | sed 's/^/      /' >&2
+                    fi
+                    return 1
+                fi
+            fi
+        fi
         n=$((n+1)); echo -n "."; sleep 2
     done
     echo ""; warn "$label — did not respond after $((max*2))s (corpus: ${_MACHINE_CORPUS_COUNT:-?} machines; raise NATIVE_HEALTH_ATTEMPTS to extend)"
+    if declare -F _dump_native_health_diagnostics >/dev/null 2>&1; then
+        _dump_native_health_diagnostics "$label" "$launcher" "$launcher_log" "$engine_pid_file" "$engine_log" "timeout"
+    fi
     return 1
 }
 
@@ -1670,6 +1768,8 @@ spawn_scala_instance() {
     info "Spawning $id  (RE=$HOST_IP:$re_port  PE=$HOST_IP:$pe_port)"
 
     [ -x "$SCALA_DIR/start.sh" ] || die "$id: $SCALA_DIR/start.sh not found or not executable"
+    _clear_stale_pid_file "$SCALA_DIR/run/reality-engine-${id}.pid"
+    _clear_stale_pid_file "$SCALA_DIR/run/perception-engine-${id}.pid"
 
     INSTANCE_ID="$id" \
     INSTANCE_UUID="$instance_uuid" \
@@ -1698,9 +1798,11 @@ spawn_scala_instance() {
     local pid_re=$!
 
     echo -n "  $id RE "
-    _poll_native_health "$scheme://$HOST_IP:$re_port/api/health" "$id RE ready" "" "$pid_re" "/tmp/re-${id}.log"
+    _poll_native_health "$scheme://$HOST_IP:$re_port/api/health" "$id RE ready" "" "$pid_re" "/tmp/re-${id}.log" \
+        "$SCALA_DIR/run/reality-engine-${id}.pid" "$SCALA_DIR/logs/reality-engine-${id}.log"
     echo -n "  $id PE "
-    _poll_native_health "$scheme://$HOST_IP:$pe_port/api/health" "$id PE ready" "" "$pid_re" "/tmp/re-${id}.log"
+    _poll_native_health "$scheme://$HOST_IP:$pe_port/api/health" "$id PE ready" "" "$pid_re" "/tmp/re-${id}.log" \
+        "$SCALA_DIR/run/perception-engine-${id}.pid" "$SCALA_DIR/logs/perception-engine-${id}.log"
 
     # Scala start.sh backgrounds both JVMs and exits; read actual engine PIDs from disk.
     local pid_re_actual pid_pe_actual
@@ -1734,6 +1836,8 @@ spawn_cpp_instance() {
 
     info "Spawning $id  (RE=$HOST_IP:$re_port  PE=$HOST_IP:$pe_port)"
     [ -x "$CPP_DIR/start.sh" ] || die "$id: $CPP_DIR/start.sh not found or not executable"
+    _clear_stale_pid_file "$CPP_DIR/run/reality_engine-${id}.pid"
+    _clear_stale_pid_file "$CPP_DIR/run/perception_engine-${id}.pid"
 
     INSTANCE_ID="$id" \
     INSTANCE_UUID="$instance_uuid" \
@@ -1760,9 +1864,11 @@ spawn_cpp_instance() {
     local pid_re=$!
 
     echo -n "  $id RE "
-    _poll_native_health "$scheme://$HOST_IP:$re_port/api/health" "$id RE ready" "" "$pid_re" "/tmp/re-${id}.log"
+    _poll_native_health "$scheme://$HOST_IP:$re_port/api/health" "$id RE ready" "" "$pid_re" "/tmp/re-${id}.log" \
+        "$CPP_DIR/run/reality_engine-${id}.pid" "$CPP_DIR/logs/reality_engine-${id}.log"
     echo -n "  $id PE "
-    _poll_native_health "$scheme://$HOST_IP:$pe_port/api/health" "$id PE ready" "" "$pid_re" "/tmp/re-${id}.log"
+    _poll_native_health "$scheme://$HOST_IP:$pe_port/api/health" "$id PE ready" "" "$pid_re" "/tmp/re-${id}.log" \
+        "$CPP_DIR/run/perception_engine-${id}.pid" "$CPP_DIR/logs/perception_engine-${id}.log"
 
     # CPP start.sh backgrounds the binaries and exits; read the actual engine PIDs from disk
     local pid_re_actual pid_pe_actual
@@ -1796,6 +1902,8 @@ spawn_lsp_instance() {
 
     info "Spawning $id  (RE=$HOST_IP:$re_port  PE=$HOST_IP:$pe_port)"
     [ -x "$LSP_DIR/start.sh" ] || die "$id: $LSP_DIR/start.sh not found or not executable"
+    _clear_stale_pid_file "$LSP_DIR/run/reality-engine-${id}.pid"
+    _clear_stale_pid_file "$LSP_DIR/run/perception-engine-${id}.pid"
 
     INSTANCE_ID="$id" \
     INSTANCE_UUID="$instance_uuid" \
@@ -1822,9 +1930,11 @@ spawn_lsp_instance() {
     local pid_re=$!
 
     echo -n "  $id RE "
-    _poll_native_health "$scheme://$HOST_IP:$re_port/api/health" "$id RE ready" "" "$pid_re" "/tmp/re-${id}.log"
+    _poll_native_health "$scheme://$HOST_IP:$re_port/api/health" "$id RE ready" "" "$pid_re" "/tmp/re-${id}.log" \
+        "$LSP_DIR/run/reality-engine-${id}.pid" "$LSP_DIR/logs/reality-engine-${id}.log"
     echo -n "  $id PE "
-    _poll_native_health "$scheme://$HOST_IP:$pe_port/api/health" "$id PE ready" "" "$pid_re" "/tmp/re-${id}.log"
+    _poll_native_health "$scheme://$HOST_IP:$pe_port/api/health" "$id PE ready" "" "$pid_re" "/tmp/re-${id}.log" \
+        "$LSP_DIR/run/perception-engine-${id}.pid" "$LSP_DIR/logs/perception-engine-${id}.log"
 
     # LSP start.sh backgrounds sbcl and exits; read the actual engine PIDs from disk
     local pid_re_actual pid_pe_actual
@@ -2666,6 +2776,27 @@ if [ "$MULTI_ENGINE_MODE" = true ]; then
         info "Perceptual space seeded at ${VECTOR_DIMENSION}; the corpus will grow it to ${CORPUS_REQUIRED_DIM} during loading"
     else
         info "Perceptual space seeded at ${VECTOR_DIMENSION} (corpus requires ${CORPUS_REQUIRED_DIM})"
+    fi
+
+    # Preflight visibility on held native instance locks (#636): list every live
+    # lock up front with its instance key, UUID, PID, and command line. By
+    # default #637 allocates sibling UUIDs for concurrent universes; set
+    # RE_REFUSE_HELD_LOCKS=true to abort before spawning anything.
+    _held_locks=()
+    while read -r _lk_key _lk_uuid _lk_pid; do
+        [ -n "$_lk_pid" ] || continue
+        _lk_cmd=$(ps -o command= -p "$_lk_pid" 2>/dev/null || true)
+        _held_locks+=("${_lk_key} (${_lk_uuid}) — PID ${_lk_pid} ${_lk_cmd:0:140}")
+    done < <(instance_uuid_live_named 2>/dev/null || true)
+    if [ "${#_held_locks[@]}" -gt 0 ]; then
+        warn "Live instance lock(s) currently held under $INSTANCE_CLOCK_DIR:"
+        for _hl in "${_held_locks[@]}"; do
+            warn "  $_hl"
+        done
+        if [ "${RE_REFUSE_HELD_LOCKS:-false}" = "true" ]; then
+            die "Refusing startup because ${#_held_locks[@]} instance lock(s) are held (RE_REFUSE_HELD_LOCKS=true; run ./stopUniverse.sh --stop-orphans to clear orphans)"
+        fi
+        info "Concurrent-universe allocation (#637) will assign sibling UUIDs where needed"
     fi
 
     # Parse --engines=scala:2,cpp:1 and spawn each set of instances
