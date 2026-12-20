@@ -1,3 +1,15 @@
+# Patched Mosquitto candidate review — V0.0.4
+
+[Hosted run 50625155360](https://github.com/jateeter/RealityEngine_CI/actions/runs/50625155360) built and scanned image ID `sha256:e3d09a6d1b0216d0f60062616eda20dd72bf80deaaa1078095662912a5354b19`, then passed all 27 MQTT TLS checks and 16 synthetic ChirpStack application-event MQTT checks against that exact image. These are component checks, not the domain's 43 integrated acceptance cases or live ChirpStack/radio qualification.
+
+Findings fell from 56 to 16: 7 HIGH, 6 MEDIUM, 3 LOW. BusyBox-family packages need `1.37.0-r35` and SQLite needs `3.54.1-r1` for all reported entries; the configured Alpine v3.24 ARM64 main index currently offers `1.37.0-r32` and `3.54.1-r0`. No cross-release mixing, suppression or risk acceptance was performed. The candidate is not security-cleared or promoted. Package scanning does not qualify the manually compiled Mosquitto binary.
+
+[Persistent inventory and exact results](mosquitto-patched-review.json) retain scanner provenance, findings and all test outcomes. Hosted artifacts retain build logs and metadata for 30 days; this repository record persists. The recipe consumes a live package repository, so rebuilding creates a new candidate requiring rescan and retest. No local image installation or candidate registry publication occurred.
+
+Next: resolve the remaining package findings before promotion. ChirpStack/PostgreSQL secure runtime qualification and EI04–EI24 remain open separately. V0.0.3 stays closed; all this work belongs to V0.0.4.
+
+---
+
 # Current hosted scan disposition
 
 The [exact ARM64 scan](https://github.com/jateeter/RealityEngine_CI/actions/runs/50623764377) completed on commit `0a2ad954ae19ae0429d34a5aefab4d85b18da79d`. Findings are retained in [the scan disposition](mosquitto-hosted-scan-findings.json): 56 package findings (HIGH: 17, MEDIUM: 25, LOW: 14), representing 32 unique identifiers. These are scanner-reported findings, not independently reproduced exploits.

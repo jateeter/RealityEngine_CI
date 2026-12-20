@@ -1,0 +1,903 @@
+{
+  "kind": "V004_PATCHED_MOSQUITTO_COMPONENT_REVIEW_NOT_RELEASE_CLEARANCE",
+  "run": "https://github.com/jateeter/RealityEngine_CI/actions/runs/50625155360",
+  "commit": "9455f17a41ea8a50f61e0d47608d734217121f34",
+  "scan": {
+    "kind": "TASK_OWNED_PUBLIC_IMAGE_VULNERABILITY_SCAN_NOT_CERTIFICATION",
+    "result": "COMPLETE",
+    "target": "sha256:e3d09a6d1b0216d0f60062616eda20dd72bf80deaaa1078095662912a5354b19",
+    "scanner": "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36",
+    "error": null,
+    "exitCode": 0,
+    "durationSeconds": 5.711,
+    "findings": [
+      {
+        "id": "CVE-2026-124747",
+        "package": "busybox",
+        "installed": "1.37.0-r32",
+        "fixed": "1.37.0-r35",
+        "severity": "HIGH"
+      },
+      {
+        "id": "CVE-2026-38754",
+        "package": "busybox",
+        "installed": "1.37.0-r32",
+        "fixed": "1.37.0-r33",
+        "severity": "HIGH"
+      },
+      {
+        "id": "CVE-2026-38753",
+        "package": "busybox",
+        "installed": "1.37.0-r32",
+        "fixed": "1.37.0-r34",
+        "severity": "MEDIUM"
+      },
+      {
+        "id": "CVE-2026-38755",
+        "package": "busybox",
+        "installed": "1.37.0-r32",
+        "fixed": "1.37.0-r35",
+        "severity": "MEDIUM"
+      },
+      {
+        "id": "CVE-2025-60876",
+        "package": "busybox",
+        "installed": "1.37.0-r32",
+        "fixed": "1.37.0-r35",
+        "severity": "LOW"
+      },
+      {
+        "id": "CVE-2026-124747",
+        "package": "busybox-binsh",
+        "installed": "1.37.0-r32",
+        "fixed": "1.37.0-r35",
+        "severity": "HIGH"
+      },
+      {
+        "id": "CVE-2026-38754",
+        "package": "busybox-binsh",
+        "installed": "1.37.0-r32",
+        "fixed": "1.37.0-r33",
+        "severity": "HIGH"
+      },
+      {
+        "id": "CVE-2026-38753",
+        "package": "busybox-binsh",
+        "installed": "1.37.0-r32",
+        "fixed": "1.37.0-r34",
+        "severity": "MEDIUM"
+      },
+      {
+        "id": "CVE-2026-38755",
+        "package": "busybox-binsh",
+        "installed": "1.37.0-r32",
+        "fixed": "1.37.0-r35",
+        "severity": "MEDIUM"
+      },
+      {
+        "id": "CVE-2025-60876",
+        "package": "busybox-binsh",
+        "installed": "1.37.0-r32",
+        "fixed": "1.37.0-r35",
+        "severity": "LOW"
+      },
+      {
+        "id": "CVE-2026-119586",
+        "package": "sqlite-libs",
+        "installed": "3.54.1-r0",
+        "fixed": "3.54.1-r1",
+        "severity": "HIGH"
+      },
+      {
+        "id": "CVE-2026-124747",
+        "package": "ssl_client",
+        "installed": "1.37.0-r32",
+        "fixed": "1.37.0-r35",
+        "severity": "HIGH"
+      },
+      {
+        "id": "CVE-2026-38754",
+        "package": "ssl_client",
+        "installed": "1.37.0-r32",
+        "fixed": "1.37.0-r33",
+        "severity": "HIGH"
+      },
+      {
+        "id": "CVE-2026-38753",
+        "package": "ssl_client",
+        "installed": "1.37.0-r32",
+        "fixed": "1.37.0-r34",
+        "severity": "MEDIUM"
+      },
+      {
+        "id": "CVE-2026-38755",
+        "package": "ssl_client",
+        "installed": "1.37.0-r32",
+        "fixed": "1.37.0-r35",
+        "severity": "MEDIUM"
+      },
+      {
+        "id": "CVE-2025-60876",
+        "package": "ssl_client",
+        "installed": "1.37.0-r32",
+        "fixed": "1.37.0-r35",
+        "severity": "LOW"
+      }
+    ],
+    "reportSHA256": "ba12f29b90177bd53a30b2597682efc495abcb33f59f7747cdeaa36c251de2e8",
+    "logSHA256": "b11398f0bcfd7767b6ac833a52410c5bb64e9d41ea4e29cb1d7466028f22c950",
+    "ramCacheMode": true,
+    "memoryLimitMiB": 3072,
+    "dockerSocketMounted": false,
+    "hostCredentialsMounted": false,
+    "ignoreUnfixed": false,
+    "freeDiskGiB": 105.399,
+    "sourceSHA256": "bbb8d3fb9c3eca76e51988aa449492ebce54315cb9b9415c69dda607f9119a7c",
+    "coverageLimit": "Package database matching only; not absence-of-vulnerabilities or full runtime security proof.",
+    "domainAdmission": false
+  },
+  "mqttTLS": {
+    "kind": "OWNED_SYNTHETIC_MQTT_TLS_COMPONENT_EVIDENCE_NOT_DOMAIN_ACCEPTANCE",
+    "image": "sha256:e3d09a6d1b0216d0f60062616eda20dd72bf80deaaa1078095662912a5354b19",
+    "tlsProbeImage": "alpine/openssl@sha256:5a8034c63380257ea9aa9b7e3f34a0c3a454103cadc1ac5f401a11ead041736c",
+    "fixtureId": "ei-mqtt-952393a1dbdf",
+    "results": [
+      {
+        "name": "TLS13_TRUSTED_MUTUAL_HANDSHAKE",
+        "result": "PASS",
+        "details": {
+          "cipher": "TLS_AES_256_GCM_SHA384"
+        }
+      },
+      {
+        "name": "AUTHORIZED_QOS1_TELEMETRY",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "EXACT_PAYLOAD_READBACK",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "consumer-cannot-publish",
+        "result": "PASS",
+        "details": {
+          "exitCode": 0,
+          "mqttReason": 135
+        }
+      },
+      {
+        "name": "intruder-denied",
+        "result": "PASS",
+        "details": {
+          "exitCode": 0,
+          "mqttReason": 135
+        }
+      },
+      {
+        "name": "foreign-session-denied",
+        "result": "PASS",
+        "details": {
+          "exitCode": 0,
+          "mqttReason": 135
+        }
+      },
+      {
+        "name": "commands-denied",
+        "result": "PASS",
+        "details": {
+          "exitCode": 0,
+          "mqttReason": 135
+        }
+      },
+      {
+        "name": "wrong-ca-refused",
+        "result": "PASS",
+        "details": {
+          "exitCode": 7,
+          "serverDiagnostic": "certificate verify failed"
+        }
+      },
+      {
+        "name": "revoked-cert-refused",
+        "result": "PASS",
+        "details": {
+          "exitCode": 7,
+          "serverDiagnostic": "certificate verify failed"
+        }
+      },
+      {
+        "name": "REVOKED_IDENTITY_CONFIRMED_BY_CRL",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "PLAINTEXT_REFUSED",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "TLS12_REFUSED",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "ACTUAL_WIRE_DUPLICATE_REFUSED",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "ACTUAL_RETAINED_REFUSED",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "OWNED_RETAINED_ABSENCE_READBACK",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "ACTUAL_WIRE_EXPIRED_REFUSED",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "ACTUAL_WIRE_BAD-QUALITY_REFUSED",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "ACTUAL_WIRE_UNIT-DRIFT_REFUSED",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "ACTUAL_WIRE_WRONG-OWNER_REFUSED",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "ACTUAL_WIRE_WRONG-EPOCH_REFUSED",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "REJECTIONS_DO_NOT_ADVANCE_RECEIVER",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "BROKER_RESTART_DOES_NOT_REGRANT_OBSERVATION",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "FRESH_NEW_OBSERVATION_ACCEPTED",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "SYNTHETIC_SOURCE_LABEL_PRESERVED",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "NO_COMMAND_OR_SOURCE_AUTHORITY",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "OWNED_CONTAINERS_ABSENT",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "OWNED_NETWORK_ABSENT",
+        "result": "PASS",
+        "details": null
+      }
+    ],
+    "error": null,
+    "commands": [
+      {
+        "name": "probe-image-inspect",
+        "exitCode": 0
+      },
+      {
+        "name": "image-inspect",
+        "exitCode": 0
+      },
+      {
+        "name": "version",
+        "exitCode": 0
+      },
+      {
+        "name": "pki-init-init",
+        "exitCode": 0
+      },
+      {
+        "name": "pki-issue-mqtt-broker",
+        "exitCode": 0
+      },
+      {
+        "name": "pki-issue-producer",
+        "exitCode": 0
+      },
+      {
+        "name": "pki-issue-consumer",
+        "exitCode": 0
+      },
+      {
+        "name": "pki-issue-intruder",
+        "exitCode": 0
+      },
+      {
+        "name": "pki-issue-revoked",
+        "exitCode": 0
+      },
+      {
+        "name": "pki-revoke-revoked",
+        "exitCode": 0
+      },
+      {
+        "name": "wrong-pki-init-init",
+        "exitCode": 0
+      },
+      {
+        "name": "wrong-pki-issue-wrong-ca",
+        "exitCode": 0
+      },
+      {
+        "name": "network-create",
+        "exitCode": 0
+      },
+      {
+        "name": "broker-start",
+        "exitCode": 0
+      },
+      {
+        "name": "tls13-handshake",
+        "exitCode": 0
+      },
+      {
+        "name": "positive-pub",
+        "exitCode": 0
+      },
+      {
+        "name": "consumer-cannot-publish",
+        "exitCode": 0
+      },
+      {
+        "name": "intruder-denied",
+        "exitCode": 0
+      },
+      {
+        "name": "foreign-session-denied",
+        "exitCode": 0
+      },
+      {
+        "name": "commands-denied",
+        "exitCode": 0
+      },
+      {
+        "name": "wrong-ca-refused",
+        "exitCode": 7
+      },
+      {
+        "name": "revoked-cert-refused",
+        "exitCode": 7
+      },
+      {
+        "name": "revocation-oracle",
+        "exitCode": 2
+      },
+      {
+        "name": "plaintext-refused",
+        "exitCode": 14
+      },
+      {
+        "name": "tls12-refused",
+        "exitCode": 1
+      },
+      {
+        "name": "duplicate-pub",
+        "exitCode": 0
+      },
+      {
+        "name": "retained-pub",
+        "exitCode": 0
+      },
+      {
+        "name": "clear-owned-retained",
+        "exitCode": 0
+      },
+      {
+        "name": "owned-retained-absence",
+        "exitCode": 27
+      },
+      {
+        "name": "expired-pub",
+        "exitCode": 0
+      },
+      {
+        "name": "bad-quality-pub",
+        "exitCode": 0
+      },
+      {
+        "name": "unit-drift-pub",
+        "exitCode": 0
+      },
+      {
+        "name": "wrong-owner-pub",
+        "exitCode": 0
+      },
+      {
+        "name": "wrong-epoch-pub",
+        "exitCode": 0
+      },
+      {
+        "name": "owned-broker-restart",
+        "exitCode": 0
+      },
+      {
+        "name": "restart-replay-pub",
+        "exitCode": 0
+      },
+      {
+        "name": "fresh-after-refusals-pub",
+        "exitCode": 0
+      }
+    ],
+    "rawLogSHA256": {
+      "restart-replay-pub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tls12-refused.stderr": "0ab4a41c0f29939aff5f852296b67b8ba048800c7f8ec4364026fee8f546b71e",
+      "expired-pub.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pki-issue-revoked.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "fresh-after-refusals-pub.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "telemetry-fixture.json": "1aa47a06455be7f8301bd67710f0bc6f13fbb14a44e639e67d9f31da714a260b",
+      "revocation-oracle.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "restart-replay-sub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pki-issue-revoked.stdout": "056f1abc816eceba26b99e9f24a464d6148fd9eba036a677713c4833d7928502",
+      "expired-sub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "fresh-after-refusals-sub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "commands-denied.stderr": "6d0744b8536c9544a2ff77a693e796df390180d2019a182c7f61dde77a47ed40",
+      "positive-pub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "consumer-cannot-publish.stderr": "6d0744b8536c9544a2ff77a693e796df390180d2019a182c7f61dde77a47ed40",
+      "wrong-epoch-pub.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "version.stdout": "c0b2f8ba4369b591d4960a6f6b3fddbd719e23028b9a3c10d5f7851fa22a7343",
+      "revoked-cert-refused.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "consumer-cannot-publish.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tls13-handshake.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retained-pub.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "plaintext-refused.stderr": "9fde7cfb48fc03ea2e7addd72740d4213d9d205d629209be1e3bdcfbac7af6d9",
+      "pki-issue-mqtt-broker.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pki-revoke-revoked.stdout": "22e5fbd6be9a6f3c3f5010920c51b442d549d85b1d1f1060090d8c13dca9f23f",
+      "bad-quality-sub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pki-issue-intruder.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "restart-replay-pub.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "foreign-session-denied.stderr": "6d0744b8536c9544a2ff77a693e796df390180d2019a182c7f61dde77a47ed40",
+      "foreign-session-denied.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retained-pub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "positive-sub.stdout": "c518e772c354310d6aba13d3c26f8f6b36b5c3606e0cfbb31516b03da8fbc4c6",
+      "unit-drift-pub.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "broker.log": "fdcdf274c8c985b8cd908ab69cc9ccb839cdc09a1a5d7216c44a3b00f1b53e44",
+      "pki-init-init.stdout": "403789a4952cc4de616318167d94afb9ad812c36849de1df8fe5cb7b06d0e6eb",
+      "positive-pub.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "wrong-owner-pub.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "image-inspect.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "owned-retained-absence.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "plaintext-refused.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "unit-drift-sub.stdout": "ab67dcb639aafdc6f33ffbe4ec2d08dc4641b99ea0568ca48575102e05828757",
+      "retained-sub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "broker-start.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "wrong-epoch-pub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "duplicate-pub.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "unit-drift-sub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "revocation-oracle.stderr": "ce84f09101f41871e88f1877fd82dc2f20a17268ebd10632cbe8a6a65dcc25a7",
+      "fresh-after-refusals-sub.stdout": "e251ef86fd5e3387e2171f25a03af0b026085955925dd1826abf8b54ce0e83d3",
+      "wrong-pki-issue-wrong-ca.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "wrong-epoch-sub.stdout": "1977f926e165ba691073612a7f01486679e0426c561ee77ff6b12a172fbfdedf",
+      "wrong-ca-refused.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "wrong-owner-pub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pki-init-init.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "wrong-pki-init-init.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "probe-image-inspect.stdout": "7e00caf1bcd95557d2a0e89bc1d40a638e293a534eee4a74b4039d7de54adf85",
+      "duplicate-sub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "commands-denied.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "wrong-owner-sub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "wrong-owner-sub.stdout": "2061efae2e828b77e0e6d4fd87a268f792f6f906a14d728b2f013972531c4ff4",
+      "fresh-after-refusals-pub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "network-create.stdout": "69cfac023c0ac13924b8b72ec044ff065aa15e7f3119fd832eaa7ac73a6392ff",
+      "wrong-ca-refused.stderr": "78c4e13dcf72b073ebad0836e48e71d3c74b88a9d7db86e895030ee621f12872",
+      "restart-replay-sub.stdout": "452b65897b806f94ffe48da000273a1fac8a8c2b419730654e8c98718d43e1fc",
+      "intruder-denied.stderr": "6d0744b8536c9544a2ff77a693e796df390180d2019a182c7f61dde77a47ed40",
+      "version.stderr": "4bb5d10f629a2f5214856f6250eb5639053ff49936155fc7f75d3c220a01866d",
+      "owned-broker-restart.stdout": "708a7fea4acb0084efd691dfe8811f80300287d200c5c190dd1b3d928db8cbd0",
+      "intruder-denied.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bad-quality-pub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "revoked-cert-refused.stderr": "78c4e13dcf72b073ebad0836e48e71d3c74b88a9d7db86e895030ee621f12872",
+      "pki-issue-mqtt-broker.stdout": "2fd454ffb0bc8398def695a094fea28c3cc201bc1e9d6eeb059bb4eff2a076b9",
+      "bad-quality-sub.stdout": "612f740135d0df9f3579e6bb82fc5aa8a6e7bb1c17ec018b0748f54015bcfd18",
+      "owned-broker-restart.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "unit-drift-pub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tls12-refused.stdout": "5b72517c92288b369329428d955277b286f04493021b5d820cc142ffa567a945",
+      "pki-issue-intruder.stdout": "ecf404fafbd790c6da77a00e78aa6ad909c7a4c2a4f4849c1db1fa9b35e707e3",
+      "probe-image-inspect.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "clear-owned-retained.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "broker-start.stdout": "1e678913690d785bb92f796fcee3dc0e7a8c0562edc0dcb8a2026f49a8bde6a2",
+      "wrong-epoch-sub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "positive-sub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "duplicate-sub.stdout": "1c14219b142e31079a291695ee2bc0fbb132bc3786a8bac7902519dc010d46d4",
+      "wrong-pki-issue-wrong-ca.stdout": "ab4813319e416d8e43e0e98b11bb7ca88af2bbe2f556a1e42baa2e6f3930a8fb",
+      "wrong-pki-init-init.stdout": "2c0446bdb4c959913a7d16490c0265b5b3503919c863a0706781724839f352cf",
+      "image-inspect.stdout": "4ca1f47b7012784753fc697efc653bdf8537a87721a4e83b44d1cf09de154623",
+      "tls13-handshake.stderr": "fe7e39718de03978f0165f38fc956fedad07d515af8c7629c6623435023f1d70",
+      "bad-quality-pub.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pki-revoke-revoked.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pki-issue-producer.stdout": "357d96d5fc214b3be40aab304e4777960167b5fa6db9099bcdb9e2f967a806aa",
+      "pki-issue-consumer.stdout": "bd0de14a06645a22f51425953abeccdbaf54f6cb714a07e837165448ff86cb38",
+      "expired-sub.stdout": "85e5e9ecc9bc42baf96720e271b0cd502fff407e73c38478b9811b42383af704",
+      "pki-issue-producer.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "network-create.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retained-sub.stdout": "7ba1538630f1bbc51c65a6b1c91edaec5ae32030b9f84044c37eb66e97325198",
+      "owned-retained-absence.stderr": "9cfd24177651081443794f21a523d072dbed25c7dfbb7899d6d00ffe14633425",
+      "duplicate-pub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pki-issue-consumer.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "clear-owned-retained.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expired-pub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "sourceSHA256": "991f4cd38481f4ce322e95c57c8cbbd97d2b66a59e0daa55071625af12c9d8d4",
+    "machinesCommit": "3225bea86f93de7b06b77cf52604f844c3bdec93",
+    "machinesModuleSHA256": {
+      "coverage.py": "18c97b11d3944364ad4ef578a60d9b88b84b6a9d33f93cc7d596d3c878a99451",
+      "mqtt_telemetry.py": "412e09ca595d41a133ea7c5f908c173d1ac37f2c9070cbff49d75f4da8824ff0"
+    },
+    "vulnerabilityScan": "SEPARATE_REPORT_REQUIRED_FOR_EXACT_IMAGE",
+    "physicalRadioQualified": false,
+    "sourceIngressQualified": false,
+    "independentBacnetReadbackQualified": false,
+    "domainAdmission": false,
+    "productionSecurityQualified": false
+  },
+  "syntheticChirpStackMQTT": {
+    "kind": "SYNTHETIC_CHIRPSTACK_APPLICATION_EVENTS_OVER_MQTT_TLS_NOT_RADIO_QUALIFICATION",
+    "image": "sha256:e3d09a6d1b0216d0f60062616eda20dd72bf80deaaa1078095662912a5354b19",
+    "tlsProbeImage": "alpine/openssl@sha256:5a8034c63380257ea9aa9b7e3f34a0c3a454103cadc1ac5f401a11ead041736c",
+    "fixtureId": "ei-mqtt-63cee2eca79a",
+    "results": [
+      {
+        "name": "EXACT_CHIRPSTACK_ENVELOPE_DELIVERED",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "INDEPENDENT_ENERGY_DECODE",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "DEVICE_GATEWAY_CLOCK_PROVENANCE_PRESERVED",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "ACTUAL_CHIRPSTACK_DUPLICATE_REFUSED",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "CHIRPSTACK_COUNTER-RESET_REFUSED",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "CHIRPSTACK_WRONG-DEVICE_REFUSED",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "CHIRPSTACK_WRONG-GATEWAY_REFUSED",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "CHIRPSTACK_ENCRYPTED-CONTEXT_REFUSED",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "CHIRPSTACK_EXPIRED_REFUSED",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "RETAINED_UPLINK_REFUSED",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "OWNED_UPLINK_RETAINED_ABSENCE",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "DOWNLINK_BROKER_AUTHORITY_REFUSED",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "REFUSALS_KEEP_SESSION_COUNTER",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "FRESH_UPLINK_AFTER_REFUSALS",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "OWNED_CONTAINERS_ABSENT",
+        "result": "PASS",
+        "details": null
+      },
+      {
+        "name": "OWNED_NETWORK_ABSENT",
+        "result": "PASS",
+        "details": null
+      }
+    ],
+    "error": null,
+    "commands": [
+      {
+        "name": "probe-image-inspect",
+        "exitCode": 0
+      },
+      {
+        "name": "image-inspect",
+        "exitCode": 0
+      },
+      {
+        "name": "version",
+        "exitCode": 0
+      },
+      {
+        "name": "pki-init-init",
+        "exitCode": 0
+      },
+      {
+        "name": "pki-issue-mqtt-broker",
+        "exitCode": 0
+      },
+      {
+        "name": "pki-issue-producer",
+        "exitCode": 0
+      },
+      {
+        "name": "pki-issue-consumer",
+        "exitCode": 0
+      },
+      {
+        "name": "pki-issue-intruder",
+        "exitCode": 0
+      },
+      {
+        "name": "pki-issue-revoked",
+        "exitCode": 0
+      },
+      {
+        "name": "pki-revoke-revoked",
+        "exitCode": 0
+      },
+      {
+        "name": "wrong-pki-init-init",
+        "exitCode": 0
+      },
+      {
+        "name": "wrong-pki-issue-wrong-ca",
+        "exitCode": 0
+      },
+      {
+        "name": "network-create",
+        "exitCode": 0
+      },
+      {
+        "name": "broker-start",
+        "exitCode": 0
+      },
+      {
+        "name": "load-owned-uplink-acl",
+        "exitCode": 0
+      },
+      {
+        "name": "chirp-positive-pub",
+        "exitCode": 0
+      },
+      {
+        "name": "chirp-counter-reset-pub",
+        "exitCode": 0
+      },
+      {
+        "name": "chirp-wrong-device-pub",
+        "exitCode": 0
+      },
+      {
+        "name": "chirp-wrong-gateway-pub",
+        "exitCode": 0
+      },
+      {
+        "name": "chirp-encrypted-context-pub",
+        "exitCode": 0
+      },
+      {
+        "name": "chirp-expired-pub",
+        "exitCode": 0
+      },
+      {
+        "name": "chirp-retained-pub",
+        "exitCode": 0
+      },
+      {
+        "name": "clear-owned-uplink-retained",
+        "exitCode": 0
+      },
+      {
+        "name": "uplink-retained-absence",
+        "exitCode": 27
+      },
+      {
+        "name": "downlink-denied",
+        "exitCode": 0
+      },
+      {
+        "name": "chirp-fresh-pub",
+        "exitCode": 0
+      }
+    ],
+    "rawLogSHA256": {
+      "chirp-expired-sub.stdout": "f00bc80cfed710dbc472f047666de61cda26e5098fc0f691a608260fd583d098",
+      "clear-owned-uplink-retained.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pki-issue-revoked.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "chirp-wrong-device-sub.stdout": "0156347b7ac7f50edc945b58d5ec51da2a0c90064d37da0450ca35f07e6c7b4e",
+      "chirp-wrong-device-pub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "telemetry-fixture.json": "640188300578d36886065a25ba8cd06f81883c6995b497224f95c4081dbae12d",
+      "pki-issue-revoked.stdout": "651855b2e5c9de09514265bebf4da5865379cc865dc3f46dda5744c459a9c83f",
+      "chirp-positive-pub.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "load-owned-uplink-acl.stdout": "05e4ace482e0c7ac09c162e9fd6b1b6a7b4c3d001fc02543f6a206fe195bf8e6",
+      "chirp-counter-reset-pub.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "chirp-wrong-device-sub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "chirp-fresh-sub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "version.stdout": "c0b2f8ba4369b591d4960a6f6b3fddbd719e23028b9a3c10d5f7851fa22a7343",
+      "chirp-retained-sub.stdout": "59ce175256221efca63be82a761c20c9a7d18e8d14ed6dc3bb1bd03dd953ca51",
+      "chirp-wrong-gateway-sub.stdout": "29b70d474926149493f561e72a9f7e293067247c4126f56f261aaf1e2dfaa724",
+      "chirp-wrong-gateway-sub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "chirp-expired-pub.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "chirp-encrypted-context-pub.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pki-issue-mqtt-broker.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uplink-retained-absence.stderr": "9cfd24177651081443794f21a523d072dbed25c7dfbb7899d6d00ffe14633425",
+      "chirp-wrong-gateway-pub.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pki-revoke-revoked.stdout": "22e5fbd6be9a6f3c3f5010920c51b442d549d85b1d1f1060090d8c13dca9f23f",
+      "chirp-wrong-gateway-pub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pki-issue-intruder.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "chirp-expired-sub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uplink-retained-absence.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "broker.log": "a4b69cda2f88cd1027c1c0a1124f6427d1d0850dba9321962b13936ef683ca27",
+      "chirp-fresh-pub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pki-init-init.stdout": "0382af1cf893a6aa0179a4a0e1c1905666193a2c44ca4f7ba58a3d87b8e448c5",
+      "image-inspect.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "chirp-counter-reset-sub.stdout": "2e90bb57f5059c6d351f388e8b9de9ba4087024ad3611b7b39a24f1cfc594eb8",
+      "chirp-fresh-sub.stdout": "f294b9028500645c1360dad24873316fe5a33628068ddbb1af7ac9c8eb607482",
+      "chirp-wrong-device-pub.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "broker-start.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "chirp-positive-sub.stdout": "cd504ddae74ed03cfe879843a04e224f50a1348dceb79a60458509503ed92cd3",
+      "chirp-positive-pub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "chirp-retained-pub.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "chirp-retained-sub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "clear-owned-uplink-retained.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "wrong-pki-issue-wrong-ca.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pki-init-init.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "chirp-positive-sub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "wrong-pki-init-init.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "probe-image-inspect.stdout": "7e00caf1bcd95557d2a0e89bc1d40a638e293a534eee4a74b4039d7de54adf85",
+      "chirp-fresh-pub.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "network-create.stdout": "69f2be44be5cd18cbfd7728ef6f0b3fdb08642748fd9be1bbb6b81555d3ac2a8",
+      "chirp-retained-pub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "version.stderr": "87573055647d3d9689dd22123011ffe50a6593536318cec365d2faa2107e0294",
+      "load-owned-uplink-acl.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "downlink-denied.stderr": "6d0744b8536c9544a2ff77a693e796df390180d2019a182c7f61dde77a47ed40",
+      "chirp-counter-reset-pub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "chirp-encrypted-context-pub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pki-issue-mqtt-broker.stdout": "fe105ce496f12f770b470319eb64f5073f78c5428fd077240fd3eb66951e3f6a",
+      "pki-issue-intruder.stdout": "f1dd74a9bb41f8dbb735b18acc1178d9f58ab8ccdceeef2b7aee7e2ff0f3201c",
+      "chirp-expired-pub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "probe-image-inspect.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "broker-start.stdout": "4ac0ae007350caa10b2f916253c16fa0e988181136253a74fc61641cdbc12b2c",
+      "chirp-counter-reset-sub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "wrong-pki-issue-wrong-ca.stdout": "ef5d46983f30c4a9948ee372018eb413e84b2b993d214f5095a7d5b6e0147400",
+      "wrong-pki-init-init.stdout": "768e3e7b88bb73ed763382c2ece2aa6a7739eca83f73f3259d35c61fa7a4ef83",
+      "image-inspect.stdout": "4ca1f47b7012784753fc697efc653bdf8537a87721a4e83b44d1cf09de154623",
+      "downlink-denied.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pki-revoke-revoked.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pki-issue-producer.stdout": "7e6aaee041c6503069eccdc41ea59ab627d74e51f2f51f88594a2cd4810dcb40",
+      "chirp-encrypted-context-sub.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pki-issue-consumer.stdout": "656ad61a5f7e9fde9495480d387e22b4d4c3583e3dbc85452ebae6812e84ba22",
+      "chirp-encrypted-context-sub.stdout": "70ac1f04abbed7b4c8daad1da381838b230c894e7cffe25d3d089247e524f905",
+      "pki-issue-producer.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "network-create.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pki-issue-consumer.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "sourceSHA256": "046757bdab3705721ac930b71c79c129a259448a0cc2e3d6a84acd115f06a57b",
+    "machinesCommit": "3225bea86f93de7b06b77cf52604f844c3bdec93",
+    "machinesModuleSHA256": {
+      "coverage.py": "18c97b11d3944364ad4ef578a60d9b88b84b6a9d33f93cc7d596d3c878a99451",
+      "mqtt_telemetry.py": "412e09ca595d41a133ea7c5f908c173d1ac37f2c9070cbff49d75f4da8824ff0"
+    },
+    "vulnerabilityScan": "SEPARATE_REPORT_REQUIRED_FOR_EXACT_IMAGE",
+    "physicalRadioQualified": false,
+    "sourceIngressQualified": false,
+    "independentBacnetReadbackQualified": false,
+    "domainAdmission": false,
+    "productionSecurityQualified": false,
+    "baseHarnessSHA256": "991f4cd38481f4ce322e95c57c8cbbd97d2b66a59e0daa55071625af12c9d8d4",
+    "chirpstackParserSHA256": "a9decaf4b5b395ae321e5c1093c3975ce80b0105207cd9808bd2a2d464bedd0b",
+    "liveChirpStackServerQualified": false,
+    "lorawanJoinOrMicQualified": false
+  },
+  "apkInventory": [
+    "alpine-baselayout-3.7.2-r1",
+    "alpine-baselayout-data-3.7.2-r1",
+    "alpine-keys-2.6-r0",
+    "alpine-release-3.24.4-r0",
+    "apk-tools-3.0.12-r0",
+    "argon2-libs-20190702-r5",
+    "brotli-libs-1.2.1-r0",
+    "busybox-1.37.0-r32",
+    "busybox-binsh-1.37.0-r32",
+    "ca-certificates-20261020-r0",
+    "ca-certificates-bundle-20261020-r0",
+    "cjson-1.7.19-r1",
+    "gmp-6.3.0-r4",
+    "gnutls-3.8.14-r0",
+    "libapk-3.0.12-r0",
+    "libcrypto3-3.5.10-r0",
+    "libedit-20260508.3.1-r1",
+    "libffi-3.8.3-r0",
+    "libidn2-2.3.8-r0",
+    "libmicrohttpd-1.0.5-r0",
+    "libncursesw-6.6_p20260516-r0",
+    "libssl3-3.5.10-r0",
+    "libtasn1-4.21.0-r0",
+    "libunistring-1.4.2-r0",
+    "musl-1.2.6-r3",
+    "musl-utils-1.2.6-r3",
+    "ncurses-terminfo-base-6.6_p20260516-r0",
+    "nettle-3.10.2-r0",
+    "p11-kit-0.26.2-r0",
+    "scanelf-1.3.9-r1",
+    "sqlite-libs-3.54.1-r0",
+    "ssl_client-1.37.0-r32",
+    "tzdata-2026f-r0",
+    "zlib-1.4-r0",
+    "zstd-libs-1.6.0-r1"
+  ],
+  "severityCounts": {
+    "HIGH": 7,
+    "MEDIUM": 6,
+    "LOW": 3
+  },
+  "uniqueVulnerabilities": 6,
+  "stableRepositoryReview": {
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/APKINDEX.tar.gz",
+    "available": {
+      "busybox": "1.37.0-r32",
+      "sqlite-libs": "3.54.1-r0"
+    },
+    "neededForAllScanFindings": {
+      "busybox": "1.37.0-r35",
+      "sqlite-libs": "3.54.1-r1"
+    }
+  },
+  "releaseSecurityClearance": false,
+  "V003Reopened": false,
+  "disposition": "OPEN: remaining final fix versions unavailable in configured stable repository at review time. No cross-release mixing, suppression or risk acceptance. Recipe uses a live package repository; any rebuild is a new candidate needing rescan and retest."
+}
