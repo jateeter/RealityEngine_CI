@@ -3,6 +3,7 @@
 import importlib.util
 from pathlib import Path
 import sys
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -17,13 +18,13 @@ def load(name):
 
 class Guards(unittest.TestCase):
     def test_disk_floor_refuses_before_docker_or_writes(self):
-        for name in ('test-energy-image-scan.py','test-energy-chirpstack-services.py'):
+        for name in ('test-energy-image-scan.py','test-energy-chirpstack-services.py','test-energy-chirpstack-native.py'):
             with self.subTest(script=name),tempfile.TemporaryDirectory() as temp:
                 module=load(name);directory=Path(temp)/'new-run'
                 argv=[name,'--run-dir',str(directory)]
-                if 'services' in name:argv+=['--machines',temp]
+                if 'services' in name or 'native' in name:argv+=['--machines',temp]
                 usage=type('Disk',(),{'free':3*2**30})()
-                with patch.object(sys,'argv',argv),patch.object(module.shutil,'disk_usage',return_value=usage),patch.object(module.subprocess,'Popen') as process,patch.object(module.subprocess,'run') as run,patch.object(module.subprocess,'check_output') as output:
+                with patch.object(sys,'argv',argv),patch.object(module.shutil,'disk_usage',return_value=usage),patch.object(subprocess,'Popen') as process,patch.object(subprocess,'run') as run,patch.object(subprocess,'check_output') as output:
                     with self.assertRaises(SystemExit):module.main()
                     self.assertFalse(directory.exists());process.assert_not_called();run.assert_not_called();output.assert_not_called()
 
@@ -39,12 +40,12 @@ class Guards(unittest.TestCase):
         self.assertIn('--db-repository',selected)
 
     def test_nonempty_directory_refuses_without_overwrite(self):
-        for name in ('test-energy-image-scan.py','test-energy-chirpstack-services.py'):
+        for name in ('test-energy-image-scan.py','test-energy-chirpstack-services.py','test-energy-chirpstack-native.py'):
             with self.subTest(script=name),tempfile.TemporaryDirectory() as temp:
                 module=load(name);directory=Path(temp);marker=directory/'keep';marker.write_text('original')
                 argv=[name,'--run-dir',temp]
-                if 'services' in name:argv+=['--machines',temp]
-                with patch.object(sys,'argv',argv),patch.object(module.subprocess,'run') as run:
+                if 'services' in name or 'native' in name:argv+=['--machines',temp]
+                with patch.object(sys,'argv',argv),patch.object(subprocess,'run') as run:
                     with self.assertRaises(SystemExit):module.main()
                     self.assertEqual(marker.read_text(),'original');run.assert_not_called()
 

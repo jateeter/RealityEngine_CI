@@ -1,3 +1,9 @@
+# Latest: native ChirpStack secure transport
+
+The [native API and PostgreSQL connector candidate](CHIRPSTACK_SECURE_RUNTIME_QUALIFICATION.md) passed 34 bounded component checks. Full-service, Redis/audit, migrations and durability remain unqualified. Mosquitto findings remain open; V0.0.3 remains closed.
+
+---
+
 # Latest: PostgreSQL secure runtime
 
 [Strict PostgreSQL component qualification](CHIRPSTACK_SECURE_RUNTIME_QUALIFICATION.md) now has 13 actual passing checks. Stock ChirpStack, Redis and application compatibility remain unqualified. Mosquitto findings remain open; V0.0.3 stays closed.

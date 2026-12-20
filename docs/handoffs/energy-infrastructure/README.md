@@ -1,3 +1,5 @@
+Latest V0.0.4 result: [native ChirpStack API and PostgreSQL connector qualification](CHIRPSTACK_SECURE_RUNTIME_QUALIFICATION.md). Mosquitto findings remain OPEN; V0.0.3 remains closed.
+
 # Energy Infrastructure integration handoff
 
 **Current release disposition:** [V0.0.3 energy closeout and completed checklist](../../../releases/release-v0.0.3-energy-infrastructure.md), tracked by CI #1087. Unfinished domain work remains V0.0.4. [Machines current status](https://github.com/jateeter/RealityEngine_Machines/blob/main/docs/handoffs/energy-infrastructure/CURRENT_STATUS.md) supersedes historical pending-run descriptions below; no full domain admission or suite release is asserted.

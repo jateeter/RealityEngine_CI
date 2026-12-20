@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Real native ChirpStack API and PostgreSQL connector, with unrelated services held."""
-import argparse,hashlib,importlib.util,json,os,re,secrets,ssl,sys,time
+import argparse,hashlib,importlib.util,json,os,re,secrets,shutil,ssl,sys,time
 from pathlib import Path
 spec=importlib.util.spec_from_file_location('postgres_fixture',Path(__file__).with_name('test-energy-chirpstack-services.py'))
 pg=importlib.util.module_from_spec(spec);spec.loader.exec_module(pg)
@@ -31,7 +31,7 @@ class Fixture(pg.Fixture):
         super().save(error)
         p=self.directory/'summary.json';s=json.loads(p.read_text());s.update(kind='NATIVE_CHIRPSTACK_API_AND_POSTGRES_CONNECTOR_COMPONENT_QUALIFICATION',
             nativeCandidate=os.environ.get('EI_CHIRPSTACK_IMAGE'),nativeHarnessSHA256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-            stockChirpstackServerStarted=False,fullChirpstackServerQualified=False,apiOnlyCandidateStarted=hasattr(self,'api'),
+            stockChirpstackServerStarted=False,fullChirpstackServerQualified=False,apiOnlyCandidateStarted=any(c['name']=='native-api-start' and c['exitCode']==0 for c in self.commands),
             nativeTransportChecks=[x for x in self.results if x['name'].startswith('NATIVE_')],
             heldReasons=['Full application services, migrations, Redis, MQTT and LoRaWAN radio remain unqualified.'],
             mosquittoFindingsDisposition='OPEN_UNCHANGED',V003Reopened=False)
@@ -127,6 +127,9 @@ class Fixture(pg.Fixture):
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run-dir',required=True,type=Path);p.add_argument('--machines',required=True,type=Path);a=p.parse_args()
     if a.run_dir.exists() or a.run_dir.is_symlink():p.error('Fresh nonexistent directory required')
+    ancestor=a.run_dir.resolve()
+    while not ancestor.exists():ancestor=ancestor.parent
+    if shutil.disk_usage(ancestor).free<4*2**30:p.error('Approved 4 GiB disk floor not met; no runtime started')
     f=Fixture(a.run_dir,a.machines);error=None
     try:f.setup();f.tests()
     except Exception as e:error=f'{type(e).__name__}: {e}'

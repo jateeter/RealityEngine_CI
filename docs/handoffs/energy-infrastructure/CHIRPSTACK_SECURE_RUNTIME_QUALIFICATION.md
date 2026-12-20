@@ -1,3 +1,28 @@
+# Native integration qualification update — V0.0.4
+
+The [native candidate implementation](../../../integrations/chirpstack-secure/README.md) is now built and narrowly qualified. [Run 50631372318](https://github.com/jateeter/RealityEngine_CI/actions/runs/50631372318), at CI commit `7449df21ccc509958eeefeb628afc8cb1be699c3`, passed all **34 component checks**: 21 native API/connector checks and 13 PostgreSQL dependency/cleanup checks. These are not general integrated domain acceptance cases.
+
+The candidate image ID is `sha256:50e8a95577795d6b7fe51519684db5f9a952fce5feb46e61eb08d90836333ebd`; native binary SHA256 is `fb7585658a96b952d47fc33875f3b6d7317c37a4ea71c3bfaf828d68638c862f`. This is a local hosted candidate identity, not a published registry digest or deployment. [Persistent exact results and provenance](chirpstack-native-secure-review.json) retain the lockfile/source hashes, responses, refusals and cleanup observations. [Earlier attempts](chirpstack-native-build-attempts.json) remain recorded without being relabeled as passes.
+
+Native API evidence includes a real Settings RPC over mutually authenticated TLS 1.3/AES-256-GCM, protected Profile refusal without authorization, invalid bearer-token refusal, certificate/identity/hostname refusals, TLS 1.2/plaintext refusal, missing-key fail-closed startup and continued availability after refusal cases. Both the normal API entry point and API-only qualification use the same patched transport listener and actual upstream handlers.
+
+Native database evidence uses the actual patched PostgreSQL connector, connection pool and Diesel query path. It confirms TLS 1.3 client identity, commit/rollback/readback, and refusal of wrong/revoked/untrusted client credentials, hostname mismatch, missing key and disable/prefer downgrade modes. No unapproved plaintext integration hop was introduced.
+
+## Remaining qualification
+
+The initial stock-source gap assessment below remains valid for the **unmodified upstream image**. Its original transport implementation tasks are addressed for this maintained native candidate, within the bounded evidence above. They do not establish full application compatibility or a production release.
+
+1. Qualify Redis TLS/authentication and the request-audit path. The API-only run intentionally has no Redis service; the upstream logger reports its unavailable audit sink. That error is retained and durable audit is not qualified.
+2. Qualify real application migrations/extensions, least-privilege database roles, full-service startup and durable restart/recovery. The connector probe uses temporary test data, not the production schema.
+3. Qualify positive administrative bearer permissions and organizational role assignments, certificate rotation/reload, concurrent-handshake availability, exact signature-profile coverage and the native candidate vulnerability inventory.
+4. Resolve or accountably disposition the still-open Mosquitto package findings (16, including 7 HIGH) before release use, and qualify the actual ChirpStack MQTT/Redis integrations and end-to-end event path. No radio, join, actuation or domain-admission claim follows from these transport cases.
+
+V0.0.3 remains closed. All implementation, evidence and remaining work belong to V0.0.4.
+
+---
+
+## Historical stock-source and PostgreSQL dependency baseline
+
 # ChirpStack/PostgreSQL secure runtime qualification — V0.0.4
 
 ## Verified boundary
