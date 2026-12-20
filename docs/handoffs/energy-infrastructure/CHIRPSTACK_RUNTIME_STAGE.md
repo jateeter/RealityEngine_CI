@@ -1,3 +1,5 @@
+Latest V0.0.4 result: [durable audit outbox and receipt qualification passed 44 checks](CHIRPSTACK_AUDIT_OUTBOX_QUALIFICATION.md), including crash-before-enqueue and automatic Redis-outage recovery. This closes that window for the required outbox profile within the tested process-crash scope; business-operation atomicity and host-loss recovery remain unqualified. Mosquitto findings remain OPEN; V0.0.3 remains closed. The earlier scope statements below are historical or apply to the legacy isolated fixture.
+
 Latest V0.0.4 storage result: [Redis audit, all 31 migrations and confirmed-record crash recovery passed](CHIRPSTACK_AUDIT_MIGRATION_DURABILITY.md). Asynchronous audit-before-enqueue/outage and broader deployment durability remain unqualified. Mosquitto findings remain OPEN; V0.0.3 remains closed.
 
 # Latest: native ChirpStack secure transport

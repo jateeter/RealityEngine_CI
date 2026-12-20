@@ -1,3 +1,5 @@
+Current V0.0.4 audit integration: [durable outbox/receipt contract](OUTBOX.md), [44-check qualification evidence](../../docs/handoffs/energy-infrastructure/CHIRPSTACK_AUDIT_OUTBOX_QUALIFICATION.md). Normal API startup requires the outbox profile; the older transport-only and asynchronous audit scopes below remain historical/isolated qualification modes.
+
 # Native ChirpStack secure transport candidate — V0.0.4
 
 This integration patches upstream commit `fbdd5bf76b67807670a0240b11bffc7034ac09d5` (annotated tag v4.20.2) rather than inserting plaintext proxy hops. `apply.py` refuses drift in the API and PostgreSQL connector source. The upstream license and workspace dependencies are retained. It adds one direct dependency on the already locked tokio-rustls 0.26.6; `cargo --locked` must accept the resulting dependency graph. It is a project-maintained integration candidate, not an upstream-supported build.

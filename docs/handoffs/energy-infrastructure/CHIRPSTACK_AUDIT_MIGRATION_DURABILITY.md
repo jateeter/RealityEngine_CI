@@ -1,3 +1,5 @@
+Latest V0.0.4 result: [durable audit outbox and receipt qualification passed 44 checks](CHIRPSTACK_AUDIT_OUTBOX_QUALIFICATION.md), including crash-before-enqueue and automatic Redis-outage recovery. This closes that window for the required outbox profile within the tested process-crash scope; business-operation atomicity and host-loss recovery remain unqualified. Mosquitto findings remain OPEN; V0.0.3 remains closed. The earlier scope statements below are historical or apply to the legacy isolated fixture.
+
 # V0.0.4 audit, migrations and durability qualification
 
 Status: **PASS for the bounded confirmed-record scope**, in [run 50636563748](https://github.com/jateeter/RealityEngine_CI/actions/runs/50636563748) at commit `90191750c6533f51ef1e0b7c50d8e556fde9aff2`. All 53 application-suite checks passed, including 19 new application-storage checks and 34 reused transport/dependency/cleanup checks. The separate 34-check transport regression also passed; these totals must not be summed as unique acceptance cases.
