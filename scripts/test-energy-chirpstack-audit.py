@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""Real migrations, TLS Redis audit and confirmed-record crash recovery. No radio/MQTT."""
+import argparse,hashlib,importlib.util,json,os,secrets,shutil,time
+from pathlib import Path
+spec=importlib.util.spec_from_file_location('native_fixture',Path(__file__).with_name('test-energy-chirpstack-native.py'))
+native=importlib.util.module_from_spec(spec);spec.loader.exec_module(native)
+base=native.base
+REDIS=native.pg.REDIS
+class Fixture(native.Fixture):
+    def command(self,name,args,**kwargs):
+        if name=='postgres-container':
+            for mount in ('data','runtime'):
+                folder=self.directory/('persistent-pg-'+mount);folder.mkdir(mode=0o700)
+                owner=self.ident+'-prepare-'+mount;self.resources.append(owner)
+                prep=self.base_container(owner);prep[prep.index('--user')+1]='0:0'
+                self.command('prepare-pg-'+mount,prep+['--rm','--cap-add','CHOWN','--mount',f'type=bind,src={folder},dst=/owned','--entrypoint','chown',native.pg.PG,'70:70','/owned'])
+                index=next(i for i,v in enumerate(args) if v.startswith('/'+mount+':rw,uid=70'))
+                args[index-1:index+1]=['--mount',f'type=bind,src={folder},dst=/{mount}']
+        if name=='native-api-start':args=args+['--application']
+        return super().command(name,args,**kwargs)
+    def setup(self):
+        super().setup()
+        self.password=secrets.token_hex(32);self.audit_prefix=self.ident+':audit:'
+        self.audit_key=self.audit_prefix+'api:stream:request'
+        for role in ('probe','api','intruder','revoked','wrong-ca'):
+            p=self.directory/'identities'/role/'redis-password';p.write_text(self.password);p.chmod(0o600)
+        self.pki('issue','redis','--kind','server','--dns','redis-fixture');self.identity('redis')
+        self.redis=self.ident+'-redis';self.resources.append(self.redis)
+        self.redis_config=self.directory/'redis-config';self.redis_config.mkdir(mode=0o700)
+        self.redis_data=self.directory/'redis-data';self.redis_data.mkdir(mode=0o700)
+        (self.redis_config/'users.acl').write_text('user default off\nuser app on #'+hashlib.sha256(self.password.encode()).hexdigest()+' ~'+self.audit_prefix+'* +@connection +xadd +xrange +xlen +info\n')
+        (self.redis_config/'redis.conf').write_text('port 0\ntls-port 6380\ntls-cert-file /identity/cert.pem\ntls-key-file /identity/key.pem\ntls-ca-cert-file /identity/ca.crt\ntls-auth-clients yes\ntls-protocols "TLSv1.3"\ntls-ciphersuites TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256\naclfile /config/users.acl\ndir /data\nappendonly yes\nappendfsync always\nauto-aof-rewrite-percentage 0\nsave ""\n')
+        for p in self.redis_config.iterdir():p.chmod(0o600)
+        args=self.base_container(self.redis,'redis')+['--network-alias','redis-fixture','--network-alias','wrong-redis','--mount',f'type=bind,src={self.redis_config},dst=/config,readonly','--mount',f'type=bind,src={self.redis_data},dst=/data','-d','--entrypoint','redis-server',REDIS,'/config/redis.conf']
+        self.command('redis-start',args)
+        deadline=time.monotonic()+15
+        while time.monotonic()<deadline:
+            if self.redis_cli('redis-ready',['PING'],check=False).stdout.strip()=='PONG':break
+            time.sleep(.2)
+        else:raise TimeoutError('Redis readiness')
+        for folder in self.config.iterdir():
+            p=folder/'chirpstack.toml';p.write_text(p.read_text()+f'\n[redis]\nservers=["rediss://redis-fixture:6380/0"]\nkey_prefix="{self.audit_prefix}"\nmax_open_connections=4\n[monitoring]\napi_request_log_max_history=1000\n')
+        # Real migration failure must propagate from the blocking migration worker.
+        self.pg_exec('create-denied-schema',['psql','-h','/runtime','-U','postgres','-v','ON_ERROR_STOP=1','-c','CREATE DATABASE migration_denied OWNER postgres;'])
+        p=self.config/'denied';p.mkdir(mode=0o700);(p/'chirpstack.toml').write_text((self.config/'good/chirpstack.toml').read_text().replace('/chirpstack?','/migration_denied?'))
+        self.install_pg_file('pg_hba.conf','local all all trust\nhostssl chirpstack,migration_denied probe 0.0.0.0/0 cert clientcert=verify-full\nhostnossl all all 0.0.0.0/0 reject\nhost all all 0.0.0.0/0 reject\n')
+        self.pg_exec('reload-hba',['psql','-h','/runtime','-U','postgres','-c','SELECT pg_reload_conf();'])
+        r=self.app_run('migration-denied',config='denied')
+        self.check('APP_MIGRATION_PERMISSION_FAILURE_PROPAGATED',r.returncode==1 and 'permission denied' in r.stderr.lower() and 'EI_MIGRATIONS_REDIS_READY' not in r.stdout,{'diagnostic':r.stderr[-1500:]})
+        r=self.app_run('migrate-application')
+        self.check('APP_REAL_MIGRATIONS_SUCCEEDED',r.returncode==0 and 'EI_MIGRATIONS_REDIS_READY' in r.stdout,{'observed':r.stdout[-1200:]})
+        # Upstream seed account is not an authorized operational identity.
+        self.query('disable-default-seed-admin',"UPDATE \"user\" SET is_active=false WHERE email='admin';")
+        self.versions=self.query('migration-ledger','SELECT version FROM __diesel_schema_migrations ORDER BY version;').stdout.strip().splitlines()
+        expected=json.loads(Path(os.environ['EI_EXPECTED_MIGRATIONS']).read_text())
+        self.check('APP_COMPLETE_MIGRATION_LEDGER_MATCHES_SOURCE',self.versions==expected,{'actual':self.versions,'expected':expected})
+        self.query('durability-marker-commit','CREATE TABLE ei_durability(id integer PRIMARY KEY); INSERT INTO ei_durability VALUES(1);')
+    def candidate(self,name,role='probe',**kwargs):
+        cname,args=super().candidate(name,role=role,**kwargs)
+        args+=['--mount',f'type=bind,src={self.directory}/identities/probe,dst=/pg-identity,readonly']
+        for k in ('CERT','KEY','CRL'):
+            variable='EI_CHIRPSTACK_PG_'+k+'='
+            value='/pg-identity/'+{'CERT':'cert.pem','KEY':'key.pem','CRL':'ca.crl'}[k]
+            if not kwargs.get('api'):
+                # Existing connector-negative tests retain their requested credentials.
+                continue
+            args+=['--env',variable+value]
+        for k,v in [('CERT','cert.pem'),('KEY','key.pem'),('CRL','ca.crl'),('CA','ca.crt'),('PASSWORD_FILE','redis-password')]:args+=['--env','EI_CHIRPSTACK_REDIS_'+k+'=/identity/'+v]
+        if kwargs.get('api'):
+            args+=['--mount',f'type=bind,src={self.directory}/identities/probe,dst=/redis-identity,readonly']
+            for k,v in [('CERT','cert.pem'),('KEY','key.pem'),('CRL','ca.crl'),('CA','ca.crt'),('PASSWORD_FILE','redis-password')]:args+=['--env','EI_CHIRPSTACK_REDIS_'+k+'=/redis-identity/'+v]
+        return cname,args
+    def app_run(self,name,config='good'):
+        cname,args=self.candidate(name,config=config)
+        return self.command(name,args+['--rm',self.image,'-c','/config','energy-transport-check','--application','--database'],check=False,timeout=60)
+    def redis_cli(self,name,arguments,check=True,role='probe',no_cert=False,plaintext=False,host='redis-fixture'):
+        cname=self.ident+'-'+name;self.resources.append(cname)
+        script='export REDISCLI_AUTH="$(cat /identity/redis-password)"; exec redis-cli --no-auth-warning --user app '
+        if not plaintext:script+='--tls --cacert /identity/ca.crt '
+        if not no_cert and not plaintext:script+='--cert /identity/cert.pem --key /identity/key.pem '
+        script+='-h '+host+' -p 6380 "$@"'
+        return self.command(name,self.base_container(cname,role)+['--rm','--entrypoint','sh',REDIS,'-c',script,'redis-cli',*arguments],check=check,timeout=12)
+    def stream_records(self):
+        r=self.redis_cli('read-audit-stream',['--json','XRANGE',self.audit_key,'-','+'])
+        return json.loads(r.stdout)
+    def tests(self):
+        # Native transport suite now runs the API with real migrations and Redis auditing.
+        super().tests()
+        deadline=time.monotonic()+5
+        while time.monotonic()<deadline:
+            rows=self.stream_records()
+            if len(rows)>=4:break
+            time.sleep(.1)
+        methods=[]
+        for _,fields in rows:
+            # Redis --json renders protobuf byte values as JSON strings; independently inspect method/service tags.
+            payload=fields[fields.index('request')+1]
+            if 'Settings' in payload:methods.append('Settings')
+            if 'Profile' in payload:methods.append('Profile')
+        self.check('APP_REAL_API_REDIS_AUDIT_READBACK',methods.count('Settings')>=2 and 'Profile' in methods,{'streamIDs':[v[0] for v in rows],'methods':methods})
+        self.confirmed_audit=rows
+        info=self.redis_cli('redis-persistence',['INFO','persistence']).stdout
+        self.check('APP_REDIS_AOF_ENABLED','aof_enabled:1' in info)
+        for name,kwargs in [('missing-cert',{'no_cert':True}),('wrong-ca',{'role':'wrong-ca'}),('wrong-host',{'host':'wrong-redis'}),('plaintext',{'plaintext':True})]:
+            r=self.redis_cli('redis-refuse-'+name,['PING'],check=False,**kwargs)
+            self.check('APP_REDIS_'+name.upper().replace('-','_')+'_REFUSED',r.returncode!=0 and 'PONG' not in r.stdout,{'diagnostic':r.stderr[-1000:]})
+        # Kill rather than clean shutdown, and preserve the acknowledged stream entries.
+        self.command('redis-crash',['docker','kill','--signal','KILL',self.redis])
+        self.command('redis-restart',['docker','start',self.redis])
+        deadline=time.monotonic()+10
+        while time.monotonic()<deadline:
+            if self.redis_cli('redis-recovery-ready',['PING'],check=False).stdout.strip()=='PONG':break
+            time.sleep(.2)
+        recovered=self.stream_records()
+        self.check('APP_CONFIRMED_AUDIT_SURVIVES_REDIS_CRASH',recovered==self.confirmed_audit,{'streamIDs':[v[0] for v in recovered]})
+        # Open an uncommitted native DB transaction and prove it active before the crash.
+        self.command('postgres-stage-uncommitted',['docker','exec','--user','70:70','-d',self.database,'psql','-h','/runtime','-U','probe','-d','chirpstack','-c','BEGIN; INSERT INTO ei_durability VALUES(2); SELECT pg_sleep(60); COMMIT;'])
+        deadline=time.monotonic()+5;active=False
+        while time.monotonic()<deadline:
+            active=self.query('postgres-open-transaction',"SELECT count(*) FROM pg_stat_activity WHERE state='active' AND wait_event='PgSleep' AND query LIKE 'BEGIN; INSERT INTO ei_durability%';").stdout.strip()=='1'
+            if active:break
+            time.sleep(.1)
+        self.check('APP_UNCOMMITTED_WINDOW_OBSERVED',active)
+        self.command('postgres-crash',['docker','kill','--signal','KILL',self.database])
+        self.command('postgres-container-restart',['docker','start',self.database])
+        self.command('postgres-recovery-start',['docker','exec','--user','70:70','-d','--env','OPENSSL_CONF=/runtime/openssl.cnf',self.database,'bash','-c','exec postgres -D /data -c config_file=/runtime/postgresql.conf >> /runtime/postgres.log 2>&1'])
+        deadline=time.monotonic()+15
+        while time.monotonic()<deadline:
+            if base.run(['docker','exec','--user','70:70',self.database,'pg_isready','-h','/runtime','-U','postgres'],check=False).returncode==0:break
+            time.sleep(.2)
+        ids=self.query('durability-after-crash','SELECT id FROM ei_durability ORDER BY id;').stdout.strip()
+        self.check('APP_POSTGRES_COMMIT_SURVIVES_UNCOMMITTED_ROLLS_BACK',ids=='1')
+        versions=self.query('migrations-after-crash','SELECT version FROM __diesel_schema_migrations ORDER BY version;').stdout.strip().splitlines()
+        self.check('APP_MIGRATIONS_SURVIVE_POSTGRES_CRASH',versions==self.versions)
+        self.command('native-api-stop',['docker','stop','--time','2',self.api])
+        self.command('native-api-restart',['docker','start',self.api])
+        deadline=time.monotonic()+20
+        while time.monotonic()<deadline:
+            r,out=self.api_call('app-api-after-recovery')
+            if 'grpc-status:0' in out:break
+            time.sleep(.2)
+        self.check('APP_API_MIGRATIONS_REENTER_AND_AUDIT_AFTER_RECOVERY','grpc-status:0' in out)
+        deadline=time.monotonic()+5
+        while time.monotonic()<deadline:
+            final=self.stream_records()
+            if len(final)>len(recovered):break
+            time.sleep(.1)
+        self.check('APP_POST_RECOVERY_AUDIT_APPENDED',len(final)>len(recovered) and final[:len(recovered)]==recovered)
+        logs=base.run(['docker','logs',self.api],check=False).stdout
+        self.check('APP_NO_AUDIT_SINK_ERROR','Log request error' not in logs)
+    def cleanup(self):
+        if hasattr(self,'redis'):
+            r=base.run(['docker','logs',self.redis],check=False);(self.directory/'redis.log').write_text(r.stdout+r.stderr)
+        super().cleanup()
+    def save(self,error=None):
+        super().save(error)
+        p=self.directory/'summary.json';s=json.loads(p.read_text());s.update(kind='NATIVE_CHIRPSTACK_AUDIT_MIGRATION_CONFIRMED_RECORD_CRASH_QUALIFICATION',auditHarnessSHA256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+            applicationChecks=[x for x in self.results if x['name'].startswith('APP_')],durabilityBoundary='Acknowledged Redis stream entries and committed PostgreSQL data across SIGKILL/container restart on one hosted filesystem. No power-loss, host-loss, replication or cross-database atomicity claim.',auditResponseAtomicityQualified=False,
+            auditDeliveryLimit='Upstream audit writer remains asynchronous/best-effort. API response is not an audit commit receipt; crash-before-enqueue/outage loss is not covered by confirmed-record recovery.',fullChirpstackServerQualified=False)
+        p.write_text(json.dumps(s,indent=2)+'\n')
+def main():
+    p=argparse.ArgumentParser();p.add_argument('--run-dir',type=Path,required=True);p.add_argument('--machines',type=Path,required=True);a=p.parse_args()
+    if a.run_dir.exists() or a.run_dir.is_symlink():p.error('Fresh nonexistent directory required')
+    parent=a.run_dir.resolve()
+    while not parent.exists():parent=parent.parent
+    if shutil.disk_usage(parent).free<4*2**30:p.error('Approved disk floor not met')
+    f=Fixture(a.run_dir,a.machines);error=None
+    try:f.setup();f.tests()
+    except Exception as e:error=f'{type(e).__name__}: {e}'
+    finally:
+        try:f.cleanup()
+        except Exception as e:error=(error+'; ' if error else '')+'cleanup: '+str(e)
+        f.save(error)
+    print(json.dumps({'result':'FAIL' if error else 'PASS_CONFIRMED_RECORD_SCOPE','error':error,'checks':len(f.results)}));return bool(error)
+if __name__=='__main__':raise SystemExit(main())

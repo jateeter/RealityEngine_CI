@@ -74,6 +74,9 @@ fn provider() -> Arc<rustls::crypto::CryptoProvider> {
 }
 
 pub fn postgres_tls(ca: &str) -> Result<rustls::ClientConfig> {
+    client_tls(ca, "EI_CHIRPSTACK_PG")
+}
+fn client_tls(ca: &str, prefix: &str) -> Result<rustls::ClientConfig> {
     if ca.is_empty() {
         bail!("PostgreSQL CA required")
     }
@@ -82,14 +85,14 @@ pub fn postgres_tls(ca: &str) -> Result<rustls::ClientConfig> {
         Arc::new(roots(ca)?),
         p.clone(),
     )
-    .with_crls(crls(&path("EI_CHIRPSTACK_PG_CRL")?)?)
+    .with_crls(crls(&path(&format!("{prefix}_CRL"))?)?)
     .build()?;
     Ok(rustls::ClientConfig::builder_with_provider(p)
         .with_protocol_versions(&[&rustls::version::TLS13])?
         .with_webpki_verifier(verifier)
         .with_client_auth_cert(
-            certs(&path("EI_CHIRPSTACK_PG_CERT")?)?,
-            key(&path("EI_CHIRPSTACK_PG_KEY")?)?,
+            certs(&path(&format!("{prefix}_CERT"))?)?,
+            key(&path(&format!("{prefix}_KEY"))?)?,
         )?)
 }
 
@@ -185,7 +188,11 @@ struct Observation {
     #[diesel(sql_type=diesel::sql_types::Text)]
     evidence: String,
 }
-pub async fn qualify(database: bool) -> Result<()> {
+pub async fn qualify(database: bool, application: bool) -> Result<()> {
+    if application {
+        crate::storage::setup().await?;
+        println!("EI_MIGRATIONS_REDIS_READY");
+    }
     if database {
         use diesel_async::{RunQueryDsl, SimpleAsyncConnection};
         let conf = crate::config::get();
@@ -207,4 +214,55 @@ pub async fn qualify(database: bool) -> Result<()> {
     println!("EI_SECURE_API_READY");
     futures::future::pending::<()>().await;
     Ok(())
+}
+
+/// Native Redis connection: no downgrade, cluster/sentinel fallback or automatic retry.
+pub async fn redis_connect() -> Result<redis::aio::MultiplexedConnection> {
+    let conf = crate::config::get();
+    if conf.redis.cluster || !conf.redis.master_name.is_empty() || conf.redis.servers.len() != 1 {
+        bail!("Single secure Redis endpoint required")
+    }
+    let url = url::Url::parse(&conf.redis.servers[0])?;
+    if url.scheme() != "rediss"
+        || url.fragment().is_some()
+        || url.query().is_some()
+        || !url.username().is_empty()
+        || url.password().is_some()
+        || url.path() != "/0"
+    {
+        bail!("Strict rediss endpoint /0 required; credentials supplied separately")
+    }
+    let host = url
+        .host_str()
+        .context("Redis hostname required")?
+        .to_owned();
+    let ca = path("EI_CHIRPSTACK_REDIS_CA")?;
+    let tls = client_tls(&ca, "EI_CHIRPSTACK_REDIS")?;
+    let socket = tokio::time::timeout(
+        Duration::from_secs(5),
+        TcpStream::connect((host.as_str(), url.port().unwrap_or(6379))),
+    )
+    .await??;
+    let stream = tokio::time::timeout(
+        Duration::from_secs(5),
+        tokio_rustls::TlsConnector::from(Arc::new(tls))
+            .connect(rustls::pki_types::ServerName::try_from(host)?, socket),
+    )
+    .await??;
+    tracing::info!(protocol=?stream.get_ref().1.protocol_version(),cipher=?stream.get_ref().1.negotiated_cipher_suite().map(|v|v.suite()),"Redis mutual TLS connected");
+    let password = fs::read_to_string(path("EI_CHIRPSTACK_REDIS_PASSWORD_FILE")?)?;
+    if password.trim().len() < 32 {
+        bail!("Redis credential required")
+    }
+    let info = redis::RedisConnectionInfo::default()
+        .set_username("app")
+        .set_password(password.trim());
+    let (conn, driver) = redis::aio::MultiplexedConnection::new_with_config(
+        &info,
+        stream,
+        redis::AsyncConnectionConfig::default(),
+    )
+    .await?;
+    tokio::spawn(driver);
+    Ok(conn)
 }

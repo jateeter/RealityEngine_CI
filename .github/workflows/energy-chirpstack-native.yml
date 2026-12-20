@@ -6,6 +6,7 @@ on:
       - '.github/workflows/energy-chirpstack-native.yml'
       - 'integrations/chirpstack-secure/**'
       - 'scripts/test-energy-chirpstack-native.py'
+      - 'scripts/test-energy-chirpstack-audit.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -62,6 +63,14 @@ jobs:
           ldd "$RUNNER_TEMP/native-build/chirpstack" > "$RUNNER_TEMP/native-build/linked-libraries.txt"
           sha256sum "$RUNNER_TEMP/native-build/chirpstack" > "$RUNNER_TEMP/native-build/binary.sha256"
           cp upstream/Cargo.lock "$RUNNER_TEMP/native-build/Cargo.lock"
+          python3 - <<'PYMIG'
+          import json,os
+          from pathlib import Path
+          versions=sorted(p.parent.name.split('_')[0].replace('-','') for p in Path('upstream/chirpstack/migrations_postgres').glob('*/up.sql'))
+          path=Path(os.environ['RUNNER_TEMP'])/'native-build/migrations.json'
+          path.write_text(json.dumps(versions))
+          with open(os.environ['GITHUB_ENV'],'a') as f:f.write('EI_EXPECTED_MIGRATIONS='+str(path)+'\n')
+          PYMIG
       - name: Create exact candidate and pull approved fixtures
         shell: bash
         run: |
@@ -70,9 +79,13 @@ jobs:
           echo "EI_CHIRPSTACK_IMAGE=$(cat "$RUNNER_TEMP/native-build/image-id.txt")" >> "$GITHUB_ENV"
           docker pull --platform linux/arm64 docker.io/library/postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
           docker pull --platform linux/arm64 alpine/openssl@sha256:5a8034c63380257ea9aa9b7e3f34a0c3a454103cadc1ac5f401a11ead041736c
+          docker pull --platform linux/arm64 redis@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
       - name: Qualify real API and PostgreSQL connector
         shell: bash
         run: python3 scripts/test-energy-chirpstack-native.py --run-dir "$RUNNER_TEMP/native-runtime" --machines "$GITHUB_WORKSPACE/machines"
+      - name: Qualify Redis audit migrations and confirmed-record crash recovery
+        shell: bash
+        run: python3 scripts/test-energy-chirpstack-audit.py --run-dir "$RUNNER_TEMP/application-runtime" --machines "$GITHUB_WORKSPACE/machines"
       - uses: actions/cache/save@v4
         if: always()
         with:
@@ -93,6 +106,12 @@ jobs:
             ${{ runner.temp }}/native-build/binary.sha256
             ${{ runner.temp }}/native-build/image-id.txt
             ${{ runner.temp }}/native-build/Cargo.lock
+            ${{ runner.temp }}/native-build/migrations.json
+            ${{ runner.temp }}/application-runtime/summary.json
+            ${{ runner.temp }}/application-runtime/*.stderr
+            ${{ runner.temp }}/application-runtime/native-api.log
+            ${{ runner.temp }}/application-runtime/redis.log
+            ${{ runner.temp }}/application-runtime/postgres-server.log
             ${{ runner.temp }}/native-runtime/summary.json
             ${{ runner.temp }}/native-runtime/*.stderr
             ${{ runner.temp }}/native-runtime/native-api.log

@@ -21,7 +21,19 @@ s=s[:start]+'''        let parsed: tokio_postgres::Config = config.parse().map_e
             .map_err(|e| ConnectionError::BadConnection(e.to_string()))?;
 '''+s[end:];p.write_text(s)
 p=root/'chirpstack/src/storage/mod.rs';s=p.read_text();assert 'mod postgres;' in s;p.write_text(s.replace('mod postgres;','pub(crate) mod postgres;',1))
-p=root/'chirpstack/src/main.rs';s=p.read_text().replace('mod adr;','mod energy_secure;\nmod adr;',1).replace('enum Commands {','enum Commands {\n    /// Bounded qualification using the production API/connector transport. No radio/Redis/MQTT startup.\n    EnergyTransportCheck { #[arg(long)] database: bool },',1).replace('    match &cli.command {','    match &cli.command {\n        Some(Commands::EnergyTransportCheck { database }) => energy_secure::qualify(*database).await?,',1);p.write_text(s)
+p=root/'chirpstack/src/storage/mod.rs';s=p.read_text()
+s=s.replace('pub enum AsyncRedisPoolConnection {','pub enum AsyncRedisPoolConnection {\n    SecureClient(redis::aio::MultiplexedConnection),',1)
+s=s.replace('AsyncRedisPoolConnection::Client(v) => v.req_packed_command(cmd),','AsyncRedisPoolConnection::SecureClient(v) => v.req_packed_command(cmd),\n            AsyncRedisPoolConnection::Client(v) => v.req_packed_command(cmd),')
+s=s.replace('AsyncRedisPoolConnection::Client(v) => v.req_packed_commands(cmd, offset, count),','AsyncRedisPoolConnection::SecureClient(v) => v.req_packed_commands(cmd, offset, count),\n            AsyncRedisPoolConnection::Client(v) => v.req_packed_commands(cmd, offset, count),')
+s=s.replace('AsyncRedisPoolConnection::Client(v) => v.get_db(),','AsyncRedisPoolConnection::SecureClient(v) => v.get_db(),\n            AsyncRedisPoolConnection::Client(v) => v.get_db(),')
+start=s.index('    if conf.redis.cluster {');end=s.index('    if !conf.redis.key_prefix.is_empty()',start)
+s=s[:start]+'    let _verified_redis = crate::energy_secure::redis_connect().await?;\n\n'+s[end:]
+start=s.index('    let pool = get_async_redis_pool().await?;',s.index('pub async fn get_async_redis_conn'))
+end=s.index('\npub async fn run_db_migrations()',start)
+s=s[:start]+'    Ok(AsyncRedisPoolConnection::SecureClient(crate::energy_secure::redis_connect().await?))\n}\n'+s[end:]
+s=s.replace('    .await?;\n\n    #[cfg(feature = "sqlite")]', '    .await??;\n\n    #[cfg(feature = "sqlite")]')
+p.write_text(s)
+p=root/'chirpstack/src/main.rs';s=p.read_text().replace('mod adr;','mod energy_secure;\nmod adr;',1).replace('enum Commands {','enum Commands {\n    /// Bounded qualification using the production API/connector transport. No radio/Redis/MQTT startup.\n    EnergyTransportCheck { #[arg(long)] database: bool, #[arg(long)] application: bool },',1).replace('    match &cli.command {','    match &cli.command {\n        Some(Commands::EnergyTransportCheck { database, application }) => energy_secure::qualify(*database,*application).await?,',1);p.write_text(s)
 p=root/'chirpstack/Cargo.toml';s=p.read_text().replace('[dependencies]','[dependencies]\n  tokio-rustls = { version = "=0.26.6", default-features = false, features = ["ring"] }',1);p.write_text(s)
 p=root/'Cargo.lock';s=p.read_text();start=s.index('name = "chirpstack"');end=s.index('\n[[package]]',start);chunk=s[start:end];assert ' "tokio-rustls",' not in chunk;chunk=chunk.replace(' "tokio",',' "tokio",\n "tokio-rustls",');p.write_text(s[:start]+chunk+s[end:])
 shutil.copyfile(Path(__file__).with_name('energy_secure.rs'),root/'chirpstack/src/energy_secure.rs')
