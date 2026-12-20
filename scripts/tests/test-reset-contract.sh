@@ -72,6 +72,18 @@ elif mode == "instances-url-keys":
     insts = [{"id": "cpp-1", "re_url": "http://re1", "pe_url": "http://pe1"}]
     f = reset_instances(poster({}), insts, re_key="re_url", pe_key="pe_url")
     print(json.dumps({"failures": f, "calls": calls}))
+elif mode == "pair-clear-audit-ok":
+    def post_ack(url, body):
+        calls.append({"url": url, "body": body})
+        return 200, {"success": True, "auditCleared": True}
+    f = reset_pair(post_ack, "https://re", "https://pe", "cpp-1", clear_audit=True)
+    print(json.dumps({"failures": f, "calls": calls}))
+elif mode == "pair-clear-audit-unacked":
+    def post_no_ack(url, body):
+        calls.append({"url": url, "body": body})
+        return 200, {"success": True, "auditCleared": False}
+    f = reset_pair(post_no_ack, "https://re", "https://pe", "cpp-1", clear_audit=True)
+    print(json.dumps({"failures": f, "calls": calls}))
 PYEOF
 run() { python3 "$TMP/harness.py" "$CI_DIR/scripts/lib" "$1"; }
 
@@ -120,6 +132,14 @@ assert_eq "$(run instances | python3 -c 'import json,sys; print(json.dumps(json.
 assert_eq "$(run instances-url-keys | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin)["calls"]))')" \
   '["http://re1/api/engine/reset", "http://pe1/api/reset"]' \
   "re_url/pe_url key spelling is supported"
+
+assert_eq "$(run pair-clear-audit-ok | python3 -c 'import json,sys; d=json.load(sys.stdin); print(len(d["failures"]), [c["url"].endswith("?clearAudit=true") and c["body"] == {"clearAudit": True} for c in d["calls"]])')" \
+  "0 [True, True]" \
+  "clear_audit=True sends ?clearAudit=true and body flag to both RE and PE"
+
+assert_eq "$(run pair-clear-audit-unacked | python3 -c 'import json,sys; print(len(json.load(sys.stdin)["failures"]))')" \
+  "2" \
+  "clear_audit=True reports failure when RE/PE do not acknowledge auditCleared=true"
 
 echo
 echo "Totals: $PASS passed, $FAIL failed"

@@ -1970,6 +1970,17 @@ run_reset_contract() {
     --out "$RUN_DIR/responses/reset-contract"
 }
 
+run_reset_trace_clean() {
+  step "Reset clearAudit trace-clean contract (#1025)"
+  local ci machines_repo
+  ci="$(repo_root RealityEngine_CI)"
+  machines_repo="$(repo_root RealityEngine_Machines)"
+  run_cmd "reset-trace-clean" python3 "$ci/scripts/verify-reset-trace-clean.py" \
+    --registry "$REGISTRY_FILE" \
+    --machines-repo "$machines_repo" \
+    --out "$RUN_DIR/responses/reset-trace-clean.json"
+}
+
 run_universal_vectors() {
   step "Universal input event vector parity"
   local ci machines
@@ -3185,6 +3196,7 @@ if [ "$LIVE_TESTS" = true ]; then
   # between, because cpp materialises its set on that read — is internal to the
   # stage and holds wherever the stage runs.
   run_stage "reset-contract"    run_reset_contract
+  run_stage "reset-trace-clean" run_reset_trace_clean
   run_stage "localai-machines"  run_localai_machines
   run_stage "local-ai"          run_local_ai
   run_stage "openclaw"          run_openclaw

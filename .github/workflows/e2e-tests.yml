@@ -569,6 +569,9 @@ jobs:
       - name: MQTT parity stage tests (#317)
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-mqtt-parity.sh
+      - name: Reset trace-clean contract tests (#1025)
+        working-directory: RealityEngine_CI
+        run: bash scripts/tests/test-reset-trace-clean.sh
       - name: Lane TLS tests (lane-tls.sh, #732)
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-lane-tls.sh
