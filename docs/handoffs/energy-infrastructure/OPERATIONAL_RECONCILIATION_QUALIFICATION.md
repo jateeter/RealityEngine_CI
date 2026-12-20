@@ -1,3 +1,5 @@
+Current V0.0.4 result: [native operational publication passed 66 checks across all four nominal origins](NATIVE_OPERATIONAL_PUBLICATION_QUALIFICATION.md). Native commit/readback and Redis delivery are qualified within that bounded path. Original HTTP completion remains unknown; no ACK/replay/authority restoration occurs. Production binding remains disabled; Mosquitto findings remain OPEN and V0.0.3 closed. Earlier stage limitations below retain their historical scope.
+
 # V0.0.4 production validator identity and operational reconciliation
 
 [Final hosted ARM64 qualification](https://github.com/jateeter/RealityEngine_CI/actions/runs/50662902296) passed **17 non-skipped tests** at `e6a5e3dc43e66ec15da1f4e4e33aff67251f399b`, using Machines `3225bea86f93de7b06b77cf52604f844c3bdec93`. The earlier [15-test hosted run](https://github.com/jateeter/RealityEngine_CI/actions/runs/50662476375) passed before two additional source-lock/metadata tests were added. These are component tests, not additional domain acceptance cases. [Machine-readable evidence](operational-reconciliation-review.json) preserves exact source hashes, versions, runtime duration and every result.

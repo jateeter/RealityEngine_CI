@@ -34,7 +34,7 @@ A caller supplies `x-ei-governed-operation-id`. The server admits it only when t
 3. A separately appointed reviewer signs `EI_AUDIT_RECONCILIATION_DECISION`, binding the exact proposal hash and receipt, with rationale, competence, conflicts, decision ID and validity window. Only `RECORD_HOLD_WITHOUT_REPLAY` is supported.
 4. `POST /energy/audit/receipts/{id}/reconcile` verifies that decision and current evidence under a PostgreSQL transaction. The decision receipt and RECONCILIATION outbox event commit atomically. Exact duplicate approvals return the same committed receipt; conflicts refuse. A precommit crash writes neither; a postcommit lost response leaves both inspectable. Expired approvals do not authorize new mutation.
 
-The result is **AUDIT_REVIEWED_OPERATION_HELD**. The original receipt remains INTENT, and `requiresOperationalReconciliation` remains true. The API reports that the audit review is recorded, while operation outcome remains unknown and control remains DENY. No command retry, ACK fabrication, permission restoration or Source activation occurs.
+For audit-HOLD-only receipts the result is **AUDIT_REVIEWED_OPERATION_HELD**. The original receipt remains INTENT, and `requiresOperationalReconciliation` remains true until separate qualified nominal operational retirement publication. That publication preserves original HTTP completion unknown and never creates an ACK. The API reports that the audit review is recorded, while operation outcome remains unknown and control remains DENY. No command retry, ACK fabrication, permission restoration or Source activation occurs.
 
 ## Integration boundary and remaining qualification
 

@@ -1,3 +1,5 @@
+Current V0.0.4 result: [native operational publication passed 66 checks across all four nominal origins](NATIVE_OPERATIONAL_PUBLICATION_QUALIFICATION.md). Native commit/readback and Redis delivery are qualified within that bounded path. Original HTTP completion remains unknown; no ACK/replay/authority restoration occurs. Production binding remains disabled; Mosquitto findings remain OPEN and V0.0.3 closed. Earlier stage limitations below retain their historical scope.
+
 # V0.0.4 governed audit identity and reconciliation qualification
 
 [Hosted qualification](https://github.com/jateeter/RealityEngine_CI/actions/runs/50657259159) passed all **57 checks** on commit `e85cb984b0b04e6882791eac38ff3ffa60c0576b`. This comprises 50 governance checks and seven setup/cleanup checks. The same candidate passed transport (34), storage/migrations (53), and outbox (44) regressions. These overlapping component suites are not general domain acceptance cases.

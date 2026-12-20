@@ -1,3 +1,5 @@
+[Qualified V0.0.4 native publication: 66 checks, four nominal origins](../../docs/handoffs/energy-infrastructure/NATIVE_OPERATIONAL_PUBLICATION_QUALIFICATION.md). Production binding remains disabled; Mosquitto findings remain open and V0.0.3 closed.
+
 # Native operational-retirement publication — V0.0.4
 
 This extension publishes the **existing original operational retirement receipt**, not a rewritten completion claim. The operational service, original intent, plant, utility and authority state are not mutated during publication. No command retry, ACK fabrication, Source activation, authority restoration, certification or domain admission is authorized.
