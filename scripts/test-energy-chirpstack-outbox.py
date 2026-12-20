@@ -100,6 +100,21 @@ class Fixture(audit.Fixture):
             time.sleep(.1)
         self.check('OUTBOX_AUTOMATIC_DELIVERY',value['body']['delivery']=='DELIVERED')
         self.check('OUTBOX_RECOVERY_NEVER_REPLAYS_API',self.count('ei_audit_receipts')==before+1)
+        # Normal automatic dispatch must recover an actual outage without a drain command.
+        self.command('automatic-redis-outage',['docker','kill','--signal','KILL',self.redis])
+        r,out=self.api_call('outbox-automatic-outage');pending_id=json.loads(r.stdout)['headers'].get('x-ei-audit-receipt')
+        pending=self.receipt(pending_id)
+        self.check('OUTBOX_AUTOMATIC_OUTAGE_DURABLE_PENDING',pending['body']['delivery']=='PENDING' and 'grpc-status:0' in out)
+        before_auto=self.count('ei_audit_receipts')
+        self.start_api(manual=False)
+        self.command('automatic-redis-restored',['docker','start',self.redis])
+        deadline=time.monotonic()+15
+        while time.monotonic()<deadline:
+            automatic=self.receipt(pending_id)
+            if automatic['body']['delivery']=='DELIVERED':break
+            time.sleep(.2)
+        self.check('OUTBOX_AUTOMATIC_OUTAGE_RECOVERY_WITHOUT_MANUAL_DRAIN',automatic['body']['delivery']=='DELIVERED',{'receipt':automatic})
+        self.check('OUTBOX_AUTOMATIC_OUTAGE_NO_API_REPLAY',self.count('ei_audit_receipts')==before_auto)
         self.final_records=self.stream_records()
         sql=self.query('outbox-final-ledger',"SELECT seq::text||'-0',receipt::text||':'||phase,payload_sha,encode(payload,'hex'),delivered_id FROM ei_audit_outbox ORDER BY seq;").stdout.strip().splitlines()
         expected={row.split('|')[0]:row.split('|')[1:] for row in sql}
