@@ -1,7 +1,7 @@
 # RealityEngine Canonical Surface Specification
 
-**Version:** 1.6.2  
-**Date:** 2026-12-14  
+**Version:** 1.6.3  
+**Date:** 2026-12-20  
 **Scope:** All production runtimes — CPP, LSP, Scala, and the TypeScript PE
 
 **This file is the single master.** It lives here, in `RealityEngine_CI`, and
@@ -3896,19 +3896,30 @@ New CESs may evolve toward the alignment, but no theoretic need imposes it.
 "Windows" is specified, not yet implemented. Until it lands, the engines
 record episodes only, as `re-kline/1`.*
 
-**The boundaries already exist in the transition rule.** All three runtimes
+**The boundaries already exist in the transition rule.** All five voters
 apply the same rule to every critical event sequence: C++
-`RealityEvent::transition`, Lisp `transition-vector` and Scala
-`RealityEvent.transition`.
+`RealityEvent::transition`, Lisp `transition-vector`, Scala
+`RealityEvent.transition`, Rust `Machine::transition` and Go
+`machine.Transition`.
 
-- The **initial** event is always active.
+*The rule (owner, 2026-12-20; RealityEngine_CI#1028, MACHINE_CONCEPT §1;
+1.6.3).* Each CES is a regular expression, and the Active attribute is a parse
+of it. A final event presents at step t exactly when the run of ISREs ending
+at t is a word of the expression. Words are the expression's standard
+language, matched unanchored: `c*(a+b)*c` has the words c, cc, cac, cbc, caac
+and so on, so a lone `c` is a word.
+
+- An **initial** event is always active, so a word may start at any step.
 - A **non-initial** event that fails to match is cleared, together with its
   predecessor chain.
-- An **intermediate** event (no `outputEvents`) that matches activates its
-  successors and is cleared. A path therefore advances exactly one event per
-  step, or it ends.
-- A **final** event (with `outputEvents`) that matches asserts its outputs and
-  **stays active**. It keeps asserting for as long as it keeps matching.
+- **A matched event keeps nothing.** A non-initial event that matches,
+  intermediate or final, is cleared after the step. A final event (with
+  `outputEvents`) asserts its outputs on the step it matches, and is active at
+  the next only if a matched event passed it Active again.
+- **The next Active set** is the initial events plus every follower of every
+  matched event. No follower is ignored, the event's own self-loop included:
+  `ab+` (`b` lists itself) presents twice on ⟨a,b,b⟩, and `(a+b)+c` once on
+  ⟨a,c,c⟩.
 - A successor is activated only if it is not already active. The path that
   reaches an event first holds it.
 - Every asserted output carries the provenance chain, from the initial event to
@@ -3919,7 +3930,7 @@ exactly one initial event and exactly one event without successors. The
 longest path from initial to final is 7 events in the full corpus, and 6 in the
 regression corpus. **These are measurements of that corpus, not rules**
 (owner, 2026-11-27): a CES may have several initial and several final events,
-every `isInitial` event is always armed, and next-active lists may branch and
+every `isInitial` event is always active, and next-active lists may branch and
 cycle within the closed CES.
 
 #### Windows: what bounds a K-line
@@ -4026,12 +4037,12 @@ is repetition inside that expression, and it never closes a K-line.
   Each consecutive pair of path events is an edge of the CES's next-active
   graph, or two events matched on one step of a fork.
 - **Loops stay inside the K-line.** A dwell (an event listing itself), a cycle
-  through intermediate events, and a milestone that stays active and matches
-  again are each a further path entry. So is a return to an initial event:
+  through intermediate events, and a milestone that a matched event passes
+  Active again and that matches again are each a further path entry. So is a return to an initial event:
   `a(b+c)ac` reads `a`, then `b` or `c`, then `a` again, then `c`, all one
   K-line.
 - **Re-entering an initial event** needs one rule, because an initial event is
-  always armed, so its activation is refused:
+  always active, so its activation is refused:
   - A held event whose matched successor list names an initial event holds
     that initial event, though nothing is activated. Holding is K-line
     bookkeeping, not activation.
@@ -4125,13 +4136,17 @@ K-line across machines.
   Today's corpus has one such machine.
 - **Persisting outputs keep feeding.** Outputs persist by default (owner,
   2026-11-27), so an upstream member feeds every step its output stays applied,
-  including through its sustain. A chain is **complete** when every member has
+  including through its sustain. *Under review (1.6.3): RealityEngine_CI#1028
+  part 2 places the latch in the RE's OSRE, declared by `latchedOutput` on the
+  event, CES or machine, and awaits an owner ruling on what an unlatched cell
+  presents the next step.* A chain is **complete** when every member has
   closed and no sustaining member still feeds.
 - **Precedence at one step:** `completed`, then `abandoned` or `subsumed`, then
   `fed-back`, then `windowed`. The first that applies closes the member.
 
 **Runs: how a K-line represents `b*`.** A self-feed, a dwell, and a milestone
-that stays active and matches again each repeat one step of the path. The
+that a matched event passes Active again and that matches again each repeat
+one step of the path. The
 record folds the repetition into a **run** rather than writing it out:
 - **Rule.** Step `k` folds into the entry for step `k − 1` when, apart from the
   step number, it is identical to it: the same path events, matched in the same
@@ -4383,8 +4398,12 @@ machines, and the interest histogram.
   when ISRE_m is presented. Its end state is `active(M, after n)`. These are
   the K-line definition's two active lists, now at fixed points.
 - **Completion closes the K-line, and sustain is a duration on it** (owner
-  decision 1). While the final event keeps matching after `n`, the K-line
-  records `sustain.through`, the last step it matched. A `sustain-end` entry is
+  decision 1). While the final event is Active again and keeps matching after
+  `n`, the K-line records `sustain.through`, the last step it matched. Under
+  the transition rule a matched final event is Active again only if it is
+  initial or a matched event passed it Active (its own self-loop included);
+  otherwise the sustain is the completing step alone and ends at `n + 1`
+  (1.6.3). A `sustain-end` entry is
   appended when it stops matching. Re-firing during sustain does not open a new
   K-line.
 - **One-event sequences** (the initial event is also the final one; 3,181 of
