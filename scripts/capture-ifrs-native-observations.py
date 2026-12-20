@@ -69,6 +69,22 @@ def validate_bundle(path, machines):
     return bundle
 
 
+def contract_domain_members(domain_dir: Path) -> list[str]:
+    """The domain's members in the corpus's versioned contract, never a literal count
+    (owner, 2026-12-20; RealityEngine_CI#1101). `domain_dir` is
+    <RealityEngine_Machines>/machines/domains/<domain>."""
+    import importlib.util
+    domain_dir = domain_dir.resolve()
+    repo = domain_dir.parents[2]
+    spec = importlib.util.spec_from_file_location('corpus_contract', repo / 'scripts' / 'corpus_contract.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    prefix = 'domains/' + domain_dir.name + '/'
+    members = [m for m in module.validate(repo)['members'] if m.startswith(prefix)]
+    assert members, f'No members of {domain_dir.name} in the corpus contract'
+    return members
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--instance-registry', required=True)
@@ -80,7 +96,7 @@ def main():
     instances = [i for i in instances if i.get('role') != 'follower']
     assert len(instances) == len(VOTING_RUNTIMES) and {i['runtime'] for i in instances} == set(VOTING_RUNTIMES)
     authored = {p.stem: json.loads(p.read_text())['machine'] for p in args.machines.glob('*.json')}
-    assert len(authored) == 225, 'Expected full IFRS corpus'
+    assert len(authored) == len(contract_domain_members(args.machines)), 'Expected the full IFRS domain'
     raw_hashes, emissions = {}, {}
     for instance in instances:
         runtime = instance['runtime']
