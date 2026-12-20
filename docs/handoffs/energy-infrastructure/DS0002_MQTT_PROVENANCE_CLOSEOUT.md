@@ -1,3 +1,5 @@
+Current V0.0.4 disposition: [Mosquitto Dockerfile DS-0002 resolved for the new non-root candidate](MOSQUITTO_DS0002_CLOSEOUT.md). Default UID/GID1883, live TLS broker UID1001, scanner negative controls and fresh MQTT28/ChirpStack17 passed; repository Dockerfile scanning is now green. Other Mosquitto findings remain OPEN; historical evidence is unchanged and V0.0.3 remains closed. Earlier open-DS-0002 statements below are historical.
+
 # V0.0.4 ChirpStack DS-0002 and MQTT provenance closeout
 
 Both requested blockers are resolved at tested commit `dc61cce276345a97d05ef13ba7d45ba5971d60d0`. [Targeted scanner/provenance run](https://github.com/jateeter/RealityEngine_CI/actions/runs/50669953466), [native runtime run](https://github.com/jateeter/RealityEngine_CI/actions/runs/50669953279), and [fresh MQTT run](https://github.com/jateeter/RealityEngine_CI/actions/runs/50669953303) passed. The actual [shared Scripts Unit Tests gate](https://github.com/jateeter/RealityEngine_CI/actions/runs/50669953278) now passes. [Machine-readable evidence](ds0002-mqtt-provenance-review.json) preserves exact source/packet hashes, UID checks and fresh results.
