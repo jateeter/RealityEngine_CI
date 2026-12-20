@@ -48,13 +48,19 @@ class Fixture(pg.Fixture):
         return self.command(name,args+['--rm',self.image,'-c','/config','energy-transport-check','--database'],check=False,timeout=45)
     def api_call(self,name,method='Settings',role='probe',no_cert=False,tls12=False,hostname='api-fixture',authorization=None):
         cname=self.ident+'-'+name;self.resources.append(cname)
-        args=self.base_container(cname,role)+['--rm',base.PROBE_IMAGE,'s_client','-quiet','-connect','api-fixture:8080','-servername','api-fixture','-verify_return_error','-verify_hostname',hostname,'-CAfile','/identity/ca.crt']
-        if not no_cert:args+=['-cert','/identity/cert.pem','-key','/identity/key.pem']
-        args+=['-tls1_2' if tls12 else '-tls1_3']
         headers=f'POST /api.InternalService/{method} HTTP/1.1\r\nHost: api-fixture\r\nContent-Type: application/grpc-web+proto\r\nx-grpc-web: 1\r\nConnection: close\r\nContent-Length: 5\r\n'
         if authorization:headers+='Authorization: '+authorization+'\r\n'
-        r=self.command(name,args,input=headers+'\r\n'+'\x00'*5,check=False,timeout=12)
-        return r,r.stdout.lower().replace(' ','')
+        request=headers+'\r\n'+'\x00'*5
+        script="import ssl,socket,http.client,json\nc=ssl.create_default_context(cafile='/identity/ca.crt')\nc.minimum_version=c.maximum_version=ssl.TLSVersion."+('TLSv1_2' if tls12 else 'TLSv1_3')+"\nc.set_alpn_protocols(['http/1.1'])\n"
+        if not no_cert:script+="c.load_cert_chain('/identity/cert.pem','/identity/key.pem')\n"
+        script+="with c.wrap_socket(socket.create_connection(('api-fixture',8080),timeout=5),server_hostname="+repr(hostname)+") as sock:\n sock.sendall("+repr(request.encode('latin-1'))+")\n response=http.client.HTTPResponse(sock)\n response.begin()\n body=response.read()\n print(json.dumps({'status':response.status,'headers':dict(response.getheaders()),'bodyHex':body.hex(),'tls':sock.version(),'cipher':sock.cipher()[0]}))\n"
+        args=self.base_container(cname,role)+['--rm','--entrypoint','python',self.image,'-c',script]
+        r=self.command(name,args,check=False,timeout=12)
+        out=''
+        if r.returncode==0:
+            value=json.loads(r.stdout)
+            out='http/1.1'+str(value['status'])+json.dumps(value['headers'])+bytes.fromhex(value['bodyHex']).decode('latin-1')
+        return r,out.lower().replace(' ','')
     def tests(self):
         # First rerun strict dependency checks; these do not establish native compatibility.
         super().tests()
@@ -74,7 +80,9 @@ class Fixture(pg.Fixture):
             time.sleep(.1)
         else:raise TimeoutError('Native API readiness')
         r,out=self.api_call('native-api-settings')
-        self.check('NATIVE_API_REAL_SETTINGS_RPC', 'http/1.1200' in out and 'grpc-status:0' in out,{'response':repr(r.stdout)})
+        self.check('NATIVE_API_REAL_SETTINGS_RPC', 'http/1.1200' in out and 'grpc-status:0' in out and '/auth/oidc/login' in out,{'response':repr(r.stdout)})
+        negotiated=base.run(['docker','logs',self.api],check=False).stdout
+        self.check('NATIVE_API_NEGOTIATED_PROFILE','TLSv1_3' in negotiated and ('TLS13_AES_256_GCM_SHA384' in negotiated or 'TLS13_CHACHA20_POLY1305_SHA256' in negotiated),{'observed':negotiated[-1800:]})
         r,out=self.api_call('native-api-profile',method='Profile')
         self.check('NATIVE_API_UNAUTHENTICATED_PROFILE_REFUSED','grpc-status:16' in out or 'grpc-status:7' in out,{'response':repr(r.stdout)})
         r,out=self.api_call('native-api-bad-token',authorization='Bearer not-a-valid-token')

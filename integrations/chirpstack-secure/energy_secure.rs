@@ -33,6 +33,15 @@ fn certs(p: &str) -> Result<Vec<CertificateDer<'static>>> {
     Ok(v)
 }
 fn key(p: &str) -> Result<PrivateKeyDer<'static>> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let metadata = fs::metadata(p)?;
+        if !metadata.is_file() || metadata.permissions().mode() & 0o077 != 0 {
+            bail!("Owner-private regular key file required");
+        }
+    }
+
     rustls_pemfile::private_key(&mut BufReader::new(fs::File::open(p)?))?
         .context("Missing private key")
 }
@@ -159,6 +168,7 @@ pub async fn api_incoming(
                             .map(|c| hex::encode(Sha256::digest(c.as_ref())) == pin)
                             .unwrap_or(false);
                         if allowed {
+                            tracing::info!(protocol = ?tls.get_ref().1.protocol_version(), cipher = ?tls.get_ref().1.negotiated_cipher_suite().map(|v| v.suite()), "API mutual TLS accepted");
                             return Some((Ok(VerifiedIo(tls)), (listener, acceptor, pin)));
                         }
                         tracing::warn!("API client identity not authorized");

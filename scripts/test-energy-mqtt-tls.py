@@ -26,8 +26,8 @@ PROBE_IMAGE = 'alpine/openssl@sha256:5a8034c63380257ea9aa9b7e3f34a0c3a454103cadc
 LABEL = 'org.realityengine.energy-mqtt-test'
 
 
-def run(args, *, timeout=30, check=True, env=None, input=None):
-    result = subprocess.run(args, capture_output=True, text=True, timeout=timeout, env=env, input=input)
+def run(args, *, timeout=30, check=True, env=None, input=None, encoding="utf-8"):
+    result = subprocess.run(args, capture_output=True, text=True, encoding=encoding, timeout=timeout, env=env, input=input)
     if check and result.returncode:
         raise RuntimeError(f'{args[0]} {args[1:3]} failed: {result.stderr[-1600:]}')
     return result

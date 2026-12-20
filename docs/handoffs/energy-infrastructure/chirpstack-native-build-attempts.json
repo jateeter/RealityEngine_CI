@@ -1,8 +1,28 @@
 {
   "kind": "V004_NATIVE_CHIRPSTACK_BUILD_ATTEMPTS_NOT_QUALIFICATION",
   "attempts": [
-    {"run": "https://github.com/jateeter/RealityEngine_CI/actions/runs/50629788756", "commit": "01e926d3f2f57a84d4c7253139d14a8a19bb8f35", "result": "CANCELLED_SUPERSEDED", "reason": "Crate-local PostgreSQL module visibility correction"},
-    {"run": "https://github.com/jateeter/RealityEngine_CI/actions/runs/50629906348", "commit": "89fc56534d452fa22400d1c8aa8ae3c9f0ec7d72", "result": "BUILD_FAILED", "reason": "protoc could not find google/protobuf/timestamp.proto; missing libprotobuf-dev build prerequisite", "runtimeExecuted": false}
+    {
+      "run": "https://github.com/jateeter/RealityEngine_CI/actions/runs/50629788756",
+      "commit": "01e926d3f2f57a84d4c7253139d14a8a19bb8f35",
+      "result": "CANCELLED_SUPERSEDED",
+      "reason": "Crate-local PostgreSQL module visibility correction"
+    },
+    {
+      "run": "https://github.com/jateeter/RealityEngine_CI/actions/runs/50629906348",
+      "commit": "89fc56534d452fa22400d1c8aa8ae3c9f0ec7d72",
+      "result": "BUILD_FAILED",
+      "reason": "protoc could not find google/protobuf/timestamp.proto; missing libprotobuf-dev build prerequisite",
+      "runtimeExecuted": false
+    },
+    {
+      "run": "https://github.com/jateeter/RealityEngine_CI/actions/runs/50630401399",
+      "commit": "23fa08ac412cefe4f51acfd8cafec7fec2867a1a",
+      "result": "NATIVE_BUILD_PASS_RUNTIME_INCOMPLETE",
+      "candidateImage": "sha256:cc3b45e9c66a4697f59d6bfca984e6e6d7d63e7fdf922813ba95798f633c5739",
+      "nativePostgresPositiveAndSevenRefusals": "PASS",
+      "api": "Probe timed out awaiting response; qualification not established",
+      "cleanup": "OWNED_CONTAINERS_AND_NETWORK_ABSENT"
+    }
   ],
   "mosquittoFindings": "OPEN_UNCHANGED",
   "V003Reopened": false
