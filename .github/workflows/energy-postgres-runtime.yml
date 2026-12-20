@@ -1,0 +1,48 @@
+name: Energy V0.0.4 PostgreSQL secure runtime
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/energy-postgres-runtime.yml'
+      - 'scripts/test-energy-chirpstack-services.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: energy-postgres-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  postgres-arm64:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: actions/checkout@v7
+        with:
+          repository: jateeter/RealityEngine_Machines
+          ref: 3225bea86f93de7b06b77cf52604f844c3bdec93
+          path: machines
+      - name: Pull approved exact dependency and probe only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = aarch64
+          docker pull --platform linux/arm64 docker.io/library/postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+          docker pull --platform linux/arm64 alpine/openssl@sha256:5a8034c63380257ea9aa9b7e3f34a0c3a454103cadc1ac5f401a11ead041736c
+      - name: Strict PostgreSQL runtime with ChirpStack held
+        shell: bash
+        run: python3 scripts/test-energy-chirpstack-services.py --run-dir "$RUNNER_TEMP/energy-postgres" --machines "$GITHUB_WORKSPACE/machines"
+      - name: Preserve non-secret results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: energy-postgres-${{ github.run_id }}
+          retention-days: 30
+          path: |
+            ${{ runner.temp }}/energy-postgres/summary.json
+            ${{ runner.temp }}/energy-postgres/*.stdout
+            ${{ runner.temp }}/energy-postgres/*.stderr
+            ${{ runner.temp }}/energy-postgres/postgres-server.log

@@ -27,7 +27,7 @@ class Fixture(base.Fixture):
         p=self.directory/'summary.json';v=json.loads(p.read_text())
         v.update(kind='CHIRPSTACK_DEPENDENCY_TLS_COMPONENTS_NOT_FULL_SERVER_QUALIFICATION',
                  baseHarnessSHA256=v['sourceSHA256'],sourceSHA256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-                 postgresImage=PG,redisImage=REDIS,redisRuntimeTested=False,vulnerabilityScan='NOT_PERFORMED_BY_SERVICE_FIXTURE',chirpstackServerStarted=False,
+                 image=None,mqttRuntimeStarted=False,postgresImage=PG,redisImage=REDIS,redisRuntimeTested=False,vulnerabilityScan='NOT_PERFORMED_BY_SERVICE_FIXTURE',chirpstackServerStarted=False,
                  chirpstackPostgresCompatibilityQualified=False,postgresPersistenceQualified=False,
                  heldReasons=['Stock API has no native TLS configuration.','Stock PostgreSQL connector uses no client certificate.','No new plaintext or non-mTLS deficiency has been approved.'])
         p.write_text(json.dumps(v,indent=2)+'\n')
@@ -41,10 +41,24 @@ class Fixture(base.Fixture):
         self.pg_exec('pg-file-'+name,['bash','-c','umask 077; cat > /runtime/'+name],input=text)
 
     def setup(self):
-        super().setup()
+        self.directory.mkdir(parents=True,mode=0o700)
+        self.directory.chmod(0o700)
+        self.command('postgres-image-inspect',['docker','image','inspect',PG])
+        self.command('probe-image-inspect',['docker','image','inspect',base.PROBE_IMAGE])
+        self.pki('init')
+        for role in ('intruder','revoked'):
+            self.pki('issue',role,'--kind','client')
+        self.pki('revoke','revoked')
+        self.pki('init',wrong=True)
+        self.pki('issue','wrong-ca','--kind','client',wrong=True)
+        for role in ('intruder','revoked'):self.identity(role)
+        self.identity('wrong-ca',wrong=True)
+        self.command('network-create',['docker','network','create','--internal','--label',base.LABEL+'='+self.ident,self.network])
         sys.path.insert(0,str(base.ROOT/'scripts/lib'))
         import re_tls_server
         self.crypto_conf=re_tls_server.openssl_conf_text(False)
+        for role in ('intruder','revoked','wrong-ca'):
+            (self.directory/'identities'/role/'openssl.cnf').write_text(self.crypto_conf)
         for role,kind,dns in [('database','server','pg-fixture'),('cache','server','redis-fixture'),('probe','client',None)]:
             args=['issue',role,'--kind',kind]
             if dns: args+=['--dns',dns]
@@ -93,12 +107,16 @@ logging_collector=off
         self.pg_exec('postgres-role',['psql','-h','/runtime','-U','postgres','-v','ON_ERROR_STOP=1','-c','CREATE ROLE probe LOGIN;'])
         self.pg_exec('postgres-database',['psql','-h','/runtime','-U','postgres','-v','ON_ERROR_STOP=1','-c','CREATE DATABASE chirpstack OWNER probe;'])
 
-    def query(self,name,sql,*,role='probe',host='pg-fixture',check=True):
+    def query(self,name,sql,*,role='probe',host='pg-fixture',check=True,no_cert=False,plaintext=False):
         cname=self.ident+'-'+name;self.resources.append(cname)
         args=self.base_container(cname,role)+['--rm','--env','OPENSSL_CONF=/identity/openssl.cnf',
              '--env','PGSSLMODE=verify-full','--env','PGSSLROOTCERT=/identity/ca.crt','--env','PGSSLCRL=/identity/ca.crl',
              '--env','PGSSLCERT=/identity/cert.pem','--env','PGSSLKEY=/identity/key.pem','--env','PGCONNECT_TIMEOUT=5',
              PG,'psql','-X','-A','-t','-h',host,'-U','probe','-d','chirpstack','-v','ON_ERROR_STOP=1','-c',sql]
+        if no_cert:
+            for variable in ('PGSSLCERT=/identity/cert.pem','PGSSLKEY=/identity/key.pem'):
+                index=args.index(variable);del args[index-1:index+1]
+        if plaintext:args[args.index('PGSSLMODE=verify-full')]='PGSSLMODE=disable'
         return self.command(name,args,check=check)
 
     def tests(self):
@@ -107,7 +125,8 @@ logging_collector=off
         result=self.query('postgres-tls',"select ssl,version,cipher,client_dn from pg_stat_ssl where pid=pg_backend_pid();").stdout.strip()
         columns=result.split('|')
         self.check('POSTGRES_TLS13_CERT_IDENTITY',len(columns)==4 and columns[0]=='t' and columns[1]=='TLSv1.3' and columns[2] in ('TLS_AES_256_GCM_SHA384','TLS_CHACHA20_POLY1305_SHA256') and 'CN=probe' in columns[3],{'observed':result})
-        self.query('postgres-transaction',"create table fixture (id integer primary key, value numeric(9,3)); insert into fixture values (1,1.234); begin; insert into fixture values (2,9.999); rollback;")
+        self.query('postgres-commit',"create table fixture (id integer primary key, value numeric(9,3)); insert into fixture values (1,1.234);")
+        self.query('postgres-rollback',"begin; insert into fixture values (2,9.999); rollback;")
         rows=self.query('postgres-readback','select id,value from fixture order by id;').stdout.strip()
         self.check('POSTGRES_COMMIT_ROLLBACK_READBACK',rows=='1|1.234')
         # Same trusted CA but wrong client CN cannot impersonate SQL role probe.
@@ -115,6 +134,13 @@ logging_collector=off
         self.check('POSTGRES_CLIENT_CN_MISMATCH_REFUSED',r.returncode!=0 and 'certificate authentication failed' in r.stderr.lower())
         r=self.query('postgres-wrong-host','select 1;',host='wrong-db',check=False)
         self.check('POSTGRES_HOSTNAME_MISMATCH_REFUSED',r.returncode!=0 and 'does not match host name' in r.stderr.lower())
+        for role in ('revoked','wrong-ca'):
+            r=self.query('postgres-'+role,'select 1;',role=role,check=False)
+            self.check('POSTGRES_'+role.upper().replace('-','_')+'_REFUSED',r.returncode!=0 and 'certificate' in r.stderr.lower())
+        r=self.query('postgres-no-cert','select 1;',no_cert=True,check=False)
+        self.check('POSTGRES_MISSING_CLIENT_CERT_REFUSED',r.returncode!=0 and 'certificate' in r.stderr.lower())
+        r=self.query('postgres-plaintext','select 1;',plaintext=True,check=False)
+        self.check('POSTGRES_PLAINTEXT_REFUSED',r.returncode!=0 and 'no encryption' in r.stderr.lower())
         name=self.ident+'-pg-tls12';self.resources.append(name)
         args=self.base_container(name,'probe')+['--rm',base.PROBE_IMAGE,'s_client','-connect','pg-fixture:5432','-starttls','postgres','-tls1_2',
              '-CAfile','/identity/ca.crt','-cert','/identity/cert.pem','-key','/identity/key.pem']
