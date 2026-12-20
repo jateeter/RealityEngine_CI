@@ -1,0 +1,83 @@
+name: Energy V0.0.4 native ChirpStack secure transport
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/energy-chirpstack-native.yml'
+      - 'integrations/chirpstack-secure/**'
+      - 'scripts/test-energy-chirpstack-native.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: energy-chirpstack-native-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native-arm64:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    env:
+      CARGO_INCREMENTAL: '0'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_BUILD_JOBS: '2'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: actions/checkout@v7
+        with:
+          repository: chirpstack/chirpstack
+          ref: fbdd5bf76b67807670a0240b11bffc7034ac09d5
+          submodules: recursive
+          path: upstream
+      - uses: actions/checkout@v7
+        with:
+          repository: jateeter/RealityEngine_Machines
+          ref: 3225bea86f93de7b06b77cf52604f844c3bdec93
+          path: machines
+      - name: Prepare isolated hosted build prerequisites
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends protobuf-compiler libclang-dev libpq-dev
+          rustup toolchain install 1.94.1 --profile minimal
+          python3 integrations/chirpstack-secure/apply.py upstream
+      - name: Build native candidate from locked upstream dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/native-build"
+          cargo +1.94.1 build --locked --manifest-path upstream/Cargo.toml -p chirpstack 2>&1 | tee "$RUNNER_TEMP/native-build/build.log"
+          cp upstream/target/debug/chirpstack "$RUNNER_TEMP/native-build/chirpstack"
+          ldd "$RUNNER_TEMP/native-build/chirpstack" > "$RUNNER_TEMP/native-build/linked-libraries.txt"
+          sha256sum "$RUNNER_TEMP/native-build/chirpstack" > "$RUNNER_TEMP/native-build/binary.sha256"
+          cp upstream/Cargo.lock "$RUNNER_TEMP/native-build/Cargo.lock"
+      - name: Create exact candidate and pull approved fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker build -f integrations/chirpstack-secure/Dockerfile --iidfile "$RUNNER_TEMP/native-build/image-id.txt" "$RUNNER_TEMP/native-build"
+          echo "EI_CHIRPSTACK_IMAGE=$(cat "$RUNNER_TEMP/native-build/image-id.txt")" >> "$GITHUB_ENV"
+          docker pull --platform linux/arm64 docker.io/library/postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+          docker pull --platform linux/arm64 alpine/openssl@sha256:5a8034c63380257ea9aa9b7e3f34a0c3a454103cadc1ac5f401a11ead041736c
+      - name: Qualify real API and PostgreSQL connector
+        shell: bash
+        run: python3 scripts/test-energy-chirpstack-native.py --run-dir "$RUNNER_TEMP/native-runtime" --machines "$GITHUB_WORKSPACE/machines"
+      - name: Retain non-secret build and qualification evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: energy-chirpstack-native-${{ github.run_id }}
+          retention-days: 30
+          path: |
+            ${{ runner.temp }}/native-build/build.log
+            ${{ runner.temp }}/native-build/linked-libraries.txt
+            ${{ runner.temp }}/native-build/binary.sha256
+            ${{ runner.temp }}/native-build/image-id.txt
+            ${{ runner.temp }}/native-build/Cargo.lock
+            ${{ runner.temp }}/native-runtime/summary.json
+            ${{ runner.temp }}/native-runtime/*.stderr
+            ${{ runner.temp }}/native-runtime/native-api.log
+            ${{ runner.temp }}/native-runtime/postgres-server.log

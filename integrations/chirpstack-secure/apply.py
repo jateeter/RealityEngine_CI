@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+"""Apply exact-source native secure transport integration; refuse source drift."""
+from pathlib import Path
+import argparse,hashlib,shutil
+p=argparse.ArgumentParser();p.add_argument('source',type=Path);a=p.parse_args();root=a.source
+expected={'chirpstack/src/api/mod.rs':'252a5442f4d6ea4a7f7e721a1957c192db53cc8becea3b95d0fc869b7e41ae0e','chirpstack/src/storage/postgres.rs':'f403dca318ca1703a42486af3809b67b3c70474f59072728c7544b2c5c72778a'}
+for name,digest in expected.items():assert hashlib.sha256((root/name).read_bytes()).hexdigest()==digest,name
+p=root/'chirpstack/src/api/mod.rs';s=p.read_text().replace('pub async fn setup() -> Result<()> {','pub async fn setup() -> Result<()> { setup_with_auxiliary(true).await }\npub async fn setup_secure_transport_only() -> Result<()> { setup_with_auxiliary(false).await }\nasync fn setup_with_auxiliary(auxiliary: bool) -> Result<()> {',1)
+s=s.replace('    let backend_handle = tokio::spawn(backend::setup());','    let incoming = crate::energy_secure::api_incoming(bind).await?;\n    if auxiliary {\n    let backend_handle = tokio::spawn(backend::setup());').replace('grpc.serve(bind)','grpc.serve_with_incoming(incoming)').replace('    Ok(())\n}\n\nasync fn service_static_handler', '    } else {\n        tokio::spawn(async move { if let Err(e) = grpc.serve_with_incoming(incoming).await { error!(error = %e, "Secure API error"); std::process::exit(1); } });\n    }\n    Ok(())\n}\n\nasync fn service_static_handler',1);p.write_text(s)
+p=root/'chirpstack/src/storage/postgres.rs';s=p.read_text();start=s.index('        let root_certs =');end=s.index('        tokio::spawn(async move {',start)
+s=s[:start]+'''        let parsed: tokio_postgres::Config = config.parse().map_err(|e: tokio_postgres::Error| ConnectionError::BadConnection(e.to_string()))?;
+        if parsed.get_ssl_mode() != tokio_postgres::config::SslMode::Require {
+            return Err(ConnectionError::BadConnection("TLS sslmode=require mandatory; no fallback".into()));
+        }
+        let rustls_config = crate::energy_secure::postgres_tls(&conf.postgresql.ca_cert)
+            .map_err(|e| ConnectionError::BadConnection(e.to_string()))?;
+        let tls = tokio_postgres_rustls::MakeRustlsConnect::new(rustls_config);
+        let (client, conn) = parsed.connect(tls).await
+            .map_err(|e| ConnectionError::BadConnection(e.to_string()))?;
+'''+s[end:];p.write_text(s)
+p=root/'chirpstack/src/main.rs';s=p.read_text().replace('mod adr;','mod energy_secure;\nmod adr;',1).replace('enum Commands {','enum Commands {\n    /// Bounded qualification using the production API/connector transport. No radio/Redis/MQTT startup.\n    EnergyTransportCheck { #[arg(long)] database: bool },',1).replace('    match &cli.command {','    match &cli.command {\n        Some(Commands::EnergyTransportCheck { database }) => energy_secure::qualify(*database).await?,',1);p.write_text(s)
+p=root/'chirpstack/Cargo.toml';s=p.read_text().replace('[dependencies]','[dependencies]\n  tokio-rustls = { version = "=0.26.6", default-features = false, features = ["ring"] }',1);p.write_text(s)
+p=root/'Cargo.lock';s=p.read_text();start=s.index('name = "chirpstack"');end=s.index('\n[[package]]',start);chunk=s[start:end];assert ' "tokio-rustls",' not in chunk;chunk=chunk.replace(' "tokio",',' "tokio",\n "tokio-rustls",');p.write_text(s[:start]+chunk+s[end:])
+shutil.copyfile(Path(__file__).with_name('energy_secure.rs'),root/'chirpstack/src/energy_secure.rs')
+# Deliberate API-only build has no UI; it does not deliver the upstream web UI.
+(root/'ui/build').mkdir(parents=True,exist_ok=True)
+(root/'ui/build/index.html').write_text('RealityEngine secure API qualification candidate; no UI delivery.\n')
