@@ -153,9 +153,22 @@ class Fixture(outbox.Fixture):
         self.check('GOV_CONCURRENT_DECISION_EVENT_ONCE',self.query('concurrent-events',"SELECT count(*) FROM ei_audit_outbox WHERE phase='RECONCILIATION' AND receipt='"+concurrent_receipt+"'::uuid;").stdout.strip()=='1')
         self.check('GOV_RECONCILIATION_AUDIT_DELIVERED',self.drain('review-drain').returncode==0)
         self.check('GOV_EXTERNAL_INTENTS_ACKS_UNCHANGED',all(hashlib.sha256(store.path.read_bytes()).hexdigest()==sha and store.inspect()['state']=='PENDING' for store,sha in self.tokens.values()))
+        archive_text=self.query('persisted-review-archives',"SELECT json_build_object('receiptId',receipt::text,'decisionCanonical',decision,'decisionSHA256',decision_sha,'resultCanonical',result,'resultSHA256',result_sha)::text FROM ei_audit_reconciliations ORDER BY receipt;").stdout
+        self.review_archives=[json.loads(line) for line in archive_text.strip().splitlines()]
+        self.binding_archives=[json.loads(line) for line in self.query('persisted-binding-archives',"SELECT json_build_object('operationId',operation_id,'bindingCanonical',binding,'bindingSHA256',binding_sha,'registrationArchive',binding_envelope::json)::text FROM ei_governed_operations ORDER BY operation_id;").stdout.strip().splitlines()]
+        verified=True
+        import subprocess
+        for index,record in enumerate(self.review_archives):
+            signed=json.loads(record['decisionCanonical']);envelope=signed['signedEnvelope'];encoded=canonical(envelope['body'])
+            pub=self.directory/('review-verifier-'+str(index)+'.pem');sig=self.directory/('review-verifier-'+str(index)+'.der')
+            pub.write_text(signed['publicKeyPEM']);sig.write_bytes(base64.b64decode(envelope['signatureBase64']))
+            checked=subprocess.run(['openssl','dgst','-sha384','-verify',str(pub),'-signature',str(sig)],input=encoded,capture_output=True,timeout=5)
+            final=json.loads(record['resultCanonical'])
+            verified=verified and checked.returncode==0 and hashlib.sha256(pub.read_bytes()).hexdigest()==signed['publicKeySHA256'] and digest(envelope)==record['decisionSHA256'] and hashlib.sha256(record['resultCanonical'].encode()).hexdigest()==record['resultSHA256'] and final['receiptId']==record['receiptId'] and final['controlAction']=='DENY' and final['permissionRestored'] is False
+        self.check('GOV_PERSISTED_SIGNED_DECISIONS_INDEPENDENTLY_VERIFIED',verified and len(self.review_archives)==2)
         self.final_result=result['body']
     def save(self,error=None):
-        super().save(error);p=self.directory/'summary.json';s=json.loads(p.read_text());s.update(kind='GOVERNED_AUDIT_IDENTITY_AND_ACCOUNTABLE_REVIEW_QUALIFICATION',governanceHarnessSHA256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),governanceChecks=[x for x in self.results if x['name'].startswith('GOV_')],reviewResult=getattr(self,'final_result',None),evidenceBoundary='Authority-signed external attestation and separate reviewer signature; no independent native Source/plant reobservation or R06 business-store retirement.',operationalAuthorizationIssued=False,domainAdmission=False,V003Reopened=False);p.write_text(json.dumps(s,indent=2)+'\n')
+        super().save(error);p=self.directory/'summary.json';s=json.loads(p.read_text());s.update(kind='GOVERNED_AUDIT_IDENTITY_AND_ACCOUNTABLE_REVIEW_QUALIFICATION',governanceHarnessSHA256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),governanceChecks=[x for x in self.results if x['name'].startswith('GOV_')],reviewResult=getattr(self,'final_result',None),persistedReviewArchives=getattr(self,'review_archives',[]),persistedBindingArchives=getattr(self,'binding_archives',[]),evidenceBoundary='Authority-signed external attestation and separate reviewer signature; no independent native Source/plant reobservation or R06 business-store retirement.',operationalAuthorizationIssued=False,domainAdmission=False,V003Reopened=False);p.write_text(json.dumps(s,indent=2)+'\n')
 def main():
     p=argparse.ArgumentParser();p.add_argument('--run-dir',type=Path,required=True);p.add_argument('--machines',type=Path,required=True);a=p.parse_args()
     if a.run_dir.exists() or a.run_dir.is_symlink():p.error('Fresh nonexistent directory required')
