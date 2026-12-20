@@ -41,7 +41,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends protobuf-compiler libclang-dev libpq-dev
+          sudo apt-get install -y --no-install-recommends protobuf-compiler libprotobuf-dev libclang-dev libpq-dev
           rustup toolchain install 1.94.1 --profile minimal
           python3 integrations/chirpstack-secure/apply.py upstream
       - uses: actions/cache/restore@v4

@@ -1,0 +1,9 @@
+{
+  "kind": "V004_NATIVE_CHIRPSTACK_BUILD_ATTEMPTS_NOT_QUALIFICATION",
+  "attempts": [
+    {"run": "https://github.com/jateeter/RealityEngine_CI/actions/runs/50629788756", "commit": "01e926d3f2f57a84d4c7253139d14a8a19bb8f35", "result": "CANCELLED_SUPERSEDED", "reason": "Crate-local PostgreSQL module visibility correction"},
+    {"run": "https://github.com/jateeter/RealityEngine_CI/actions/runs/50629906348", "commit": "89fc56534d452fa22400d1c8aa8ae3c9f0ec7d72", "result": "BUILD_FAILED", "reason": "protoc could not find google/protobuf/timestamp.proto; missing libprotobuf-dev build prerequisite", "runtimeExecuted": false}
+  ],
+  "mosquittoFindings": "OPEN_UNCHANGED",
+  "V003Reopened": false
+}

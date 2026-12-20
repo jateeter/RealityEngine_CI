@@ -4,7 +4,9 @@ from pathlib import Path
 import argparse,hashlib,shutil
 p=argparse.ArgumentParser();p.add_argument('source',type=Path);a=p.parse_args();root=a.source
 expected={'chirpstack/src/api/mod.rs':'252a5442f4d6ea4a7f7e721a1957c192db53cc8becea3b95d0fc869b7e41ae0e','chirpstack/src/storage/postgres.rs':'f403dca318ca1703a42486af3809b67b3c70474f59072728c7544b2c5c72778a'}
-for name,digest in expected.items():assert hashlib.sha256((root/name).read_bytes()).hexdigest()==digest,name
+expected.update({'chirpstack/src/main.rs': 'cdcfdba1cfc0a5799dfafcabf896977fcd609b9e8a594e7c3772d44885c4adbe', 'chirpstack/src/storage/mod.rs': 'e38df64e825be752815af6a5c520280d39af4c37aaf0db691ac76b101614e82d', 'chirpstack/Cargo.toml': '0bff8e047bf106c364d684a6ca03628bc178293e7d726bfe649e8f9ea0e22c1b', 'Cargo.lock': '9cb7588e41a6e53ed8cc3a41293d49bf3920e6aa47849603f03385c0bb6fcc27'})
+for name,digest in expected.items():
+    if hashlib.sha256((root/name).read_bytes()).hexdigest()!=digest:raise ValueError('Upstream source drift: '+name)
 p=root/'chirpstack/src/api/mod.rs';s=p.read_text().replace('pub async fn setup() -> Result<()> {','pub async fn setup() -> Result<()> { setup_with_auxiliary(true).await }\npub async fn setup_secure_transport_only() -> Result<()> { setup_with_auxiliary(false).await }\nasync fn setup_with_auxiliary(auxiliary: bool) -> Result<()> {',1)
 s=s.replace('    let backend_handle = tokio::spawn(backend::setup());','    let incoming = crate::energy_secure::api_incoming(bind).await?;\n    if auxiliary {\n    let backend_handle = tokio::spawn(backend::setup());').replace('grpc.serve(bind)','grpc.serve_with_incoming(incoming)').replace('    Ok(())\n}\n\nasync fn service_static_handler', '    } else {\n        tokio::spawn(async move { if let Err(e) = grpc.serve_with_incoming(incoming).await { error!(error = %e, "Secure API error"); std::process::exit(1); } });\n    }\n    Ok(())\n}\n\nasync fn service_static_handler',1);p.write_text(s)
 p=root/'chirpstack/src/storage/postgres.rs';s=p.read_text();start=s.index('        let root_certs =');end=s.index('        tokio::spawn(async move {',start)

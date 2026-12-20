@@ -62,7 +62,7 @@ class Fixture(pg.Fixture):
         self.check('NATIVE_POSTGRES_CONNECTOR_TLS13_COMMIT_ROLLBACK',r.returncode==0 and 'EI_POSTGRES_CONNECTOR_PASS 1|TLSv1.3|' in r.stdout,{'observed':r.stdout.strip()})
         for name,kwargs in [('wrong-client',{'role':'intruder'}),('revoked',{'role':'revoked'}),('wrong-ca',{'role':'wrong-ca'}),('wrong-host',{'config':'bad-host'}),('missing-key',{'missing':True}),('disable',{'config':'disabled'}),('prefer',{'config':'prefer'})]:
             r=self.db_check('native-db-'+name,**kwargs)
-            self.check('NATIVE_POSTGRES_'+name.upper().replace('-','_')+'_REFUSED',r.returncode!=0 and 'EI_POSTGRES_CONNECTOR_PASS' not in r.stdout,{'exitCode':r.returncode,'diagnostic':r.stderr[-1400:]})
+            self.check('NATIVE_POSTGRES_'+name.upper().replace('-','_')+'_REFUSED',r.returncode==1 and 'EI_POSTGRES_CONNECTOR_PASS' not in r.stdout,{'exitCode':r.returncode,'diagnostic':r.stderr[-1400:]})
         self.api,args=self.candidate('native-api',role='api',api=True)
         self.command('native-api-start',args+['-d',self.image,'-c','/config','energy-transport-check'])
         deadline=time.monotonic()+15
@@ -82,6 +82,12 @@ class Fixture(pg.Fixture):
         for name,kwargs in [('missing-cert',{'no_cert':True}),('wrong-ca',{'role':'wrong-ca'}),('revoked',{'role':'revoked'}),('unassigned-identity',{'role':'intruder'}),('wrong-host',{'hostname':'wrong-api'}),('tls12',{'tls12':True})]:
             r,out=self.api_call('native-api-'+name,**kwargs)
             self.check('NATIVE_API_'+name.upper().replace('-','_')+'_REFUSED','grpc-status:0' not in out and 'http/1.1200' not in out,{'exitCode':r.returncode,'diagnostic':r.stderr[-1000:]})
+        name=self.ident+'-native-plaintext';self.resources.append(name)
+        plain_code="import socket\ns=socket.create_connection(('api-fixture',8080),timeout=2)\ns.sendall(b'GET / HTTP/1.1\\r\\nHost: api-fixture\\r\\n\\r\\n')\ntry: data=s.recv(4096)\nexcept (OSError,TimeoutError): data=b''\nprint(repr(data))\n"
+        r=self.command('native-api-plaintext',self.base_container(name)+['--rm','--entrypoint','python',self.image,'-c',plain_code],check=False)
+        self.check('NATIVE_API_PLAINTEXT_REFUSED',r.returncode==0 and 'HTTP/' not in r.stdout,{'observed':r.stdout.strip()})
+        r,out=self.api_call('native-api-after-refusals')
+        self.check('NATIVE_API_AVAILABLE_AFTER_REFUSALS','http/1.1200' in out and 'grpc-status:0' in out)
         cname,args=self.candidate('native-api-missing-key',role='api',api=True,missing=True)
         r=self.command('native-api-missing-key',args+['--rm',self.image,'-c','/config','energy-transport-check'],check=False,timeout=12)
         self.check('NATIVE_API_MISSING_KEY_STARTUP_REFUSED',r.returncode!=0 and 'EI_SECURE_API_READY' not in r.stdout)
