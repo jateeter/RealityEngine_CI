@@ -2,11 +2,13 @@
 """Check retained selected-profile results, not radio/server/domain qualification."""
 import hashlib,json
 from pathlib import Path
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent/'lib'))
+from energy_evidence_provenance import verify_packet_sources
 root=Path(__file__).resolve().parents[1]
 v=json.loads((root/'docs/handoffs/energy-infrastructure/mqtt-v004-chirpstack-evidence.json').read_text())
 assert v['kind']=='SYNTHETIC_CHIRPSTACK_APPLICATION_EVENTS_OVER_MQTT_TLS_NOT_RADIO_QUALIFICATION'
-assert v['sourceSHA256']==hashlib.sha256((root/v['sourceRunner']).read_bytes()).hexdigest()
-assert v['baseHarnessSHA256']==hashlib.sha256((root/v['baseHarness']).read_bytes()).hexdigest()
+source_provenance=verify_packet_sources(root,'docs/handoffs/energy-infrastructure/mqtt-v004-chirpstack-evidence.json')
 assert len(v['results'])==16 and all(r['result']=='PASS' for r in v['results'])
 assert {r['name'] for r in v['results']}=={
  'EXACT_CHIRPSTACK_ENVELOPE_DELIVERED','INDEPENDENT_ENERGY_DECODE','DEVICE_GATEWAY_CLOCK_PROVENANCE_PRESERVED',

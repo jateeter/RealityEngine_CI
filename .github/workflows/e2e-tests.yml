@@ -665,6 +665,7 @@ jobs:
         working-directory: RealityEngine_CI
         run: |
           python3 scripts/tests/test-energy-mqtt-fixture.py
+          python3 scripts/tests/test-energy-evidence-provenance.py
           python3 scripts/verify-energy-mqtt-component.py
           python3 scripts/verify-energy-chirpstack-component.py
           python3 scripts/tests/test-energy-runtime-guards.py

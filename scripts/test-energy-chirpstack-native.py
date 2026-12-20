@@ -40,7 +40,16 @@ class Fixture(pg.Fixture):
         super().setup()
         self.image=os.environ['EI_CHIRPSTACK_IMAGE']
         if not re.fullmatch(r'sha256:[0-9a-f]{64}',self.image):raise ValueError('Exact local candidate image ID required')
-        self.command('native-image-inspect',['docker','image','inspect',self.image])
+        inspected=self.command('native-image-inspect',['docker','image','inspect',self.image])
+        image_user=json.loads(inspected.stdout)[0]['Config']['User']
+        self.check('NATIVE_IMAGE_DEFAULT_NONROOT',image_user=='65532:65532',{'configuredUser':image_user})
+        probe=self.ident+'-default-uid';self.resources.append(probe)
+        args=self.base_container(probe)
+        position=args.index('--user');del args[position:position+2]
+        args[args.index('--network')+1]='none'
+        uid=self.command('native-default-effective-uid',args+['--rm','--entrypoint','python',self.image,'-c','import os; print(os.getuid())'])
+        self.check('NATIVE_IMAGE_DEFAULT_EFFECTIVE_UID',uid.stdout.strip()=='65532',{'effectiveUID':uid.stdout.strip()})
+        self.check('NATIVE_FIXTURE_RUNTIME_NONROOT',int(self.uid.split(':')[0])>0,{'runtimeUser':self.uid})
         self.pki('issue','api','--kind','server','--dns','api-fixture');self.identity('api')
         cert=ssl.PEM_cert_to_DER_cert((self.directory/'identities/probe/cert.pem').read_text())
         self.client_pin=hashlib.sha256(cert).hexdigest()
