@@ -96,16 +96,22 @@ enumerates the `MergeOperation` shape, and §5a of that document records that a
 runtime carrying an additional *internal* field is not violating that
 enumeration.
 
-- **`reset` clears the semantic audit buffer only when asked.** Settled by the
-  owner 2026-09-12. `POST /api/engine/reset` (RE) and `POST /api/reset` (PE)
-  accept an optional boolean `clearAudit`. Absent or false, the
-  `re:SequenceObservation` / `re:PerceptionEvent` ring buffer **survives the
-  reset** — which is today's behaviour on all four runtimes, so the default
-  changes nothing. True clears it.
+- **`reset` clears the semantic audit buffer and PE ledgers only when asked.**
+  Settled by the owner 2026-09-12, extended across all five voting PEs by
+  `RealityEngine_CI#1025`. `POST /api/engine/reset` (RE) and `POST /api/reset`
+  (PE) accept an optional boolean `clearAudit` (default `false`) and return
+  `{"success": true, "auditCleared": <bool>}`. Absent or false, the RE
+  `re:SequenceObservation` ring buffer and the PE audit/dispatch/localAI
+  ledgers **survive the reset** — so the default changes nothing. True clears
+  the trace-exported trail on that layer (RE `GET /api/audit/semantics`; PE
+  `GET /api/dispatch/ledger`, `GET /api/integrations/localai/ledger`, and PE
+  `GET /api/audit/semantics` where served).
 
-  Accepted both as a query parameter (`?clearAudit=true`) and as a JSON body
-  field, because the resets are called both ways across the harness and a caller
-  should not have to know which.
+  Accepted both as a query parameter (`?clearAudit=true` or `?clearAudit=1`)
+  and as a JSON body field (`{"clearAudit": true}`), because the resets are
+  called both ways across the harness and a caller should not have to know
+  which. A malformed or absent body leaves `clearAudit` at `false` rather than
+  refusing the reset.
 
   Why opt-in rather than always: the audit trail is evidence, and a rewind of run
   state is not a reason to discard it — `SEMANTIC_AUDIT_CONTRACT.md` invariant 1
@@ -2906,6 +2912,28 @@ accumulated history rather than a defined starting point, and two runs of the
 same suite can differ by what ran before them. `scripts/lib/reset_contract.py`
 is the one implementation of the pair; parity stages call it rather than
 restating it.
+
+#### Reset clearing matrix (`RealityEngine_CI#1025`)
+
+Every reset route on the RE and PE surfaces clears only its declared scope.
+When a caller (such as a live runtime trace export) needs a clean floor after
+prior traffic, it sends `clearAudit=true` to both `POST {re}/api/engine/reset`
+and `POST {pe}/api/reset` (via `reset_pair(..., clear_audit=True)`):
+
+| Route | Layer | Perceptual space | Sequence / CES state | Semantic audit (`/api/audit/semantics`) | PE dispatch ledger (`/api/dispatch/ledger`) | PE localAI ledger (`/api/integrations/localai/ledger`) | K-lines / ISRE composition | PE sources & sensor values |
+|-------|-------|------------------|----------------------|-----------------------------------------|---------------------------------------------|--------------------------------------------------------|----------------------------|----------------------------|
+| `POST /api/engine/reset` (default) | RE | Cleared | Cleared (`isActive` from `isInitial`, `wasJustMatched=false`, step/ISRE/OSRE histories cleared, fail-safe `active` cleared) | Preserved (`auditCleared: false`) | Untouched (PE layer) | Untouched (PE layer) | Open K-lines closed (`reason: "reset"`); stored K-lines preserved | Untouched (PE layer) |
+| `POST /api/engine/reset?clearAudit=true` | RE | Cleared | Cleared (as above) | **Cleared** (`auditCleared: true`) | Untouched (PE layer) | Untouched (PE layer) | Open K-lines closed (`reason: "reset"`); stored K-lines preserved | Untouched (PE layer) |
+| `POST /api/reset` (default) | PE | Persistent vector zeroed (`globalStep=0`, `lastPush=null`, test cursors rewound, contention tracking reset) | Untouched (RE layer) | Preserved where served (`auditCleared: false`) | Preserved (`auditCleared: false`) | Preserved (`auditCleared: false`) | ISRE composition store preserved | Membership, `lastValue`, `lastUpdated` preserved; `active` re-validated from rules |
+| `POST /api/reset?clearAudit=true` | PE | Persistent vector zeroed (as above) | Untouched (RE layer) | **Cleared** where served (`auditCleared: true`) | **Cleared** (`auditCleared: true`) | **Cleared** (`auditCleared: true`) | ISRE composition store preserved | Membership, `lastValue`, `lastUpdated` preserved; `active` re-validated from rules |
+| `POST /api/perceptual-simulation/reset` | RE | Simulation space & history cleared | Simulation run state reset (loaded machines preserved) | Preserved | Untouched (PE layer) | Untouched (PE layer) | Stored K-lines preserved | Untouched (PE layer) |
+| `POST /api/sequences/:id/reset` | RE | Untouched | Named sequence `:id` reset only | Preserved | Untouched (PE layer) | Untouched (PE layer) | Stored K-lines preserved | Untouched (PE layer) |
+
+Both `POST /api/engine/reset` and `POST /api/reset` accept `clearAudit` as a
+query parameter (`?clearAudit=true` or `?clearAudit=1`) or JSON body field
+(`{"clearAudit": true}`) and report `{"success": true, "auditCleared": <bool>}`
+on every voter. Participant clocks (`lamport`, `commit`) are monotonic and
+never reset by any route.
 
 ### Sources & Sensors
 
