@@ -18,6 +18,7 @@ s=s[:start]+'''        let parsed: tokio_postgres::Config = config.parse().map_e
         let (client, conn) = parsed.connect(tls).await
             .map_err(|e| ConnectionError::BadConnection(e.to_string()))?;
 '''+s[end:];p.write_text(s)
+p=root/'chirpstack/src/storage/mod.rs';s=p.read_text();assert 'mod postgres;' in s;p.write_text(s.replace('mod postgres;','pub(crate) mod postgres;',1))
 p=root/'chirpstack/src/main.rs';s=p.read_text().replace('mod adr;','mod energy_secure;\nmod adr;',1).replace('enum Commands {','enum Commands {\n    /// Bounded qualification using the production API/connector transport. No radio/Redis/MQTT startup.\n    EnergyTransportCheck { #[arg(long)] database: bool },',1).replace('    match &cli.command {','    match &cli.command {\n        Some(Commands::EnergyTransportCheck { database }) => energy_secure::qualify(*database).await?,',1);p.write_text(s)
 p=root/'chirpstack/Cargo.toml';s=p.read_text().replace('[dependencies]','[dependencies]\n  tokio-rustls = { version = "=0.26.6", default-features = false, features = ["ring"] }',1);p.write_text(s)
 p=root/'Cargo.lock';s=p.read_text();start=s.index('name = "chirpstack"');end=s.index('\n[[package]]',start);chunk=s[start:end];assert ' "tokio-rustls",' not in chunk;chunk=chunk.replace(' "tokio",',' "tokio",\n "tokio-rustls",');p.write_text(s[:start]+chunk+s[end:])
