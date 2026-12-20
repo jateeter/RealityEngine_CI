@@ -69,7 +69,7 @@ class Fixture(outbox.Fixture):
             self.check('GOV_ORIGINAL_HANDLER_CRASH_'+name,(self.faultdir/'after-handler-before-headers').exists())
             self.command('gov-crash-'+name,['docker','kill','--signal','KILL',self.api]);future.result(timeout=15)
         receipt,state=self.latest();self.check('GOV_UNRESOLVED_BINDING_'+name,state=='INTENT')
-        self.faultdir=self.directory/('faults-'+name);self.faultdir.mkdir(mode=0o700)
+        self.faultdir=self.directory/('faults-'+name+'-'+uuid.uuid4().hex);self.faultdir.mkdir(mode=0o700)
         self.start_api();self.operation_id=None
         return receipt
     def evidence(self,name,receipt,**updates):
