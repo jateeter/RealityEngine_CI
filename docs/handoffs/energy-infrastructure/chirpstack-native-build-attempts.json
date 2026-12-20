@@ -22,6 +22,15 @@
       "nativePostgresPositiveAndSevenRefusals": "PASS",
       "api": "Probe timed out awaiting response; qualification not established",
       "cleanup": "OWNED_CONTAINERS_AND_NETWORK_ABSENT"
+    },
+    {
+      "run": "https://github.com/jateeter/RealityEngine_CI/actions/runs/50630884887",
+      "commit": "036bb5c0ce016d1a5c08a021da9d88e5981479c4",
+      "result": "NATIVE_BUILD_PASS_RUNTIME_ORACLE_FAILURE",
+      "nativePostgres": "positive and seven refusals passed",
+      "nativeApi": "Actual Settings RPC and TLS1.3/AES256 negotiation passed; Profile correctly returned grpc-status 16 in headers, which the oracle failed to parse",
+      "limits": "API-only logs show Redis audit sink unavailable; durable audit remains unqualified",
+      "cleanup": "OWNED_CONTAINERS_AND_NETWORK_ABSENT"
     }
   ],
   "mosquittoFindings": "OPEN_UNCHANGED",

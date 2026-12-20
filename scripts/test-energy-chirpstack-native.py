@@ -6,6 +6,26 @@ spec=importlib.util.spec_from_file_location('postgres_fixture',Path(__file__).wi
 pg=importlib.util.module_from_spec(spec);spec.loader.exec_module(pg)
 base=pg.base
 
+def decode_rpc_response(value):
+    """Parse uncompressed gRPC-web data/trailers or trailers-only HTTP headers."""
+    statuses=[];payload=[]
+    headers={k.lower():v for k,v in value['headers'].items()}
+    if 'grpc-status' in headers:statuses.append(headers['grpc-status'])
+    body=bytes.fromhex(value['bodyHex']);offset=0
+    while offset<len(body):
+        if len(body)-offset<5:raise ValueError('Truncated RPC frame header')
+        flags=body[offset];length=int.from_bytes(body[offset+1:offset+5],'big');offset+=5
+        if length>len(body)-offset:raise ValueError('Truncated RPC frame body')
+        frame=body[offset:offset+length];offset+=length
+        if flags==0:payload.append(frame)
+        elif flags==128:
+            for line in frame.decode('ascii').splitlines():
+                key,separator,v=line.partition(':')
+                if separator and key.lower()=='grpc-status':statuses.append(v.strip())
+        else:raise ValueError('Unsupported RPC frame flags')
+    if len(statuses)!=1 or not statuses[0].isdigit():raise ValueError('Missing or ambiguous RPC status')
+    return 'http/1.1'+str(value['status'])+'grpc-status:'+statuses[0]+b''.join(payload).decode('latin-1')
+
 class Fixture(pg.Fixture):
     def save(self,error=None):
         super().save(error)
@@ -59,7 +79,7 @@ class Fixture(pg.Fixture):
         out=''
         if r.returncode==0:
             value=json.loads(r.stdout)
-            out='http/1.1'+str(value['status'])+json.dumps(value['headers'])+bytes.fromhex(value['bodyHex']).decode('latin-1')
+            out=decode_rpc_response(value)
         return r,out.lower().replace(' ','')
     def tests(self):
         # First rerun strict dependency checks; these do not establish native compatibility.
