@@ -1,3 +1,5 @@
+Current V0.0.4 blocker disposition: [ChirpStack DS-0002 and historical MQTT provenance resolved](DS0002_MQTT_PROVENANCE_CLOSEOUT.md). Default/effective non-root identity, targeted scanner negative control, preserved historical sources, fresh MQTT tests and the shared script gate passed. Mosquitto findings remain OPEN; V0.0.3 remains closed. Earlier blocker statements below are historical.
+
 # V0.0.4 native operational-retirement publication qualification
 
 [Actual hosted ARM64 run](https://github.com/jateeter/RealityEngine_CI/actions/runs/50666646223) passed **66 checks**, including **47 publication-specific checks**, at `a488b10d7045a83e944d000bccd34b95a0ad531e`. The same candidate passed transport34, storage53, outbox44 and governance57 regressions. These suites overlap and are not additional domain acceptance cases. The [machine-readable evidence](native-publication-review.json) preserves every result, source/lock/binary hashes, signed public archive and final native receipts. [Failed attempts and the earlier narrower pass](native-publication-attempts.json) remain retained.

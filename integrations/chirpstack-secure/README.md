@@ -1,3 +1,5 @@
+[V0.0.4 image/provenance blockers resolved with non-root runtime and preserved history](../../docs/handoffs/energy-infrastructure/DS0002_MQTT_PROVENANCE_CLOSEOUT.md). Mosquitto findings remain open; production binding stays disabled and V0.0.3 closed.
+
 [Qualified V0.0.4 native publication: 66 checks, four nominal origins](../../docs/handoffs/energy-infrastructure/NATIVE_OPERATIONAL_PUBLICATION_QUALIFICATION.md). Production binding remains disabled; Mosquitto findings remain open and V0.0.3 closed.
 
 V0.0.4 extension: [native operational-retirement publication](PUBLICATION.md) adds separate signed publication, native outbox delivery and local readback confirmation. Earlier pending-publication/audit-HOLD-only statements below describe their original stage; the original HTTP INTENT is never relabeled as completion.
