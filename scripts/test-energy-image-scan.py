@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -31,7 +32,10 @@ def scanner_command(root,name,ram_cache=False):
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--run-dir',required=True,type=Path)
     parser.add_argument('--ram-db-cache',action='store_true',help='Requires approval of the 3 GiB RAM retry proposal; never enabled automatically')
+    parser.add_argument('--image',default=MOSQUITTO)
     args=parser.parse_args();root=args.run_dir
+    if not re.fullmatch(r'(?:[^\s]+@)?sha256:[0-9a-f]{64}',args.image):parser.error('Content-addressed image required')
+    target=args.image
     if root.is_symlink() or (root.exists() and (not root.is_dir() or any(root.iterdir()))):
         parser.error('Fresh empty scan directory required')
     ancestor=root.resolve()
@@ -41,9 +45,9 @@ def main():
     for n in ('input','output','cache'): (root/n).mkdir(mode=0o700)
     name='ei-scan-'+uuid.uuid4().hex[:12];error=None;process=None
     if shutil.disk_usage(root).free<4.25*2**30: raise SystemExit('Disk safety margin insufficient; no scan started')
-    info=json.loads(subprocess.check_output(['docker','image','inspect',MOSQUITTO],text=True))[0]
+    info=json.loads(subprocess.check_output(['docker','image','inspect',target],text=True))[0]
     if info['Size']>256*2**20:raise SystemExit('Input image exceeds this bounded export fixture')
-    subprocess.run(['docker','image','save','--output',str(root/'input/mosquitto.tar'),MOSQUITTO],check=True)
+    subprocess.run(['docker','image','save','--output',str(root/'input/mosquitto.tar'),target],check=True)
     (root/'execution-context.json').write_text(json.dumps({'container':name,'ownershipLabel':LABEL,'ownershipValue':name})+'\n')
     command=scanner_command(root,name,args.ram_db_cache)
     start=time.monotonic()
@@ -66,7 +70,7 @@ def main():
                     for r in data.get('Results',[]) for v in r.get('Vulnerabilities',[])]
     else:error=error or 'SCANNER_FAILED'
     summary={'kind':'TASK_OWNED_PUBLIC_IMAGE_VULNERABILITY_SCAN_NOT_CERTIFICATION','result':'COMPLETE' if not error else 'INCOMPLETE',
-             'target':MOSQUITTO,'scanner':SCANNER,'error':error,'exitCode':process.returncode,
+             'target':target,'scanner':SCANNER,'error':error,'exitCode':process.returncode,
              'durationSeconds':round(time.monotonic()-start,3),'findings':findings,
              'reportSHA256':hashlib.sha256(report.read_bytes()).hexdigest() if report.exists() else None,
              'logSHA256':hashlib.sha256((root/'scanner.log').read_bytes()).hexdigest(),

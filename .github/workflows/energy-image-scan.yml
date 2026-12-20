@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/energy-image-scan.yml'
       - 'scripts/test-energy-image-scan.py'
+      - 'scripts/test-energy-mqtt-tls.py'
+      - 'docker/energy-mosquitto/**'
   workflow_dispatch:
 
 permissions:
@@ -33,11 +35,33 @@ jobs:
           python3 -c 'import shutil; assert shutil.disk_usage(".").free >= 4.25*2**30'
           docker pull --platform linux/arm64 docker.io/library/eclipse-mosquitto@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4
           docker pull --platform linux/arm64 ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+      - uses: actions/checkout@v7
+        with:
+          repository: jateeter/RealityEngine_Machines
+          ref: 3225bea86f93de7b06b77cf52604f844c3bdec93
+          path: machines
+      - name: Build isolated patched review candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/energy-candidate"
+          docker build --iidfile "$RUNNER_TEMP/energy-candidate/image-id.txt" -f docker/energy-mosquitto/Dockerfile . 2>&1 | tee "$RUNNER_TEMP/energy-candidate/build.log"
+          candidate=$(cat "$RUNNER_TEMP/energy-candidate/image-id.txt")
+          echo "ENERGY_MQTT_IMAGE=$candidate" >> "$GITHUB_ENV"
+          docker image inspect "$candidate" > "$RUNNER_TEMP/energy-candidate/image-inspect.json"
+          docker run --rm --network none --entrypoint cat "$candidate" /usr/share/realityengine/apk-inventory.txt > "$RUNNER_TEMP/energy-candidate/apk-inventory.txt"
+          docker pull --platform linux/arm64 alpine/openssl@sha256:5a8034c63380257ea9aa9b7e3f34a0c3a454103cadc1ac5f401a11ead041736c
       - name: Scan exact image and database with approved RAM limits
         shell: bash
         run: |
           set -euo pipefail
-          python3 scripts/test-energy-image-scan.py --run-dir "$RUNNER_TEMP/energy-image-scan" --ram-db-cache
+          python3 scripts/test-energy-image-scan.py --run-dir "$RUNNER_TEMP/energy-image-scan" --ram-db-cache --image "$ENERGY_MQTT_IMAGE"
+      - name: MQTT TLS component regression
+        shell: bash
+        run: python3 scripts/test-energy-mqtt-tls.py --run-dir "$RUNNER_TEMP/energy-mqtt-patched" --machines "$GITHUB_WORKSPACE/machines"
+      - name: Synthetic ChirpStack MQTT regression
+        shell: bash
+        run: python3 scripts/test-energy-chirpstack-mqtt.py --run-dir "$RUNNER_TEMP/energy-chirpstack-patched" --machines "$GITHUB_WORKSPACE/machines"
       - name: Stop only this runner's exact owned scan container
         if: always()
         shell: bash
@@ -63,6 +87,11 @@ jobs:
           retention-days: 30
           if-no-files-found: warn
           path: |
+            ${{ runner.temp }}/energy-candidate/
+            ${{ runner.temp }}/energy-mqtt-patched/summary.json
+            ${{ runner.temp }}/energy-mqtt-patched/*.stderr
+            ${{ runner.temp }}/energy-chirpstack-patched/summary.json
+            ${{ runner.temp }}/energy-chirpstack-patched/*.stderr
             ${{ runner.temp }}/energy-image-scan/summary.json
             ${{ runner.temp }}/energy-image-scan/scanner.log
             ${{ runner.temp }}/energy-image-scan/execution-context.json
