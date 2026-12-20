@@ -572,6 +572,9 @@ jobs:
       - name: Reset trace-clean contract tests (#1025)
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-reset-trace-clean.sh
+      - name: Live runtime-trace stage tests (Machines#514)
+        working-directory: RealityEngine_CI
+        run: bash scripts/tests/test-live-trace.sh
       - name: Lane TLS tests (lane-tls.sh, #732)
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-lane-tls.sh
