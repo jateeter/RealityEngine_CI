@@ -8,6 +8,8 @@ on:
       - 'scripts/test-energy-chirpstack-native.py'
       - 'scripts/test-energy-chirpstack-audit.py'
       - 'scripts/test-energy-chirpstack-outbox.py'
+      - 'scripts/test-energy-chirpstack-governance.py'
+      - 'scripts/lib/energy_governed_audit.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -90,6 +92,9 @@ jobs:
       - name: Qualify durable audit outbox receipts and outage recovery
         shell: bash
         run: python3 scripts/test-energy-chirpstack-outbox.py --run-dir "$RUNNER_TEMP/outbox-runtime" --machines "$GITHUB_WORKSPACE/machines"
+      - name: Qualify governed identity and accountable audit reconciliation
+        shell: bash
+        run: python3 scripts/test-energy-chirpstack-governance.py --run-dir "$RUNNER_TEMP/governance-runtime" --machines "$GITHUB_WORKSPACE/machines"
       - uses: actions/cache/save@v4
         if: always()
         with:
@@ -105,6 +110,11 @@ jobs:
           name: energy-chirpstack-native-${{ github.run_id }}
           retention-days: 30
           path: |
+            ${{ runner.temp }}/governance-runtime/summary.json
+            ${{ runner.temp }}/governance-runtime/*.stderr
+            ${{ runner.temp }}/governance-runtime/native-api.log
+            ${{ runner.temp }}/governance-runtime/redis.log
+            ${{ runner.temp }}/governance-runtime/postgres-server.log
             ${{ runner.temp }}/outbox-runtime/summary.json
             ${{ runner.temp }}/outbox-runtime/*.stderr
             ${{ runner.temp }}/outbox-runtime/read-audit-stream.stdout

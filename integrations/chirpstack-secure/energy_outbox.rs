@@ -53,6 +53,7 @@ pub async fn prepare(production: bool) -> Result<()> {
     }
     scope()?;
     identity()?;
+    crate::energy_governance::prepare(production)?;
     crate::energy_secure::validate_redis_configuration()?;
     if production && std::env::var("EI_CHIRPSTACK_AUDIT_FAULT").is_ok() {
         bail!("Qualification faults forbidden in normal startup")
@@ -76,7 +77,7 @@ pub async fn prepare(production: bool) -> Result<()> {
     }
     Ok(())
 }
-async fn fault(point: &str) {
+pub(crate) async fn fault(point: &str) {
     if std::env::var("EI_CHIRPSTACK_QUALIFICATION").as_deref() == Ok("isolated")
         && std::env::var("EI_CHIRPSTACK_AUDIT_FAULT").as_deref() == Ok(point)
     {
@@ -128,11 +129,25 @@ async fn event(
     phase: &str,
     data: &Vec<u8>,
 ) -> Result<()> {
+    let operation: Option<String> = tx
+        .query_one(
+            "SELECT operation_id FROM ei_audit_receipts WHERE id=$1::text::uuid",
+            &[&id],
+        )
+        .await?
+        .get(0);
+    let mut encoded = data.clone();
+    if let Some(op) = operation {
+        let mut record = chirpstack_api::stream::ApiRequestLog::decode(data.as_slice())?;
+        record.metadata.insert("governed_operation_id".into(), op);
+        encoded = record.encode_to_vec();
+    }
+    let data = &encoded;
     let hash = hex::encode(Sha256::digest(data));
     tx.execute("INSERT INTO ei_audit_outbox(receipt,phase,payload,payload_sha) VALUES($1::text::uuid,$2,$3,$4)",&[&id,&phase,&data,&hash]).await?;
     Ok(())
 }
-async fn intent(service: &str, method: &str) -> Result<String> {
+async fn intent(service: &str, method: &str, request_headers: &http::HeaderMap) -> Result<String> {
     if service.len() > 256 || method.len() > 256 {
         bail!("Audit route exceeds bound")
     }
@@ -151,6 +166,7 @@ async fn intent(service: &str, method: &str) -> Result<String> {
         bail!("Audit backlog full; API operation not admitted")
     }
     tx.execute("INSERT INTO ei_audit_receipts(id,scope,identity_sha,service,method,state) VALUES($1::text::uuid,$2,$3,$4,$5,'INTENT')",&[&id,&scope,&who,&service,&method]).await?;
+    crate::energy_governance::reserve(&tx, request_headers, &id, service, method).await?;
     event(
         &tx,
         &id,
@@ -231,7 +247,8 @@ where
             let mut parts = route.split('/').skip(1);
             let service = parts.next().unwrap_or("").to_string();
             let method = parts.next().unwrap_or("").to_string();
-            let id = intent(&service, &method).await?;
+            let request_headers = request.headers().clone();
+            let id = intent(&service, &method, &request_headers).await?;
             // The handler is not invoked until the intent transaction is committed.
             let mut response = inner.call(request).await.map_err(Into::into)?;
             fault("after-handler-before-headers").await;
@@ -321,6 +338,26 @@ pub async fn drain() -> Result<usize> {
     }
     Ok(count)
 }
+pub async fn reconciliation_event(
+    tx: &tokio_postgres::Transaction<'_>,
+    id: &str,
+    operation: &str,
+    result_sha: &str,
+) -> Result<()> {
+    let record = chirpstack_api::stream::ApiRequestLog {
+        service: "energy.audit".into(),
+        method: "Reconcile".into(),
+        metadata: [
+            ("audit_receipt".into(), id.into()),
+            ("audit_phase".into(), "RECONCILIATION".into()),
+            ("governed_operation_id".into(), operation.into()),
+            ("result_sha256".into(), result_sha.into()),
+        ]
+        .into_iter()
+        .collect(),
+    };
+    event(tx, id, "RECONCILIATION", &record.encode_to_vec()).await
+}
 pub async fn receipt(
     axum::extract::Path(id): axum::extract::Path<String>,
 ) -> Result<axum::Json<serde_json::Value>, (http::StatusCode, String)> {
@@ -341,9 +378,21 @@ pub async fn receipt(
         let row=snapshot.query_opt("SELECT state,service,method,created_at::text FROM ei_audit_receipts WHERE id=$1::text::uuid AND scope=$2 AND identity_sha=$3",&[&id,&scope,&who]).await?.context("Receipt not found in assigned scope")?;
         let events=snapshot.query("SELECT seq,phase,payload_sha,delivered_id FROM ei_audit_outbox WHERE receipt=$1::text::uuid ORDER BY seq",&[&id]).await?;
         let records:Vec<_>=events.iter().map(|r|serde_json::json!({"sequence":r.get::<_,i64>(0),"phase":r.get::<_,String>(1),"sha256":r.get::<_,String>(2),"redisStreamID":r.get::<_,Option<String>>(3)})).collect();
+        let binding=snapshot.query_opt("SELECT operation_id,binding_sha FROM ei_governed_operations WHERE receipt=$1::text::uuid",&[&id]).await?;
+        let governed=binding.map(|r|serde_json::json!({"operationId":r.get::<_,String>(0),"bindingSHA256":r.get::<_,String>(1)}));
+        let review=snapshot.query_opt("SELECT result,result_sha FROM ei_audit_reconciliations WHERE receipt=$1::text::uuid",&[&id]).await?;
+        let reconciliation: Option<serde_json::Value> = if let Some(r) = review {
+            let encoded: String = r.get(0);
+            if hex::encode(Sha256::digest(encoded.as_bytes())) != r.get::<_, String>(1) {
+                bail!("Reconciliation receipt integrity mismatch")
+            };
+            Some(serde_json::from_str(&encoded)?)
+        } else {
+            None
+        };
         snapshot.commit().await?;
         Ok(
-            serde_json::json!({"receipt":id,"state":row.get::<_,String>(0),"service":row.get::<_,String>(1),"method":row.get::<_,String>(2),"delivery":if records.iter().all(|r|!r["redisStreamID"].is_null()){"DELIVERED"}else{"PENDING"},"requiresReconciliation":row.get::<_,String>(0)=="INTENT","events":records,"operationReplayAuthorized":false,"responseScope":"HEADERS_ONLY","recordedAtDatabaseClock":row.get::<_,String>(3),"deliveryEvidence":"CONFIRMED_MARK_NOT_CURRENT_REDIS_LIVENESS"}),
+            serde_json::json!({"receipt":id,"state":row.get::<_,String>(0),"service":row.get::<_,String>(1),"method":row.get::<_,String>(2),"delivery":if records.iter().all(|r|!r["redisStreamID"].is_null()){"DELIVERED"}else{"PENDING"},"requiresReconciliation":row.get::<_,String>(0)=="INTENT"&&reconciliation.is_none(),"requiresOperationalReconciliation":row.get::<_,String>(0)=="INTENT","governedBinding":governed,"auditReconciliation":reconciliation,"events":records,"operationReplayAuthorized":false,"responseScope":"HEADERS_ONLY","recordedAtDatabaseClock":row.get::<_,String>(3),"deliveryEvidence":"CONFIRMED_MARK_NOT_CURRENT_REDIS_LIVENESS"}),
         )
     }
     read(&id).await.map(axum::Json).map_err(|_| {

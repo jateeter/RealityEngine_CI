@@ -66,10 +66,13 @@ class Fixture(pg.Fixture):
     def db_check(self,name,**kwargs):
         cname,args=self.candidate(name,**kwargs)
         return self.command(name,args+['--rm',self.image,'-c','/config','energy-transport-check','--database'],check=False,timeout=45)
-    def api_call(self,name,method='Settings',role='probe',no_cert=False,tls12=False,hostname='api-fixture',authorization=None):
+    def api_call(self,name,method='Settings',role='probe',no_cert=False,tls12=False,hostname='api-fixture',authorization=None,extra_headers=None,parse_rpc=True):
         cname=self.ident+'-'+name;self.resources.append(cname)
         headers=f'POST /api.InternalService/{method} HTTP/1.1\r\nHost: api-fixture\r\nContent-Type: application/grpc-web+proto\r\nx-grpc-web: 1\r\nConnection: close\r\nContent-Length: 5\r\n'
         if authorization:headers+='Authorization: '+authorization+'\r\n'
+        for key,value in (extra_headers or {}).items():
+            if any(c in key+value for c in ('\r','\n')):raise ValueError('Invalid fixture header')
+            headers+=key+': '+value+'\r\n'
         request=headers+'\r\n'+'\x00'*5
         script="import ssl,socket,http.client,json\nc=ssl.create_default_context(cafile='/identity/ca.crt')\nc.minimum_version=c.maximum_version=ssl.TLSVersion."+('TLSv1_2' if tls12 else 'TLSv1_3')+"\nc.set_alpn_protocols(['http/1.1'])\n"
         if not no_cert:script+="c.load_cert_chain('/identity/cert.pem','/identity/key.pem')\n"
@@ -79,7 +82,7 @@ class Fixture(pg.Fixture):
         out=''
         if r.returncode==0:
             value=json.loads(r.stdout)
-            out=decode_rpc_response(value)
+            out=decode_rpc_response(value) if parse_rpc else json.dumps(value)
         return r,out.lower().replace(' ','')
     def tests(self):
         # First rerun strict dependency checks; these do not establish native compatibility.
