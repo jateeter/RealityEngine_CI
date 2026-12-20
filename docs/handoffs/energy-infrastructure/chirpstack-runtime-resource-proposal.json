@@ -1,0 +1,44 @@
+{
+  "kind": "RESOURCE_RECOVERY_AND_RAM_SCAN_PROPOSAL_NOT_APPROVED",
+  "filesToDelete": [
+    {
+      "path": "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-chirpstack-runtime-atbju8aj/mosquitto-scan-v3/cache/db/trivy.db",
+      "bytes": 1242299904,
+      "sha256": "8222ca287a86b51fb9711be5d3296ef070aacab7ba0ac8995a3578ef189620b7",
+      "proposedDisposableGeneratedInputOrCache": true,
+      "allocatedBytes": 1242300416
+    }
+  ],
+  "estimatedRecoveryGiB": 1.157,
+  "preserve": [
+    "All three Mosquitto image archives",
+    "Every scan/service log and result",
+    "All private task PKI",
+    "All source and failed-source snapshots",
+    "All approved images",
+    "All foreign files/services/volumes"
+  ],
+  "scannerRetry": {
+    "imageAlreadyApprovedAndInstalled": true,
+    "memoryLimitMiB": 3072,
+    "temporaryFilesystemMiB": 384,
+    "cacheTmpfsMiB": 2304,
+    "goHeapLimitMiB": 128,
+    "cpuLimit": 1,
+    "retain4GiBDiskFloor": true,
+    "cacheWrittenToHost": false,
+    "additionalImagePulls": false,
+    "startOtherServicesConcurrently": false,
+    "dbRepository": "mirror.gcr.io/aquasec/trivy-db@sha256:2ca42a395be84b5e3da2a313f67d4a4ab997f9885889324eb239508e78fc665d"
+  },
+  "why": "The verified archive header declares a 2,016,931,840-byte (1.878 GiB) vulnerability database. A 512 MiB container cannot hold that database in RAM; the proposed single-container cap is 3 GiB, without changing the Docker daemon or starting services concurrently.",
+  "approvalRequired": true,
+  "executed": false,
+  "databaseArchiveHeader": {
+    "layerDigest": "sha256:7f9fbc167fc88fa939259d99acd6c41901de2f04e489bd129fed42fae327635b",
+    "compressedBytes": 156662490,
+    "firstMember": "trivy.db",
+    "firstMemberBytes": 2016931840,
+    "manifestDigest": "sha256:2ca42a395be84b5e3da2a313f67d4a4ab997f9885889324eb239508e78fc665d"
+  }
+}

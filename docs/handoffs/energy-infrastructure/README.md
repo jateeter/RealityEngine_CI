@@ -4,6 +4,10 @@
 
 This tracked directory owns durable CI-side energy integration findings. Domain engineering and condition decisions live in the [Machines handoff](https://github.com/jateeter/RealityEngine_Machines/blob/main/docs/handoffs/energy-infrastructure/README.md), not a local worktree. The workspace persistence rule is in [ENGINEERING_CONTRACT.md](../../ENGINEERING_CONTRACT.md).
 
+## V0.0.4 approved runtime stage — qualification held
+
+[Approved image pulls, retained failures and exact recovery proposal](CHIRPSTACK_RUNTIME_STAGE.md): #1091 downstream passed and merged; #1092 images were installed. Scan completion, database functional TLS and full stock-server startup remain held on measured resource/capability gaps. No cleanup or larger-memory retry is assumed approved, and V0.0.3 remains closed.
+
 ## V0.0.4 MQTT component progress
 
 [Owned TLS component evidence and remaining gates](MQTT_V004_COMPONENT.md) records 27 passing live component checks after explicit owner installation approval, with five failed attempts retained and vulnerability scanning blocked by Docker Scout login. This does not close V0.0.4 integration/acceptance or reopen V0.0.3.

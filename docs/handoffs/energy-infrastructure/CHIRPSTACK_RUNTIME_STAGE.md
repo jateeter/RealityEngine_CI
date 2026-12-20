@@ -1,0 +1,28 @@
+# V0.0.4 genuine-runtime preparation and held qualification
+
+[CI #1092](https://github.com/jateeter/RealityEngine_CI/issues/1092) received explicit owner approval. The exact ARM64 ChirpStack, PostgreSQL 17 and Trivy images were pulled; observed versions are 4.20.2, 17.12 and 0.77.0. No additional image, Docker login, host package, global trust setting or shared service was changed. [Stage findings](chirpstack-runtime-stage-findings.json) record approval, image sizes/digests, exact source references, failed attempts and truthful qualification flags.
+
+[CI #1091](https://github.com/jateeter/RealityEngine_CI/pull/1091) is merged as `325918d2be4a5ea0041d461fb9a83fc803871c00` after exact-head [run 50509394556](https://github.com/jateeter/RealityEngine_CI/actions/runs/50509394556) completed successfully, including actual shared-core smoke, integration/e2e, multi-instance, contract and parity steps. Its task branch was removed. This does not promote component evidence to domain acceptance. V0.0.3 remains closed.
+
+## Actual failures and holds
+
+- Trivy's first two attempts could not fit the public database download's temporary copies in the selected tmpfs. The third completed the download but hit the disk-margin guard during extraction. The archive header declares a **2,016,931,840-byte** database. Scanning is INCOMPLETE, and vulnerability finding count is unknown—not zero. No clean-image assertion is made.
+- PostgreSQL first rejected the fixture's WAL size. The corrected WAL setup reached server readiness, but the profile-constrained client then failed with `no suitable key share`. An explicit `ssl_ecdh_curve='secp384r1'` correction is prepared against the profile fallback set and [PostgreSQL documentation](https://www.postgresql.org/docs/17/runtime-config-connection.html); it has not been rerun because disk free space is below the approved floor. No PostgreSQL functional TLS/transaction or ChirpStack/database compatibility pass is asserted.
+- Exact installed-release source shows the stock ChirpStack API lacks native TLS configuration and its PostgreSQL connector uses `with_no_client_auth`. No secure full-server startup or new plaintext/non-mTLS exception is claimed. The stock API was not started. Redis integration remains unexecuted.
+
+All five failed attempts remain failures. Their exact executed source versions are archived as `.py.txt` under `chirpstack-runtime-failed-sources/`, bound to retained source hashes; these are historical failed snapshots, **not executable deployment instructions**. Raw logs, SQL/bootstrap output, private test PKI and reports remain in protected task storage. Candidate scripts refuse nonempty directories and enforce disk preflight before writes or Docker calls; three offline guard tests pass. They are component fixtures, not a deployment controller or authority service.
+
+## Minimal resource recovery proposal — not executed
+
+The [complete proposal](chirpstack-runtime-resource-proposal.json) identifies exactly one partial generated cache file, with size and SHA256. Deleting it would recover about **1.16 GiB**. All three source image archives, every report/log/private key/source snapshot, approved images and foreign assets remain retained. No file has been deleted.
+
+A proposed subsequent scanner run uses one **3 GiB** task-only memory limit, 2,304 MiB RAM-backed cache and 384 MiB temporary filesystem, with one CPU and no concurrent service starts. The Docker daemon has sufficient configured memory; no global setting change is proposed. The public database manifest is pinned. Database cache would not be written to host disk; the 4 GiB free-disk floor and ownership protections remain. This changes the previously approved 512 MiB cap and requires approval before execution. The candidate scanner defaults to the original cap. Its explicit `--ram-db-cache` mode has tested command construction for the proposed RAM limits and pinned public database manifest, but that larger container has not been executed or treated as approved.
+
+## Transport integration decision still required
+
+The strict profile remains unchanged. Two paths can be reviewed:
+
+1. Add genuinely conforming native API and service-client TLS capabilities to a separately pinned source build; qualify it before replacing the approved stock image.
+2. Prepare a bounded integration adapter in a private task-owned network namespace. Every externally reachable API and service link must use the full TLS1.3/mTLS profile with verified names/identities and scoped credentials. Any necessary stock-only private loopback hop without the full profile must be explicitly documented, compensated, reviewed and approved before execution; the existing Qdrant exception is not automatically extended to ChirpStack.
+
+No blanket exception or production waiver is proposed. Source ingress/retirement, LoRaWAN server/gateway/region/keys, durable recovery, agent authorization/readback and independent certification remain their own V0.0.4 gates. EI04–EI24 and MQTT issues stay open.
