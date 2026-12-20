@@ -171,11 +171,34 @@ class OperationalTests(NominalFixture, unittest.TestCase):
                 self.assertEqual(recovered['idempotentReplay'], phase == 'after_commit')
                 self.assertEqual(recovered['receipt']['serviceStage'], 'RETIRED')
 
+    def test_original_service_metadata_substitution_refuses_readback(self):
+        self.setup_operation(); self.prepare_operation(); self.apply()
+        with closing(sqlite3.connect(self.root / 'service/simulation.sqlite3')) as db:
+            db.execute('UPDATE service_meta SET binding=?', ('f' * 64,)); db.commit()
+        with self.assertRaisesRegex(ValueError, 'metadata'): op.inspect(backend, self.target)
+
     def test_corrupt_durable_receipt_refuses_readback(self):
         self.setup_operation(); self.prepare_operation(); self.apply()
         with closing(sqlite3.connect(self.root / 'service/simulation.sqlite3')) as db:
             db.execute('UPDATE ei_operational_reconciliations SET receipt_sha=?', ('f' * 64,)); db.commit()
         with self.assertRaises(ValueError): op.inspect(backend, self.target)
+
+
+class SourceLockTests(unittest.TestCase):
+    def test_backend_drift_is_refused_before_import(self):
+        import importlib.util
+        import tempfile
+        from unittest.mock import patch
+        spec = importlib.util.spec_from_file_location('operational_cli_test', ROOT / 'energy-operational-reconciliation.py')
+        cli = importlib.util.module_from_spec(spec); spec.loader.exec_module(cli)
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp); tools = repo / 'machine_factory/domains/energyInfrastructure/tools'; tools.mkdir(parents=True)
+            code = tools / 'nominal_reconciliation.py'; code.write_text('# synthetic trusted source')
+            lock = repo / 'source-lock.json'; lock.write_bytes(op.canonical(cli.backend_lock(repo)))
+            pin = hashlib.sha256(lock.read_bytes()).hexdigest(); code.write_text('# changed source')
+            with patch.object(cli.importlib, 'import_module') as imported:
+                with self.assertRaisesRegex(ValueError, 'source lock'): cli.load_backend(repo, lock, pin)
+                imported.assert_not_called()
 
 
 if __name__ == '__main__': unittest.main()

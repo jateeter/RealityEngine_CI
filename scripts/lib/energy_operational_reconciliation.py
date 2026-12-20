@@ -260,6 +260,9 @@ def _record(backend, target, db, scope):
             or digest(events[:-1]) != receipt['proposal']['facts']['expectedServiceEventsSHA256']
             or digest(receipt['proposal']) != receipt['proposalSHA256'] or digest(receipt['reviewWitness']) != receipt['reviewWitnessSHA256']):
         raise ValueError('Durable operational receipt/service history differs')
+    facts = receipt['proposal']['facts']
+    if db.execute('SELECT binding,contract FROM service_meta WHERE id=1').fetchone() != (facts['plantBindingSHA256'], facts['serviceContractSHA256']):
+        raise ValueError('Original service metadata differs from operational receipt')
     pending = db.execute('SELECT payload,payload_sha FROM ei_operational_outbox WHERE receipt_sha=?', (row[1],)).fetchone()
     if pending != (row[0], row[1]):
         raise ValueError('Atomic operational publication record differs')
