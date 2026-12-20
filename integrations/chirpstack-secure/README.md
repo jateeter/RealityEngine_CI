@@ -1,3 +1,5 @@
+V0.0.4: [governed audit trust and API contract](GOVERNANCE.md); [57-check qualification and limits](../../docs/handoffs/energy-infrastructure/GOVERNED_AUDIT_RECONCILIATION_QUALIFICATION.md). Underlying operations remain held; Mosquitto findings remain open and V0.0.3 closed.
+
 Current V0.0.4 audit integration: [durable outbox/receipt contract](OUTBOX.md), [44-check qualification evidence](../../docs/handoffs/energy-infrastructure/CHIRPSTACK_AUDIT_OUTBOX_QUALIFICATION.md). Normal API startup requires the outbox profile; the older transport-only and asynchronous audit scopes below remain historical/isolated qualification modes.
 
 # Native ChirpStack secure transport candidate — V0.0.4

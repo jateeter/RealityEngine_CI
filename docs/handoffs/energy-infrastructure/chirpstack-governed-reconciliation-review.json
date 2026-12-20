@@ -1,0 +1,2083 @@
+{
+  "kind": "GOVERNED_AUDIT_IDENTITY_AND_ACCOUNTABLE_REVIEW_QUALIFICATION",
+  "image": null,
+  "tlsProbeImage": "alpine/openssl@sha256:5a8034c63380257ea9aa9b7e3f34a0c3a454103cadc1ac5f401a11ead041736c",
+  "fixtureId": "ei-mqtt-d8986f1bfc73",
+  "results": [
+    {
+      "name": "APP_MIGRATION_PERMISSION_FAILURE_PROPAGATED",
+      "result": "PASS",
+      "details": {
+        "diagnostic": "Error: permission denied for schema public\n"
+      }
+    },
+    {
+      "name": "APP_REQUIRED_EXTENSION_PROVISIONED",
+      "result": "PASS",
+      "details": {
+        "observed": "pg_trgm|1.6"
+      }
+    },
+    {
+      "name": "APP_REAL_MIGRATIONS_SUCCEEDED",
+      "result": "PASS",
+      "details": {
+        "observed": "nection pool\n\u001b[2m2026-12-20T17:35:29.502845Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Using Verified connection recycling method (SELECT 1 validation query)\n\u001b[2m2026-12-20T17:35:29.502890Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Applying schema migrations\n\u001b[2m2026-12-20T17:35:29.623296Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Setting up Redis client\n\u001b[2m2026-12-20T17:35:29.635094Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::energy_secure\u001b[0m\u001b[2m:\u001b[0m Redis mutual TLS connected \u001b[3mprotocol\u001b[0m\u001b[2m=\u001b[0mSome(TLSv1_3) \u001b[3mcipher\u001b[0m\u001b[2m=\u001b[0mSome(TLS13_AES_256_GCM_SHA384)\n\u001b[2m2026-12-20T17:35:29.636545Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Setting Redis prefix \u001b[3mprefix\u001b[0m\u001b[2m=\u001b[0mei-mqtt-d8986f1bfc73:audit:\nEI_MIGRATIONS_REDIS_READY\n\u001b[2m2026-12-20T17:35:29.636565Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Setting up PostgreSQL connection pool\n\u001b[2m2026-12-20T17:35:29.636573Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Using Verified connection recycling method (SELECT 1 validation query)\nEI_POSTGRES_CONNECTOR_PASS 1|TLSv1.3|TLS_AES_256_GCM_SHA384|/CN=probe/O=RealityEngine\n"
+      }
+    },
+    {
+      "name": "APP_SEED_ADMIN_DISABLED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "APP_COMPLETE_MIGRATION_LEDGER_MATCHES_SOURCE",
+      "result": "PASS",
+      "details": {
+        "actual": [
+          "00000000000000",
+          "20220426153628",
+          "20220428071028",
+          "20220511084032",
+          "20220614130020",
+          "20221102090533",
+          "20230103201442",
+          "20230112130153",
+          "20230206135050",
+          "20230213103316",
+          "20230216091535",
+          "20230925105457",
+          "20231019142614",
+          "20231122120700",
+          "20240207083424",
+          "20240326134652",
+          "20240430103242",
+          "20240613122655",
+          "20240916123034",
+          "20241112135745",
+          "20250113152218",
+          "20250121093745",
+          "20250605100843",
+          "20250804085822",
+          "20251001085546",
+          "202511111404590000",
+          "202512101058490000",
+          "202602181001240000",
+          "202605201051510000",
+          "202606150939590000",
+          "202606151411140000"
+        ],
+        "expected": [
+          "00000000000000",
+          "20220426153628",
+          "20220428071028",
+          "20220511084032",
+          "20220614130020",
+          "20221102090533",
+          "20230103201442",
+          "20230112130153",
+          "20230206135050",
+          "20230213103316",
+          "20230216091535",
+          "20230925105457",
+          "20231019142614",
+          "20231122120700",
+          "20240207083424",
+          "20240326134652",
+          "20240430103242",
+          "20240613122655",
+          "20240916123034",
+          "20241112135745",
+          "20250113152218",
+          "20250121093745",
+          "20250605100843",
+          "20250804085822",
+          "20251001085546",
+          "202511111404590000",
+          "202512101058490000",
+          "202602181001240000",
+          "202605201051510000",
+          "202606150939590000",
+          "202606151411140000"
+        ]
+      }
+    },
+    {
+      "name": "GOV_UNREGISTERED_ID_NO_RECEIPT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_MISSING_ID_NO_RECEIPT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_EXPORT_ORIGINAL_INTENT_UNCHANGED_invalid-command",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_COMMAND_DIGEST_SUBSTITUTION_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_EXPORT_ORIGINAL_INTENT_UNCHANGED_wrong-client",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_OTHER_CLIENT_BINDING_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_EXPORT_ORIGINAL_INTENT_UNCHANGED_untrusted-signature",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_TAMPERED_AUTHORITY_SIGNATURE_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_EXPORT_ORIGINAL_INTENT_UNCHANGED_expired-registration",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_EXPIRED_REGISTRATION_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_EXPORT_ORIGINAL_INTENT_UNCHANGED_false-grant",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_REGISTRATION_CANNOT_GRANT_AUTHORITY",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_EXPORT_ORIGINAL_INTENT_UNCHANGED_route-bound",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_REGISTER_route-bound",
+      "result": "PASS",
+      "details": {
+        "diagnostic": ""
+      }
+    },
+    {
+      "name": "GOV_ROUTE_SUBSTITUTION_NO_RECEIPT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_EXPORT_ORIGINAL_INTENT_UNCHANGED_review-precommit",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_REGISTER_review-precommit",
+      "result": "PASS",
+      "details": {
+        "diagnostic": ""
+      }
+    },
+    {
+      "name": "GOV_ORIGINAL_HANDLER_CRASH_review-precommit",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_UNRESOLVED_BINDING_review-precommit",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_LOST_RESPONSE_OPERATION_LOOKUP",
+      "result": "PASS",
+      "details": {
+        "mapping": {
+          "status": 200,
+          "body": {
+            "binding": {
+              "actionId": "energy-infrastructure.REF01.storage.dispatch",
+              "authorityId": "14a30080-f7ef-4e0e-85aa-c2c879ad083e",
+              "bindingPurpose": "AUDIT_CORRELATION_ONLY",
+              "clientCertificateSHA256": "bfb6acd65c2835c0764de6fed53b7e32217305dc17b5335b91c0e692ef6ff1bf",
+              "commandEnvelopeCanonical": "{\"command\":{\"expectedStateSHA256\":\"9666ffcd75ab61dd7607efff279cdbd5d2129aee8f12c23ad353bec5b459d0d2\",\"id\":\"review-precommit\",\"storagePowerKw\":1.0},\"plantBindingSHA256\":\"7b83dc6b68abd20bbe4aca7b4063e6ed739f6b8d83f61991a2203c4043d29663\"}",
+              "commandSHA256": "9273bc025583701f777296e8d81efafb7aae82a5408b849316ab4dc97f7f60b9",
+              "enrollmentId": "13043976-cb8c-46a4-ad62-987373fb97bd",
+              "expectedStateSHA256": "9666ffcd75ab61dd7607efff279cdbd5d2129aee8f12c23ad353bec5b459d0d2",
+              "expiresAtMs": 1797788732999,
+              "issuedAtMs": 1797788132999,
+              "kind": "EI_GOVERNED_AUDIT_BINDING",
+              "method": "Settings",
+              "operationId": "review-precommit",
+              "operationalAuthorizationIssued": false,
+              "plantBindingSHA256": "7b83dc6b68abd20bbe4aca7b4063e6ed739f6b8d83f61991a2203c4043d29663",
+              "scope": "ei-mqtt-d8986f1bfc73:audit:",
+              "service": "api.InternalService",
+              "signerPrincipal": "authority@fixture.invalid",
+              "sourceId": "energy-infrastructure.REF01.observation.3cb3e856ddaf",
+              "writerScopeSHA256": "3cb3e856ddaf5e3ff6a54da1be67f3b8a93fe08b7a76be369adff9234d651bd3"
+            },
+            "controlAction": "DENY",
+            "operationId": "review-precommit",
+            "operationalAuthorizationIssued": false,
+            "receiptId": "57b76849-e111-48ca-98b0-b4a86f1ea7f9",
+            "registrationEnvelope": {
+              "policySHA256": "3f3844eede73b9dbb1d9a8fbd2152fcdf9bfe37f20250a323947553686ed9930",
+              "publicKeyPEM": "-----BEGIN PUBLIC KEY-----\nMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAExXea34MI+BBqpxmslQT3GVqGglVjWTAs\nEYucx7/7TOLGqylaHd0Ry+6wfOoWxAklwGVjK4SXOLfYomh7RyIAbTBFpIGcGcVu\nGeImtetml8GX2adItRGMa/2ZGagCcHVi\n-----END PUBLIC KEY-----\n",
+              "publicKeySHA256": "1d20a43d63201e8b4816561d274c5aa0ac804a6d174b8180046b7ab4cf8937ce",
+              "signedEnvelope": {
+                "body": {
+                  "actionId": "energy-infrastructure.REF01.storage.dispatch",
+                  "authorityId": "14a30080-f7ef-4e0e-85aa-c2c879ad083e",
+                  "bindingPurpose": "AUDIT_CORRELATION_ONLY",
+                  "clientCertificateSHA256": "bfb6acd65c2835c0764de6fed53b7e32217305dc17b5335b91c0e692ef6ff1bf",
+                  "commandEnvelopeCanonical": "{\"command\":{\"expectedStateSHA256\":\"9666ffcd75ab61dd7607efff279cdbd5d2129aee8f12c23ad353bec5b459d0d2\",\"id\":\"review-precommit\",\"storagePowerKw\":1.0},\"plantBindingSHA256\":\"7b83dc6b68abd20bbe4aca7b4063e6ed739f6b8d83f61991a2203c4043d29663\"}",
+                  "commandSHA256": "9273bc025583701f777296e8d81efafb7aae82a5408b849316ab4dc97f7f60b9",
+                  "enrollmentId": "13043976-cb8c-46a4-ad62-987373fb97bd",
+                  "expectedStateSHA256": "9666ffcd75ab61dd7607efff279cdbd5d2129aee8f12c23ad353bec5b459d0d2",
+                  "expiresAtMs": 1797788732999,
+                  "issuedAtMs": 1797788132999,
+                  "kind": "EI_GOVERNED_AUDIT_BINDING",
+                  "method": "Settings",
+                  "operationId": "review-precommit",
+                  "operationalAuthorizationIssued": false,
+                  "plantBindingSHA256": "7b83dc6b68abd20bbe4aca7b4063e6ed739f6b8d83f61991a2203c4043d29663",
+                  "scope": "ei-mqtt-d8986f1bfc73:audit:",
+                  "service": "api.InternalService",
+                  "signerPrincipal": "authority@fixture.invalid",
+                  "sourceId": "energy-infrastructure.REF01.observation.3cb3e856ddaf",
+                  "writerScopeSHA256": "3cb3e856ddaf5e3ff6a54da1be67f3b8a93fe08b7a76be369adff9234d651bd3"
+                },
+                "signatureBase64": "MGQCMAMa/VilU9PxXTkCU3IoJREsFa2CliOBHJEmn0XPchBrTx5ASTjYQ98n6Vci5hnF+wIwUkNHpLWjf8/H0OKE1UJGLj7QA4xFk2SQp59Avs3LjbkIwmO9B3D3HzArQNnjU+qP"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GOV_CONSUMED_ID_REFUSED_WITHOUT_REPLAY",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_ASSESSMENT_REQUIRES_EXTERNAL_EVIDENCE",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_MISSING_REVOCATION_ATTESTATION_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_EXACT_EVIDENCE_IMPORTED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_PROPOSAL_CAPTURED",
+      "result": "PASS",
+      "details": {
+        "proposal": {
+          "status": 200,
+          "body": {
+            "proposal": {
+              "bindingSHA256": "49d7fd04eceb4e6c3881a5f0b3a7c0a4e7c59a643a147c22bcba7ddf50d6ee53",
+              "clientCertificateSHA256": "bfb6acd65c2835c0764de6fed53b7e32217305dc17b5335b91c0e692ef6ff1bf",
+              "controlAction": "DENY",
+              "decision": "RECORD_HOLD_WITHOUT_REPLAY",
+              "evidenceSHA256": "d8a339b7f6eed1a636bbad38abc7aaef51515d4cde4df09b9f6dbc206517bbe3",
+              "expiresAtMs": 1797788436890,
+              "issuedAtMs": 1797788136890,
+              "kind": "EI_AUDIT_RECONCILIATION_PROPOSAL",
+              "operationId": "review-precommit",
+              "operationalAuthorizationIssued": false,
+              "proposalId": "49d16589-05b1-48ee-bb32-787eec42e860",
+              "receiptId": "57b76849-e111-48ca-98b0-b4a86f1ea7f9",
+              "receiptState": "INTENT",
+              "scope": "ei-mqtt-d8986f1bfc73:audit:"
+            },
+            "proposalSHA256": "2750d8cc1718556c60e0f54bfc53f1897c5198625718d8c620999ac42ff2c7e8"
+          }
+        }
+      }
+    },
+    {
+      "name": "GOV_REFRESHED_EVIDENCE_APPENDED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_STALE_CAPTURED_PROPOSAL_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_REVIEW_SIGNATURE_TAMPER_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_AUTHORITY_CANNOT_REVIEW",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_EXPIRED_REVIEW_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_PROPOSAL_SUBSTITUTION_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_BARRIER_BEFORE_RECONCILIATION_COMMIT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_ATOMIC_BEFORE_RECONCILIATION_COMMIT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_BARRIER_AFTER_RECONCILIATION_COMMIT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_ATOMIC_AFTER_RECONCILIATION_COMMIT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_IDENTICAL_REVIEW_RECEIPT_AFTER_LOST_RESPONSE",
+      "result": "PASS",
+      "details": {
+        "result": {
+          "status": 200,
+          "body": {
+            "ackWritten": false,
+            "auditReconciliationComplete": true,
+            "commandRetried": false,
+            "competenceStatement": "Synthetic software-workflow test role; no human engineering qualification claimed.",
+            "conflictStatement": "Generated fixture roles, not organizational independence or owner acceptance.",
+            "controlAction": "DENY",
+            "decisionId": "a335dbb5-cbcb-4eb1-8467-9bbf5d7e0f89",
+            "decisionSHA256": "033a82c47bed4d57c4cb5c160e9cdd3c290689fb1482ea26d1f88af4fd36f2ca",
+            "disposition": "AUDIT_REVIEWED_OPERATION_HELD",
+            "evidenceBasis": "AUTHORITY_SIGNED_EXTERNAL_ATTESTATION_NOT_NATIVE_REOBSERVATION",
+            "kind": "EI_ACCOUNTABLE_AUDIT_RECONCILIATION",
+            "operationId": "review-precommit",
+            "operationalAuthorizationIssued": false,
+            "permissionRestored": false,
+            "proposalSHA256": "ae0a5568f3f95fceabe166f82cfcd7e2dfc59c82c3959316ce4d7d8c79c0d6dc",
+            "rationale": "Fixture review of exactly pinned external authority/source/readback attestations; underlying operation remains blocked.",
+            "receiptId": "57b76849-e111-48ca-98b0-b4a86f1ea7f9",
+            "reviewerKeySHA256": "d1cfdc9ff4b1dcd692c8fb130d2a74e7a862f2b85df5e1bded727f36d3b21c50",
+            "reviewerPolicySHA256": "3f3844eede73b9dbb1d9a8fbd2152fcdf9bfe37f20250a323947553686ed9930",
+            "reviewerPrincipal": "reviewer@fixture.invalid",
+            "underlyingOperationOutcome": "UNRESOLVED_NOT_INFERRED"
+          }
+        }
+      }
+    },
+    {
+      "name": "GOV_CONFLICTING_REVIEW_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_AUDIT_REVIEW_COMPLETE_OPERATION_STILL_HELD",
+      "result": "PASS",
+      "details": {
+        "lookup": {
+          "status": 200,
+          "body": {
+            "auditReconciliation": {
+              "ackWritten": false,
+              "auditReconciliationComplete": true,
+              "commandRetried": false,
+              "competenceStatement": "Synthetic software-workflow test role; no human engineering qualification claimed.",
+              "conflictStatement": "Generated fixture roles, not organizational independence or owner acceptance.",
+              "controlAction": "DENY",
+              "decisionId": "a335dbb5-cbcb-4eb1-8467-9bbf5d7e0f89",
+              "decisionSHA256": "033a82c47bed4d57c4cb5c160e9cdd3c290689fb1482ea26d1f88af4fd36f2ca",
+              "disposition": "AUDIT_REVIEWED_OPERATION_HELD",
+              "evidenceBasis": "AUTHORITY_SIGNED_EXTERNAL_ATTESTATION_NOT_NATIVE_REOBSERVATION",
+              "kind": "EI_ACCOUNTABLE_AUDIT_RECONCILIATION",
+              "operationId": "review-precommit",
+              "operationalAuthorizationIssued": false,
+              "permissionRestored": false,
+              "proposalSHA256": "ae0a5568f3f95fceabe166f82cfcd7e2dfc59c82c3959316ce4d7d8c79c0d6dc",
+              "rationale": "Fixture review of exactly pinned external authority/source/readback attestations; underlying operation remains blocked.",
+              "receiptId": "57b76849-e111-48ca-98b0-b4a86f1ea7f9",
+              "reviewerKeySHA256": "d1cfdc9ff4b1dcd692c8fb130d2a74e7a862f2b85df5e1bded727f36d3b21c50",
+              "reviewerPolicySHA256": "3f3844eede73b9dbb1d9a8fbd2152fcdf9bfe37f20250a323947553686ed9930",
+              "reviewerPrincipal": "reviewer@fixture.invalid",
+              "underlyingOperationOutcome": "UNRESOLVED_NOT_INFERRED"
+            },
+            "delivery": "PENDING",
+            "deliveryEvidence": "CONFIRMED_MARK_NOT_CURRENT_REDIS_LIVENESS",
+            "events": [
+              {
+                "phase": "INTENT",
+                "redisStreamID": null,
+                "sequence": 1,
+                "sha256": "4126e9a6443cdd1416c4de5d64c3c02d1e9b41103aecb2e6e0a305cae9f7ed6f"
+              },
+              {
+                "phase": "RECONCILIATION",
+                "redisStreamID": null,
+                "sequence": 3,
+                "sha256": "7eafd9b3300308d1087de11843b0d474c07ede9f86d1a6046b5817912709e9ad"
+              }
+            ],
+            "governedBinding": {
+              "bindingSHA256": "49d7fd04eceb4e6c3881a5f0b3a7c0a4e7c59a643a147c22bcba7ddf50d6ee53",
+              "operationId": "review-precommit"
+            },
+            "method": "Settings",
+            "operationReplayAuthorized": false,
+            "receipt": "57b76849-e111-48ca-98b0-b4a86f1ea7f9",
+            "recordedAtDatabaseClock": "2026-12-20 17:35:34.665984+00",
+            "requiresOperationalReconciliation": true,
+            "requiresReconciliation": false,
+            "responseScope": "HEADERS_ONLY",
+            "service": "api.InternalService",
+            "state": "INTENT"
+          }
+        }
+      }
+    },
+    {
+      "name": "GOV_REVIEW_DOES_NOT_REUSE_OLD_OPERATION",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_RECONCILIATION_EVENT_ONCE",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_EXPORT_ORIGINAL_INTENT_UNCHANGED_concurrent-review",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_REGISTER_concurrent-review",
+      "result": "PASS",
+      "details": {
+        "diagnostic": ""
+      }
+    },
+    {
+      "name": "GOV_ORIGINAL_HANDLER_CRASH_concurrent-review",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_UNRESOLVED_BINDING_concurrent-review",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_CONCURRENT_EVIDENCE_IMPORTED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_CONCURRENT_DUPLICATE_IDENTICAL_RECEIPTS",
+      "result": "PASS",
+      "details": {
+        "receipts": [
+          {
+            "status": 200,
+            "body": {
+              "ackWritten": false,
+              "auditReconciliationComplete": true,
+              "commandRetried": false,
+              "competenceStatement": "Synthetic software-workflow test role; no human engineering qualification claimed.",
+              "conflictStatement": "Generated fixture roles, not organizational independence or owner acceptance.",
+              "controlAction": "DENY",
+              "decisionId": "3db3c1c6-0fc7-482a-a2ff-7ff7c1d2b535",
+              "decisionSHA256": "b8edc3933df1bfeb05b58a4457e991c8788532cfa13d020d9c53428b710d5a3a",
+              "disposition": "AUDIT_REVIEWED_OPERATION_HELD",
+              "evidenceBasis": "AUTHORITY_SIGNED_EXTERNAL_ATTESTATION_NOT_NATIVE_REOBSERVATION",
+              "kind": "EI_ACCOUNTABLE_AUDIT_RECONCILIATION",
+              "operationId": "concurrent-review",
+              "operationalAuthorizationIssued": false,
+              "permissionRestored": false,
+              "proposalSHA256": "25e3acdddfb235bdd0c98f1b914885c5a14af22c252c09178658072574188c00",
+              "rationale": "Fixture review of exactly pinned external authority/source/readback attestations; underlying operation remains blocked.",
+              "receiptId": "26673dd6-9dc0-44c5-9147-110fde01e57a",
+              "reviewerKeySHA256": "d1cfdc9ff4b1dcd692c8fb130d2a74e7a862f2b85df5e1bded727f36d3b21c50",
+              "reviewerPolicySHA256": "3f3844eede73b9dbb1d9a8fbd2152fcdf9bfe37f20250a323947553686ed9930",
+              "reviewerPrincipal": "reviewer@fixture.invalid",
+              "underlyingOperationOutcome": "UNRESOLVED_NOT_INFERRED"
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "ackWritten": false,
+              "auditReconciliationComplete": true,
+              "commandRetried": false,
+              "competenceStatement": "Synthetic software-workflow test role; no human engineering qualification claimed.",
+              "conflictStatement": "Generated fixture roles, not organizational independence or owner acceptance.",
+              "controlAction": "DENY",
+              "decisionId": "3db3c1c6-0fc7-482a-a2ff-7ff7c1d2b535",
+              "decisionSHA256": "b8edc3933df1bfeb05b58a4457e991c8788532cfa13d020d9c53428b710d5a3a",
+              "disposition": "AUDIT_REVIEWED_OPERATION_HELD",
+              "evidenceBasis": "AUTHORITY_SIGNED_EXTERNAL_ATTESTATION_NOT_NATIVE_REOBSERVATION",
+              "kind": "EI_ACCOUNTABLE_AUDIT_RECONCILIATION",
+              "operationId": "concurrent-review",
+              "operationalAuthorizationIssued": false,
+              "permissionRestored": false,
+              "proposalSHA256": "25e3acdddfb235bdd0c98f1b914885c5a14af22c252c09178658072574188c00",
+              "rationale": "Fixture review of exactly pinned external authority/source/readback attestations; underlying operation remains blocked.",
+              "receiptId": "26673dd6-9dc0-44c5-9147-110fde01e57a",
+              "reviewerKeySHA256": "d1cfdc9ff4b1dcd692c8fb130d2a74e7a862f2b85df5e1bded727f36d3b21c50",
+              "reviewerPolicySHA256": "3f3844eede73b9dbb1d9a8fbd2152fcdf9bfe37f20250a323947553686ed9930",
+              "reviewerPrincipal": "reviewer@fixture.invalid",
+              "underlyingOperationOutcome": "UNRESOLVED_NOT_INFERRED"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "GOV_CONCURRENT_DECISION_EVENT_ONCE",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_RECONCILIATION_AUDIT_DELIVERED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_EXTERNAL_INTENTS_ACKS_UNCHANGED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_PERSISTED_SIGNED_DECISIONS_INDEPENDENTLY_VERIFIED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OWNED_CONTAINERS_ABSENT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OWNED_NETWORK_ABSENT",
+      "result": "PASS",
+      "details": null
+    }
+  ],
+  "error": null,
+  "commands": [
+    {
+      "name": "postgres-image-inspect",
+      "exitCode": 0
+    },
+    {
+      "name": "probe-image-inspect",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-init-init",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-intruder",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-revoked",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-revoke-revoked",
+      "exitCode": 0
+    },
+    {
+      "name": "wrong-pki-init-init",
+      "exitCode": 0
+    },
+    {
+      "name": "wrong-pki-issue-wrong-ca",
+      "exitCode": 0
+    },
+    {
+      "name": "network-create",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-database",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-cache",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-probe",
+      "exitCode": 0
+    },
+    {
+      "name": "prepare-pg-data",
+      "exitCode": 0
+    },
+    {
+      "name": "prepare-pg-runtime",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-container",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-server.key",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-server.crt",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-ca.crt",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-ca.crl",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-openssl.cnf",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-initdb",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-pg_hba.conf",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-postgresql.conf",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-start",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-role",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-database",
+      "exitCode": 0
+    },
+    {
+      "name": "native-image-inspect",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-api",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-redis",
+      "exitCode": 0
+    },
+    {
+      "name": "redis-start",
+      "exitCode": 0
+    },
+    {
+      "name": "redis-ready",
+      "exitCode": 0
+    },
+    {
+      "name": "create-denied-schema",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-pg_hba.conf",
+      "exitCode": 0
+    },
+    {
+      "name": "reload-hba",
+      "exitCode": 0
+    },
+    {
+      "name": "migration-denied",
+      "exitCode": 1
+    },
+    {
+      "name": "provision-required-trigram-extension",
+      "exitCode": 0
+    },
+    {
+      "name": "required-extension-version",
+      "exitCode": 0
+    },
+    {
+      "name": "migrate-application",
+      "exitCode": 0
+    },
+    {
+      "name": "disable-default-seed-admin",
+      "exitCode": 0
+    },
+    {
+      "name": "seed-admin-disabled",
+      "exitCode": 0
+    },
+    {
+      "name": "migration-ledger",
+      "exitCode": 0
+    },
+    {
+      "name": "durability-marker-commit",
+      "exitCode": 0
+    },
+    {
+      "name": "create-authority-test-key",
+      "exitCode": 0
+    },
+    {
+      "name": "export-authority-test-public",
+      "exitCode": 0
+    },
+    {
+      "name": "create-reviewer-test-key",
+      "exitCode": 0
+    },
+    {
+      "name": "export-reviewer-test-public",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-1",
+      "exitCode": 0
+    },
+    {
+      "name": "count-ei_audit_receipts",
+      "exitCode": 0
+    },
+    {
+      "name": "unknown-operation",
+      "exitCode": 1
+    },
+    {
+      "name": "count-ei_audit_receipts",
+      "exitCode": 0
+    },
+    {
+      "name": "missing-operation",
+      "exitCode": 1
+    },
+    {
+      "name": "count-ei_audit_receipts",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-import-1",
+      "exitCode": 1
+    },
+    {
+      "name": "governance-import-2",
+      "exitCode": 1
+    },
+    {
+      "name": "governance-import-3",
+      "exitCode": 1
+    },
+    {
+      "name": "governance-import-4",
+      "exitCode": 1
+    },
+    {
+      "name": "governance-import-5",
+      "exitCode": 1
+    },
+    {
+      "name": "governance-import-6",
+      "exitCode": 0
+    },
+    {
+      "name": "route-substitution",
+      "exitCode": 1
+    },
+    {
+      "name": "count-ei_audit_receipts",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-import-7",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-old-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-2",
+      "exitCode": 0
+    },
+    {
+      "name": "gov-crash-review-precommit",
+      "exitCode": 0
+    },
+    {
+      "name": "gov-crash-review-precommit",
+      "exitCode": 1
+    },
+    {
+      "name": "latest-receipt",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-old-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-3",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-52cf8d6d972a",
+      "exitCode": 0
+    },
+    {
+      "name": "count-ei_audit_receipts",
+      "exitCode": 0
+    },
+    {
+      "name": "consumed-id",
+      "exitCode": 1
+    },
+    {
+      "name": "count-ei_audit_receipts",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-1598717391dc",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-import-8",
+      "exitCode": 1
+    },
+    {
+      "name": "governance-import-9",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-c051e759fe1e",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-import-10",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-1b18c2ab8b81",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-33a437b38c4a",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-b2b85fbcf833",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-70284325ab0e",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-62ec2a6ca6e0",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-05f2ef91fdbd",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-old-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-13",
+      "exitCode": 0
+    },
+    {
+      "name": "crash-before-reconciliation-commit",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-eae1a3dfc717",
+      "exitCode": 1
+    },
+    {
+      "name": "review-count",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-old-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-15",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-old-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-16",
+      "exitCode": 0
+    },
+    {
+      "name": "crash-after-reconciliation-commit",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-051159b02a78",
+      "exitCode": 1
+    },
+    {
+      "name": "review-count",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-old-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-18",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-9d7a3c2147d6",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-f594664b2bb5",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-1dbbeef4ab57",
+      "exitCode": 0
+    },
+    {
+      "name": "lookup-ei-mqtt-d8986f1bfc73-receipt-21",
+      "exitCode": 0
+    },
+    {
+      "name": "count-ei_audit_receipts",
+      "exitCode": 0
+    },
+    {
+      "name": "post-review-reuse",
+      "exitCode": 1
+    },
+    {
+      "name": "count-ei_audit_receipts",
+      "exitCode": 0
+    },
+    {
+      "name": "review-events",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-import-11",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-old-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-23",
+      "exitCode": 0
+    },
+    {
+      "name": "gov-crash-concurrent-review",
+      "exitCode": 0
+    },
+    {
+      "name": "gov-crash-concurrent-review",
+      "exitCode": 1
+    },
+    {
+      "name": "latest-receipt",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-old-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-24",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-import-12",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-9597998e5d66",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-8781c8903700",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-3ad986a96bb6",
+      "exitCode": 0
+    },
+    {
+      "name": "concurrent-events",
+      "exitCode": 0
+    },
+    {
+      "name": "review-drain-28",
+      "exitCode": 0
+    },
+    {
+      "name": "persisted-review-archives",
+      "exitCode": 0
+    },
+    {
+      "name": "persisted-binding-archives",
+      "exitCode": 0
+    }
+  ],
+  "rawLogSHA256": {
+    "governance-http-b2b85fbcf833.stdout": "186a0fd800eef629ab280a2b37f1e23eef44638e56fc8eef57b4b5c2218dde10",
+    "review-drain-28.stdout": "1086a2427653539a9d6281a16167fd2f5a57a79773d99dd1ac7af82217d8b192",
+    "outbox-api-start-1.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lookup-ei-mqtt-d8986f1bfc73-receipt-21.stdout": "66b6b8da61d7a8e2d7487960fb2f8fe41cec52293bd2f929e7eca7264c2317ed",
+    "native-api.log": "f5b39d9b2bf4ee1ec50e5d87f07e3c87dc123253199504c9f212e5d3a3836beb",
+    "redis-ready.stderr": "ee68119e8b3e8acf1888345e8ec36711f8f69b3a00a911580f9fb2ac565e0276",
+    "pki-issue-revoked.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "post-review-reuse.stderr": "7a397e2fdc97b45967087a5222bd303b6b96d75f561493c5e3bcabacefa79f58",
+    "governance-import-4.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "consumed-id.stderr": "7a397e2fdc97b45967087a5222bd303b6b96d75f561493c5e3bcabacefa79f58",
+    "governance-http-62ec2a6ca6e0.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "crash-before-reconciliation-commit.stdout": "c9ea64b11f0c8486fcd073cf01983ebbd43ec3f52c545a9387a662f2ad270aee",
+    "pki-issue-redis.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-23.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-16.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-import-7.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "redis-ready.stdout": "9597e5d74f44f182ebb56b65a79c6b1b84829735af1ff583d44c3384d8a0a45e",
+    "governance-import-3.stderr": "d5e8de32acc95bd5568883967701bb873ad23d791cf9cc434e260b8475b00713",
+    "governance-http-f594664b2bb5.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-revoked.stdout": "96cd092e3bfc28701f82e222e11e56fe72e5bda0b15c72a51abfac6afa304d89",
+    "governance-import-3.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-import-7.stdout": "6bf1aa27f8ba5f91b9fed04d52079870260e8c8f3aee033eca8470d5cdc95b1f",
+    "governance-import-10.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-62ec2a6ca6e0.stdout": "186a0fd800eef629ab280a2b37f1e23eef44638e56fc8eef57b4b5c2218dde10",
+    "pg-file-ca.crl.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-start.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gov-crash-concurrent-review.stderr": "7a397e2fdc97b45967087a5222bd303b6b96d75f561493c5e3bcabacefa79f58",
+    "latest-receipt.stdout": "cbfe7c877c5dbab0f23ae10d0b8523d0d99b396ab8e6ebc15b4c0dda68f0adf6",
+    "outbox-api-start-24.stdout": "7b3808b2a8fa4c2253a1513167f59f3a681ec4b2f873da4d253d9476028b5847",
+    "governance-http-70284325ab0e.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "latest-receipt.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "required-extension-version.stdout": "2b11caf1ebbe574df37242c847900173c086e0155acd6f1547d12071b8e7808a",
+    "pg-file-ca.crt.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-23.stdout": "98411cbdb3b3a696334450c89afd00b34e0b19e58b039da3f6e7cc30ea1eea0f",
+    "postgres-role.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-52cf8d6d972a.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-import-10.stdout": "6bf1aa27f8ba5f91b9fed04d52079870260e8c8f3aee033eca8470d5cdc95b1f",
+    "missing-operation.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "persisted-binding-archives.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-import-9.stdout": "6bf1aa27f8ba5f91b9fed04d52079870260e8c8f3aee033eca8470d5cdc95b1f",
+    "native-image-inspect.stdout": "338f28c59f2a609b62af79b2fe22dfd08f6d72f6fe72a2b71418e6a91f894885",
+    "governance-http-1dbbeef4ab57.stdout": "186a0fd800eef629ab280a2b37f1e23eef44638e56fc8eef57b4b5c2218dde10",
+    "governance-http-33a437b38c4a.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-3.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-import-5.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "create-reviewer-test-key.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-probe.stdout": "c9d81907611cf2a95fe9c2589d6ada301a13faca24a9323acb41fb17cee98a14",
+    "governance-http-1b18c2ab8b81.stdout": "186a0fd800eef629ab280a2b37f1e23eef44638e56fc8eef57b4b5c2218dde10",
+    "redis-start.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-import-6.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-server.crt.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-import-12.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "redis.log": "dc0730da8dc5ffb835d79f1b3ad90ae07668bf04bf61987599450cd0d66220f5",
+    "pki-revoke-revoked.stdout": "22e5fbd6be9a6f3c3f5010920c51b442d549d85b1d1f1060090d8c13dca9f23f",
+    "pg-file-server.key.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-9597998e5d66.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-intruder.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "export-authority-test-public.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-05f2ef91fdbd.stdout": "186a0fd800eef629ab280a2b37f1e23eef44638e56fc8eef57b4b5c2218dde10",
+    "export-authority-test-public.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "create-denied-schema.stdout": "691e4b64d448c6cffd680247056c2f445e4fbf2dcbc9be821934064e906d1ce7",
+    "seed-admin-disabled.stdout": "2ed27c1421e6928dbe13dbfdb5c59e1045b30341fe7ebe05700006bc5ac572c0",
+    "outbox-api-start-2.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "post-review-reuse.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-cache.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-15.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "migration-denied.stdout": "d662d55bf4f5fc3c8ebddde3445d93474a27f256a461cb8c367a7e3204819764",
+    "review-count.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "review-events.stdout": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "required-extension-version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-database.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "broker.log": "21120079d4748cd4f9a327c56f4dd0bdfbb4b9fe8d95f91611101dfc024d6f00",
+    "postgres-start.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-1598717391dc.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-051159b02a78.stderr": "0ab917436c2ad19beb7fd1a422400fe5b2860ee7083ed5f0dde02976b725f9b4",
+    "crash-after-reconciliation-commit.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-3ad986a96bb6.stdout": "aa1c8f5634f568ec8e4d4c4baed2f9e39f5808a85b4449fe2e46c7e54e18f4e3",
+    "postgres-initdb.stdout": "d063485218f9557f7919cfaaaee0f16806ebdd19814325e7a0d1942447ff845a",
+    "pg-file-openssl.cnf.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-init-init.stdout": "4a0ffa3361436a3973b81e8b4f602a1d9f5b4ec40b008acc85bc3970c9f6c7cc",
+    "governance-import-1.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-9d7a3c2147d6.stdout": "a0bdd70c4bc019c671a9f16c833b305b30b797ae253d4990c6c0407fb8f47a85",
+    "governance-http-051159b02a78.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "create-authority-test-key.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-import-6.stdout": "43675c6c80fe219c098102bea7b9855fa9074ac3a5882481f2683c481beb896d",
+    "unknown-operation.stderr": "7a397e2fdc97b45967087a5222bd303b6b96d75f561493c5e3bcabacefa79f58",
+    "crash-before-reconciliation-commit.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-role.stdout": "19fe28eff61cdf76665a6150a5ac36e4df175fef2e4679f03b08878f6d8c93d5",
+    "pg-file-pg_hba.conf.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-8781c8903700.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "persisted-review-archives.stdout": "75b9233a67af66350eaa15a31676357f19beddfe91928c56a4c2373f11373ffe",
+    "disable-default-seed-admin.stdout": "f6657a32f2006e23f508c8f6a079ff930462fe497f786b05d96611c0e573f0f6",
+    "governance-http-70284325ab0e.stdout": "186a0fd800eef629ab280a2b37f1e23eef44638e56fc8eef57b4b5c2218dde10",
+    "seed-admin-disabled.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-18.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "provision-required-trigram-extension.stdout": "a61b04e63cc9b9d6e42c085b9ae0f9c64878921ba41e60b4cdf4656345f593e6",
+    "outbox-api-start-18.stdout": "3bce6a66466ea21ba5beb3affd616cb7cf069e6e56402062cdf1a34c53a6b5ed",
+    "migration-ledger.stdout": "ab14217bbb62d16c98155910c6161f716c7a513c1a1bb6074ba2f8e3c679ae8b",
+    "pki-issue-database.stdout": "a71741f9cd4f0bf00ae8aba68cba3015d79037d3a6ed22a3b8560e210d14a619",
+    "review-events.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wrong-pki-issue-wrong-ca.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-image-inspect.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-server.log": "cbfc2804f71f5f43ba72b79b35903674ca0c0545e4dc03ce0fc7fbe0bed1f760",
+    "governance-http-b2b85fbcf833.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-server.key.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-api.stdout": "bb03a4fe7dd6a97b44fdc4bbe7a0f91366d9d94604c03fafb0ecc92e75e14868",
+    "prepare-pg-data.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-1.stdout": "11acdcdfeb446c4e03e47b853a7e761e49051afb67ab6f94cac99e5c8e5be1dd",
+    "governance-import-2.stderr": "327a36b43e8f33eec97a2e1db53e6e72db8df6e59d982eddeb6f04944b1cee41",
+    "pki-init-init.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-import-12.stdout": "8cc6d8864a93515825ec4ebd851bafe3a94f663b19c636d87ee4c4607edccc76",
+    "unknown-operation.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-import-5.stderr": "327a36b43e8f33eec97a2e1db53e6e72db8df6e59d982eddeb6f04944b1cee41",
+    "missing-operation.stderr": "7a397e2fdc97b45967087a5222bd303b6b96d75f561493c5e3bcabacefa79f58",
+    "pg-file-postgresql.conf.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-postgresql.conf.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wrong-pki-init-init.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-pg_hba.conf.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-import-11.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-database.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "route-substitution.stderr": "7a397e2fdc97b45967087a5222bd303b6b96d75f561493c5e3bcabacefa79f58",
+    "probe-image-inspect.stdout": "4ae23a5521f1a1a7182642db721acc16cecec0663e74c9a5d7555003a20259af",
+    "postgres-image-inspect.stdout": "07f72f15111bf3132db17f1ec09ebf459345a4a9e27304e78782b4c404bdc86b",
+    "migration-denied.stderr": "8060e99e9ef60960ee717539a33023626bb4350823d5c5a15af0411b0851ee24",
+    "reload-hba.stdout": "efbfa77c2925165310c451855c3e9ae53978fa583cc796867cd78c89d2823da5",
+    "postgres-initdb.stderr": "08400ec906a9477c0805f8e28437b5cdd9ad0bee8a33b00ee203b2360ca0ce6b",
+    "gov-crash-review-precommit.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-ca.crl.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-eae1a3dfc717.stderr": "0ab917436c2ad19beb7fd1a422400fe5b2860ee7083ed5f0dde02976b725f9b4",
+    "governance-http-f594664b2bb5.stdout": "a0bdd70c4bc019c671a9f16c833b305b30b797ae253d4990c6c0407fb8f47a85",
+    "prepare-pg-runtime.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "migrate-application.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-redis.stdout": "fc2a0c759576c42b908a18a0d74d0e40ba675d9c8ed36c256057eb610dca141b",
+    "governance-http-eae1a3dfc717.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "review-drain-28.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-c051e759fe1e.stdout": "92d7cacb1b1cda229931f8695bd53053e13827b500e20b224e9a16bbc00edb1d",
+    "count-ei_audit_receipts.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "count-ei_audit_receipts.stdout": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "governance-import-2.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-database.stdout": "691e4b64d448c6cffd680247056c2f445e4fbf2dcbc9be821934064e906d1ce7",
+    "create-denied-schema.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lookup-ei-mqtt-d8986f1bfc73-receipt-21.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-1598717391dc.stdout": "a8c2ad5bb0e1985929453f493ac7f1ff41d61d031549dd11bcafcdbc8da90482",
+    "outbox-api-start-3.stdout": "2e7fa957cc8305d6be3bab4c214bf83b9aa1a2d109e8534477e546029d1dc02f",
+    "governance-http-05f2ef91fdbd.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "migrate-application.stdout": "ec04f422c4ff675d9ba02de419157b06b0fcf5497c9ef05fcccf1597d9ae3822",
+    "network-create.stdout": "a6340b07cd29cc26bd7f8e45865c9ff4b118a46ce0323844873e9197060c6c57",
+    "outbox-api-start-16.stdout": "5a6c50801e447992aedf17e060edce2c98e83a8517836e28564267872fc01f96",
+    "consumed-id.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-c051e759fe1e.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-import-8.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-24.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "prepare-pg-runtime.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "export-reviewer-test-public.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-import-11.stdout": "8cc6d8864a93515825ec4ebd851bafe3a94f663b19c636d87ee4c4607edccc76",
+    "prepare-pg-data.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-9d7a3c2147d6.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "durability-marker-commit.stdout": "eb3311c0cbc42f7b8476f60032ae6e8f71b1bb33e5d448eaa0c79fb8d41dfd41",
+    "outbox-api-start-13.stdout": "e3cb37318d18b9ee7cff85e66aa8baa6bbda50fe07cb19063e4106606c2baa98",
+    "export-reviewer-test-public.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "disable-default-seed-admin.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "persisted-review-archives.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-container.stdout": "0be07507160dd2ae5d908230edecbf171c688aa8de6d5c445d6561bbb77ec90d",
+    "concurrent-events.stdout": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "governance-http-33a437b38c4a.stdout": "98092d8bd73580250c0429191cb3f633445b371a0c062e127185477d258e26e7",
+    "redis-start.stdout": "01530b4c69e0a06500b270912f22e1a58328eccfd8ebf4b4e806f51c4291be74",
+    "create-authority-test-key.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-1b18c2ab8b81.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "migration-ledger.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-api.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-import-8.stderr": "7edc4df1f14e1f74a13ac1f27e93e98e08875654df624ef11e3acafc8992b9d0",
+    "persisted-binding-archives.stdout": "4e809bc7d4c00534f626998220cd22ba27c0c723143ef2796a7f582fe3f47419",
+    "outbox-old-api-stop.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-server.crt.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "review-count.stdout": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "pki-issue-intruder.stdout": "f17fe6c5553abe47e920c78c7ebfd8c927c7f8bd74efafbda08193595565175c",
+    "route-substitution.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "durability-marker-commit.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-9597998e5d66.stdout": "2e97fb8170cbbd8f75c49df9662757e4404fb16cab13ef240715b1ac2a1ba397",
+    "probe-image-inspect.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-image-inspect.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-1dbbeef4ab57.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-13.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-8781c8903700.stdout": "aa1c8f5634f568ec8e4d4c4baed2f9e39f5808a85b4449fe2e46c7e54e18f4e3",
+    "pg-file-openssl.cnf.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-3ad986a96bb6.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-2.stdout": "db64339dc6563e308b3e3e3cb7fa20e32f8c8f7b72a641f719dd798fa6ba5dd0",
+    "create-reviewer-test-key.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-container.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wrong-pki-issue-wrong-ca.stdout": "a02d9e84ef4e65924b6946098339d12332883990942ed8efbb409200bdff5a65",
+    "reload-hba.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wrong-pki-init-init.stdout": "a68c29f6d4c59acd5398759c5d6c8c7b87ad6006e04508ba80ee28e245203530",
+    "provision-required-trigram-extension.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-cache.stdout": "3af94ccaed1da34899c92cae22f572764d6c62b468113990eaca691b129250ab",
+    "gov-crash-review-precommit.stderr": "7a397e2fdc97b45967087a5222bd303b6b96d75f561493c5e3bcabacefa79f58",
+    "governance-import-4.stderr": "87edf94752aca5d28a4c2e416aef43e00790ecb7bc7d47b0ce4ba54ae68bb943",
+    "crash-after-reconciliation-commit.stdout": "8c5ec06633fa342db158df13e7a632a65407c8f1ace6e8ad7724601df6fec06d",
+    "pki-revoke-revoked.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-52cf8d6d972a.stdout": "8feca3d5828d9f5c685e01bccbcd3baed024c4dc24d90b9c696d71c20a857d62",
+    "pg-file-ca.crt.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-15.stdout": "637c5c949f0a531018c19dbb7064e77873e23a60b348f4a011d8b07efb234f09",
+    "governance-import-9.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "concurrent-events.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-import-1.stderr": "0c3d56d4c04cc45a1eb93daddb2d5ac5a72d9693ffedd1f2f33184908fe362e9",
+    "network-create.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-old-api-stop.stdout": "74f58fd66e6d10bb204772993b1afafc77910a5417d334e1e881b5cefeeae07f",
+    "gov-crash-concurrent-review.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-probe.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "sourceSHA256": "56caa29ac9c3695d6c3287551e750c150d4375641804e9d39d2dce26904092d1",
+  "machinesCommit": "3225bea86f93de7b06b77cf52604f844c3bdec93",
+  "machinesModuleSHA256": {
+    "coverage.py": "18c97b11d3944364ad4ef578a60d9b88b84b6a9d33f93cc7d596d3c878a99451",
+    "mqtt_telemetry.py": "412e09ca595d41a133ea7c5f908c173d1ac37f2c9070cbff49d75f4da8824ff0"
+  },
+  "vulnerabilityScan": "NOT_PERFORMED_BY_SERVICE_FIXTURE",
+  "physicalRadioQualified": false,
+  "sourceIngressQualified": false,
+  "independentBacnetReadbackQualified": false,
+  "domainAdmission": false,
+  "productionSecurityQualified": false,
+  "baseHarnessSHA256": "2c783e30645f294b384b415323f2df85918cfdbc435444410cc0c32e69b76f80",
+  "mqttRuntimeStarted": false,
+  "postgresImage": "docker.io/library/postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325",
+  "redisImage": "redis@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+  "redisRuntimeTested": true,
+  "chirpstackServerStarted": false,
+  "chirpstackPostgresCompatibilityQualified": false,
+  "postgresPersistenceQualified": false,
+  "heldReasons": [
+    "Business-operation/audit transaction coupling, streaming completion, host-loss and production qualification remain separate."
+  ],
+  "nativeCandidate": "sha256:c9dd41400faa2f0fd6794362ebc26fcf79fd245eaeb1bcf39c4947c0a0cf88ce",
+  "nativeHarnessSHA256": "da3d292b4d11040f8eddd5073fef6efa7f66b34fd0ac4107ecabd14d4af207e3",
+  "stockChirpstackServerStarted": false,
+  "fullChirpstackServerQualified": false,
+  "apiOnlyCandidateStarted": true,
+  "nativeTransportChecks": [],
+  "mosquittoFindingsDisposition": "OPEN_UNCHANGED",
+  "V003Reopened": false,
+  "auditHarnessSHA256": "6de18feb19c26c138a26d6e78a119c87cf75650ce70d5d3c44a601f0cf6e138a",
+  "applicationChecks": [
+    {
+      "name": "APP_MIGRATION_PERMISSION_FAILURE_PROPAGATED",
+      "result": "PASS",
+      "details": {
+        "diagnostic": "Error: permission denied for schema public\n"
+      }
+    },
+    {
+      "name": "APP_REQUIRED_EXTENSION_PROVISIONED",
+      "result": "PASS",
+      "details": {
+        "observed": "pg_trgm|1.6"
+      }
+    },
+    {
+      "name": "APP_REAL_MIGRATIONS_SUCCEEDED",
+      "result": "PASS",
+      "details": {
+        "observed": "nection pool\n\u001b[2m2026-12-20T17:35:29.502845Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Using Verified connection recycling method (SELECT 1 validation query)\n\u001b[2m2026-12-20T17:35:29.502890Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Applying schema migrations\n\u001b[2m2026-12-20T17:35:29.623296Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Setting up Redis client\n\u001b[2m2026-12-20T17:35:29.635094Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::energy_secure\u001b[0m\u001b[2m:\u001b[0m Redis mutual TLS connected \u001b[3mprotocol\u001b[0m\u001b[2m=\u001b[0mSome(TLSv1_3) \u001b[3mcipher\u001b[0m\u001b[2m=\u001b[0mSome(TLS13_AES_256_GCM_SHA384)\n\u001b[2m2026-12-20T17:35:29.636545Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Setting Redis prefix \u001b[3mprefix\u001b[0m\u001b[2m=\u001b[0mei-mqtt-d8986f1bfc73:audit:\nEI_MIGRATIONS_REDIS_READY\n\u001b[2m2026-12-20T17:35:29.636565Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Setting up PostgreSQL connection pool\n\u001b[2m2026-12-20T17:35:29.636573Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Using Verified connection recycling method (SELECT 1 validation query)\nEI_POSTGRES_CONNECTOR_PASS 1|TLSv1.3|TLS_AES_256_GCM_SHA384|/CN=probe/O=RealityEngine\n"
+      }
+    },
+    {
+      "name": "APP_SEED_ADMIN_DISABLED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "APP_COMPLETE_MIGRATION_LEDGER_MATCHES_SOURCE",
+      "result": "PASS",
+      "details": {
+        "actual": [
+          "00000000000000",
+          "20220426153628",
+          "20220428071028",
+          "20220511084032",
+          "20220614130020",
+          "20221102090533",
+          "20230103201442",
+          "20230112130153",
+          "20230206135050",
+          "20230213103316",
+          "20230216091535",
+          "20230925105457",
+          "20231019142614",
+          "20231122120700",
+          "20240207083424",
+          "20240326134652",
+          "20240430103242",
+          "20240613122655",
+          "20240916123034",
+          "20241112135745",
+          "20250113152218",
+          "20250121093745",
+          "20250605100843",
+          "20250804085822",
+          "20251001085546",
+          "202511111404590000",
+          "202512101058490000",
+          "202602181001240000",
+          "202605201051510000",
+          "202606150939590000",
+          "202606151411140000"
+        ],
+        "expected": [
+          "00000000000000",
+          "20220426153628",
+          "20220428071028",
+          "20220511084032",
+          "20220614130020",
+          "20221102090533",
+          "20230103201442",
+          "20230112130153",
+          "20230206135050",
+          "20230213103316",
+          "20230216091535",
+          "20230925105457",
+          "20231019142614",
+          "20231122120700",
+          "20240207083424",
+          "20240326134652",
+          "20240430103242",
+          "20240613122655",
+          "20240916123034",
+          "20241112135745",
+          "20250113152218",
+          "20250121093745",
+          "20250605100843",
+          "20250804085822",
+          "20251001085546",
+          "202511111404590000",
+          "202512101058490000",
+          "202602181001240000",
+          "202605201051510000",
+          "202606150939590000",
+          "202606151411140000"
+        ]
+      }
+    }
+  ],
+  "durabilityBoundary": "Acknowledged Redis stream entries and committed PostgreSQL data across SIGKILL/container restart on one hosted filesystem. No power-loss, host-loss, replication or cross-database atomicity claim.",
+  "auditResponseAtomicityQualified": false,
+  "auditDeliveryLimit": "PostgreSQL intent precedes handler invocation; response-header receipt precedes response release. Idempotent Redis audit replay only. Unresolved intents need reconciliation. No business-transaction/audit atomicity, streaming completion or host-loss guarantee.",
+  "outboxHarnessSHA256": "d49e180431ba5bd4cf045ed87789d63a6b314a2e4cac4215ccdb28434adcfd59",
+  "outboxChecks": [],
+  "finalRecords": null,
+  "governanceHarnessSHA256": "597f3969af862c4a2ef76ed3a206bc29634faac8303d579522e8dcdaadc9f082",
+  "governanceChecks": [
+    {
+      "name": "GOV_UNREGISTERED_ID_NO_RECEIPT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_MISSING_ID_NO_RECEIPT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_EXPORT_ORIGINAL_INTENT_UNCHANGED_invalid-command",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_COMMAND_DIGEST_SUBSTITUTION_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_EXPORT_ORIGINAL_INTENT_UNCHANGED_wrong-client",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_OTHER_CLIENT_BINDING_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_EXPORT_ORIGINAL_INTENT_UNCHANGED_untrusted-signature",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_TAMPERED_AUTHORITY_SIGNATURE_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_EXPORT_ORIGINAL_INTENT_UNCHANGED_expired-registration",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_EXPIRED_REGISTRATION_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_EXPORT_ORIGINAL_INTENT_UNCHANGED_false-grant",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_REGISTRATION_CANNOT_GRANT_AUTHORITY",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_EXPORT_ORIGINAL_INTENT_UNCHANGED_route-bound",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_REGISTER_route-bound",
+      "result": "PASS",
+      "details": {
+        "diagnostic": ""
+      }
+    },
+    {
+      "name": "GOV_ROUTE_SUBSTITUTION_NO_RECEIPT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_EXPORT_ORIGINAL_INTENT_UNCHANGED_review-precommit",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_REGISTER_review-precommit",
+      "result": "PASS",
+      "details": {
+        "diagnostic": ""
+      }
+    },
+    {
+      "name": "GOV_ORIGINAL_HANDLER_CRASH_review-precommit",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_UNRESOLVED_BINDING_review-precommit",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_LOST_RESPONSE_OPERATION_LOOKUP",
+      "result": "PASS",
+      "details": {
+        "mapping": {
+          "status": 200,
+          "body": {
+            "binding": {
+              "actionId": "energy-infrastructure.REF01.storage.dispatch",
+              "authorityId": "14a30080-f7ef-4e0e-85aa-c2c879ad083e",
+              "bindingPurpose": "AUDIT_CORRELATION_ONLY",
+              "clientCertificateSHA256": "bfb6acd65c2835c0764de6fed53b7e32217305dc17b5335b91c0e692ef6ff1bf",
+              "commandEnvelopeCanonical": "{\"command\":{\"expectedStateSHA256\":\"9666ffcd75ab61dd7607efff279cdbd5d2129aee8f12c23ad353bec5b459d0d2\",\"id\":\"review-precommit\",\"storagePowerKw\":1.0},\"plantBindingSHA256\":\"7b83dc6b68abd20bbe4aca7b4063e6ed739f6b8d83f61991a2203c4043d29663\"}",
+              "commandSHA256": "9273bc025583701f777296e8d81efafb7aae82a5408b849316ab4dc97f7f60b9",
+              "enrollmentId": "13043976-cb8c-46a4-ad62-987373fb97bd",
+              "expectedStateSHA256": "9666ffcd75ab61dd7607efff279cdbd5d2129aee8f12c23ad353bec5b459d0d2",
+              "expiresAtMs": 1797788732999,
+              "issuedAtMs": 1797788132999,
+              "kind": "EI_GOVERNED_AUDIT_BINDING",
+              "method": "Settings",
+              "operationId": "review-precommit",
+              "operationalAuthorizationIssued": false,
+              "plantBindingSHA256": "7b83dc6b68abd20bbe4aca7b4063e6ed739f6b8d83f61991a2203c4043d29663",
+              "scope": "ei-mqtt-d8986f1bfc73:audit:",
+              "service": "api.InternalService",
+              "signerPrincipal": "authority@fixture.invalid",
+              "sourceId": "energy-infrastructure.REF01.observation.3cb3e856ddaf",
+              "writerScopeSHA256": "3cb3e856ddaf5e3ff6a54da1be67f3b8a93fe08b7a76be369adff9234d651bd3"
+            },
+            "controlAction": "DENY",
+            "operationId": "review-precommit",
+            "operationalAuthorizationIssued": false,
+            "receiptId": "57b76849-e111-48ca-98b0-b4a86f1ea7f9",
+            "registrationEnvelope": {
+              "policySHA256": "3f3844eede73b9dbb1d9a8fbd2152fcdf9bfe37f20250a323947553686ed9930",
+              "publicKeyPEM": "-----BEGIN PUBLIC KEY-----\nMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAExXea34MI+BBqpxmslQT3GVqGglVjWTAs\nEYucx7/7TOLGqylaHd0Ry+6wfOoWxAklwGVjK4SXOLfYomh7RyIAbTBFpIGcGcVu\nGeImtetml8GX2adItRGMa/2ZGagCcHVi\n-----END PUBLIC KEY-----\n",
+              "publicKeySHA256": "1d20a43d63201e8b4816561d274c5aa0ac804a6d174b8180046b7ab4cf8937ce",
+              "signedEnvelope": {
+                "body": {
+                  "actionId": "energy-infrastructure.REF01.storage.dispatch",
+                  "authorityId": "14a30080-f7ef-4e0e-85aa-c2c879ad083e",
+                  "bindingPurpose": "AUDIT_CORRELATION_ONLY",
+                  "clientCertificateSHA256": "bfb6acd65c2835c0764de6fed53b7e32217305dc17b5335b91c0e692ef6ff1bf",
+                  "commandEnvelopeCanonical": "{\"command\":{\"expectedStateSHA256\":\"9666ffcd75ab61dd7607efff279cdbd5d2129aee8f12c23ad353bec5b459d0d2\",\"id\":\"review-precommit\",\"storagePowerKw\":1.0},\"plantBindingSHA256\":\"7b83dc6b68abd20bbe4aca7b4063e6ed739f6b8d83f61991a2203c4043d29663\"}",
+                  "commandSHA256": "9273bc025583701f777296e8d81efafb7aae82a5408b849316ab4dc97f7f60b9",
+                  "enrollmentId": "13043976-cb8c-46a4-ad62-987373fb97bd",
+                  "expectedStateSHA256": "9666ffcd75ab61dd7607efff279cdbd5d2129aee8f12c23ad353bec5b459d0d2",
+                  "expiresAtMs": 1797788732999,
+                  "issuedAtMs": 1797788132999,
+                  "kind": "EI_GOVERNED_AUDIT_BINDING",
+                  "method": "Settings",
+                  "operationId": "review-precommit",
+                  "operationalAuthorizationIssued": false,
+                  "plantBindingSHA256": "7b83dc6b68abd20bbe4aca7b4063e6ed739f6b8d83f61991a2203c4043d29663",
+                  "scope": "ei-mqtt-d8986f1bfc73:audit:",
+                  "service": "api.InternalService",
+                  "signerPrincipal": "authority@fixture.invalid",
+                  "sourceId": "energy-infrastructure.REF01.observation.3cb3e856ddaf",
+                  "writerScopeSHA256": "3cb3e856ddaf5e3ff6a54da1be67f3b8a93fe08b7a76be369adff9234d651bd3"
+                },
+                "signatureBase64": "MGQCMAMa/VilU9PxXTkCU3IoJREsFa2CliOBHJEmn0XPchBrTx5ASTjYQ98n6Vci5hnF+wIwUkNHpLWjf8/H0OKE1UJGLj7QA4xFk2SQp59Avs3LjbkIwmO9B3D3HzArQNnjU+qP"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GOV_CONSUMED_ID_REFUSED_WITHOUT_REPLAY",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_ASSESSMENT_REQUIRES_EXTERNAL_EVIDENCE",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_MISSING_REVOCATION_ATTESTATION_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_EXACT_EVIDENCE_IMPORTED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_PROPOSAL_CAPTURED",
+      "result": "PASS",
+      "details": {
+        "proposal": {
+          "status": 200,
+          "body": {
+            "proposal": {
+              "bindingSHA256": "49d7fd04eceb4e6c3881a5f0b3a7c0a4e7c59a643a147c22bcba7ddf50d6ee53",
+              "clientCertificateSHA256": "bfb6acd65c2835c0764de6fed53b7e32217305dc17b5335b91c0e692ef6ff1bf",
+              "controlAction": "DENY",
+              "decision": "RECORD_HOLD_WITHOUT_REPLAY",
+              "evidenceSHA256": "d8a339b7f6eed1a636bbad38abc7aaef51515d4cde4df09b9f6dbc206517bbe3",
+              "expiresAtMs": 1797788436890,
+              "issuedAtMs": 1797788136890,
+              "kind": "EI_AUDIT_RECONCILIATION_PROPOSAL",
+              "operationId": "review-precommit",
+              "operationalAuthorizationIssued": false,
+              "proposalId": "49d16589-05b1-48ee-bb32-787eec42e860",
+              "receiptId": "57b76849-e111-48ca-98b0-b4a86f1ea7f9",
+              "receiptState": "INTENT",
+              "scope": "ei-mqtt-d8986f1bfc73:audit:"
+            },
+            "proposalSHA256": "2750d8cc1718556c60e0f54bfc53f1897c5198625718d8c620999ac42ff2c7e8"
+          }
+        }
+      }
+    },
+    {
+      "name": "GOV_REFRESHED_EVIDENCE_APPENDED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_STALE_CAPTURED_PROPOSAL_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_REVIEW_SIGNATURE_TAMPER_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_AUTHORITY_CANNOT_REVIEW",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_EXPIRED_REVIEW_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_PROPOSAL_SUBSTITUTION_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_BARRIER_BEFORE_RECONCILIATION_COMMIT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_ATOMIC_BEFORE_RECONCILIATION_COMMIT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_BARRIER_AFTER_RECONCILIATION_COMMIT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_ATOMIC_AFTER_RECONCILIATION_COMMIT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_IDENTICAL_REVIEW_RECEIPT_AFTER_LOST_RESPONSE",
+      "result": "PASS",
+      "details": {
+        "result": {
+          "status": 200,
+          "body": {
+            "ackWritten": false,
+            "auditReconciliationComplete": true,
+            "commandRetried": false,
+            "competenceStatement": "Synthetic software-workflow test role; no human engineering qualification claimed.",
+            "conflictStatement": "Generated fixture roles, not organizational independence or owner acceptance.",
+            "controlAction": "DENY",
+            "decisionId": "a335dbb5-cbcb-4eb1-8467-9bbf5d7e0f89",
+            "decisionSHA256": "033a82c47bed4d57c4cb5c160e9cdd3c290689fb1482ea26d1f88af4fd36f2ca",
+            "disposition": "AUDIT_REVIEWED_OPERATION_HELD",
+            "evidenceBasis": "AUTHORITY_SIGNED_EXTERNAL_ATTESTATION_NOT_NATIVE_REOBSERVATION",
+            "kind": "EI_ACCOUNTABLE_AUDIT_RECONCILIATION",
+            "operationId": "review-precommit",
+            "operationalAuthorizationIssued": false,
+            "permissionRestored": false,
+            "proposalSHA256": "ae0a5568f3f95fceabe166f82cfcd7e2dfc59c82c3959316ce4d7d8c79c0d6dc",
+            "rationale": "Fixture review of exactly pinned external authority/source/readback attestations; underlying operation remains blocked.",
+            "receiptId": "57b76849-e111-48ca-98b0-b4a86f1ea7f9",
+            "reviewerKeySHA256": "d1cfdc9ff4b1dcd692c8fb130d2a74e7a862f2b85df5e1bded727f36d3b21c50",
+            "reviewerPolicySHA256": "3f3844eede73b9dbb1d9a8fbd2152fcdf9bfe37f20250a323947553686ed9930",
+            "reviewerPrincipal": "reviewer@fixture.invalid",
+            "underlyingOperationOutcome": "UNRESOLVED_NOT_INFERRED"
+          }
+        }
+      }
+    },
+    {
+      "name": "GOV_CONFLICTING_REVIEW_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_AUDIT_REVIEW_COMPLETE_OPERATION_STILL_HELD",
+      "result": "PASS",
+      "details": {
+        "lookup": {
+          "status": 200,
+          "body": {
+            "auditReconciliation": {
+              "ackWritten": false,
+              "auditReconciliationComplete": true,
+              "commandRetried": false,
+              "competenceStatement": "Synthetic software-workflow test role; no human engineering qualification claimed.",
+              "conflictStatement": "Generated fixture roles, not organizational independence or owner acceptance.",
+              "controlAction": "DENY",
+              "decisionId": "a335dbb5-cbcb-4eb1-8467-9bbf5d7e0f89",
+              "decisionSHA256": "033a82c47bed4d57c4cb5c160e9cdd3c290689fb1482ea26d1f88af4fd36f2ca",
+              "disposition": "AUDIT_REVIEWED_OPERATION_HELD",
+              "evidenceBasis": "AUTHORITY_SIGNED_EXTERNAL_ATTESTATION_NOT_NATIVE_REOBSERVATION",
+              "kind": "EI_ACCOUNTABLE_AUDIT_RECONCILIATION",
+              "operationId": "review-precommit",
+              "operationalAuthorizationIssued": false,
+              "permissionRestored": false,
+              "proposalSHA256": "ae0a5568f3f95fceabe166f82cfcd7e2dfc59c82c3959316ce4d7d8c79c0d6dc",
+              "rationale": "Fixture review of exactly pinned external authority/source/readback attestations; underlying operation remains blocked.",
+              "receiptId": "57b76849-e111-48ca-98b0-b4a86f1ea7f9",
+              "reviewerKeySHA256": "d1cfdc9ff4b1dcd692c8fb130d2a74e7a862f2b85df5e1bded727f36d3b21c50",
+              "reviewerPolicySHA256": "3f3844eede73b9dbb1d9a8fbd2152fcdf9bfe37f20250a323947553686ed9930",
+              "reviewerPrincipal": "reviewer@fixture.invalid",
+              "underlyingOperationOutcome": "UNRESOLVED_NOT_INFERRED"
+            },
+            "delivery": "PENDING",
+            "deliveryEvidence": "CONFIRMED_MARK_NOT_CURRENT_REDIS_LIVENESS",
+            "events": [
+              {
+                "phase": "INTENT",
+                "redisStreamID": null,
+                "sequence": 1,
+                "sha256": "4126e9a6443cdd1416c4de5d64c3c02d1e9b41103aecb2e6e0a305cae9f7ed6f"
+              },
+              {
+                "phase": "RECONCILIATION",
+                "redisStreamID": null,
+                "sequence": 3,
+                "sha256": "7eafd9b3300308d1087de11843b0d474c07ede9f86d1a6046b5817912709e9ad"
+              }
+            ],
+            "governedBinding": {
+              "bindingSHA256": "49d7fd04eceb4e6c3881a5f0b3a7c0a4e7c59a643a147c22bcba7ddf50d6ee53",
+              "operationId": "review-precommit"
+            },
+            "method": "Settings",
+            "operationReplayAuthorized": false,
+            "receipt": "57b76849-e111-48ca-98b0-b4a86f1ea7f9",
+            "recordedAtDatabaseClock": "2026-12-20 17:35:34.665984+00",
+            "requiresOperationalReconciliation": true,
+            "requiresReconciliation": false,
+            "responseScope": "HEADERS_ONLY",
+            "service": "api.InternalService",
+            "state": "INTENT"
+          }
+        }
+      }
+    },
+    {
+      "name": "GOV_REVIEW_DOES_NOT_REUSE_OLD_OPERATION",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_RECONCILIATION_EVENT_ONCE",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_EXPORT_ORIGINAL_INTENT_UNCHANGED_concurrent-review",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_REGISTER_concurrent-review",
+      "result": "PASS",
+      "details": {
+        "diagnostic": ""
+      }
+    },
+    {
+      "name": "GOV_ORIGINAL_HANDLER_CRASH_concurrent-review",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_UNRESOLVED_BINDING_concurrent-review",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_CONCURRENT_EVIDENCE_IMPORTED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_CONCURRENT_DUPLICATE_IDENTICAL_RECEIPTS",
+      "result": "PASS",
+      "details": {
+        "receipts": [
+          {
+            "status": 200,
+            "body": {
+              "ackWritten": false,
+              "auditReconciliationComplete": true,
+              "commandRetried": false,
+              "competenceStatement": "Synthetic software-workflow test role; no human engineering qualification claimed.",
+              "conflictStatement": "Generated fixture roles, not organizational independence or owner acceptance.",
+              "controlAction": "DENY",
+              "decisionId": "3db3c1c6-0fc7-482a-a2ff-7ff7c1d2b535",
+              "decisionSHA256": "b8edc3933df1bfeb05b58a4457e991c8788532cfa13d020d9c53428b710d5a3a",
+              "disposition": "AUDIT_REVIEWED_OPERATION_HELD",
+              "evidenceBasis": "AUTHORITY_SIGNED_EXTERNAL_ATTESTATION_NOT_NATIVE_REOBSERVATION",
+              "kind": "EI_ACCOUNTABLE_AUDIT_RECONCILIATION",
+              "operationId": "concurrent-review",
+              "operationalAuthorizationIssued": false,
+              "permissionRestored": false,
+              "proposalSHA256": "25e3acdddfb235bdd0c98f1b914885c5a14af22c252c09178658072574188c00",
+              "rationale": "Fixture review of exactly pinned external authority/source/readback attestations; underlying operation remains blocked.",
+              "receiptId": "26673dd6-9dc0-44c5-9147-110fde01e57a",
+              "reviewerKeySHA256": "d1cfdc9ff4b1dcd692c8fb130d2a74e7a862f2b85df5e1bded727f36d3b21c50",
+              "reviewerPolicySHA256": "3f3844eede73b9dbb1d9a8fbd2152fcdf9bfe37f20250a323947553686ed9930",
+              "reviewerPrincipal": "reviewer@fixture.invalid",
+              "underlyingOperationOutcome": "UNRESOLVED_NOT_INFERRED"
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "ackWritten": false,
+              "auditReconciliationComplete": true,
+              "commandRetried": false,
+              "competenceStatement": "Synthetic software-workflow test role; no human engineering qualification claimed.",
+              "conflictStatement": "Generated fixture roles, not organizational independence or owner acceptance.",
+              "controlAction": "DENY",
+              "decisionId": "3db3c1c6-0fc7-482a-a2ff-7ff7c1d2b535",
+              "decisionSHA256": "b8edc3933df1bfeb05b58a4457e991c8788532cfa13d020d9c53428b710d5a3a",
+              "disposition": "AUDIT_REVIEWED_OPERATION_HELD",
+              "evidenceBasis": "AUTHORITY_SIGNED_EXTERNAL_ATTESTATION_NOT_NATIVE_REOBSERVATION",
+              "kind": "EI_ACCOUNTABLE_AUDIT_RECONCILIATION",
+              "operationId": "concurrent-review",
+              "operationalAuthorizationIssued": false,
+              "permissionRestored": false,
+              "proposalSHA256": "25e3acdddfb235bdd0c98f1b914885c5a14af22c252c09178658072574188c00",
+              "rationale": "Fixture review of exactly pinned external authority/source/readback attestations; underlying operation remains blocked.",
+              "receiptId": "26673dd6-9dc0-44c5-9147-110fde01e57a",
+              "reviewerKeySHA256": "d1cfdc9ff4b1dcd692c8fb130d2a74e7a862f2b85df5e1bded727f36d3b21c50",
+              "reviewerPolicySHA256": "3f3844eede73b9dbb1d9a8fbd2152fcdf9bfe37f20250a323947553686ed9930",
+              "reviewerPrincipal": "reviewer@fixture.invalid",
+              "underlyingOperationOutcome": "UNRESOLVED_NOT_INFERRED"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "GOV_CONCURRENT_DECISION_EVENT_ONCE",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_RECONCILIATION_AUDIT_DELIVERED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_EXTERNAL_INTENTS_ACKS_UNCHANGED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_PERSISTED_SIGNED_DECISIONS_INDEPENDENTLY_VERIFIED",
+      "result": "PASS",
+      "details": null
+    }
+  ],
+  "reviewResult": {
+    "ackWritten": false,
+    "auditReconciliationComplete": true,
+    "commandRetried": false,
+    "competenceStatement": "Synthetic software-workflow test role; no human engineering qualification claimed.",
+    "conflictStatement": "Generated fixture roles, not organizational independence or owner acceptance.",
+    "controlAction": "DENY",
+    "decisionId": "a335dbb5-cbcb-4eb1-8467-9bbf5d7e0f89",
+    "decisionSHA256": "033a82c47bed4d57c4cb5c160e9cdd3c290689fb1482ea26d1f88af4fd36f2ca",
+    "disposition": "AUDIT_REVIEWED_OPERATION_HELD",
+    "evidenceBasis": "AUTHORITY_SIGNED_EXTERNAL_ATTESTATION_NOT_NATIVE_REOBSERVATION",
+    "kind": "EI_ACCOUNTABLE_AUDIT_RECONCILIATION",
+    "operationId": "review-precommit",
+    "operationalAuthorizationIssued": false,
+    "permissionRestored": false,
+    "proposalSHA256": "ae0a5568f3f95fceabe166f82cfcd7e2dfc59c82c3959316ce4d7d8c79c0d6dc",
+    "rationale": "Fixture review of exactly pinned external authority/source/readback attestations; underlying operation remains blocked.",
+    "receiptId": "57b76849-e111-48ca-98b0-b4a86f1ea7f9",
+    "reviewerKeySHA256": "d1cfdc9ff4b1dcd692c8fb130d2a74e7a862f2b85df5e1bded727f36d3b21c50",
+    "reviewerPolicySHA256": "3f3844eede73b9dbb1d9a8fbd2152fcdf9bfe37f20250a323947553686ed9930",
+    "reviewerPrincipal": "reviewer@fixture.invalid",
+    "underlyingOperationOutcome": "UNRESOLVED_NOT_INFERRED"
+  },
+  "persistedReviewArchives": [
+    {
+      "receiptId": "26673dd6-9dc0-44c5-9147-110fde01e57a",
+      "decisionCanonical": "{\"policySHA256\":\"3f3844eede73b9dbb1d9a8fbd2152fcdf9bfe37f20250a323947553686ed9930\",\"publicKeyPEM\":\"-----BEGIN PUBLIC KEY-----\\nMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAElu68Kimr261+ctr2+D3rTAKo57jy8zh+\\nUnOhbNoTe3Hu1LHKSq/QtkwUo5rz+LTa6UQ4SJ5UOwONqCYEMarT8z4XGhCdhZSS\\n2bmQtNIAai1CS7vNOTq457GdgGn1caSz\\n-----END PUBLIC KEY-----\\n\",\"publicKeySHA256\":\"d1cfdc9ff4b1dcd692c8fb130d2a74e7a862f2b85df5e1bded727f36d3b21c50\",\"signedEnvelope\":{\"body\":{\"competenceStatement\":\"Synthetic software-workflow test role; no human engineering qualification claimed.\",\"conflictStatement\":\"Generated fixture roles, not organizational independence or owner acceptance.\",\"decision\":\"RECORD_HOLD_WITHOUT_REPLAY\",\"decisionId\":\"3db3c1c6-0fc7-482a-a2ff-7ff7c1d2b535\",\"expiresAtMs\":1797788387627,\"issuedAtMs\":1797788147627,\"kind\":\"EI_AUDIT_RECONCILIATION_DECISION\",\"operationalAuthorizationIssued\":false,\"proposalSHA256\":\"25e3acdddfb235bdd0c98f1b914885c5a14af22c252c09178658072574188c00\",\"rationale\":\"Fixture review of exactly pinned external authority/source/readback attestations; underlying operation remains blocked.\",\"receiptId\":\"26673dd6-9dc0-44c5-9147-110fde01e57a\",\"scope\":\"ei-mqtt-d8986f1bfc73:audit:\",\"signerPrincipal\":\"reviewer@fixture.invalid\"},\"signatureBase64\":\"MGUCMHwwTgMLJ+EZnx7YCpn8vLz2Q8Tsujc83LyAO4tgMugD6sMmDBFDrlnI1bAiTCtV6QIxAOhpdM3+AGcXWIPgJHz3DzR8A45AViFL2aX90HhnlnsvbwBUv7agEm9ItAWwZq9kXQ==\"}}",
+      "decisionSHA256": "b8edc3933df1bfeb05b58a4457e991c8788532cfa13d020d9c53428b710d5a3a",
+      "resultCanonical": "{\"ackWritten\":false,\"auditReconciliationComplete\":true,\"commandRetried\":false,\"competenceStatement\":\"Synthetic software-workflow test role; no human engineering qualification claimed.\",\"conflictStatement\":\"Generated fixture roles, not organizational independence or owner acceptance.\",\"controlAction\":\"DENY\",\"decisionId\":\"3db3c1c6-0fc7-482a-a2ff-7ff7c1d2b535\",\"decisionSHA256\":\"b8edc3933df1bfeb05b58a4457e991c8788532cfa13d020d9c53428b710d5a3a\",\"disposition\":\"AUDIT_REVIEWED_OPERATION_HELD\",\"evidenceBasis\":\"AUTHORITY_SIGNED_EXTERNAL_ATTESTATION_NOT_NATIVE_REOBSERVATION\",\"kind\":\"EI_ACCOUNTABLE_AUDIT_RECONCILIATION\",\"operationId\":\"concurrent-review\",\"operationalAuthorizationIssued\":false,\"permissionRestored\":false,\"proposalSHA256\":\"25e3acdddfb235bdd0c98f1b914885c5a14af22c252c09178658072574188c00\",\"rationale\":\"Fixture review of exactly pinned external authority/source/readback attestations; underlying operation remains blocked.\",\"receiptId\":\"26673dd6-9dc0-44c5-9147-110fde01e57a\",\"reviewerKeySHA256\":\"d1cfdc9ff4b1dcd692c8fb130d2a74e7a862f2b85df5e1bded727f36d3b21c50\",\"reviewerPolicySHA256\":\"3f3844eede73b9dbb1d9a8fbd2152fcdf9bfe37f20250a323947553686ed9930\",\"reviewerPrincipal\":\"reviewer@fixture.invalid\",\"underlyingOperationOutcome\":\"UNRESOLVED_NOT_INFERRED\"}",
+      "resultSHA256": "0d1ac0a6121fbedfb5a2c2edb4ac23de3618491f93630846bc52901ffb50d8ce"
+    },
+    {
+      "receiptId": "57b76849-e111-48ca-98b0-b4a86f1ea7f9",
+      "decisionCanonical": "{\"policySHA256\":\"3f3844eede73b9dbb1d9a8fbd2152fcdf9bfe37f20250a323947553686ed9930\",\"publicKeyPEM\":\"-----BEGIN PUBLIC KEY-----\\nMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAElu68Kimr261+ctr2+D3rTAKo57jy8zh+\\nUnOhbNoTe3Hu1LHKSq/QtkwUo5rz+LTa6UQ4SJ5UOwONqCYEMarT8z4XGhCdhZSS\\n2bmQtNIAai1CS7vNOTq457GdgGn1caSz\\n-----END PUBLIC KEY-----\\n\",\"publicKeySHA256\":\"d1cfdc9ff4b1dcd692c8fb130d2a74e7a862f2b85df5e1bded727f36d3b21c50\",\"signedEnvelope\":{\"body\":{\"competenceStatement\":\"Synthetic software-workflow test role; no human engineering qualification claimed.\",\"conflictStatement\":\"Generated fixture roles, not organizational independence or owner acceptance.\",\"decision\":\"RECORD_HOLD_WITHOUT_REPLAY\",\"decisionId\":\"a335dbb5-cbcb-4eb1-8467-9bbf5d7e0f89\",\"expiresAtMs\":1797788377736,\"issuedAtMs\":1797788137736,\"kind\":\"EI_AUDIT_RECONCILIATION_DECISION\",\"operationalAuthorizationIssued\":false,\"proposalSHA256\":\"ae0a5568f3f95fceabe166f82cfcd7e2dfc59c82c3959316ce4d7d8c79c0d6dc\",\"rationale\":\"Fixture review of exactly pinned external authority/source/readback attestations; underlying operation remains blocked.\",\"receiptId\":\"57b76849-e111-48ca-98b0-b4a86f1ea7f9\",\"scope\":\"ei-mqtt-d8986f1bfc73:audit:\",\"signerPrincipal\":\"reviewer@fixture.invalid\"},\"signatureBase64\":\"MGUCMH6wHL/SVlsOVvEHdlHoq18Jd0ldSwuaBo+uXtMuBE1JSiu6qyZkP41KNyto/5G0QQIxANGf197d1k4FKouqXqHOm0FpAKpG9aZmRaY0J3VYjjSue23LXi9hoBTw1fwjJrNQxA==\"}}",
+      "decisionSHA256": "033a82c47bed4d57c4cb5c160e9cdd3c290689fb1482ea26d1f88af4fd36f2ca",
+      "resultCanonical": "{\"ackWritten\":false,\"auditReconciliationComplete\":true,\"commandRetried\":false,\"competenceStatement\":\"Synthetic software-workflow test role; no human engineering qualification claimed.\",\"conflictStatement\":\"Generated fixture roles, not organizational independence or owner acceptance.\",\"controlAction\":\"DENY\",\"decisionId\":\"a335dbb5-cbcb-4eb1-8467-9bbf5d7e0f89\",\"decisionSHA256\":\"033a82c47bed4d57c4cb5c160e9cdd3c290689fb1482ea26d1f88af4fd36f2ca\",\"disposition\":\"AUDIT_REVIEWED_OPERATION_HELD\",\"evidenceBasis\":\"AUTHORITY_SIGNED_EXTERNAL_ATTESTATION_NOT_NATIVE_REOBSERVATION\",\"kind\":\"EI_ACCOUNTABLE_AUDIT_RECONCILIATION\",\"operationId\":\"review-precommit\",\"operationalAuthorizationIssued\":false,\"permissionRestored\":false,\"proposalSHA256\":\"ae0a5568f3f95fceabe166f82cfcd7e2dfc59c82c3959316ce4d7d8c79c0d6dc\",\"rationale\":\"Fixture review of exactly pinned external authority/source/readback attestations; underlying operation remains blocked.\",\"receiptId\":\"57b76849-e111-48ca-98b0-b4a86f1ea7f9\",\"reviewerKeySHA256\":\"d1cfdc9ff4b1dcd692c8fb130d2a74e7a862f2b85df5e1bded727f36d3b21c50\",\"reviewerPolicySHA256\":\"3f3844eede73b9dbb1d9a8fbd2152fcdf9bfe37f20250a323947553686ed9930\",\"reviewerPrincipal\":\"reviewer@fixture.invalid\",\"underlyingOperationOutcome\":\"UNRESOLVED_NOT_INFERRED\"}",
+      "resultSHA256": "d7a711bd65f8ba208629fef6d6ee5c62d841ffe36c87c702faf6645ba92c229e"
+    }
+  ],
+  "persistedBindingArchives": [
+    {
+      "operationId": "concurrent-review",
+      "bindingCanonical": "{\"actionId\":\"energy-infrastructure.REF01.storage.dispatch\",\"authorityId\":\"8086f556-4f4a-49ad-ac52-a48335627e20\",\"bindingPurpose\":\"AUDIT_CORRELATION_ONLY\",\"clientCertificateSHA256\":\"bfb6acd65c2835c0764de6fed53b7e32217305dc17b5335b91c0e692ef6ff1bf\",\"commandEnvelopeCanonical\":\"{\\\"command\\\":{\\\"expectedStateSHA256\\\":\\\"8a6d5fe1b38b4bdbea41ef29550f4f873c149f85502ff6eee0a3c3c994f4940d\\\",\\\"id\\\":\\\"concurrent-review\\\",\\\"storagePowerKw\\\":1.0},\\\"plantBindingSHA256\\\":\\\"cdcb7a8b278c18a9f70ca02df61d4d2d3325893a6dfd17907c68689813f40058\\\"}\",\"commandSHA256\":\"9b1478703b037fc0536d0aa2723c449f9b6a82d429e0c151c898e3347248f637\",\"enrollmentId\":\"455fbc38-750a-4d21-8cd2-043a51c115a5\",\"expectedStateSHA256\":\"8a6d5fe1b38b4bdbea41ef29550f4f873c149f85502ff6eee0a3c3c994f4940d\",\"expiresAtMs\":1797788744959,\"issuedAtMs\":1797788144959,\"kind\":\"EI_GOVERNED_AUDIT_BINDING\",\"method\":\"Settings\",\"operationId\":\"concurrent-review\",\"operationalAuthorizationIssued\":false,\"plantBindingSHA256\":\"cdcb7a8b278c18a9f70ca02df61d4d2d3325893a6dfd17907c68689813f40058\",\"scope\":\"ei-mqtt-d8986f1bfc73:audit:\",\"service\":\"api.InternalService\",\"signerPrincipal\":\"authority@fixture.invalid\",\"sourceId\":\"energy-infrastructure.REF01.observation.ab2cafca7337\",\"writerScopeSHA256\":\"ab2cafca7337d2c1f2341cd59ba29fe208fbca439b81aa1cfc7a59f4b6c73d02\"}",
+      "bindingSHA256": "c4dca0b3fa940fdd8af5fa2fc4dc7f57500789a081f70993187cab22923bc7bc",
+      "registrationArchive": {
+        "policySHA256": "3f3844eede73b9dbb1d9a8fbd2152fcdf9bfe37f20250a323947553686ed9930",
+        "publicKeyPEM": "-----BEGIN PUBLIC KEY-----\nMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAExXea34MI+BBqpxmslQT3GVqGglVjWTAs\nEYucx7/7TOLGqylaHd0Ry+6wfOoWxAklwGVjK4SXOLfYomh7RyIAbTBFpIGcGcVu\nGeImtetml8GX2adItRGMa/2ZGagCcHVi\n-----END PUBLIC KEY-----\n",
+        "publicKeySHA256": "1d20a43d63201e8b4816561d274c5aa0ac804a6d174b8180046b7ab4cf8937ce",
+        "signedEnvelope": {
+          "body": {
+            "actionId": "energy-infrastructure.REF01.storage.dispatch",
+            "authorityId": "8086f556-4f4a-49ad-ac52-a48335627e20",
+            "bindingPurpose": "AUDIT_CORRELATION_ONLY",
+            "clientCertificateSHA256": "bfb6acd65c2835c0764de6fed53b7e32217305dc17b5335b91c0e692ef6ff1bf",
+            "commandEnvelopeCanonical": "{\"command\":{\"expectedStateSHA256\":\"8a6d5fe1b38b4bdbea41ef29550f4f873c149f85502ff6eee0a3c3c994f4940d\",\"id\":\"concurrent-review\",\"storagePowerKw\":1.0},\"plantBindingSHA256\":\"cdcb7a8b278c18a9f70ca02df61d4d2d3325893a6dfd17907c68689813f40058\"}",
+            "commandSHA256": "9b1478703b037fc0536d0aa2723c449f9b6a82d429e0c151c898e3347248f637",
+            "enrollmentId": "455fbc38-750a-4d21-8cd2-043a51c115a5",
+            "expectedStateSHA256": "8a6d5fe1b38b4bdbea41ef29550f4f873c149f85502ff6eee0a3c3c994f4940d",
+            "expiresAtMs": 1797788744959,
+            "issuedAtMs": 1797788144959,
+            "kind": "EI_GOVERNED_AUDIT_BINDING",
+            "method": "Settings",
+            "operationId": "concurrent-review",
+            "operationalAuthorizationIssued": false,
+            "plantBindingSHA256": "cdcb7a8b278c18a9f70ca02df61d4d2d3325893a6dfd17907c68689813f40058",
+            "scope": "ei-mqtt-d8986f1bfc73:audit:",
+            "service": "api.InternalService",
+            "signerPrincipal": "authority@fixture.invalid",
+            "sourceId": "energy-infrastructure.REF01.observation.ab2cafca7337",
+            "writerScopeSHA256": "ab2cafca7337d2c1f2341cd59ba29fe208fbca439b81aa1cfc7a59f4b6c73d02"
+          },
+          "signatureBase64": "MGYCMQCcfGea333BtoNh6kbLDiIvmUYtfdz1KUPh0W1VUWWyWxddB/ccxXkLyIGi8a7LyQ8CMQDBLCNAwSDqiBIyQHGWsVfNN0KlJWv8ZPFJznL6toJxwbHGnHB8ydGXsvBCacQwmAA="
+        }
+      }
+    },
+    {
+      "operationId": "review-precommit",
+      "bindingCanonical": "{\"actionId\":\"energy-infrastructure.REF01.storage.dispatch\",\"authorityId\":\"14a30080-f7ef-4e0e-85aa-c2c879ad083e\",\"bindingPurpose\":\"AUDIT_CORRELATION_ONLY\",\"clientCertificateSHA256\":\"bfb6acd65c2835c0764de6fed53b7e32217305dc17b5335b91c0e692ef6ff1bf\",\"commandEnvelopeCanonical\":\"{\\\"command\\\":{\\\"expectedStateSHA256\\\":\\\"9666ffcd75ab61dd7607efff279cdbd5d2129aee8f12c23ad353bec5b459d0d2\\\",\\\"id\\\":\\\"review-precommit\\\",\\\"storagePowerKw\\\":1.0},\\\"plantBindingSHA256\\\":\\\"7b83dc6b68abd20bbe4aca7b4063e6ed739f6b8d83f61991a2203c4043d29663\\\"}\",\"commandSHA256\":\"9273bc025583701f777296e8d81efafb7aae82a5408b849316ab4dc97f7f60b9\",\"enrollmentId\":\"13043976-cb8c-46a4-ad62-987373fb97bd\",\"expectedStateSHA256\":\"9666ffcd75ab61dd7607efff279cdbd5d2129aee8f12c23ad353bec5b459d0d2\",\"expiresAtMs\":1797788732999,\"issuedAtMs\":1797788132999,\"kind\":\"EI_GOVERNED_AUDIT_BINDING\",\"method\":\"Settings\",\"operationId\":\"review-precommit\",\"operationalAuthorizationIssued\":false,\"plantBindingSHA256\":\"7b83dc6b68abd20bbe4aca7b4063e6ed739f6b8d83f61991a2203c4043d29663\",\"scope\":\"ei-mqtt-d8986f1bfc73:audit:\",\"service\":\"api.InternalService\",\"signerPrincipal\":\"authority@fixture.invalid\",\"sourceId\":\"energy-infrastructure.REF01.observation.3cb3e856ddaf\",\"writerScopeSHA256\":\"3cb3e856ddaf5e3ff6a54da1be67f3b8a93fe08b7a76be369adff9234d651bd3\"}",
+      "bindingSHA256": "49d7fd04eceb4e6c3881a5f0b3a7c0a4e7c59a643a147c22bcba7ddf50d6ee53",
+      "registrationArchive": {
+        "policySHA256": "3f3844eede73b9dbb1d9a8fbd2152fcdf9bfe37f20250a323947553686ed9930",
+        "publicKeyPEM": "-----BEGIN PUBLIC KEY-----\nMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAExXea34MI+BBqpxmslQT3GVqGglVjWTAs\nEYucx7/7TOLGqylaHd0Ry+6wfOoWxAklwGVjK4SXOLfYomh7RyIAbTBFpIGcGcVu\nGeImtetml8GX2adItRGMa/2ZGagCcHVi\n-----END PUBLIC KEY-----\n",
+        "publicKeySHA256": "1d20a43d63201e8b4816561d274c5aa0ac804a6d174b8180046b7ab4cf8937ce",
+        "signedEnvelope": {
+          "body": {
+            "actionId": "energy-infrastructure.REF01.storage.dispatch",
+            "authorityId": "14a30080-f7ef-4e0e-85aa-c2c879ad083e",
+            "bindingPurpose": "AUDIT_CORRELATION_ONLY",
+            "clientCertificateSHA256": "bfb6acd65c2835c0764de6fed53b7e32217305dc17b5335b91c0e692ef6ff1bf",
+            "commandEnvelopeCanonical": "{\"command\":{\"expectedStateSHA256\":\"9666ffcd75ab61dd7607efff279cdbd5d2129aee8f12c23ad353bec5b459d0d2\",\"id\":\"review-precommit\",\"storagePowerKw\":1.0},\"plantBindingSHA256\":\"7b83dc6b68abd20bbe4aca7b4063e6ed739f6b8d83f61991a2203c4043d29663\"}",
+            "commandSHA256": "9273bc025583701f777296e8d81efafb7aae82a5408b849316ab4dc97f7f60b9",
+            "enrollmentId": "13043976-cb8c-46a4-ad62-987373fb97bd",
+            "expectedStateSHA256": "9666ffcd75ab61dd7607efff279cdbd5d2129aee8f12c23ad353bec5b459d0d2",
+            "expiresAtMs": 1797788732999,
+            "issuedAtMs": 1797788132999,
+            "kind": "EI_GOVERNED_AUDIT_BINDING",
+            "method": "Settings",
+            "operationId": "review-precommit",
+            "operationalAuthorizationIssued": false,
+            "plantBindingSHA256": "7b83dc6b68abd20bbe4aca7b4063e6ed739f6b8d83f61991a2203c4043d29663",
+            "scope": "ei-mqtt-d8986f1bfc73:audit:",
+            "service": "api.InternalService",
+            "signerPrincipal": "authority@fixture.invalid",
+            "sourceId": "energy-infrastructure.REF01.observation.3cb3e856ddaf",
+            "writerScopeSHA256": "3cb3e856ddaf5e3ff6a54da1be67f3b8a93fe08b7a76be369adff9234d651bd3"
+          },
+          "signatureBase64": "MGQCMAMa/VilU9PxXTkCU3IoJREsFa2CliOBHJEmn0XPchBrTx5ASTjYQ98n6Vci5hnF+wIwUkNHpLWjf8/H0OKE1UJGLj7QA4xFk2SQp59Avs3LjbkIwmO9B3D3HzArQNnjU+qP"
+        }
+      }
+    },
+    {
+      "operationId": "route-bound",
+      "bindingCanonical": "{\"actionId\":\"energy-infrastructure.REF01.storage.dispatch\",\"authorityId\":\"ffb1f45e-25f4-4e88-8a67-475d3943bd45\",\"bindingPurpose\":\"AUDIT_CORRELATION_ONLY\",\"clientCertificateSHA256\":\"bfb6acd65c2835c0764de6fed53b7e32217305dc17b5335b91c0e692ef6ff1bf\",\"commandEnvelopeCanonical\":\"{\\\"command\\\":{\\\"expectedStateSHA256\\\":\\\"fc724dd45c87fb528041c3b9e15547e00d2ab96f411097ebaac7f0fd94c41534\\\",\\\"id\\\":\\\"route-bound\\\",\\\"storagePowerKw\\\":1.0},\\\"plantBindingSHA256\\\":\\\"f6273d424fb9693dadb76bcbb672ef4c62df4aebcd7f87f28e9f96a45b6b4ff0\\\"}\",\"commandSHA256\":\"2e6a37cb65a41039c759b7b323ce91706c263fb7ebadb7233f8d41ca45815dc2\",\"enrollmentId\":\"6c7f2b14-65ae-4302-9eb6-63ead73f6b7c\",\"expectedStateSHA256\":\"fc724dd45c87fb528041c3b9e15547e00d2ab96f411097ebaac7f0fd94c41534\",\"expiresAtMs\":1797788732380,\"issuedAtMs\":1797788132380,\"kind\":\"EI_GOVERNED_AUDIT_BINDING\",\"method\":\"Profile\",\"operationId\":\"route-bound\",\"operationalAuthorizationIssued\":false,\"plantBindingSHA256\":\"f6273d424fb9693dadb76bcbb672ef4c62df4aebcd7f87f28e9f96a45b6b4ff0\",\"scope\":\"ei-mqtt-d8986f1bfc73:audit:\",\"service\":\"api.InternalService\",\"signerPrincipal\":\"authority@fixture.invalid\",\"sourceId\":\"energy-infrastructure.REF01.observation.2a5ccc56dc33\",\"writerScopeSHA256\":\"2a5ccc56dc334168e638b558041d16937094f08fe10e5c330e79e87e926d975f\"}",
+      "bindingSHA256": "6f475935b0955ff3e445c0ec8d3fbeb77e26ffd2cd911cf67c00c8e3067c8e38",
+      "registrationArchive": {
+        "policySHA256": "3f3844eede73b9dbb1d9a8fbd2152fcdf9bfe37f20250a323947553686ed9930",
+        "publicKeyPEM": "-----BEGIN PUBLIC KEY-----\nMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAExXea34MI+BBqpxmslQT3GVqGglVjWTAs\nEYucx7/7TOLGqylaHd0Ry+6wfOoWxAklwGVjK4SXOLfYomh7RyIAbTBFpIGcGcVu\nGeImtetml8GX2adItRGMa/2ZGagCcHVi\n-----END PUBLIC KEY-----\n",
+        "publicKeySHA256": "1d20a43d63201e8b4816561d274c5aa0ac804a6d174b8180046b7ab4cf8937ce",
+        "signedEnvelope": {
+          "body": {
+            "actionId": "energy-infrastructure.REF01.storage.dispatch",
+            "authorityId": "ffb1f45e-25f4-4e88-8a67-475d3943bd45",
+            "bindingPurpose": "AUDIT_CORRELATION_ONLY",
+            "clientCertificateSHA256": "bfb6acd65c2835c0764de6fed53b7e32217305dc17b5335b91c0e692ef6ff1bf",
+            "commandEnvelopeCanonical": "{\"command\":{\"expectedStateSHA256\":\"fc724dd45c87fb528041c3b9e15547e00d2ab96f411097ebaac7f0fd94c41534\",\"id\":\"route-bound\",\"storagePowerKw\":1.0},\"plantBindingSHA256\":\"f6273d424fb9693dadb76bcbb672ef4c62df4aebcd7f87f28e9f96a45b6b4ff0\"}",
+            "commandSHA256": "2e6a37cb65a41039c759b7b323ce91706c263fb7ebadb7233f8d41ca45815dc2",
+            "enrollmentId": "6c7f2b14-65ae-4302-9eb6-63ead73f6b7c",
+            "expectedStateSHA256": "fc724dd45c87fb528041c3b9e15547e00d2ab96f411097ebaac7f0fd94c41534",
+            "expiresAtMs": 1797788732380,
+            "issuedAtMs": 1797788132380,
+            "kind": "EI_GOVERNED_AUDIT_BINDING",
+            "method": "Profile",
+            "operationId": "route-bound",
+            "operationalAuthorizationIssued": false,
+            "plantBindingSHA256": "f6273d424fb9693dadb76bcbb672ef4c62df4aebcd7f87f28e9f96a45b6b4ff0",
+            "scope": "ei-mqtt-d8986f1bfc73:audit:",
+            "service": "api.InternalService",
+            "signerPrincipal": "authority@fixture.invalid",
+            "sourceId": "energy-infrastructure.REF01.observation.2a5ccc56dc33",
+            "writerScopeSHA256": "2a5ccc56dc334168e638b558041d16937094f08fe10e5c330e79e87e926d975f"
+          },
+          "signatureBase64": "MGUCMQD6dCuN9+BruYdJIuGk26jraDartHuCquHgZMDCZts0AbrQBdxyPhVT8B7PqYh6ofcCMCEFuFnPlLTnsuu9ctET8eELVwaUV0AOik1Lvnsm0j1UGVZGGnSfn4L+bI6hFIfaPA=="
+        }
+      }
+    }
+  ],
+  "evidenceBoundary": "Authority-signed external attestation and separate reviewer signature; no independent native Source/plant reobservation or R06 business-store retirement.",
+  "operationalAuthorizationIssued": false,
+  "hostedRun": "https://github.com/jateeter/RealityEngine_CI/actions/runs/50657259159",
+  "executedCommit": "e85cb984b0b04e6882791eac38ff3ffa60c0576b",
+  "upstreamCommit": "fbdd5bf76b67807670a0240b11bffc7034ac09d5",
+  "executedSourceSHA256": {
+    "integrations/chirpstack-secure/energy_governance.rs": "035541a2dacd3b41f016d1938157e9d088966826f25160b4bc234d4fabe0aa2c",
+    "integrations/chirpstack-secure/energy_outbox.rs": "e3336f7a3e71eb4822daeb2e013e44096b05a6173bbd4bdd5fceded81ecd9f37",
+    "integrations/chirpstack-secure/energy_outbox_schema.sql": "3f739aa40f95318eae11f9479ff2899320ff26390078f76d1f46ed5ed3f0f72a",
+    "integrations/chirpstack-secure/apply.py": "0aa26fb701b09782984e1e7cc30d8180cefec0098ebaada3f6479c4991979df8",
+    "scripts/lib/energy_governed_audit.py": "8a2d9fec9f1a994df86c0a9ca0074c98499ced2b0d464343b133d227dba84217",
+    "scripts/test-energy-chirpstack-governance.py": "597f3969af862c4a2ef76ed3a206bc29634faac8303d579522e8dcdaadc9f082"
+  },
+  "regressionCounts": {
+    "native-runtime": 34,
+    "application-runtime": 53,
+    "outbox-runtime": 44
+  },
+  "qualificationScope": "SIGNED_AUDIT_CORRELATION_AND_ACCOUNTABLE_AUDIT_DISPOSITION_UNDERLYING_OPERATION_HELD",
+  "evidenceNotice": "Synthetic fixture authority and reviewer roles; actual cryptographic, native API and database checks. No human approval or organizational certification. External signed attestations are not independent native Source reobservation.",
+  "mosquittoFindings": "OPEN_UNCHANGED"
+}

@@ -1,3 +1,5 @@
+Current V0.0.4 status: [governed operation binding and accountable audit reconciliation passed 57 checks](GOVERNED_AUDIT_RECONCILIATION_QUALIFICATION.md). Audit review records a HOLD; underlying operations remain blocked. Mosquitto findings remain OPEN; V0.0.3 remains closed. Earlier stage descriptions below retain their historical scope.
+
 # Durable audit outbox and receipt qualification — V0.0.4
 
 [Run 50639585465](https://github.com/jateeter/RealityEngine_CI/actions/runs/50639585465), at CI commit `9f8975256b55d047bb1f833e866373c2d0552edc`, passed all **44 outbox-suite checks** (37 outbox-specific checks plus 7 setup/cleanup checks). The 34 transport and 53 storage/migration regression suites also passed, including all 31 upstream migrations. These are overlapping component suites, not new general domain acceptance passes.
