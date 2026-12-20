@@ -136,7 +136,9 @@ logging_collector=off
         self.check('POSTGRES_HOSTNAME_MISMATCH_REFUSED',r.returncode!=0 and 'does not match host name' in r.stderr.lower())
         for role in ('revoked','wrong-ca'):
             r=self.query('postgres-'+role,'select 1;',role=role,check=False)
-            self.check('POSTGRES_'+role.upper().replace('-','_')+'_REFUSED',r.returncode!=0 and 'certificate' in r.stderr.lower())
+            expected='unknown ca' if role=='wrong-ca' else 'certificate revoked'
+            server=self.pg_exec('postgres-'+role+'-server-log',['cat','/runtime/postgres.log']).stdout.lower()
+            self.check('POSTGRES_'+role.upper().replace('-','_')+'_REFUSED',r.returncode!=0 and (expected in r.stderr.lower() or expected in server),{'clientError':r.stderr.strip(),'serverVerificationObserved':('unable to get local issuer certificate' if role=='wrong-ca' else 'certificate revoked') in server})
         r=self.query('postgres-no-cert','select 1;',no_cert=True,check=False)
         self.check('POSTGRES_MISSING_CLIENT_CERT_REFUSED',r.returncode!=0 and 'certificate' in r.stderr.lower())
         r=self.query('postgres-plaintext','select 1;',plaintext=True,check=False)

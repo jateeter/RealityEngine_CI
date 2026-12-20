@@ -1,0 +1,287 @@
+{
+  "kind": "CHIRPSTACK_DEPENDENCY_TLS_COMPONENTS_NOT_FULL_SERVER_QUALIFICATION",
+  "image": null,
+  "tlsProbeImage": "alpine/openssl@sha256:5a8034c63380257ea9aa9b7e3f34a0c3a454103cadc1ac5f401a11ead041736c",
+  "fixtureId": "ei-mqtt-ab9da9d2a940",
+  "results": [
+    {
+      "name": "GENUINE_POSTGRES17_RUNTIME",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "POSTGRES_TLS13_CERT_IDENTITY",
+      "result": "PASS",
+      "details": {
+        "observed": "t|TLSv1.3|TLS_AES_256_GCM_SHA384|/CN=probe/O=RealityEngine"
+      }
+    },
+    {
+      "name": "POSTGRES_COMMIT_ROLLBACK_READBACK",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "POSTGRES_CLIENT_CN_MISMATCH_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "POSTGRES_HOSTNAME_MISMATCH_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "POSTGRES_REVOKED_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "POSTGRES_WRONG_CA_REFUSED",
+      "result": "FAIL",
+      "details": null
+    },
+    {
+      "name": "OWNED_CONTAINERS_ABSENT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OWNED_NETWORK_ABSENT",
+      "result": "PASS",
+      "details": null
+    }
+  ],
+  "error": "AssertionError: POSTGRES_WRONG_CA_REFUSED",
+  "commands": [
+    {
+      "name": "postgres-image-inspect",
+      "exitCode": 0
+    },
+    {
+      "name": "probe-image-inspect",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-init-init",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-intruder",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-revoked",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-revoke-revoked",
+      "exitCode": 0
+    },
+    {
+      "name": "wrong-pki-init-init",
+      "exitCode": 0
+    },
+    {
+      "name": "wrong-pki-issue-wrong-ca",
+      "exitCode": 0
+    },
+    {
+      "name": "network-create",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-database",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-cache",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-probe",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-container",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-server.key",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-server.crt",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-ca.crt",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-ca.crl",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-openssl.cnf",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-initdb",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-pg_hba.conf",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-postgresql.conf",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-start",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-role",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-database",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-version",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-tls",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-commit",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-rollback",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-readback",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-wrong-client",
+      "exitCode": 2
+    },
+    {
+      "name": "postgres-wrong-host",
+      "exitCode": 2
+    },
+    {
+      "name": "postgres-revoked",
+      "exitCode": 2
+    },
+    {
+      "name": "postgres-wrong-ca",
+      "exitCode": 2
+    }
+  ],
+  "rawLogSHA256": {
+    "postgres-wrong-host.stderr": "c13fc04df9a2776f9a78c2fd680016b51c428380eb40153f5d0f4cbd4c909f0a",
+    "postgres-wrong-ca.stderr": "94fd4cfd9542aecc3431d08ccbe9e2f67bec8b759acc2c336912180a8018e97c",
+    "pki-issue-revoked.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-tls.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-tls.stdout": "e5a022bf92c8e32b81db731f0b5b01821efbbc7d5ff7fc12feb2015f4fd79466",
+    "pki-issue-revoked.stdout": "45f7fb0d24b0652ec2ea902e1839e7630ee2fe2843f5800cd21585a5b9c4dcc6",
+    "pg-file-ca.crl.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-wrong-ca.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-start.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-revoked.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-ca.crt.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-role.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-commit.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-readback.stdout": "259da918c9fb299cd5d1ced0914ff5fae9ea388cbf7bea700f8a7596e652e985",
+    "pki-issue-probe.stdout": "7e03a63417510fb64d32185bd4f2470f39021f84b6c4b915d7241a3b8236eb68",
+    "pg-file-server.crt.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-revoke-revoked.stdout": "22e5fbd6be9a6f3c3f5010920c51b442d549d85b1d1f1060090d8c13dca9f23f",
+    "pg-file-server.key.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-intruder.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-revoked.stderr": "cb63479b5d2291edf5b51bf1c6d2359ec220fd81fb453dfc2cc328f6d2cc7dce",
+    "postgres-rollback.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-cache.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-version.stdout": "bfbdd031dde78e1c7cef452840c36a4c8892a9f4d3e411ff90ff0b255c94801f",
+    "postgres-commit.stdout": "eb3311c0cbc42f7b8476f60032ae6e8f71b1bb33e5d448eaa0c79fb8d41dfd41",
+    "postgres-database.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "broker.log": "f0f7eabcdcf45bd2542d51abb9891fcecc24b1ca1cfef19d925cea831d5d0b01",
+    "postgres-start.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-initdb.stdout": "d063485218f9557f7919cfaaaee0f16806ebdd19814325e7a0d1942447ff845a",
+    "pg-file-openssl.cnf.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-init-init.stdout": "0786fd1c6ffe492f835ce19b2c3b91fc3a96a484e6062793581058c5d720116a",
+    "postgres-role.stdout": "19fe28eff61cdf76665a6150a5ac36e4df175fef2e4679f03b08878f6d8c93d5",
+    "pg-file-pg_hba.conf.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-readback.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-database.stdout": "e9ca112598d7c540560c2688e1556593ebb8f767160740df8a6f02c8cf428308",
+    "wrong-pki-issue-wrong-ca.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-wrong-client.stderr": "211e9345a75177ad92b5d774758fe0b1609ea9167b035595f2bc4c90f44d4292",
+    "postgres-server.log": "90e3388fd70a72850ba9bb406a3fb9ee6051eaf07a554480697bbf5a19ecd204",
+    "pg-file-server.key.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-init-init.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-postgresql.conf.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-postgresql.conf.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wrong-pki-init-init.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-pg_hba.conf.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-database.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "probe-image-inspect.stdout": "bccafd1532aa43466ced529197bb713f03b48552c942877e5fbcbb1c32f29690",
+    "postgres-image-inspect.stdout": "5452a63c4b5674fc68642b6333dcf963246075368d8b069dd40adc3afab0604b",
+    "postgres-initdb.stderr": "e06d10c560b489433e7024355c623f880f9c1bfe916de2126cc321ea4edd79b9",
+    "pg-file-ca.crl.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-database.stdout": "691e4b64d448c6cffd680247056c2f445e4fbf2dcbc9be821934064e906d1ce7",
+    "network-create.stdout": "57794de5fe1f216d032accfacd453b095825933d15ddbb74b83872c0f0f34e56",
+    "postgres-container.stdout": "3820fa73cd1d91982a614d4f4287468e4d44c8b570f27d7619d8c2afb069457b",
+    "postgres-wrong-host.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-server.crt.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-intruder.stdout": "755f944a7a0b20899ac093c8aa600fb5cb3438adad0a53df8a0bfb849e976969",
+    "probe-image-inspect.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-image-inspect.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-openssl.cnf.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-container.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wrong-pki-issue-wrong-ca.stdout": "165418b3627e118893aeddd0a434f89159bd1e6fbd6b93af4a74f318f8f3006f",
+    "wrong-pki-init-init.stdout": "0cf2026b54b4c8b8c61b10e63937e2e2b20a073877cadaa2f8d12dc68da593b7",
+    "pki-issue-cache.stdout": "5094d8664b863af5e73eb4f8570fd0043272432449f100e3c57666a80cb2d2a9",
+    "pki-revoke-revoked.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-ca.crt.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "network-create.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-rollback.stdout": "1510cb01c0d0e5ec4462f79974d99ac5357ab3635c64ef7441a94ab366598977",
+    "postgres-wrong-client.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-probe.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "sourceSHA256": "a66a0e3907888abc733be22d34faf9f1641ff15bbc621173d5ddbb5a9f3b428d",
+  "machinesCommit": "3225bea86f93de7b06b77cf52604f844c3bdec93",
+  "machinesModuleSHA256": {
+    "coverage.py": "18c97b11d3944364ad4ef578a60d9b88b84b6a9d33f93cc7d596d3c878a99451",
+    "mqtt_telemetry.py": "412e09ca595d41a133ea7c5f908c173d1ac37f2c9070cbff49d75f4da8824ff0"
+  },
+  "vulnerabilityScan": "NOT_PERFORMED_BY_SERVICE_FIXTURE",
+  "physicalRadioQualified": false,
+  "sourceIngressQualified": false,
+  "independentBacnetReadbackQualified": false,
+  "domainAdmission": false,
+  "productionSecurityQualified": false,
+  "baseHarnessSHA256": "991f4cd38481f4ce322e95c57c8cbbd97d2b66a59e0daa55071625af12c9d8d4",
+  "mqttRuntimeStarted": false,
+  "postgresImage": "docker.io/library/postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325",
+  "redisImage": "redis@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+  "redisRuntimeTested": false,
+  "chirpstackServerStarted": false,
+  "chirpstackPostgresCompatibilityQualified": false,
+  "postgresPersistenceQualified": false,
+  "heldReasons": [
+    "Stock API has no native TLS configuration.",
+    "Stock PostgreSQL connector uses no client certificate.",
+    "No new plaintext or non-mTLS deficiency has been approved."
+  ],
+  "hostedRun": "https://github.com/jateeter/RealityEngine_CI/actions/runs/50625626263",
+  "disposition": "Retained FAIL: wrong-CA rejection occurred; assertion expected certificate substring instead of actual unknown ca alert. Full rerun required."
+}
