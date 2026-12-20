@@ -563,6 +563,9 @@ jobs:
       - name: System PKI tests (re_pki)
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-re-pki.sh
+      - name: Dev cert wrapper tests (re_pki, #1037)
+        working-directory: RealityEngine_CI
+        run: bash scripts/tests/test-dev-certs.sh
       - name: Lane TLS tests (lane-tls.sh, #732)
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-lane-tls.sh

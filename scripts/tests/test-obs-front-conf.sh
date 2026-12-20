@@ -18,7 +18,7 @@ PASS=0
 FAIL=0
 ok()  { PASS=$((PASS + 1)); printf '  ok   %s\n' "$1"; }
 bad() { FAIL=$((FAIL + 1)); printf '  FAIL %s\n' "$1"; }
-NGINX="nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de"
+NGINX="nginx:1.30-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce"
 
 echo "observability fronts"
 python3 "$CI_DIR/scripts/lib/obs_front_conf.py" "$TMP/fronts" || { echo "generation failed"; exit 1; }

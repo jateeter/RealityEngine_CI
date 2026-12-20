@@ -11,11 +11,11 @@ Get the full Reality Engine universe running in one command.
 ## First-Time Setup
 
 ```bash
-# Generate dev TLS certificates (once per machine)
+# Issue dev TLS certificates from re_pki (~/.reality-engine/pki/dev, once per machine)
 bash certs/generate-dev-certs.sh
 ```
 
-This creates `certs/server.crt` and `certs/server.key` used by the nginx TLS proxy.
+This wraps `scripts/lib/re_pki.py` (`~/.reality-engine/pki/dev`) to issue an ECDSA P-384 CA and server certificate, writing `certs/ca.crt`, `certs/server.crt`, `certs/server.key`, and `certs/keystore.p12` (the CA private key stays under `~/.reality-engine/pki/dev`, outside the repo).
 
 ## Start the Universe
 

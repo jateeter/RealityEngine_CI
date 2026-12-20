@@ -393,9 +393,10 @@ Two older CAs are retired by this PKI:
 - `release/init/reinit.py`'s own RSA CA (#729): retired. The install's `certs/`
   pair, which serves https with the install's TLS off, is issued by the
   install's re_pki CA, and the RSA CA's key is removed on the next configure;
-- `certs/generate-dev-certs.sh`: one RSA dev CA, with a single shared RSA server
-  certificate for every service name. It still serves the dev lanes with TLS
-  off; its retirement is #1037.
+- `certs/generate-dev-certs.sh` (#1037): retired its own RSA CA and now wraps
+  `scripts/lib/re_pki.py` (`~/.reality-engine/pki/dev`, ECDSA P-384 / SHA-384),
+  issuing `certs/{ca.crt,server.crt,server.key,keystore.p12}` and removing any
+  stale `certs/ca.key`.
 
 `scripts/lib/re_tls.py`, which the verification stages use, trusts the lane's
 `re_pki` CA whenever the lane is on, with no fallback. With the lane off it

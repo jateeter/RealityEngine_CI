@@ -58,9 +58,9 @@ Dev certificates are required for the nginx TLS proxy:
 bash certs/generate-dev-certs.sh
 ```
 
-This creates `certs/server.crt` and `certs/server.key`. They are bind-mounted into the TLS proxy container at startup.
+This wraps `scripts/lib/re_pki.py` (`~/.reality-engine/pki/dev`, ECDSA P-384) and writes `certs/ca.crt`, `certs/server.crt`, `certs/server.key`, and `certs/keystore.p12` (the CA private key remains under `~/.reality-engine/pki/dev`). They are bind-mounted into the TLS proxy and JVM containers at startup.
 
-To trust the certificate in Chrome/Firefox, import `certs/server.crt` into your system or browser trust store, or simply accept the "Not Secure" warning for local dev.
+To trust the dev CA in Chrome/Firefox, import `certs/ca.crt` into your system or browser trust store, or accept the warning for local dev.
 
 ## Rebuilding After Code Changes
 
