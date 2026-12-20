@@ -1,4 +1,4 @@
-name: Energy V0.0.4 historical provenance and ChirpStack Dockerfile
+name: Energy V0.0.4 historical provenance and non-root Dockerfiles
 on:
   pull_request:
     branches: [main]
@@ -10,6 +10,8 @@ on:
       - 'docs/handoffs/energy-infrastructure/executed-source-provenance.json'
       - 'docs/handoffs/energy-infrastructure/executed-sources/**'
       - 'integrations/chirpstack-secure/Dockerfile'
+      - 'docker/energy-mosquitto/Dockerfile'
+      - 'docs/handoffs/energy-infrastructure/container-historical-sources/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -40,14 +42,19 @@ jobs:
           docker pull --platform linux/arm64 "$image"
           mkdir -p "$RUNNER_TEMP/chirpstack-dockerfile/root-control" "$RUNNER_TEMP/chirpstack-dockerfile/output"
           python3 - <<'PY'
-          import os
+          import os,shutil
           from pathlib import Path
           path=Path(os.environ['RUNNER_TEMP'])/'chirpstack-dockerfile/root-control/Dockerfile'
           path.write_text('FROM python@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e\nCOPY chirpstack /usr/local/bin/chirpstack\nENTRYPOINT ["/usr/local/bin/chirpstack"]\n')
+          control=Path(os.environ['RUNNER_TEMP'])/'chirpstack-dockerfile/mosquitto-root-control'
+          control.mkdir()
+          shutil.copyfile('docs/handoffs/energy-infrastructure/container-historical-sources/mosquitto-Dockerfile-before-nonroot.txt',control/'Dockerfile')
           PY
-          for variant in candidate root-control; do
+          for variant in candidate mosquitto root-control mosquitto-root-control; do
             source="$GITHUB_WORKSPACE/integrations/chirpstack-secure"
+            if test "$variant" = mosquitto; then source="$GITHUB_WORKSPACE/docker/energy-mosquitto"; fi
             if test "$variant" = root-control; then source="$RUNNER_TEMP/chirpstack-dockerfile/root-control"; fi
+            if test "$variant" = mosquitto-root-control; then source="$RUNNER_TEMP/chirpstack-dockerfile/mosquitto-root-control"; fi
             docker run --rm --pull=never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,noexec,nosuid,size=64m --tmpfs /cache:rw,noexec,nosuid,size=64m --mount "type=bind,src=$source,dst=/scan,readonly" --mount "type=bind,src=$RUNNER_TEMP/chirpstack-dockerfile/output,dst=/output" "$image" config --skip-check-update --cache-dir /cache --format json --output "/output/$variant.json" --severity HIGH,CRITICAL /scan
           done
           python3 - <<'PY'
@@ -55,10 +62,12 @@ jobs:
           from pathlib import Path
           path=Path(os.environ['RUNNER_TEMP'])/'chirpstack-dockerfile/output'
           findings=lambda name:[f for r in json.loads((path/(name+'.json')).read_text()).get('Results',[]) for f in r.get('Misconfigurations',[]) if f.get('Status')=='FAIL']
-          current=findings('candidate');control=findings('root-control')
+          current=findings('candidate');control=findings('root-control');mosquitto=findings('mosquitto');mosquitto_control=findings('mosquitto-root-control')
           assert not current, current
           assert any(f['ID']=='DS-0002' for f in control), control
-          (path/'qualification.json').write_text(json.dumps({'result':'PASS_CHIRPSTACK_DS0002_RESOLVED','defaultUser':'65532:65532','candidateHighCriticalMisconfigurations':current,'rootControlDetected':True,'mosquittoFindingsDisposition':'OPEN_UNCHANGED','V003Reopened':False},indent=2)+'\n')
+          assert not mosquitto, mosquitto
+          assert any(f['ID']=='DS-0002' for f in mosquitto_control), mosquitto_control
+          (path/'qualification.json').write_text(json.dumps({'result':'PASS_CHIRPSTACK_DS0002_RESOLVED','defaultUser':'65532:65532','candidateHighCriticalMisconfigurations':current,'rootControlDetected':True,'mosquittoDS0002':'RESOLVED_CURRENT_DOCKERFILE','mosquittoHighCriticalMisconfigurations':mosquitto,'mosquittoRootControlDetected':True,'otherMosquittoFindingsDisposition':'OPEN_UNCHANGED','V003Reopened':False},indent=2)+'\n')
           PY
       - uses: actions/upload-artifact@v7
         if: always()

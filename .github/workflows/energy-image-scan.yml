@@ -51,6 +51,21 @@ jobs:
           docker image inspect "$candidate" > "$RUNNER_TEMP/energy-candidate/image-inspect.json"
           docker run --rm --network none --entrypoint cat "$candidate" /usr/share/realityengine/apk-inventory.txt > "$RUNNER_TEMP/energy-candidate/apk-inventory.txt"
           docker pull --platform linux/arm64 alpine/openssl@sha256:5a8034c63380257ea9aa9b7e3f34a0c3a454103cadc1ac5f401a11ead041736c
+      - name: Qualify default non-root Mosquitto identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --pull=never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --entrypoint /bin/sh "$ENERGY_MQTT_IMAGE" -c 'id -u; id -g; id -un' > "$RUNNER_TEMP/energy-candidate/default-identity.txt"
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          folder=Path(os.environ['RUNNER_TEMP'])/'energy-candidate'
+          image=json.loads((folder/'image-inspect.json').read_text())[0]
+          uid,gid,name=(folder/'default-identity.txt').read_text().strip().splitlines()
+          assert image['Config']['User']=='mosquitto:mosquitto'
+          assert int(uid)>0 and int(gid)>0 and name=='mosquitto'
+          (folder/'nonroot-qualification.json').write_text(json.dumps({'result':'PASS_MOSQUITTO_DEFAULT_NONROOT','configuredUser':image['Config']['User'],'effectiveUID':int(uid),'effectiveGID':int(gid),'effectiveUser':name,'otherMosquittoFindingsDisposition':'OPEN_UNCHANGED','V003Reopened':False},indent=2)+'\n')
+          PY
       - name: Scan exact image and database with approved RAM limits
         shell: bash
         run: |

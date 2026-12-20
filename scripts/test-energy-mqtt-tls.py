@@ -186,6 +186,8 @@ connection_messages true
                 raise RuntimeError('Broker exited: '+logs)
             time.sleep(.1)
         else: raise TimeoutError('Broker readiness')
+        observed=self.command('broker-effective-uid',['docker','exec',self.broker,'/bin/sh','-c',"awk '/^Uid:/ {print $2}' /proc/1/status"]).stdout.strip()
+        self.check('BROKER_EFFECTIVE_NONROOT_UID',observed.isdigit() and int(observed)>0 and observed==self.uid.split(':')[0],{'brokerEffectiveUID':observed,'assignedRuntimeUser':self.uid})
 
     def exchange(self, name, payload, *, repeat=1, retain=False, prepublish=False):
         pubargs=self.client('producer','mosquitto_pub',['-t',self.topic,'-m',json.dumps(payload,separators=(',',':')),

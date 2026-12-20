@@ -1,0 +1,9 @@
+{
+  "kind": "HISTORICAL_MOSQUITTO_DOCKERFILE_SOURCE",
+  "matchingCommit": "b61386998887728c8570f86c4664298ca0648b2e",
+  "sourcePath": "docker/energy-mosquitto/Dockerfile",
+  "archivePath": "docs/handoffs/energy-infrastructure/container-historical-sources/mosquitto-Dockerfile-before-nonroot.txt",
+  "sha256": "0cc02de43f2a7747e122f6f97db0b701900137582efa68f79ee5c559c2179628",
+  "finding": "DS-0002 HIGH: last USER root",
+  "interpretation": "Preserved historical source, not a current-image pass or a finding waiver."
+}
