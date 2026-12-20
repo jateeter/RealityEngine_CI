@@ -13,6 +13,7 @@ from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).parent / 'lib'))
 import energy_operational_reconciliation as op
+import energy_operational_publication as publication
 
 
 def backend_lock(machines):
@@ -55,7 +56,7 @@ def main():
     parser.add_argument('--machines', type=Path, required=True)
     sub = parser.add_subparsers(dest='mode', required=True)
     lock = sub.add_parser('source-lock'); lock.add_argument('--out', type=Path, required=True)
-    for mode in ('prepare', 'apply', 'inspect'):
+    for mode in ('prepare', 'apply', 'inspect', 'prepare-publication', 'publish', 'inspect-publication'):
         p = sub.add_parser(mode)
         for name in ('backend-lock', 'backend-lock-sha256', 'policy', 'policy-sha256', 'request', 'checkpoint', 'binding'):
             p.add_argument('--' + name, required=True)
@@ -64,6 +65,12 @@ def main():
             p.add_argument('--review-pr', type=int, required=True); p.add_argument('--review-head', required=True)
         if mode == 'apply':
             p.add_argument('--proposal', required=True)
+        if mode == 'prepare-publication':
+            p.add_argument('--signer-principal', required=True)
+        if mode == 'publish':
+            p.add_argument('--signed-envelope', required=True)
+            p.add_argument('--authority-public-key', required=True)
+            p.add_argument('--authority-public-key-sha256', required=True)
     args = parser.parse_args()
     if args.out.exists() or args.out.is_symlink():
         parser.error('Fresh output file required; never overwrite evidence')
@@ -74,7 +81,13 @@ def main():
     backend = load_backend(args.machines, args.backend_lock, args.backend_lock_sha256)
     target = backend.NominalTarget.from_checkpoint(args.request, args.checkpoint)
     binding = op.read(args.binding); op.check_binding(policy, binding)
-    if args.mode == 'inspect':
+    if args.mode == 'prepare-publication':
+        value=publication.prepare(backend,target,policy,binding,args.signer_principal)
+    elif args.mode == 'publish':
+        value=publication.publish(backend,target,policy,binding,op.read(args.signed_envelope),args.authority_public_key,args.authority_public_key_sha256)
+    elif args.mode == 'inspect-publication':
+        value=publication.inspect(backend,target)
+    elif args.mode == 'inspect':
         value = op.inspect(backend, target)
     else:
         audit = op.audit_snapshot(policy, binding)
@@ -93,5 +106,5 @@ def main():
 if __name__ == '__main__':
     try:
         raise SystemExit(main())
-    except (ValueError, KeyError, OSError) as exc:
+    except (ValueError, KeyError, OSError, publication.subprocess.SubprocessError) as exc:
         raise SystemExit('BLOCKED: ' + str(exc))

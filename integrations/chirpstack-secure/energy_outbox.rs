@@ -358,6 +358,26 @@ pub async fn reconciliation_event(
     };
     event(tx, id, "RECONCILIATION", &record.encode_to_vec()).await
 }
+pub async fn retirement_event(
+    tx: &tokio_postgres::Transaction<'_>,
+    id: &str,
+    operation: &str,
+    result_sha: &str,
+) -> Result<()> {
+    let record = chirpstack_api::stream::ApiRequestLog {
+        service: "energy.audit".into(),
+        method: "PublishOperationalRetirement".into(),
+        metadata: [
+            ("audit_receipt".into(), id.into()),
+            ("audit_phase".into(), "OPERATIONAL_RETIREMENT".into()),
+            ("governed_operation_id".into(), operation.into()),
+            ("result_sha256".into(), result_sha.into()),
+        ]
+        .into_iter()
+        .collect(),
+    };
+    event(tx, id, "OPERATIONAL_RETIREMENT", &record.encode_to_vec()).await
+}
 pub async fn receipt(
     axum::extract::Path(id): axum::extract::Path<String>,
 ) -> Result<axum::Json<serde_json::Value>, (http::StatusCode, String)> {
@@ -390,9 +410,19 @@ pub async fn receipt(
         } else {
             None
         };
+        let publication=snapshot.query_opt("SELECT result,result_sha FROM ei_operational_publications WHERE receipt=$1::text::uuid",&[&id]).await?;
+        let retirement: Option<serde_json::Value> = if let Some(r) = publication {
+            let encoded: String = r.get(0);
+            if hex::encode(Sha256::digest(encoded.as_bytes())) != r.get::<_, String>(1) {
+                bail!("Operational publication integrity mismatch")
+            }
+            Some(serde_json::from_str(&encoded)?)
+        } else {
+            None
+        };
         snapshot.commit().await?;
         Ok(
-            serde_json::json!({"receipt":id,"state":row.get::<_,String>(0),"service":row.get::<_,String>(1),"method":row.get::<_,String>(2),"delivery":if records.iter().all(|r|!r["redisStreamID"].is_null()){"DELIVERED"}else{"PENDING"},"requiresReconciliation":row.get::<_,String>(0)=="INTENT"&&reconciliation.is_none(),"requiresOperationalReconciliation":row.get::<_,String>(0)=="INTENT","governedBinding":governed,"auditReconciliation":reconciliation,"events":records,"operationReplayAuthorized":false,"responseScope":"HEADERS_ONLY","recordedAtDatabaseClock":row.get::<_,String>(3),"deliveryEvidence":"CONFIRMED_MARK_NOT_CURRENT_REDIS_LIVENESS"}),
+            serde_json::json!({"receipt":id,"state":row.get::<_,String>(0),"service":row.get::<_,String>(1),"method":row.get::<_,String>(2),"delivery":if records.iter().all(|r|!r["redisStreamID"].is_null()){"DELIVERED"}else{"PENDING"},"requiresReconciliation":row.get::<_,String>(0)=="INTENT"&&reconciliation.is_none()&&retirement.is_none(),"requiresOperationalReconciliation":row.get::<_,String>(0)=="INTENT"&&retirement.is_none(),"operationalRetirement":retirement,"originalHttpCompletionUnknown":row.get::<_,String>(0)=="INTENT","governedBinding":governed,"auditReconciliation":reconciliation,"events":records,"operationReplayAuthorized":false,"responseScope":"HEADERS_ONLY","recordedAtDatabaseClock":row.get::<_,String>(3),"deliveryEvidence":"CONFIRMED_MARK_NOT_CURRENT_REDIS_LIVENESS"}),
         )
     }
     read(&id).await.map(axum::Json).map_err(|_| {

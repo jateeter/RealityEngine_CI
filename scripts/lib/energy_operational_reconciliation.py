@@ -119,9 +119,13 @@ def validate_audit_record(binding, record):
     return receipt
 
 
-def audit_snapshot(policy, binding):
+def audit_request(policy, binding, path, method="GET", body=None):
     """Read exact native operation over pinned TLS 1.3 mTLS; never redirect/retry."""
     check_binding(policy, binding)
+    operation_path='/energy/audit/operations/' + quote(binding['operationId'], safe='')
+    if not (method=='GET' and (path==operation_path or re.fullmatch(r'/energy/audit/receipts/[0-9a-f-]{36}',path))
+            or method=='POST' and re.fullmatch(r'/energy/audit/receipts/[0-9a-f-]{36}/operational-publication',path)):
+        raise ValueError('Only audit lookup and receipt publication are allowed')
     config = policy['auditEndpoint']; origin = urlsplit(config['origin'])
     if origin.scheme != 'https' or not origin.hostname or origin.username or origin.password or origin.path not in ('', '/') or origin.query or origin.fragment:
         raise ValueError('Exact HTTPS audit origin required')
@@ -143,15 +147,20 @@ def audit_snapshot(policy, binding):
         conn.connect()
         if hashlib.sha256(conn.sock.getpeercert(binary_form=True)).hexdigest() != _sha(config['serverCertificateSHA256']):
             raise ValueError('Audit server certificate pin differs')
-        conn.request('GET', '/energy/audit/operations/' + quote(binding['operationId'], safe=''))
+        conn.request(method, path, body=None if body is None else canonical(body), headers={'Content-Type':'application/json'})
         response = conn.getresponse(); raw = response.read(1048577)
         if response.status != 200 or len(raw) > 1048576:
             raise ValueError('Bounded authenticated native operation lookup required')
         record = json.loads(raw, object_pairs_hook=_unique)
-        validate_audit_record(binding, record)
         return record
     finally:
         conn.close()
+
+
+def audit_snapshot(policy, binding):
+    record=audit_request(policy,binding,'/energy/audit/operations/' + quote(binding['operationId'],safe=''))
+    validate_audit_record(binding,record)
+    return record
 
 
 class GitHub:

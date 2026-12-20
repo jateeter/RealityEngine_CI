@@ -59,7 +59,7 @@ def main():
         'nodeVersion': version(['node', '--version']), 'opensslVersion': version(['openssl', 'version']),
         'pythonVersion': sys.version.split()[0], 'pythonTLSVersion': ssl.OPENSSL_VERSION,
         'sourceSHA256': {str(path.relative_to(ROOT.parent)): hashlib.sha256(path.read_bytes()).hexdigest()
-            for path in [Path(__file__), ROOT / 'lib/energy_operational_reconciliation.py', ROOT / 'energy-operational-reconciliation.py',
+            for path in [Path(__file__), ROOT / 'lib/energy_operational_reconciliation.py', ROOT / 'lib/energy_operational_publication.py', ROOT / 'energy-operational-reconciliation.py',
                 ROOT / 'tests/test-energy-operational-identity.py', ROOT / 'tests/test-energy-operational-reconciliation.py']},
         'evidenceBoundary': 'Real TLS1.3/mTLS loopback transport, original SQLite/process/revocation/plant reconstruction; synthetic GitHub REST reviews and native Source event history. No live approval, native ChirpStack API lookup or deployed production retirement claimed.',
         'liveGitHubApproval': False, 'productionDeploymentBound': False, 'domainAdmission': False,

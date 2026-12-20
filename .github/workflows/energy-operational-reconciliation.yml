@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/energy-operational-reconciliation.yml'
       - 'scripts/lib/energy_operational_reconciliation.py'
+      - 'scripts/lib/energy_operational_publication.py'
       - 'scripts/energy-operational-reconciliation.py'
       - 'scripts/test-energy-operational-reconciliation.py'
       - 'scripts/tests/test-energy-operational-*.py'

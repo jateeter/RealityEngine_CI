@@ -18,7 +18,7 @@ def load(name):
 
 class Guards(unittest.TestCase):
     def test_disk_floor_refuses_before_docker_or_writes(self):
-        for name in ('test-energy-image-scan.py','test-energy-chirpstack-services.py','test-energy-chirpstack-native.py','test-energy-chirpstack-audit.py','test-energy-chirpstack-outbox.py','test-energy-chirpstack-governance.py','test-energy-operational-reconciliation.py'):
+        for name in ('test-energy-image-scan.py','test-energy-chirpstack-services.py','test-energy-chirpstack-native.py','test-energy-chirpstack-audit.py','test-energy-chirpstack-outbox.py','test-energy-chirpstack-governance.py','test-energy-operational-reconciliation.py','test-energy-chirpstack-publication.py'):
             with self.subTest(script=name),tempfile.TemporaryDirectory() as temp:
                 module=load(name);directory=Path(temp)/'new-run'
                 argv=[name,'--run-dir',str(directory)]
@@ -40,7 +40,7 @@ class Guards(unittest.TestCase):
         self.assertIn('--db-repository',selected)
 
     def test_nonempty_directory_refuses_without_overwrite(self):
-        for name in ('test-energy-image-scan.py','test-energy-chirpstack-services.py','test-energy-chirpstack-native.py','test-energy-chirpstack-audit.py','test-energy-chirpstack-outbox.py','test-energy-chirpstack-governance.py','test-energy-operational-reconciliation.py'):
+        for name in ('test-energy-image-scan.py','test-energy-chirpstack-services.py','test-energy-chirpstack-native.py','test-energy-chirpstack-audit.py','test-energy-chirpstack-outbox.py','test-energy-chirpstack-governance.py','test-energy-operational-reconciliation.py','test-energy-chirpstack-publication.py'):
             with self.subTest(script=name),tempfile.TemporaryDirectory() as temp:
                 module=load(name);directory=Path(temp);marker=directory/'keep';marker.write_text('original')
                 argv=[name,'--run-dir',temp]

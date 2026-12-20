@@ -9,24 +9,24 @@ use std::{
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 use uuid::Uuid;
-fn now() -> i64 {
+pub(crate) fn now() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap()
         .as_millis() as i64
 }
-fn digest(bytes: &[u8]) -> String {
+pub(crate) fn digest(bytes: &[u8]) -> String {
     hex::encode(Sha256::digest(bytes))
 }
-fn sha(v: &Value) -> Result<String> {
+pub(crate) fn sha(v: &Value) -> Result<String> {
     Ok(digest(&serde_json::to_vec(v)?))
 }
-fn text<'a>(v: &'a Value, k: &str) -> Result<&'a str> {
+pub(crate) fn text<'a>(v: &'a Value, k: &str) -> Result<&'a str> {
     v[k].as_str()
         .filter(|s| !s.is_empty())
         .with_context(|| format!("Required {k}"))
 }
-fn hash(v: &Value, k: &str) -> Result<()> {
+pub(crate) fn hash(v: &Value, k: &str) -> Result<()> {
     let s = text(v, k)?;
     if s.len() != 64
         || !s
@@ -37,16 +37,16 @@ fn hash(v: &Value, k: &str) -> Result<()> {
     }
     Ok(())
 }
-fn scope() -> String {
+pub(crate) fn scope() -> String {
     crate::config::get().redis.key_prefix.clone()
 }
-fn identity() -> Result<String> {
+pub(crate) fn identity() -> Result<String> {
     std::env::var("EI_CHIRPSTACK_API_CLIENT_SHA256").context("Assigned identity required")
 }
 pub fn enabled() -> bool {
     std::env::var("EI_CHIRPSTACK_GOVERNED_BINDING").as_deref() == Ok("required")
 }
-fn policy() -> Result<Value> {
+pub(crate) fn policy() -> Result<Value> {
     let p = std::env::var("EI_CHIRPSTACK_GOVERNANCE_POLICY")
         .context("Explicit governance policy required")?;
     let bytes = fs::read(p)?;
@@ -103,7 +103,7 @@ pub fn prepare(production: bool) -> Result<()> {
     }
     Ok(())
 }
-async fn verify(envelope: &Value, role: &str) -> Result<Value> {
+pub(crate) async fn verify(envelope: &Value, role: &str) -> Result<Value> {
     if !enabled() {
         bail!("Governed binding required")
     }
@@ -184,7 +184,7 @@ async fn verify(envelope: &Value, role: &str) -> Result<Value> {
     }
     Ok(body.clone())
 }
-fn archived(envelope: &Value, role: &str) -> Result<String> {
+pub(crate) fn archived(envelope: &Value, role: &str) -> Result<String> {
     let p = policy()?;
     let bytes = fs::read(text(&p[role], "publicKeyFile")?)?;
     if digest(&bytes) != text(&p[role], "keySHA256")? {
