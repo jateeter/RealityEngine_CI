@@ -6,6 +6,29 @@ spec=importlib.util.spec_from_file_location('native_fixture',Path(__file__).with
 native=importlib.util.module_from_spec(spec);spec.loader.exec_module(native)
 base=native.base
 REDIS=native.pg.REDIS
+def decode_request_log(value):
+    """Independent decoder for the pinned ApiRequestLog length-delimited fields."""
+    data=value.encode('latin-1');offset=0;fields={}
+    def integer():
+        nonlocal offset
+        result=0
+        for shift in range(0,64,7):
+            if offset>=len(data):raise ValueError('Truncated audit varint')
+            byte=data[offset];offset+=1;result|=(byte&127)<<shift
+            if byte<128:return result
+        raise ValueError('Oversized audit varint')
+    while offset<len(data):
+        key=integer();field=key>>3
+        if key&7!=2 or field not in (1,2,3):raise ValueError('Unexpected audit field')
+        length=integer()
+        if length>len(data)-offset:raise ValueError('Truncated audit field')
+        body=data[offset:offset+length];offset+=length
+        if field in (1,2):
+            if field in fields:raise ValueError('Duplicate audit identity field')
+            fields[field]=body.decode('utf-8')
+    if not fields.get(1) or not fields.get(2):raise ValueError('Missing audit service/method')
+    return {'service':fields[1],'method':fields[2],'payloadSHA256':hashlib.sha256(data).hexdigest()}
+
 class Fixture(native.Fixture):
     def command(self,name,args,**kwargs):
         if name=='postgres-container':
@@ -102,13 +125,9 @@ class Fixture(native.Fixture):
             rows=self.stream_records()
             if len(rows)>=4:break
             time.sleep(.1)
-        methods=[]
-        for _,fields in rows:
-            # Redis --json renders protobuf byte values as JSON strings; independently inspect method/service tags.
-            payload=fields[fields.index('request')+1]
-            if 'Settings' in payload:methods.append('Settings')
-            if 'Profile' in payload:methods.append('Profile')
-        self.check('APP_REAL_API_REDIS_AUDIT_READBACK',methods.count('Settings')>=2 and 'Profile' in methods,{'streamIDs':[v[0] for v in rows],'methods':methods})
+        decoded=[dict(id=identity,**decode_request_log(fields[fields.index('request')+1])) for identity,fields in rows]
+        methods=[entry['method'] for entry in decoded]
+        self.check('APP_REAL_API_REDIS_AUDIT_READBACK',methods.count('Settings')>=2 and 'Profile' in methods and all(entry['service']=='api.InternalService' for entry in decoded),{'streamIDs':[v[0] for v in rows],'decodedRecords':decoded})
         self.confirmed_audit=rows
         info=self.redis_probe('redis-persistence',['INFO','persistence']).stdout
         self.check('APP_REDIS_AOF_ENABLED','aof_enabled:1' in info)
@@ -168,7 +187,7 @@ class Fixture(native.Fixture):
     def save(self,error=None):
         super().save(error)
         p=self.directory/'summary.json';s=json.loads(p.read_text());s.update(kind='NATIVE_CHIRPSTACK_AUDIT_MIGRATION_CONFIRMED_RECORD_CRASH_QUALIFICATION',auditHarnessSHA256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-            applicationChecks=[x for x in self.results if x['name'].startswith('APP_')],durabilityBoundary='Acknowledged Redis stream entries and committed PostgreSQL data across SIGKILL/container restart on one hosted filesystem. No power-loss, host-loss, replication or cross-database atomicity claim.',auditResponseAtomicityQualified=False,
+            redisRuntimeTested=True,heldReasons=['Full radio/MQTT network-server orchestration and production deployment remain unqualified.','Asynchronous audit before-enqueue/outage and host-loss durability remain unqualified.'],applicationChecks=[x for x in self.results if x['name'].startswith('APP_')],durabilityBoundary='Acknowledged Redis stream entries and committed PostgreSQL data across SIGKILL/container restart on one hosted filesystem. No power-loss, host-loss, replication or cross-database atomicity claim.',auditResponseAtomicityQualified=False,
             auditDeliveryLimit='Upstream audit writer remains asynchronous/best-effort. API response is not an audit commit receipt; crash-before-enqueue/outage loss is not covered by confirmed-record recovery.',fullChirpstackServerQualified=False)
         p.write_text(json.dumps(s,indent=2)+'\n')
 def main():

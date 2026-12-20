@@ -31,3 +31,11 @@ The existing `postgresql.ca_cert` must name the trusted database issuer bundle. 
 A build is not qualification. A passing narrow transport run is not complete application compatibility, production security certification or domain admission. Before promotion, separately qualify application migrations/extensions, durable data/recovery, API administrative authorization, certificate rotation/reload, concurrent-handshake availability, Redis, the MQTT connector, complete event flow, signature-profile coverage and candidate vulnerability inventory. A later build is a new candidate and must be requalified by exact identity.
 
 Mosquitto's remaining package findings remain OPEN. V0.0.3 remains closed; all changes and remaining work belong to V0.0.4.
+
+## Storage/audit qualification extension
+
+The `energy-transport-check --application` mode runs the actual `storage::setup` path (PostgreSQL migrations plus Redis initialization) before starting the existing secure API handlers. Combining `--application --database` runs migrations and Redis startup checks followed by the connector probe, without starting the API. The migration runner now propagates its worker's migration errors rather than discarding the inner result. Required database extensions remain explicit operator prerequisites, not a reason to run the application as a superuser.
+
+Native Redis uses the same strict rustls profile as the PostgreSQL client. Configure exactly one `rediss://HOST:PORT/0` endpoint; cluster/Sentinel, query/fragment options and embedded credentials are refused. Provide `EI_CHIRPSTACK_REDIS_CA`, `_CERT`, `_KEY`, `_CRL`, and `_PASSWORD_FILE` (full prefix on every variable). Username `app` and the private credential file authenticate the bounded integration. The fixture uses a random prefix-specific ACL. No password is passed in command arguments or retained artifacts.
+
+[Audit/migration/durability scope](../../docs/handoffs/energy-infrastructure/CHIRPSTACK_AUDIT_MIGRATION_DURABILITY.md) records what the new suite measures and what remains unqualified. The original transport-only command still omits Redis; its historical audit-sink errors are not erased or treated as production readiness.

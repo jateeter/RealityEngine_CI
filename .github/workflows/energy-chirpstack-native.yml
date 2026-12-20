@@ -108,6 +108,10 @@ jobs:
             ${{ runner.temp }}/native-build/Cargo.lock
             ${{ runner.temp }}/native-build/migrations.json
             ${{ runner.temp }}/application-runtime/summary.json
+            ${{ runner.temp }}/application-runtime/read-audit-stream.stdout
+            ${{ runner.temp }}/application-runtime/migration-ledger.stdout
+            ${{ runner.temp }}/application-runtime/durability-after-crash.stdout
+            ${{ runner.temp }}/application-runtime/migrations-after-crash.stdout
             ${{ runner.temp }}/application-runtime/*.stderr
             ${{ runner.temp }}/application-runtime/native-api.log
             ${{ runner.temp }}/application-runtime/redis.log
