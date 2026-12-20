@@ -1,3 +1,5 @@
+V0.0.4 follow-up: [production validator binding and original-service operational reconciliation](OPERATIONS.md). The new bridge has separate GitHub authorization and local service retirement; audit disposition remains unchanged until explicit publication.
+
 # Governed operation IDs and accountable audit reconciliation — V0.0.4
 
 Normal service startup requires `EI_CHIRPSTACK_GOVERNED_BINDING=required` as well as the durable outbox profile. Historical transport-only qualification can omit this profile; it is not a production authorization path. An explicit, pinned policy file appoints the registration authority and audit reviewer. No production principal/key is appointed automatically by this code.

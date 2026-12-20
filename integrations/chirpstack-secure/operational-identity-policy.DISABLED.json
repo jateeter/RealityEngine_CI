@@ -1,0 +1,29 @@
+{
+  "kind": "EI_OPERATIONAL_IDENTITY_POLICY",
+  "enabled": false,
+  "deploymentId": "UNBOUND",
+  "adapter": "PINNED_AC01_FIRST_WINDOW_LOCAL_SIMULATION",
+  "simulationOnly": true,
+  "repository": "jateeter/RealityEngine_CI",
+  "auditScope": "UNBOUND",
+  "reviewer": {
+    "provider": "github",
+    "login": "johnt-opencommons",
+    "accountId": 370036696,
+    "appointmentBasis": "Owner selected the existing non-author validator used for ai-governance-regime and threat-dynamics; new operation-specific exact-head approval still required",
+    "referenceReviews": [
+      {"repository": "jateeter/RealityEngine_Machines", "pullRequest": 573, "reviewId": 6382063210, "headCommit": "5ff26f482f506aea4a3ad3b0891450fc65a27434"},
+      {"repository": "jateeter/RealityEngine_Machines", "pullRequest": 575, "reviewId": 6404564647, "headCommit": "5ce80b5251f9aa74413e3a8393e5d537ecde8868"}
+    ]
+  },
+  "requiredChecks": ["native-arm64", "operational-reconciliation"],
+  "permittedBindings": [],
+  "expiresAtMs": 0,
+  "auditEndpoint": {
+    "origin": "UNBOUND",
+    "serverCertificateSHA256": "UNBOUND",
+    "caFile": "UNBOUND",
+    "clientCertificateFile": "UNBOUND",
+    "clientKeyFile": "UNBOUND"
+  }
+}
