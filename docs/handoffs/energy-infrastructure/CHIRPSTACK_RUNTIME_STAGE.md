@@ -1,3 +1,11 @@
+# Current hosted scan disposition
+
+The [exact ARM64 scan](https://github.com/jateeter/RealityEngine_CI/actions/runs/50623764377) completed on commit `0a2ad954ae19ae0429d34a5aefab4d85b18da79d`. Findings are retained in [the scan disposition](mosquitto-hosted-scan-findings.json): 56 package findings (HIGH: 17, MEDIUM: 25, LOW: 14), representing 32 unique identifiers. These are scanner-reported findings, not independently reproduced exploits.
+
+The image is not security-cleared. Review an updated or rebuilt digest with package fixes, rescan, and rerun the MQTT component tests before release use. No image substitution or risk acceptance has been made. The scan covers Alpine package inventory; the manually compiled Mosquitto application requires separate coverage. Runtime/TLS qualification remains incomplete. Local runtime starts remain paused below the disk floor. V0.0.3 stays closed.
+
+---
+
 # V0.0.4 genuine-runtime preparation and held qualification
 
 [CI #1092](https://github.com/jateeter/RealityEngine_CI/issues/1092) received explicit owner approval. The exact ARM64 ChirpStack, PostgreSQL 17 and Trivy images were pulled; observed versions are 4.20.2, 17.12 and 0.77.0. No additional image, Docker login, host package, global trust setting or shared service was changed. [Stage findings](chirpstack-runtime-stage-findings.json) record approval, image sizes/digests, exact source references, failed attempts and truthful qualification flags.
