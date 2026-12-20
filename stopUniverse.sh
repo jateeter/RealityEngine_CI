@@ -14,6 +14,7 @@
 #                     [--keep-ollama]     leave the host Ollama running
 #                     [--keep-klines]     leave the instances' K-line stores
 #                     [--keep-isre]       leave the instances' ISRE composition stores
+#                     [--stop-orphans]    also stop unregistered engines holding native UUID locks (#636)
 #                     [--help]
 #
 # A full teardown stops everything the universe uses: the native instances, the
@@ -69,6 +70,7 @@ STOP_INSTANCE=""
 ENGINES_ONLY=false
 STOP_DOCKER=true    # --keep-docker leaves the Docker stacks running
 STOP_OLLAMA=true    # --keep-ollama leaves the host Ollama running
+STOP_ORPHANS=false  # --stop-orphans stops unregistered lock-holding engines (#636)
 # Until release-v0.0.3 a stop removes the instances' K-line stores (owner,
 # 2026-12-02): a store kept across universes grew to ~900 MB per voter and its
 # load at boot outran the engines' health waits. --keep-klines (or
@@ -92,12 +94,13 @@ for arg in "$@"; do
     --keep-ollama)   STOP_OLLAMA=false ;;
     --keep-klines)   PURGE_KLINES=false; PURGE_ISRE=false ;;
     --keep-isre)     PURGE_ISRE=false ;;
+    --stop-orphans)  STOP_ORPHANS=true ;;
     --help|-h)
       cat <<'USAGE'
 Usage: ./stopUniverse.sh [--re-engine=ai|cpp|lsp] [--pe-engine=ai|cpp|lsp]
                          [--all] [--instance=<id>] [--engines-only]
                          [--keep-docker] [--keep-ollama] [--keep-klines]
-                         [--keep-isre]
+                         [--keep-isre] [--stop-orphans]
 
 Without flags, stops everything the universe uses: the engines recorded in the
 instance registry and .universe-engine-selection, the CI, localAIStack and
@@ -342,17 +345,26 @@ _verify_registered_pids_gone() {
 # instance registry, and the teardown reported every native instance stopped
 # while all six engines of the older universe ran on.
 _report_unregistered_live_instances() {
-  local uuid pid pcmd n=0
-  while read -r uuid pid; do
+  local key uuid pid pcmd label n=0
+  while read -r key uuid pid; do
     [ -n "$pid" ] || continue
     case " ${REG_PIDS[*]-} " in *" $pid "*) continue ;; esac
     pcmd=$(ps -o command= -p "$pid" 2>/dev/null || true)
     printf '%s' "$pcmd" | grep -qE "$_ENGINE_LISTENER_PATTERN|sbcl" || continue
-    [ "$n" -eq 0 ] && warn "Engine instances still running that this instance registry does not list (another universe's, or one whose instance registry was replaced):"
-    warn "  instance $uuid — PID $pid ${pcmd:0:140}"
+    label=""
+    [ -n "$key" ] && [ "$key" != "-" ] && label=" [$key]"
+    if [ "$STOP_ORPHANS" = true ]; then
+      [ "$n" -eq 0 ] && info "Stopping unregistered live instance(s) holding locks (--stop-orphans):"
+      _term_and_wait "$pid" "orphan instance $uuid${label}"
+    else
+      [ "$n" -eq 0 ] && warn "Engine instances still running that this instance registry does not list (another universe's, or one whose instance registry was replaced):"
+      warn "  instance $uuid — PID $pid${label} ${pcmd:0:140}"
+    fi
     n=$((n + 1))
-  done < <(instance_uuid_live 2>/dev/null || true)
-  [ "$n" -eq 0 ] || info "Stop them from the checkout that started them, or by PID; their PEs are the matching perception processes."
+  done < <(instance_uuid_live_named 2>/dev/null || true)
+  if [ "$n" -gt 0 ] && [ "$STOP_ORPHANS" != true ]; then
+    info "Stop them from the checkout that started them, by PID, or with ./stopUniverse.sh --stop-orphans; their PEs are the matching perception processes."
+  fi
 }
 
 stop_instance() {

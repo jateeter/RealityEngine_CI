@@ -1497,11 +1497,20 @@ jobs:
             RealityEngine_CI/tri-runtime-results.json
             RealityEngine_CI/e2e-report/
             RealityEngine_CI/test-results/
+            RealityEngine_Scala/logs/
+            RealityEngine_CPP/logs/
+            RealityEngine_LSP/logs/
+            RealityEngine_Manager/.manager-logs/
+            /tmp/re-*.log
+            /tmp/pe-*.log
+            /tmp/manager_universe.log
           retention-days: 14
 
       - name: Show registry and engine logs on failure
         if: failure()
         run: |
+          echo "=== Host memory ==="
+          free -m || true
           echo "=== Registry ==="
           cat /tmp/re-registry/re-registry.json 2>/dev/null || echo "No registry"
           echo "=== Manager launcher ==="
@@ -1510,7 +1519,15 @@ jobs:
             [ -f "$f" ] && { echo "--- $f ---"; tail -120 "$f"; } || true
           done
           for f in /tmp/re-*.log /tmp/pe-*.log; do
-            [ -f "$f" ] && { echo "--- $f ---"; tail -20 "$f"; } || true
+            [ -f "$f" ] && { echo "--- $f ---"; tail -60 "$f"; } || true
+          done
+          echo "=== Scala engine logs ==="
+          for f in RealityEngine_Scala/logs/*.log; do
+            [ -f "$f" ] && { echo "--- $f ---"; tail -80 "$f"; } || true
+          done
+          echo "=== CPP engine logs ==="
+          for f in RealityEngine_CPP/logs/*.log; do
+            [ -f "$f" ] && { echo "--- $f ---"; tail -60 "$f"; } || true
           done
           echo "=== LSP engine logs ==="
           for f in RealityEngine_LSP/logs/*.log; do

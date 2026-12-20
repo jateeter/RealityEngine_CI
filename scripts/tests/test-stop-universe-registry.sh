@@ -276,6 +276,29 @@ check "$rc" 0 "--all teardown stops an OpenClaw-matched gateway listener"
 check "$(alive "$FAKE_OC")" no "OpenClaw-matched listener on gateway port is stopped"
 check "$(grep -c "OpenClaw gateway stopped (:$GW_OC is free)" <<<"$out")" 1 "reports gateway port free"
 
+echo "unregistered lock-holding engine reports its instance key and --stop-orphans stops it (#636)"
+ORPHAN_UUID=01a10000-0000-7000-8000-000000000636
+cat > "$STATE/instance-uuids.json" <<JSON
+{"version":1,"instances":{"native/cpp-2":"$ORPHAN_UUID"}}
+JSON
+rm -f "$TMP/locked-636"
+python3 -c '
+import fcntl, os, sys, time  # an engine-shaped command line: http.server
+fd = os.open(sys.argv[1], os.O_RDWR | os.O_CREAT, 0o644)
+fcntl.lockf(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+open(sys.argv[2], "w").close()
+time.sleep(600)' "$STATE/clock/$ORPHAN_UUID.lock" "$TMP/locked-636" >/dev/null 2>&1 &
+ORPHAN2=$!; echo "$ORPHAN2" >> "$LISTENERS"
+n=0; while [ ! -f "$TMP/locked-636" ] && [ "$n" -lt 50 ]; do sleep 0.1; n=$((n+1)); done
+rm -f "$REG"
+set +e; out=$(run_stop); rc=$?; set -e
+check "$rc" 0 "default stop exits 0 with unregistered lock holder"
+check "$(grep -c "instance $ORPHAN_UUID — PID $ORPHAN2 \[native/cpp-2\]" <<<"$out")" 1 "annotates unregistered lock holder with instance key [native/cpp-2]"
+check "$(alive "$ORPHAN2")" yes "default stop leaves orphan alive (#637)"
+set +e; out=$(run_stop_with --re-engine=cpp --pe-engine=cpp --stop-orphans); rc=$?; set -e
+check "$rc" 0 "--stop-orphans exits 0"
+check "$(alive "$ORPHAN2")" no "--stop-orphans stops the unregistered lock-holding engine (#636)"
+
 echo ""
 echo "stop-universe-registry: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

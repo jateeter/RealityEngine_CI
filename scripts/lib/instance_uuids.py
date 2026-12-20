@@ -32,6 +32,8 @@ from one universe to the next.
     instance_uuids.py holder <uuid>          print the pid holding the instance's
                                              engine lock; exit 1 when none does
     instance_uuids.py live                   print "<uuid> <pid>" for every held lock
+    instance_uuids.py live-named             print "<key> <uuid> <pid>" for every held lock
+                                             (key is "-" when the UUID is not in the table)
     instance_uuids.py clock-dir              print the clock directory
     instance_uuids.py purge-klines [<parent>]
                                              remove every instance's K-line store
@@ -158,6 +160,19 @@ def live_locks() -> dict[str, int]:
             if pid:
                 held[lock.stem] = pid
     return held
+
+
+def live_locks_named() -> list[tuple[str, str, int]]:
+    """(key, uuid, pid) for every held lock, mapping UUIDs back to table keys."""
+    by_uuid: dict[str, str] = {}
+    path = table_path()
+    if path.exists():
+        try:
+            instances = json.loads(path.read_text()).get("instances", {})
+            by_uuid = {u: k for k, u in instances.items()}
+        except (OSError, ValueError):
+            pass
+    return [(by_uuid.get(u, "-"), u, pid) for u, pid in live_locks().items()]
 
 
 def _pid_alive(pid: int) -> bool:
@@ -400,6 +415,10 @@ def main(argv: list[str]) -> int:
     if len(argv) == 1 and argv[0] == "live":
         for uuid, pid in live_locks().items():
             print(uuid, pid)
+        return 0
+    if len(argv) == 1 and argv[0] == "live-named":
+        for key, uuid, pid in live_locks_named():
+            print(key, uuid, pid)
         return 0
     if len(argv) == 2 and argv[0] == "docker-env":
         print(docker_env(argv[1]))
