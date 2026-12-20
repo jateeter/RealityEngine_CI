@@ -53,8 +53,8 @@ KINDS = {
     # kind: (format, export path, cursor field, record format, commit of a record)
     # A K-line bundle is /1 or, from the windows (RealityEngine_CI#911), /2;
     # each bundle carries one record format, archived as exported.
-    "klines": (("re-kline-bundle/1", "re-kline-bundle/2"), "/api/klines/export", "since",
-               ("re-kline/1", "re-kline/2"), lambda r: (r.get("close") or {}).get("commit")),
+    "klines": (("re-kline-bundle/1", "re-kline-bundle/2", "re-kline-bundle/3"), "/api/klines/export", "since",
+               ("re-kline/1", "re-kline/2", "re-kline/3"), lambda r: (r.get("close") or {}).get("commit")),
     "isre": (("re-isre-bundle/1",), "/api/isre-composition/export", "from", ("re-isre-composition/1",),
              lambda r: (r.get("re") or {}).get("commit")),
 }

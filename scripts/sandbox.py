@@ -104,7 +104,7 @@ def load_registry(source: str) -> dict:
 
 
 # A near-miss bundle is re-kline-bundle/1 or, from the windows (#911), /2.
-KLINE_BUNDLES = ("re-kline-bundle/1", "re-kline-bundle/2")
+KLINE_BUNDLES = ("re-kline-bundle/1", "re-kline-bundle/2", "re-kline-bundle/3")
 
 
 def instance_of(registry: dict, iid: str) -> dict:
@@ -167,14 +167,17 @@ def cmd_export(args: argparse.Namespace) -> int:
 def affected_machines(records: list[dict]) -> list[str]:
     """Every machine a CES of the bundle's K-lines belongs to: each K-line's focal
     machine, its scope and its contributors (SURFACE_SPEC "Sandboxed learning
-    deployment"; owner, 2026-11-30). A chain's fedBy members are contributors."""
+    deployment"; owner, 2026-11-30). A splice record adds both machines it
+    names (#1103)."""
     names: set[str] = set()
     for r in records:
-        if r.get("format") not in ("re-kline/1", "re-kline/2"):
+        if r.get("format") not in ("re-kline/1", "re-kline/2", "re-kline/3"):
             continue
         names.add(r["focal"]["machine"])
         names.update(r.get("scope") or [])
         names.update(c["machine"] for c in r.get("contributors") or [] if c.get("machine"))
+        sp = r.get("splice") or {}
+        names.update(e["machine"] for e in (sp.get("from") or {}, sp.get("into") or {}) if e.get("machine"))
     return sorted(names, key=str.encode)
 
 
@@ -569,7 +572,7 @@ def default_vary(k: dict) -> dict[int, float]:
 
 
 def near_misses(records: list[dict]) -> list[dict]:
-    return [r for r in records if r.get("format") in ("re-kline/1", "re-kline/2") and r.get("outcome") == "abandoned"
+    return [r for r in records if r.get("format") in ("re-kline/1", "re-kline/2", "re-kline/3") and r.get("kind") != "splice" and r.get("outcome") == "abandoned"
             and r.get("difference")]
 
 

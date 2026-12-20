@@ -135,7 +135,7 @@ def main() -> int:
             source_store = store_parent / str(inst.get("instance_uuid", "")).lower()
             before[rt] = tree_digest(source_store) if source_store.is_dir() else None
             _, records = sandbox.read_bundle(bundle)
-            klines = [k for k in records if k.get("format") in ("re-kline/1", "re-kline/2")]
+            klines = [k for k in records if k.get("format") in ("re-kline/1", "re-kline/2", "re-kline/3")]
             affected = sandbox.affected_machines(records)
             try:
                 scope = sandbox.clone_corpus(inst["re_url"].rstrip("/"), affected, scratch / f"corpus-{iid}" / "machines")
