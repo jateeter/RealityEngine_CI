@@ -1,3 +1,5 @@
+Latest V0.0.4 storage result: [Redis audit, all 31 migrations and confirmed-record crash recovery passed](CHIRPSTACK_AUDIT_MIGRATION_DURABILITY.md). Asynchronous audit-before-enqueue/outage and broader deployment durability remain unqualified. Mosquitto findings remain OPEN; V0.0.3 remains closed.
+
 # Latest: native ChirpStack secure transport
 
 The [native API and PostgreSQL connector candidate](CHIRPSTACK_SECURE_RUNTIME_QUALIFICATION.md) passed 34 bounded component checks. Full-service, Redis/audit, migrations and durability remain unqualified. Mosquitto findings remain open; V0.0.3 remains closed.

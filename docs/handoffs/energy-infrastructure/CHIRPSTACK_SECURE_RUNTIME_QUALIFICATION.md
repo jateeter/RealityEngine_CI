@@ -1,3 +1,5 @@
+Latest V0.0.4 storage result: [Redis audit, all 31 migrations and confirmed-record crash recovery passed](CHIRPSTACK_AUDIT_MIGRATION_DURABILITY.md). Asynchronous audit-before-enqueue/outage and broader deployment durability remain unqualified. Mosquitto findings remain OPEN; V0.0.3 remains closed.
+
 # Native integration qualification update — V0.0.4
 
 The [native candidate implementation](../../../integrations/chirpstack-secure/README.md) is now built and narrowly qualified. [Run 50631372318](https://github.com/jateeter/RealityEngine_CI/actions/runs/50631372318), at CI commit `7449df21ccc509958eeefeb628afc8cb1be699c3`, passed all **34 component checks**: 21 native API/connector checks and 13 PostgreSQL dependency/cleanup checks. These are not general integrated domain acceptance cases.

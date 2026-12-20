@@ -1,6 +1,10 @@
 # V0.0.4 audit, migrations and durability qualification
 
-Status: execution pending; see the current native workflow run and the retained initial migration failure. Do not treat this plan as a pass.
+Status: **PASS for the bounded confirmed-record scope**, in [run 50636563748](https://github.com/jateeter/RealityEngine_CI/actions/runs/50636563748) at commit `90191750c6533f51ef1e0b7c50d8e556fde9aff2`. All 53 application-suite checks passed, including 19 new application-storage checks and 34 reused transport/dependency/cleanup checks. The separate 34-check transport regression also passed; these totals must not be summed as unique acceptance cases.
+
+All 31 real upstream migrations were applied and matched against the complete source inventory. The fixture explicitly provisioned `pg_trgm` 1.6, proved permission-denied migration errors propagate, and disabled the upstream seed admin. Actual API audit records were independently decoded by protobuf service/method fields, not substring matches. Confirmed stream entries retained their exact IDs and payloads after Redis SIGKILL/restart. PostgreSQL retained its committed marker, migration ledger and extension, while an independently observed uncommitted transaction rolled back. The candidate reentered migrations and appended fresh audit data after recovery; no audit-sink error occurred in this initialized fixture.
+
+[Exact results, final non-secret audit payloads and provenance](chirpstack-audit-migration-durability-review.json) persist in the repository. The candidate image ID is `sha256:464f4b960fb45b78aab300f1c87ebe94faa33a84365731c883bdc5693edecc0b`; it is not a published deployment image. [The initial missing-extension failure](chirpstack-audit-migration-initial-failure.json) remains retained. The controls below describe the executed suite, with continuing limits unchanged.
 
 The maintained candidate now connects the existing upstream API-request stream writer through native verified TLS 1.3 with client credentials, hostname/CA/CRL verification and Redis ACL authentication. Credential bytes remain in private test files. Cluster and Sentinel configurations, plaintext URLs and insecure URL options are refused; there is no automatic connection retry. This first integration uses a direct multiplexed connection per operation rather than asserting qualification of a production pool.
 

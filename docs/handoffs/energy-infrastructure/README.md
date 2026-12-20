@@ -1,3 +1,5 @@
+Latest V0.0.4 storage result: [Redis audit, all 31 migrations and confirmed-record crash recovery passed](CHIRPSTACK_AUDIT_MIGRATION_DURABILITY.md). Asynchronous audit-before-enqueue/outage and broader deployment durability remain unqualified. Mosquitto findings remain OPEN; V0.0.3 remains closed.
+
 Latest V0.0.4 result: [native ChirpStack API and PostgreSQL connector qualification](CHIRPSTACK_SECURE_RUNTIME_QUALIFICATION.md). Mosquitto findings remain OPEN; V0.0.3 remains closed.
 
 # Energy Infrastructure integration handoff
