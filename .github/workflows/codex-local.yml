@@ -22,6 +22,11 @@ on:
         description: "Codex model to use (blank = the Mac's Codex default)"
         required: false
         type: string
+      diagnose:
+        description: "Only print the Codex version, default model and available model ids"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -40,7 +45,17 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Diagnose Codex
+        if: ${{ inputs.diagnose }}
+        run: |
+          which codex; codex --version || true
+          grep -E '^\s*(model|profile)\s*=' ~/.codex/config.toml || echo "no model line in config.toml"
+          ls ~/.codex/ | head -50
+          for f in ~/.codex/models_cache.json ~/.codex/models*.json; do [ -f "$f" ] && grep -oE '"(slug|id|display_name)"\s*:\s*"[^"]+"' "$f" | sort -u | head -80; done
+          exit 0
+
       - name: Run Codex
+        if: ${{ !inputs.diagnose }}
         env:
           PROMPT: ${{ inputs.prompt }}
           ISSUE: ${{ inputs.issue }}
@@ -61,6 +76,7 @@ jobs:
           codex exec --sandbox workspace-write "${MODEL_ARGS[@]}" "$(cat "$RUNNER_TEMP/codex/prompt.txt")" < /dev/null 2>&1 | tee "$RUNNER_TEMP/codex/codex.log"
 
       - name: Open a draft PR with the result
+        if: ${{ !inputs.diagnose }}
         env:
           GH_TOKEN: ${{ github.token }}
           TASK_ID: ${{ inputs.task_id }}
