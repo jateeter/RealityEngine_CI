@@ -341,6 +341,18 @@ Before the ruling LSP walked sequences by name and Scala walked events in hash
 order, and the pick split 2-1 on six corpus machines while `mergedOutput`
 agreed on every step.
 
+**`machineOutput` carries the full asserted set alongside the pick** (owner
+ruling, 2026-12-20, `RealityEngine_Machines#164`, Reading 2). Whenever a machine
+fires, `machineOutput` carries `assertedOutputs`: an array of
+`{ "outputVectorId", "vector", "provenance" }` objects, one per asserting member
+in the canonical fold order above (identical order and length to
+`metadata.sources`). `vector` and `provenance` remain the first asserting member
+for backwards compatibility, and `metadata` remains exactly
+`{ "arbiter", "combinedFrom", "sources" }` (owner ruling, 2026-12-03,
+`RealityEngine_Scala#248`). Consumers reading a `PASSTHROUGH` machine whose
+sequences fire simultaneously (such as `localai/session_rag_context`) therefore
+receive every asserted vector without loss instead of only `outputs.head`.
+
 **`machineOutput` is compared across runtimes, field by field.** The comparison
 leaves out what each runtime mints or measures for itself: ids, timestamps,
 clocks (`instance`, `lamport`, `commit`; `step` is compared) and the other
@@ -1068,16 +1080,19 @@ output contributes nothing.
 ```
 snapshot = atomically collect the active Reality Event space across all machines
 results  = in parallel, for each machine: machine.process_input(vector)
-outputs  = [ r.machineOutput for r in results if r.machineOutput ]
+outputs  = [ { **r.machineOutput, "mergedOutput": r.mergedOutput } for r in results if r.machineOutput ]
 
 { "result": { "inputEvent": [...], "timestamp": <ms>, "outputs": [...] } }
 ```
 
 `outputs` is **one arbitrated output per machine that fired**, not one per
-sequence that asserted. Passing through the machine is what applies its arbiter
-rule, its output-merge transformation and its perceptual mapping. A walk over
-sequences skips all three and reports raw assertions no consumer can resolve
-back to a machine's actual output.
+sequence that asserted. Each entry carries the firing machine's `machineOutput`
+fields (`id`, `vector`, `metadata`, `timestamp`, `provenance`, `assertedOutputs`)
+together with `mergedOutput` (the machine's declared fold, matching
+`POST /api/machines/:id/process`, `RealityEngine_Machines#164`). Passing through
+the machine is what applies its arbiter rule, its output-merge transformation
+and its perceptual mapping. A walk over sequences skips all three and reports
+raw assertions no consumer can resolve back to a machine's actual output.
 
 Three properties, and the iteration model exists to make them possible:
 
