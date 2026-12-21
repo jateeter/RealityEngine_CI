@@ -3969,9 +3969,11 @@ is designed to.
       into the OSRE.
   - A hold entry is an ordinary merge-batch entry, with `"hold": true`,
     `sequenceIds: []`, `provenance: []` and `klines: []`; a presenting entry
-    carries no `hold` key. Only the cell arbiter and the fold read it, and
-    nothing it carries is an assertion: it opens, advances and splices no
-    K-line.
+    carries no `hold` key, and carries no `valuesPacked`, because no packing
+    encodes `-1`. Only the cell arbiter and the fold read it, and nothing it
+    carries is an assertion: it opens, advances and splices no K-line, a
+    trigger dispatch skips it (and does not count it in `mergeOps`), and a
+    snapshot's retained contributions leave it out.
   - No output vector in the corpus holds `-1` (2026-12-20), so a presentation
     writes every cell of its region.
 - **The fold and the arbiter.** `-1` abstains (1.6.1), in the machine's fold
