@@ -18,6 +18,10 @@ on:
         description: "The task for Codex"
         required: true
         type: string
+      model:
+        description: "Codex model to use (blank = the Mac's Codex default)"
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -40,6 +44,7 @@ jobs:
         env:
           PROMPT: ${{ inputs.prompt }}
           ISSUE: ${{ inputs.issue }}
+          MODEL: ${{ inputs.model }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/codex"
@@ -51,7 +56,9 @@ jobs:
             echo
             echo "$PROMPT"
           } > "$RUNNER_TEMP/codex/prompt.txt"
-          codex exec --full-auto "$(cat "$RUNNER_TEMP/codex/prompt.txt")" 2>&1 | tee "$RUNNER_TEMP/codex/codex.log"
+          MODEL_ARGS=()
+          if [ -n "$MODEL" ]; then MODEL_ARGS=(-m "$MODEL"); fi
+          codex exec --sandbox workspace-write "${MODEL_ARGS[@]}" "$(cat "$RUNNER_TEMP/codex/prompt.txt")" < /dev/null 2>&1 | tee "$RUNNER_TEMP/codex/codex.log"
 
       - name: Open a draft PR with the result
         env:
