@@ -15,7 +15,8 @@ The **RS2** machine is a two-step RS flip-flop that demonstrates 2-event sequenc
 
 - **Two-Step Sequences**: Requires hold state [0,0] followed by SET [1,0] or RESET [0,1]
 - **Perceptual Mapping**: Reads from En[4:6], writes to En[8:10]
-- **Stateful Behavior**: Terminal events stay active after activation
+- **Stateful Behavior**: a terminal event asserts on the step it matches and is
+  cleared after it (RealityEngine_CI#1028)
 - **Universal Reality Integration**: Connected to shared perceptual space
 
 ---
@@ -183,7 +184,9 @@ event10.addOutputVector(createOutput([1, 0], 'RS2 SET to HIGH (1,0)'));
 2. When event00 matches [0,0], it activates event10
 3. event10 becomes active and waits
 4. When input [1,0] arrives, event10 matches and outputs
-5. event10 stays active (final events with outputs don't deactivate)
+5. event10 is cleared after it matches: a matched event keeps nothing, and it
+   is active again only when event00 matches and passes it Active
+   (RealityEngine_CI#1028)
 
 ### Critical Event Sequence Logic
 
@@ -192,7 +195,9 @@ The RS2 machine uses the standard CriticalEventSequence transition logic:
 - When an event matches, it activates its next events
 - Newly activated events are NOT processed in the same input cycle
 - Newly activated events wait for the NEXT input to match
-- Final events (with outputs) stay active after matching
+- A matched event keeps nothing: final events (with outputs) are cleared after
+  matching unless a matched event passes them Active again
+  (RealityEngine_CI#1028; SURFACE_SPEC 1.6.3)
 
 ---
 
@@ -260,7 +265,7 @@ const output = perceptualSpace.getRegion(8, 2);
 - [x] SET sequence works (00→10 outputs [1,0])
 - [x] RESET sequence works (00→01 outputs [0,1])
 - [x] Terminal events activate correctly
-- [x] Terminal events stay active after activation
+- [x] Terminal events are cleared after they match (RealityEngine_CI#1028)
 - [x] Outputs generated at correct times
 - [x] Invalid states produce no output
 - [x] Repeated operations work correctly
