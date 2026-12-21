@@ -28,7 +28,7 @@ Common commands:
 npm run test
 npm run test:e2e
 npm run test:deployment
-./startUniverse.sh --engines=cpp:1,lsp:1,scala:1 --openclaw --machine-load=runtime --pe-source-bootstrap=auto --warn-only
+./startUniverse.sh --engines=cpp:1,lsp:1,scala:1,rust:1,go:1 --openclaw --machine-load=runtime --pe-source-bootstrap=auto --warn-only
 ./stopUniverse.sh
 ```
 

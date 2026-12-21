@@ -1,5 +1,5 @@
 {
-  "_comment": "Native runtime log explorer — tails RE and PE log files from CPP, LSP, and Scala host-native instances (source=host) or, in a release install, from its containers (source=compose) via Promtail.",
+  "_comment": "Native runtime log explorer — tails RE and PE log files from CPP, LSP, Scala, Rust, and Go host-native instances (source=host) or, in a release install, from its containers (source=compose) via Promtail.",
   "title": "Reality Engine — Native Runtime Logs",
   "uid": "native-logs",
   "schemaVersion": 38,
@@ -14,12 +14,14 @@
         "name": "runtime",
         "label": "Runtime",
         "type": "custom",
-        "query": "cpp,lsp,scala",
+        "query": "cpp,lsp,scala,rust,go",
         "options": [
           { "text": "All", "value": "$__all", "selected": true },
           { "text": "cpp",   "value": "cpp" },
           { "text": "lsp",   "value": "lsp" },
-          { "text": "scala", "value": "scala" }
+          { "text": "scala", "value": "scala" },
+          { "text": "rust", "value": "rust" },
+          { "text": "go", "value": "go" }
         ],
         "current": { "selected": true, "text": "All", "value": "$__all" },
         "multi": false,
