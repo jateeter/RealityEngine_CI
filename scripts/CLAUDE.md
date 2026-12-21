@@ -390,8 +390,11 @@ checks runtime snapshots on every voter, 3-of-3 (#287, phase 2):
 - **Digest:** the same state has the same digest on every runtime, for one step,
   a 10-step span and a narrowed scope.
 - **Round trip and cross-runtime:** every voter's snapshot restores into every
-  voter, all nine pairs, and the target then commits the source's next steps
-  exactly.
+  voter, all pairs, and the target then commits the source's next steps
+  exactly. That holds only because a snapshot carries the held output cells
+  (`heldAfter`) and a restore re-instantiates them (SURFACE_SPEC 1.6.5,
+  #1108): before that a restore cleared them, and every runtime, restored
+  into itself included, diverged at the first latched cell.
 - **Self-verification:** restore a narrowed snapshot one step before a span, so
   that its `activeAfter` is the span's `activeBefore`. Present the span's ISREs:
   the OSREs outside `sharedCells` and the final active list must match.
