@@ -349,7 +349,12 @@ def run_checks(voters_: list[Any], fixtures: dict[str, dict], http: Http) -> dic
         lp = _find(recs, "KLFX Loop", outcome="completed")
         checks["loop"] = bool(lp and _word(lp) == ["loop-a@0", "loop-b@1x2", "loop-a@3", "loop-c@4"]
                               and path_word_ok(lp, fixtures["KLFX-LOOP"]["machine"]) is None
-                              and sum(1 for r in recs if r["focal"]["machine"] == "KLFX Loop") == 1)
+                              # Episode K-lines only: since 1.6.5 a restore re-instantiates the
+                              # loop's held output region, whose -1 cells deviate from the zero
+                              # rest pair, so a later flow capture opens a flow K-line on it
+                              # (RealityEngine_CI#1108). That is the flow rule, not the loop's.
+                              and sum(1 for r in recs if r["focal"]["machine"] == "KLFX Loop"
+                                      and r.get("kind") != "flow") == 1)
         # Opened during its own drive: later, capture restarting and the restore
         # each find its final event still active and unheld, and open an entry
         # that completes at once, as reading 5's rule says.

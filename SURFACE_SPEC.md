@@ -1,7 +1,7 @@
 # RealityEngine Canonical Surface Specification
 
-**Version:** 1.6.4  
-**Date:** 2026-12-20  
+**Version:** 1.6.5  
+**Date:** 2026-12-21  
 **Scope:** All production runtimes — CPP, LSP, Scala, and the TypeScript PE
 
 **This file is the single master.** It lives here, in `RealityEngine_CI`, and
@@ -3987,8 +3987,10 @@ is designed to.
     carries no `hold` key, and carries no `valuesPacked`, because no packing
     encodes `-1`. Only the cell arbiter and the fold read it, and nothing it
     carries is an assertion: it opens, advances and splices no K-line, a
-    trigger dispatch skips it (and does not count it in `mergeOps`), and a
-    snapshot's retained contributions leave it out.
+    trigger dispatch skips it (and does not count it in `mergeOps`), a
+    snapshot's retained contributions leave it out, and it adds no
+    `activeRegions` entry: the machine presented nothing at that step
+    (RealityEngine_CI#1108).
   - No output vector in the corpus holds `-1` (2026-12-20), so a presentation
     writes every cell of its region.
 - **The fold and the arbiter.** `-1` abstains (1.6.1), in the machine's fold
@@ -4000,7 +4002,14 @@ is designed to.
 - **The PE.** Assembling the next ISRE, the PE reads a `-1` cell of the RE's
   space as abstaining: the cell presents `0` unless a source writes it, and a
   source on it is not folded with it. `-1` never reaches an ISRE (1.6.2).
-- **Reset and restore** clear the held cells, as they clear the active lists.
+- **Reset** clears the held cells, as it clears the active lists.
+- **Snapshot and restore** *(owner, 2026-12-21; RealityEngine_CI#1108; 1.6.5)*:
+  a snapshot keeps the held cells and a restore re-instantiates them, as it
+  re-establishes the active lists ("The snapshot body", `heldAfter`). The
+  restored engine then commits what the engine it was taken from committed:
+  its latched cells hold, and its other presented cells go on being `-1`.
+  Before 1.6.5 a restore cleared them, so a restored engine dropped every
+  latched value and diverged on the next step.
 - **The corpus (2026-12-20).** 9 machines declare `latchedOutput: true` (the
   RS flip-flops, the RS ring latch stages and the data-center flip-flops);
   every other output is single-shot. Before 1.6.3 every engine held every
@@ -5262,6 +5271,9 @@ to prove.
     "activeBefore": [ <active entry>, … ],
     "pairs":        [ <pair m>, … , <pair n> ],
     "activeAfter":  [ <active entry>, … ],
+    "heldAfter":    [ { "machine": "<machine name>",
+                        "region": { "offset": o, "length": l },
+                        "latched": [ [ <cell>, <value> ], … ] }, … ],
     "sharedCells":  [ <cell index>, … ]
   },
   "arbitration": [ <retained step>, … ] | null,
@@ -5280,6 +5292,13 @@ to prove.
   restore, below; RealityEngine_CI#904).
 - `arbitration`: the retained arbitration steps inside the span when
   `arbitrationRetention` is on, otherwise `null`.
+- `heldAfter` *(1.6.5, owner 2026-12-21, RealityEngine_CI#1108)*: the held
+  output cells after `span.to` ("Latched and single-shot outputs"). One entry
+  per output region a scoped machine has presented into since the last reset,
+  by machine name: `latched` is its latched cells as absolute `[cell, value]`
+  pairs, and every other cell of the region holds `-1`. A region with no
+  latched cell is still listed, with `latched: []`, because its cells go on
+  being committed `-1`. A body without `heldAfter` restores as `[]`.
 
 **Corpus fingerprint, `sha256/resident-declared-v1`.** A restore must be refused
 into a different machine set: restoring machine state into other machines
@@ -5307,6 +5326,8 @@ answers the resident question, and the two are not interchangeable.
   - Active lists are ordered by `(machine, sequence, event)`. Each part is
     compared as the **bytes of its UTF-8 encoding**, and duplicates are kept.
   - Pairs ascend by `stepNumber`; `nonZero` ascends by index.
+  - `heldAfter` is ordered by `(machine, region.offset)`, the machine as UTF-8
+    bytes; each `latched` ascends by cell.
   - `sharedCells` ascends.
 - **Collation:** "Active events" declines to order `activeEvents` because each
   language compares strings differently above U+FFFF. Here the collation is
@@ -5348,7 +5369,8 @@ five 2026-11-27, `nearest` with phase 3, #900).
   unknown id answers 404 `{"error": "no snapshot <id>"}` on `GET`, `DELETE` and
   restore by `{id}`.
 - **Retention.** For every retained step (`historyLimit`) an engine keeps the
-  active list after it, its contributions and its clock, whether or not
+  active list and the held output cells after it, its contributions and its
+  clock, whether or not
   `klineCapture` is on. The clock is the one the step committed under, its
   instance included. The first step after boot or a reset starts from every
   machine at its initial events.
@@ -5396,7 +5418,9 @@ instance, a sandbox replica included.**
   - A capture never spans a restore: a span crossing one would join two states
     that never followed each other.
 
-**Restore re-establishes `activeAfter`**, the controls and the overrides.
+**Restore re-establishes `activeAfter` and `heldAfter`**, the controls and the
+overrides. Each scoped machine's held cells take exactly the listed state: its
+latched cells hold their values, and its other listed cells hold `-1`.
 - For a corpus-scope snapshot it also replaces the trajectory history with the
   snapshot's pairs and sets the step count to `span.to`, so the next push
   commits step `span.to + 1`.
