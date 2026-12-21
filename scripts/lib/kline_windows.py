@@ -1,6 +1,7 @@
-"""K-line windows (re-kline/2), phases 1 and 2: the stage's comparison helpers,
-its eight fixture checks and the flow-window checks (SURFACE_SPEC "Windows: what bounds a K-line", order of
-work, and "Readings that pin the rules"; RealityEngine_CI#911).
+"""K-line windows (re-kline/2 and /3), phases 1 and 2: the stage's comparison
+helpers, its fixture checks, the splice checks and the flow-window checks
+(SURFACE_SPEC "Windows: what bounds a K-line", "Splices", order of work, and
+"Readings that pin the rules"; RealityEngine_CI#911, #1103).
 
 The fixtures are RealityEngine_Machines tests/fixtures/kline/, never corpus
 machines: each check POSTs the ones it needs to every voter, drives them with
@@ -19,7 +20,9 @@ from typing import Any, Callable, Mapping, Sequence
 Http = Callable[..., tuple[int, Any]]
 
 FIXTURES = ("KLFX-RS1", "KLFX-RS2", "KLFX-LOOP", "KLFX-SELF", "KLFX-LONG")
-REF_KEYS = ("chain", "continues")
+REF_KEYS = ("chain", "continues")  # chain: a stored re-kline/2 record's
+# The splice fixtures (#1103): checked when the Machines checkout has them.
+SPLICE_FIXTURES = ("KLFX-TWO", "KLFX-D1", "KLFX-D2")
 # Instance facts and identity, removed before the voters are compared, as the
 # stage removes them everywhere (`STRIPPED`).
 STRIPPED = ("id", "instance", "lamport", "commit", "kline", "subsumedBy")
@@ -49,7 +52,7 @@ def fold_runs(record: dict) -> dict:
     """Reading 7: identical consecutive steps folded into a run with `repeat`.
     A re-kline/2 record is already folded; a re-kline/1 record is folded by the
     same rule before it is compared (SURFACE_SPEC "Runs", canonical)."""
-    if record.get("format") == "re-kline/2":
+    if record.get("format") in ("re-kline/2", "re-kline/3"):
         return record
     groups: dict[int, list] = {}
     for e in record.get("path", []):
@@ -83,7 +86,8 @@ def fold_runs(record: dict) -> dict:
 
 
 def resolve_refs(records: list[dict]) -> list[dict]:
-    """Each K-line id a record names (`chain`, `continues`, `fedBy`, `episodes`)
+    """Each K-line id a record names (`chain`, `continues`, `fedBy`, `episodes`,
+    and a splice's `from.kline` and `into.kline`, kept as `from.of`/`into.of`)
     replaced by the named K-line's (focal, open.step), as the parity key says:
     ids carry the instance and its lamport, so they differ by runtime. An id
     whose K-line is outside the population read is `["outside"]` on every
@@ -103,6 +107,12 @@ def resolve_refs(records: list[dict]) -> list[dict]:
         for k in REF_LISTS:
             if isinstance(r.get(k), list):
                 r[k] = [name(i) for i in r[k]]
+        if isinstance(r.get("splice"), dict):
+            sp = dict(r["splice"])
+            for end in ("from", "into"):
+                if isinstance(sp.get(end), dict):
+                    sp[end] = {**sp[end], "of": name(sp[end].get("kline"))}
+            r["splice"] = sp
         out.append(r)
     return out
 
@@ -184,6 +194,8 @@ def load_fixtures(machines: Path | None) -> dict[str, dict] | None:
     if d is None or not d.is_dir():
         return None
     out = {n: json.loads((d / f"{n}.json").read_text(encoding="utf-8")) for n in FIXTURES if (d / f"{n}.json").is_file()}
+    splice = {n: json.loads((d / f"{n}.json").read_text(encoding="utf-8"))
+              for n in SPLICE_FIXTURES if (d / f"{n}.json").is_file()}
     bad = d / "invalid" / "KLFX-NOT-DISJOINT.json"
     if bad.is_file():
         out["KLFX-NOT-DISJOINT"] = json.loads(bad.read_text(encoding="utf-8"))
@@ -193,13 +205,15 @@ def load_fixtures(machines: Path | None) -> dict[str, dict] | None:
     flow = d / "KLFX-FLOW.json"
     if flow.is_file():
         out["KLFX-FLOW"] = json.loads(flow.read_text(encoding="utf-8"))
+    if len(splice) == len(SPLICE_FIXTURES):
+        out.update(splice)
     return out
 
 
 def _find(recs: list[dict], machine: str, *, outcome: str | None = None, reason: str | None = None,
           open_step: int | None = None) -> dict | None:
     for r in recs:
-        if r["focal"]["machine"] != machine:
+        if r["focal"]["machine"] != machine or r.get("kind") == "splice":
             continue
         if outcome and r["outcome"] != outcome:
             continue
@@ -209,6 +223,20 @@ def _find(recs: list[dict], machine: str, *, outcome: str | None = None, reason:
             continue
         return r
     return None
+
+
+def _splice(recs: list[dict], frm: dict | None, into: dict | None) -> dict | None:
+    if not (frm and into):
+        return None
+    for r in recs:
+        sp = r.get("splice") if r.get("kind") == "splice" else None
+        if sp and sp["from"]["kline"] == frm["id"] and sp["into"]["kline"] == into["id"]:
+            return r
+    return None
+
+
+def _abs_word(r: dict | None) -> list[str]:
+    return [f"{p['event']}@{p['step']}" for p in (r or {}).get("path", [])]
 
 
 def _word(r: dict | None) -> list[str]:
@@ -221,7 +249,9 @@ def _word(r: dict | None) -> list[str]:
 def run_checks(voters_: list[Any], fixtures: dict[str, dict], http: Http) -> dict:
     """The eight checks, on every voter, then the voters' fixture K-lines compared."""
     rs, loop, self_, long_, flow = 17800, 17810, 17820, 17830, 17838
+    two, dom = 17842, 17845
     has_flow = "KLFX-FLOW" in fixtures
+    has_splice = all(n in fixtures for n in SPLICE_FIXTURES)
     report: dict[str, Any] = {"checks": {}, "agreement": {}}
     seen: dict[str, list[dict]] = {}
     for v in voters_:
@@ -231,13 +261,15 @@ def run_checks(voters_: list[Any], fixtures: dict[str, dict], http: Http) -> dic
         checks["refusesNotDisjoint"] = status == 422 and isinstance(body, dict) and \
             body.get("error") == "CESs are not disjoint"
         v.check(checks["refusesNotDisjoint"], f"windows: a non-disjoint machine answered {status} {str(body)[:120]}")
-        rig.add(fixtures, FIXTURES + (("KLFX-FLOW",) if has_flow else ()))
+        rig.add(fixtures, FIXTURES + (("KLFX-FLOW",) if has_flow else ()) + (SPLICE_FIXTURES if has_splice else ()))
         v.reset()
         rig.control("klineCapture", True)
         since = v.commit() + 1
         try:
-            # 1-2. The chain, its fed-back close and its feedback K-line.
-            base = rig.drive([{rs: 1}, {rs: 1}] + [{rs: 1, rs + 2: 1}] * 4 + [{rs + 1: 1}])[0]
+            # 1-2. Splices (#1103): RS1's milestone at base+1 is read by RS2's
+            # departure at base+2; RS2's completion at base+3 is read by RS1's
+            # c at base+4, which completes RS1's K-line.
+            base = rig.drive([{rs: 1}, {rs: 1}] + [{rs: 1, rs + 2: 1}] * 2 + [{rs + 1: 1}])[0]
             # 5. A loop, a dwell and a return to the initial event: a b b a c.
             rig.drive([{loop: 1, loop + 1: 1}, {loop: 1}, {loop: 1}, {loop: 1, loop + 1: 1}, {loop + 1: 1}])
             # 6. Self-feed: one member, one run.
@@ -263,6 +295,9 @@ def run_checks(voters_: list[Any], fixtures: dict[str, dict], http: Http) -> dic
                 v.check(status == 200, f"windows: POST /api/runtime/restore -> {status}")
                 restored_at = rig.drive([{long_ + 1: 1}, {long_: 1}, {long_ + 1: 1}, {}])[0]
                 http("DELETE", f"{v.re}/api/runtime/snapshot/{sid}")
+            # Splice changes (#1103): two CESs of one machine, and two domains.
+            two_steps = rig.drive([{two: 1}, {two: 1}, {two + 1: 1}, {two + 1: 1}, {}]) if has_splice else []
+            dom_steps = rig.drive([{dom: 1}, {dom: 1}, {dom + 1: 1}, {dom + 1: 1}, {}]) if has_splice else []
             # 9-10. Phase 2: flow windows, quiescent without and with an episode.
             flow_steps: list[int] = []
             if has_flow:
@@ -275,13 +310,42 @@ def run_checks(voters_: list[Any], fixtures: dict[str, dict], http: Http) -> dic
             http("DELETE", f"{v.re}/api/engine/config/klineFlowCapture")
             rig.remove_all()
 
-        x = _find(recs, "KLFX RS1", outcome="fed-back", open_step=base)
-        y = _find(recs, "KLFX RS2", outcome="completed", open_step=base + 2)
-        z = _find(recs, "KLFX RS1", reason="feedback", open_step=base + 5)
-        checks["chain"] = bool(x and y and y["chain"] == x["id"] and y["fedBy"] == [x["id"]])
-        checks["fedBack"] = bool(x and z and x["close"]["step"] == base + 4 and z["continues"] == x["id"]
-                                 and z["chain"] == z["id"] and y and z["fedBy"] == [y["id"]]
-                                 and jcs(z["activeBefore"]) == jcs(x["activeAfter"]))
+        episodes = [r for r in recs if r.get("kind") != "splice"]
+        x = _find(episodes, "KLFX RS1", outcome="completed", open_step=base)
+        y = _find(episodes, "KLFX RS2", outcome="completed", open_step=base + 2)
+        xy, yx = _splice(recs, x, y), _splice(recs, y, x)
+        b = base
+        checks["splice"] = bool(
+            x and y and xy and x["close"]["step"] == b + 4 and y["close"]["step"] == b + 3
+            and xy["format"] == "re-kline/3" and xy["splice"]["step"] == b + 2
+            and xy["splice"]["cells"] == [[rs + 2, 1]] and xy["splice"]["change"] == "machine"
+            and xy["splice"]["from"]["machine"] == "KLFX RS1" and xy["splice"]["into"]["machine"] == "KLFX RS2"
+            and xy["open"]["step"] == b and xy["open"]["reason"] == "splice" and xy["close"]["step"] == b + 3
+            and xy["outcome"] == "completed"
+            and _abs_word(xy) == [f"rs1-a@{b}", f"rs1-b@{b + 1}", f"rs2-a@{b + 2}", f"rs2-b@{b + 3}"]
+            and "chain" not in x and "fedBy" not in x and "splice" not in x)
+        checks["spliceBack"] = bool(
+            yx and yx["splice"]["step"] == b + 4 and yx["splice"]["cells"] == [[rs + 1, 1]]
+            and yx["open"]["step"] == b + 2 and yx["close"]["step"] == b + 4
+            and _abs_word(yx) == [f"rs2-a@{b + 2}", f"rs2-b@{b + 3}", f"rs1-c@{b + 4}"]
+            and not any(r["outcome"] == "fed-back" or r["open"].get("reason") == "feedback" for r in recs))
+        if has_splice and two_steps and dom_steps:
+            t0, d0 = two_steps[0], dom_steps[0]
+            p = _find(episodes, "KLFX Two", outcome="completed", open_step=t0)
+            q = _find(episodes, "KLFX Two", outcome="completed", open_step=t0 + 2)
+            pq = _splice(recs, p, q)
+            checks["spliceSequence"] = bool(
+                pq and pq["splice"]["change"] == "sequence"
+                and pq["splice"]["from"] == {**pq["splice"]["from"], "machine": "KLFX Two", "sequence": "two-p",
+                                             "domain": "klfx-alpha"}
+                and pq["splice"]["into"] == {**pq["splice"]["into"], "machine": "KLFX Two", "sequence": "two-q",
+                                             "domain": "klfx-alpha"})
+            d1 = _find(episodes, "KLFX D1", outcome="completed", open_step=d0)
+            d2 = _find(episodes, "KLFX D2", outcome="completed", open_step=d0 + 2)
+            dd = _splice(recs, d1, d2)
+            checks["spliceDomain"] = bool(
+                dd and dd["splice"]["change"] == "domain" and dd["splice"]["from"]["domain"] == "klfx-alpha"
+                and dd["splice"]["into"]["domain"] == "klfx-beta")
         lp = _find(recs, "KLFX Loop", outcome="completed")
         checks["loop"] = bool(lp and _word(lp) == ["loop-a@0", "loop-b@1x2", "loop-a@3", "loop-c@4"]
                               and path_word_ok(lp, fixtures["KLFX-LOOP"]["machine"]) is None
@@ -291,11 +355,11 @@ def run_checks(voters_: list[Any], fixtures: dict[str, dict], http: Http) -> dic
         # that completes at once, as reading 5's rule says.
         sf = [r for r in recs if r["focal"]["machine"] == "KLFX Self-feed"
               and self_steps[0] <= r["open"]["step"] <= self_steps[-1]]
-        checks["selfFeed"] = bool(len(sf) == 1 and sf[0]["outcome"] == "completed" and sf[0]["fedBy"] == []
+        checks["selfFeed"] = bool(len(sf) == 1 and sf[0]["outcome"] == "completed" and sf[0].get("kind") != "splice"
                                   and _word(sf[0]) == ["self-a@0", "self-b@1x3", "self-c@4"])
         w = _find(recs, "KLFX Long", outcome="windowed")
         c = _find(recs, "KLFX Long", reason="continuation")
-        checks["windowed"] = bool(w and c and c["continues"] == w["id"] and c["chain"] == w["chain"]
+        checks["windowed"] = bool(w and c and c["continues"] == w["id"]
                                   and w["close"]["step"] - w["open"]["step"] == 2
                                   and jcs(c["activeBefore"]) == jcs(w["activeAfter"]))
         checks["spanAtOpen"] = bool(w and c and w["window"]["maxSpan"] == 3 and c["window"]["maxSpan"] == 100)
@@ -318,9 +382,9 @@ def run_checks(voters_: list[Any], fixtures: dict[str, dict], http: Http) -> dic
             v.check(ok, f"windows: {name} not as specified")
         report["checks"][v.id] = checks
         # Each voter was reset before its drive, so step numbers agree.
-        seen[v.runtime] = [strip(r) for r in sorted(resolve_refs(recs),
-                                                    key=lambda r: (r["focal"]["machine"], seq_key(r),
-                                                                   r["open"]["step"], r["close"]["step"]))]
+        seen[v.runtime] = sorted((strip(r) for r in resolve_refs(recs)),
+                                 key=lambda r: (r["focal"]["machine"], seq_key(r), r["open"]["step"],
+                                                r["close"]["step"], r.get("kind") == "splice", jcs(r)))
     first = voters_[0].runtime
     for rt in [v.runtime for v in voters_[1:]]:
         differ = sum(1 for a, b in zip(seen[first], seen[rt]) if jcs(a) != jcs(b)) + abs(len(seen[first]) - len(seen[rt]))

@@ -30,8 +30,8 @@ and `isreCapture` (PE, /api/config) turned on for the stage and restored after:
              spawned engines recover the same K-lines (lib/kline_restart.py).
              The voters are never restarted; each fresh engine takes a sandbox
              UUID and is brought down after (owner, 2026-11-27);
-  schema     every record validates against its format, re-kline/2 (or a
-             stored re-kline/1) and re-isre-composition/1 (RealityEngine_Machines
+  schema     every record validates against its format, re-kline/3 (or a
+             stored re-kline/1 or /2) and re-isre-composition/1 (RealityEngine_Machines
              schemas/, with its ajv), when --machines names a checkout that has
              them installed;
   corpus     every record agrees with the corpus the universe booted from
@@ -47,12 +47,14 @@ and `isreCapture` (PE, /api/config) turned on for the stage and restored after:
              any active event and end at any event (owner, 2026-11-28);
   taxonomy   every composition record names re-source-kinds/2.
 
-  windows    re-kline/2, phase 1 (#911; lib/kline_windows.py): with
+  windows    re-kline/3, phase 1 (#911, #1103; lib/kline_windows.py): with
              RealityEngine_Machines tests/fixtures/kline POSTed to each voter
              and driven with explicit vectors, a non-disjoint machine answers
-             422, RS1 -> RS2 forms one chain, RS2's answer closes RS1's member
-             fed-back and opens a contiguous feedback K-line rooting a new
-             chain, a loop (a b b a c) stays one K-line whose path walks its
+             422, RS1's K-line splices into RS2's, RS2's answer splices back
+             into RS1's, which runs on and completes (nothing closes
+             fed-back), and, when the checkout has KLFX-TWO/-D1/-D2, a splice
+             between two CESs of one machine is change `sequence` and one
+             across domains is change `domain`; a loop (a b b a c) stays one K-line whose path walks its
              CES, a self-feeding machine is one member with one run, a path
              longer than klineMaxSpan closes windowed with a contiguous
              continuation, a klineMaxSpan changed mid-drive leaves the open
@@ -72,8 +74,9 @@ Across voters:
   klines       the same K-lines by the parity key (focal, sequence, open.step,
                close.step, outcome, kind, open.reason, path with repeat), and
                the same records once id, instance, lamport, commit, kline and
-               subsumedBy are removed and chain, continues, fedBy and episodes
-               are resolved to the named K-lines' (focal, open.step); a stored
+               subsumedBy are removed and chain, continues, fedBy, episodes and
+               a splice's from/into K-lines are resolved to the named K-lines'
+               (focal, open.step); a stored
                re-kline/1 record is folded into runs first;
   composition  the same records by re.step, on sources (cells, kind, provider,
                class) and folds (source id removed).
@@ -166,9 +169,13 @@ def parity_key(k: dict) -> str:
     kind, open.reason and each entry's repeat (the rest of the record, interest
     and window included, is compared whole, references resolved)."""
     k = kline_windows.fold_runs(k)
+    sp = k.get("splice") or {}
     return json.dumps([k["focal"]["machine"], k["focal"]["sequence"], k["open"]["step"], k["close"]["step"],
                        k["outcome"], k.get("kind", "episode"), k["open"].get("reason", "departure"),
-                       [[p.get("event"), p.get("step"), p.get("repeat", 0)] for p in k.get("path", [])]])
+                       [[p.get("event"), p.get("step"), p.get("repeat", 0)] for p in k.get("path", [])],
+                       [sp.get("step"), sp.get("change"), sp.get("cells"),
+                        [(sp.get("from") or {}).get(f) for f in ("machine", "sequence", "domain")],
+                        [(sp.get("into") or {}).get(f) for f in ("machine", "sequence", "domain")]] if sp else None])
 
 
 def record_order(k: dict) -> tuple:
@@ -340,9 +347,18 @@ def corpus_check(corpus: dict[str, dict], k: dict, registered=None) -> str | Non
     if seq is None:
         return f"{k['focal']['machine']!r} has no sequence {k['focal']['sequence']!r}"
     events = {e.get("id"): e for e in seq.get("events", [])}
+    if k.get("kind") == "splice":
+        # A splice's path is K_i's prefix, then K_j's (#1103): its events are
+        # those of both CESs it names.
+        frm = (k.get("splice") or {}).get("from") or {}
+        fm = corpus.get(frm.get("machine")) or (registered(frm.get("machine")) if registered else None)
+        fs = next((s for s in (fm or {}).get("sequences", []) if s.get("id") == frm.get("sequence")), None)
+        if fs is None:
+            return f"splice from {frm.get('machine')!r}/{frm.get('sequence')!r} is not in the corpus"
+        events = {**events, **{e.get("id"): e for e in fs.get("events", [])}}
     path = k.get("path", [])
     if not path:
-        # An entry, continuation or feedback K-line that failed at its first
+        # An entry or continuation K-line that failed at its first
         # step has no path entry (re-kline/2); a departure always has one.
         if k["open"].get("reason", "departure") != "departure" and k["open"]["step"] == k["close"]["step"]:
             return None
@@ -368,8 +384,9 @@ def validate(machines: Path | None, kl: list[dict], comp: list[dict]) -> dict:
         return {"notEvaluated": "no RealityEngine_Machines checkout with ajv installed (--machines)"}
     with tempfile.TemporaryDirectory() as tmp:
         records = Path(tmp) / "records.json"
-        records.write_text(json.dumps({"re-kline": [k for k in kl if k.get("format") != "re-kline/2"],
+        records.write_text(json.dumps({"re-kline": [k for k in kl if k.get("format") == "re-kline/1"],
                                        "re-kline-v2": [k for k in kl if k.get("format") == "re-kline/2"],
+                                       "re-kline-v3": [k for k in kl if k.get("format") == "re-kline/3"],
                                        "re-isre-composition": comp}))
         script = Path(tmp) / "validate.mjs"
         script.write_text(VALIDATOR)
@@ -453,8 +470,10 @@ def step_facts_view(steps: list[dict]) -> tuple[list[dict], list[str]]:
             "step": n,
             "fingerprint": (s.get("corpus") or {}).get("fingerprint"),
             "redeployed": s.get("redeployed"),
-            "opened": [dict(o, id=name(o["id"]), chain=name(o.get("chain")), continues=name(o.get("continues")),
-                            fedBy=[name(x) for x in o.get("fedBy") or []]) for o in d.get("opened") or []],
+            "opened": [dict(o, id=name(o["id"]), continues=name(o.get("continues")),
+                            **({"chain": name(o.get("chain"))} if "chain" in o else {}),
+                            **({"fedBy": [name(x) for x in o.get("fedBy") or []]} if "fedBy" in o else {}))
+                       for o in d.get("opened") or []],
             "closed": [dict(c, id=name(c["id"]), subsumedBy=name(c.get("subsumedBy"))) for c in d.get("closed") or []],
             "sustainEnded": [name(x) for x in d.get("sustainEnded") or []],
             "entries": entries})
