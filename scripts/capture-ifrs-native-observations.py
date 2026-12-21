@@ -69,6 +69,22 @@ def validate_bundle(path, machines):
     return bundle
 
 
+def contract_domain_members(domain_dir: Path) -> list[str]:
+    """The domain's members in the corpus's versioned contract, never a literal count
+    (owner, 2026-12-20; RealityEngine_CI#1101). `domain_dir` is
+    <RealityEngine_Machines>/machines/domains/<domain>."""
+    import importlib.util
+    domain_dir = domain_dir.resolve()
+    repo = domain_dir.parents[2]
+    spec = importlib.util.spec_from_file_location('corpus_contract', repo / 'scripts' / 'corpus_contract.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    prefix = 'domains/' + domain_dir.name + '/'
+    members = [m for m in module.validate(repo)['members'] if m.startswith(prefix)]
+    assert members, f'No members of {domain_dir.name} in the corpus contract'
+    return members
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--instance-registry', required=True)
@@ -80,7 +96,7 @@ def main():
     instances = [i for i in instances if i.get('role') != 'follower']
     assert len(instances) == len(VOTING_RUNTIMES) and {i['runtime'] for i in instances} == set(VOTING_RUNTIMES)
     authored = {p.stem: json.loads(p.read_text())['machine'] for p in args.machines.glob('*.json')}
-    assert len(authored) == 225, 'Expected full IFRS corpus'
+    assert len(authored) == len(contract_domain_members(args.machines)), 'Expected the full IFRS domain'
     raw_hashes, emissions = {}, {}
     for instance in instances:
         runtime = instance['runtime']
@@ -109,7 +125,7 @@ def main():
                 assert len(values) == source['perceptualMapping']['output']['length']
                 assert all(type(v) in (int, float) and v in (0, .5, 1) for v in values)
                 normalized[(mid, canonical_id)] = (values, {'rawFile': filename, 'operationIndex': index, 'runtimeSequenceId': sid})
-        assert {key[0] for key in normalized} == set(authored), 'Native push did not emit all 225 machines'
+        assert {key[0] for key in normalized} == set(authored), f'Native push did not emit all {len(authored)} machines'
         emissions[runtime] = normalized
     keys = set.union(*(set(e) for e in emissions.values()))
     assert all(set(e) == keys for e in emissions.values()), 'Native contributor membership disagrees'
@@ -127,7 +143,7 @@ def main():
               'observations': observations}
     path = out / 'observations.json'; path.write_text(json.dumps(bundle, indent=2) + '\n')
     validate_bundle(path, args.machines)
-    print(f'PASS: {len(observations)} actual native contribution observations, 225 machines, {QUORUM_NAME} agreement')
+    print(f'PASS: {len(observations)} actual native contribution observations, {len(authored)} machines, {QUORUM_NAME} agreement')
 
 
 if __name__ == '__main__':
