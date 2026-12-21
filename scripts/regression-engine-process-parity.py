@@ -165,7 +165,8 @@ def outputs_of(response: Any) -> list[Any]:
 
 
 def signature(outputs: list[Any]) -> list[Any]:
-    """Order-independent comparison key: the output vectors as a sorted multiset.
+    """Order-independent comparison key: vector, mergedOutput, and assertedOutputs
+    as a sorted multiset (RealityEngine_Machines#164 Reading 2).
 
     Sorted here so the comparison is over CONTENT rather than over each
     runtime's iteration order — the receiver's sort, done once in the harness.
@@ -175,8 +176,19 @@ def signature(outputs: list[Any]) -> list[Any]:
     `id` is minted per runtime and `timestamp` is wall clock, so both differ by
     construction and comparing them would report divergence on every run.
     """
-    return sorted(json.dumps(strip_engine_identity(o).get("vector"), sort_keys=True)
-                  for o in outputs)
+    entries = []
+    for o in outputs:
+        stripped = strip_engine_identity(o)
+        if isinstance(stripped, dict):
+            entry = {
+                "vector": stripped.get("vector"),
+                "mergedOutput": stripped.get("mergedOutput"),
+                "assertedOutputs": stripped.get("assertedOutputs"),
+            }
+        else:
+            entry = stripped
+        entries.append(json.dumps(entry, sort_keys=True))
+    return sorted(entries)
 
 
 def universal_stimulus(machines_root: Path, dimension: int) -> list[float]:
