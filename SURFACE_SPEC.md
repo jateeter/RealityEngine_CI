@@ -3272,9 +3272,11 @@ That is the only requirement this section states.
     *(1.6.0; `docs/FOLD_PLACEMENT.md`, "How a contribution is read")*. Under
     `binary` a NaN contribution reads `-1`, the don't-care, and abstains from
     the fold *(1.6.1)*. `-1` is a reading, never a value: it is in no input or
-    output alphabet, so it never appears in an ISRE or an OSRE, and a cell every
-    contribution abstains from presents `0`, the value of a cell nothing
-    asserts *(1.6.2)*. Every
+    output alphabet, so it never appears in an ISRE, and a cell every
+    contribution abstains from presents `0` to the ISRE, the value of a cell
+    nothing asserts *(1.6.2)*. In the OSRE, `-1` appears in one case only: an
+    unlatched output cell after the step that presented it ("Latched and
+    single-shot outputs" below, 1.6.3). Every
     view of the machine's `perceptualMapping` reports `outputCellRead` only
     when the machine declares it, and then as declared, exactly as it reports
     `bitsPerElement` and `outputAlphabetTop`.
@@ -3896,19 +3898,30 @@ New CESs may evolve toward the alignment, but no theoretic need imposes it.
 "Windows" is specified, not yet implemented. Until it lands, the engines
 record episodes only, as `re-kline/1`.*
 
-**The boundaries already exist in the transition rule.** All three runtimes
+**The boundaries already exist in the transition rule.** All five voters
 apply the same rule to every critical event sequence: C++
-`RealityEvent::transition`, Lisp `transition-vector` and Scala
-`RealityEvent.transition`.
+`RealityEvent::transition`, Lisp `transition-vector`, Scala
+`RealityEvent.transition`, Rust `Machine::transition` and Go
+`machine.Transition`.
 
-- The **initial** event is always active.
+*The rule (owner, 2026-12-20; RealityEngine_CI#1028, MACHINE_CONCEPT §1;
+1.6.3).* Each CES is a regular expression, and the Active attribute is a parse
+of it. A final event presents at step t exactly when the run of ISREs ending
+at t is a word of the expression. Words are the expression's standard
+language, matched unanchored: `c*(a+b)*c` has the words c, cc, cac, cbc, caac
+and so on, so a lone `c` is a word.
+
+- An **initial** event is always active, so a word may start at any step.
 - A **non-initial** event that fails to match is cleared, together with its
   predecessor chain.
-- An **intermediate** event (no `outputEvents`) that matches activates its
-  successors and is cleared. A path therefore advances exactly one event per
-  step, or it ends.
-- A **final** event (with `outputEvents`) that matches asserts its outputs and
-  **stays active**. It keeps asserting for as long as it keeps matching.
+- **A matched event keeps nothing.** A non-initial event that matches,
+  intermediate or final, is cleared after the step. A final event (with
+  `outputEvents`) asserts its outputs on the step it matches, and is active at
+  the next only if a matched event passed it Active again.
+- **The next Active set** is the initial events plus every follower of every
+  matched event. No follower is ignored, the event's own self-loop included:
+  `ab+` (`b` lists itself) presents twice on ⟨a,b,b⟩, and `(a+b)+c` once on
+  ⟨a,c,c⟩.
 - A successor is activated only if it is not already active. The path that
   reaches an event first holds it.
 - Every asserted output carries the provenance chain, from the initial event to
@@ -3919,8 +3932,65 @@ exactly one initial event and exactly one event without successors. The
 longest path from initial to final is 7 events in the full corpus, and 6 in the
 regression corpus. **These are measurements of that corpus, not rules**
 (owner, 2026-11-27): a CES may have several initial and several final events,
-every `isInitial` event is always armed, and next-active lists may branch and
+every `isInitial` event is always active, and next-active lists may branch and
 cycle within the closed CES.
+
+#### Latched and single-shot outputs *(owner, 2026-12-10 and 2026-12-20; RealityEngine_CI#1028 part 2; 1.6.3)*
+
+A final event presents its output on the step it matches. What the output
+cell holds afterwards is a property of the machine's design, and the machine
+declares it. It is never inferred from how outputs relate: there is no defined
+relationship between a machine's outputs. The RS flip-flop latches because it
+is designed to.
+
+- **Declaration.** `latchedOutput` (boolean) on the final critical event, on
+  its CES, or on the machine. The nearest declaration wins: event, then CES,
+  then machine. Declared nowhere, the output is **single-shot** (`false`).
+- **The latch lives in the RE's OSRE.** The RE keeps, for each machine, the
+  cells of each output region it has presented into since the last reset:
+  its `perceptualMapping.output`, and the bus output region of each bus-bound
+  CES. For each cell it keeps its value and whether it is latched.
+  - A final event that matches at step `t` presents its output vector into
+    its region, and **writes** every cell whose value is not `-1`. A written
+    cell takes the presented value. It is latched if the presenting event's
+    declaration is `true`; where several of the machine's final events write
+    one cell at one step, it is latched if any of them is.
+  - At every step, for each region the machine has presented into and does
+    **not** present into at this step:
+    - a **latched** cell holds its value until a final event writes a
+      different value into it. When the region holds a latched cell, the RE
+      adds a **hold** entry to the merge batch for that machine and region,
+      carrying each latched cell's held value and `-1` in every other cell;
+    - an **unlatched** cell goes to `-1`, the don't-care, on the step after
+      the one that presented it, unless a final event that writes that cell
+      matches at that step, and it stays `-1` until one does. A final event of
+      the same machine that writes other cells does not keep it. A `-1` cell
+      that no merge-batch entry writes at a step is committed `-1` directly
+      into the OSRE.
+  - A hold entry is an ordinary merge-batch entry, with `"hold": true`,
+    `sequenceIds: []`, `provenance: []` and `klines: []`; a presenting entry
+    carries no `hold` key, and carries no `valuesPacked`, because no packing
+    encodes `-1`. Only the cell arbiter and the fold read it, and nothing it
+    carries is an assertion: it opens, advances and splices no K-line, a
+    trigger dispatch skips it (and does not count it in `mergeOps`), and a
+    snapshot's retained contributions leave it out.
+  - No output vector in the corpus holds `-1` (2026-12-20), so a presentation
+    writes every cell of its region.
+- **The fold and the arbiter.** `-1` abstains (1.6.1), in the machine's fold
+  and in the cell arbiter alike. A cell whose every contribution abstains is
+  written `-1` into the OSRE; it appears in the OSRE entry's `nonZero` with
+  that value.
+- **The ISRE.** A Reality Engine that steps without a new ISRE from its PE
+  reads a `-1` cell of its space as `0`.
+- **The PE.** Assembling the next ISRE, the PE reads a `-1` cell of the RE's
+  space as abstaining: the cell presents `0` unless a source writes it, and a
+  source on it is not folded with it. `-1` never reaches an ISRE (1.6.2).
+- **Reset and restore** clear the held cells, as they clear the active lists.
+- **The corpus (2026-12-20).** 9 machines declare `latchedOutput: true` (the
+  RS flip-flops, the RS ring latch stages and the data-center flip-flops);
+  every other output is single-shot. Before 1.6.3 every engine held every
+  output, through the PE adopting the RE's space, so every output behaved as
+  latched.
 
 #### Windows: what bounds a K-line
 
@@ -4026,12 +4096,12 @@ is repetition inside that expression, and it never closes a K-line.
   Each consecutive pair of path events is an edge of the CES's next-active
   graph, or two events matched on one step of a fork.
 - **Loops stay inside the K-line.** A dwell (an event listing itself), a cycle
-  through intermediate events, and a milestone that stays active and matches
-  again are each a further path entry. So is a return to an initial event:
+  through intermediate events, and a milestone that a matched event passes
+  Active again and that matches again are each a further path entry. So is a return to an initial event:
   `a(b+c)ac` reads `a`, then `b` or `c`, then `a` again, then `c`, all one
   K-line.
 - **Re-entering an initial event** needs one rule, because an initial event is
-  always armed, so its activation is refused:
+  always active, so its activation is refused:
   - A held event whose matched successor list names an initial event holds
     that initial event, though nothing is activated. Holding is K-line
     bookkeeping, not activation.
@@ -4134,12 +4204,16 @@ K-lines together:
 
   Today's corpus has one such machine.
 - **A sustaining K-line still asserts**, so it may splice on a later step. It
-  splices into a given `K_j` once.
+  splices into a given `K_j` once. *Since 1.6.3 an output persists only when it
+  is latched ("Latched and single-shot outputs"): a single-shot output's cell
+  goes to `-1` the step after it is presented, so only a latched output keeps
+  asserting through a sustain.*
 - **Precedence at one step:** `completed`, then `abandoned` or `subsumed`, then
   `windowed`. The first that applies closes the K-line.
 
 **Runs: how a K-line represents `b*`.** A self-feed, a dwell, and a milestone
-that stays active and matches again each repeat one step of the path. The
+that a matched event passes Active again and that matches again each repeat
+one step of the path. The
 record folds the repetition into a **run** rather than writing it out:
 - **Rule.** Step `k` folds into the entry for step `k − 1` when, apart from the
   step number, it is identical to it: the same path events, matched in the same
@@ -4379,8 +4453,12 @@ histogram.
   when ISRE_m is presented. Its end state is `active(M, after n)`. These are
   the K-line definition's two active lists, now at fixed points.
 - **Completion closes the K-line, and sustain is a duration on it** (owner
-  decision 1). While the final event keeps matching after `n`, the K-line
-  records `sustain.through`, the last step it matched. A `sustain-end` entry is
+  decision 1). While the final event is Active again and keeps matching after
+  `n`, the K-line records `sustain.through`, the last step it matched. Under
+  the transition rule a matched final event is Active again only if it is
+  initial or a matched event passed it Active (its own self-loop included);
+  otherwise the sustain is the completing step alone and ends at `n + 1`
+  (1.6.3). A `sustain-end` entry is
   appended when it stops matching. Re-firing during sustain does not open a new
   K-line.
 - **One-event sequences** (the initial event is also the final one; 3,181 of

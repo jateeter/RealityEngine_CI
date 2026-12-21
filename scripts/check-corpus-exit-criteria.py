@@ -46,15 +46,11 @@ import re
 import sys
 from pathlib import Path
 
-# corpus-exit-v2.0 (RealityEngine_Machines CORPUS_EXIT_CRITERIA §3). v2.0 follows
-# #180 retiring RS Flip Flop (deprecated demo), which had an agent and an
-# openClawProjection but no agentBinding (v1.0: 1328 machines, 1323 agents,
-# 1185 projections).
-EXPECTED_MACHINES = 1327
-EXPECTED_DOMAINS = 12
-EXPECTED_AGENTS = 1322
-EXPECTED_AGENT_BINDINGS = 1058
-EXPECTED_PROJECTIONS = 1184
+# The expected counts are the corpus's versioned contract
+# (RealityEngine_Machines domains/corpus-contract.json, validated by
+# scripts/corpus_contract.py), never constants here: no repository pins a corpus
+# count (owner, 2026-12-20; #1101). The constants this file kept as a fallback
+# went stale at corpus-exit-v2.0 while the contract moved on.
 # Deliberately agent-free: an agent is a `generated` contributor, which is the
 # non-determinism these fixtures exist to disprove (criteria §3.3).
 EXPECTED_UNCOVERED = {
@@ -106,20 +102,21 @@ def main() -> int:
                         help="fail unless provenance.corpus.digest is the corpus's current fingerprint")
     args = parser.parse_args()
 
-    expected = dict(machines=EXPECTED_MACHINES, domains=EXPECTED_DOMAINS, agents=EXPECTED_AGENTS,
-                    agentBindings=EXPECTED_AGENT_BINDINGS, projections=EXPECTED_PROJECTIONS)
     transition = args.machines / 'domains/corpus-contract.json'
-    if transition.exists():
-        helper = args.machines / 'scripts/corpus_contract.py'
-        try:
-            spec = importlib.util.spec_from_file_location('admission_corpus_contract', helper)
-            module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
-            contract = module.validate(args.machines.resolve())
-            expected = contract['counts']
-            print(f"  ok   versioned corpus transition {module.sha(contract)} ({contract.get('approvalContext', 'PUBLISHED_BASELINE')}; inventory only, no domain approval)")
-        except (OSError, ValueError, KeyError, TypeError, ImportError) as exc:
-            print(f'exit-criteria: FAIL corpus transition: {exc}', file=sys.stderr)
-            return 1
+    if not transition.exists():
+        print(f'exit-criteria: FAIL no versioned corpus contract at {transition}: '
+              'the expected counts come from it and nowhere else', file=sys.stderr)
+        return 1
+    helper = args.machines / 'scripts/corpus_contract.py'
+    try:
+        spec = importlib.util.spec_from_file_location('admission_corpus_contract', helper)
+        module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+        contract = module.validate(args.machines.resolve())
+        expected = contract['counts']
+        print(f"  ok   versioned corpus transition {module.sha(contract)} ({contract.get('approvalContext', 'PUBLISHED_BASELINE')}; inventory only, no domain approval)")
+    except (OSError, ValueError, KeyError, TypeError, ImportError) as exc:
+        print(f'exit-criteria: FAIL corpus transition: {exc}', file=sys.stderr)
+        return 1
 
     domains_dir = args.machines / "machines" / "domains"
     if not domains_dir.is_dir():
