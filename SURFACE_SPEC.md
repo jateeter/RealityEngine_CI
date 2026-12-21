@@ -3272,9 +3272,11 @@ That is the only requirement this section states.
     *(1.6.0; `docs/FOLD_PLACEMENT.md`, "How a contribution is read")*. Under
     `binary` a NaN contribution reads `-1`, the don't-care, and abstains from
     the fold *(1.6.1)*. `-1` is a reading, never a value: it is in no input or
-    output alphabet, so it never appears in an ISRE or an OSRE, and a cell every
-    contribution abstains from presents `0`, the value of a cell nothing
-    asserts *(1.6.2)*. Every
+    output alphabet, so it never appears in an ISRE, and a cell every
+    contribution abstains from presents `0` to the ISRE, the value of a cell
+    nothing asserts *(1.6.2)*. In the OSRE, `-1` appears in one case only: an
+    unlatched output cell after the step that presented it ("Latched and
+    single-shot outputs" below, 1.6.3). Every
     view of the machine's `perceptualMapping` reports `outputCellRead` only
     when the machine declares it, and then as declared, exactly as it reports
     `bitsPerElement` and `outputAlphabetTop`.
@@ -3933,6 +3935,52 @@ regression corpus. **These are measurements of that corpus, not rules**
 every `isInitial` event is always active, and next-active lists may branch and
 cycle within the closed CES.
 
+#### Latched and single-shot outputs *(owner, 2026-12-10 and 2026-12-20; RealityEngine_CI#1028 part 2; 1.6.3)*
+
+A final event presents its output on the step it matches. What the output
+cell holds afterwards is a property of the machine's design, and the machine
+declares it. It is never inferred from how outputs relate: there is no defined
+relationship between a machine's outputs. The RS flip-flop latches because it
+is designed to.
+
+- **Declaration.** `latchedOutput` (boolean) on the final critical event, on
+  its CES, or on the machine. The nearest declaration wins: event, then CES,
+  then machine. Declared nowhere, the output is **single-shot** (`false`).
+- **The latch lives in the RE's OSRE.** The RE keeps, for each machine, the
+  cells of each output region it has presented into since the last reset:
+  its `perceptualMapping.output`, and the bus output region of each bus-bound
+  CES. For each cell it keeps its value and whether it is latched.
+  - A final event that matches at step `t` presents its output vector into
+    its region, and **writes** every cell whose value is not `-1`. A written
+    cell takes the presented value. It is latched if the presenting event's
+    declaration is `true`; where several of the machine's final events write
+    one cell at one step, it is latched if any of them is.
+  - At every step, for each region the machine has presented into and does
+    **not** present into at this step, the RE adds a **hold** entry to the
+    merge batch for that machine and region:
+    - a **latched** cell carries its held value. It holds until a final event
+      writes a different value into it;
+    - an **unlatched** cell carries `-1`, the don't-care. It goes to `-1` on the
+      step after the one that presented it, unless a final event that writes
+      that cell matches at that step, and it stays `-1` until one does. A
+      final event of the same machine that writes other cells does not keep it.
+  - A hold entry is an ordinary merge-batch entry, with `"hold": true`,
+    `sequenceIds: []` and `klines: []`; a presenting entry carries no `hold`
+    key. Only the cell arbiter and the fold read it, and nothing it carries
+    is an assertion: it opens, advances and splices no K-line.
+- **The fold.** `-1` abstains (1.6.1). A cell whose every contribution
+  abstains is written `-1` into the OSRE; it appears in the OSRE entry's
+  `nonZero` with that value.
+- **The PE.** Assembling the next ISRE, the PE reads a `-1` cell of the RE's
+  space as abstaining: the cell presents `0` unless a source writes it, and a
+  source on it is not folded with it. `-1` never reaches an ISRE (1.6.2).
+- **Reset and restore** clear the held cells, as they clear the active lists.
+- **The corpus (2026-12-20).** 9 machines declare `latchedOutput: true` (the
+  RS flip-flops, the RS ring latch stages and the data-center flip-flops);
+  every other output is single-shot. Before 1.6.3 every engine held every
+  output, through the PE adopting the RE's space, so every output behaved as
+  latched.
+
 #### Windows: what bounds a K-line
 
 *Owner, 2026-11-28 and 2026-11-29 (RealityEngine_CI#911). Decisions of
@@ -4136,10 +4184,9 @@ K-line across machines.
   Today's corpus has one such machine.
 - **Persisting outputs keep feeding.** Outputs persist by default (owner,
   2026-11-27), so an upstream member feeds every step its output stays applied,
-  including through its sustain. *Under review (1.6.3): RealityEngine_CI#1028
-  part 2 places the latch in the RE's OSRE, declared by `latchedOutput` on the
-  event, CES or machine, and awaits an owner ruling on what an unlatched cell
-  presents the next step.* A chain is **complete** when every member has
+  including through its sustain. *Since 1.6.3 an output persists only when it
+  is latched ("Latched and single-shot outputs"): a single-shot output's cell
+  goes to `-1` the step after it is presented.* A chain is **complete** when every member has
   closed and no sustaining member still feeds.
 - **Precedence at one step:** `completed`, then `abandoned` or `subsumed`, then
   `fed-back`, then `windowed`. The first that applies closes the member.
