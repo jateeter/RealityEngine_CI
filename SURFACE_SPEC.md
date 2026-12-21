@@ -3956,21 +3956,30 @@ is designed to.
     declaration is `true`; where several of the machine's final events write
     one cell at one step, it is latched if any of them is.
   - At every step, for each region the machine has presented into and does
-    **not** present into at this step, the RE adds a **hold** entry to the
-    merge batch for that machine and region:
-    - a **latched** cell carries its held value. It holds until a final event
-      writes a different value into it;
-    - an **unlatched** cell carries `-1`, the don't-care. It goes to `-1` on the
-      step after the one that presented it, unless a final event that writes
-      that cell matches at that step, and it stays `-1` until one does. A
-      final event of the same machine that writes other cells does not keep it.
+    **not** present into at this step:
+    - a **latched** cell holds its value until a final event writes a
+      different value into it. When the region holds a latched cell, the RE
+      adds a **hold** entry to the merge batch for that machine and region,
+      carrying each latched cell's held value and `-1` in every other cell;
+    - an **unlatched** cell goes to `-1`, the don't-care, on the step after
+      the one that presented it, unless a final event that writes that cell
+      matches at that step, and it stays `-1` until one does. A final event of
+      the same machine that writes other cells does not keep it. A `-1` cell
+      that no merge-batch entry writes at a step is committed `-1` directly
+      into the OSRE.
   - A hold entry is an ordinary merge-batch entry, with `"hold": true`,
-    `sequenceIds: []` and `klines: []`; a presenting entry carries no `hold`
-    key. Only the cell arbiter and the fold read it, and nothing it carries
-    is an assertion: it opens, advances and splices no K-line.
-- **The fold.** `-1` abstains (1.6.1). A cell whose every contribution
-  abstains is written `-1` into the OSRE; it appears in the OSRE entry's
-  `nonZero` with that value.
+    `sequenceIds: []`, `provenance: []` and `klines: []`; a presenting entry
+    carries no `hold` key. Only the cell arbiter and the fold read it, and
+    nothing it carries is an assertion: it opens, advances and splices no
+    K-line.
+  - No output vector in the corpus holds `-1` (2026-12-20), so a presentation
+    writes every cell of its region.
+- **The fold and the arbiter.** `-1` abstains (1.6.1), in the machine's fold
+  and in the cell arbiter alike. A cell whose every contribution abstains is
+  written `-1` into the OSRE; it appears in the OSRE entry's `nonZero` with
+  that value.
+- **The ISRE.** A Reality Engine that steps without a new ISRE from its PE
+  reads a `-1` cell of its space as `0`.
 - **The PE.** Assembling the next ISRE, the PE reads a `-1` cell of the RE's
   space as abstaining: the cell presents `0` unless a source writes it, and a
   source on it is not folded with it. `-1` never reaches an ISRE (1.6.2).
