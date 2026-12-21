@@ -456,7 +456,10 @@ run an experiment by hand: `docs/SANDBOX_EXPERIMENTS.md`.
   taken a machine at a time (`sandbox.sample_near_misses`), each faithfully
   and then with the failing cell flipped. Then `down`.
 - **Pass needs:**
-  - every faithful replay reproduces its OSREs and is abandoned again;
+  - every faithful replay reproduces its OSREs and is abandoned again. A `-1`
+    cell is left out on both sides: it is the don't-care of a region held
+    before the K-line opened, which the K-line does not record, so a restore
+    from it holds nothing (#1108);
   - every replica recorded K-lines of its own;
   - no voter's K-line store or the instance registry changes;
   - the three replicas agree on every outcome.

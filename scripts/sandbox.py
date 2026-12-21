@@ -544,9 +544,15 @@ def replay_once(url: str, k: dict, fingerprint: str, machines: int, outputs: lis
             return {"restored": True, "error": f"perceive -> {status}"}
         n = step.get("stepNumber", (step.get("step") or {}).get("stepNumber"))
         _, got = http("GET", f"{url}/api/engine/steps/{n}/pair?timeoutMs=5000")
-        want = {c["index"]: c["value"] for c in pair["osre"]["nonZero"] if c["index"] not in shared}
+        # A -1 is the don't-care an unlatched cell of a held region commits
+        # (SURFACE_SPEC 1.6.3). Which regions were held when the K-line opened is
+        # not in the K-line, so a restore from it holds none, and those cells are
+        # left out on both sides (RealityEngine_CI#1108).
+        want = {c["index"]: c["value"] for c in pair["osre"]["nonZero"]
+                if c["index"] not in shared and c["value"] != -1}
         mine = {c["index"]: c["value"] for c in got["osre"]["nonZero"]
-                if c["index"] not in shared and any(o <= c["index"] < o + n_ for o, n_ in outputs)}
+                if c["index"] not in shared and c["value"] != -1
+                and any(o <= c["index"] < o + n_ for o, n_ in outputs)}
         reproduced &= mine == want
     klines: list[dict] = []
     cursor: Any = since
