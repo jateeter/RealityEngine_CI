@@ -52,7 +52,7 @@ def fold_runs(record: dict) -> dict:
     """Reading 7: identical consecutive steps folded into a run with `repeat`.
     A re-kline/2 record is already folded; a re-kline/1 record is folded by the
     same rule before it is compared (SURFACE_SPEC "Runs", canonical)."""
-    if record.get("format") in ("re-kline/2", "re-kline/3"):
+    if record.get("format") in ("re-kline/2", "re-kline/3", "re-kline/4"):
         return record
     groups: dict[int, list] = {}
     for e in record.get("path", []):
@@ -317,7 +317,7 @@ def run_checks(voters_: list[Any], fixtures: dict[str, dict], http: Http) -> dic
         b = base
         checks["splice"] = bool(
             x and y and xy and x["close"]["step"] == b + 4 and y["close"]["step"] == b + 3
-            and xy["format"] == "re-kline/3" and xy["splice"]["step"] == b + 2
+            and xy["format"] == "re-kline/4" and xy["splice"]["step"] == b + 2
             and xy["splice"]["cells"] == [[rs + 2, 1]] and xy["splice"]["change"] == "machine"
             and xy["splice"]["from"]["machine"] == "KLFX RS1" and xy["splice"]["into"]["machine"] == "KLFX RS2"
             and xy["open"]["step"] == b and xy["open"]["reason"] == "splice" and xy["close"]["step"] == b + 3
