@@ -1,0 +1,87 @@
+# Runs a Codex task on John's Mac through a self-hosted runner.
+# Triggered only by hand (workflow_dispatch), which needs write access to this repo,
+# so forks and outside pull requests can never run code on the Mac.
+name: codex-local
+
+on:
+  workflow_dispatch:
+    inputs:
+      task_id:
+        description: "Short id for the task (used in the branch name), e.g. ci-839"
+        required: true
+        type: string
+      issue:
+        description: "Issue number this task works on (optional)"
+        required: false
+        type: string
+      prompt:
+        description: "The task for Codex"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: codex-local
+  cancel-in-progress: false
+
+jobs:
+  codex:
+    runs-on: [self-hosted, macOS, codex]
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Codex
+        env:
+          PROMPT: ${{ inputs.prompt }}
+          ISSUE: ${{ inputs.issue }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/codex"
+          {
+            echo "You are working in the RealityEngine_CI repository on the owner's Mac."
+            if [ -n "$ISSUE" ]; then echo "This task is for issue #$ISSUE."; fi
+            echo "Make changes only inside this repository. Do not push, open PRs or comment on GitHub; the workflow does that."
+            echo "When done, write a short Markdown report of what you checked, what you changed and what remains to CODEX_REPORT.md at the repo root."
+            echo
+            echo "$PROMPT"
+          } > "$RUNNER_TEMP/codex/prompt.txt"
+          codex exec --full-auto "$(cat "$RUNNER_TEMP/codex/prompt.txt")" 2>&1 | tee "$RUNNER_TEMP/codex/codex.log"
+
+      - name: Open a draft PR with the result
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TASK_ID: ${{ inputs.task_id }}
+          ISSUE: ${{ inputs.issue }}
+        run: |
+          set -euo pipefail
+          BRANCH="codex/${TASK_ID}-${GITHUB_RUN_ID}"
+          REPORT="$( [ -f CODEX_REPORT.md ] && cat CODEX_REPORT.md || echo 'Codex wrote no report.' )"
+          git checkout -b "$BRANCH"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes; report only." 
+            echo "$REPORT" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git -c user.name="codex-local[bot]" -c user.email="codex-local@users.noreply.github.com" commit -m "codex: ${TASK_ID}${ISSUE:+ (#$ISSUE)}"
+          git push origin "$BRANCH"
+          BODY="$(printf 'Automated Codex run on the owner'"'"'s Mac (run %s).%s\n\n%s' "$GITHUB_RUN_ID" "${ISSUE:+ Refs #$ISSUE.}" "$REPORT")"
+          python3 - "$BRANCH" "$BODY" <<'PY'
+          import json, os, sys, urllib.request
+          branch, body = sys.argv[1], sys.argv[2]
+          req = urllib.request.Request(
+              f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/pulls",
+              data=json.dumps({"title": f"codex: {os.environ['TASK_ID']}", "head": branch,
+                               "base": os.environ.get("GITHUB_REF_NAME", "main"),
+                               "body": body, "draft": True}).encode(),
+              headers={"Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                       "Accept": "application/vnd.github+json"}, method="POST")
+          print(json.load(urllib.request.urlopen(req))["html_url"])
+          PY
+          echo "$REPORT" >> "$GITHUB_STEP_SUMMARY"
