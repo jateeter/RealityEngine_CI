@@ -1,0 +1,2081 @@
+{
+  "kind": "NATIVE_OPERATIONAL_RETIREMENT_PUBLICATION_QUALIFICATION",
+  "image": null,
+  "tlsProbeImage": "alpine/openssl@sha256:5a8034c63380257ea9aa9b7e3f34a0c3a454103cadc1ac5f401a11ead041736c",
+  "fixtureId": "ei-mqtt-3d7a7fe3365e",
+  "results": [
+    {
+      "name": "APP_MIGRATION_PERMISSION_FAILURE_PROPAGATED",
+      "result": "PASS",
+      "details": {
+        "diagnostic": "Error: permission denied for schema public\n"
+      }
+    },
+    {
+      "name": "APP_REQUIRED_EXTENSION_PROVISIONED",
+      "result": "PASS",
+      "details": {
+        "observed": "pg_trgm|1.6"
+      }
+    },
+    {
+      "name": "APP_REAL_MIGRATIONS_SUCCEEDED",
+      "result": "PASS",
+      "details": {
+        "observed": "nection pool\n\u001b[2m2026-12-20T19:03:49.342534Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Using Verified connection recycling method (SELECT 1 validation query)\n\u001b[2m2026-12-20T19:03:49.342634Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Applying schema migrations\n\u001b[2m2026-12-20T19:03:49.616225Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Setting up Redis client\n\u001b[2m2026-12-20T19:03:49.632534Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::energy_secure\u001b[0m\u001b[2m:\u001b[0m Redis mutual TLS connected \u001b[3mprotocol\u001b[0m\u001b[2m=\u001b[0mSome(TLSv1_3) \u001b[3mcipher\u001b[0m\u001b[2m=\u001b[0mSome(TLS13_AES_256_GCM_SHA384)\n\u001b[2m2026-12-20T19:03:49.634945Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Setting Redis prefix \u001b[3mprefix\u001b[0m\u001b[2m=\u001b[0mei-mqtt-3d7a7fe3365e:audit:\nEI_MIGRATIONS_REDIS_READY\n\u001b[2m2026-12-20T19:03:49.634992Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Setting up PostgreSQL connection pool\n\u001b[2m2026-12-20T19:03:49.635005Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Using Verified connection recycling method (SELECT 1 validation query)\nEI_POSTGRES_CONNECTOR_PASS 1|TLSv1.3|TLS_AES_256_GCM_SHA384|/CN=probe/O=RealityEngine\n"
+      }
+    },
+    {
+      "name": "APP_SEED_ADMIN_DISABLED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "APP_COMPLETE_MIGRATION_LEDGER_MATCHES_SOURCE",
+      "result": "PASS",
+      "details": {
+        "actual": [
+          "00000000000000",
+          "20220426153628",
+          "20220428071028",
+          "20220511084032",
+          "20220614130020",
+          "20221102090533",
+          "20230103201442",
+          "20230112130153",
+          "20230206135050",
+          "20230213103316",
+          "20230216091535",
+          "20230925105457",
+          "20231019142614",
+          "20231122120700",
+          "20240207083424",
+          "20240326134652",
+          "20240430103242",
+          "20240613122655",
+          "20240916123034",
+          "20241112135745",
+          "20250113152218",
+          "20250121093745",
+          "20250605100843",
+          "20250804085822",
+          "20251001085546",
+          "202511111404590000",
+          "202512101058490000",
+          "202602181001240000",
+          "202605201051510000",
+          "202606150939590000",
+          "202606151411140000"
+        ],
+        "expected": [
+          "00000000000000",
+          "20220426153628",
+          "20220428071028",
+          "20220511084032",
+          "20220614130020",
+          "20221102090533",
+          "20230103201442",
+          "20230112130153",
+          "20230206135050",
+          "20230213103316",
+          "20230216091535",
+          "20230925105457",
+          "20231019142614",
+          "20231122120700",
+          "20240207083424",
+          "20240326134652",
+          "20240430103242",
+          "20240613122655",
+          "20240916123034",
+          "20241112135745",
+          "20250113152218",
+          "20250121093745",
+          "20250605100843",
+          "20250804085822",
+          "20251001085546",
+          "202511111404590000",
+          "202512101058490000",
+          "202602181001240000",
+          "202605201051510000",
+          "202606150939590000",
+          "202606151411140000"
+        ]
+      }
+    },
+    {
+      "name": "GOV_REGISTER_ac01.utility.0",
+      "result": "PASS",
+      "details": {
+        "diagnostic": ""
+      }
+    },
+    {
+      "name": "GOV_ORIGINAL_HANDLER_CRASH_ac01.utility.0",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_UNRESOLVED_BINDING_ac01.utility.0",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_ORIGINAL_ACTUAL_SERVICE_RETIRED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_PREPARATION_DURABLE_IDEMPOTENT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_REFUSE_TAMPERED_SIGNATURE",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_REFUSE_WRONG_RECEIPT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_REFUSE_WRONG_BINDING",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_REFUSE_WRONG_OPERATION",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_REFUSE_EXPIRED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_REFUSE_ackWritten",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_REFUSE_commandRetried",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_REFUSE_permissionRestored",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_REFUSE_domainAdmission",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_REFUSE_UNAPPOINTED_REVIEWER",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_BARRIER_before-operational-publication-commit",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_LOST_RESPONSE_before-operational-publication-commit",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_PRECOMMIT_BOTH_ABSENT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_LOCAL_STILL_PENDING",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_BARRIER_after-operational-publication-commit",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_LOST_RESPONSE_after-operational-publication-commit",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_POSTCOMMIT_BOTH_PRESENT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_REDIS_OUTAGE_NATIVE_PENDING",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_HTTP_INTENT_NOT_FABRICATED_ACK",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_LOCAL_CRASH_before_local_confirmation_commit",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_LOCAL_ROLLBACK_PENDING",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_LOCAL_CRASH_after_local_confirmation_commit",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_LOCAL_CONFIRMATION_DURABLE",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_RECOVERY_CONFIRMED_WITHOUT_REPOST",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_CONCURRENT_DUPLICATE_SAME_RESULT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_NATIVE_EVENT_EXACTLY_ONCE",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_CONFLICTING_PUBLICATION_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_NATIVE_REDIS_DRAIN",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_REDIS_DELIVERY_READBACK",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_EXTERNAL_STORES_AND_AUTHORITY_UNCHANGED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_NO_ACK_REPLAY_REGRANT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_ARCHIVED_SIGNATURE_AND_RESULT_VERIFIED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_REGISTER_ac01.utility.0",
+      "result": "PASS",
+      "details": {
+        "diagnostic": ""
+      }
+    },
+    {
+      "name": "GOV_ORIGINAL_HANDLER_CRASH_ac01.utility.0",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_UNRESOLVED_BINDING_ac01.utility.0",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_EXTRA_ORIGINAL_RETIRED_committed",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_EXTRA_NATIVE_OUTCOME_committed",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_EXTRA_DRAIN_committed",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_EXTRA_READBACK_UNCHANGED_committed",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_REGISTER_ac01.utility.0",
+      "result": "PASS",
+      "details": {
+        "diagnostic": ""
+      }
+    },
+    {
+      "name": "GOV_ORIGINAL_HANDLER_CRASH_ac01.utility.0",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_UNRESOLVED_BINDING_ac01.utility.0",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_EXTRA_ORIGINAL_RETIRED_intent-ack",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_EXTRA_NATIVE_OUTCOME_intent-ack",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_EXTRA_DRAIN_intent-ack",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_EXTRA_READBACK_UNCHANGED_intent-ack",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_REGISTER_ac01.utility.0",
+      "result": "PASS",
+      "details": {
+        "diagnostic": ""
+      }
+    },
+    {
+      "name": "GOV_ORIGINAL_HANDLER_CRASH_ac01.utility.0",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_UNRESOLVED_BINDING_ac01.utility.0",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_EXTRA_ORIGINAL_RETIRED_service-ack",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_EXTRA_NATIVE_OUTCOME_service-ack",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_EXTRA_DRAIN_service-ack",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_EXTRA_READBACK_UNCHANGED_service-ack",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_FOUR_DISTINCT_RETIREMENTS_EVENT_ONCE_EACH",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OWNED_CONTAINERS_ABSENT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OWNED_NETWORK_ABSENT",
+      "result": "PASS",
+      "details": null
+    }
+  ],
+  "error": null,
+  "commands": [
+    {
+      "name": "postgres-image-inspect",
+      "exitCode": 0
+    },
+    {
+      "name": "probe-image-inspect",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-init-init",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-intruder",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-revoked",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-revoke-revoked",
+      "exitCode": 0
+    },
+    {
+      "name": "wrong-pki-init-init",
+      "exitCode": 0
+    },
+    {
+      "name": "wrong-pki-issue-wrong-ca",
+      "exitCode": 0
+    },
+    {
+      "name": "network-create",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-database",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-cache",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-probe",
+      "exitCode": 0
+    },
+    {
+      "name": "prepare-pg-data",
+      "exitCode": 0
+    },
+    {
+      "name": "prepare-pg-runtime",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-container",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-server.key",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-server.crt",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-ca.crt",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-ca.crl",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-openssl.cnf",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-initdb",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-pg_hba.conf",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-postgresql.conf",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-start",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-role",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-database",
+      "exitCode": 0
+    },
+    {
+      "name": "native-image-inspect",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-api",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-redis",
+      "exitCode": 0
+    },
+    {
+      "name": "redis-start",
+      "exitCode": 0
+    },
+    {
+      "name": "redis-ready",
+      "exitCode": 0
+    },
+    {
+      "name": "create-denied-schema",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-pg_hba.conf",
+      "exitCode": 0
+    },
+    {
+      "name": "reload-hba",
+      "exitCode": 0
+    },
+    {
+      "name": "migration-denied",
+      "exitCode": 1
+    },
+    {
+      "name": "provision-required-trigram-extension",
+      "exitCode": 0
+    },
+    {
+      "name": "required-extension-version",
+      "exitCode": 0
+    },
+    {
+      "name": "migrate-application",
+      "exitCode": 0
+    },
+    {
+      "name": "disable-default-seed-admin",
+      "exitCode": 0
+    },
+    {
+      "name": "seed-admin-disabled",
+      "exitCode": 0
+    },
+    {
+      "name": "migration-ledger",
+      "exitCode": 0
+    },
+    {
+      "name": "durability-marker-commit",
+      "exitCode": 0
+    },
+    {
+      "name": "create-authority-test-key",
+      "exitCode": 0
+    },
+    {
+      "name": "export-authority-test-public",
+      "exitCode": 0
+    },
+    {
+      "name": "create-reviewer-test-key",
+      "exitCode": 0
+    },
+    {
+      "name": "export-reviewer-test-public",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-1",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-import-1",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-old-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-2",
+      "exitCode": 0
+    },
+    {
+      "name": "gov-crash-ac01.utility.0",
+      "exitCode": 0
+    },
+    {
+      "name": "gov-crash-ac01.utility.0",
+      "exitCode": 1
+    },
+    {
+      "name": "latest-receipt",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-old-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-3",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-e12a1e17e276",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-c3350b5be108",
+      "exitCode": 0
+    },
+    {
+      "name": "count-operational-publications",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-1235007cd7d0",
+      "exitCode": 0
+    },
+    {
+      "name": "count-operational-publications",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-244bd4c82a7d",
+      "exitCode": 0
+    },
+    {
+      "name": "count-operational-publications",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-50a29b0b9805",
+      "exitCode": 0
+    },
+    {
+      "name": "count-operational-publications",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-ef5f3bb8ba54",
+      "exitCode": 0
+    },
+    {
+      "name": "count-operational-publications",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-8630787b9665",
+      "exitCode": 0
+    },
+    {
+      "name": "count-operational-publications",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-e0c10de72a6e",
+      "exitCode": 0
+    },
+    {
+      "name": "count-operational-publications",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-b10ff6fc6670",
+      "exitCode": 0
+    },
+    {
+      "name": "count-operational-publications",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-0f0033f31633",
+      "exitCode": 0
+    },
+    {
+      "name": "count-operational-publications",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-1cb7b6c975df",
+      "exitCode": 0
+    },
+    {
+      "name": "count-operational-publications",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-old-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-15",
+      "exitCode": 0
+    },
+    {
+      "name": "publication-transport-741f4464f7e9",
+      "exitCode": 0
+    },
+    {
+      "name": "publication-kill-before-operational-publication-commit",
+      "exitCode": 0
+    },
+    {
+      "name": "publication-transport-5a1d74df90ea",
+      "exitCode": 1
+    },
+    {
+      "name": "count-operational-publications",
+      "exitCode": 0
+    },
+    {
+      "name": "pub-precommit-events",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-old-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-18",
+      "exitCode": 0
+    },
+    {
+      "name": "publication-redis-outage",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-old-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-19",
+      "exitCode": 0
+    },
+    {
+      "name": "publication-transport-2ad094091a5f",
+      "exitCode": 0
+    },
+    {
+      "name": "publication-kill-after-operational-publication-commit",
+      "exitCode": 0
+    },
+    {
+      "name": "publication-transport-876304e078f4",
+      "exitCode": 1
+    },
+    {
+      "name": "count-operational-publications",
+      "exitCode": 0
+    },
+    {
+      "name": "pub-postcommit-events",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-old-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-22",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-4b51c135642e",
+      "exitCode": 0
+    },
+    {
+      "name": "publication-transport-390dd1955973",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-86252c058e90",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-ba0ebccebe0c",
+      "exitCode": 0
+    },
+    {
+      "name": "pub-once",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-ac01768a68ca",
+      "exitCode": 0
+    },
+    {
+      "name": "publication-redis-restart",
+      "exitCode": 0
+    },
+    {
+      "name": "publication-redis-ready",
+      "exitCode": 0
+    },
+    {
+      "name": "publication-drain-28",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-ef56859236bb",
+      "exitCode": 0
+    },
+    {
+      "name": "publication-archive",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-old-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-30",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-import-2",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-old-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-31",
+      "exitCode": 0
+    },
+    {
+      "name": "gov-crash-ac01.utility.0",
+      "exitCode": 0
+    },
+    {
+      "name": "gov-crash-ac01.utility.0",
+      "exitCode": 1
+    },
+    {
+      "name": "latest-receipt",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-old-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-32",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-2a797e2ef7f3",
+      "exitCode": 0
+    },
+    {
+      "name": "publication-transport-23cf8dfaf583",
+      "exitCode": 0
+    },
+    {
+      "name": "publication-transport-2c5131cc4ab7",
+      "exitCode": 0
+    },
+    {
+      "name": "publication-transport-79d2cdc66d7a",
+      "exitCode": 0
+    },
+    {
+      "name": "publication-extra-drain-committed-37",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-d8293ebe3445",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-old-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-39",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-import-3",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-old-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-40",
+      "exitCode": 0
+    },
+    {
+      "name": "gov-crash-ac01.utility.0",
+      "exitCode": 0
+    },
+    {
+      "name": "gov-crash-ac01.utility.0",
+      "exitCode": 1
+    },
+    {
+      "name": "latest-receipt",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-old-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-41",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-843caa6ee916",
+      "exitCode": 0
+    },
+    {
+      "name": "publication-transport-b2be2dd7a50c",
+      "exitCode": 0
+    },
+    {
+      "name": "publication-transport-6a9afb8c1675",
+      "exitCode": 0
+    },
+    {
+      "name": "publication-transport-e9b968a3b5b3",
+      "exitCode": 0
+    },
+    {
+      "name": "publication-extra-drain-intent-ack-46",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-027bf068b81e",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-old-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-48",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-import-4",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-old-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-49",
+      "exitCode": 0
+    },
+    {
+      "name": "gov-crash-ac01.utility.0",
+      "exitCode": 0
+    },
+    {
+      "name": "gov-crash-ac01.utility.0",
+      "exitCode": 1
+    },
+    {
+      "name": "latest-receipt",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-old-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-50",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-aa49e806c831",
+      "exitCode": 0
+    },
+    {
+      "name": "publication-transport-88dd361757bd",
+      "exitCode": 0
+    },
+    {
+      "name": "publication-transport-9e4419f77090",
+      "exitCode": 0
+    },
+    {
+      "name": "publication-transport-b77dcd077b90",
+      "exitCode": 0
+    },
+    {
+      "name": "publication-extra-drain-service-ack-55",
+      "exitCode": 0
+    },
+    {
+      "name": "governance-http-82463187f965",
+      "exitCode": 0
+    },
+    {
+      "name": "count-operational-publications",
+      "exitCode": 0
+    },
+    {
+      "name": "publication-all-events",
+      "exitCode": 0
+    }
+  ],
+  "rawLogSHA256": {
+    "publication-transport-2ad094091a5f.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-ba0ebccebe0c.stdout": "a5b09d74b25edcc46c88a83733dd738bbf465224e669524cc502a2de90daddd4",
+    "outbox-api-start-49.stdout": "8a577f01671f9a1df074ea42862fac21ec3a22e6fc6755215370ed23cf51307e",
+    "publication-transport-2a136373a0ed.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-1.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publication-drain-28.stdout": "4054a8719a782fb1ade53e7cf765b2ca9146a9ce67295aa98413eac45cc9fd2b",
+    "native-api.log": "7a568e5a86daa802af4fbca36c12cf05b2a9263dd37af584c7c81ab02fb806b9",
+    "redis-ready.stderr": "ee68119e8b3e8acf1888345e8ec36711f8f69b3a00a911580f9fb2ac565e0276",
+    "pki-issue-revoked.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publication-transport-390dd1955973.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-import-4.stdout": "255efa5171e795b2e25fc25dbe9908c877b8bb4cc29a77d636e6b179f8771d09",
+    "governance-http-ef56859236bb.stdout": "53ce385f31f163785951982c81cf640d9efc00f6a37036f19b14362f4de7b17c",
+    "outbox-api-start-50.stdout": "ec1783827a722111d4a2169315134db91ba646fee5c682ca1a117a82d9937d7c",
+    "publication-transport-6a9afb8c1675.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-4b51c135642e.stdout": "c74c89fccda48aa7e45e894a47ecd90303fab0046c31f15b5663ce50587dabf8",
+    "pki-issue-redis.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publication-kill-after-operational-publication-commit.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "redis-ready.stdout": "9597e5d74f44f182ebb56b65a79c6b1b84829735af1ff583d44c3384d8a0a45e",
+    "governance-import-3.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-8630787b9665.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publication-transport-2c5131cc4ab7.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-39.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-1cb7b6c975df.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-e12a1e17e276.stdout": "049457d5fcfbadddf07c7a017c93af317164eca49f036e320a77ba88fc409f10",
+    "pki-issue-revoked.stdout": "57300f829e32e6becb379d609c6a942052d8137465fb82c4a2431045a00ee052",
+    "governance-import-3.stdout": "255efa5171e795b2e25fc25dbe9908c877b8bb4cc29a77d636e6b179f8771d09",
+    "pub-postcommit-events.stdout": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "publication-drain-28.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-ca.crl.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "count-operational-publications.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publication-transport-390dd1955973.stdout": "c74c89fccda48aa7e45e894a47ecd90303fab0046c31f15b5663ce50587dabf8",
+    "outbox-api-start-41.stdout": "753fd82f96ad307590a605073185d84bc47cf87c01d9694a9b0a9c785699935f",
+    "outbox-api-start-30.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-start.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publication-transport-876304e078f4.stderr": "0ab917436c2ad19beb7fd1a422400fe5b2860ee7083ed5f0dde02976b725f9b4",
+    "latest-receipt.stdout": "84c738177d74b7293771e6e58c2e781a6f15a7427ae29f68e5836017b5a4de71",
+    "governance-http-b10ff6fc6670.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pub-precommit-events.stdout": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "latest-receipt.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publication-extra-drain-intent-ack-46.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "required-extension-version.stdout": "2b11caf1ebbe574df37242c847900173c086e0155acd6f1547d12071b8e7808a",
+    "publication-transport-e9b968a3b5b3.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-ca.crt.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-role.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-2a797e2ef7f3.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publication-transport-b77dcd077b90.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-image-inspect.stdout": "0cae3f0d33a23789d83733db588f6b5ed34cf4cf040aa71f54531c5c4330a35c",
+    "outbox-api-start-48.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publication-transport-2ad094091a5f.stdout": "69e276664392aed2403426e0f847f3d6ffe7dc42b6f34d1f07724be9423759f9",
+    "governance-http-aa49e806c831.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publication-transport-b2be2dd7a50c.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-50a29b0b9805.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-3.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pub-once.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-027bf068b81e.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publication-extra-drain-committed-37.stdout": "0ed4208e8932e15399d99a7e6bfc1475db4500df5178faa8522ad776d8abbf11",
+    "create-reviewer-test-key.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-19.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-probe.stdout": "1c1e3e8617cf482236616b586082c6fb6c0d8fbbbf9c4c8eb9e2559249f8537e",
+    "redis-start.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-e0c10de72a6e.stdout": "2bfe3f0c2b9cfa5e68cd39ae53be34bf092a51f75fa56b0daf2ebe09436b98d8",
+    "pg-file-server.crt.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publication-transport-5a1d74df90ea.stderr": "0ab917436c2ad19beb7fd1a422400fe5b2860ee7083ed5f0dde02976b725f9b4",
+    "publication-transport-b77dcd077b90.stdout": "4368dd5f5c0ceae4c9f3e4a9623c3e573adba1426a765223dbf88f5d7f356631",
+    "redis.log": "f4a031c26472a444738da0902027dbf3d8ca0b216a7f6cd40540bf847fdf5af1",
+    "outbox-api-start-31.stdout": "fa20e4e99f8fc6af4e75885e460f4609f35203fa319dd6315850de953b90b7bd",
+    "pki-revoke-revoked.stdout": "22e5fbd6be9a6f3c3f5010920c51b442d549d85b1d1f1060090d8c13dca9f23f",
+    "pg-file-server.key.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-intruder.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-32.stdout": "29b1dc40371f36e62eec793106538d1d97e22c5b3aec9798a613140ce4578555",
+    "publication-transport-741f4464f7e9.stdout": "69e276664392aed2403426e0f847f3d6ffe7dc42b6f34d1f07724be9423759f9",
+    "export-authority-test-public.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-b10ff6fc6670.stdout": "2bfe3f0c2b9cfa5e68cd39ae53be34bf092a51f75fa56b0daf2ebe09436b98d8",
+    "export-authority-test-public.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "create-denied-schema.stdout": "691e4b64d448c6cffd680247056c2f445e4fbf2dcbc9be821934064e906d1ce7",
+    "seed-admin-disabled.stdout": "2ed27c1421e6928dbe13dbfdb5c59e1045b30341fe7ebe05700006bc5ac572c0",
+    "outbox-api-start-2.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publication-extra-drain-service-ack-55.stdout": "9ec8a31140c7ad57e750306cddfdbc7c162f1ca0bc01020ef5cfdfa51cf46401",
+    "pub-postcommit-events.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-cache.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-15.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "migration-denied.stdout": "83e2bdc33fca687167c517b66d21c25862a315de4f17277b79c6176bde3a495f",
+    "publication-archive.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "required-extension-version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-database.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "broker.log": "f3d199380bca8031f0fbcb4c3de6e46b5f0473bf30305300be58cf9f5177bb82",
+    "publication-transport-876304e078f4.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publication-extra-drain-service-ack-55.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-start.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-initdb.stdout": "d063485218f9557f7919cfaaaee0f16806ebdd19814325e7a0d1942447ff845a",
+    "pg-file-openssl.cnf.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-init-init.stdout": "5fc29ffddb069fbcda9d5281da3a8eba109626828d7eb19721a09c3b70ae5869",
+    "publication-transport-2c5131cc4ab7.stdout": "efc8124da28d652d01bbafba8d5ab36e6f93718fcb6d0ece710e31431690f8d2",
+    "governance-http-0f0033f31633.stdout": "2bfe3f0c2b9cfa5e68cd39ae53be34bf092a51f75fa56b0daf2ebe09436b98d8",
+    "governance-import-1.stdout": "255efa5171e795b2e25fc25dbe9908c877b8bb4cc29a77d636e6b179f8771d09",
+    "governance-http-82463187f965.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "create-authority-test-key.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publication-redis-restart.stdout": "a8359585b7e2eb24bcb0eb00d04b2b193c92156d4df56b8b6cb800e5f13cb6aa",
+    "publication-transport-88dd361757bd.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-40.stdout": "bb9f3f1bf766c2cbe2372614bb4e5fae298d51b650ec5d753542425becdda929",
+    "governance-http-e12a1e17e276.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-d8293ebe3445.stdout": "fef331b0e553f82156b8097fbb3c0ee3d1dc19380d0e7398b1ba8c01cf54aa32",
+    "postgres-role.stdout": "19fe28eff61cdf76665a6150a5ac36e4df175fef2e4679f03b08878f6d8c93d5",
+    "pg-file-pg_hba.conf.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "disable-default-seed-admin.stdout": "f6657a32f2006e23f508c8f6a079ff930462fe497f786b05d96611c0e573f0f6",
+    "seed-admin-disabled.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-19.stdout": "8641001cef6b091ded39241e8b057669d1c8b7562c01473842b79b4fa83fe58a",
+    "publication-extra-drain-intent-ack-46.stdout": "6febcbf121a615c2419f759b6129a8053dcd012c9c227d399444e4fba539dc3b",
+    "publication-archive.stdout": "d24d1eee6c400bb5a35c48c5c103bb37147f4aac90a8f905243882a4254ad694",
+    "outbox-api-start-32.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pub-precommit-events.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-18.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publication-redis-restart.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-ac01768a68ca.stdout": "2bfe3f0c2b9cfa5e68cd39ae53be34bf092a51f75fa56b0daf2ebe09436b98d8",
+    "governance-http-843caa6ee916.stdout": "d01c9faafd2d6050a41c7d73310cf4d67fa3c976e08d89b441d3c84cae828aa1",
+    "provision-required-trigram-extension.stdout": "a61b04e63cc9b9d6e42c085b9ae0f9c64878921ba41e60b4cdf4656345f593e6",
+    "outbox-api-start-18.stdout": "0f9ccbc0d8adcbada02fadcbb473ccba6b8742219916f7f58285f2d2f4034283",
+    "migration-ledger.stdout": "ab14217bbb62d16c98155910c6161f716c7a513c1a1bb6074ba2f8e3c679ae8b",
+    "pki-issue-database.stdout": "0ba9320e46b387e02b21fcae06ae96ace14e1c9bca427ce35f9cef799f97c5d7",
+    "pub-once.stdout": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "wrong-pki-issue-wrong-ca.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-image-inspect.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publication-transport-9e4419f77090.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publication-kill-after-operational-publication-commit.stdout": "aef1aee3e775bcb91058efb988f786ceb337da9590b3e95df75a561e1cb1fc9f",
+    "postgres-server.log": "f875d31133e9b193826ac978ff2b924f407088aec6df2ad42f21520a38e6d255",
+    "governance-http-ef5f3bb8ba54.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-server.key.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-843caa6ee916.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-2a797e2ef7f3.stdout": "8487db0eb04909ce85b7030a54d7a56455779ad1eca80546a51528d2aba2903f",
+    "outbox-api-start-40.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-api.stdout": "30f1cf4cb7e07d4012d742ddd12eb9886f3448b55d198074f621c8aee612545e",
+    "outbox-api-start-31.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "prepare-pg-data.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-1.stdout": "5ec3293c855a79517d9c27d2c5bc81be412ede9177f3ac0fe10d04cc159b7620",
+    "governance-import-2.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-ac01768a68ca.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gov-crash-ac01.utility.0.stderr": "7a397e2fdc97b45967087a5222bd303b6b96d75f561493c5e3bcabacefa79f58",
+    "publication-all-events.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-init-init.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-1235007cd7d0.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-86252c058e90.stdout": "a5b09d74b25edcc46c88a83733dd738bbf465224e669524cc502a2de90daddd4",
+    "publication-transport-88dd361757bd.stdout": "879b22809a10840836465d6fa84f18a3bf53c3a5ad4b616fe4117e588d39b8db",
+    "publication-kill-before-operational-publication-commit.stdout": "c744bd4bc0ff94bbb5b3aa28980fa1c26d1ef86aba818de470f6153c32bd8f47",
+    "publication-transport-79d2cdc66d7a.stdout": "51302dabdb8055266526d9de545bbb974fae6d08053d947464fe3ec9c2f63b21",
+    "publication-extra-drain-committed-37.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-postgresql.conf.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-82463187f965.stdout": "af60a6cfbbafe4777fea03998e8600ce3b8ba8319ad62fa6e22a4aa0988094d4",
+    "governance-http-c3350b5be108.stdout": "2bfe3f0c2b9cfa5e68cd39ae53be34bf092a51f75fa56b0daf2ebe09436b98d8",
+    "publication-transport-23cf8dfaf583.stdout": "4be6227b7ab4f7bfc42e483d50a23c04d4b1956a82631852ea4c8b35e6aeb318",
+    "pg-file-postgresql.conf.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publication-transport-b2be2dd7a50c.stdout": "7afb3a63baa78dba2ab839f8e67d1e36259597e83c218791d3527a76a1bca228",
+    "wrong-pki-init-init.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-pg_hba.conf.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-database.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-027bf068b81e.stdout": "d3884d5b1d1fbefc196b0701d55117574c708d7808497319ef9f30de5ab13e11",
+    "outbox-api-start-50.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "probe-image-inspect.stdout": "d5a02b7d0616a8a31cac670b1684ebee88c948bf0ccf7b9c80ded5a347de8a0a",
+    "postgres-image-inspect.stdout": "2c1ff770d9e64af39fbeed5ba20d0cfd450dc7a75f5bbbddcfa9ee2dc4687bb2",
+    "migration-denied.stderr": "8060e99e9ef60960ee717539a33023626bb4350823d5c5a15af0411b0851ee24",
+    "reload-hba.stdout": "efbfa77c2925165310c451855c3e9ae53978fa583cc796867cd78c89d2823da5",
+    "postgres-initdb.stderr": "dbb440af62af0311211ca070befcb81e7cbcf5155a31af3d8e5a26f4eea747e0",
+    "pg-file-ca.crl.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "prepare-pg-runtime.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "migrate-application.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-39.stdout": "b93beb1bf84508c7cbfd64f7a769baf2a19f76344a488408522a2ab0a6bdac06",
+    "pki-issue-redis.stdout": "16dfc5a298a9305a9e7617c849508448c00da74c2c4ee6fc67b4853fca3a65ab",
+    "publication-redis-outage.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-48.stdout": "1908f02bb8d88dc0b4f0e5c54b2d1cac9c696a5657f1be4e88aa352a41810e20",
+    "governance-import-2.stdout": "255efa5171e795b2e25fc25dbe9908c877b8bb4cc29a77d636e6b179f8771d09",
+    "governance-http-1cb7b6c975df.stdout": "2bfe3f0c2b9cfa5e68cd39ae53be34bf092a51f75fa56b0daf2ebe09436b98d8",
+    "postgres-database.stdout": "691e4b64d448c6cffd680247056c2f445e4fbf2dcbc9be821934064e906d1ce7",
+    "publication-transport-9e4419f77090.stdout": "3ec3d1881465fe03a7ab2a205641fd4b2b3239e2205b2560238145812593271a",
+    "publication-transport-6a9afb8c1675.stdout": "742658f2f94a59d40234c9fce3154b6e17d50fb2c47619466208524ad5caee6b",
+    "create-denied-schema.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publication-redis-ready.stdout": "9597e5d74f44f182ebb56b65a79c6b1b84829735af1ff583d44c3384d8a0a45e",
+    "outbox-api-start-3.stdout": "de6c34d9b9b0f19acad6a43ffe3d144ecaa8c01baefd08cd64d22d3746c87468",
+    "migrate-application.stdout": "85d1723105c4e51940eb16da650a619c67c72116e2636cf497b96723cdefb07c",
+    "publication-transport-79d2cdc66d7a.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "network-create.stdout": "511b5a4dc3db8b8ef269f1178a2c4520fb8ecc8d1316185cf0dba05612779761",
+    "publication-kill-before-operational-publication-commit.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-c3350b5be108.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-49.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-ef56859236bb.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "prepare-pg-runtime.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "export-reviewer-test-public.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publication-redis-outage.stdout": "70c63219c3bce35498a5ec4ac91dd60304ad2f6eb391fff61a0f935fdb9cf4dd",
+    "prepare-pg-data.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "durability-marker-commit.stdout": "eb3311c0cbc42f7b8476f60032ae6e8f71b1bb33e5d448eaa0c79fb8d41dfd41",
+    "governance-http-ba0ebccebe0c.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "export-reviewer-test-public.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "disable-default-seed-admin.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-30.stdout": "060f5e3a840b69733565f104e38183a012d6d84d66cf0b9e386d6d2cd01395c3",
+    "postgres-container.stdout": "21ef9713b4f9b565bb165a6e7b33e912bffe6c7ef2fb9093b7909f81368d6a7c",
+    "governance-http-d8293ebe3445.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-1235007cd7d0.stdout": "2bfe3f0c2b9cfa5e68cd39ae53be34bf092a51f75fa56b0daf2ebe09436b98d8",
+    "redis-start.stdout": "e3c3b973381829a326af45b867c02cb9ab9f8145e14b9eddf9ab8e26199fd728",
+    "create-authority-test-key.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "migration-ledger.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-api.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-4b51c135642e.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publication-transport-741f4464f7e9.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-86252c058e90.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publication-transport-23cf8dfaf583.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-old-api-stop.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-ef5f3bb8ba54.stdout": "2bfe3f0c2b9cfa5e68cd39ae53be34bf092a51f75fa56b0daf2ebe09436b98d8",
+    "pg-file-server.crt.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-intruder.stdout": "945d247cf6217c7f5f1cc6133ae281ee1a133f1017c62a93e47ac60f0ca36878",
+    "outbox-api-start-41.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "durability-marker-commit.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "probe-image-inspect.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-image-inspect.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "governance-http-8630787b9665.stdout": "2bfe3f0c2b9cfa5e68cd39ae53be34bf092a51f75fa56b0daf2ebe09436b98d8",
+    "pg-file-openssl.cnf.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-2.stdout": "39f68e32b348af6f1c9c5b5bfdecc37e874fff6525aec28c0b7f791af4148e23",
+    "create-reviewer-test-key.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-container.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publication-transport-5a1d74df90ea.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wrong-pki-issue-wrong-ca.stdout": "a275e940893f1ee5a9617cb84746997f33a4f38d922017d4a9715a929bc59d7e",
+    "reload-hba.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wrong-pki-init-init.stdout": "a75c8cf2d59fb8487b017ec606d1f67f4124b53aeae1e774abbb3634838d8440",
+    "publication-transport-2a136373a0ed.stdout": "c74c89fccda48aa7e45e894a47ecd90303fab0046c31f15b5663ce50587dabf8",
+    "governance-http-244bd4c82a7d.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publication-transport-e9b968a3b5b3.stdout": "1ee895c4c7783666ebc81a8426a9094c938d269b44ee64b6be4085f2c6977679",
+    "provision-required-trigram-extension.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-cache.stdout": "8f1e459e8793073d297de906041aef94c922f98e1d4c103c669646806dc80c88",
+    "governance-import-4.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gov-crash-ac01.utility.0.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-revoke-revoked.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-22.stdout": "1850fc2a40645e27a38c7421c46c5c147ee5bf7a0570fa4be1ec6391a44e6258",
+    "count-operational-publications.stdout": "7de1555df0c2700329e815b93b32c571c3ea54dc967b89e81ab73b9972b72d1d",
+    "governance-http-50a29b0b9805.stdout": "2bfe3f0c2b9cfa5e68cd39ae53be34bf092a51f75fa56b0daf2ebe09436b98d8",
+    "governance-http-e0c10de72a6e.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publication-all-events.stdout": "7de1555df0c2700329e815b93b32c571c3ea54dc967b89e81ab73b9972b72d1d",
+    "governance-http-244bd4c82a7d.stdout": "2bfe3f0c2b9cfa5e68cd39ae53be34bf092a51f75fa56b0daf2ebe09436b98d8",
+    "pg-file-ca.crt.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publication-transport-27a00da05521.stdout": "c74c89fccda48aa7e45e894a47ecd90303fab0046c31f15b5663ce50587dabf8",
+    "outbox-api-start-15.stdout": "eaa1ec97611268eeeaef83994a2659f5459276ac958ec98d9b86dd87bf369c23",
+    "governance-import-1.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-22.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "network-create.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-old-api-stop.stdout": "30d8ddeac5d4bf4e25a1e5a5be2e7be450467445633e73cbb402d12a5c27a4d4",
+    "publication-transport-27a00da05521.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publication-redis-ready.stderr": "ee68119e8b3e8acf1888345e8ec36711f8f69b3a00a911580f9fb2ac565e0276",
+    "governance-http-aa49e806c831.stdout": "d06753671320931d849ccb8f12d6d30d1f15395cdcf978e3c36fa6b3e71966d8",
+    "governance-http-0f0033f31633.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-probe.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "sourceSHA256": "56caa29ac9c3695d6c3287551e750c150d4375641804e9d39d2dce26904092d1",
+  "machinesCommit": "3225bea86f93de7b06b77cf52604f844c3bdec93",
+  "machinesModuleSHA256": {
+    "coverage.py": "18c97b11d3944364ad4ef578a60d9b88b84b6a9d33f93cc7d596d3c878a99451",
+    "mqtt_telemetry.py": "412e09ca595d41a133ea7c5f908c173d1ac37f2c9070cbff49d75f4da8824ff0"
+  },
+  "vulnerabilityScan": "NOT_PERFORMED_BY_SERVICE_FIXTURE",
+  "physicalRadioQualified": false,
+  "sourceIngressQualified": false,
+  "independentBacnetReadbackQualified": false,
+  "domainAdmission": false,
+  "productionSecurityQualified": false,
+  "baseHarnessSHA256": "2c783e30645f294b384b415323f2df85918cfdbc435444410cc0c32e69b76f80",
+  "mqttRuntimeStarted": false,
+  "postgresImage": "docker.io/library/postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325",
+  "redisImage": "redis@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+  "redisRuntimeTested": true,
+  "chirpstackServerStarted": false,
+  "chirpstackPostgresCompatibilityQualified": false,
+  "postgresPersistenceQualified": false,
+  "heldReasons": [
+    "Production endpoint/PKI/exact identity binding remains disabled; no fresh live GitHub review or deployment execution is claimed.",
+    "Prior GitHub review and native Source history are explicit fixtures. Native authority attests original nominal retirement readback; no independent native Source reobservation or physical qualification.",
+    "Host-loss/rollback immunity, generalized external operational adapters, full ChirpStack/LoRaWAN runtime and domain admission remain unqualified."
+  ],
+  "nativeCandidate": "sha256:9ba6104725c643b58db76d43e1bf1c371cf5b9effcaa4e567a3730c76b47b7c7",
+  "nativeHarnessSHA256": "da3d292b4d11040f8eddd5073fef6efa7f66b34fd0ac4107ecabd14d4af207e3",
+  "stockChirpstackServerStarted": false,
+  "fullChirpstackServerQualified": false,
+  "apiOnlyCandidateStarted": true,
+  "nativeTransportChecks": [],
+  "mosquittoFindingsDisposition": "OPEN_UNCHANGED",
+  "V003Reopened": false,
+  "auditHarnessSHA256": "6de18feb19c26c138a26d6e78a119c87cf75650ce70d5d3c44a601f0cf6e138a",
+  "applicationChecks": [
+    {
+      "name": "APP_MIGRATION_PERMISSION_FAILURE_PROPAGATED",
+      "result": "PASS",
+      "details": {
+        "diagnostic": "Error: permission denied for schema public\n"
+      }
+    },
+    {
+      "name": "APP_REQUIRED_EXTENSION_PROVISIONED",
+      "result": "PASS",
+      "details": {
+        "observed": "pg_trgm|1.6"
+      }
+    },
+    {
+      "name": "APP_REAL_MIGRATIONS_SUCCEEDED",
+      "result": "PASS",
+      "details": {
+        "observed": "nection pool\n\u001b[2m2026-12-20T19:03:49.342534Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Using Verified connection recycling method (SELECT 1 validation query)\n\u001b[2m2026-12-20T19:03:49.342634Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Applying schema migrations\n\u001b[2m2026-12-20T19:03:49.616225Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Setting up Redis client\n\u001b[2m2026-12-20T19:03:49.632534Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::energy_secure\u001b[0m\u001b[2m:\u001b[0m Redis mutual TLS connected \u001b[3mprotocol\u001b[0m\u001b[2m=\u001b[0mSome(TLSv1_3) \u001b[3mcipher\u001b[0m\u001b[2m=\u001b[0mSome(TLS13_AES_256_GCM_SHA384)\n\u001b[2m2026-12-20T19:03:49.634945Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Setting Redis prefix \u001b[3mprefix\u001b[0m\u001b[2m=\u001b[0mei-mqtt-3d7a7fe3365e:audit:\nEI_MIGRATIONS_REDIS_READY\n\u001b[2m2026-12-20T19:03:49.634992Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Setting up PostgreSQL connection pool\n\u001b[2m2026-12-20T19:03:49.635005Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Using Verified connection recycling method (SELECT 1 validation query)\nEI_POSTGRES_CONNECTOR_PASS 1|TLSv1.3|TLS_AES_256_GCM_SHA384|/CN=probe/O=RealityEngine\n"
+      }
+    },
+    {
+      "name": "APP_SEED_ADMIN_DISABLED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "APP_COMPLETE_MIGRATION_LEDGER_MATCHES_SOURCE",
+      "result": "PASS",
+      "details": {
+        "actual": [
+          "00000000000000",
+          "20220426153628",
+          "20220428071028",
+          "20220511084032",
+          "20220614130020",
+          "20221102090533",
+          "20230103201442",
+          "20230112130153",
+          "20230206135050",
+          "20230213103316",
+          "20230216091535",
+          "20230925105457",
+          "20231019142614",
+          "20231122120700",
+          "20240207083424",
+          "20240326134652",
+          "20240430103242",
+          "20240613122655",
+          "20240916123034",
+          "20241112135745",
+          "20250113152218",
+          "20250121093745",
+          "20250605100843",
+          "20250804085822",
+          "20251001085546",
+          "202511111404590000",
+          "202512101058490000",
+          "202602181001240000",
+          "202605201051510000",
+          "202606150939590000",
+          "202606151411140000"
+        ],
+        "expected": [
+          "00000000000000",
+          "20220426153628",
+          "20220428071028",
+          "20220511084032",
+          "20220614130020",
+          "20221102090533",
+          "20230103201442",
+          "20230112130153",
+          "20230206135050",
+          "20230213103316",
+          "20230216091535",
+          "20230925105457",
+          "20231019142614",
+          "20231122120700",
+          "20240207083424",
+          "20240326134652",
+          "20240430103242",
+          "20240613122655",
+          "20240916123034",
+          "20241112135745",
+          "20250113152218",
+          "20250121093745",
+          "20250605100843",
+          "20250804085822",
+          "20251001085546",
+          "202511111404590000",
+          "202512101058490000",
+          "202602181001240000",
+          "202605201051510000",
+          "202606150939590000",
+          "202606151411140000"
+        ]
+      }
+    }
+  ],
+  "durabilityBoundary": "Acknowledged Redis stream entries and committed PostgreSQL data across SIGKILL/container restart on one hosted filesystem. No power-loss, host-loss, replication or cross-database atomicity claim.",
+  "auditResponseAtomicityQualified": false,
+  "auditDeliveryLimit": "PostgreSQL intent precedes handler invocation; response-header receipt precedes response release. Idempotent Redis audit replay only. Unresolved intents need reconciliation. No business-transaction/audit atomicity, streaming completion or host-loss guarantee.",
+  "outboxHarnessSHA256": "d49e180431ba5bd4cf045ed87789d63a6b314a2e4cac4215ccdb28434adcfd59",
+  "outboxChecks": [],
+  "finalRecords": null,
+  "governanceHarnessSHA256": "6b35e8ac938ba79ac1d0aca2c92eca13dd9734a792457bee016a74f55722bed7",
+  "governanceChecks": [
+    {
+      "name": "GOV_REGISTER_ac01.utility.0",
+      "result": "PASS",
+      "details": {
+        "diagnostic": ""
+      }
+    },
+    {
+      "name": "GOV_ORIGINAL_HANDLER_CRASH_ac01.utility.0",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_UNRESOLVED_BINDING_ac01.utility.0",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_REGISTER_ac01.utility.0",
+      "result": "PASS",
+      "details": {
+        "diagnostic": ""
+      }
+    },
+    {
+      "name": "GOV_ORIGINAL_HANDLER_CRASH_ac01.utility.0",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_UNRESOLVED_BINDING_ac01.utility.0",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_REGISTER_ac01.utility.0",
+      "result": "PASS",
+      "details": {
+        "diagnostic": ""
+      }
+    },
+    {
+      "name": "GOV_ORIGINAL_HANDLER_CRASH_ac01.utility.0",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_UNRESOLVED_BINDING_ac01.utility.0",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_REGISTER_ac01.utility.0",
+      "result": "PASS",
+      "details": {
+        "diagnostic": ""
+      }
+    },
+    {
+      "name": "GOV_ORIGINAL_HANDLER_CRASH_ac01.utility.0",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GOV_UNRESOLVED_BINDING_ac01.utility.0",
+      "result": "PASS",
+      "details": null
+    }
+  ],
+  "reviewResult": null,
+  "persistedReviewArchives": [],
+  "persistedBindingArchives": [],
+  "evidenceBoundary": "Actual original nominal service stores, signed publication, native mTLS API, PostgreSQL and Redis; synthetic prior GitHub review/Source history. Authority attests original retirement readback, not native Source reobservation.",
+  "operationalAuthorizationIssued": false,
+  "publicationChecks": [
+    {
+      "name": "PUB_ORIGINAL_ACTUAL_SERVICE_RETIRED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_PREPARATION_DURABLE_IDEMPOTENT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_REFUSE_TAMPERED_SIGNATURE",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_REFUSE_WRONG_RECEIPT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_REFUSE_WRONG_BINDING",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_REFUSE_WRONG_OPERATION",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_REFUSE_EXPIRED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_REFUSE_ackWritten",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_REFUSE_commandRetried",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_REFUSE_permissionRestored",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_REFUSE_domainAdmission",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_REFUSE_UNAPPOINTED_REVIEWER",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_BARRIER_before-operational-publication-commit",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_LOST_RESPONSE_before-operational-publication-commit",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_PRECOMMIT_BOTH_ABSENT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_LOCAL_STILL_PENDING",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_BARRIER_after-operational-publication-commit",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_LOST_RESPONSE_after-operational-publication-commit",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_POSTCOMMIT_BOTH_PRESENT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_REDIS_OUTAGE_NATIVE_PENDING",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_HTTP_INTENT_NOT_FABRICATED_ACK",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_LOCAL_CRASH_before_local_confirmation_commit",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_LOCAL_ROLLBACK_PENDING",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_LOCAL_CRASH_after_local_confirmation_commit",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_LOCAL_CONFIRMATION_DURABLE",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_RECOVERY_CONFIRMED_WITHOUT_REPOST",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_CONCURRENT_DUPLICATE_SAME_RESULT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_NATIVE_EVENT_EXACTLY_ONCE",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_CONFLICTING_PUBLICATION_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_NATIVE_REDIS_DRAIN",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_REDIS_DELIVERY_READBACK",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_EXTERNAL_STORES_AND_AUTHORITY_UNCHANGED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_NO_ACK_REPLAY_REGRANT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_ARCHIVED_SIGNATURE_AND_RESULT_VERIFIED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_EXTRA_ORIGINAL_RETIRED_committed",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_EXTRA_NATIVE_OUTCOME_committed",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_EXTRA_DRAIN_committed",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_EXTRA_READBACK_UNCHANGED_committed",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_EXTRA_ORIGINAL_RETIRED_intent-ack",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_EXTRA_NATIVE_OUTCOME_intent-ack",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_EXTRA_DRAIN_intent-ack",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_EXTRA_READBACK_UNCHANGED_intent-ack",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_EXTRA_ORIGINAL_RETIRED_service-ack",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_EXTRA_NATIVE_OUTCOME_service-ack",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_EXTRA_DRAIN_service-ack",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_EXTRA_READBACK_UNCHANGED_service-ack",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PUB_FOUR_DISTINCT_RETIREMENTS_EVENT_ONCE_EACH",
+      "result": "PASS",
+      "details": null
+    }
+  ],
+  "publicationHarnessSHA256": "630e3d871fb3cadb95ebb924ed7f4d85d720d8bf6dc2a5db1cf107e67070e565",
+  "publicationClientSHA256": "1792faf53bf8b8f8a0a0011d1f820d3a00e9838d992f93d76fdc402db663250b",
+  "nativePublicationSourceSHA256": "4e9b89da54731496f2e5dd08367b0fa1c5c1b4be2fde3118d1243c037fa07771",
+  "publicationArchive": {
+    "authorityArchive": {
+      "policySHA256": "9afd0abcb423848953ac9e65035549a83e8d055236471a1b3d464c8868951d19",
+      "publicKeyPEM": "-----BEGIN PUBLIC KEY-----\nMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEjZQP90/cQmFeGcEi5gAsQoJGg1nroiIl\n9t+AAjJ1+jUXP6dtd84pe1QBleSpp2+vQMIpqxQrejG65DJG6odReDciRJ0jtpyD\n0h1U1i5TOdaqqvhzvNyQRFg8Jejm1cpL\n-----END PUBLIC KEY-----\n",
+      "publicKeySHA256": "b240ef76028cd2c9a5371623e4f28d47bccf218c34436cdad27c141074c2aca0",
+      "signedEnvelope": {
+        "body": {
+          "bindingSHA256": "2141c8a66d5192d7e5447fd2c5f37d55de28d3e99e8aaf439de71aed61124dc7",
+          "expiresAtMs": 1797797041182,
+          "issuedAtMs": 1797793441182,
+          "kind": "EI_OPERATIONAL_RETIREMENT_PUBLICATION",
+          "operationId": "ac01.utility.0",
+          "operationalAuthorizationIssued": false,
+          "operationalReceiptCanonical": "{\"ackWritten\":false,\"auditReceiptId\":\"41e5361d-21f8-47b0-93b8-08ff74337a9b\",\"commandRetried\":false,\"controlAction\":\"DENY\",\"domainAdmission\":false,\"intentModified\":false,\"kind\":\"EI_OPERATIONALLY_RECONCILED_NOMINAL_SCOPE\",\"nativeAuditDispositionUpdated\":false,\"newOperatingScopeAuthorized\":false,\"operationId\":\"ac01.utility.0\",\"operationalAuthorizationIssued\":false,\"outcome\":\"ABORTED_NO_LOCAL_COMMIT\",\"permissionRestored\":false,\"plantModified\":false,\"proposal\":{\"auditReceiptId\":\"41e5361d-21f8-47b0-93b8-08ff74337a9b\",\"auditRecordSHA256\":\"af1a74f2876d6e283b448243952b4aff9016ab535dd518fc97c925a47b72ba08\",\"bindingSHA256\":\"2141c8a66d5192d7e5447fd2c5f37d55de28d3e99e8aaf439de71aed61124dc7\",\"controlAction\":\"DENY\",\"decision\":\"RETIRE_ORIGINAL_NOMINAL_SCOPE_WITHOUT_REPLAY\",\"deploymentId\":\"test-only-operational\",\"expiresAtMs\":1797794034466,\"facts\":{\"ackWritten\":false,\"classification\":\"PENDING_NO_MATCHING_COMPLETION\",\"commandRetried\":false,\"evidenceSHA256\":\"603394f666c938215bf86815fc614e6ea41bbff5eb9e0846c19247ebe8f2f0c5\",\"expectedServiceEventsSHA256\":\"8bcafe46e3cd2d60a97c609777f2df5bb27a5f779e82e62ff171d6e4179e9a1c\",\"expectedServiceStage\":\"ACTION_PENDING\",\"externalActuationScope\":\"NONE_LOCAL_SIMULATOR_ONLY\",\"intentSHA256\":\"04fb6f9b5c27720b922dd1be32931c8a9921e76809a1ed93e6be2f8124eeb114\",\"nativeResourceFate\":\"ALL_FIVE_ORIGINAL_ISOLATED_PROCESSES_ENDED\",\"oldAuthorityRevocationSHA256\":\"d3e3d3f8b775fc1e3d7bb9e03f4035942da8585e1525c9697ede6be31ede1bf7\",\"outcome\":\"ABORTED_NO_LOCAL_COMMIT\",\"permissionRestored\":false,\"plantBindingSHA256\":\"c8f28bfc9d50f2349d46e9ee0d04de72c1a33bd0fe81d8018097d17ac2ca2eab\",\"plantJournalSHA256\":\"f72255b2f49fb81dd0bd9463e879343f9eaac458544013b6a86680ca52337961\",\"profile\":\"PINNED_AC01_FIRST_WINDOW_LOCAL_SIMULATION\",\"scenarioSHA256\":\"6833c04f891b5a5489bcc88e3a989d27fc602c131a4f787720285bfa313c62f4\",\"scope\":\"fc04a9a020faef25c4de5ae7ba33f808531d21af6824cd4f6af50ec7b6b50213\",\"serviceContractSHA256\":\"d901a5b3dc9cf362aae63a89875b2a83017affc6326d624bf24a1d2c91e32d8b\",\"sourceManifestSHA256\":\"0a28430387df7c9fc29271535c851ba6fd04e18463e44f54b7142e67922d4d46\",\"targetSHA256\":\"c160dbf3603b9b169d7e3519d1a59aec53580fee39250f610bdbccb6f4bb9d1e\",\"utilitySHA256\":\"949071d47ef30d76f581cd3f949cceec8a4184a7944a2255138ed78a1c94106c\"},\"issuedAtMs\":1797793437943,\"kind\":\"EI_OPERATIONAL_RECONCILIATION_PROPOSAL\",\"nonce\":\"df62d2c5843e9c1941ab3fbbc4ecca6d75304ae5dc60bdbc2a78e8e3c6b53f71\",\"operationId\":\"ac01.utility.0\",\"operationalAuthorizationIssued\":false,\"policySHA256\":\"e9613e10b0bb798d15dadc107d8088d9ebc8d45826f1718db6d3ecb8d099b08f\",\"review\":{\"headCommit\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"pullRequest\":1094,\"repository\":\"jateeter/RealityEngine_CI\"}},\"proposalSHA256\":\"69b6fea6dcf2b13b5a7b26410f6972a84f1ba48bd17907c9739bdc9c78417baa\",\"publicationStatus\":\"PENDING_EXPLICIT_EXPORT\",\"reviewWitness\":{\"author\":{\"id\":934513,\"login\":\"fixture-author\"},\"capturedAtMs\":1797793439563,\"checks\":[{\"conclusion\":\"success\",\"head_sha\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"name\":\"native-arm64\",\"status\":\"completed\"}],\"headCommit\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"humanIndependenceClaimed\":false,\"kind\":\"AUTHENTICATED_GITHUB_EXACT_HEAD_REVIEW\",\"pullRequest\":1094,\"repository\":\"jateeter/RealityEngine_CI\",\"review\":{\"body\":\"Synthetic qualification approval only.\\nEI-OPERATIONAL-RECONCILIATION-SHA256: 69b6fea6dcf2b13b5a7b26410f6972a84f1ba48bd17907c9739bdc9c78417baa\",\"commit_id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"id\":1,\"state\":\"APPROVED\",\"user\":{\"id\":101,\"login\":\"synthetic-nonauthor\"}},\"statuses\":[]},\"reviewWitnessSHA256\":\"9610f453b9982571edaf96306fd0bdd140f99ea5bed94edd33700ca959b7a88f\",\"serviceRetired\":true,\"serviceStage\":\"RETIRED\",\"simulationOnly\":true,\"utilityModified\":false}",
+          "operationalReceiptSHA256": "599db4d7aa3a39913872afb60ec283e6e99e96e1a45ff051d70374f1b6ea515f",
+          "publicationId": "129545c4-f70b-592f-9206-371e627f42f5",
+          "receiptId": "41e5361d-21f8-47b0-93b8-08ff74337a9b",
+          "scope": "ei-mqtt-3d7a7fe3365e:audit:",
+          "signerPrincipal": "authority@fixture.invalid"
+        },
+        "signatureBase64": "MGYCMQCfgxF7oHmhSGFQsWXd0B0/WnRUCnofD43OBojXXX3XFdNEQpyhnmDJg7I8sFT3rbcCMQCo0cISyXus5YHptUtSN9yOKVmZCQkDt7sxZqeajGn6fGn0NlxAxphHBFWOaupVAGQ="
+      }
+    },
+    "bodySHA256": "b07c3d4125be6ae524680d36a2fec2d1061aaa566f1b8ee394c31ae3a7701d2d",
+    "result": {
+      "ackWritten": false,
+      "authorityKeySHA256": "b240ef76028cd2c9a5371623e4f28d47bccf218c34436cdad27c141074c2aca0",
+      "authorityPrincipal": "authority@fixture.invalid",
+      "bindingSHA256": "2141c8a66d5192d7e5447fd2c5f37d55de28d3e99e8aaf439de71aed61124dc7",
+      "bodySHA256": "b07c3d4125be6ae524680d36a2fec2d1061aaa566f1b8ee394c31ae3a7701d2d",
+      "commandRetried": false,
+      "controlAction": "DENY",
+      "disposition": "NOMINAL_OPERATIONAL_RETIREMENT_PUBLISHED",
+      "domainAdmission": false,
+      "evidenceBasis": "PINNED_AUTHORITY_ATTESTS_ORIGINAL_DURABLE_RECEIPT_READBACK_NOT_NATIVE_REOBSERVATION",
+      "kind": "EI_NATIVE_OPERATIONAL_RETIREMENT_PUBLICATION",
+      "operationId": "ac01.utility.0",
+      "operationalAuthorizationIssued": false,
+      "operationalReceiptSHA256": "599db4d7aa3a39913872afb60ec283e6e99e96e1a45ff051d70374f1b6ea515f",
+      "originalHttpCompletionInferred": false,
+      "originalHttpState": "INTENT",
+      "outcome": "ABORTED_NO_LOCAL_COMMIT",
+      "permissionRestored": false,
+      "proposalSHA256": "69b6fea6dcf2b13b5a7b26410f6972a84f1ba48bd17907c9739bdc9c78417baa",
+      "publicationId": "129545c4-f70b-592f-9206-371e627f42f5",
+      "receiptId": "41e5361d-21f8-47b0-93b8-08ff74337a9b",
+      "serviceRetired": true,
+      "simulationOnly": true
+    },
+    "resultSHA256": "91defffbff8e862b369a3c6edff96a534ce9bd07b36d77033ae11a7125e34216"
+  },
+  "finalReceipt": {
+    "auditReconciliation": null,
+    "delivery": "DELIVERED",
+    "deliveryEvidence": "CONFIRMED_MARK_NOT_CURRENT_REDIS_LIVENESS",
+    "events": [
+      {
+        "phase": "INTENT",
+        "redisStreamID": "1-0",
+        "sequence": 1,
+        "sha256": "52fb87d9e00aeb2d4a0602fbf15f2f1c99530c0842203771cd90a0970c354489"
+      },
+      {
+        "phase": "OPERATIONAL_RETIREMENT",
+        "redisStreamID": "3-0",
+        "sequence": 3,
+        "sha256": "22e64d09930cf89333187553d81612454f46a5899a44ff1a47642bc84ecfe25f"
+      }
+    ],
+    "governedBinding": {
+      "bindingSHA256": "2141c8a66d5192d7e5447fd2c5f37d55de28d3e99e8aaf439de71aed61124dc7",
+      "operationId": "ac01.utility.0"
+    },
+    "method": "Settings",
+    "operationReplayAuthorized": false,
+    "operationalRetirement": {
+      "ackWritten": false,
+      "authorityKeySHA256": "b240ef76028cd2c9a5371623e4f28d47bccf218c34436cdad27c141074c2aca0",
+      "authorityPrincipal": "authority@fixture.invalid",
+      "bindingSHA256": "2141c8a66d5192d7e5447fd2c5f37d55de28d3e99e8aaf439de71aed61124dc7",
+      "bodySHA256": "b07c3d4125be6ae524680d36a2fec2d1061aaa566f1b8ee394c31ae3a7701d2d",
+      "commandRetried": false,
+      "controlAction": "DENY",
+      "disposition": "NOMINAL_OPERATIONAL_RETIREMENT_PUBLISHED",
+      "domainAdmission": false,
+      "evidenceBasis": "PINNED_AUTHORITY_ATTESTS_ORIGINAL_DURABLE_RECEIPT_READBACK_NOT_NATIVE_REOBSERVATION",
+      "kind": "EI_NATIVE_OPERATIONAL_RETIREMENT_PUBLICATION",
+      "operationId": "ac01.utility.0",
+      "operationalAuthorizationIssued": false,
+      "operationalReceiptSHA256": "599db4d7aa3a39913872afb60ec283e6e99e96e1a45ff051d70374f1b6ea515f",
+      "originalHttpCompletionInferred": false,
+      "originalHttpState": "INTENT",
+      "outcome": "ABORTED_NO_LOCAL_COMMIT",
+      "permissionRestored": false,
+      "proposalSHA256": "69b6fea6dcf2b13b5a7b26410f6972a84f1ba48bd17907c9739bdc9c78417baa",
+      "publicationId": "129545c4-f70b-592f-9206-371e627f42f5",
+      "receiptId": "41e5361d-21f8-47b0-93b8-08ff74337a9b",
+      "serviceRetired": true,
+      "simulationOnly": true
+    },
+    "originalHttpCompletionUnknown": true,
+    "receipt": "41e5361d-21f8-47b0-93b8-08ff74337a9b",
+    "recordedAtDatabaseClock": "2026-12-20 19:03:56.718573+00",
+    "requiresOperationalReconciliation": false,
+    "requiresReconciliation": false,
+    "responseScope": "HEADERS_ONLY",
+    "service": "api.InternalService",
+    "state": "INTENT"
+  },
+  "additionalOutcomeReceipts": [
+    {
+      "origin": "committed",
+      "receipt": {
+        "auditReconciliation": null,
+        "delivery": "DELIVERED",
+        "deliveryEvidence": "CONFIRMED_MARK_NOT_CURRENT_REDIS_LIVENESS",
+        "events": [
+          {
+            "phase": "INTENT",
+            "redisStreamID": "4-0",
+            "sequence": 4,
+            "sha256": "fb140c20218e59438f4fcd672515325ae505600a1b3b0cf0aff36da17cc2814f"
+          },
+          {
+            "phase": "OPERATIONAL_RETIREMENT",
+            "redisStreamID": "5-0",
+            "sequence": 5,
+            "sha256": "e990e65fe948e587240b80d70174e7eebc1157edaa7368bc486e40cf04f3d5f6"
+          }
+        ],
+        "governedBinding": {
+          "bindingSHA256": "df713c473e1cf3fb7e58697636982547037b453818ba6c6bdac62e6c4bf3c1d0",
+          "operationId": "ac01.utility.0"
+        },
+        "method": "Settings",
+        "operationReplayAuthorized": false,
+        "operationalRetirement": {
+          "ackWritten": false,
+          "authorityKeySHA256": "b240ef76028cd2c9a5371623e4f28d47bccf218c34436cdad27c141074c2aca0",
+          "authorityPrincipal": "authority@fixture.invalid",
+          "bindingSHA256": "df713c473e1cf3fb7e58697636982547037b453818ba6c6bdac62e6c4bf3c1d0",
+          "bodySHA256": "d0d026edf6515163246d73a177d6e6bd7c0a023f893ae3de003f857621d0a982",
+          "commandRetried": false,
+          "controlAction": "DENY",
+          "disposition": "NOMINAL_OPERATIONAL_RETIREMENT_PUBLISHED",
+          "domainAdmission": false,
+          "evidenceBasis": "PINNED_AUTHORITY_ATTESTS_ORIGINAL_DURABLE_RECEIPT_READBACK_NOT_NATIVE_REOBSERVATION",
+          "kind": "EI_NATIVE_OPERATIONAL_RETIREMENT_PUBLICATION",
+          "operationId": "ac01.utility.0",
+          "operationalAuthorizationIssued": false,
+          "operationalReceiptSHA256": "9ecd009d339a8421cb0525f7ffe296d67117b95b2c1bcdd6ed2241f226dfdacd",
+          "originalHttpCompletionInferred": false,
+          "originalHttpState": "INTENT",
+          "outcome": "COMMITTED_ACK_MISSING_RETAINED",
+          "permissionRestored": false,
+          "proposalSHA256": "20eec925a716f62393cf4267eaee622a657752ab8bc4c67a984ac8ceda15eb4d",
+          "publicationId": "6ec7cae4-d80d-57eb-8997-13cba8b6e506",
+          "receiptId": "b2a8dcdf-edb1-4ec5-9a49-55b1e7739bc5",
+          "serviceRetired": true,
+          "simulationOnly": true
+        },
+        "originalHttpCompletionUnknown": true,
+        "receipt": "b2a8dcdf-edb1-4ec5-9a49-55b1e7739bc5",
+        "recordedAtDatabaseClock": "2026-12-20 19:04:26.735919+00",
+        "requiresOperationalReconciliation": false,
+        "requiresReconciliation": false,
+        "responseScope": "HEADERS_ONLY",
+        "service": "api.InternalService",
+        "state": "INTENT"
+      }
+    },
+    {
+      "origin": "intent-ack",
+      "receipt": {
+        "auditReconciliation": null,
+        "delivery": "DELIVERED",
+        "deliveryEvidence": "CONFIRMED_MARK_NOT_CURRENT_REDIS_LIVENESS",
+        "events": [
+          {
+            "phase": "INTENT",
+            "redisStreamID": "6-0",
+            "sequence": 6,
+            "sha256": "1b1d2f2893e2ad129f6ac68eb78851df45dea89d10ef601133f8e86e4530412e"
+          },
+          {
+            "phase": "OPERATIONAL_RETIREMENT",
+            "redisStreamID": "7-0",
+            "sequence": 7,
+            "sha256": "4842419b310c4ed4a40951dbbc734836e217d2a86d68f96eb34596e975d07884"
+          }
+        ],
+        "governedBinding": {
+          "bindingSHA256": "628857d66ffb113687b498874efc5813ee4d0fa7f0b30ebf037b23237c63f4c4",
+          "operationId": "ac01.utility.0"
+        },
+        "method": "Settings",
+        "operationReplayAuthorized": false,
+        "operationalRetirement": {
+          "ackWritten": false,
+          "authorityKeySHA256": "b240ef76028cd2c9a5371623e4f28d47bccf218c34436cdad27c141074c2aca0",
+          "authorityPrincipal": "authority@fixture.invalid",
+          "bindingSHA256": "628857d66ffb113687b498874efc5813ee4d0fa7f0b30ebf037b23237c63f4c4",
+          "bodySHA256": "318a91771829fa2766e78a7680363152d79a40973521b6b0bd1d8479bac40a41",
+          "commandRetried": false,
+          "controlAction": "DENY",
+          "disposition": "NOMINAL_OPERATIONAL_RETIREMENT_PUBLISHED",
+          "domainAdmission": false,
+          "evidenceBasis": "PINNED_AUTHORITY_ATTESTS_ORIGINAL_DURABLE_RECEIPT_READBACK_NOT_NATIVE_REOBSERVATION",
+          "kind": "EI_NATIVE_OPERATIONAL_RETIREMENT_PUBLICATION",
+          "operationId": "ac01.utility.0",
+          "operationalAuthorizationIssued": false,
+          "operationalReceiptSHA256": "38381b0a914eb94c8142ba70cb9cb346e29f9f8fe954588eff4520dbfaf1f86e",
+          "originalHttpCompletionInferred": false,
+          "originalHttpState": "INTENT",
+          "outcome": "COMMITTED_ACK_PRESERVED",
+          "permissionRestored": false,
+          "proposalSHA256": "64617a7183dabdc6d70c1862f1feed2f05e049aa3ca66776f996b530a127f453",
+          "publicationId": "ba43ed94-e87b-56bf-b37f-705b91940409",
+          "receiptId": "de58a894-9ee4-4d54-8094-34db8c46229a",
+          "serviceRetired": true,
+          "simulationOnly": true
+        },
+        "originalHttpCompletionUnknown": true,
+        "receipt": "de58a894-9ee4-4d54-8094-34db8c46229a",
+        "recordedAtDatabaseClock": "2026-12-20 19:04:41.369527+00",
+        "requiresOperationalReconciliation": false,
+        "requiresReconciliation": false,
+        "responseScope": "HEADERS_ONLY",
+        "service": "api.InternalService",
+        "state": "INTENT"
+      }
+    },
+    {
+      "origin": "service-ack",
+      "receipt": {
+        "auditReconciliation": null,
+        "delivery": "DELIVERED",
+        "deliveryEvidence": "CONFIRMED_MARK_NOT_CURRENT_REDIS_LIVENESS",
+        "events": [
+          {
+            "phase": "INTENT",
+            "redisStreamID": "8-0",
+            "sequence": 8,
+            "sha256": "9ce2a6bb7cf0f55d04e63e9f59ff799077d07d500adefabf470d98e1448e615f"
+          },
+          {
+            "phase": "OPERATIONAL_RETIREMENT",
+            "redisStreamID": "9-0",
+            "sequence": 9,
+            "sha256": "7f2443eabb4862f1f3bbc3c08fd1795d18580fe62119379dfb7bb9a75a11cc4a"
+          }
+        ],
+        "governedBinding": {
+          "bindingSHA256": "d5f3a90a2f7cefa7e82471df29520f647829d15a7706c3ab45714b1d66beab89",
+          "operationId": "ac01.utility.0"
+        },
+        "method": "Settings",
+        "operationReplayAuthorized": false,
+        "operationalRetirement": {
+          "ackWritten": false,
+          "authorityKeySHA256": "b240ef76028cd2c9a5371623e4f28d47bccf218c34436cdad27c141074c2aca0",
+          "authorityPrincipal": "authority@fixture.invalid",
+          "bindingSHA256": "d5f3a90a2f7cefa7e82471df29520f647829d15a7706c3ab45714b1d66beab89",
+          "bodySHA256": "a8968697fe04e7a51f73da8a9540a16c5abd94143731a77229ce11078f1906cd",
+          "commandRetried": false,
+          "controlAction": "DENY",
+          "disposition": "NOMINAL_OPERATIONAL_RETIREMENT_PUBLISHED",
+          "domainAdmission": false,
+          "evidenceBasis": "PINNED_AUTHORITY_ATTESTS_ORIGINAL_DURABLE_RECEIPT_READBACK_NOT_NATIVE_REOBSERVATION",
+          "kind": "EI_NATIVE_OPERATIONAL_RETIREMENT_PUBLICATION",
+          "operationId": "ac01.utility.0",
+          "operationalAuthorizationIssued": false,
+          "operationalReceiptSHA256": "6fea6d380487d68e00de22164b9ebfd0d64468316f37f2cee945de64d5160f79",
+          "originalHttpCompletionInferred": false,
+          "originalHttpState": "INTENT",
+          "outcome": "COMMITTED_ACK_PRESERVED",
+          "permissionRestored": false,
+          "proposalSHA256": "09d716f72408dcc762a647b1f20e48dcf954ac0f5ecdec4e649d754d808c85ac",
+          "publicationId": "a1069f8e-9177-5444-b587-a421ed31736d",
+          "receiptId": "d7385480-8b98-4e7b-911f-6b6c81f2a05f",
+          "serviceRetired": true,
+          "simulationOnly": true
+        },
+        "originalHttpCompletionUnknown": true,
+        "receipt": "d7385480-8b98-4e7b-911f-6b6c81f2a05f",
+        "recordedAtDatabaseClock": "2026-12-20 19:04:57.965588+00",
+        "requiresOperationalReconciliation": false,
+        "requiresReconciliation": false,
+        "responseScope": "HEADERS_ONLY",
+        "service": "api.InternalService",
+        "state": "INTENT"
+      }
+    }
+  ],
+  "liveGitHubApproval": false,
+  "productionDeploymentBound": false,
+  "hostedRun": "https://github.com/jateeter/RealityEngine_CI/actions/runs/50666646223",
+  "executedCommit": "a488b10d7045a83e944d000bccd34b95a0ad531e",
+  "executedSourceSHA256": {
+    "integrations/chirpstack-secure/energy_publication.rs": "4e9b89da54731496f2e5dd08367b0fa1c5c1b4be2fde3118d1243c037fa07771",
+    "integrations/chirpstack-secure/energy_governance.rs": "522d4f280c12f2fdea40a25540ba4550b80a85a8aef51aae992b268514a2af02",
+    "integrations/chirpstack-secure/energy_outbox.rs": "f21fa9ef8d1c3f69ee5f15ccf485d1c20680ee52ed31d578c387f69116c7792c",
+    "integrations/chirpstack-secure/energy_outbox_schema.sql": "69f882d91412c4e54c6937e94706ca7bbce168d6a5d2aab57eef03166aec46b6",
+    "integrations/chirpstack-secure/apply.py": "f723adf9dd9708539a5e1086b80843a52663d9ec8b93fb2af94f974e1497ad84",
+    "scripts/lib/energy_operational_publication.py": "1792faf53bf8b8f8a0a0011d1f820d3a00e9838d992f93d76fdc402db663250b",
+    "scripts/lib/energy_operational_reconciliation.py": "395e8a17cb66c3e35f923c135712789cac29ead72438ab5cc94a13dfdfa1ab8f",
+    "scripts/energy-operational-reconciliation.py": "57deb1dc5b29345c65090d0de144ff65b5fc27208d21a508b51de204ff6446d1",
+    "scripts/test-energy-chirpstack-publication.py": "630e3d871fb3cadb95ebb924ed7f4d85d720d8bf6dc2a5db1cf107e67070e565",
+    "scripts/test-energy-chirpstack-governance.py": "6b35e8ac938ba79ac1d0aca2c92eca13dd9734a792457bee016a74f55722bed7",
+    ".github/workflows/energy-chirpstack-native.yml": "85317a29e69107bff5a2a66ad7b3cad89ebd347844eb570c79eda32c5a00dcd7"
+  },
+  "publicationQualified": true,
+  "originalReceiptAndArchivedSignatureIndependentlyReverified": true,
+  "qualifiedOrigins": [
+    "pending",
+    "committed",
+    "intent-ack",
+    "service-ack"
+  ],
+  "regressionCounts": {
+    "publication": 66,
+    "publicationSpecific": 47,
+    "transport": 34,
+    "storage": 53,
+    "outbox": 44,
+    "governance": 57,
+    "note": "Overlapping component suites, not additional domain acceptance cases."
+  },
+  "cargoLockSHA256": "fc8cbdcbced51edd62445518daff1aa2660740a78c3f0074d2e45008922c4747",
+  "binarySHA256": "7c28079342476fd15569070b7a6a2a26779b22163c053048892776e15cecd401",
+  "curationNotes": "Legacy API-only-start inference is superseded by actual successful outbox-api-start commands. Broader stage limitations are narrowed here to the actual bounded publication qualification."
+}

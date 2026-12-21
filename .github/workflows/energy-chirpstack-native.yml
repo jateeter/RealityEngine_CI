@@ -1,0 +1,155 @@
+name: Energy V0.0.4 native ChirpStack secure transport
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/energy-chirpstack-native.yml'
+      - 'integrations/chirpstack-secure/**'
+      - 'scripts/test-energy-chirpstack-native.py'
+      - 'scripts/test-energy-chirpstack-audit.py'
+      - 'scripts/test-energy-chirpstack-outbox.py'
+      - 'scripts/test-energy-chirpstack-governance.py'
+      - 'scripts/lib/energy_governed_audit.py'
+      - 'scripts/lib/energy_operational_*.py'
+      - 'scripts/test-energy-chirpstack-publication.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: energy-chirpstack-native-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native-arm64:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    env:
+      CARGO_INCREMENTAL: '0'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_BUILD_JOBS: '2'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: actions/checkout@v7
+        with:
+          repository: chirpstack/chirpstack
+          ref: fbdd5bf76b67807670a0240b11bffc7034ac09d5
+          submodules: recursive
+          path: upstream
+      - uses: actions/checkout@v7
+        with:
+          repository: jateeter/RealityEngine_Machines
+          ref: 3225bea86f93de7b06b77cf52604f844c3bdec93
+          path: machines
+      - name: Prepare isolated hosted build prerequisites
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends protobuf-compiler libprotobuf-dev libclang-dev libpq-dev
+          rustup toolchain install 1.94.1 --profile minimal
+          python3 integrations/chirpstack-secure/apply.py upstream
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            upstream/target
+          key: energy-chirpstack-native-arm64-${{ github.run_id }}
+          restore-keys: energy-chirpstack-native-arm64-
+      - name: Build native candidate from locked upstream dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/native-build"
+          cargo +1.94.1 build --locked --manifest-path upstream/Cargo.toml -p chirpstack 2>&1 | tee "$RUNNER_TEMP/native-build/build.log"
+          cp upstream/target/debug/chirpstack "$RUNNER_TEMP/native-build/chirpstack"
+          ldd "$RUNNER_TEMP/native-build/chirpstack" > "$RUNNER_TEMP/native-build/linked-libraries.txt"
+          sha256sum "$RUNNER_TEMP/native-build/chirpstack" > "$RUNNER_TEMP/native-build/binary.sha256"
+          cp upstream/Cargo.lock "$RUNNER_TEMP/native-build/Cargo.lock"
+          python3 - <<'PYMIG'
+          import json,os
+          from pathlib import Path
+          versions=sorted(p.parent.name.split('_')[0].replace('-','') for p in Path('upstream/chirpstack/migrations_postgres').glob('*/up.sql'))
+          path=Path(os.environ['RUNNER_TEMP'])/'native-build/migrations.json'
+          path.write_text(json.dumps(versions))
+          with open(os.environ['GITHUB_ENV'],'a') as f:print('EI_EXPECTED_MIGRATIONS='+str(path),file=f)
+          PYMIG
+      - name: Create exact candidate and pull approved fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker build -f integrations/chirpstack-secure/Dockerfile --iidfile "$RUNNER_TEMP/native-build/image-id.txt" "$RUNNER_TEMP/native-build"
+          echo "EI_CHIRPSTACK_IMAGE=$(cat "$RUNNER_TEMP/native-build/image-id.txt")" >> "$GITHUB_ENV"
+          docker pull --platform linux/arm64 docker.io/library/postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+          docker pull --platform linux/arm64 alpine/openssl@sha256:5a8034c63380257ea9aa9b7e3f34a0c3a454103cadc1ac5f401a11ead041736c
+          docker pull --platform linux/arm64 redis@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+      - name: Restore lock-pinned local simulator dependencies
+        shell: bash
+        run: npm ci --prefix machines --ignore-scripts --no-audit --no-fund
+      - name: Qualify operational retirement publication and readback
+        shell: bash
+        run: python3 scripts/test-energy-chirpstack-publication.py --run-dir "$RUNNER_TEMP/publication-runtime" --machines "$GITHUB_WORKSPACE/machines"
+      - name: Qualify real API and PostgreSQL connector
+        shell: bash
+        run: python3 scripts/test-energy-chirpstack-native.py --run-dir "$RUNNER_TEMP/native-runtime" --machines "$GITHUB_WORKSPACE/machines"
+      - name: Qualify Redis audit migrations and confirmed-record crash recovery
+        shell: bash
+        run: python3 scripts/test-energy-chirpstack-audit.py --run-dir "$RUNNER_TEMP/application-runtime" --machines "$GITHUB_WORKSPACE/machines"
+      - name: Qualify durable audit outbox receipts and outage recovery
+        shell: bash
+        run: python3 scripts/test-energy-chirpstack-outbox.py --run-dir "$RUNNER_TEMP/outbox-runtime" --machines "$GITHUB_WORKSPACE/machines"
+      - name: Qualify governed identity and accountable audit reconciliation
+        shell: bash
+        run: python3 scripts/test-energy-chirpstack-governance.py --run-dir "$RUNNER_TEMP/governance-runtime" --machines "$GITHUB_WORKSPACE/machines"
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            upstream/target
+          key: energy-chirpstack-native-arm64-${{ github.run_id }}
+      - name: Retain non-secret build and qualification evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: energy-chirpstack-native-${{ github.run_id }}
+          retention-days: 30
+          path: |
+            ${{ runner.temp }}/publication-runtime/summary.json
+            ${{ runner.temp }}/publication-runtime/*.stderr
+            ${{ runner.temp }}/publication-runtime/native-api.log
+            ${{ runner.temp }}/publication-runtime/redis.log
+            ${{ runner.temp }}/publication-runtime/postgres-server.log
+            ${{ runner.temp }}/governance-runtime/summary.json
+            ${{ runner.temp }}/governance-runtime/*.stderr
+            ${{ runner.temp }}/governance-runtime/native-api.log
+            ${{ runner.temp }}/governance-runtime/redis.log
+            ${{ runner.temp }}/governance-runtime/postgres-server.log
+            ${{ runner.temp }}/outbox-runtime/summary.json
+            ${{ runner.temp }}/outbox-runtime/*.stderr
+            ${{ runner.temp }}/outbox-runtime/read-audit-stream.stdout
+            ${{ runner.temp }}/outbox-runtime/native-api.log
+            ${{ runner.temp }}/outbox-runtime/redis.log
+            ${{ runner.temp }}/outbox-runtime/postgres-server.log
+            ${{ runner.temp }}/native-build/build.log
+            ${{ runner.temp }}/native-build/linked-libraries.txt
+            ${{ runner.temp }}/native-build/binary.sha256
+            ${{ runner.temp }}/native-build/image-id.txt
+            ${{ runner.temp }}/native-build/Cargo.lock
+            ${{ runner.temp }}/native-build/migrations.json
+            ${{ runner.temp }}/application-runtime/summary.json
+            ${{ runner.temp }}/application-runtime/read-audit-stream.stdout
+            ${{ runner.temp }}/application-runtime/migration-ledger.stdout
+            ${{ runner.temp }}/application-runtime/durability-after-crash.stdout
+            ${{ runner.temp }}/application-runtime/migrations-after-crash.stdout
+            ${{ runner.temp }}/application-runtime/*.stderr
+            ${{ runner.temp }}/application-runtime/native-api.log
+            ${{ runner.temp }}/application-runtime/redis.log
+            ${{ runner.temp }}/application-runtime/postgres-server.log
+            ${{ runner.temp }}/native-runtime/summary.json
+            ${{ runner.temp }}/native-runtime/*.stderr
+            ${{ runner.temp }}/native-runtime/native-api.log
+            ${{ runner.temp }}/native-runtime/postgres-server.log

@@ -9,6 +9,7 @@ import copy
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -18,12 +19,15 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 IMAGE = 'docker.io/library/eclipse-mosquitto@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4'
+IMAGE = os.environ.get('ENERGY_MQTT_IMAGE', IMAGE)
+if not re.fullmatch(r'(?:[^\s]+@)?sha256:[0-9a-f]{64}', IMAGE):
+    raise ValueError('Content-addressed MQTT image required')
 PROBE_IMAGE = 'alpine/openssl@sha256:5a8034c63380257ea9aa9b7e3f34a0c3a454103cadc1ac5f401a11ead041736c'
 LABEL = 'org.realityengine.energy-mqtt-test'
 
 
-def run(args, *, timeout=30, check=True, env=None, input=None):
-    result = subprocess.run(args, capture_output=True, text=True, timeout=timeout, env=env, input=input)
+def run(args, *, timeout=30, check=True, env=None, input=None, encoding="utf-8"):
+    result = subprocess.run(args, capture_output=True, text=True, encoding=encoding, timeout=timeout, env=env, input=input)
     if check and result.returncode:
         raise RuntimeError(f'{args[0]} {args[1:3]} failed: {result.stderr[-1600:]}')
     return result
@@ -100,7 +104,7 @@ class Fixture:
                  'machinesCommit': subprocess.check_output(['git','-C',str(self.machines),'rev-parse','HEAD'],text=True).strip(),
                  'machinesModuleSHA256': {name:hashlib.sha256((self.machines/'scripts/energy_v004'/name).read_bytes()).hexdigest()
                                          for name in ('coverage.py','mqtt_telemetry.py')},
-                 'vulnerabilityScan': 'BLOCKED_DOCKER_SCOUT_LOGIN_REQUIRED',
+                 'vulnerabilityScan': 'SEPARATE_REPORT_REQUIRED_FOR_EXACT_IMAGE',
                  'physicalRadioQualified': False, 'sourceIngressQualified': False,
                  'independentBacnetReadbackQualified': False, 'domainAdmission': False,
                  'productionSecurityQualified': False}
@@ -182,6 +186,8 @@ connection_messages true
                 raise RuntimeError('Broker exited: '+logs)
             time.sleep(.1)
         else: raise TimeoutError('Broker readiness')
+        observed=self.command('broker-effective-uid',['docker','exec',self.broker,'/bin/sh','-c',"awk '/^Uid:/ {print $2}' /proc/1/status"]).stdout.strip()
+        self.check('BROKER_EFFECTIVE_NONROOT_UID',observed.isdigit() and int(observed)>0 and observed==self.uid.split(':')[0],{'brokerEffectiveUID':observed,'assignedRuntimeUser':self.uid})
 
     def exchange(self, name, payload, *, repeat=1, retain=False, prepublish=False):
         pubargs=self.client('producer','mosquitto_pub',['-t',self.topic,'-m',json.dumps(payload,separators=(',',':')),

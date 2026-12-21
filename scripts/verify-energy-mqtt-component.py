@@ -3,13 +3,16 @@
 import hashlib
 import json
 from pathlib import Path
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent/'lib'))
+from energy_evidence_provenance import verify_packet_sources
 
 ROOT=Path(__file__).resolve().parents[1]
 packet=ROOT/'docs/handoffs/energy-infrastructure/mqtt-v004-component-evidence.json'
 v=json.loads(packet.read_text())
 assert v['kind']=='OWNED_SYNTHETIC_MQTT_TLS_COMPONENT_EVIDENCE_NOT_DOMAIN_ACCEPTANCE'
 assert v['result']=='PASS_COMPONENT_SCOPE_ONLY'
-assert v['sourceSHA256']==hashlib.sha256((ROOT/v['sourceRunner']).read_bytes()).hexdigest()
+source_provenance=verify_packet_sources(ROOT,'docs/handoffs/energy-infrastructure/mqtt-v004-component-evidence.json')
 assert len(v['results'])==27 and all(r['result']=='PASS' for r in v['results'])
 required={'TLS13_TRUSTED_MUTUAL_HANDSHAKE','AUTHORIZED_QOS1_TELEMETRY','EXACT_PAYLOAD_READBACK',
           'consumer-cannot-publish','intruder-denied','foreign-session-denied','commands-denied',

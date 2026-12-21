@@ -1,0 +1,621 @@
+{
+  "kind": "V004_CHIRPSTACK_RUNTIME_STAGE_FINDINGS_NOT_QUALIFICATION",
+  "approvedIssue": "https://github.com/jateeter/RealityEngine_CI/issues/1092",
+  "ownerApproval": {
+    "class": "DIRECT_CHAT_OWNER_APPROVAL_NOT_CERTIFICATION",
+    "response": "Approve the pinned ChirpStack, PostgreSQL 17 and Trivy image pulls and task-owned containers in CI #1092. Continue the V0.0.4 work and check #1091\u2019s downstream run, keeping V0.0.3 closed."
+  },
+  "installedImages": [
+    {
+      "component": "ChirpStack server",
+      "image": "docker.io/chirpstack/chirpstack@sha256:8dc272e14f323c1cbc437a3fda2eff6a130bea060db9eb906d3a5bbdba772f74",
+      "id": "sha256:8dc272e14f323c1cbc437a3fda2eff6a130bea060db9eb906d3a5bbdba772f74",
+      "architecture": "arm64",
+      "size": 83889998
+    },
+    {
+      "component": "PostgreSQL 17 candidate",
+      "image": "docker.io/library/postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325",
+      "id": "sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325",
+      "architecture": "arm64",
+      "size": 429842266
+    },
+    {
+      "component": "Trivy scanner",
+      "image": "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36",
+      "id": "sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36",
+      "architecture": "arm64",
+      "size": 258462506
+    }
+  ],
+  "observedVersions": {
+    "chirpstack": "4.20.2",
+    "postgresql": "17.12",
+    "trivy": "0.77.0"
+  },
+  "downstream1091": {
+    "run": "https://github.com/jateeter/RealityEngine_CI/actions/runs/50509394556",
+    "result": "SUCCESS_ACTUAL_SHARED_CORE_STEPS",
+    "merge": "325918d2be4a5ea0041d461fb9a83fc803871c00"
+  },
+  "attempts": [
+    {
+      "id": "mosquitto-scan",
+      "result": "INCOMPLETE",
+      "error": "SCANNER_FAILED",
+      "summarySHA256": "1c226475bc3354e988dde5b88e264f81cdf1f3f7876ad7c9c784e9b3aa1127c1",
+      "failedSource": "docs/handoffs/energy-infrastructure/chirpstack-runtime-failed-sources/mosquitto-scan.py.txt",
+      "sourceSHA256": "82dd71257565021c4973f667a0322109a3ab60b7c21ae93f6ac48488207b6ae3",
+      "logs": [
+        {
+          "name": "scanner.log",
+          "sha256": "3737aeb02e1c6858c827aa926058a5b1c178e6e879297d0510972a2de6aef78b"
+        }
+      ]
+    },
+    {
+      "id": "mosquitto-scan-v2",
+      "result": "INCOMPLETE",
+      "error": "SCANNER_FAILED",
+      "summarySHA256": "c95c2c3942e3b2103b62193d07e60b0c58a849606a19aedea18f3aa8e340c54a",
+      "failedSource": "docs/handoffs/energy-infrastructure/chirpstack-runtime-failed-sources/mosquitto-scan-v2.py.txt",
+      "sourceSHA256": "52a81e6847c32aaf4989a182c35d081d43e6cf3248f524cbefde11538efac57b",
+      "logs": [
+        {
+          "name": "scanner.log",
+          "sha256": "17039d7d0df646436228dcdcec771c977f3240c4ce98fa7bd02491cfcc865c60"
+        }
+      ]
+    },
+    {
+      "id": "mosquitto-scan-v3",
+      "result": "INCOMPLETE",
+      "error": "STOP_DISK_MARGIN",
+      "summarySHA256": "6e4618d6f3bd0a056524e99057e9e57ec5609420ae82bf85e0a92d8d60e5274e",
+      "failedSource": "docs/handoffs/energy-infrastructure/chirpstack-runtime-failed-sources/mosquitto-scan-v3.py.txt",
+      "sourceSHA256": "d025f2b34c055fdeb8dcad1cff6b13966590c3f9e3d21d80b5785a04677ac74b",
+      "logs": [
+        {
+          "name": "scanner.log",
+          "sha256": "7dff61d9074079dfe14819c2f40b19d84dadc8a23ffe96abf2740b79e1224c0b"
+        }
+      ]
+    },
+    {
+      "id": "service-tests",
+      "result": "FAIL",
+      "error": "TimeoutError: PostgreSQL readiness",
+      "summarySHA256": "a08fc326e0c473f1e3773425f9d5a849a58245614a56a3f0082a001ed539190c",
+      "failedSource": "docs/handoffs/energy-infrastructure/chirpstack-runtime-failed-sources/service-tests.py.txt",
+      "sourceSHA256": "43836be5aada3230807c870061332b8d136e1e67d2f280cc2aa324311821970f",
+      "logs": [
+        {
+          "name": "version.stderr",
+          "sha256": "ed2fba231dea14c423c66ffee9eb950704218219c88380b7842b61fc2fb8245c"
+        },
+        {
+          "name": "pki-revoke-revoked.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "image-inspect.stdout",
+          "sha256": "a14123eb91c0b99904f0a91ba54058f5523f41d0f0ac1612ac0003752b2d3a0f"
+        },
+        {
+          "name": "pg-file-postgresql.conf.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pki-init-init.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pki-issue-intruder.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "broker-start.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pki-issue-consumer.stdout",
+          "sha256": "234ad0465d3cf5c756790740f652e2e0583d07ae207e963b901c0c439a687d9a"
+        },
+        {
+          "name": "pki-issue-mqtt-broker.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pki-issue-database.stdout",
+          "sha256": "253ca739adb4cdf88d393ee73259f2d212609cd7979d99d251f675339108c18c"
+        },
+        {
+          "name": "postgres-start.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pki-issue-consumer.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "postgres-start.stdout",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pki-issue-database.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pki-issue-mqtt-broker.stdout",
+          "sha256": "d5dd962750630e9aac8ddf606b5f0f0c744f17eeebdafe7a8427222237db08fd"
+        },
+        {
+          "name": "pki-init-init.stdout",
+          "sha256": "33e4c24274764b77aacf6759c4415834664137bca17a2bf56997d94f5853c28f"
+        },
+        {
+          "name": "broker-start.stdout",
+          "sha256": "a84bc68a3ad40358cb7681813d40c34213f806106089919fda8ca3ebfcd2349b"
+        },
+        {
+          "name": "pki-issue-intruder.stdout",
+          "sha256": "02ade2dbd309564978e60b62c91fd813ea7560ff2c818aaf156a6eabb06cf1f7"
+        },
+        {
+          "name": "pg-file-postgresql.conf.stdout",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "postgres-fixture-dump.sql",
+          "sha256": "c5adc4086c12c24634324cbfbc5acaa93faf8562c1cf80c65e521769b0a21414"
+        },
+        {
+          "name": "image-inspect.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "version.stdout",
+          "sha256": "c0b2f8ba4369b591d4960a6f6b3fddbd719e23028b9a3c10d5f7851fa22a7343"
+        },
+        {
+          "name": "pki-revoke-revoked.stdout",
+          "sha256": "22e5fbd6be9a6f3c3f5010920c51b442d549d85b1d1f1060090d8c13dca9f23f"
+        },
+        {
+          "name": "pg-file-server.key.stdout",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pg-file-openssl.cnf.stdout",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pki-issue-revoked.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "wrong-pki-init-init.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pki-issue-producer.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "postgres-initdb.stdout",
+          "sha256": "d063485218f9557f7919cfaaaee0f16806ebdd19814325e7a0d1942447ff845a"
+        },
+        {
+          "name": "network-create.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "postgres-container.stdout",
+          "sha256": "801824d16055464da7e14e69417b74ad69091d34bf87215237fef77b683cc975"
+        },
+        {
+          "name": "probe-image-inspect.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pki-issue-cache.stdout",
+          "sha256": "61c71bd4487c33bdb3b12f843060959ad4df0ce028d83ce13c74abfd9e5aefa3"
+        },
+        {
+          "name": "pki-issue-probe.stdout",
+          "sha256": "ff1110578c5a1cd1540719bf65ba05a1840828b702705672ae31143bca7a6a19"
+        },
+        {
+          "name": "pg-file-ca.crt.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "broker.log",
+          "sha256": "dded24fbf112bfdc06c844857c331c13333efe56c529a39f594f66a0899dd93f"
+        },
+        {
+          "name": "wrong-pki-issue-wrong-ca.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pg-file-pg_hba.conf.stdout",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pg-file-server.crt.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pg-file-ca.crl.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "postgres-server.log",
+          "sha256": "2203131dc57b9a9f32667e9e20776d93e89a5c9f507e65f842c107eae037361b"
+        },
+        {
+          "name": "pg-file-ca.crt.stdout",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "wrong-pki-issue-wrong-ca.stdout",
+          "sha256": "de25b14f1d50930ca54bbf1457d35bc85665b7a2e5b4e0f429c880e60de2ea29"
+        },
+        {
+          "name": "pg-file-pg_hba.conf.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pg-file-server.crt.stdout",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pg-file-ca.crl.stdout",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "network-create.stdout",
+          "sha256": "8e8ebc4e7440376df3552910ef00371613d66a126361959a13dc41fd96945b0b"
+        },
+        {
+          "name": "pki-issue-cache.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "probe-image-inspect.stdout",
+          "sha256": "f1859140d7ab8d66fd52af5ba436a29c6f0721d0b8d2584d0542ab7466f6dce1"
+        },
+        {
+          "name": "postgres-container.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pki-issue-probe.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "wrong-pki-init-init.stdout",
+          "sha256": "f60c3f272517455c8e8a97655e4f635ddb5e83ce55d54cf3ddc44b4a29643f7a"
+        },
+        {
+          "name": "pg-file-server.key.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pki-issue-revoked.stdout",
+          "sha256": "c3871e12138996cde50e02d0793634705c8beec4728f7f4fbe2eaf15b4bd77d8"
+        },
+        {
+          "name": "pg-file-openssl.cnf.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "postgres-initdb.stderr",
+          "sha256": "feea5df5eaf9725b89485d8e44c19b61e9a5bddcd0048bc51c2add535c85ebe7"
+        },
+        {
+          "name": "pki-issue-producer.stdout",
+          "sha256": "a2dfcc8202ba566ba63142da86afba6146f0cf4338af0e9a6751879d10b3dbd5"
+        }
+      ]
+    },
+    {
+      "id": "service-tests-v2",
+      "result": "FAIL",
+      "error": "RuntimeError: docker ['run', '--pull=never'] failed: psql: error: connection to server at \"pg-fixture\" (172.18.0.3), port 5432 failed: SSL error: ssl/tls alert handshake failure\n",
+      "summarySHA256": "2d582b1cf9a9ecab4daf6779954fcafafd268a8e9d70af7e83b776c77cfaa0de",
+      "failedSource": "docs/handoffs/energy-infrastructure/chirpstack-runtime-failed-sources/service-tests-v2.py.txt",
+      "sourceSHA256": "604e7545eb8d4171a8791ad9acd3bbb2360f72e3f23458344ab8b246c6ae4fa6",
+      "logs": [
+        {
+          "name": "version.stderr",
+          "sha256": "b3a79bbed8b60c4de3286c7355bf5f50c5fd71e7ddba9919b4c5f7b3e648d7f2"
+        },
+        {
+          "name": "pki-revoke-revoked.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "postgres-database.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "image-inspect.stdout",
+          "sha256": "a14123eb91c0b99904f0a91ba54058f5523f41d0f0ac1612ac0003752b2d3a0f"
+        },
+        {
+          "name": "pg-file-postgresql.conf.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pki-init-init.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pki-issue-intruder.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "broker-start.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pki-issue-consumer.stdout",
+          "sha256": "9cc4d92d3f67c68ca4ababac89a2b9a4c7b174a2597c01fdb93b697e6216b792"
+        },
+        {
+          "name": "pki-issue-mqtt-broker.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pki-issue-database.stdout",
+          "sha256": "238c1a9cee4f04ae941a3324b42e0067687d4d8920ed2fcd1ae3130a44d3959e"
+        },
+        {
+          "name": "postgres-start.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pki-issue-consumer.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "postgres-start.stdout",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pki-issue-database.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pki-issue-mqtt-broker.stdout",
+          "sha256": "f6535c1618c71d9ec992029c36ba1aaa5895713fcd0727b30e9ca8c8fc9d5290"
+        },
+        {
+          "name": "pki-init-init.stdout",
+          "sha256": "37588071416f56ddcb95b50234dbe8b70741a8ceecfeb3fcb5d24a9ce54942bf"
+        },
+        {
+          "name": "broker-start.stdout",
+          "sha256": "2547c0a507b81df656a507df33970d55638a79843455d75f0b357d3d4a29739c"
+        },
+        {
+          "name": "pki-issue-intruder.stdout",
+          "sha256": "17b93faf61573eba8565bd38597df64397238d68568f7d6b50479a667635a66f"
+        },
+        {
+          "name": "pg-file-postgresql.conf.stdout",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "postgres-fixture-dump.sql",
+          "sha256": "3e504ab3705dee0ff5e6c848416b375fe5cc74bdbf93ae3c42b8ccf06e0bc9d9"
+        },
+        {
+          "name": "postgres-database.stdout",
+          "sha256": "691e4b64d448c6cffd680247056c2f445e4fbf2dcbc9be821934064e906d1ce7"
+        },
+        {
+          "name": "image-inspect.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "version.stdout",
+          "sha256": "c0b2f8ba4369b591d4960a6f6b3fddbd719e23028b9a3c10d5f7851fa22a7343"
+        },
+        {
+          "name": "pki-revoke-revoked.stdout",
+          "sha256": "22e5fbd6be9a6f3c3f5010920c51b442d549d85b1d1f1060090d8c13dca9f23f"
+        },
+        {
+          "name": "postgres-role.stdout",
+          "sha256": "19fe28eff61cdf76665a6150a5ac36e4df175fef2e4679f03b08878f6d8c93d5"
+        },
+        {
+          "name": "pg-file-server.key.stdout",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pg-file-openssl.cnf.stdout",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pki-issue-revoked.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "wrong-pki-init-init.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pki-issue-producer.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "postgres-initdb.stdout",
+          "sha256": "d063485218f9557f7919cfaaaee0f16806ebdd19814325e7a0d1942447ff845a"
+        },
+        {
+          "name": "network-create.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "postgres-container.stdout",
+          "sha256": "fbb47722fdb28e3147bd655cb3c7c42eb62d2250855b5569f5c6f464dfc204e8"
+        },
+        {
+          "name": "probe-image-inspect.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pki-issue-cache.stdout",
+          "sha256": "14e5fdc3a2d0816c64287d76047c6dc328b89935eec03c79fc19eedfbd17a0be"
+        },
+        {
+          "name": "pki-issue-probe.stdout",
+          "sha256": "d83d7da43ca4cf37a119c57eef684648054541cb1e47196af81cf56790ae1d09"
+        },
+        {
+          "name": "pg-file-ca.crt.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "broker.log",
+          "sha256": "f3492f38044a6de1e7afe4223e4bfe2894f6f01de3c21106119dc8269123c23b"
+        },
+        {
+          "name": "wrong-pki-issue-wrong-ca.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pg-file-pg_hba.conf.stdout",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pg-file-server.crt.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pg-file-ca.crl.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "postgres-server.log",
+          "sha256": "79d694ccd779296859e4a28a81a835b41904c429cf96ca9e98c62a7beefb6ef3"
+        },
+        {
+          "name": "pg-file-ca.crt.stdout",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "wrong-pki-issue-wrong-ca.stdout",
+          "sha256": "a4fab70a7a241f4a58467b40ecd0a9fd953f0f0bdbceeff18f877f283a6fa316"
+        },
+        {
+          "name": "pg-file-pg_hba.conf.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pg-file-server.crt.stdout",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pg-file-ca.crl.stdout",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "network-create.stdout",
+          "sha256": "2b179dbf2779e8f67eb3a4cf7c24de691bb4a23fef5b5ec8ea19ec883040fe7f"
+        },
+        {
+          "name": "pki-issue-cache.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "probe-image-inspect.stdout",
+          "sha256": "f1859140d7ab8d66fd52af5ba436a29c6f0721d0b8d2584d0542ab7466f6dce1"
+        },
+        {
+          "name": "postgres-container.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pki-issue-probe.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "wrong-pki-init-init.stdout",
+          "sha256": "b725f35a726b2e5416e6d5cf3965f270f284c20935e857514314f76ed3b25e61"
+        },
+        {
+          "name": "pg-file-server.key.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "postgres-role.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "pki-issue-revoked.stdout",
+          "sha256": "dec5402694286ec270866953210a6c8927c38a365635a3d8bf8617c42f5f2e44"
+        },
+        {
+          "name": "pg-file-openssl.cnf.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "postgres-initdb.stderr",
+          "sha256": "89ee8ede65c49bccf420b92cabd4be05e1250340538edfd9c6a517a735fdf0b7"
+        },
+        {
+          "name": "pki-issue-producer.stdout",
+          "sha256": "a1b8474aeba7428a4f47642114ff34799d4442f6da9bd173856475e2b9e04ab5"
+        }
+      ]
+    }
+  ],
+  "freeDiskGiB": 3.49,
+  "runtimeStartsHeldBelow4GiB": true,
+  "vulnerabilityFindingCount": null,
+  "vulnerabilityScanComplete": false,
+  "chirpstackServerQualified": false,
+  "postgresqlFunctionalTlsQualified": false,
+  "sourceIngressQualified": false,
+  "domainAdmission": false,
+  "V003Reopened": false,
+  "candidatePostgresCorrection": {
+    "setting": "ssl_ecdh_curve",
+    "value": "secp384r1",
+    "reason": "Default prime256v1 differs from the configured profile fallback groups.",
+    "runtimeRetestPerformed": false,
+    "reference": "https://www.postgresql.org/docs/17/runtime-config-connection.html"
+  },
+  "rawEvidenceDirectory": "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-chirpstack-runtime-atbju8aj",
+  "stockTransportCapabilities": {
+    "releaseTag": "v4.20.2",
+    "releaseTagObject": "872f9e7a02c37f2fe0a30e50d9b9015e4f0382bf",
+    "API": {
+      "nativeTlsConfigured": false,
+      "sourceURL": "https://github.com/chirpstack/chirpstack/blob/872f9e7a02c37f2fe0a30e50d9b9015e4f0382bf/chirpstack/src/api/mod.rs",
+      "sourceSHA256": "252a5442f4d6ea4a7f7e721a1957c192db53cc8becea3b95d0fc869b7e41ae0e"
+    },
+    "postgresClient": {
+      "sendsClientCertificate": false,
+      "sourceURL": "https://github.com/chirpstack/chirpstack/blob/872f9e7a02c37f2fe0a30e50d9b9015e4f0382bf/chirpstack/src/storage/postgres.rs",
+      "sourceSHA256": "f403dca318ca1703a42486af3809b67b3c70474f59072728c7544b2c5c72778a"
+    },
+    "newPlaintextOrNonMtlsExceptionApproved": false,
+    "requiredNextDecision": "Implement conforming native transport or obtain explicit review of a bounded integration adapter; do not execute upstream insecure defaults."
+  },
+  "candidateRunners": {
+    "scripts/test-energy-image-scan.py": {
+      "sha256": "eabf842af20c922239f6c7cadfb21c2a18eda2e5369b6ec8198ec7041343a07f",
+      "runtimeRetestPerformed": false
+    },
+    "scripts/test-energy-chirpstack-services.py": {
+      "sha256": "fff47c566bd99992d430e85464701678de0c4efbcc5c01882bba4774029848b8",
+      "runtimeRetestPerformed": false
+    }
+  },
+  "offlineGuardTestsPassed": 3
+}

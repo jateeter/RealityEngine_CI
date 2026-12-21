@@ -1,8 +1,28 @@
+Current V0.0.4 disposition: [Mosquitto Dockerfile DS-0002 resolved for the new non-root candidate](MOSQUITTO_DS0002_CLOSEOUT.md). Default UID/GID1883, live TLS broker UID1001, scanner negative controls and fresh MQTT28/ChirpStack17 passed; repository Dockerfile scanning is now green. Other Mosquitto findings remain OPEN; historical evidence is unchanged and V0.0.3 remains closed. Earlier open-DS-0002 statements below are historical.
+
+Current V0.0.4 blocker disposition: [ChirpStack DS-0002 and historical MQTT provenance resolved](DS0002_MQTT_PROVENANCE_CLOSEOUT.md). Default/effective non-root identity, targeted scanner negative control, preserved historical sources, fresh MQTT tests and the shared script gate passed. Mosquitto findings remain OPEN; V0.0.3 remains closed. Earlier blocker statements below are historical.
+
+Current V0.0.4 result: [native operational publication passed 66 checks across all four nominal origins](NATIVE_OPERATIONAL_PUBLICATION_QUALIFICATION.md). Native commit/readback and Redis delivery are qualified within that bounded path. Original HTTP completion remains unknown; no ACK/replay/authority restoration occurs. Production binding remains disabled; Mosquitto findings remain OPEN and V0.0.3 closed. Earlier stage limitations below retain their historical scope.
+
+Current V0.0.4 operational result: [17-test validator binding and original-service retirement qualification](OPERATIONAL_RECONCILIATION_QUALIFICATION.md). The non-author account is appointed; deployment remains disabled pending exact live bindings and a fresh review. Local service retirement is atomic with its publication record; native audit publication remains open. Mosquitto findings remain OPEN; V0.0.3 remains closed.
+
+Current V0.0.4 status: [governed operation binding and accountable audit reconciliation passed 57 checks](GOVERNED_AUDIT_RECONCILIATION_QUALIFICATION.md). Audit review records a HOLD; underlying operations remain blocked. Mosquitto findings remain OPEN; V0.0.3 remains closed. Earlier stage descriptions below retain their historical scope.
+
+Latest V0.0.4 result: [durable audit outbox and receipt qualification passed 44 checks](CHIRPSTACK_AUDIT_OUTBOX_QUALIFICATION.md), including crash-before-enqueue and automatic Redis-outage recovery. This closes that window for the required outbox profile within the tested process-crash scope; business-operation atomicity and host-loss recovery remain unqualified. Mosquitto findings remain OPEN; V0.0.3 remains closed. The earlier scope statements below are historical or apply to the legacy isolated fixture.
+
+Latest V0.0.4 storage result: [Redis audit, all 31 migrations and confirmed-record crash recovery passed](CHIRPSTACK_AUDIT_MIGRATION_DURABILITY.md). Asynchronous audit-before-enqueue/outage and broader deployment durability remain unqualified. Mosquitto findings remain OPEN; V0.0.3 remains closed.
+
+Latest V0.0.4 result: [native ChirpStack API and PostgreSQL connector qualification](CHIRPSTACK_SECURE_RUNTIME_QUALIFICATION.md). Mosquitto findings remain OPEN; V0.0.3 remains closed.
+
 # Energy Infrastructure integration handoff
 
 **Current release disposition:** [V0.0.3 energy closeout and completed checklist](../../../releases/release-v0.0.3-energy-infrastructure.md), tracked by CI #1087. Unfinished domain work remains V0.0.4. [Machines current status](https://github.com/jateeter/RealityEngine_Machines/blob/main/docs/handoffs/energy-infrastructure/CURRENT_STATUS.md) supersedes historical pending-run descriptions below; no full domain admission or suite release is asserted.
 
 This tracked directory owns durable CI-side energy integration findings. Domain engineering and condition decisions live in the [Machines handoff](https://github.com/jateeter/RealityEngine_Machines/blob/main/docs/handoffs/energy-infrastructure/README.md), not a local worktree. The workspace persistence rule is in [ENGINEERING_CONTRACT.md](../../ENGINEERING_CONTRACT.md).
+
+## V0.0.4 approved runtime stage — qualification held
+
+[Approved image pulls, retained failures and exact recovery proposal](CHIRPSTACK_RUNTIME_STAGE.md): #1091 downstream passed and merged; #1092 images were installed. Scan completion, database functional TLS and full stock-server startup remain held on measured resource/capability gaps. No cleanup or larger-memory retry is assumed approved, and V0.0.3 remains closed.
 
 ## V0.0.4 MQTT component progress
 

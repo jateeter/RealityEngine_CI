@@ -1,0 +1,309 @@
+{
+  "kind": "NATIVE_CHIRPSTACK_AUDIT_MIGRATION_CONFIRMED_RECORD_CRASH_QUALIFICATION",
+  "image": null,
+  "tlsProbeImage": "alpine/openssl@sha256:5a8034c63380257ea9aa9b7e3f34a0c3a454103cadc1ac5f401a11ead041736c",
+  "fixtureId": "ei-mqtt-5b5c809fdf66",
+  "results": [
+    {
+      "name": "APP_MIGRATION_PERMISSION_FAILURE_PROPAGATED",
+      "result": "PASS",
+      "details": {
+        "diagnostic": "Error: permission denied for schema public\n"
+      }
+    },
+    {
+      "name": "APP_REAL_MIGRATIONS_SUCCEEDED",
+      "result": "FAIL",
+      "details": {
+        "observed": "\u001b[2m2026-12-20T14:13:39.280984Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Setting up PostgreSQL connection pool\n\u001b[2m2026-12-20T14:13:39.281063Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Using Verified connection recycling method (SELECT 1 validation query)\n\u001b[2m2026-12-20T14:13:39.281182Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Applying schema migrations\n"
+      }
+    },
+    {
+      "name": "OWNED_CONTAINERS_ABSENT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OWNED_NETWORK_ABSENT",
+      "result": "PASS",
+      "details": null
+    }
+  ],
+  "error": "AssertionError: APP_REAL_MIGRATIONS_SUCCEEDED",
+  "commands": [
+    {
+      "name": "postgres-image-inspect",
+      "exitCode": 0
+    },
+    {
+      "name": "probe-image-inspect",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-init-init",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-intruder",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-revoked",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-revoke-revoked",
+      "exitCode": 0
+    },
+    {
+      "name": "wrong-pki-init-init",
+      "exitCode": 0
+    },
+    {
+      "name": "wrong-pki-issue-wrong-ca",
+      "exitCode": 0
+    },
+    {
+      "name": "network-create",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-database",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-cache",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-probe",
+      "exitCode": 0
+    },
+    {
+      "name": "prepare-pg-data",
+      "exitCode": 0
+    },
+    {
+      "name": "prepare-pg-runtime",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-container",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-server.key",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-server.crt",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-ca.crt",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-ca.crl",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-openssl.cnf",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-initdb",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-pg_hba.conf",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-postgresql.conf",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-start",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-role",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-database",
+      "exitCode": 0
+    },
+    {
+      "name": "native-image-inspect",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-api",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-redis",
+      "exitCode": 0
+    },
+    {
+      "name": "redis-start",
+      "exitCode": 0
+    },
+    {
+      "name": "redis-ready",
+      "exitCode": 0
+    },
+    {
+      "name": "create-denied-schema",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-pg_hba.conf",
+      "exitCode": 0
+    },
+    {
+      "name": "reload-hba",
+      "exitCode": 0
+    },
+    {
+      "name": "migration-denied",
+      "exitCode": 1
+    },
+    {
+      "name": "migrate-application",
+      "exitCode": 1
+    }
+  ],
+  "rawLogSHA256": {
+    "redis-ready.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-revoked.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-redis.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "redis-ready.stdout": "9597e5d74f44f182ebb56b65a79c6b1b84829735af1ff583d44c3384d8a0a45e",
+    "pki-issue-revoked.stdout": "47d4727d716e9308c25f03eae30e77487674944833915be34c5d01020312e495",
+    "pg-file-ca.crl.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-start.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-ca.crt.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-role.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-image-inspect.stdout": "7217519f1a9d967530ba00363f4d22266959750065763e595120e987d1d22bfb",
+    "pki-issue-probe.stdout": "dbdf283566099be187ae98d3ec62f74dda9237abff47f73b9d347cd641eca772",
+    "redis-start.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-server.crt.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "redis.log": "708974a3d7df86996bffe689c2ee4a299a71b1863be2d19e972f3a2116fa711d",
+    "pki-revoke-revoked.stdout": "22e5fbd6be9a6f3c3f5010920c51b442d549d85b1d1f1060090d8c13dca9f23f",
+    "pg-file-server.key.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-intruder.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "create-denied-schema.stdout": "691e4b64d448c6cffd680247056c2f445e4fbf2dcbc9be821934064e906d1ce7",
+    "pki-issue-cache.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "migration-denied.stdout": "9811b582fd56f00d80344d26ab31de3a21b4a9450b940f68ddb4de1690bbb5f3",
+    "postgres-database.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "broker.log": "b73c0a1a7c469acaa31bacc5751bdbdd2dc5cf4dc40252184f702efb1f05f151",
+    "postgres-start.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-initdb.stdout": "d063485218f9557f7919cfaaaee0f16806ebdd19814325e7a0d1942447ff845a",
+    "pg-file-openssl.cnf.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-init-init.stdout": "5e2aa42d6083b76482687258fdc927e5b9f946d527c7735af6389b05b0968111",
+    "postgres-role.stdout": "19fe28eff61cdf76665a6150a5ac36e4df175fef2e4679f03b08878f6d8c93d5",
+    "pg-file-pg_hba.conf.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-database.stdout": "97e558c6a63676510eea63eb09bad192cc0bd79406b86cdbfce0d5e23e7cad2e",
+    "wrong-pki-issue-wrong-ca.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-image-inspect.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-server.log": "a9864fa2cc39ac2db8796ee9b685adee7b20f25f1cc9cbd6ab15f441157f6ce0",
+    "pg-file-server.key.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-api.stdout": "6ba2967cbb8faaee8f659482674f23bc84a18ccbcab1cc22fa57c1f9719bcfe3",
+    "prepare-pg-data.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-init-init.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-postgresql.conf.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-postgresql.conf.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wrong-pki-init-init.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-pg_hba.conf.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-database.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "probe-image-inspect.stdout": "856554d82410c41e7f8720a0528d8848111e9d0d61aea6075112f3f22ede3cc3",
+    "postgres-image-inspect.stdout": "146d45d0cb520996f895ef77e3fae401ff9ff46c094338ae6692cf661e887a4e",
+    "migration-denied.stderr": "8060e99e9ef60960ee717539a33023626bb4350823d5c5a15af0411b0851ee24",
+    "reload-hba.stdout": "efbfa77c2925165310c451855c3e9ae53978fa583cc796867cd78c89d2823da5",
+    "postgres-initdb.stderr": "e55e5cf30820d613071d2019021be0ac2ec413fb8a33cbcf92db21c99478c5de",
+    "pg-file-ca.crl.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "prepare-pg-runtime.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "migrate-application.stderr": "b03b9f0fc67a5c580bd7f5449f980f3e0d68ee1e4abedbc309f137a9a460fb7a",
+    "pki-issue-redis.stdout": "8b287cf0b9fa4ecd6a9fa62627731e019ac4176c8a11ef770cd932ecaeb5a632",
+    "postgres-database.stdout": "691e4b64d448c6cffd680247056c2f445e4fbf2dcbc9be821934064e906d1ce7",
+    "create-denied-schema.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "migrate-application.stdout": "905ddb8b3beaac7df21ed61989528529e199bf541c018542beda954bd57c40ac",
+    "network-create.stdout": "d35ae8862527a746bd01058521b71e9634a24e2edf7365968650ed4d73a0bff2",
+    "prepare-pg-runtime.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "prepare-pg-data.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-container.stdout": "c5cebcdae8ea02ae5e4b515b89ef51bc75dbd5a1048be54b289bc08bdb0753b4",
+    "redis-start.stdout": "17ab4f21abed55421c0b331deda47a5fa1165a8beb02dec4f65f634d3f91f34e",
+    "pki-issue-api.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-server.crt.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-intruder.stdout": "cd6cc2ca7643d09a789b139a2dcf7ab46fef2b7fb121d1a8dfd33be004a420be",
+    "probe-image-inspect.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-image-inspect.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-openssl.cnf.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-container.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wrong-pki-issue-wrong-ca.stdout": "e457fa22776a8f3365cd482aaa3c0850dccd777fca2f40083ee4ea4bf4c3046a",
+    "reload-hba.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wrong-pki-init-init.stdout": "044a31135ee1d4fe2ada1a9f4eda60235b1180b07e31f54aa41a1182a8717b70",
+    "pki-issue-cache.stdout": "ac12d5316e9f0c9b231bf4220215fc2288ec07c8c4c4fe04c3ac57b0dccdea98",
+    "pki-revoke-revoked.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-ca.crt.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "network-create.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-probe.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "sourceSHA256": "56caa29ac9c3695d6c3287551e750c150d4375641804e9d39d2dce26904092d1",
+  "machinesCommit": "3225bea86f93de7b06b77cf52604f844c3bdec93",
+  "machinesModuleSHA256": {
+    "coverage.py": "18c97b11d3944364ad4ef578a60d9b88b84b6a9d33f93cc7d596d3c878a99451",
+    "mqtt_telemetry.py": "412e09ca595d41a133ea7c5f908c173d1ac37f2c9070cbff49d75f4da8824ff0"
+  },
+  "vulnerabilityScan": "NOT_PERFORMED_BY_SERVICE_FIXTURE",
+  "physicalRadioQualified": false,
+  "sourceIngressQualified": false,
+  "independentBacnetReadbackQualified": false,
+  "domainAdmission": false,
+  "productionSecurityQualified": false,
+  "baseHarnessSHA256": "2c783e30645f294b384b415323f2df85918cfdbc435444410cc0c32e69b76f80",
+  "mqttRuntimeStarted": false,
+  "postgresImage": "docker.io/library/postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325",
+  "redisImage": "redis@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+  "redisRuntimeTested": false,
+  "chirpstackServerStarted": false,
+  "chirpstackPostgresCompatibilityQualified": false,
+  "postgresPersistenceQualified": false,
+  "heldReasons": [
+    "Full application services, migrations, Redis, MQTT and LoRaWAN radio remain unqualified."
+  ],
+  "nativeCandidate": "sha256:d416d20c7530c170caa539c9b21cefa836ab1699024e56e6fbcc9de6c4051a06",
+  "nativeHarnessSHA256": "89296fb44a347ad341699dcf0702c53cd129c590ab78153928317d95efab4b6b",
+  "stockChirpstackServerStarted": false,
+  "fullChirpstackServerQualified": false,
+  "apiOnlyCandidateStarted": false,
+  "nativeTransportChecks": [],
+  "mosquittoFindingsDisposition": "OPEN_UNCHANGED",
+  "V003Reopened": false,
+  "auditHarnessSHA256": "9ffc67e51d2fc0a1b1802b355a501b9134a3f697a3905bfbe50ca36a72533ad2",
+  "applicationChecks": [
+    {
+      "name": "APP_MIGRATION_PERMISSION_FAILURE_PROPAGATED",
+      "result": "PASS",
+      "details": {
+        "diagnostic": "Error: permission denied for schema public\n"
+      }
+    },
+    {
+      "name": "APP_REAL_MIGRATIONS_SUCCEEDED",
+      "result": "FAIL",
+      "details": {
+        "observed": "\u001b[2m2026-12-20T14:13:39.280984Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Setting up PostgreSQL connection pool\n\u001b[2m2026-12-20T14:13:39.281063Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Using Verified connection recycling method (SELECT 1 validation query)\n\u001b[2m2026-12-20T14:13:39.281182Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Applying schema migrations\n"
+      }
+    }
+  ],
+  "durabilityBoundary": "Acknowledged Redis stream entries and committed PostgreSQL data across SIGKILL/container restart on one hosted filesystem. No power-loss, host-loss, replication or cross-database atomicity claim.",
+  "auditResponseAtomicityQualified": false,
+  "auditDeliveryLimit": "Upstream audit writer remains asynchronous/best-effort. API response is not an audit commit receipt; crash-before-enqueue/outage loss is not covered by confirmed-record recovery.",
+  "hostedRun": "https://github.com/jateeter/RealityEngine_CI/actions/runs/50635492160",
+  "executedCommit": "a1e62a0027b14c5a57ed35dd1089c8acb0813688",
+  "failureCause": "Required PostgreSQL pg_trgm extension absent; real migration failure now propagates instead of being ignored.",
+  "migrationDiagnostic": "Error: Failed to run 00000000000000_initial with: operator class \"gin_trgm_ops\" does not exist for access method \"gin\"\n"
+}

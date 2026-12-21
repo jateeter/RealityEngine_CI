@@ -1,0 +1,1566 @@
+{
+  "kind": "NATIVE_CHIRPSTACK_AUDIT_MIGRATION_CONFIRMED_RECORD_CRASH_QUALIFICATION",
+  "image": null,
+  "tlsProbeImage": "alpine/openssl@sha256:5a8034c63380257ea9aa9b7e3f34a0c3a454103cadc1ac5f401a11ead041736c",
+  "fixtureId": "ei-mqtt-db94feee35fe",
+  "results": [
+    {
+      "name": "APP_MIGRATION_PERMISSION_FAILURE_PROPAGATED",
+      "result": "PASS",
+      "details": {
+        "diagnostic": "Error: permission denied for schema public\n"
+      }
+    },
+    {
+      "name": "APP_REQUIRED_EXTENSION_PROVISIONED",
+      "result": "PASS",
+      "details": {
+        "observed": "pg_trgm|1.6"
+      }
+    },
+    {
+      "name": "APP_REAL_MIGRATIONS_SUCCEEDED",
+      "result": "PASS",
+      "details": {
+        "observed": "nection pool\n\u001b[2m2026-12-20T14:21:54.727153Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Using Verified connection recycling method (SELECT 1 validation query)\n\u001b[2m2026-12-20T14:21:54.727195Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Applying schema migrations\n\u001b[2m2026-12-20T14:21:54.840216Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Setting up Redis client\n\u001b[2m2026-12-20T14:21:54.850847Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::energy_secure\u001b[0m\u001b[2m:\u001b[0m Redis mutual TLS connected \u001b[3mprotocol\u001b[0m\u001b[2m=\u001b[0mSome(TLSv1_3) \u001b[3mcipher\u001b[0m\u001b[2m=\u001b[0mSome(TLS13_AES_256_GCM_SHA384)\n\u001b[2m2026-12-20T14:21:54.852283Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Setting Redis prefix \u001b[3mprefix\u001b[0m\u001b[2m=\u001b[0mei-mqtt-db94feee35fe:audit:\nEI_MIGRATIONS_REDIS_READY\n\u001b[2m2026-12-20T14:21:54.852305Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Setting up PostgreSQL connection pool\n\u001b[2m2026-12-20T14:21:54.852312Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Using Verified connection recycling method (SELECT 1 validation query)\nEI_POSTGRES_CONNECTOR_PASS 1|TLSv1.3|TLS_AES_256_GCM_SHA384|/CN=probe/O=RealityEngine\n"
+      }
+    },
+    {
+      "name": "APP_SEED_ADMIN_DISABLED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "APP_COMPLETE_MIGRATION_LEDGER_MATCHES_SOURCE",
+      "result": "PASS",
+      "details": {
+        "actual": [
+          "00000000000000",
+          "20220426153628",
+          "20220428071028",
+          "20220511084032",
+          "20220614130020",
+          "20221102090533",
+          "20230103201442",
+          "20230112130153",
+          "20230206135050",
+          "20230213103316",
+          "20230216091535",
+          "20230925105457",
+          "20231019142614",
+          "20231122120700",
+          "20240207083424",
+          "20240326134652",
+          "20240430103242",
+          "20240613122655",
+          "20240916123034",
+          "20241112135745",
+          "20250113152218",
+          "20250121093745",
+          "20250605100843",
+          "20250804085822",
+          "20251001085546",
+          "202511111404590000",
+          "202512101058490000",
+          "202602181001240000",
+          "202605201051510000",
+          "202606150939590000",
+          "202606151411140000"
+        ],
+        "expected": [
+          "00000000000000",
+          "20220426153628",
+          "20220428071028",
+          "20220511084032",
+          "20220614130020",
+          "20221102090533",
+          "20230103201442",
+          "20230112130153",
+          "20230206135050",
+          "20230213103316",
+          "20230216091535",
+          "20230925105457",
+          "20231019142614",
+          "20231122120700",
+          "20240207083424",
+          "20240326134652",
+          "20240430103242",
+          "20240613122655",
+          "20240916123034",
+          "20241112135745",
+          "20250113152218",
+          "20250121093745",
+          "20250605100843",
+          "20250804085822",
+          "20251001085546",
+          "202511111404590000",
+          "202512101058490000",
+          "202602181001240000",
+          "202605201051510000",
+          "202606150939590000",
+          "202606151411140000"
+        ]
+      }
+    },
+    {
+      "name": "GENUINE_POSTGRES17_RUNTIME",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "POSTGRES_TLS13_CERT_IDENTITY",
+      "result": "PASS",
+      "details": {
+        "observed": "t|TLSv1.3|TLS_AES_256_GCM_SHA384|/CN=probe/O=RealityEngine"
+      }
+    },
+    {
+      "name": "POSTGRES_COMMIT_ROLLBACK_READBACK",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "POSTGRES_CLIENT_CN_MISMATCH_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "POSTGRES_HOSTNAME_MISMATCH_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "POSTGRES_REVOKED_REFUSED",
+      "result": "PASS",
+      "details": {
+        "clientError": "psql: error: connection to server at \"pg-fixture\" (172.18.0.2), port 5432 failed: SSL error: ssl/tls alert certificate revoked",
+        "serverVerificationObserved": true
+      }
+    },
+    {
+      "name": "POSTGRES_WRONG_CA_REFUSED",
+      "result": "PASS",
+      "details": {
+        "clientError": "psql: error: connection to server at \"pg-fixture\" (172.18.0.2), port 5432 failed: SSL error: tlsv1 alert unknown ca",
+        "serverVerificationObserved": true
+      }
+    },
+    {
+      "name": "POSTGRES_MISSING_CLIENT_CERT_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "POSTGRES_PLAINTEXT_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "POSTGRES_TLS12_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "STOCK_CHIRPSTACK_TRANSPORT_HELD",
+      "result": "PASS",
+      "details": {
+        "apiNativeTls": false,
+        "postgresClientCertificate": false,
+        "serverStarted": false
+      }
+    },
+    {
+      "name": "NATIVE_POSTGRES_CONNECTOR_TLS13_COMMIT_ROLLBACK",
+      "result": "PASS",
+      "details": {
+        "observed": "\u001b[2m2026-12-20T14:21:57.152304Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Setting up PostgreSQL connection pool\n\u001b[2m2026-12-20T14:21:57.152331Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Using Verified connection recycling method (SELECT 1 validation query)\nEI_POSTGRES_CONNECTOR_PASS 1|TLSv1.3|TLS_AES_256_GCM_SHA384|/CN=probe/O=RealityEngine"
+      }
+    },
+    {
+      "name": "NATIVE_POSTGRES_WRONG_CLIENT_REFUSED",
+      "result": "PASS",
+      "details": {
+        "exitCode": 1,
+        "diagnostic": "Error: Error occurred while creating a new object: db error\n\nCaused by:\n    db error\n"
+      }
+    },
+    {
+      "name": "NATIVE_POSTGRES_REVOKED_REFUSED",
+      "result": "PASS",
+      "details": {
+        "exitCode": 1,
+        "diagnostic": "Error: Error occurred while creating a new object: error communicating with the server\n\nCaused by:\n    error communicating with the server\n"
+      }
+    },
+    {
+      "name": "NATIVE_POSTGRES_WRONG_CA_REFUSED",
+      "result": "PASS",
+      "details": {
+        "exitCode": 1,
+        "diagnostic": "Error: Error occurred while creating a new object: error communicating with the server\n\nCaused by:\n    error communicating with the server\n"
+      }
+    },
+    {
+      "name": "NATIVE_POSTGRES_WRONG_HOST_REFUSED",
+      "result": "PASS",
+      "details": {
+        "exitCode": 1,
+        "diagnostic": "Error: Error occurred while creating a new object: error performing TLS handshake\n\nCaused by:\n    error performing TLS handshake\n"
+      }
+    },
+    {
+      "name": "NATIVE_POSTGRES_MISSING_KEY_REFUSED",
+      "result": "PASS",
+      "details": {
+        "exitCode": 1,
+        "diagnostic": "Error: Error occurred while creating a new object: No such file or directory (os error 2)\n\nCaused by:\n    No such file or directory (os error 2)\n"
+      }
+    },
+    {
+      "name": "NATIVE_POSTGRES_DISABLE_REFUSED",
+      "result": "PASS",
+      "details": {
+        "exitCode": 1,
+        "diagnostic": "Error: Error occurred while creating a new object: TLS sslmode=require mandatory; no fallback\n\nCaused by:\n    TLS sslmode=require mandatory; no fallback\n"
+      }
+    },
+    {
+      "name": "NATIVE_POSTGRES_PREFER_REFUSED",
+      "result": "PASS",
+      "details": {
+        "exitCode": 1,
+        "diagnostic": "Error: Error occurred while creating a new object: TLS sslmode=require mandatory; no fallback\n\nCaused by:\n    TLS sslmode=require mandatory; no fallback\n"
+      }
+    },
+    {
+      "name": "NATIVE_API_REAL_SETTINGS_RPC",
+      "result": "PASS",
+      "details": {
+        "response": "'{\"status\": 200, \"headers\": {\"content-type\": \"application/grpc-web+proto\", \"connection\": \"close\", \"transfer-encoding\": \"chunked\", \"date\": \"Sun, 20 Dec 2026 14:21:58 GMT\"}, \"bodyHex\": \"00000000a80a1212102f617574682f6f6964632f6c6f67696e121412122f617574682f6f61757468322f6c6f67696e1a3268747470733a2f2f7b737d2e74696c652e6f70656e7374726565746d61702e6f72672f7b7a7d2f7b787d2f7b797d2e706e67224826636f70793b203c6120687265663d22687474703a2f2f6f736d2e6f72672f636f70797269676874223e4f70656e5374726565744d61703c2f613e20636f6e7472696275746f7273800000000f677270632d7374617475733a300d0a\", \"tls\": \"TLSv1.3\", \"cipher\": \"TLS_AES_256_GCM_SHA384\"}\\n'"
+      }
+    },
+    {
+      "name": "NATIVE_API_NEGOTIATED_PROFILE",
+      "result": "PASS",
+      "details": {
+        "observed": "\u001b[2m2026-12-20T14:21:58.222147Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Setting up PostgreSQL connection pool\n\u001b[2m2026-12-20T14:21:58.222175Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Using Verified connection recycling method (SELECT 1 validation query)\n\u001b[2m2026-12-20T14:21:58.222221Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Applying schema migrations\n\u001b[2m2026-12-20T14:21:58.244472Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Setting up Redis client\n\u001b[2m2026-12-20T14:21:58.255007Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::energy_secure\u001b[0m\u001b[2m:\u001b[0m Redis mutual TLS connected \u001b[3mprotocol\u001b[0m\u001b[2m=\u001b[0mSome(TLSv1_3) \u001b[3mcipher\u001b[0m\u001b[2m=\u001b[0mSome(TLS13_AES_256_GCM_SHA384)\n\u001b[2m2026-12-20T14:21:58.256441Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Setting Redis prefix \u001b[3mprefix\u001b[0m\u001b[2m=\u001b[0mei-mqtt-db94feee35fe:audit:\nEI_MIGRATIONS_REDIS_READY\n\u001b[2m2026-12-20T14:21:58.256470Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::api\u001b[0m\u001b[2m:\u001b[0m Setting up API interface \u001b[3mbind\u001b[0m\u001b[2m=\u001b[0m0.0.0.0:8080\nEI_SECURE_API_READY\n\u001b[2m2026-12-20T14:21:58.556858Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::energy_secure\u001b[0m\u001b[2m:\u001b[0m API mutual TLS accepted \u001b[3mprotocol\u001b[0m\u001b[2m=\u001b[0mSome(TLSv1_3) \u001b[3mcipher\u001b[0m\u001b[2m=\u001b[0mSome(TLS13_AES_256_GCM_SHA384)\n\u001b[2m2026-12-20T14:21:58.557405Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[1mgRPC\u001b[0m\u001b[1m{\u001b[0m\u001b[3muri\u001b[0m\u001b[2m=\u001b[0m/api.InternalService/Settings\u001b[1m}\u001b[0m\u001b[2m:\u001b[0m \u001b[2mchirpstack::api\u001b[0m\u001b[2m:\u001b[0m Finished processing request \u001b[3mstatus\u001b[0m\u001b[2m=\u001b[0m\"200\" \u001b[3mlatency\u001b[0m\u001b[2m=\u001b[0m281.544\u00b5s\n\u001b[2m2026-12-20T14:21:58.568091Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::energy_secure\u001b[0m\u001b[2m:\u001b[0m Redis mutual TLS connected \u001b[3mprotocol\u001b[0m\u001b[2m=\u001b[0mSome(TLSv1_3) \u001b[3mcipher\u001b[0m\u001b[2m=\u001b[0mSome(TLS13_AES_256_GCM_SHA384)\n"
+      }
+    },
+    {
+      "name": "NATIVE_API_UNAUTHENTICATED_PROFILE_REFUSED",
+      "result": "PASS",
+      "details": {
+        "response": "'{\"status\": 200, \"headers\": {\"content-type\": \"application/grpc-web+proto\", \"grpc-status\": \"16\", \"grpc-message\": \"no%20authorization%20provided\", \"connection\": \"close\", \"content-length\": \"0\", \"date\": \"Sun, 20 Dec 2026 14:21:58 GMT\"}, \"bodyHex\": \"\", \"tls\": \"TLSv1.3\", \"cipher\": \"TLS_AES_256_GCM_SHA384\"}\\n'"
+      }
+    },
+    {
+      "name": "NATIVE_API_INVALID_BEARER_REFUSED",
+      "result": "PASS",
+      "details": {
+        "response": "'{\"status\": 200, \"headers\": {\"content-type\": \"application/grpc-web+proto\", \"grpc-status\": \"16\", \"grpc-message\": \"InvalidToken\", \"connection\": \"close\", \"content-length\": \"0\", \"date\": \"Sun, 20 Dec 2026 14:21:59 GMT\"}, \"bodyHex\": \"\", \"tls\": \"TLSv1.3\", \"cipher\": \"TLS_AES_256_GCM_SHA384\"}\\n'"
+      }
+    },
+    {
+      "name": "NATIVE_API_MISSING_CERT_REFUSED",
+      "result": "PASS",
+      "details": {
+        "exitCode": 1,
+        "diagnostic": "Traceback (most recent call last):\n  File \"<string>\", line 8, in <module>\n    response.begin()\n    ~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.15/http/client.py\", line 350, in begin\n    version, status, reason = self._read_status()\n                              ~~~~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.15/http/client.py\", line 306, in _read_status\n    line = str(self.fp.readline(_MAXLINE + 1), \"iso-8859-1\")\n               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/socket.py\", line 738, in readinto\n    return self._sock.recv_into(b)\n           ~~~~~~~~~~~~~~~~~~~~^^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1366, in recv_into\n    return self.read(nbytes, buffer)\n           ~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1165, in read\n    return self._sslobj.read(len, buffer)\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\nssl.SSLError: [SSL: TLSV13_ALERT_CERTIFICATE_REQUIRED] tlsv13 alert certificate required (_ssl.c:3042)\n"
+      }
+    },
+    {
+      "name": "NATIVE_API_WRONG_CA_REFUSED",
+      "result": "PASS",
+      "details": {
+        "exitCode": 1,
+        "diagnostic": "Traceback (most recent call last):\n  File \"<string>\", line 9, in <module>\n    response.begin()\n    ~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.15/http/client.py\", line 350, in begin\n    version, status, reason = self._read_status()\n                              ~~~~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.15/http/client.py\", line 306, in _read_status\n    line = str(self.fp.readline(_MAXLINE + 1), \"iso-8859-1\")\n               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/socket.py\", line 738, in readinto\n    return self._sock.recv_into(b)\n           ~~~~~~~~~~~~~~~~~~~~^^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1366, in recv_into\n    return self.read(nbytes, buffer)\n           ~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1165, in read\n    return self._sslobj.read(len, buffer)\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\nssl.SSLError: [SSL: TLSV1_ALERT_UNKNOWN_CA] tlsv1 alert unknown ca (_ssl.c:3042)\n"
+      }
+    },
+    {
+      "name": "NATIVE_API_REVOKED_REFUSED",
+      "result": "PASS",
+      "details": {
+        "exitCode": 1,
+        "diagnostic": "Traceback (most recent call last):\n  File \"<string>\", line 9, in <module>\n    response.begin()\n    ~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.15/http/client.py\", line 350, in begin\n    version, status, reason = self._read_status()\n                              ~~~~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.15/http/client.py\", line 306, in _read_status\n    line = str(self.fp.readline(_MAXLINE + 1), \"iso-8859-1\")\n               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/socket.py\", line 738, in readinto\n    return self._sock.recv_into(b)\n           ~~~~~~~~~~~~~~~~~~~~^^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1366, in recv_into\n    return self.read(nbytes, buffer)\n           ~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1165, in read\n    return self._sslobj.read(len, buffer)\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\nssl.SSLError: [SSL: SSLV3_ALERT_CERTIFICATE_REVOKED] ssl/tls alert certificate revoked (_ssl.c:3042)\n"
+      }
+    },
+    {
+      "name": "NATIVE_API_UNASSIGNED_IDENTITY_REFUSED",
+      "result": "PASS",
+      "details": {
+        "exitCode": 1,
+        "diagnostic": "Traceback (most recent call last):\n  File \"<string>\", line 9, in <module>\n    response.begin()\n    ~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.15/http/client.py\", line 350, in begin\n    version, status, reason = self._read_status()\n                              ~~~~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.15/http/client.py\", line 306, in _read_status\n    line = str(self.fp.readline(_MAXLINE + 1), \"iso-8859-1\")\n               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/socket.py\", line 738, in readinto\n    return self._sock.recv_into(b)\n           ~~~~~~~~~~~~~~~~~~~~^^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1366, in recv_into\n    return self.read(nbytes, buffer)\n           ~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1165, in read\n    return self._sslobj.read(len, buffer)\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\nConnectionResetError: [Errno 104] Connection reset by peer\n"
+      }
+    },
+    {
+      "name": "NATIVE_API_WRONG_HOST_REFUSED",
+      "result": "PASS",
+      "details": {
+        "exitCode": 1,
+        "diagnostic": "Traceback (most recent call last):\n  File \"<string>\", line 6, in <module>\n    with c.wrap_socket(socket.create_connection(('api-fixture',8080),timeout=5),server_hostname='wrong-api') as sock:\n         ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 469, in wrap_socket\n    return self.sslsocket_class._create(\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        sock=sock,\n        ^^^^^^^^^^\n    ...<5 lines>...\n        session=session\n        ^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1103, in _create\n    self.do_handshake()\n    ~~~~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1434, in do_handshake\n    self._sslobj.do_handshake()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^\nssl.SSLCertVerificationError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'wrong-api'. (_ssl.c:1147)\n"
+      }
+    },
+    {
+      "name": "NATIVE_API_TLS12_REFUSED",
+      "result": "PASS",
+      "details": {
+        "exitCode": 1,
+        "diagnostic": "Traceback (most recent call last):\n  File \"<string>\", line 6, in <module>\n    with c.wrap_socket(socket.create_connection(('api-fixture',8080),timeout=5),server_hostname='api-fixture') as sock:\n         ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 469, in wrap_socket\n    return self.sslsocket_class._create(\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        sock=sock,\n        ^^^^^^^^^^\n    ...<5 lines>...\n        session=session\n        ^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1103, in _create\n    self.do_handshake()\n    ~~~~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1434, in do_handshake\n    self._sslobj.do_handshake()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^\nssl.SSLError: [SSL: TLSV1_ALERT_PROTOCOL_VERSION] tlsv1 alert protocol version (_ssl.c:1147)\n"
+      }
+    },
+    {
+      "name": "NATIVE_API_PLAINTEXT_REFUSED",
+      "result": "PASS",
+      "details": {
+        "observed": "b'\\x15\\x03\\x03\\x00\\x02\\x022'"
+      }
+    },
+    {
+      "name": "NATIVE_API_AVAILABLE_AFTER_REFUSALS",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "NATIVE_API_MISSING_KEY_STARTUP_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "APP_REAL_API_REDIS_AUDIT_READBACK",
+      "result": "PASS",
+      "details": {
+        "streamIDs": [
+          "1797776518569-0",
+          "1797776518826-0",
+          "1797776519085-0",
+          "1797776521335-0"
+        ],
+        "decodedRecords": [
+          {
+            "id": "1797776518569-0",
+            "service": "api.InternalService",
+            "method": "Settings",
+            "payloadSHA256": "0cdb6709efd247dc54b24534c71e2bf9b2a141d551445e19100af892f7a18054"
+          },
+          {
+            "id": "1797776518826-0",
+            "service": "api.InternalService",
+            "method": "Profile",
+            "payloadSHA256": "e1a4ea40de7a4a19765830efb372372922e98ca43e95a0948d28d7d0ab9c1007"
+          },
+          {
+            "id": "1797776519085-0",
+            "service": "api.InternalService",
+            "method": "Settings",
+            "payloadSHA256": "0cdb6709efd247dc54b24534c71e2bf9b2a141d551445e19100af892f7a18054"
+          },
+          {
+            "id": "1797776521335-0",
+            "service": "api.InternalService",
+            "method": "Settings",
+            "payloadSHA256": "0cdb6709efd247dc54b24534c71e2bf9b2a141d551445e19100af892f7a18054"
+          }
+        ]
+      }
+    },
+    {
+      "name": "APP_REDIS_AOF_ENABLED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "APP_REDIS_MISSING_CERT_REFUSED",
+      "result": "PASS",
+      "details": {
+        "diagnostic": "Verified Redis TLS TLSv1.3 TLS_AES_256_GCM_SHA384\nTraceback (most recent call last):\n  File \"<string>\", line 28, in <module>\n    send(['AUTH','app',password])\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 25, in send\n    s.sendall(b'*'+str(len(values)).encode()+b'\\r\\n'+b''.join(b'$'+str(len(v)).encode()+b'\\r\\n'+v+b'\\r\\n' for v in values))\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1314, in sendall\n    v = self.send(byte_view[count:])\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1283, in send\n    return self._sslobj.write(data)\n           ~~~~~~~~~~~~~~~~~~^^^^^^\nConnectionResetError: [Errno 104] Connection reset by peer\n"
+      }
+    },
+    {
+      "name": "APP_REDIS_WRONG_CA_REFUSED",
+      "result": "PASS",
+      "details": {
+        "diagnostic": "Verified Redis TLS TLSv1.3 TLS_AES_256_GCM_SHA384\nTraceback (most recent call last):\n  File \"<string>\", line 29, in <module>\n    send(['AUTH','app',password])\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 27, in send\n    return read()\n  File \"<string>\", line 10, in read\n    t=f.read(1); line=f.readline()\n  File \"/usr/local/lib/python3.15/socket.py\", line 738, in readinto\n    return self._sock.recv_into(b)\n           ~~~~~~~~~~~~~~~~~~~~^^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1366, in recv_into\n    return self.read(nbytes, buffer)\n           ~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1165, in read\n    return self._sslobj.read(len, buffer)\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\nssl.SSLError: [SSL: TLSV1_ALERT_UNKNOWN_CA] tlsv1 alert unknown ca (_ssl.c:3042)\n"
+      }
+    },
+    {
+      "name": "APP_REDIS_WRONG_HOST_REFUSED",
+      "result": "PASS",
+      "details": {
+        "diagnostic": "Traceback (most recent call last):\n  File \"<string>\", line 6, in <module>\n    s=c.wrap_socket(s,server_hostname='wrong-redis')\n  File \"/usr/local/lib/python3.15/ssl.py\", line 469, in wrap_socket\n    return self.sslsocket_class._create(\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        sock=sock,\n        ^^^^^^^^^^\n    ...<5 lines>...\n        session=session\n        ^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1103, in _create\n    self.do_handshake()\n    ~~~~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1434, in do_handshake\n    self._sslobj.do_handshake()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^\nssl.SSLCertVerificationError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'wrong-redis'. (_ssl.c:1147)\n"
+      }
+    },
+    {
+      "name": "APP_REDIS_PLAINTEXT_REFUSED",
+      "result": "PASS",
+      "details": {
+        "diagnostic": "Traceback (most recent call last):\n  File \"<string>\", line 23, in <module>\n    value=send(['PING'])\n  File \"<string>\", line 22, in send\n    return read()\n  File \"<string>\", line 5, in read\n    t=f.read(1); line=f.readline()\n  File \"/usr/local/lib/python3.15/socket.py\", line 738, in readinto\n    return self._sock.recv_into(b)\n           ~~~~~~~~~~~~~~~~~~~~^^^\nConnectionResetError: [Errno 104] Connection reset by peer\n"
+      }
+    },
+    {
+      "name": "APP_CONFIRMED_AUDIT_SURVIVES_REDIS_CRASH",
+      "result": "PASS",
+      "details": {
+        "streamIDs": [
+          "1797776518569-0",
+          "1797776518826-0",
+          "1797776519085-0",
+          "1797776521335-0"
+        ]
+      }
+    },
+    {
+      "name": "APP_UNCOMMITTED_WINDOW_OBSERVED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "APP_POSTGRES_COMMIT_SURVIVES_UNCOMMITTED_ROLLS_BACK",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "APP_MIGRATIONS_SURVIVE_POSTGRES_CRASH",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "APP_EXTENSION_SURVIVES_POSTGRES_CRASH",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "APP_API_MIGRATIONS_REENTER_AND_AUDIT_AFTER_RECOVERY",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "APP_POST_RECOVERY_AUDIT_APPENDED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "APP_NO_AUDIT_SINK_ERROR",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OWNED_CONTAINERS_ABSENT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OWNED_NETWORK_ABSENT",
+      "result": "PASS",
+      "details": null
+    }
+  ],
+  "error": null,
+  "commands": [
+    {
+      "name": "postgres-image-inspect",
+      "exitCode": 0
+    },
+    {
+      "name": "probe-image-inspect",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-init-init",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-intruder",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-revoked",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-revoke-revoked",
+      "exitCode": 0
+    },
+    {
+      "name": "wrong-pki-init-init",
+      "exitCode": 0
+    },
+    {
+      "name": "wrong-pki-issue-wrong-ca",
+      "exitCode": 0
+    },
+    {
+      "name": "network-create",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-database",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-cache",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-probe",
+      "exitCode": 0
+    },
+    {
+      "name": "prepare-pg-data",
+      "exitCode": 0
+    },
+    {
+      "name": "prepare-pg-runtime",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-container",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-server.key",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-server.crt",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-ca.crt",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-ca.crl",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-openssl.cnf",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-initdb",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-pg_hba.conf",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-postgresql.conf",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-start",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-role",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-database",
+      "exitCode": 0
+    },
+    {
+      "name": "native-image-inspect",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-api",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-redis",
+      "exitCode": 0
+    },
+    {
+      "name": "redis-start",
+      "exitCode": 0
+    },
+    {
+      "name": "redis-ready",
+      "exitCode": 0
+    },
+    {
+      "name": "create-denied-schema",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-pg_hba.conf",
+      "exitCode": 0
+    },
+    {
+      "name": "reload-hba",
+      "exitCode": 0
+    },
+    {
+      "name": "migration-denied",
+      "exitCode": 1
+    },
+    {
+      "name": "provision-required-trigram-extension",
+      "exitCode": 0
+    },
+    {
+      "name": "required-extension-version",
+      "exitCode": 0
+    },
+    {
+      "name": "migrate-application",
+      "exitCode": 0
+    },
+    {
+      "name": "disable-default-seed-admin",
+      "exitCode": 0
+    },
+    {
+      "name": "seed-admin-disabled",
+      "exitCode": 0
+    },
+    {
+      "name": "migration-ledger",
+      "exitCode": 0
+    },
+    {
+      "name": "durability-marker-commit",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-version",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-tls",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-commit",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-rollback",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-readback",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-wrong-client",
+      "exitCode": 2
+    },
+    {
+      "name": "postgres-wrong-host",
+      "exitCode": 2
+    },
+    {
+      "name": "postgres-revoked",
+      "exitCode": 2
+    },
+    {
+      "name": "postgres-revoked-server-log",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-wrong-ca",
+      "exitCode": 2
+    },
+    {
+      "name": "postgres-wrong-ca-server-log",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-no-cert",
+      "exitCode": 2
+    },
+    {
+      "name": "postgres-plaintext",
+      "exitCode": 2
+    },
+    {
+      "name": "postgres-tls12-refused",
+      "exitCode": 1
+    },
+    {
+      "name": "native-db-positive",
+      "exitCode": 0
+    },
+    {
+      "name": "native-db-wrong-client",
+      "exitCode": 1
+    },
+    {
+      "name": "native-db-revoked",
+      "exitCode": 1
+    },
+    {
+      "name": "native-db-wrong-ca",
+      "exitCode": 1
+    },
+    {
+      "name": "native-db-wrong-host",
+      "exitCode": 1
+    },
+    {
+      "name": "native-db-missing-key",
+      "exitCode": 1
+    },
+    {
+      "name": "native-db-disable",
+      "exitCode": 1
+    },
+    {
+      "name": "native-db-prefer",
+      "exitCode": 1
+    },
+    {
+      "name": "native-api-start",
+      "exitCode": 0
+    },
+    {
+      "name": "native-api-settings",
+      "exitCode": 0
+    },
+    {
+      "name": "native-api-profile",
+      "exitCode": 0
+    },
+    {
+      "name": "native-api-bad-token",
+      "exitCode": 0
+    },
+    {
+      "name": "native-api-missing-cert",
+      "exitCode": 1
+    },
+    {
+      "name": "native-api-wrong-ca",
+      "exitCode": 1
+    },
+    {
+      "name": "native-api-revoked",
+      "exitCode": 1
+    },
+    {
+      "name": "native-api-unassigned-identity",
+      "exitCode": 1
+    },
+    {
+      "name": "native-api-wrong-host",
+      "exitCode": 1
+    },
+    {
+      "name": "native-api-tls12",
+      "exitCode": 1
+    },
+    {
+      "name": "native-api-plaintext",
+      "exitCode": 0
+    },
+    {
+      "name": "native-api-after-refusals",
+      "exitCode": 0
+    },
+    {
+      "name": "native-api-missing-key",
+      "exitCode": 1
+    },
+    {
+      "name": "read-audit-stream",
+      "exitCode": 0
+    },
+    {
+      "name": "redis-persistence",
+      "exitCode": 0
+    },
+    {
+      "name": "redis-refuse-missing-cert",
+      "exitCode": 1
+    },
+    {
+      "name": "redis-refuse-wrong-ca",
+      "exitCode": 1
+    },
+    {
+      "name": "redis-refuse-wrong-host",
+      "exitCode": 1
+    },
+    {
+      "name": "redis-refuse-plaintext",
+      "exitCode": 1
+    },
+    {
+      "name": "redis-crash",
+      "exitCode": 0
+    },
+    {
+      "name": "redis-restart",
+      "exitCode": 0
+    },
+    {
+      "name": "redis-recovery-ready",
+      "exitCode": 0
+    },
+    {
+      "name": "read-audit-stream",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-stage-uncommitted",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-open-transaction",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-crash",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-container-restart",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-recovery-start",
+      "exitCode": 0
+    },
+    {
+      "name": "durability-after-crash",
+      "exitCode": 0
+    },
+    {
+      "name": "migrations-after-crash",
+      "exitCode": 0
+    },
+    {
+      "name": "extension-after-crash",
+      "exitCode": 0
+    },
+    {
+      "name": "native-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "native-api-restart",
+      "exitCode": 0
+    },
+    {
+      "name": "app-api-after-recovery",
+      "exitCode": 0
+    },
+    {
+      "name": "read-audit-stream",
+      "exitCode": 0
+    }
+  ],
+  "rawLogSHA256": {
+    "postgres-wrong-host.stderr": "c13fc04df9a2776f9a78c2fd680016b51c428380eb40153f5d0f4cbd4c909f0a",
+    "postgres-open-transaction.stdout": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "postgres-revoked-server-log.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-wrong-ca.stderr": "94fd4cfd9542aecc3431d08ccbe9e2f67bec8b759acc2c336912180a8018e97c",
+    "native-api.log": "a9810a6d9bfeda392ab145b6cf8174f4b2a91a80843dedf7b5c44ef3f4c772e6",
+    "redis-ready.stderr": "ee68119e8b3e8acf1888345e8ec36711f8f69b3a00a911580f9fb2ac565e0276",
+    "pki-issue-revoked.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-api-restart.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-db-revoked.stderr": "40d0902eaf21342fc360a0b0a7113f6d008f21e98024082212eb09f437080d2f",
+    "postgres-tls.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-redis.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-api-missing-key.stderr": "d2cbaf8487975d7014ed516c05a71225192152e28ec311c046c3d35e8c2c38f3",
+    "postgres-crash.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "redis-ready.stdout": "9597e5d74f44f182ebb56b65a79c6b1b84829735af1ff583d44c3384d8a0a45e",
+    "postgres-tls.stdout": "e5a022bf92c8e32b81db731f0b5b01821efbbc7d5ff7fc12feb2015f4fd79466",
+    "pki-issue-revoked.stdout": "623acb29052f858265cba337d379b73896b4c7286eaf7413be8d2821ab783ed4",
+    "native-api-profile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-ca.crl.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-wrong-ca.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-db-wrong-ca.stdout": "165a3e12e5346b5a9dafaa5f03674fc9095f8a73216f12a8ecc9ab30098c78d2",
+    "postgres-start.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "redis-restart.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-api-plaintext.stdout": "4a934cfd90f68b5fd22b90f49755eb293f25029c90b35e7792fc2b0ba92ce9d2",
+    "postgres-revoked.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "required-extension-version.stdout": "2b11caf1ebbe574df37242c847900173c086e0155acd6f1547d12071b8e7808a",
+    "redis-refuse-wrong-host.stderr": "f5678d46992bdf6d1dc8649c993dbb66a2aec55c9fcacdc01af2cecf4872e58f",
+    "native-api-unassigned-identity.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-ca.crt.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "redis-persistence.stdout": "43e6f99fd69cfe9b4c31415b1e18f50fca5164b679b17572fea0943e90490cd3",
+    "postgres-role.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-api-plaintext.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-commit.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-image-inspect.stdout": "f30044150a3f7cc4d31c91f4ce0e2d986a1a829b857e4992579ad354d98d3224",
+    "postgres-readback.stdout": "259da918c9fb299cd5d1ced0914ff5fae9ea388cbf7bea700f8a7596e652e985",
+    "native-db-positive.stdout": "b503319deeea27dbf6b603c7b556d94fefd945c57a674ab819bf632ec5735f19",
+    "native-db-wrong-ca.stderr": "40d0902eaf21342fc360a0b0a7113f6d008f21e98024082212eb09f437080d2f",
+    "pki-issue-probe.stdout": "26b8b87fa35d0bddafa2090bd3c9a2dfc9b9ca7544c204f9766272e90dbe334c",
+    "native-api-start.stdout": "69a62720cb0b50a8e107b673a597a07eb72e81f90be55eb17ba83874c5f1bb04",
+    "redis-start.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-wrong-ca-server-log.stdout": "787e15a9e0ffdce4abf4084127725fb041fca09da83274e89f6c63c4c6a6fad8",
+    "durability-after-crash.stdout": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "pg-file-server.crt.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-api-wrong-ca.stderr": "d80f68b7ec71e9823ef701cba5dbd204dfc583915efd0f7d658a4f69be709628",
+    "redis.log": "cc86da7515cf647001f8102c7de4db20a4045a0f0f208722ad2a023752b50552",
+    "pki-revoke-revoked.stdout": "22e5fbd6be9a6f3c3f5010920c51b442d549d85b1d1f1060090d8c13dca9f23f",
+    "native-api-stop.stdout": "72e5ff70e0586018db6cdec900c01a88546d54ed9e514b87823fed1a73a6f518",
+    "pg-file-server.key.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-intruder.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-revoked.stderr": "cb63479b5d2291edf5b51bf1c6d2359ec220fd81fb453dfc2cc328f6d2cc7dce",
+    "postgres-rollback.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "create-denied-schema.stdout": "691e4b64d448c6cffd680247056c2f445e4fbf2dcbc9be821934064e906d1ce7",
+    "native-db-prefer.stdout": "b0aff6b701f26548c13b9233d6f3c9df81abbd83d74658964ac86b85bc9581c8",
+    "seed-admin-disabled.stdout": "2ed27c1421e6928dbe13dbfdb5c59e1045b30341fe7ebe05700006bc5ac572c0",
+    "native-api-missing-cert.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-db-wrong-client.stderr": "318813b430cf1332d4ae7199b0890dcc7069b55f1a0d7693f505976e365e24de",
+    "postgres-version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-cache.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-db-revoked.stdout": "3adfe0de03d25877bfdf1ffa2f9f8ce87b20ad49479b278ab52e867520251f42",
+    "migration-denied.stdout": "5e11dd0493609458e88f9c59cdc941f94f581bfa013ee6d5ba9166643071f282",
+    "postgres-version.stdout": "bfbdd031dde78e1c7cef452840c36a4c8892a9f4d3e411ff90ff0b255c94801f",
+    "postgres-commit.stdout": "eb3311c0cbc42f7b8476f60032ae6e8f71b1bb33e5d448eaa0c79fb8d41dfd41",
+    "required-extension-version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-database.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "broker.log": "176fd00189e3eb85016acd4660d5d9d452a78f9d8daa827c252b05b066b7dd08",
+    "postgres-start.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-initdb.stdout": "d063485218f9557f7919cfaaaee0f16806ebdd19814325e7a0d1942447ff845a",
+    "pg-file-openssl.cnf.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-init-init.stdout": "5e2aa42d6083b76482687258fdc927e5b9f946d527c7735af6389b05b0968111",
+    "redis-crash.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-recovery-start.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-api-stop.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-api-revoked.stderr": "74005c0d084c3bb1e934f442452a2d6f2ad76488c81f11ea4cdbce4c87f551d5",
+    "native-api-tls12.stderr": "c53e07ee80cdacaa608b889b4918106de8335dccff1b0400c874c483d221a595",
+    "migrations-after-crash.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-revoked-server-log.stdout": "ac3d25e940e28d85998a7e5943d9b27681640f496a942654731acd3e5f852138",
+    "postgres-role.stdout": "19fe28eff61cdf76665a6150a5ac36e4df175fef2e4679f03b08878f6d8c93d5",
+    "pg-file-pg_hba.conf.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-db-wrong-host.stdout": "103e7de94393e5a751ff6fdcedec76b6dd125567c65bbf7ba86c18f6b2ebf880",
+    "postgres-readback.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-plaintext.stderr": "f3b1807973bd5aa25b827c6bfed18c4757b57607516773016e210f7d50995867",
+    "disable-default-seed-admin.stdout": "f6657a32f2006e23f508c8f6a079ff930462fe497f786b05d96611c0e573f0f6",
+    "seed-admin-disabled.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "durability-after-crash.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "provision-required-trigram-extension.stdout": "a61b04e63cc9b9d6e42c085b9ae0f9c64878921ba41e60b4cdf4656345f593e6",
+    "postgres-stage-uncommitted.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "migration-ledger.stdout": "ab14217bbb62d16c98155910c6161f716c7a513c1a1bb6074ba2f8e3c679ae8b",
+    "pki-issue-database.stdout": "001dc406d3a79b60a868fda75d2dddf723a101b4ef3342e834f5f14ed1f7919f",
+    "native-api-missing-cert.stderr": "d5fac1e308be51b6caf78dd233f8f6751742b465456f8cc167207014fed86d89",
+    "migrations-after-crash.stdout": "ab14217bbb62d16c98155910c6161f716c7a513c1a1bb6074ba2f8e3c679ae8b",
+    "wrong-pki-issue-wrong-ca.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-no-cert.stderr": "48abc1121ed39364010b8670942af9169c165403b1ed1b33318102c9a37aa8e6",
+    "postgres-wrong-client.stderr": "211e9345a75177ad92b5d774758fe0b1609ea9167b035595f2bc4c90f44d4292",
+    "app-api-after-recovery.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-image-inspect.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "redis-refuse-missing-cert.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "redis-refuse-missing-cert.stderr": "96e9d98667afb68c0c8161d6f7fe36e8bd9860ca9ee516d141fc95943308f4cf",
+    "native-api-after-refusals.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-server.log": "c383c7006e64ede65ecc99cdf9e72ad9e0a16f1271414b43b034cf4cc7894737",
+    "native-api-profile.stdout": "1269b80f05ec1b771cc6f06b5cc496accad48f030e4f0d61023334e1babb62b1",
+    "native-api-start.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-tls12-refused.stderr": "6ece884279a309c671ac5fef63434077c16441d2d69f64ce221c2e280b9569d1",
+    "pg-file-server.key.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-api.stdout": "449033135e56e3782dd697c95209ca2fa1eeb5351ee863bea93662057de2913f",
+    "prepare-pg-data.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-api-unassigned-identity.stderr": "7ce270493c235f295cd65ffa1044559ca918727c06a413a220d683b947807ed4",
+    "pki-init-init.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-api-settings.stdout": "999a949e94512704a3cf190c6f2f3597fbe5c65c231ed25db8d654292b417fa2",
+    "read-audit-stream.stdout": "62ec54c17fd7ff4008341bfdf2b8560d95d155aee6ccf49b7f308b56156af6b1",
+    "redis-persistence.stderr": "ee68119e8b3e8acf1888345e8ec36711f8f69b3a00a911580f9fb2ac565e0276",
+    "native-api-revoked.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-db-prefer.stderr": "f5fec6da7c8ac2693029b15a47f5d1993fc357152ca33a4383a295db12804578",
+    "native-db-missing-key.stdout": "1d67a3047edb04c1e030f6996f42738e740ae9258fea649bcbbbb054119d6d01",
+    "app-api-after-recovery.stdout": "a159b9cb6b3145c069b2f8e716fa2366db5e20312cc2f304e2cbca059439fa89",
+    "redis-refuse-wrong-ca.stderr": "192908787db0d093ca5d1e95035794b050d15418cb93962f941b9f019dbc02cd",
+    "pg-file-postgresql.conf.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-postgresql.conf.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "redis-recovery-ready.stderr": "ee68119e8b3e8acf1888345e8ec36711f8f69b3a00a911580f9fb2ac565e0276",
+    "postgres-tls12-refused.stdout": "70555585d6f19f1602d1b0912a5b135f532f45c7635cdaa98c6e4e25d1f68cc2",
+    "wrong-pki-init-init.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-pg_hba.conf.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-wrong-ca-server-log.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-recovery-start.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-database.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "probe-image-inspect.stdout": "c3ab62390cda2aa191c27a344f27a8913f90f2fbd4c1efa7c234aad31d291d03",
+    "postgres-image-inspect.stdout": "28278980f0291297b5fed9c5ed1539a0a740c28ede73995342f7fef1e63f12e1",
+    "migration-denied.stderr": "8060e99e9ef60960ee717539a33023626bb4350823d5c5a15af0411b0851ee24",
+    "reload-hba.stdout": "efbfa77c2925165310c451855c3e9ae53978fa583cc796867cd78c89d2823da5",
+    "postgres-initdb.stderr": "e1069a2b97ff0ae1b1e025021733c063ca30ed7d250c2a15aab843b555ad3807",
+    "pg-file-ca.crl.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "prepare-pg-runtime.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "migrate-application.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-api-after-refusals.stdout": "3a6fd4dd3d572387d6b3d8eb8edda76d76bf246caf61ef8f77b8c7007a682d01",
+    "postgres-plaintext.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-redis.stdout": "723fcce417e8f9ce2bcff706b8e1361d7cbbcbfa626ae5aa271693019081272b",
+    "postgres-container-restart.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-no-cert.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-api-wrong-host.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-database.stdout": "691e4b64d448c6cffd680247056c2f445e4fbf2dcbc9be821934064e906d1ce7",
+    "create-denied-schema.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-api-bad-token.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "extension-after-crash.stdout": "2b11caf1ebbe574df37242c847900173c086e0155acd6f1547d12071b8e7808a",
+    "extension-after-crash.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "redis-refuse-plaintext.stderr": "6c41a2b803f3b3c084faff0b374a6115130c996a46604f32510bf902e54111d6",
+    "migrate-application.stdout": "73a6818b3b4167b391523e84041d00dbce36e9ff997952340c98e4a092d9d44b",
+    "network-create.stdout": "ea71de35f23325ef8adca7169af2bff574f776f6e5a6fd16defe75e6d69d90e4",
+    "redis-refuse-wrong-ca.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "prepare-pg-runtime.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "prepare-pg-data.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "durability-marker-commit.stdout": "eb3311c0cbc42f7b8476f60032ae6e8f71b1bb33e5d448eaa0c79fb8d41dfd41",
+    "native-api-settings.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-open-transaction.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "redis-crash.stdout": "f700d9ef67092e4031bfee47e808f350c3bd39ddc508a81f99b1019fc2a66a21",
+    "native-db-missing-key.stderr": "bdb78bd156edcc8ea14641f2de9f35ffcef4ce788fc0884501408a6de62f30af",
+    "disable-default-seed-admin.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-container.stdout": "daaeba541834d9613f98d6aa79204c0d1c704e860c9757a02ebfd1515885ca26",
+    "postgres-wrong-host.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "redis-start.stdout": "cade32c2652339c373f0ba33413d999df7587bd99712b456a1860e542ecdce08",
+    "redis-restart.stdout": "f700d9ef67092e4031bfee47e808f350c3bd39ddc508a81f99b1019fc2a66a21",
+    "migration-ledger.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-api.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-stage-uncommitted.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-api-bad-token.stdout": "bc33c5173d8d4d679d5b4652e7a5701be39a66dd0e9ac38687937caafd6d043f",
+    "redis-refuse-plaintext.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-api-wrong-host.stderr": "0b6a717168f609476724eb9b46839ef52e51c0c59198008d1bdb3a0ab0fe4f55",
+    "redis-recovery-ready.stdout": "9597e5d74f44f182ebb56b65a79c6b1b84829735af1ff583d44c3384d8a0a45e",
+    "pg-file-server.crt.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-intruder.stdout": "ec352392cbe80ab0b096d3a0bea5f6b4ce0e59c2ea45e62d5d09b71782a8bd0a",
+    "durability-marker-commit.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-api-missing-key.stdout": "32db8b8d9bdcfaae934f96b5606bc132b0750a97e8bc8cc297e84fc15b72f2fa",
+    "probe-image-inspect.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-image-inspect.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-db-wrong-client.stdout": "b6d389c35bf09eb6b39a6f5035d8c0d2b5e986f62226d25f5dcbb1222bacf1ef",
+    "native-db-disable.stderr": "f5fec6da7c8ac2693029b15a47f5d1993fc357152ca33a4383a295db12804578",
+    "pg-file-openssl.cnf.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "redis-refuse-wrong-host.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-db-disable.stdout": "29e602dd7cbc29c9d61b8729318efe4ebd24a4ecc49b7c9186b3c4590199aa0b",
+    "native-api-restart.stdout": "b385a2a9337cc73121e6bacb54e2dae6c20f4b8edaf35d7c57d7550c8ce3449c",
+    "postgres-container.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wrong-pki-issue-wrong-ca.stdout": "f67e0a005e2e884552e692ff51815f581716408f4aa3e979ba5d58b3775b494e",
+    "reload-hba.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wrong-pki-init-init.stdout": "044a31135ee1d4fe2ada1a9f4eda60235b1180b07e31f54aa41a1182a8717b70",
+    "provision-required-trigram-extension.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-cache.stdout": "695196903b555f25b834ebce883197a4a22eee8bcd6594471aa177b18676b635",
+    "native-api-tls12.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-db-positive.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-revoke-revoked.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "read-audit-stream.stderr": "ee68119e8b3e8acf1888345e8ec36711f8f69b3a00a911580f9fb2ac565e0276",
+    "postgres-crash.stdout": "493cefcebf5ccf63c883d4775a357a475ad4e0a257780d2894736b6d5dda7ce0",
+    "pg-file-ca.crt.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-api-wrong-ca.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "network-create.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-rollback.stdout": "1510cb01c0d0e5ec4462f79974d99ac5357ab3635c64ef7441a94ab366598977",
+    "native-db-wrong-host.stderr": "63a98d4e9f73d78bc6da80d716db9d8acfa291f276389948edbbfbd85c2eff29",
+    "postgres-container-restart.stdout": "493cefcebf5ccf63c883d4775a357a475ad4e0a257780d2894736b6d5dda7ce0",
+    "postgres-wrong-client.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-probe.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "sourceSHA256": "56caa29ac9c3695d6c3287551e750c150d4375641804e9d39d2dce26904092d1",
+  "machinesCommit": "3225bea86f93de7b06b77cf52604f844c3bdec93",
+  "machinesModuleSHA256": {
+    "coverage.py": "18c97b11d3944364ad4ef578a60d9b88b84b6a9d33f93cc7d596d3c878a99451",
+    "mqtt_telemetry.py": "412e09ca595d41a133ea7c5f908c173d1ac37f2c9070cbff49d75f4da8824ff0"
+  },
+  "vulnerabilityScan": "NOT_PERFORMED_BY_SERVICE_FIXTURE",
+  "physicalRadioQualified": false,
+  "sourceIngressQualified": false,
+  "independentBacnetReadbackQualified": false,
+  "domainAdmission": false,
+  "productionSecurityQualified": false,
+  "baseHarnessSHA256": "2c783e30645f294b384b415323f2df85918cfdbc435444410cc0c32e69b76f80",
+  "mqttRuntimeStarted": false,
+  "postgresImage": "docker.io/library/postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325",
+  "redisImage": "redis@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+  "redisRuntimeTested": true,
+  "chirpstackServerStarted": false,
+  "chirpstackPostgresCompatibilityQualified": false,
+  "postgresPersistenceQualified": false,
+  "heldReasons": [
+    "Full radio/MQTT network-server orchestration and production deployment remain unqualified.",
+    "Asynchronous audit before-enqueue/outage and host-loss durability remain unqualified."
+  ],
+  "nativeCandidate": "sha256:464f4b960fb45b78aab300f1c87ebe94faa33a84365731c883bdc5693edecc0b",
+  "nativeHarnessSHA256": "89296fb44a347ad341699dcf0702c53cd129c590ab78153928317d95efab4b6b",
+  "stockChirpstackServerStarted": false,
+  "fullChirpstackServerQualified": false,
+  "apiOnlyCandidateStarted": true,
+  "nativeTransportChecks": [
+    {
+      "name": "NATIVE_POSTGRES_CONNECTOR_TLS13_COMMIT_ROLLBACK",
+      "result": "PASS",
+      "details": {
+        "observed": "\u001b[2m2026-12-20T14:21:57.152304Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Setting up PostgreSQL connection pool\n\u001b[2m2026-12-20T14:21:57.152331Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Using Verified connection recycling method (SELECT 1 validation query)\nEI_POSTGRES_CONNECTOR_PASS 1|TLSv1.3|TLS_AES_256_GCM_SHA384|/CN=probe/O=RealityEngine"
+      }
+    },
+    {
+      "name": "NATIVE_POSTGRES_WRONG_CLIENT_REFUSED",
+      "result": "PASS",
+      "details": {
+        "exitCode": 1,
+        "diagnostic": "Error: Error occurred while creating a new object: db error\n\nCaused by:\n    db error\n"
+      }
+    },
+    {
+      "name": "NATIVE_POSTGRES_REVOKED_REFUSED",
+      "result": "PASS",
+      "details": {
+        "exitCode": 1,
+        "diagnostic": "Error: Error occurred while creating a new object: error communicating with the server\n\nCaused by:\n    error communicating with the server\n"
+      }
+    },
+    {
+      "name": "NATIVE_POSTGRES_WRONG_CA_REFUSED",
+      "result": "PASS",
+      "details": {
+        "exitCode": 1,
+        "diagnostic": "Error: Error occurred while creating a new object: error communicating with the server\n\nCaused by:\n    error communicating with the server\n"
+      }
+    },
+    {
+      "name": "NATIVE_POSTGRES_WRONG_HOST_REFUSED",
+      "result": "PASS",
+      "details": {
+        "exitCode": 1,
+        "diagnostic": "Error: Error occurred while creating a new object: error performing TLS handshake\n\nCaused by:\n    error performing TLS handshake\n"
+      }
+    },
+    {
+      "name": "NATIVE_POSTGRES_MISSING_KEY_REFUSED",
+      "result": "PASS",
+      "details": {
+        "exitCode": 1,
+        "diagnostic": "Error: Error occurred while creating a new object: No such file or directory (os error 2)\n\nCaused by:\n    No such file or directory (os error 2)\n"
+      }
+    },
+    {
+      "name": "NATIVE_POSTGRES_DISABLE_REFUSED",
+      "result": "PASS",
+      "details": {
+        "exitCode": 1,
+        "diagnostic": "Error: Error occurred while creating a new object: TLS sslmode=require mandatory; no fallback\n\nCaused by:\n    TLS sslmode=require mandatory; no fallback\n"
+      }
+    },
+    {
+      "name": "NATIVE_POSTGRES_PREFER_REFUSED",
+      "result": "PASS",
+      "details": {
+        "exitCode": 1,
+        "diagnostic": "Error: Error occurred while creating a new object: TLS sslmode=require mandatory; no fallback\n\nCaused by:\n    TLS sslmode=require mandatory; no fallback\n"
+      }
+    },
+    {
+      "name": "NATIVE_API_REAL_SETTINGS_RPC",
+      "result": "PASS",
+      "details": {
+        "response": "'{\"status\": 200, \"headers\": {\"content-type\": \"application/grpc-web+proto\", \"connection\": \"close\", \"transfer-encoding\": \"chunked\", \"date\": \"Sun, 20 Dec 2026 14:21:58 GMT\"}, \"bodyHex\": \"00000000a80a1212102f617574682f6f6964632f6c6f67696e121412122f617574682f6f61757468322f6c6f67696e1a3268747470733a2f2f7b737d2e74696c652e6f70656e7374726565746d61702e6f72672f7b7a7d2f7b787d2f7b797d2e706e67224826636f70793b203c6120687265663d22687474703a2f2f6f736d2e6f72672f636f70797269676874223e4f70656e5374726565744d61703c2f613e20636f6e7472696275746f7273800000000f677270632d7374617475733a300d0a\", \"tls\": \"TLSv1.3\", \"cipher\": \"TLS_AES_256_GCM_SHA384\"}\\n'"
+      }
+    },
+    {
+      "name": "NATIVE_API_NEGOTIATED_PROFILE",
+      "result": "PASS",
+      "details": {
+        "observed": "\u001b[2m2026-12-20T14:21:58.222147Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Setting up PostgreSQL connection pool\n\u001b[2m2026-12-20T14:21:58.222175Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Using Verified connection recycling method (SELECT 1 validation query)\n\u001b[2m2026-12-20T14:21:58.222221Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Applying schema migrations\n\u001b[2m2026-12-20T14:21:58.244472Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Setting up Redis client\n\u001b[2m2026-12-20T14:21:58.255007Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::energy_secure\u001b[0m\u001b[2m:\u001b[0m Redis mutual TLS connected \u001b[3mprotocol\u001b[0m\u001b[2m=\u001b[0mSome(TLSv1_3) \u001b[3mcipher\u001b[0m\u001b[2m=\u001b[0mSome(TLS13_AES_256_GCM_SHA384)\n\u001b[2m2026-12-20T14:21:58.256441Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Setting Redis prefix \u001b[3mprefix\u001b[0m\u001b[2m=\u001b[0mei-mqtt-db94feee35fe:audit:\nEI_MIGRATIONS_REDIS_READY\n\u001b[2m2026-12-20T14:21:58.256470Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::api\u001b[0m\u001b[2m:\u001b[0m Setting up API interface \u001b[3mbind\u001b[0m\u001b[2m=\u001b[0m0.0.0.0:8080\nEI_SECURE_API_READY\n\u001b[2m2026-12-20T14:21:58.556858Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::energy_secure\u001b[0m\u001b[2m:\u001b[0m API mutual TLS accepted \u001b[3mprotocol\u001b[0m\u001b[2m=\u001b[0mSome(TLSv1_3) \u001b[3mcipher\u001b[0m\u001b[2m=\u001b[0mSome(TLS13_AES_256_GCM_SHA384)\n\u001b[2m2026-12-20T14:21:58.557405Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[1mgRPC\u001b[0m\u001b[1m{\u001b[0m\u001b[3muri\u001b[0m\u001b[2m=\u001b[0m/api.InternalService/Settings\u001b[1m}\u001b[0m\u001b[2m:\u001b[0m \u001b[2mchirpstack::api\u001b[0m\u001b[2m:\u001b[0m Finished processing request \u001b[3mstatus\u001b[0m\u001b[2m=\u001b[0m\"200\" \u001b[3mlatency\u001b[0m\u001b[2m=\u001b[0m281.544\u00b5s\n\u001b[2m2026-12-20T14:21:58.568091Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::energy_secure\u001b[0m\u001b[2m:\u001b[0m Redis mutual TLS connected \u001b[3mprotocol\u001b[0m\u001b[2m=\u001b[0mSome(TLSv1_3) \u001b[3mcipher\u001b[0m\u001b[2m=\u001b[0mSome(TLS13_AES_256_GCM_SHA384)\n"
+      }
+    },
+    {
+      "name": "NATIVE_API_UNAUTHENTICATED_PROFILE_REFUSED",
+      "result": "PASS",
+      "details": {
+        "response": "'{\"status\": 200, \"headers\": {\"content-type\": \"application/grpc-web+proto\", \"grpc-status\": \"16\", \"grpc-message\": \"no%20authorization%20provided\", \"connection\": \"close\", \"content-length\": \"0\", \"date\": \"Sun, 20 Dec 2026 14:21:58 GMT\"}, \"bodyHex\": \"\", \"tls\": \"TLSv1.3\", \"cipher\": \"TLS_AES_256_GCM_SHA384\"}\\n'"
+      }
+    },
+    {
+      "name": "NATIVE_API_INVALID_BEARER_REFUSED",
+      "result": "PASS",
+      "details": {
+        "response": "'{\"status\": 200, \"headers\": {\"content-type\": \"application/grpc-web+proto\", \"grpc-status\": \"16\", \"grpc-message\": \"InvalidToken\", \"connection\": \"close\", \"content-length\": \"0\", \"date\": \"Sun, 20 Dec 2026 14:21:59 GMT\"}, \"bodyHex\": \"\", \"tls\": \"TLSv1.3\", \"cipher\": \"TLS_AES_256_GCM_SHA384\"}\\n'"
+      }
+    },
+    {
+      "name": "NATIVE_API_MISSING_CERT_REFUSED",
+      "result": "PASS",
+      "details": {
+        "exitCode": 1,
+        "diagnostic": "Traceback (most recent call last):\n  File \"<string>\", line 8, in <module>\n    response.begin()\n    ~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.15/http/client.py\", line 350, in begin\n    version, status, reason = self._read_status()\n                              ~~~~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.15/http/client.py\", line 306, in _read_status\n    line = str(self.fp.readline(_MAXLINE + 1), \"iso-8859-1\")\n               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/socket.py\", line 738, in readinto\n    return self._sock.recv_into(b)\n           ~~~~~~~~~~~~~~~~~~~~^^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1366, in recv_into\n    return self.read(nbytes, buffer)\n           ~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1165, in read\n    return self._sslobj.read(len, buffer)\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\nssl.SSLError: [SSL: TLSV13_ALERT_CERTIFICATE_REQUIRED] tlsv13 alert certificate required (_ssl.c:3042)\n"
+      }
+    },
+    {
+      "name": "NATIVE_API_WRONG_CA_REFUSED",
+      "result": "PASS",
+      "details": {
+        "exitCode": 1,
+        "diagnostic": "Traceback (most recent call last):\n  File \"<string>\", line 9, in <module>\n    response.begin()\n    ~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.15/http/client.py\", line 350, in begin\n    version, status, reason = self._read_status()\n                              ~~~~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.15/http/client.py\", line 306, in _read_status\n    line = str(self.fp.readline(_MAXLINE + 1), \"iso-8859-1\")\n               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/socket.py\", line 738, in readinto\n    return self._sock.recv_into(b)\n           ~~~~~~~~~~~~~~~~~~~~^^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1366, in recv_into\n    return self.read(nbytes, buffer)\n           ~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1165, in read\n    return self._sslobj.read(len, buffer)\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\nssl.SSLError: [SSL: TLSV1_ALERT_UNKNOWN_CA] tlsv1 alert unknown ca (_ssl.c:3042)\n"
+      }
+    },
+    {
+      "name": "NATIVE_API_REVOKED_REFUSED",
+      "result": "PASS",
+      "details": {
+        "exitCode": 1,
+        "diagnostic": "Traceback (most recent call last):\n  File \"<string>\", line 9, in <module>\n    response.begin()\n    ~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.15/http/client.py\", line 350, in begin\n    version, status, reason = self._read_status()\n                              ~~~~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.15/http/client.py\", line 306, in _read_status\n    line = str(self.fp.readline(_MAXLINE + 1), \"iso-8859-1\")\n               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/socket.py\", line 738, in readinto\n    return self._sock.recv_into(b)\n           ~~~~~~~~~~~~~~~~~~~~^^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1366, in recv_into\n    return self.read(nbytes, buffer)\n           ~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1165, in read\n    return self._sslobj.read(len, buffer)\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\nssl.SSLError: [SSL: SSLV3_ALERT_CERTIFICATE_REVOKED] ssl/tls alert certificate revoked (_ssl.c:3042)\n"
+      }
+    },
+    {
+      "name": "NATIVE_API_UNASSIGNED_IDENTITY_REFUSED",
+      "result": "PASS",
+      "details": {
+        "exitCode": 1,
+        "diagnostic": "Traceback (most recent call last):\n  File \"<string>\", line 9, in <module>\n    response.begin()\n    ~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.15/http/client.py\", line 350, in begin\n    version, status, reason = self._read_status()\n                              ~~~~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.15/http/client.py\", line 306, in _read_status\n    line = str(self.fp.readline(_MAXLINE + 1), \"iso-8859-1\")\n               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/socket.py\", line 738, in readinto\n    return self._sock.recv_into(b)\n           ~~~~~~~~~~~~~~~~~~~~^^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1366, in recv_into\n    return self.read(nbytes, buffer)\n           ~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1165, in read\n    return self._sslobj.read(len, buffer)\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\nConnectionResetError: [Errno 104] Connection reset by peer\n"
+      }
+    },
+    {
+      "name": "NATIVE_API_WRONG_HOST_REFUSED",
+      "result": "PASS",
+      "details": {
+        "exitCode": 1,
+        "diagnostic": "Traceback (most recent call last):\n  File \"<string>\", line 6, in <module>\n    with c.wrap_socket(socket.create_connection(('api-fixture',8080),timeout=5),server_hostname='wrong-api') as sock:\n         ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 469, in wrap_socket\n    return self.sslsocket_class._create(\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        sock=sock,\n        ^^^^^^^^^^\n    ...<5 lines>...\n        session=session\n        ^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1103, in _create\n    self.do_handshake()\n    ~~~~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1434, in do_handshake\n    self._sslobj.do_handshake()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^\nssl.SSLCertVerificationError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'wrong-api'. (_ssl.c:1147)\n"
+      }
+    },
+    {
+      "name": "NATIVE_API_TLS12_REFUSED",
+      "result": "PASS",
+      "details": {
+        "exitCode": 1,
+        "diagnostic": "Traceback (most recent call last):\n  File \"<string>\", line 6, in <module>\n    with c.wrap_socket(socket.create_connection(('api-fixture',8080),timeout=5),server_hostname='api-fixture') as sock:\n         ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 469, in wrap_socket\n    return self.sslsocket_class._create(\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        sock=sock,\n        ^^^^^^^^^^\n    ...<5 lines>...\n        session=session\n        ^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1103, in _create\n    self.do_handshake()\n    ~~~~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1434, in do_handshake\n    self._sslobj.do_handshake()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^\nssl.SSLError: [SSL: TLSV1_ALERT_PROTOCOL_VERSION] tlsv1 alert protocol version (_ssl.c:1147)\n"
+      }
+    },
+    {
+      "name": "NATIVE_API_PLAINTEXT_REFUSED",
+      "result": "PASS",
+      "details": {
+        "observed": "b'\\x15\\x03\\x03\\x00\\x02\\x022'"
+      }
+    },
+    {
+      "name": "NATIVE_API_AVAILABLE_AFTER_REFUSALS",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "NATIVE_API_MISSING_KEY_STARTUP_REFUSED",
+      "result": "PASS",
+      "details": null
+    }
+  ],
+  "mosquittoFindingsDisposition": "OPEN_UNCHANGED",
+  "V003Reopened": false,
+  "auditHarnessSHA256": "6de18feb19c26c138a26d6e78a119c87cf75650ce70d5d3c44a601f0cf6e138a",
+  "applicationChecks": [
+    {
+      "name": "APP_MIGRATION_PERMISSION_FAILURE_PROPAGATED",
+      "result": "PASS",
+      "details": {
+        "diagnostic": "Error: permission denied for schema public\n"
+      }
+    },
+    {
+      "name": "APP_REQUIRED_EXTENSION_PROVISIONED",
+      "result": "PASS",
+      "details": {
+        "observed": "pg_trgm|1.6"
+      }
+    },
+    {
+      "name": "APP_REAL_MIGRATIONS_SUCCEEDED",
+      "result": "PASS",
+      "details": {
+        "observed": "nection pool\n\u001b[2m2026-12-20T14:21:54.727153Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Using Verified connection recycling method (SELECT 1 validation query)\n\u001b[2m2026-12-20T14:21:54.727195Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Applying schema migrations\n\u001b[2m2026-12-20T14:21:54.840216Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Setting up Redis client\n\u001b[2m2026-12-20T14:21:54.850847Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::energy_secure\u001b[0m\u001b[2m:\u001b[0m Redis mutual TLS connected \u001b[3mprotocol\u001b[0m\u001b[2m=\u001b[0mSome(TLSv1_3) \u001b[3mcipher\u001b[0m\u001b[2m=\u001b[0mSome(TLS13_AES_256_GCM_SHA384)\n\u001b[2m2026-12-20T14:21:54.852283Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Setting Redis prefix \u001b[3mprefix\u001b[0m\u001b[2m=\u001b[0mei-mqtt-db94feee35fe:audit:\nEI_MIGRATIONS_REDIS_READY\n\u001b[2m2026-12-20T14:21:54.852305Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Setting up PostgreSQL connection pool\n\u001b[2m2026-12-20T14:21:54.852312Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Using Verified connection recycling method (SELECT 1 validation query)\nEI_POSTGRES_CONNECTOR_PASS 1|TLSv1.3|TLS_AES_256_GCM_SHA384|/CN=probe/O=RealityEngine\n"
+      }
+    },
+    {
+      "name": "APP_SEED_ADMIN_DISABLED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "APP_COMPLETE_MIGRATION_LEDGER_MATCHES_SOURCE",
+      "result": "PASS",
+      "details": {
+        "actual": [
+          "00000000000000",
+          "20220426153628",
+          "20220428071028",
+          "20220511084032",
+          "20220614130020",
+          "20221102090533",
+          "20230103201442",
+          "20230112130153",
+          "20230206135050",
+          "20230213103316",
+          "20230216091535",
+          "20230925105457",
+          "20231019142614",
+          "20231122120700",
+          "20240207083424",
+          "20240326134652",
+          "20240430103242",
+          "20240613122655",
+          "20240916123034",
+          "20241112135745",
+          "20250113152218",
+          "20250121093745",
+          "20250605100843",
+          "20250804085822",
+          "20251001085546",
+          "202511111404590000",
+          "202512101058490000",
+          "202602181001240000",
+          "202605201051510000",
+          "202606150939590000",
+          "202606151411140000"
+        ],
+        "expected": [
+          "00000000000000",
+          "20220426153628",
+          "20220428071028",
+          "20220511084032",
+          "20220614130020",
+          "20221102090533",
+          "20230103201442",
+          "20230112130153",
+          "20230206135050",
+          "20230213103316",
+          "20230216091535",
+          "20230925105457",
+          "20231019142614",
+          "20231122120700",
+          "20240207083424",
+          "20240326134652",
+          "20240430103242",
+          "20240613122655",
+          "20240916123034",
+          "20241112135745",
+          "20250113152218",
+          "20250121093745",
+          "20250605100843",
+          "20250804085822",
+          "20251001085546",
+          "202511111404590000",
+          "202512101058490000",
+          "202602181001240000",
+          "202605201051510000",
+          "202606150939590000",
+          "202606151411140000"
+        ]
+      }
+    },
+    {
+      "name": "APP_REAL_API_REDIS_AUDIT_READBACK",
+      "result": "PASS",
+      "details": {
+        "streamIDs": [
+          "1797776518569-0",
+          "1797776518826-0",
+          "1797776519085-0",
+          "1797776521335-0"
+        ],
+        "decodedRecords": [
+          {
+            "id": "1797776518569-0",
+            "service": "api.InternalService",
+            "method": "Settings",
+            "payloadSHA256": "0cdb6709efd247dc54b24534c71e2bf9b2a141d551445e19100af892f7a18054"
+          },
+          {
+            "id": "1797776518826-0",
+            "service": "api.InternalService",
+            "method": "Profile",
+            "payloadSHA256": "e1a4ea40de7a4a19765830efb372372922e98ca43e95a0948d28d7d0ab9c1007"
+          },
+          {
+            "id": "1797776519085-0",
+            "service": "api.InternalService",
+            "method": "Settings",
+            "payloadSHA256": "0cdb6709efd247dc54b24534c71e2bf9b2a141d551445e19100af892f7a18054"
+          },
+          {
+            "id": "1797776521335-0",
+            "service": "api.InternalService",
+            "method": "Settings",
+            "payloadSHA256": "0cdb6709efd247dc54b24534c71e2bf9b2a141d551445e19100af892f7a18054"
+          }
+        ]
+      }
+    },
+    {
+      "name": "APP_REDIS_AOF_ENABLED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "APP_REDIS_MISSING_CERT_REFUSED",
+      "result": "PASS",
+      "details": {
+        "diagnostic": "Verified Redis TLS TLSv1.3 TLS_AES_256_GCM_SHA384\nTraceback (most recent call last):\n  File \"<string>\", line 28, in <module>\n    send(['AUTH','app',password])\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 25, in send\n    s.sendall(b'*'+str(len(values)).encode()+b'\\r\\n'+b''.join(b'$'+str(len(v)).encode()+b'\\r\\n'+v+b'\\r\\n' for v in values))\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1314, in sendall\n    v = self.send(byte_view[count:])\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1283, in send\n    return self._sslobj.write(data)\n           ~~~~~~~~~~~~~~~~~~^^^^^^\nConnectionResetError: [Errno 104] Connection reset by peer\n"
+      }
+    },
+    {
+      "name": "APP_REDIS_WRONG_CA_REFUSED",
+      "result": "PASS",
+      "details": {
+        "diagnostic": "Verified Redis TLS TLSv1.3 TLS_AES_256_GCM_SHA384\nTraceback (most recent call last):\n  File \"<string>\", line 29, in <module>\n    send(['AUTH','app',password])\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 27, in send\n    return read()\n  File \"<string>\", line 10, in read\n    t=f.read(1); line=f.readline()\n  File \"/usr/local/lib/python3.15/socket.py\", line 738, in readinto\n    return self._sock.recv_into(b)\n           ~~~~~~~~~~~~~~~~~~~~^^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1366, in recv_into\n    return self.read(nbytes, buffer)\n           ~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1165, in read\n    return self._sslobj.read(len, buffer)\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\nssl.SSLError: [SSL: TLSV1_ALERT_UNKNOWN_CA] tlsv1 alert unknown ca (_ssl.c:3042)\n"
+      }
+    },
+    {
+      "name": "APP_REDIS_WRONG_HOST_REFUSED",
+      "result": "PASS",
+      "details": {
+        "diagnostic": "Traceback (most recent call last):\n  File \"<string>\", line 6, in <module>\n    s=c.wrap_socket(s,server_hostname='wrong-redis')\n  File \"/usr/local/lib/python3.15/ssl.py\", line 469, in wrap_socket\n    return self.sslsocket_class._create(\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        sock=sock,\n        ^^^^^^^^^^\n    ...<5 lines>...\n        session=session\n        ^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1103, in _create\n    self.do_handshake()\n    ~~~~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.15/ssl.py\", line 1434, in do_handshake\n    self._sslobj.do_handshake()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^\nssl.SSLCertVerificationError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'wrong-redis'. (_ssl.c:1147)\n"
+      }
+    },
+    {
+      "name": "APP_REDIS_PLAINTEXT_REFUSED",
+      "result": "PASS",
+      "details": {
+        "diagnostic": "Traceback (most recent call last):\n  File \"<string>\", line 23, in <module>\n    value=send(['PING'])\n  File \"<string>\", line 22, in send\n    return read()\n  File \"<string>\", line 5, in read\n    t=f.read(1); line=f.readline()\n  File \"/usr/local/lib/python3.15/socket.py\", line 738, in readinto\n    return self._sock.recv_into(b)\n           ~~~~~~~~~~~~~~~~~~~~^^^\nConnectionResetError: [Errno 104] Connection reset by peer\n"
+      }
+    },
+    {
+      "name": "APP_CONFIRMED_AUDIT_SURVIVES_REDIS_CRASH",
+      "result": "PASS",
+      "details": {
+        "streamIDs": [
+          "1797776518569-0",
+          "1797776518826-0",
+          "1797776519085-0",
+          "1797776521335-0"
+        ]
+      }
+    },
+    {
+      "name": "APP_UNCOMMITTED_WINDOW_OBSERVED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "APP_POSTGRES_COMMIT_SURVIVES_UNCOMMITTED_ROLLS_BACK",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "APP_MIGRATIONS_SURVIVE_POSTGRES_CRASH",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "APP_EXTENSION_SURVIVES_POSTGRES_CRASH",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "APP_API_MIGRATIONS_REENTER_AND_AUDIT_AFTER_RECOVERY",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "APP_POST_RECOVERY_AUDIT_APPENDED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "APP_NO_AUDIT_SINK_ERROR",
+      "result": "PASS",
+      "details": null
+    }
+  ],
+  "durabilityBoundary": "Acknowledged Redis stream entries and committed PostgreSQL data across SIGKILL/container restart on one hosted filesystem. No power-loss, host-loss, replication or cross-database atomicity claim.",
+  "auditResponseAtomicityQualified": false,
+  "auditDeliveryLimit": "Upstream audit writer remains asynchronous/best-effort. API response is not an audit commit receipt; crash-before-enqueue/outage loss is not covered by confirmed-record recovery.",
+  "hostedRun": "https://github.com/jateeter/RealityEngine_CI/actions/runs/50636563748",
+  "executedCommit": "90191750c6533f51ef1e0b7c50d8e556fde9aff2",
+  "upstreamCommit": "fbdd5bf76b67807670a0240b11bffc7034ac09d5",
+  "binarySHA256": "e1c3114308d1442223b0490226acb235f3944efb48bc235d70d1ae5c9796b4be",
+  "cargoLockSHA256": "fc8cbdcbced51edd62445518daff1aa2660740a78c3f0074d2e45008922c4747",
+  "executedSourceSHA256": {
+    "integrations/chirpstack-secure/energy_secure.rs": "fdbb030049bafa22522b5aa25026143441e5a62fb63388bc6f25158d6e5749c2",
+    "integrations/chirpstack-secure/apply.py": "6deaf4015b484e66962cc214df1ff2149701287f1c61601dabc63be5d7ab3be8",
+    "scripts/test-energy-chirpstack-audit.py": "6de18feb19c26c138a26d6e78a119c87cf75650ce70d5d3c44a601f0cf6e138a"
+  },
+  "migrationVersions": [
+    "00000000000000",
+    "20220426153628",
+    "20220428071028",
+    "20220511084032",
+    "20220614130020",
+    "20221102090533",
+    "20230103201442",
+    "20230112130153",
+    "20230206135050",
+    "20230213103316",
+    "20230216091535",
+    "20230925105457",
+    "20231019142614",
+    "20231122120700",
+    "20240207083424",
+    "20240326134652",
+    "20240430103242",
+    "20240613122655",
+    "20240916123034",
+    "20241112135745",
+    "20250113152218",
+    "20250121093745",
+    "20250605100843",
+    "20250804085822",
+    "20251001085546",
+    "202511111404590000",
+    "202512101058490000",
+    "202602181001240000",
+    "202605201051510000",
+    "202606150939590000",
+    "202606151411140000"
+  ],
+  "migrationCount": 31,
+  "newApplicationChecks": 19,
+  "applicationSuiteChecks": 53,
+  "standaloneTransportRegressionChecks": 34,
+  "countingNote": "53 application-suite checks include the 34 baseline transport/dependency/cleanup checks. The separate 34-check run is a repeat, not 34 additional unique cases. No general domain acceptance passes granted.",
+  "finalAuditReadback": [
+    {
+      "streamID": "1797776518569-0",
+      "protobufHex": "0a136170692e496e7465726e616c53657276696365120853657474696e6773",
+      "payloadSHA256": "0cdb6709efd247dc54b24534c71e2bf9b2a141d551445e19100af892f7a18054"
+    },
+    {
+      "streamID": "1797776518826-0",
+      "protobufHex": "0a136170692e496e7465726e616c53657276696365120750726f66696c65",
+      "payloadSHA256": "e1a4ea40de7a4a19765830efb372372922e98ca43e95a0948d28d7d0ab9c1007"
+    },
+    {
+      "streamID": "1797776519085-0",
+      "protobufHex": "0a136170692e496e7465726e616c53657276696365120853657474696e6773",
+      "payloadSHA256": "0cdb6709efd247dc54b24534c71e2bf9b2a141d551445e19100af892f7a18054"
+    },
+    {
+      "streamID": "1797776521335-0",
+      "protobufHex": "0a136170692e496e7465726e616c53657276696365120853657474696e6773",
+      "payloadSHA256": "0cdb6709efd247dc54b24534c71e2bf9b2a141d551445e19100af892f7a18054"
+    },
+    {
+      "streamID": "1797776526836-0",
+      "protobufHex": "0a136170692e496e7465726e616c53657276696365120853657474696e6773",
+      "payloadSHA256": "0cdb6709efd247dc54b24534c71e2bf9b2a141d551445e19100af892f7a18054"
+    }
+  ],
+  "auditSchema": {
+    "url": "https://raw.githubusercontent.com/chirpstack/chirpstack/fbdd5bf76b67807670a0240b11bffc7034ac09d5/api/proto/stream/api_request.proto",
+    "sha256": "127ad5467743c3a58e98299b801f14e8f2e5d8f17fad7f90393b5e2ec60cdedb",
+    "serviceField": 1,
+    "methodField": 2,
+    "metadataField": 3
+  },
+  "committedMarkerAfterCrash": "1",
+  "qualification": {
+    "realMigrationsAndLedger": true,
+    "redisTlsAndActualAuditReadback": true,
+    "confirmedAuditProcessCrashRecovery": true,
+    "committedDatabaseProcessCrashRecovery": true,
+    "uncommittedTransactionRollback": true,
+    "postRecoveryApiAndAudit": true,
+    "exactlyOnceAudit": false,
+    "responseAndAuditAtomicity": false,
+    "hostLossOrPowerLoss": false,
+    "fullNetworkServer": false,
+    "productionSecurityCertification": false
+  },
+  "mosquittoFindings": {
+    "status": "OPEN_UNCHANGED",
+    "packageFindings": 16,
+    "HIGH": 7
+  }
+}

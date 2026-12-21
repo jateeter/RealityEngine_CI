@@ -1,0 +1,40 @@
+{
+  "kind": "V004_NATIVE_PUBLICATION_QUALIFICATION_ATTEMPTS",
+  "attempts": [
+    {
+      "run": "https://github.com/jateeter/RealityEngine_CI/actions/runs/50664318666",
+      "commit": "ef6bf5a4b327297265228be3851e801d3bdc33dc",
+      "result": "FIXTURE_SETUP_FAILED_BEFORE_PUBLICATION",
+      "diagnostic": "Original governed registration attempted before native API startup initialized ei_governed_operations",
+      "nativeBuildSucceeded": true,
+      "transportChecksPassed": 34,
+      "storageChecksPassed": 53,
+      "outboxChecksPassed": 44,
+      "publicationQualified": false,
+      "governanceSuiteSkippedAfterFailure": true,
+      "ownedCleanupPassed": true
+    },
+    {
+      "run": "https://github.com/jateeter/RealityEngine_CI/actions/runs/50665938862",
+      "commit": "4f0331bd93f176951644bc30d74658c7117143a5",
+      "result": "ADDITIONAL_ORIGIN_FIXTURE_PATH_COLLISION",
+      "diagnostic": "Inherited fault-directory name reused the fixed command ID across separate audit namespaces; FileExistsError before first additional original-service retirement/publication",
+      "initialPublicationChecksPassed": 34,
+      "additionalOriginsQualified": false,
+      "ownedCleanupPassed": true
+    }
+  ],
+  "V003Reopened": false,
+  "mosquittoFindingsDisposition": "OPEN_UNCHANGED",
+  "priorSuccessfulQualification": {
+    "run": "https://github.com/jateeter/RealityEngine_CI/actions/runs/50665033073",
+    "commit": "b2ab68f93ac12a116eef26e9931beb9b056675ca",
+    "publicationSuiteChecksPassed": 44,
+    "publicationSpecificChecksPassed": 34,
+    "scope": "ABORTED_NO_LOCAL_COMMIT_ORIGINAL_NOMINAL_RECEIPT_ONLY",
+    "transportChecksPassed": 34,
+    "storageChecksPassed": 53,
+    "outboxChecksPassed": 44,
+    "governanceChecksPassed": 57
+  }
+}

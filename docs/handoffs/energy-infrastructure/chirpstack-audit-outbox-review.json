@@ -1,0 +1,1828 @@
+{
+  "kind": "NATIVE_DURABLE_AUDIT_OUTBOX_RECEIPT_FAULT_QUALIFICATION",
+  "image": null,
+  "tlsProbeImage": "alpine/openssl@sha256:5a8034c63380257ea9aa9b7e3f34a0c3a454103cadc1ac5f401a11ead041736c",
+  "fixtureId": "ei-mqtt-4b732931e628",
+  "results": [
+    {
+      "name": "APP_MIGRATION_PERMISSION_FAILURE_PROPAGATED",
+      "result": "PASS",
+      "details": {
+        "diagnostic": "Error: permission denied for schema public\n"
+      }
+    },
+    {
+      "name": "APP_REQUIRED_EXTENSION_PROVISIONED",
+      "result": "PASS",
+      "details": {
+        "observed": "pg_trgm|1.6"
+      }
+    },
+    {
+      "name": "APP_REAL_MIGRATIONS_SUCCEEDED",
+      "result": "PASS",
+      "details": {
+        "observed": "nection pool\n\u001b[2m2026-12-20T14:51:36.346628Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Using Verified connection recycling method (SELECT 1 validation query)\n\u001b[2m2026-12-20T14:51:36.346707Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Applying schema migrations\n\u001b[2m2026-12-20T14:51:36.556960Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Setting up Redis client\n\u001b[2m2026-12-20T14:51:36.572981Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::energy_secure\u001b[0m\u001b[2m:\u001b[0m Redis mutual TLS connected \u001b[3mprotocol\u001b[0m\u001b[2m=\u001b[0mSome(TLSv1_3) \u001b[3mcipher\u001b[0m\u001b[2m=\u001b[0mSome(TLS13_AES_256_GCM_SHA384)\n\u001b[2m2026-12-20T14:51:36.575193Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Setting Redis prefix \u001b[3mprefix\u001b[0m\u001b[2m=\u001b[0mei-mqtt-4b732931e628:audit:\nEI_MIGRATIONS_REDIS_READY\n\u001b[2m2026-12-20T14:51:36.575228Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Setting up PostgreSQL connection pool\n\u001b[2m2026-12-20T14:51:36.575238Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Using Verified connection recycling method (SELECT 1 validation query)\nEI_POSTGRES_CONNECTOR_PASS 1|TLSv1.3|TLS_AES_256_GCM_SHA384|/CN=probe/O=RealityEngine\n"
+      }
+    },
+    {
+      "name": "APP_SEED_ADMIN_DISABLED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "APP_COMPLETE_MIGRATION_LEDGER_MATCHES_SOURCE",
+      "result": "PASS",
+      "details": {
+        "actual": [
+          "00000000000000",
+          "20220426153628",
+          "20220428071028",
+          "20220511084032",
+          "20220614130020",
+          "20221102090533",
+          "20230103201442",
+          "20230112130153",
+          "20230206135050",
+          "20230213103316",
+          "20230216091535",
+          "20230925105457",
+          "20231019142614",
+          "20231122120700",
+          "20240207083424",
+          "20240326134652",
+          "20240430103242",
+          "20240613122655",
+          "20240916123034",
+          "20241112135745",
+          "20250113152218",
+          "20250121093745",
+          "20250605100843",
+          "20250804085822",
+          "20251001085546",
+          "202511111404590000",
+          "202512101058490000",
+          "202602181001240000",
+          "202605201051510000",
+          "202606150939590000",
+          "202606151411140000"
+        ],
+        "expected": [
+          "00000000000000",
+          "20220426153628",
+          "20220428071028",
+          "20220511084032",
+          "20220614130020",
+          "20221102090533",
+          "20230103201442",
+          "20230112130153",
+          "20230206135050",
+          "20230213103316",
+          "20230216091535",
+          "20230925105457",
+          "20231019142614",
+          "20231122120700",
+          "20240207083424",
+          "20240326134652",
+          "20240430103242",
+          "20240613122655",
+          "20240916123034",
+          "20241112135745",
+          "20250113152218",
+          "20250121093745",
+          "20250605100843",
+          "20250804085822",
+          "20251001085546",
+          "202511111404590000",
+          "202512101058490000",
+          "202602181001240000",
+          "202605201051510000",
+          "202606150939590000",
+          "202606151411140000"
+        ]
+      }
+    },
+    {
+      "name": "OUTBOX_SCHEMA_READY",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_BARRIER_BEFORE_INTENT_COMMIT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_NO_RESPONSE_RECEIPT_BEFORE_INTENT_COMMIT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_STATE_SURVIVES_BEFORE_INTENT_COMMIT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_PRECOMMIT_NO_ORPHAN_EVENT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_BARRIER_AFTER_INTENT_COMMIT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_NO_RESPONSE_RECEIPT_AFTER_INTENT_COMMIT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_STATE_SURVIVES_AFTER_INTENT_COMMIT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_PHASE_AFTER_INTENT_COMMIT",
+      "result": "PASS",
+      "details": {
+        "receipt": "14e1bf53-83d3-4833-bfb5-df3867f364a6",
+        "state": "INTENT"
+      }
+    },
+    {
+      "name": "OUTBOX_BARRIER_AFTER_HANDLER_BEFORE_HEADERS",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_NO_RESPONSE_RECEIPT_AFTER_HANDLER_BEFORE_HEADERS",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_STATE_SURVIVES_AFTER_HANDLER_BEFORE_HEADERS",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_PHASE_AFTER_HANDLER_BEFORE_HEADERS",
+      "result": "PASS",
+      "details": {
+        "receipt": "bedeb05f-f583-4fb8-9fa3-983669056756",
+        "state": "INTENT"
+      }
+    },
+    {
+      "name": "OUTBOX_BARRIER_AFTER_HEADERS_COMMIT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_NO_RESPONSE_RECEIPT_AFTER_HEADERS_COMMIT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_STATE_SURVIVES_AFTER_HEADERS_COMMIT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_PHASE_AFTER_HEADERS_COMMIT",
+      "result": "PASS",
+      "details": {
+        "receipt": "118d8d00-9a9b-434c-ac2f-077f94fa2a60",
+        "state": "RESPONSE_HEADERS"
+      }
+    },
+    {
+      "name": "OUTBOX_RESTART_NO_API_REPLAY",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_UNRESOLVED_INTENT_DISCLOSED",
+      "result": "PASS",
+      "details": {
+        "receipt": {
+          "status": 200,
+          "body": {
+            "delivery": "PENDING",
+            "deliveryEvidence": "CONFIRMED_MARK_NOT_CURRENT_REDIS_LIVENESS",
+            "events": [
+              {
+                "phase": "INTENT",
+                "redisStreamID": null,
+                "sequence": 2,
+                "sha256": "e761f23c4cc37c2c5a17ce0cfbf65f8179e46f8d4d986344c5a9f9797ecd852c"
+              }
+            ],
+            "method": "Settings",
+            "operationReplayAuthorized": false,
+            "receipt": "14e1bf53-83d3-4833-bfb5-df3867f364a6",
+            "recordedAtDatabaseClock": "2026-12-20 14:51:41.04261+00",
+            "requiresReconciliation": true,
+            "responseScope": "HEADERS_ONLY",
+            "service": "api.InternalService",
+            "state": "INTENT"
+          }
+        }
+      }
+    },
+    {
+      "name": "OUTBOX_OUTAGE_DURABLE_PENDING_RECEIPT",
+      "result": "PASS",
+      "details": {
+        "receipt": "f874ba8c-ae09-41cf-9496-70b50c66e086"
+      }
+    },
+    {
+      "name": "OUTBOX_LOOKUP_WITH_REDIS_DOWN",
+      "result": "PASS",
+      "details": {
+        "receipt": {
+          "status": 200,
+          "body": {
+            "delivery": "PENDING",
+            "deliveryEvidence": "CONFIRMED_MARK_NOT_CURRENT_REDIS_LIVENESS",
+            "events": [
+              {
+                "phase": "INTENT",
+                "redisStreamID": null,
+                "sequence": 6,
+                "sha256": "bd437e1795c05a75f80df783c0cd127bb2c922d11b33c9ed952d10930fb1dd4d"
+              },
+              {
+                "phase": "RESPONSE_HEADERS",
+                "redisStreamID": null,
+                "sequence": 7,
+                "sha256": "74f3d516998e2d4bde7bbddeede9257d6894736f563d506280c6d0f7b2fae94f"
+              }
+            ],
+            "method": "Settings",
+            "operationReplayAuthorized": false,
+            "receipt": "f874ba8c-ae09-41cf-9496-70b50c66e086",
+            "recordedAtDatabaseClock": "2026-12-20 14:51:45.647315+00",
+            "requiresReconciliation": false,
+            "responseScope": "HEADERS_ONLY",
+            "service": "api.InternalService",
+            "state": "RESPONSE_HEADERS"
+          }
+        }
+      }
+    },
+    {
+      "name": "OUTBOX_RESTART_DURING_OUTAGE",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_OUTAGE_NOT_FALSE_DELIVERY_ACK",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_WRITE_BEFORE_DELIVERY_MARK_BARRIER",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_WRITE_WITHOUT_PG_DELIVERY_MARK",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_RECOVERY_DRAIN",
+      "result": "PASS",
+      "details": {
+        "output": "\u001b[2m2026-12-20T14:51:49.744900Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::energy_secure\u001b[0m\u001b[2m:\u001b[0m Redis mutual TLS connected \u001b[3mprotocol\u001b[0m\u001b[2m=\u001b[0mSome(TLSv1_3) \u001b[3mcipher\u001b[0m\u001b[2m=\u001b[0mSome(TLS13_AES_256_GCM_SHA384)\n\u001b[2m2026-12-20T14:51:49.795754Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::energy_secure\u001b[0m\u001b[2m:\u001b[0m Redis mutual TLS connected \u001b[3mprotocol\u001b[0m\u001b[2m=\u001b[0mSome(TLSv1_3) \u001b[3mcipher\u001b[0m\u001b[2m=\u001b[0mSome(TLS13_AES_256_GCM_SHA384)\n\u001b[2m2026-12-20T14:51:49.845598Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::energy_secure\u001b[0m\u001b[2m:\u001b[0m Redis mutual TLS connected \u001b[3mprotocol\u001b[0m\u001b[2m=\u001b[0mSome(TLSv1_3) \u001b[3mcipher\u001b[0m\u001b[2m=\u001b[0mSome(TLS13_AES_256_GCM_SHA384)\n\u001b[2m2026-12-20T14:51:49.895268Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::energy_secure\u001b[0m\u001b[2m:\u001b[0m Redis mutual TLS connected \u001b[3mprotocol\u001b[0m\u001b[2m=\u001b[0mSome(TLSv1_3) \u001b[3mcipher\u001b[0m\u001b[2m=\u001b[0mSome(TLS13_AES_256_GCM_SHA384)\n\u001b[2m2026-12-20T14:51:49.945308Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::energy_secure\u001b[0m\u001b[2m:\u001b[0m Redis mutual TLS connected \u001b[3mprotocol\u001b[0m\u001b[2m=\u001b[0mSome(TLSv1_3) \u001b[3mcipher\u001b[0m\u001b[2m=\u001b[0mSome(TLS13_AES_256_GCM_SHA384)\n\u001b[2m2026-12-20T14:51:49.995483Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::energy_secure\u001b[0m\u001b[2m:\u001b[0m Redis mutual TLS connected \u001b[3mprotocol\u001b[0m\u001b[2m=\u001b[0mSome(TLSv1_3) \u001b[3mcipher\u001b[0m\u001b[2m=\u001b[0mSome(TLS13_AES_256_GCM_SHA384)\nEI_AUDIT_DRAINED 6\n",
+        "diagnostic": ""
+      }
+    },
+    {
+      "name": "OUTBOX_REPLAY_IDEMPOTENT",
+      "result": "PASS",
+      "details": {
+        "streamIDs": [
+          "2-0",
+          "3-0",
+          "4-0",
+          "5-0",
+          "6-0",
+          "7-0"
+        ],
+        "eventCount": 6
+      }
+    },
+    {
+      "name": "OUTBOX_NO_FABRICATED_OPERATION_OUTCOME",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_ACTUAL_DELIVERY_RECEIPT",
+      "result": "PASS",
+      "details": {
+        "receipt": {
+          "status": 200,
+          "body": {
+            "delivery": "DELIVERED",
+            "deliveryEvidence": "CONFIRMED_MARK_NOT_CURRENT_REDIS_LIVENESS",
+            "events": [
+              {
+                "phase": "INTENT",
+                "redisStreamID": "6-0",
+                "sequence": 6,
+                "sha256": "bd437e1795c05a75f80df783c0cd127bb2c922d11b33c9ed952d10930fb1dd4d"
+              },
+              {
+                "phase": "RESPONSE_HEADERS",
+                "redisStreamID": "7-0",
+                "sequence": 7,
+                "sha256": "74f3d516998e2d4bde7bbddeede9257d6894736f563d506280c6d0f7b2fae94f"
+              }
+            ],
+            "method": "Settings",
+            "operationReplayAuthorized": false,
+            "receipt": "f874ba8c-ae09-41cf-9496-70b50c66e086",
+            "recordedAtDatabaseClock": "2026-12-20 14:51:45.647315+00",
+            "requiresReconciliation": false,
+            "responseScope": "HEADERS_ONLY",
+            "service": "api.InternalService",
+            "state": "RESPONSE_HEADERS"
+          }
+        }
+      }
+    },
+    {
+      "name": "OUTBOX_CONCURRENT_REPLAY_NO_DUPLICATES",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_UNKNOWN_RECEIPT_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_AUTOMATIC_DELIVERY",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_RECOVERY_NEVER_REPLAYS_API",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_AUTOMATIC_OUTAGE_DURABLE_PENDING",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_AUTOMATIC_OUTAGE_RECOVERY_WITHOUT_MANUAL_DRAIN",
+      "result": "PASS",
+      "details": {
+        "receipt": {
+          "status": 200,
+          "body": {
+            "delivery": "DELIVERED",
+            "deliveryEvidence": "CONFIRMED_MARK_NOT_CURRENT_REDIS_LIVENESS",
+            "events": [
+              {
+                "phase": "INTENT",
+                "redisStreamID": "12-0",
+                "sequence": 12,
+                "sha256": "cb3bbcbee653622d25eb80ad32ecd0c52e2b226cc1f07f68d2dc0f6e6b491e3d"
+              },
+              {
+                "phase": "RESPONSE_HEADERS",
+                "redisStreamID": "13-0",
+                "sequence": 13,
+                "sha256": "f6131f6e56dbf2cf48f423676c5a162d4cac1fbdefd9feb2d68a2004ebff9754"
+              }
+            ],
+            "method": "Settings",
+            "operationReplayAuthorized": false,
+            "receipt": "f95206d3-5235-4d80-a3de-831a2c7bc061",
+            "recordedAtDatabaseClock": "2026-12-20 14:51:56.502231+00",
+            "requiresReconciliation": false,
+            "responseScope": "HEADERS_ONLY",
+            "service": "api.InternalService",
+            "state": "RESPONSE_HEADERS"
+          }
+        }
+      }
+    },
+    {
+      "name": "OUTBOX_AUTOMATIC_OUTAGE_NO_API_REPLAY",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_INDEPENDENT_SQL_REDIS_BYTE_RECEIPT_JOIN",
+      "result": "PASS",
+      "details": {
+        "events": 12
+      }
+    },
+    {
+      "name": "OWNED_CONTAINERS_ABSENT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OWNED_NETWORK_ABSENT",
+      "result": "PASS",
+      "details": null
+    }
+  ],
+  "error": null,
+  "commands": [
+    {
+      "name": "postgres-image-inspect",
+      "exitCode": 0
+    },
+    {
+      "name": "probe-image-inspect",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-init-init",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-intruder",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-revoked",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-revoke-revoked",
+      "exitCode": 0
+    },
+    {
+      "name": "wrong-pki-init-init",
+      "exitCode": 0
+    },
+    {
+      "name": "wrong-pki-issue-wrong-ca",
+      "exitCode": 0
+    },
+    {
+      "name": "network-create",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-database",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-cache",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-probe",
+      "exitCode": 0
+    },
+    {
+      "name": "prepare-pg-data",
+      "exitCode": 0
+    },
+    {
+      "name": "prepare-pg-runtime",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-container",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-server.key",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-server.crt",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-ca.crt",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-ca.crl",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-openssl.cnf",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-initdb",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-pg_hba.conf",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-postgresql.conf",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-start",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-role",
+      "exitCode": 0
+    },
+    {
+      "name": "postgres-database",
+      "exitCode": 0
+    },
+    {
+      "name": "native-image-inspect",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-api",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-redis",
+      "exitCode": 0
+    },
+    {
+      "name": "redis-start",
+      "exitCode": 0
+    },
+    {
+      "name": "redis-ready",
+      "exitCode": 0
+    },
+    {
+      "name": "create-denied-schema",
+      "exitCode": 0
+    },
+    {
+      "name": "pg-file-pg_hba.conf",
+      "exitCode": 0
+    },
+    {
+      "name": "reload-hba",
+      "exitCode": 0
+    },
+    {
+      "name": "migration-denied",
+      "exitCode": 1
+    },
+    {
+      "name": "provision-required-trigram-extension",
+      "exitCode": 0
+    },
+    {
+      "name": "required-extension-version",
+      "exitCode": 0
+    },
+    {
+      "name": "migrate-application",
+      "exitCode": 0
+    },
+    {
+      "name": "disable-default-seed-admin",
+      "exitCode": 0
+    },
+    {
+      "name": "seed-admin-disabled",
+      "exitCode": 0
+    },
+    {
+      "name": "migration-ledger",
+      "exitCode": 0
+    },
+    {
+      "name": "durability-marker-commit",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-1",
+      "exitCode": 0
+    },
+    {
+      "name": "count-ei_audit_receipts",
+      "exitCode": 0
+    },
+    {
+      "name": "count-ei_audit_receipts",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-old-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-2",
+      "exitCode": 0
+    },
+    {
+      "name": "crash-before-intent-commit",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-barrier-before-intent-commit",
+      "exitCode": 1
+    },
+    {
+      "name": "count-ei_audit_receipts",
+      "exitCode": 0
+    },
+    {
+      "name": "count-ei_audit_outbox",
+      "exitCode": 0
+    },
+    {
+      "name": "count-ei_audit_receipts",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-old-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-3",
+      "exitCode": 0
+    },
+    {
+      "name": "crash-after-intent-commit",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-barrier-after-intent-commit",
+      "exitCode": 1
+    },
+    {
+      "name": "count-ei_audit_receipts",
+      "exitCode": 0
+    },
+    {
+      "name": "latest-receipt",
+      "exitCode": 0
+    },
+    {
+      "name": "count-ei_audit_receipts",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-old-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-4",
+      "exitCode": 0
+    },
+    {
+      "name": "crash-after-handler-before-headers",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-barrier-after-handler-before-headers",
+      "exitCode": 1
+    },
+    {
+      "name": "count-ei_audit_receipts",
+      "exitCode": 0
+    },
+    {
+      "name": "latest-receipt",
+      "exitCode": 0
+    },
+    {
+      "name": "count-ei_audit_receipts",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-old-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-5",
+      "exitCode": 0
+    },
+    {
+      "name": "crash-after-headers-commit",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-barrier-after-headers-commit",
+      "exitCode": 1
+    },
+    {
+      "name": "count-ei_audit_receipts",
+      "exitCode": 0
+    },
+    {
+      "name": "latest-receipt",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-old-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-6",
+      "exitCode": 0
+    },
+    {
+      "name": "count-ei_audit_receipts",
+      "exitCode": 0
+    },
+    {
+      "name": "lookup-ei-mqtt-4b732931e628-receipt-6",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-redis-outage",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-during-outage",
+      "exitCode": 0
+    },
+    {
+      "name": "lookup-ei-mqtt-4b732931e628-receipt-7",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-old-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-9",
+      "exitCode": 0
+    },
+    {
+      "name": "lookup-ei-mqtt-4b732931e628-receipt-9",
+      "exitCode": 0
+    },
+    {
+      "name": "outage-drain-11",
+      "exitCode": 1
+    },
+    {
+      "name": "no-delivery-acks",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-redis-return",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-worker-start",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-worker-crash",
+      "exitCode": 0
+    },
+    {
+      "name": "read-audit-stream",
+      "exitCode": 0
+    },
+    {
+      "name": "delivery-mark-absent",
+      "exitCode": 0
+    },
+    {
+      "name": "recovery-drain-13",
+      "exitCode": 0
+    },
+    {
+      "name": "read-audit-stream",
+      "exitCode": 0
+    },
+    {
+      "name": "count-ei_audit_outbox",
+      "exitCode": 0
+    },
+    {
+      "name": "lookup-ei-mqtt-4b732931e628-receipt-13",
+      "exitCode": 0
+    },
+    {
+      "name": "lookup-ei-mqtt-4b732931e628-receipt-14",
+      "exitCode": 0
+    },
+    {
+      "name": "lookup-ei-mqtt-4b732931e628-receipt-15",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-concurrent-enqueue",
+      "exitCode": 0
+    },
+    {
+      "name": "count-ei_audit_receipts",
+      "exitCode": 0
+    },
+    {
+      "name": "parallel-b-18",
+      "exitCode": 0
+    },
+    {
+      "name": "parallel-a-17",
+      "exitCode": 0
+    },
+    {
+      "name": "read-audit-stream",
+      "exitCode": 0
+    },
+    {
+      "name": "count-ei_audit_outbox",
+      "exitCode": 0
+    },
+    {
+      "name": "count-ei_audit_receipts",
+      "exitCode": 0
+    },
+    {
+      "name": "lookup-ei-mqtt-4b732931e628-receipt-18",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-old-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-20",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-automatic",
+      "exitCode": 0
+    },
+    {
+      "name": "lookup-ei-mqtt-4b732931e628-receipt-20",
+      "exitCode": 0
+    },
+    {
+      "name": "count-ei_audit_receipts",
+      "exitCode": 0
+    },
+    {
+      "name": "automatic-redis-outage",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-automatic-outage",
+      "exitCode": 0
+    },
+    {
+      "name": "lookup-ei-mqtt-4b732931e628-receipt-21",
+      "exitCode": 0
+    },
+    {
+      "name": "count-ei_audit_receipts",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-old-api-stop",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-api-start-23",
+      "exitCode": 0
+    },
+    {
+      "name": "automatic-redis-restored",
+      "exitCode": 0
+    },
+    {
+      "name": "lookup-ei-mqtt-4b732931e628-receipt-23",
+      "exitCode": 0
+    },
+    {
+      "name": "count-ei_audit_receipts",
+      "exitCode": 0
+    },
+    {
+      "name": "read-audit-stream",
+      "exitCode": 0
+    },
+    {
+      "name": "outbox-final-ledger",
+      "exitCode": 0
+    }
+  ],
+  "rawLogSHA256": {
+    "outbox-automatic.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-automatic-outage.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "automatic-redis-restored.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-redis-outage.stdout": "7ec470f16cd65a2af188c30d2e6272361c0f60efbe0603bac40e60c41522e043",
+    "outbox-api-start-1.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-api.log": "0328e0bd52145a34c8b076009afa6b5804beaff1135d851183e49d12222a3e30",
+    "delivery-mark-absent.stdout": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "redis-ready.stderr": "ee68119e8b3e8acf1888345e8ec36711f8f69b3a00a911580f9fb2ac565e0276",
+    "pki-issue-revoked.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "count-ei_audit_outbox.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-redis.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-23.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "redis-ready.stdout": "9597e5d74f44f182ebb56b65a79c6b1b84829735af1ff583d44c3384d8a0a45e",
+    "lookup-ei-mqtt-4b732931e628-receipt-18.stdout": "c6e249a4f3cfd79000fdbfb062722710829c9b784914f957b6b20d849ad99789",
+    "lookup-ei-mqtt-4b732931e628-receipt-6.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lookup-ei-mqtt-4b732931e628-receipt-15.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lookup-ei-mqtt-4b732931e628-receipt-21.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-revoked.stdout": "57fdd5b48b15dc7dfbd07d34fd3ab48a4cc3c985d29892c972e86050a25f4799",
+    "pg-file-ca.crl.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-automatic-outage.stdout": "c514b5871b5d8520120cc3546546b028cabcb01da4f338635221351d7d89ac85",
+    "postgres-start.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-4.stdout": "7247aa4573f6d044881575ee03e14879d061ccf0ac0b948f420a92fd4483c958",
+    "latest-receipt.stdout": "eac9ba8d3a78a0dae8c8749e60c00bf8df0afe7e25e357517fd7bb0dc921b2de",
+    "latest-receipt.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "crash-before-intent-commit.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "required-extension-version.stdout": "2b11caf1ebbe574df37242c847900173c086e0155acd6f1547d12071b8e7808a",
+    "delivery-mark-absent.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-ca.crt.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-worker-start.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-23.stdout": "1ccc57d7a690240b8ff0f6c7f50a258f33aca6193790ee6dc8f65fc597df846c",
+    "postgres-role.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lookup-ei-mqtt-4b732931e628-receipt-7.stdout": "11a02161780fb9d62a8e19968ca75bd8b34665f27c682638763c647b1571a1c9",
+    "native-image-inspect.stdout": "b4e290572de3149256f3d8b9a91394a9a2aaece72263ba1cef20f874dfde129e",
+    "outbox-api-start-3.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-during-outage.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-barrier-before-intent-commit.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-barrier-after-handler-before-headers.stderr": "7a397e2fdc97b45967087a5222bd303b6b96d75f561493c5e3bcabacefa79f58",
+    "pki-issue-probe.stdout": "edf0aa89389ca5afb8ce24fd324040c9fe9e0ba109119e0520320bcedbe92b4a",
+    "redis-start.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-concurrent-enqueue.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "crash-after-intent-commit.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-server.crt.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "parallel-b-18.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "redis.log": "0e8172e847bbfebd0624255b31f4618d396d5e8ec289970d4a981ba4ff8bff89",
+    "pki-revoke-revoked.stdout": "22e5fbd6be9a6f3c3f5010920c51b442d549d85b1d1f1060090d8c13dca9f23f",
+    "lookup-ei-mqtt-4b732931e628-receipt-20.stdout": "b03834331727793f1a4f7105b0cadb3e1c4cafcbad6e5d6a2116e666be8d5550",
+    "pg-file-server.key.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "crash-after-headers-commit.stdout": "c0e2cc516d5c42787426e32bfc992c425341df3151d01c9dcbe83752cd6a444f",
+    "pki-issue-intruder.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lookup-ei-mqtt-4b732931e628-receipt-23.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "recovery-drain-13.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "create-denied-schema.stdout": "691e4b64d448c6cffd680247056c2f445e4fbf2dcbc9be821934064e906d1ce7",
+    "no-delivery-acks.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seed-admin-disabled.stdout": "2ed27c1421e6928dbe13dbfdb5c59e1045b30341fe7ebe05700006bc5ac572c0",
+    "outbox-api-start-2.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-concurrent-enqueue.stdout": "37333bb1794bbb8d356d2370d414c993858de87e53a7ec0ef16319a8b3e4a695",
+    "lookup-ei-mqtt-4b732931e628-receipt-6.stdout": "e1b679e3b4f132412c75fa1aa74e76431b1fe4195db93ba645a48cc109c49ecd",
+    "pki-issue-cache.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "migration-denied.stdout": "f52df709654257de0f8d77b2f0ec23fc414bb2331a3a1f16d5d09f4fcf4ca42e",
+    "outbox-api-start-6.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "required-extension-version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-database.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "broker.log": "4a3b15c198524023b9166dbfcbe5f00f0ac445b02a3a22705f2b12c6d22ddabb",
+    "postgres-start.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lookup-ei-mqtt-4b732931e628-receipt-18.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "automatic-redis-restored.stdout": "7ec470f16cd65a2af188c30d2e6272361c0f60efbe0603bac40e60c41522e043",
+    "postgres-initdb.stdout": "d063485218f9557f7919cfaaaee0f16806ebdd19814325e7a0d1942447ff845a",
+    "lookup-ei-mqtt-4b732931e628-receipt-7.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "parallel-a-17.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-openssl.cnf.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-init-init.stdout": "08640f9881dbf1f2a053382b6dc9496aa593f4e2abfa01707410de22583ae748",
+    "automatic-redis-outage.stdout": "7ec470f16cd65a2af188c30d2e6272361c0f60efbe0603bac40e60c41522e043",
+    "postgres-role.stdout": "19fe28eff61cdf76665a6150a5ac36e4df175fef2e4679f03b08878f6d8c93d5",
+    "pg-file-pg_hba.conf.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-4.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "disable-default-seed-admin.stdout": "f6657a32f2006e23f508c8f6a079ff930462fe497f786b05d96611c0e573f0f6",
+    "seed-admin-disabled.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outage-drain-11.stderr": "2b73764421b1fd1e94a2f1b8552e255620b1ac6863296f011c337e462eda3333",
+    "provision-required-trigram-extension.stdout": "a61b04e63cc9b9d6e42c085b9ae0f9c64878921ba41e60b4cdf4656345f593e6",
+    "migration-ledger.stdout": "ab14217bbb62d16c98155910c6161f716c7a513c1a1bb6074ba2f8e3c679ae8b",
+    "outage-drain-11.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-final-ledger.stdout": "e0147ace2cd45c2b5cc59ea05be2641496e9ddf02902dbddcdb9f8b837d94b58",
+    "pki-issue-database.stdout": "7489f168cb99fd7c67699be92f469f22131a2361d05d61a42091dd906c688be5",
+    "lookup-ei-mqtt-4b732931e628-receipt-13.stdout": "1981efbb2837cc403fd5513715772096db9b63e0f01d3f29bee6ab9a3dd74891",
+    "lookup-ei-mqtt-4b732931e628-receipt-13.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lookup-ei-mqtt-4b732931e628-receipt-14.stdout": "1981efbb2837cc403fd5513715772096db9b63e0f01d3f29bee6ab9a3dd74891",
+    "wrong-pki-issue-wrong-ca.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-image-inspect.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-9.stdout": "a8d3a4fac36f9ce757873fc88b66ab099fe1366171fe966765853667641fbbd5",
+    "postgres-server.log": "860650bec0d2a07f0441ca77a63f9491e39f45c660aa0127ba62db0b8cb6e2bf",
+    "pg-file-server.key.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-worker-start.stdout": "0ad701f795449c9e3e0324add4685a66f0c8a830b478fedfe354d649c1ca5140",
+    "pki-issue-api.stdout": "46d6c227dc9182dae69d556382dc5f7a246c7569a48a29ebd7913c1e106e6d2f",
+    "prepare-pg-data.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-1.stdout": "a5c4d511ab42db8c3335c4546ab8c6bcce720716b5e7a2569fb88dc3d904daad",
+    "outbox-api-start-9.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-init-init.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lookup-ei-mqtt-4b732931e628-receipt-23.stdout": "b78ff7862634090cc7e5b2d6717090e65cdc59285057255c980c066739eaa8fe",
+    "read-audit-stream.stdout": "2837e83c8a9375f774fabbc5fba7a2562ee825fdffbc7511fbeb16e9bc1e9d0c",
+    "outbox-barrier-before-intent-commit.stderr": "7a397e2fdc97b45967087a5222bd303b6b96d75f561493c5e3bcabacefa79f58",
+    "automatic-redis-outage.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-postgresql.conf.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-postgresql.conf.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "crash-after-intent-commit.stdout": "9bcd1eaef8f87d9956fdec0a45d7dd5f4bb0faddac7ab293d564b13b76e614e1",
+    "lookup-ei-mqtt-4b732931e628-receipt-9.stdout": "11a02161780fb9d62a8e19968ca75bd8b34665f27c682638763c647b1571a1c9",
+    "wrong-pki-init-init.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-pg_hba.conf.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "count-ei_audit_outbox.stdout": "aa67a169b0bba217aa0aa88a65346920c84c42447c36ba5f7ea65f422c1fe5d8",
+    "pki-issue-database.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-20.stdout": "35f261b30e48464ce137c4523691cb613d12a75ad71c480fa84ec54ebfa06c06",
+    "probe-image-inspect.stdout": "c2b91727f5cacb822811102a06fb100fe9b5bbe1e7b906ce2465a6b1b5578fd0",
+    "postgres-image-inspect.stdout": "b50f74158b6df11e319b00f0e103e78d46eafb9e460691e59452187063af390c",
+    "migration-denied.stderr": "8060e99e9ef60960ee717539a33023626bb4350823d5c5a15af0411b0851ee24",
+    "reload-hba.stdout": "efbfa77c2925165310c451855c3e9ae53978fa583cc796867cd78c89d2823da5",
+    "postgres-initdb.stderr": "4ac769e707ded6475b75eb9b493238c90215dba9e546bce15a1fe0df238d1644",
+    "pg-file-ca.crl.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "prepare-pg-runtime.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "migrate-application.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-redis.stdout": "fcc4ffce6b91f89ac008d142c32719310635fda271d4548dd5c678a7ed1dbb5c",
+    "outbox-api-start-5.stdout": "5a13f1461c619a4a08eb0ee5d7da2d5ce13dcf5660bb283d6d73250f67b746fa",
+    "count-ei_audit_receipts.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "count-ei_audit_receipts.stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+    "postgres-database.stdout": "691e4b64d448c6cffd680247056c2f445e4fbf2dcbc9be821934064e906d1ce7",
+    "create-denied-schema.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-3.stdout": "77727625b0af1dcae87aa3e07b681d200064d30a61e701225a1b98260a40bb7e",
+    "lookup-ei-mqtt-4b732931e628-receipt-21.stdout": "9666f61f3a402f4ba5c869552b0023e090de4006f5d41adac8397c22302d8fc2",
+    "migrate-application.stdout": "8a313a3b3a013592bd8acc88277f5e95053e311e621a2051d46379f083abfb12",
+    "network-create.stdout": "5d92a96debad3eb991e9b378e5ba99b2ecd4ddbda0c4545f991df15685b5bb0a",
+    "crash-before-intent-commit.stdout": "059074fdf2be791b765551a2c241d926472c29fc822e2b1794756f4ac947c5ea",
+    "crash-after-handler-before-headers.stdout": "14318e37ae81c31a6e80d41eb630297d632c30f172cebda7e755e3340b8daf10",
+    "outbox-barrier-after-headers-commit.stderr": "7a397e2fdc97b45967087a5222bd303b6b96d75f561493c5e3bcabacefa79f58",
+    "prepare-pg-runtime.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lookup-ei-mqtt-4b732931e628-receipt-15.stdout": "54f2d5b66bb34a1f0cbdba546a5f68737b478cb5061cd8b99e295c6109677d79",
+    "recovery-drain-13.stdout": "89629e9fb09d24c4423878b1304cf63b81d8f53dbe732995fc88657896a54653",
+    "prepare-pg-data.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "durability-marker-commit.stdout": "eb3311c0cbc42f7b8476f60032ae6e8f71b1bb33e5d448eaa0c79fb8d41dfd41",
+    "parallel-b-18.stdout": "21fd796ae2f61a9f9f45b589f6b54fa85f29548d40fa8039994d3cee68e4a778",
+    "lookup-ei-mqtt-4b732931e628-receipt-9.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "disable-default-seed-admin.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-redis-return.stdout": "7ec470f16cd65a2af188c30d2e6272361c0f60efbe0603bac40e60c41522e043",
+    "postgres-container.stdout": "1ad5aee909074e0bcb45519411a8aca26e8a8e131003b41d22f94969c4571f10",
+    "redis-start.stdout": "776067233346e5a7cd145d472c576c4dca25a830dc7fc3bf9e4b1a7b0bb11d2b",
+    "migration-ledger.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-api.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-20.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-worker-crash.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-redis-return.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-old-api-stop.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-redis-outage.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-6.stdout": "a5244bf4eb6022c4e57090e839b70a7e4959808bdd99da2964e599d1c66ce643",
+    "pg-file-server.crt.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-intruder.stdout": "844e08085ef13167e74ed2e2bd1f45461e7e7afc192129aed50afa0ce1a6e052",
+    "lookup-ei-mqtt-4b732931e628-receipt-20.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "crash-after-headers-commit.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "durability-marker-commit.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-barrier-after-intent-commit.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "probe-image-inspect.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "postgres-image-inspect.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-barrier-after-intent-commit.stderr": "7a397e2fdc97b45967087a5222bd303b6b96d75f561493c5e3bcabacefa79f58",
+    "lookup-ei-mqtt-4b732931e628-receipt-14.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pg-file-openssl.cnf.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-5.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-barrier-after-handler-before-headers.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-api-start-2.stdout": "0cf7a0a1081d8911072dcd445815329b3b026f88ae62645792b05f235cbe60e9",
+    "postgres-container.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wrong-pki-issue-wrong-ca.stdout": "4fd6f78a51dd36a28e20f904025c1cb06ec3e550b5ddabc717bb9dc1c30454ab",
+    "reload-hba.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wrong-pki-init-init.stdout": "e7d0ca81749e4b969d0b1fdd9c1be23a87aab61675680fa2ba622d741164b41d",
+    "provision-required-trigram-extension.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-issue-cache.stdout": "8d1cce8a65653b811c0de2abf3c1e190c59fac3fec9f852ba7a41f50ebd59520",
+    "outbox-final-ledger.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pki-revoke-revoked.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "read-audit-stream.stderr": "ee68119e8b3e8acf1888345e8ec36711f8f69b3a00a911580f9fb2ac565e0276",
+    "outbox-during-outage.stdout": "262f56a2b1eb505c0dd72978501c58fd9a497671c9933660688aa4502bb0f625",
+    "no-delivery-acks.stdout": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "parallel-a-17.stdout": "0c03a408fb5e52949104bb72378a60da1c3b8d22a9364ca1f1940d46cdd21e90",
+    "pg-file-ca.crt.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "crash-after-handler-before-headers.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "network-create.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-barrier-after-headers-commit.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "outbox-old-api-stop.stdout": "5ad7fc3092230d4f4aa3f5b7e6e8933205d5988af26a9f461dd8ea54daac1ef4",
+    "outbox-automatic.stdout": "5f47575b0911ea5444cda2692c168d69383468b5e75a435a1752aa4dc7d57e5e",
+    "outbox-worker-crash.stdout": "844982c845a94ca2ce5a925bd5e5a0ffb0cd873adcfce57186975f0eecb36e1b",
+    "pki-issue-probe.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "sourceSHA256": "56caa29ac9c3695d6c3287551e750c150d4375641804e9d39d2dce26904092d1",
+  "machinesCommit": "3225bea86f93de7b06b77cf52604f844c3bdec93",
+  "machinesModuleSHA256": {
+    "coverage.py": "18c97b11d3944364ad4ef578a60d9b88b84b6a9d33f93cc7d596d3c878a99451",
+    "mqtt_telemetry.py": "412e09ca595d41a133ea7c5f908c173d1ac37f2c9070cbff49d75f4da8824ff0"
+  },
+  "vulnerabilityScan": "NOT_PERFORMED_BY_SERVICE_FIXTURE",
+  "physicalRadioQualified": false,
+  "sourceIngressQualified": false,
+  "independentBacnetReadbackQualified": false,
+  "domainAdmission": false,
+  "productionSecurityQualified": false,
+  "baseHarnessSHA256": "2c783e30645f294b384b415323f2df85918cfdbc435444410cc0c32e69b76f80",
+  "mqttRuntimeStarted": false,
+  "postgresImage": "docker.io/library/postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325",
+  "redisImage": "redis@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+  "redisRuntimeTested": true,
+  "chirpstackServerStarted": false,
+  "chirpstackPostgresCompatibilityQualified": false,
+  "postgresPersistenceQualified": false,
+  "heldReasons": [
+    "Business-operation/audit transaction coupling, streaming completion, host-loss and production qualification remain separate."
+  ],
+  "nativeCandidate": "sha256:ef1886ec001cabbf2d4cd9296940bc550e9f8b7e4b1227ee6269e807491cab3c",
+  "nativeHarnessSHA256": "89296fb44a347ad341699dcf0702c53cd129c590ab78153928317d95efab4b6b",
+  "stockChirpstackServerStarted": false,
+  "fullChirpstackServerQualified": false,
+  "apiOnlyCandidateStarted": true,
+  "nativeTransportChecks": [],
+  "mosquittoFindingsDisposition": "OPEN_UNCHANGED",
+  "V003Reopened": false,
+  "auditHarnessSHA256": "6de18feb19c26c138a26d6e78a119c87cf75650ce70d5d3c44a601f0cf6e138a",
+  "applicationChecks": [
+    {
+      "name": "APP_MIGRATION_PERMISSION_FAILURE_PROPAGATED",
+      "result": "PASS",
+      "details": {
+        "diagnostic": "Error: permission denied for schema public\n"
+      }
+    },
+    {
+      "name": "APP_REQUIRED_EXTENSION_PROVISIONED",
+      "result": "PASS",
+      "details": {
+        "observed": "pg_trgm|1.6"
+      }
+    },
+    {
+      "name": "APP_REAL_MIGRATIONS_SUCCEEDED",
+      "result": "PASS",
+      "details": {
+        "observed": "nection pool\n\u001b[2m2026-12-20T14:51:36.346628Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Using Verified connection recycling method (SELECT 1 validation query)\n\u001b[2m2026-12-20T14:51:36.346707Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Applying schema migrations\n\u001b[2m2026-12-20T14:51:36.556960Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Setting up Redis client\n\u001b[2m2026-12-20T14:51:36.572981Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::energy_secure\u001b[0m\u001b[2m:\u001b[0m Redis mutual TLS connected \u001b[3mprotocol\u001b[0m\u001b[2m=\u001b[0mSome(TLSv1_3) \u001b[3mcipher\u001b[0m\u001b[2m=\u001b[0mSome(TLS13_AES_256_GCM_SHA384)\n\u001b[2m2026-12-20T14:51:36.575193Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage\u001b[0m\u001b[2m:\u001b[0m Setting Redis prefix \u001b[3mprefix\u001b[0m\u001b[2m=\u001b[0mei-mqtt-4b732931e628:audit:\nEI_MIGRATIONS_REDIS_READY\n\u001b[2m2026-12-20T14:51:36.575228Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Setting up PostgreSQL connection pool\n\u001b[2m2026-12-20T14:51:36.575238Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::storage::postgres\u001b[0m\u001b[2m:\u001b[0m Using Verified connection recycling method (SELECT 1 validation query)\nEI_POSTGRES_CONNECTOR_PASS 1|TLSv1.3|TLS_AES_256_GCM_SHA384|/CN=probe/O=RealityEngine\n"
+      }
+    },
+    {
+      "name": "APP_SEED_ADMIN_DISABLED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "APP_COMPLETE_MIGRATION_LEDGER_MATCHES_SOURCE",
+      "result": "PASS",
+      "details": {
+        "actual": [
+          "00000000000000",
+          "20220426153628",
+          "20220428071028",
+          "20220511084032",
+          "20220614130020",
+          "20221102090533",
+          "20230103201442",
+          "20230112130153",
+          "20230206135050",
+          "20230213103316",
+          "20230216091535",
+          "20230925105457",
+          "20231019142614",
+          "20231122120700",
+          "20240207083424",
+          "20240326134652",
+          "20240430103242",
+          "20240613122655",
+          "20240916123034",
+          "20241112135745",
+          "20250113152218",
+          "20250121093745",
+          "20250605100843",
+          "20250804085822",
+          "20251001085546",
+          "202511111404590000",
+          "202512101058490000",
+          "202602181001240000",
+          "202605201051510000",
+          "202606150939590000",
+          "202606151411140000"
+        ],
+        "expected": [
+          "00000000000000",
+          "20220426153628",
+          "20220428071028",
+          "20220511084032",
+          "20220614130020",
+          "20221102090533",
+          "20230103201442",
+          "20230112130153",
+          "20230206135050",
+          "20230213103316",
+          "20230216091535",
+          "20230925105457",
+          "20231019142614",
+          "20231122120700",
+          "20240207083424",
+          "20240326134652",
+          "20240430103242",
+          "20240613122655",
+          "20240916123034",
+          "20241112135745",
+          "20250113152218",
+          "20250121093745",
+          "20250605100843",
+          "20250804085822",
+          "20251001085546",
+          "202511111404590000",
+          "202512101058490000",
+          "202602181001240000",
+          "202605201051510000",
+          "202606150939590000",
+          "202606151411140000"
+        ]
+      }
+    }
+  ],
+  "durabilityBoundary": "Acknowledged Redis stream entries and committed PostgreSQL data across SIGKILL/container restart on one hosted filesystem. No power-loss, host-loss, replication or cross-database atomicity claim.",
+  "auditResponseAtomicityQualified": false,
+  "auditDeliveryLimit": "PostgreSQL intent precedes handler invocation; response-header receipt precedes response release. Idempotent Redis audit replay only. Unresolved intents need reconciliation. No business-transaction/audit atomicity, streaming completion or host-loss guarantee.",
+  "outboxHarnessSHA256": "d49e180431ba5bd4cf045ed87789d63a6b314a2e4cac4215ccdb28434adcfd59",
+  "outboxChecks": [
+    {
+      "name": "OUTBOX_SCHEMA_READY",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_BARRIER_BEFORE_INTENT_COMMIT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_NO_RESPONSE_RECEIPT_BEFORE_INTENT_COMMIT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_STATE_SURVIVES_BEFORE_INTENT_COMMIT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_PRECOMMIT_NO_ORPHAN_EVENT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_BARRIER_AFTER_INTENT_COMMIT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_NO_RESPONSE_RECEIPT_AFTER_INTENT_COMMIT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_STATE_SURVIVES_AFTER_INTENT_COMMIT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_PHASE_AFTER_INTENT_COMMIT",
+      "result": "PASS",
+      "details": {
+        "receipt": "14e1bf53-83d3-4833-bfb5-df3867f364a6",
+        "state": "INTENT"
+      }
+    },
+    {
+      "name": "OUTBOX_BARRIER_AFTER_HANDLER_BEFORE_HEADERS",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_NO_RESPONSE_RECEIPT_AFTER_HANDLER_BEFORE_HEADERS",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_STATE_SURVIVES_AFTER_HANDLER_BEFORE_HEADERS",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_PHASE_AFTER_HANDLER_BEFORE_HEADERS",
+      "result": "PASS",
+      "details": {
+        "receipt": "bedeb05f-f583-4fb8-9fa3-983669056756",
+        "state": "INTENT"
+      }
+    },
+    {
+      "name": "OUTBOX_BARRIER_AFTER_HEADERS_COMMIT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_NO_RESPONSE_RECEIPT_AFTER_HEADERS_COMMIT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_STATE_SURVIVES_AFTER_HEADERS_COMMIT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_PHASE_AFTER_HEADERS_COMMIT",
+      "result": "PASS",
+      "details": {
+        "receipt": "118d8d00-9a9b-434c-ac2f-077f94fa2a60",
+        "state": "RESPONSE_HEADERS"
+      }
+    },
+    {
+      "name": "OUTBOX_RESTART_NO_API_REPLAY",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_UNRESOLVED_INTENT_DISCLOSED",
+      "result": "PASS",
+      "details": {
+        "receipt": {
+          "status": 200,
+          "body": {
+            "delivery": "PENDING",
+            "deliveryEvidence": "CONFIRMED_MARK_NOT_CURRENT_REDIS_LIVENESS",
+            "events": [
+              {
+                "phase": "INTENT",
+                "redisStreamID": null,
+                "sequence": 2,
+                "sha256": "e761f23c4cc37c2c5a17ce0cfbf65f8179e46f8d4d986344c5a9f9797ecd852c"
+              }
+            ],
+            "method": "Settings",
+            "operationReplayAuthorized": false,
+            "receipt": "14e1bf53-83d3-4833-bfb5-df3867f364a6",
+            "recordedAtDatabaseClock": "2026-12-20 14:51:41.04261+00",
+            "requiresReconciliation": true,
+            "responseScope": "HEADERS_ONLY",
+            "service": "api.InternalService",
+            "state": "INTENT"
+          }
+        }
+      }
+    },
+    {
+      "name": "OUTBOX_OUTAGE_DURABLE_PENDING_RECEIPT",
+      "result": "PASS",
+      "details": {
+        "receipt": "f874ba8c-ae09-41cf-9496-70b50c66e086"
+      }
+    },
+    {
+      "name": "OUTBOX_LOOKUP_WITH_REDIS_DOWN",
+      "result": "PASS",
+      "details": {
+        "receipt": {
+          "status": 200,
+          "body": {
+            "delivery": "PENDING",
+            "deliveryEvidence": "CONFIRMED_MARK_NOT_CURRENT_REDIS_LIVENESS",
+            "events": [
+              {
+                "phase": "INTENT",
+                "redisStreamID": null,
+                "sequence": 6,
+                "sha256": "bd437e1795c05a75f80df783c0cd127bb2c922d11b33c9ed952d10930fb1dd4d"
+              },
+              {
+                "phase": "RESPONSE_HEADERS",
+                "redisStreamID": null,
+                "sequence": 7,
+                "sha256": "74f3d516998e2d4bde7bbddeede9257d6894736f563d506280c6d0f7b2fae94f"
+              }
+            ],
+            "method": "Settings",
+            "operationReplayAuthorized": false,
+            "receipt": "f874ba8c-ae09-41cf-9496-70b50c66e086",
+            "recordedAtDatabaseClock": "2026-12-20 14:51:45.647315+00",
+            "requiresReconciliation": false,
+            "responseScope": "HEADERS_ONLY",
+            "service": "api.InternalService",
+            "state": "RESPONSE_HEADERS"
+          }
+        }
+      }
+    },
+    {
+      "name": "OUTBOX_RESTART_DURING_OUTAGE",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_OUTAGE_NOT_FALSE_DELIVERY_ACK",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_WRITE_BEFORE_DELIVERY_MARK_BARRIER",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_WRITE_WITHOUT_PG_DELIVERY_MARK",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_RECOVERY_DRAIN",
+      "result": "PASS",
+      "details": {
+        "output": "\u001b[2m2026-12-20T14:51:49.744900Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::energy_secure\u001b[0m\u001b[2m:\u001b[0m Redis mutual TLS connected \u001b[3mprotocol\u001b[0m\u001b[2m=\u001b[0mSome(TLSv1_3) \u001b[3mcipher\u001b[0m\u001b[2m=\u001b[0mSome(TLS13_AES_256_GCM_SHA384)\n\u001b[2m2026-12-20T14:51:49.795754Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::energy_secure\u001b[0m\u001b[2m:\u001b[0m Redis mutual TLS connected \u001b[3mprotocol\u001b[0m\u001b[2m=\u001b[0mSome(TLSv1_3) \u001b[3mcipher\u001b[0m\u001b[2m=\u001b[0mSome(TLS13_AES_256_GCM_SHA384)\n\u001b[2m2026-12-20T14:51:49.845598Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::energy_secure\u001b[0m\u001b[2m:\u001b[0m Redis mutual TLS connected \u001b[3mprotocol\u001b[0m\u001b[2m=\u001b[0mSome(TLSv1_3) \u001b[3mcipher\u001b[0m\u001b[2m=\u001b[0mSome(TLS13_AES_256_GCM_SHA384)\n\u001b[2m2026-12-20T14:51:49.895268Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::energy_secure\u001b[0m\u001b[2m:\u001b[0m Redis mutual TLS connected \u001b[3mprotocol\u001b[0m\u001b[2m=\u001b[0mSome(TLSv1_3) \u001b[3mcipher\u001b[0m\u001b[2m=\u001b[0mSome(TLS13_AES_256_GCM_SHA384)\n\u001b[2m2026-12-20T14:51:49.945308Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::energy_secure\u001b[0m\u001b[2m:\u001b[0m Redis mutual TLS connected \u001b[3mprotocol\u001b[0m\u001b[2m=\u001b[0mSome(TLSv1_3) \u001b[3mcipher\u001b[0m\u001b[2m=\u001b[0mSome(TLS13_AES_256_GCM_SHA384)\n\u001b[2m2026-12-20T14:51:49.995483Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mchirpstack::energy_secure\u001b[0m\u001b[2m:\u001b[0m Redis mutual TLS connected \u001b[3mprotocol\u001b[0m\u001b[2m=\u001b[0mSome(TLSv1_3) \u001b[3mcipher\u001b[0m\u001b[2m=\u001b[0mSome(TLS13_AES_256_GCM_SHA384)\nEI_AUDIT_DRAINED 6\n",
+        "diagnostic": ""
+      }
+    },
+    {
+      "name": "OUTBOX_REPLAY_IDEMPOTENT",
+      "result": "PASS",
+      "details": {
+        "streamIDs": [
+          "2-0",
+          "3-0",
+          "4-0",
+          "5-0",
+          "6-0",
+          "7-0"
+        ],
+        "eventCount": 6
+      }
+    },
+    {
+      "name": "OUTBOX_NO_FABRICATED_OPERATION_OUTCOME",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_ACTUAL_DELIVERY_RECEIPT",
+      "result": "PASS",
+      "details": {
+        "receipt": {
+          "status": 200,
+          "body": {
+            "delivery": "DELIVERED",
+            "deliveryEvidence": "CONFIRMED_MARK_NOT_CURRENT_REDIS_LIVENESS",
+            "events": [
+              {
+                "phase": "INTENT",
+                "redisStreamID": "6-0",
+                "sequence": 6,
+                "sha256": "bd437e1795c05a75f80df783c0cd127bb2c922d11b33c9ed952d10930fb1dd4d"
+              },
+              {
+                "phase": "RESPONSE_HEADERS",
+                "redisStreamID": "7-0",
+                "sequence": 7,
+                "sha256": "74f3d516998e2d4bde7bbddeede9257d6894736f563d506280c6d0f7b2fae94f"
+              }
+            ],
+            "method": "Settings",
+            "operationReplayAuthorized": false,
+            "receipt": "f874ba8c-ae09-41cf-9496-70b50c66e086",
+            "recordedAtDatabaseClock": "2026-12-20 14:51:45.647315+00",
+            "requiresReconciliation": false,
+            "responseScope": "HEADERS_ONLY",
+            "service": "api.InternalService",
+            "state": "RESPONSE_HEADERS"
+          }
+        }
+      }
+    },
+    {
+      "name": "OUTBOX_CONCURRENT_REPLAY_NO_DUPLICATES",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_UNKNOWN_RECEIPT_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_AUTOMATIC_DELIVERY",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_RECOVERY_NEVER_REPLAYS_API",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_AUTOMATIC_OUTAGE_DURABLE_PENDING",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_AUTOMATIC_OUTAGE_RECOVERY_WITHOUT_MANUAL_DRAIN",
+      "result": "PASS",
+      "details": {
+        "receipt": {
+          "status": 200,
+          "body": {
+            "delivery": "DELIVERED",
+            "deliveryEvidence": "CONFIRMED_MARK_NOT_CURRENT_REDIS_LIVENESS",
+            "events": [
+              {
+                "phase": "INTENT",
+                "redisStreamID": "12-0",
+                "sequence": 12,
+                "sha256": "cb3bbcbee653622d25eb80ad32ecd0c52e2b226cc1f07f68d2dc0f6e6b491e3d"
+              },
+              {
+                "phase": "RESPONSE_HEADERS",
+                "redisStreamID": "13-0",
+                "sequence": 13,
+                "sha256": "f6131f6e56dbf2cf48f423676c5a162d4cac1fbdefd9feb2d68a2004ebff9754"
+              }
+            ],
+            "method": "Settings",
+            "operationReplayAuthorized": false,
+            "receipt": "f95206d3-5235-4d80-a3de-831a2c7bc061",
+            "recordedAtDatabaseClock": "2026-12-20 14:51:56.502231+00",
+            "requiresReconciliation": false,
+            "responseScope": "HEADERS_ONLY",
+            "service": "api.InternalService",
+            "state": "RESPONSE_HEADERS"
+          }
+        }
+      }
+    },
+    {
+      "name": "OUTBOX_AUTOMATIC_OUTAGE_NO_API_REPLAY",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OUTBOX_INDEPENDENT_SQL_REDIS_BYTE_RECEIPT_JOIN",
+      "result": "PASS",
+      "details": {
+        "events": 12
+      }
+    }
+  ],
+  "finalRecords": [
+    [
+      "2-0",
+      [
+        "request",
+        "\n\u0013api.InternalService\u0012\bSettings\u001a\u0015\n\u000baudit_phase\u0012\u0006INTENT\u001a5\n\raudit_receipt\u0012$14e1bf53-83d3-4833-bfb5-df3867f364a6",
+        "event",
+        "14e1bf53-83d3-4833-bfb5-df3867f364a6:INTENT",
+        "sha256",
+        "e761f23c4cc37c2c5a17ce0cfbf65f8179e46f8d4d986344c5a9f9797ecd852c"
+      ]
+    ],
+    [
+      "3-0",
+      [
+        "request",
+        "\n\u0013api.InternalService\u0012\bSettings\u001a\u0015\n\u000baudit_phase\u0012\u0006INTENT\u001a5\n\raudit_receipt\u0012$bedeb05f-f583-4fb8-9fa3-983669056756",
+        "event",
+        "bedeb05f-f583-4fb8-9fa3-983669056756:INTENT",
+        "sha256",
+        "f7fcbe31443be468f97e50d191b776d33cd1124eef409b538bde280b03a53317"
+      ]
+    ],
+    [
+      "4-0",
+      [
+        "request",
+        "\n\u0013api.InternalService\u0012\bSettings\u001a\u0015\n\u000baudit_phase\u0012\u0006INTENT\u001a5\n\raudit_receipt\u0012$118d8d00-9a9b-434c-ac2f-077f94fa2a60",
+        "event",
+        "118d8d00-9a9b-434c-ac2f-077f94fa2a60:INTENT",
+        "sha256",
+        "a11de9fe11085810f8bf6b7dbe455515cd9167641682f4447aad3a9a79c271f0"
+      ]
+    ],
+    [
+      "5-0",
+      [
+        "request",
+        "\n\u0013api.InternalService\u0012\bSettings\u001a5\n\raudit_receipt\u0012$118d8d00-9a9b-434c-ac2f-077f94fa2a60\u001a8\n\u000eresponse_scope\u0012&HEADERS_OBSERVED_NOT_STREAM_COMPLETION\u001a\u001f\n\u000baudit_phase\u0012\u0010RESPONSE_HEADERS\u001a!\n\u0012grpc_header_status\u0012\u000bUNSPECIFIED",
+        "event",
+        "118d8d00-9a9b-434c-ac2f-077f94fa2a60:RESPONSE_HEADERS",
+        "sha256",
+        "2485b18f9b8a202f08b6561612df1f047cd0c6c9be45db9d08f890574a122c3e"
+      ]
+    ],
+    [
+      "6-0",
+      [
+        "request",
+        "\n\u0013api.InternalService\u0012\bSettings\u001a5\n\raudit_receipt\u0012$f874ba8c-ae09-41cf-9496-70b50c66e086\u001a\u0015\n\u000baudit_phase\u0012\u0006INTENT",
+        "event",
+        "f874ba8c-ae09-41cf-9496-70b50c66e086:INTENT",
+        "sha256",
+        "bd437e1795c05a75f80df783c0cd127bb2c922d11b33c9ed952d10930fb1dd4d"
+      ]
+    ],
+    [
+      "7-0",
+      [
+        "request",
+        "\n\u0013api.InternalService\u0012\bSettings\u001a5\n\raudit_receipt\u0012$f874ba8c-ae09-41cf-9496-70b50c66e086\u001a\u001f\n\u000baudit_phase\u0012\u0010RESPONSE_HEADERS\u001a!\n\u0012grpc_header_status\u0012\u000bUNSPECIFIED\u001a8\n\u000eresponse_scope\u0012&HEADERS_OBSERVED_NOT_STREAM_COMPLETION",
+        "event",
+        "f874ba8c-ae09-41cf-9496-70b50c66e086:RESPONSE_HEADERS",
+        "sha256",
+        "74f3d516998e2d4bde7bbddeede9257d6894736f563d506280c6d0f7b2fae94f"
+      ]
+    ],
+    [
+      "8-0",
+      [
+        "request",
+        "\n\u0013api.InternalService\u0012\bSettings\u001a5\n\raudit_receipt\u0012$40aa751d-ee4b-420a-ab64-d22d9e2ed0a1\u001a\u0015\n\u000baudit_phase\u0012\u0006INTENT",
+        "event",
+        "40aa751d-ee4b-420a-ab64-d22d9e2ed0a1:INTENT",
+        "sha256",
+        "c09405b792cbafd3edb6424ac63efc65c6b8379fbb20b93ee9a3302926892f01"
+      ]
+    ],
+    [
+      "9-0",
+      [
+        "request",
+        "\n\u0013api.InternalService\u0012\bSettings\u001a\u001f\n\u000baudit_phase\u0012\u0010RESPONSE_HEADERS\u001a!\n\u0012grpc_header_status\u0012\u000bUNSPECIFIED\u001a8\n\u000eresponse_scope\u0012&HEADERS_OBSERVED_NOT_STREAM_COMPLETION\u001a5\n\raudit_receipt\u0012$40aa751d-ee4b-420a-ab64-d22d9e2ed0a1",
+        "event",
+        "40aa751d-ee4b-420a-ab64-d22d9e2ed0a1:RESPONSE_HEADERS",
+        "sha256",
+        "d0567b95abd4e170657239a261d869945ff84b0f23f15ade3c705a80f62f781e"
+      ]
+    ],
+    [
+      "10-0",
+      [
+        "request",
+        "\n\u0013api.InternalService\u0012\bSettings\u001a5\n\raudit_receipt\u0012$3dd99c6e-d3f2-44ae-9b5c-7fa371b1a7a0\u001a\u0015\n\u000baudit_phase\u0012\u0006INTENT",
+        "event",
+        "3dd99c6e-d3f2-44ae-9b5c-7fa371b1a7a0:INTENT",
+        "sha256",
+        "3caead754b33d07d661d665e87703961129e524813242a29079c1c84d7f21aa3"
+      ]
+    ],
+    [
+      "11-0",
+      [
+        "request",
+        "\n\u0013api.InternalService\u0012\bSettings\u001a8\n\u000eresponse_scope\u0012&HEADERS_OBSERVED_NOT_STREAM_COMPLETION\u001a5\n\raudit_receipt\u0012$3dd99c6e-d3f2-44ae-9b5c-7fa371b1a7a0\u001a!\n\u0012grpc_header_status\u0012\u000bUNSPECIFIED\u001a\u001f\n\u000baudit_phase\u0012\u0010RESPONSE_HEADERS",
+        "event",
+        "3dd99c6e-d3f2-44ae-9b5c-7fa371b1a7a0:RESPONSE_HEADERS",
+        "sha256",
+        "b8a83449a9dfb687e194b044dd14380a5fea80bbee77d80bb50a56ceba20857f"
+      ]
+    ],
+    [
+      "12-0",
+      [
+        "request",
+        "\n\u0013api.InternalService\u0012\bSettings\u001a\u0015\n\u000baudit_phase\u0012\u0006INTENT\u001a5\n\raudit_receipt\u0012$f95206d3-5235-4d80-a3de-831a2c7bc061",
+        "event",
+        "f95206d3-5235-4d80-a3de-831a2c7bc061:INTENT",
+        "sha256",
+        "cb3bbcbee653622d25eb80ad32ecd0c52e2b226cc1f07f68d2dc0f6e6b491e3d"
+      ]
+    ],
+    [
+      "13-0",
+      [
+        "request",
+        "\n\u0013api.InternalService\u0012\bSettings\u001a!\n\u0012grpc_header_status\u0012\u000bUNSPECIFIED\u001a5\n\raudit_receipt\u0012$f95206d3-5235-4d80-a3de-831a2c7bc061\u001a\u001f\n\u000baudit_phase\u0012\u0010RESPONSE_HEADERS\u001a8\n\u000eresponse_scope\u0012&HEADERS_OBSERVED_NOT_STREAM_COMPLETION",
+        "event",
+        "f95206d3-5235-4d80-a3de-831a2c7bc061:RESPONSE_HEADERS",
+        "sha256",
+        "f6131f6e56dbf2cf48f423676c5a162d4cac1fbdefd9feb2d68a2004ebff9754"
+      ]
+    ]
+  ],
+  "hostedRun": "https://github.com/jateeter/RealityEngine_CI/actions/runs/50639585465",
+  "executedCommit": "9f8975256b55d047bb1f833e866373c2d0552edc",
+  "upstreamCommit": "fbdd5bf76b67807670a0240b11bffc7034ac09d5",
+  "rustToolchain": "1.94.1",
+  "binarySHA256": "5506f6e7ecb85ebff55997c84be8bf4e01718bd699bc21eeba7b55d5d07bc29c",
+  "cargoLockSHA256": "fc8cbdcbced51edd62445518daff1aa2660740a78c3f0074d2e45008922c4747",
+  "executedSourceSHA256": {
+    "integrations/chirpstack-secure/energy_outbox.rs": "6a83ffffb69ef90b7d9be630dbef1c8d54f2518995d6f29d1ee9a94f8f040cfe",
+    "integrations/chirpstack-secure/energy_outbox_schema.sql": "702b089ae1e6676f51ed5ad8137be65ec1827176760be6854d02cf38e93949f6",
+    "integrations/chirpstack-secure/energy_secure.rs": "e21d5cdbcba116366b2ab7538184841bde4cbd182254f9d2b6ce333c5f408946",
+    "integrations/chirpstack-secure/apply.py": "947fce7a1953c78c2323c6a622fccc254152af469ce3f026a2ecbd4f75cb705e",
+    "scripts/test-energy-chirpstack-outbox.py": "d49e180431ba5bd4cf045ed87789d63a6b314a2e4cac4215ccdb28434adcfd59"
+  },
+  "verifiedPublishedEvents": [
+    {
+      "streamID": "2-0",
+      "event": "14e1bf53-83d3-4833-bfb5-df3867f364a6:INTENT",
+      "sha256": "e761f23c4cc37c2c5a17ce0cfbf65f8179e46f8d4d986344c5a9f9797ecd852c",
+      "protobufHex": "0a136170692e496e7465726e616c53657276696365120853657474696e67731a150a0b61756469745f70686173651206494e54454e541a350a0d61756469745f72656365697074122431346531626635332d383364332d343833332d626662352d646633383637663336346136"
+    },
+    {
+      "streamID": "3-0",
+      "event": "bedeb05f-f583-4fb8-9fa3-983669056756:INTENT",
+      "sha256": "f7fcbe31443be468f97e50d191b776d33cd1124eef409b538bde280b03a53317",
+      "protobufHex": "0a136170692e496e7465726e616c53657276696365120853657474696e67731a150a0b61756469745f70686173651206494e54454e541a350a0d61756469745f72656365697074122462656465623035662d663538332d346662382d396661332d393833363639303536373536"
+    },
+    {
+      "streamID": "4-0",
+      "event": "118d8d00-9a9b-434c-ac2f-077f94fa2a60:INTENT",
+      "sha256": "a11de9fe11085810f8bf6b7dbe455515cd9167641682f4447aad3a9a79c271f0",
+      "protobufHex": "0a136170692e496e7465726e616c53657276696365120853657474696e67731a150a0b61756469745f70686173651206494e54454e541a350a0d61756469745f72656365697074122431313864386430302d396139622d343334632d616332662d303737663934666132613630"
+    },
+    {
+      "streamID": "5-0",
+      "event": "118d8d00-9a9b-434c-ac2f-077f94fa2a60:RESPONSE_HEADERS",
+      "sha256": "2485b18f9b8a202f08b6561612df1f047cd0c6c9be45db9d08f890574a122c3e",
+      "protobufHex": "0a136170692e496e7465726e616c53657276696365120853657474696e67731a350a0d61756469745f72656365697074122431313864386430302d396139622d343334632d616332662d3037376639346661326136301a380a0e726573706f6e73655f73636f70651226484541444552535f4f425345525645445f4e4f545f53545245414d5f434f4d504c4554494f4e1a1f0a0b61756469745f70686173651210524553504f4e53455f484541444552531a210a12677270635f6865616465725f737461747573120b554e535045434946494544"
+    },
+    {
+      "streamID": "6-0",
+      "event": "f874ba8c-ae09-41cf-9496-70b50c66e086:INTENT",
+      "sha256": "bd437e1795c05a75f80df783c0cd127bb2c922d11b33c9ed952d10930fb1dd4d",
+      "protobufHex": "0a136170692e496e7465726e616c53657276696365120853657474696e67731a350a0d61756469745f72656365697074122466383734626138632d616530392d343163662d393439362d3730623530633636653038361a150a0b61756469745f70686173651206494e54454e54"
+    },
+    {
+      "streamID": "7-0",
+      "event": "f874ba8c-ae09-41cf-9496-70b50c66e086:RESPONSE_HEADERS",
+      "sha256": "74f3d516998e2d4bde7bbddeede9257d6894736f563d506280c6d0f7b2fae94f",
+      "protobufHex": "0a136170692e496e7465726e616c53657276696365120853657474696e67731a350a0d61756469745f72656365697074122466383734626138632d616530392d343163662d393439362d3730623530633636653038361a1f0a0b61756469745f70686173651210524553504f4e53455f484541444552531a210a12677270635f6865616465725f737461747573120b554e5350454349464945441a380a0e726573706f6e73655f73636f70651226484541444552535f4f425345525645445f4e4f545f53545245414d5f434f4d504c4554494f4e"
+    },
+    {
+      "streamID": "8-0",
+      "event": "40aa751d-ee4b-420a-ab64-d22d9e2ed0a1:INTENT",
+      "sha256": "c09405b792cbafd3edb6424ac63efc65c6b8379fbb20b93ee9a3302926892f01",
+      "protobufHex": "0a136170692e496e7465726e616c53657276696365120853657474696e67731a350a0d61756469745f72656365697074122434306161373531642d656534622d343230612d616236342d6432326439653265643061311a150a0b61756469745f70686173651206494e54454e54"
+    },
+    {
+      "streamID": "9-0",
+      "event": "40aa751d-ee4b-420a-ab64-d22d9e2ed0a1:RESPONSE_HEADERS",
+      "sha256": "d0567b95abd4e170657239a261d869945ff84b0f23f15ade3c705a80f62f781e",
+      "protobufHex": "0a136170692e496e7465726e616c53657276696365120853657474696e67731a1f0a0b61756469745f70686173651210524553504f4e53455f484541444552531a210a12677270635f6865616465725f737461747573120b554e5350454349464945441a380a0e726573706f6e73655f73636f70651226484541444552535f4f425345525645445f4e4f545f53545245414d5f434f4d504c4554494f4e1a350a0d61756469745f72656365697074122434306161373531642d656534622d343230612d616236342d643232643965326564306131"
+    },
+    {
+      "streamID": "10-0",
+      "event": "3dd99c6e-d3f2-44ae-9b5c-7fa371b1a7a0:INTENT",
+      "sha256": "3caead754b33d07d661d665e87703961129e524813242a29079c1c84d7f21aa3",
+      "protobufHex": "0a136170692e496e7465726e616c53657276696365120853657474696e67731a350a0d61756469745f72656365697074122433646439396336652d643366322d343461652d396235632d3766613337316231613761301a150a0b61756469745f70686173651206494e54454e54"
+    },
+    {
+      "streamID": "11-0",
+      "event": "3dd99c6e-d3f2-44ae-9b5c-7fa371b1a7a0:RESPONSE_HEADERS",
+      "sha256": "b8a83449a9dfb687e194b044dd14380a5fea80bbee77d80bb50a56ceba20857f",
+      "protobufHex": "0a136170692e496e7465726e616c53657276696365120853657474696e67731a380a0e726573706f6e73655f73636f70651226484541444552535f4f425345525645445f4e4f545f53545245414d5f434f4d504c4554494f4e1a350a0d61756469745f72656365697074122433646439396336652d643366322d343461652d396235632d3766613337316231613761301a210a12677270635f6865616465725f737461747573120b554e5350454349464945441a1f0a0b61756469745f70686173651210524553504f4e53455f48454144455253"
+    },
+    {
+      "streamID": "12-0",
+      "event": "f95206d3-5235-4d80-a3de-831a2c7bc061:INTENT",
+      "sha256": "cb3bbcbee653622d25eb80ad32ecd0c52e2b226cc1f07f68d2dc0f6e6b491e3d",
+      "protobufHex": "0a136170692e496e7465726e616c53657276696365120853657474696e67731a150a0b61756469745f70686173651206494e54454e541a350a0d61756469745f72656365697074122466393532303664332d353233352d346438302d613364652d383331613263376263303631"
+    },
+    {
+      "streamID": "13-0",
+      "event": "f95206d3-5235-4d80-a3de-831a2c7bc061:RESPONSE_HEADERS",
+      "sha256": "f6131f6e56dbf2cf48f423676c5a162d4cac1fbdefd9feb2d68a2004ebff9754",
+      "protobufHex": "0a136170692e496e7465726e616c53657276696365120853657474696e67731a210a12677270635f6865616465725f737461747573120b554e5350454349464945441a350a0d61756469745f72656365697074122466393532303664332d353233352d346438302d613364652d3833316132633762633036311a1f0a0b61756469745f70686173651210524553504f4e53455f484541444552531a380a0e726573706f6e73655f73636f70651226484541444552535f4f425345525645445f4e4f545f53545245414d5f434f4d504c4554494f4e"
+    }
+  ],
+  "qualificationScope": "ISOLATED_POSTGRES_INTENT_RESPONSE_HEADER_RECEIPTS_AND_REDIS_AUDIT_DELIVERY_PROCESS_CRASH_OUTAGES",
+  "qualification": {
+    "intentCommittedBeforeHandler": true,
+    "responseHeaderEvidenceCommittedBeforeReceiptRelease": true,
+    "redisOutagePendingReceipt": true,
+    "restartDuringRedisOutage": true,
+    "automaticOutageRecovery": true,
+    "publicationBeforeDeliveryMarkCrash": true,
+    "concurrentDelivery": true,
+    "idempotentAuditDeliveryInTestedScope": true,
+    "unresolvedIntentRemainsUnresolved": true,
+    "apiOperationReplayAuthorized": false,
+    "businessMutationAuditAtomicity": false,
+    "streamCompletion": false,
+    "hostOrPowerLossRecovery": false,
+    "productionSecurityCertification": false
+  },
+  "regressions": {
+    "transport": {
+      "passed": 34
+    },
+    "storageAuditMigrations": {
+      "passed": 53,
+      "migrations": 31
+    },
+    "outboxReceipt": {
+      "passed": 44,
+      "outboxSpecific": 37,
+      "setupAndCleanup": 7
+    },
+    "countingNote": "Overlapping component suites; do not sum as unique integrated acceptance cases. No general domain acceptance pass is granted."
+  },
+  "mosquittoFindings": {
+    "status": "OPEN_UNCHANGED",
+    "standingPackageFindings": 16,
+    "standingHigh": 7
+  },
+  "nextWork": "Bind receipt/intent IDs to governed operation IDs and accountable reconciliation. No business-operation or permission replay is authorized by this receipt path."
+}

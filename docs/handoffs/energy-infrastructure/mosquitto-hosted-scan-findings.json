@@ -1,0 +1,431 @@
+{
+  "kind": "TASK_OWNED_PUBLIC_IMAGE_VULNERABILITY_SCAN_NOT_CERTIFICATION",
+  "result": "COMPLETE",
+  "target": "docker.io/library/eclipse-mosquitto@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4",
+  "scanner": "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36",
+  "error": null,
+  "exitCode": 0,
+  "durationSeconds": 6.513,
+  "findings": [
+    {
+      "id": "CVE-2026-124747",
+      "package": "busybox",
+      "installed": "1.37.0-r31",
+      "fixed": "1.37.0-r35",
+      "severity": "HIGH"
+    },
+    {
+      "id": "CVE-2026-140044",
+      "package": "busybox",
+      "installed": "1.37.0-r31",
+      "fixed": "1.37.0-r32",
+      "severity": "HIGH"
+    },
+    {
+      "id": "CVE-2026-38754",
+      "package": "busybox",
+      "installed": "1.37.0-r31",
+      "fixed": "1.37.0-r33",
+      "severity": "HIGH"
+    },
+    {
+      "id": "CVE-2026-38753",
+      "package": "busybox",
+      "installed": "1.37.0-r31",
+      "fixed": "1.37.0-r34",
+      "severity": "MEDIUM"
+    },
+    {
+      "id": "CVE-2026-38755",
+      "package": "busybox",
+      "installed": "1.37.0-r31",
+      "fixed": "1.37.0-r35",
+      "severity": "MEDIUM"
+    },
+    {
+      "id": "CVE-2025-60876",
+      "package": "busybox",
+      "installed": "1.37.0-r31",
+      "fixed": "1.37.0-r35",
+      "severity": "LOW"
+    },
+    {
+      "id": "CVE-2026-124747",
+      "package": "busybox-binsh",
+      "installed": "1.37.0-r31",
+      "fixed": "1.37.0-r35",
+      "severity": "HIGH"
+    },
+    {
+      "id": "CVE-2026-140044",
+      "package": "busybox-binsh",
+      "installed": "1.37.0-r31",
+      "fixed": "1.37.0-r32",
+      "severity": "HIGH"
+    },
+    {
+      "id": "CVE-2026-38754",
+      "package": "busybox-binsh",
+      "installed": "1.37.0-r31",
+      "fixed": "1.37.0-r33",
+      "severity": "HIGH"
+    },
+    {
+      "id": "CVE-2026-38753",
+      "package": "busybox-binsh",
+      "installed": "1.37.0-r31",
+      "fixed": "1.37.0-r34",
+      "severity": "MEDIUM"
+    },
+    {
+      "id": "CVE-2026-38755",
+      "package": "busybox-binsh",
+      "installed": "1.37.0-r31",
+      "fixed": "1.37.0-r35",
+      "severity": "MEDIUM"
+    },
+    {
+      "id": "CVE-2025-60876",
+      "package": "busybox-binsh",
+      "installed": "1.37.0-r31",
+      "fixed": "1.37.0-r35",
+      "severity": "LOW"
+    },
+    {
+      "id": "CVE-2026-127039",
+      "package": "gnutls",
+      "installed": "3.8.13-r0",
+      "fixed": "3.8.14-r0",
+      "severity": "MEDIUM"
+    },
+    {
+      "id": "CVE-2026-127040",
+      "package": "gnutls",
+      "installed": "3.8.13-r0",
+      "fixed": "3.8.14-r0",
+      "severity": "MEDIUM"
+    },
+    {
+      "id": "CVE-2026-127231",
+      "package": "gnutls",
+      "installed": "3.8.13-r0",
+      "fixed": "3.8.14-r0",
+      "severity": "MEDIUM"
+    },
+    {
+      "id": "CVE-2026-107494",
+      "package": "libcrypto3",
+      "installed": "3.5.9-r0",
+      "fixed": "3.5.10-r0",
+      "severity": "HIGH"
+    },
+    {
+      "id": "CVE-2026-124709",
+      "package": "libcrypto3",
+      "installed": "3.5.9-r0",
+      "fixed": "3.5.9-r2",
+      "severity": "HIGH"
+    },
+    {
+      "id": "CVE-2026-107496",
+      "package": "libcrypto3",
+      "installed": "3.5.9-r0",
+      "fixed": "3.5.9-r1",
+      "severity": "MEDIUM"
+    },
+    {
+      "id": "CVE-2026-121482",
+      "package": "libcrypto3",
+      "installed": "3.5.9-r0",
+      "fixed": "3.5.10-r0",
+      "severity": "MEDIUM"
+    },
+    {
+      "id": "CVE-2026-84786",
+      "package": "libcrypto3",
+      "installed": "3.5.9-r0",
+      "fixed": "3.5.10-r0",
+      "severity": "MEDIUM"
+    },
+    {
+      "id": "CVE-2026-95691",
+      "package": "libcrypto3",
+      "installed": "3.5.9-r0",
+      "fixed": "3.5.9-r1",
+      "severity": "MEDIUM"
+    },
+    {
+      "id": "CVE-2026-95692",
+      "package": "libcrypto3",
+      "installed": "3.5.9-r0",
+      "fixed": "3.5.9-r1",
+      "severity": "MEDIUM"
+    },
+    {
+      "id": "CVE-2026-107493",
+      "package": "libcrypto3",
+      "installed": "3.5.9-r0",
+      "fixed": "3.5.9-r2",
+      "severity": "LOW"
+    },
+    {
+      "id": "CVE-2026-120666",
+      "package": "libcrypto3",
+      "installed": "3.5.9-r0",
+      "fixed": "3.5.10-r0",
+      "severity": "LOW"
+    },
+    {
+      "id": "CVE-2026-84785",
+      "package": "libcrypto3",
+      "installed": "3.5.9-r0",
+      "fixed": "3.5.10-r0",
+      "severity": "LOW"
+    },
+    {
+      "id": "CVE-2026-88822",
+      "package": "libcrypto3",
+      "installed": "3.5.9-r0",
+      "fixed": "3.5.9-r1",
+      "severity": "LOW"
+    },
+    {
+      "id": "CVE-2026-88823",
+      "package": "libcrypto3",
+      "installed": "3.5.9-r0",
+      "fixed": "3.5.9-r1",
+      "severity": "LOW"
+    },
+    {
+      "id": "CVE-2026-107494",
+      "package": "libssl3",
+      "installed": "3.5.9-r0",
+      "fixed": "3.5.10-r0",
+      "severity": "HIGH"
+    },
+    {
+      "id": "CVE-2026-124709",
+      "package": "libssl3",
+      "installed": "3.5.9-r0",
+      "fixed": "3.5.9-r2",
+      "severity": "HIGH"
+    },
+    {
+      "id": "CVE-2026-107496",
+      "package": "libssl3",
+      "installed": "3.5.9-r0",
+      "fixed": "3.5.9-r1",
+      "severity": "MEDIUM"
+    },
+    {
+      "id": "CVE-2026-121482",
+      "package": "libssl3",
+      "installed": "3.5.9-r0",
+      "fixed": "3.5.10-r0",
+      "severity": "MEDIUM"
+    },
+    {
+      "id": "CVE-2026-84786",
+      "package": "libssl3",
+      "installed": "3.5.9-r0",
+      "fixed": "3.5.10-r0",
+      "severity": "MEDIUM"
+    },
+    {
+      "id": "CVE-2026-95691",
+      "package": "libssl3",
+      "installed": "3.5.9-r0",
+      "fixed": "3.5.9-r1",
+      "severity": "MEDIUM"
+    },
+    {
+      "id": "CVE-2026-95692",
+      "package": "libssl3",
+      "installed": "3.5.9-r0",
+      "fixed": "3.5.9-r1",
+      "severity": "MEDIUM"
+    },
+    {
+      "id": "CVE-2026-107493",
+      "package": "libssl3",
+      "installed": "3.5.9-r0",
+      "fixed": "3.5.9-r2",
+      "severity": "LOW"
+    },
+    {
+      "id": "CVE-2026-120666",
+      "package": "libssl3",
+      "installed": "3.5.9-r0",
+      "fixed": "3.5.10-r0",
+      "severity": "LOW"
+    },
+    {
+      "id": "CVE-2026-84785",
+      "package": "libssl3",
+      "installed": "3.5.9-r0",
+      "fixed": "3.5.10-r0",
+      "severity": "LOW"
+    },
+    {
+      "id": "CVE-2026-88822",
+      "package": "libssl3",
+      "installed": "3.5.9-r0",
+      "fixed": "3.5.9-r1",
+      "severity": "LOW"
+    },
+    {
+      "id": "CVE-2026-88823",
+      "package": "libssl3",
+      "installed": "3.5.9-r0",
+      "fixed": "3.5.9-r1",
+      "severity": "LOW"
+    },
+    {
+      "id": "CVE-2026-119373",
+      "package": "sqlite-libs",
+      "installed": "3.53.4-r0",
+      "fixed": "3.54.1-r0",
+      "severity": "HIGH"
+    },
+    {
+      "id": "CVE-2026-119374",
+      "package": "sqlite-libs",
+      "installed": "3.53.4-r0",
+      "fixed": "3.54.1-r0",
+      "severity": "HIGH"
+    },
+    {
+      "id": "CVE-2026-119379",
+      "package": "sqlite-libs",
+      "installed": "3.53.4-r0",
+      "fixed": "3.54.1-r0",
+      "severity": "HIGH"
+    },
+    {
+      "id": "CVE-2026-119586",
+      "package": "sqlite-libs",
+      "installed": "3.53.4-r0",
+      "fixed": "3.54.1-r1",
+      "severity": "HIGH"
+    },
+    {
+      "id": "CVE-2026-119371",
+      "package": "sqlite-libs",
+      "installed": "3.53.4-r0",
+      "fixed": "3.54.1-r0",
+      "severity": "MEDIUM"
+    },
+    {
+      "id": "CVE-2026-119372",
+      "package": "sqlite-libs",
+      "installed": "3.53.4-r0",
+      "fixed": "3.54.1-r0",
+      "severity": "MEDIUM"
+    },
+    {
+      "id": "CVE-2026-119375",
+      "package": "sqlite-libs",
+      "installed": "3.53.4-r0",
+      "fixed": "3.54.1-r0",
+      "severity": "MEDIUM"
+    },
+    {
+      "id": "CVE-2026-119376",
+      "package": "sqlite-libs",
+      "installed": "3.53.4-r0",
+      "fixed": "3.54.1-r0",
+      "severity": "MEDIUM"
+    },
+    {
+      "id": "CVE-2026-119378",
+      "package": "sqlite-libs",
+      "installed": "3.53.4-r0",
+      "fixed": "3.54.1-r0",
+      "severity": "MEDIUM"
+    },
+    {
+      "id": "CVE-2026-119591",
+      "package": "sqlite-libs",
+      "installed": "3.53.4-r0",
+      "fixed": "3.54.1-r0",
+      "severity": "MEDIUM"
+    },
+    {
+      "id": "CVE-2026-119377",
+      "package": "sqlite-libs",
+      "installed": "3.53.4-r0",
+      "fixed": "3.54.1-r0",
+      "severity": "LOW"
+    },
+    {
+      "id": "CVE-2026-124747",
+      "package": "ssl_client",
+      "installed": "1.37.0-r31",
+      "fixed": "1.37.0-r35",
+      "severity": "HIGH"
+    },
+    {
+      "id": "CVE-2026-140044",
+      "package": "ssl_client",
+      "installed": "1.37.0-r31",
+      "fixed": "1.37.0-r32",
+      "severity": "HIGH"
+    },
+    {
+      "id": "CVE-2026-38754",
+      "package": "ssl_client",
+      "installed": "1.37.0-r31",
+      "fixed": "1.37.0-r33",
+      "severity": "HIGH"
+    },
+    {
+      "id": "CVE-2026-38753",
+      "package": "ssl_client",
+      "installed": "1.37.0-r31",
+      "fixed": "1.37.0-r34",
+      "severity": "MEDIUM"
+    },
+    {
+      "id": "CVE-2026-38755",
+      "package": "ssl_client",
+      "installed": "1.37.0-r31",
+      "fixed": "1.37.0-r35",
+      "severity": "MEDIUM"
+    },
+    {
+      "id": "CVE-2025-60876",
+      "package": "ssl_client",
+      "installed": "1.37.0-r31",
+      "fixed": "1.37.0-r35",
+      "severity": "LOW"
+    }
+  ],
+  "reportSHA256": "5cf1805f975cd1f07cf04f545362827b12a58fc52234cc79e7060c53495fc5de",
+  "logSHA256": "debba5bea58e8fe163bcb17f5486460f06a4fc0eeb4f4944be7f191a64f7072a",
+  "ramCacheMode": true,
+  "memoryLimitMiB": 3072,
+  "dockerSocketMounted": false,
+  "hostCredentialsMounted": false,
+  "ignoreUnfixed": false,
+  "freeDiskGiB": 105.68,
+  "sourceSHA256": "828f4f52800dfdfb657c2f9ca15fb9b1355e4e6f3a0c38bc7b0432843bdfa437",
+  "coverageLimit": "OS package inventory only; manually compiled Mosquitto binary is not qualified by this package scan.",
+  "domainAdmission": false,
+  "hostedRun": "https://github.com/jateeter/RealityEngine_CI/actions/runs/50623764377",
+  "scannedCommit": "0a2ad954ae19ae0429d34a5aefab4d85b18da79d",
+  "severityCounts": {
+    "HIGH": 17,
+    "MEDIUM": 25,
+    "LOW": 14
+  },
+  "uniqueVulnerabilityCount": 32,
+  "packageFindingCount": 56,
+  "releaseSecurityClearance": false,
+  "V003Reopened": false,
+  "disposition": "OPEN: replace or rebuild the pinned image with reviewed fixes, rescan, and rerun MQTT component tests. No risk acceptance or automatic image substitution.",
+  "remaining": [
+    "Native PostgreSQL TLS fixture retest",
+    "ChirpStack API and database transport integration design/qualification",
+    "EI04-EI24 integration and acceptance evidence"
+  ]
+}

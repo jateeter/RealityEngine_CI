@@ -1,0 +1,44 @@
+{
+  "kind": "ENERGY_HISTORICAL_EXECUTED_SOURCE_BINDINGS",
+  "version": 1,
+  "interpretation": "Verifies archived execution sources and immutable historical packets; never current runtime reexecution or equivalence.",
+  "packets": {
+    "docs/handoffs/energy-infrastructure/mqtt-v004-component-evidence.json": {
+      "packetSHA256": "3ff6409a9e4cf468b01cd23f57b7485b5668fa59d6386c9cc30afffbabb49b6c",
+      "sources": [
+        {
+          "sourcePathField": "sourceRunner",
+          "sourceDigestField": "sourceSHA256",
+          "sourcePath": "scripts/test-energy-mqtt-tls.py",
+          "sourceSHA256": "58ea503ae040cfa701c634b9a9214d477579723de2b5b18e3fc2557701820fc5",
+          "archivePath": "docs/handoffs/energy-infrastructure/executed-sources/test-energy-mqtt-tls-58ea503ae040cfa701c634b9a9214d477579723de2b5b18e3fc2557701820fc5.py.txt",
+          "gitCommit": "db6807d272d9296164d10a1b4fbf3cb26b3f164c",
+          "gitBlobOID": "3acd950278e21c42ce365fc9ee77a34968d65d3e"
+        }
+      ]
+    },
+    "docs/handoffs/energy-infrastructure/mqtt-v004-chirpstack-evidence.json": {
+      "packetSHA256": "47d3012ac6dd0dcb9d4c18a84efd9391b54a7dc3c18a57e670c63c4ab005d90a",
+      "sources": [
+        {
+          "sourcePathField": "sourceRunner",
+          "sourceDigestField": "sourceSHA256",
+          "sourcePath": "scripts/test-energy-chirpstack-mqtt.py",
+          "sourceSHA256": "046757bdab3705721ac930b71c79c129a259448a0cc2e3d6a84acd115f06a57b",
+          "archivePath": "docs/handoffs/energy-infrastructure/executed-sources/test-energy-chirpstack-mqtt-046757bdab3705721ac930b71c79c129a259448a0cc2e3d6a84acd115f06a57b.py.txt",
+          "gitCommit": "4af54d944f0f3454ce8d02191d673ec5eaf62c2c",
+          "gitBlobOID": "7eca060fcfff85aa465b31d6f315c4a940e99e82"
+        },
+        {
+          "sourcePathField": "baseHarness",
+          "sourceDigestField": "baseHarnessSHA256",
+          "sourcePath": "scripts/test-energy-mqtt-tls.py",
+          "sourceSHA256": "58ea503ae040cfa701c634b9a9214d477579723de2b5b18e3fc2557701820fc5",
+          "archivePath": "docs/handoffs/energy-infrastructure/executed-sources/test-energy-mqtt-tls-58ea503ae040cfa701c634b9a9214d477579723de2b5b18e3fc2557701820fc5.py.txt",
+          "gitCommit": "db6807d272d9296164d10a1b4fbf3cb26b3f164c",
+          "gitBlobOID": "3acd950278e21c42ce365fc9ee77a34968d65d3e"
+        }
+      ]
+    }
+  }
+}

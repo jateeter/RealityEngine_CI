@@ -1,0 +1,47 @@
+name: Energy V0.0.4 operational identity and reconciliation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/energy-operational-reconciliation.yml'
+      - 'scripts/lib/energy_operational_reconciliation.py'
+      - 'scripts/lib/energy_operational_publication.py'
+      - 'scripts/energy-operational-reconciliation.py'
+      - 'scripts/test-energy-operational-reconciliation.py'
+      - 'scripts/tests/test-energy-operational-*.py'
+      - 'integrations/chirpstack-secure/operational-identity-policy.DISABLED.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  operational-reconciliation:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: actions/checkout@v7
+        with:
+          repository: jateeter/RealityEngine_Machines
+          ref: 3225bea86f93de7b06b77cf52604f844c3bdec93
+          path: machines
+      - name: Restore isolated lock-pinned simulator dependencies
+        shell: bash
+        run: npm ci --prefix machines --ignore-scripts --no-audit --no-fund
+      - name: Qualify original-service reconciliation and mutual TLS identity
+        shell: bash
+        run: python3 scripts/test-energy-operational-reconciliation.py --machines "$GITHUB_WORKSPACE/machines" --run-dir "$RUNNER_TEMP/operational-qualification"
+      - name: Retain non-secret qualification evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: energy-operational-reconciliation-${{ github.run_id }}
+          retention-days: 30
+          path: |
+            ${{ runner.temp }}/operational-qualification/summary.json
+            ${{ runner.temp }}/operational-qualification/tests.log
+            ${{ runner.temp }}/operational-qualification/backend-source-lock.json
