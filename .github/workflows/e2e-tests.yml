@@ -575,6 +575,9 @@ jobs:
       - name: Live runtime-trace stage tests (Machines#514)
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-live-trace.sh
+      - name: Pre-contracts live audit reset tests (#564)
+        working-directory: RealityEngine_CI
+        run: bash scripts/tests/test-reset-live-audit-before-contracts.sh
       - name: Lane TLS tests (lane-tls.sh, #732)
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-lane-tls.sh

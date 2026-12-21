@@ -759,6 +759,18 @@ run_machines_offline() {
     if py="$(resolve_python)"; then
         run_suite "Machines validate" "$MACHINES_DIR" npm run validate
         run_suite "Machines validate:strict" "$MACHINES_DIR" npm run validate:strict
+        # On a reused live stack, clear RE/PE audit and localAI invocation
+        # ledgers before running `Machines contracts` (dynamic_validation_test.py)
+        # so prior-run residue cannot contaminate live trace validation (#564).
+        # No-ops cleanly when no live instance registry is reachable.
+        if [ -f "$CI_DIR/scripts/reset-live-audit-before-contracts.py" ]; then
+            local contracts_registry_url; contracts_registry_url="$(registry_url)"
+            if ! "$py" "$CI_DIR/scripts/reset-live-audit-before-contracts.py" \
+                    --registry-url "$contracts_registry_url"; then
+                warn "Machines contracts pre-reset (clearAudit=true) failed against $contracts_registry_url"
+                record FAIL "Machines contracts pre-reset" "clearAudit=true failed on live stack"
+            fi
+        fi
         run_suite "Machines contracts" "$MACHINES_DIR" "$py" -m unittest discover -s tests/contracts -p '*_test.py'
     else
         skip_suite "Machines offline" "no Python >=3.11 found"
