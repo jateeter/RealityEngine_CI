@@ -1,0 +1,145 @@
+name: EI energy V0.0.4 image publication
+on:
+  push:
+    branches: [feat/ei-energy-v004-publish]
+    paths: ['docker/ei-energy/**', '.github/workflows/ei-energy-image.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ei-energy-v004-publication
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.repository == 'jateeter/RealityEngine_CI'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    env:
+      CARGO_INCREMENTAL: '0'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_BUILD_JOBS: '2'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26.15.0'
+      - uses: actions/checkout@v7
+        with:
+          repository: chirpstack/chirpstack
+          ref: fbdd5bf76b67807670a0240b11bffc7034ac09d5
+          submodules: recursive
+          path: upstream
+      - uses: actions/checkout@v7
+        with:
+          repository: jateeter/RealityEngine_Machines
+          ref: 3225bea86f93de7b06b77cf52604f844c3bdec93
+          path: machines
+      - name: Prepare hosted prerequisites and exact patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends protobuf-compiler libprotobuf-dev libclang-dev libpq-dev
+          rustup toolchain install 1.94.1 --profile minimal
+          python3 integrations/chirpstack-secure/apply.py upstream
+          npm ci --prefix machines --ignore-scripts --no-audit --no-fund
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            upstream/target
+          key: energy-chirpstack-native-arm64-${{ github.run_id }}
+          restore-keys: energy-chirpstack-native-arm64-
+      - name: Build and export pinned package
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo +1.94.1 build --locked --manifest-path upstream/Cargo.toml -p chirpstack
+          python3 docker/ei-energy/prepare.py --machines machines --upstream upstream --native upstream/target/debug/chirpstack --node "$(command -v node)" --out "$RUNNER_TEMP/ei-energy-build"
+      - uses: docker/setup-buildx-action@v4
+      - name: Build local image
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker buildx build --platform linux/arm64 --load --build-arg "CI_REVISION=$GITHUB_SHA" -f docker/ei-energy/Dockerfile -t ei-energy:test "$RUNNER_TEMP/ei-energy-build"
+      - name: Run restricted image before publishing
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(docker image inspect ei-energy:test --format '{{.Config.User}}')" = '65532:65532'
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges ei-energy:test info
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 128 --memory 2g --cpus 2 --tmpfs /tmp:rw,noexec,nosuid,size=256m ei-energy:test self-test | tee "$RUNNER_TEMP/local-self-test.txt"
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Push candidate with provenance and SBOM
+        id: push
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker buildx build --platform linux/arm64 --push --provenance=mode=max --sbom=true --build-arg "CI_REVISION=$GITHUB_SHA" -f docker/ei-energy/Dockerfile -t "ghcr.io/jateeter/ei-energy:v0.0.4-build.$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT" --metadata-file "$RUNNER_TEMP/build-metadata.json" "$RUNNER_TEMP/ei-energy-build"
+          echo "digest=$(jq -r '.["containerimage.digest"]' "$RUNNER_TEMP/build-metadata.json")" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ei-energy-build-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/ei-energy-build/payload/manifest.json
+            ${{ runner.temp }}/build-metadata.json
+            ${{ runner.temp }}/local-self-test.txt
+  pull-test-promote:
+    needs: build
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    env:
+      EI_DIGEST: ${{ needs.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Pull and run actual registry digest on fresh runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          ref="ghcr.io/jateeter/ei-energy@$EI_DIGEST"
+          docker pull --platform linux/arm64 "$ref"
+          test "$(docker image inspect "$ref" --format '{{.Config.User}}')" = '65532:65532'
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges "$ref" info > "$RUNNER_TEMP/registry-manifest.json"
+          test "$(jq -r .ciRevision "$RUNNER_TEMP/registry-manifest.json")" = "$GITHUB_SHA"
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 128 --memory 2g --cpus 2 --tmpfs /tmp:rw,noexec,nosuid,size=256m "$ref" self-test | tee "$RUNNER_TEMP/registry-self-test.txt"
+      - name: Promote tested digest without replacing an existing version
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 docker/ei-energy/promote.py --digest "$EI_DIGEST"
+          docker pull --platform linux/arm64 ghcr.io/jateeter/ei-energy:v0.0.4
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges ghcr.io/jateeter/ei-energy:v0.0.4 info > "$RUNNER_TEMP/tag-manifest.json"
+          cmp "$RUNNER_TEMP/registry-manifest.json" "$RUNNER_TEMP/tag-manifest.json"
+          printf '%s\n' "ghcr.io/jateeter/ei-energy@$EI_DIGEST" > "$RUNNER_TEMP/published-ref.txt"
+          cat "$RUNNER_TEMP/published-ref.txt" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ei-energy-registry-qualification-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/registry-manifest.json
+            ${{ runner.temp }}/registry-self-test.txt
+            ${{ runner.temp }}/tag-manifest.json
+            ${{ runner.temp }}/published-ref.txt
