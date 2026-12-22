@@ -42,6 +42,9 @@ licenses.mkdir()
 shutil.copy(a.upstream / 'LICENSE', licenses / 'ChirpStack-LICENSE')
 shutil.copy(a.upstream / 'Cargo.lock', licenses / 'ChirpStack-Cargo.lock')
 shutil.copy(a.node.parent.parent / 'LICENSE', licenses / 'Node-LICENSE')
+atomic = Path('/usr/lib/aarch64-linux-gnu/libatomic.so.1').resolve(strict=True)
+shutil.copy(atomic, a.out / 'libatomic.so.1')
+shutil.copy('/usr/share/doc/libatomic1/copyright', licenses / 'libatomic-copyright')
 shutil.copy(a.native, a.out / 'chirpstack')
 shutil.copy(a.node, a.out / 'node')
 shutil.copy(ci / 'docker/ei-energy/ei-energy.py', a.out / 'ei-energy.py')
@@ -49,6 +52,8 @@ manifest = {'name': 'ei-energy', 'version': '0.0.4', 'platform': 'linux/arm64',
     'ciRevision': revision(ci), 'machinesRevision': MACHINES, 'chirpstackRevision': UPSTREAM,
     'nativeSHA256': hashlib.sha256(a.native.read_bytes()).hexdigest(),
     'nodeVersion': subprocess.check_output([str(a.node), '--version'], text=True).strip(),
+    'libatomicSHA256': hashlib.sha256(atomic.read_bytes()).hexdigest(),
+    'libatomicPackageVersion': subprocess.check_output(['dpkg-query', '-W', '-f', '${Version}', 'libatomic1'], text=True),
     'nodeSHA256': hashlib.sha256(a.node.read_bytes()).hexdigest(),
     'scope': 'PINNED_NOMINAL_WORKFLOW_PROOF_AND_SECURE_INTEGRATION_COMPONENTS',
     'externalServices': ['PostgreSQL', 'Redis', 'MQTT'], 'productionBindingsEnabled': False,

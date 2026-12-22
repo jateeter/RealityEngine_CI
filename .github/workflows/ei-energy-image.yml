@@ -47,6 +47,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 scripts/tests/test-ei-energy-image.py
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends protobuf-compiler libprotobuf-dev libclang-dev libpq-dev
           rustup toolchain install 1.94.1 --profile minimal
@@ -99,6 +100,7 @@ jobs:
           docker buildx build --platform linux/arm64 --push --provenance=mode=max --sbom=true --build-arg "CI_REVISION=$GITHUB_SHA" -f docker/ei-energy/Dockerfile -t "ghcr.io/jateeter/ei-energy:v0.0.4-build.$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT" --metadata-file "$RUNNER_TEMP/build-metadata.json" "$RUNNER_TEMP/ei-energy-build"
           echo "digest=$(jq -r '.["containerimage.digest"]' "$RUNNER_TEMP/build-metadata.json")" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
+        if: always()
         with:
           name: ei-energy-build-${{ github.run_id }}
           path: |

@@ -8,6 +8,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     EI_OPERATIONAL_MACHINES=/opt/ei-energy/machines
 COPY chirpstack /usr/local/bin/chirpstack
 COPY node /usr/local/bin/node
+COPY libatomic.so.1 /usr/lib/aarch64-linux-gnu/libatomic.so.1
 COPY payload/ /opt/ei-energy/
 COPY ei-energy.py /usr/local/bin/ei-energy
 USER 65532:65532

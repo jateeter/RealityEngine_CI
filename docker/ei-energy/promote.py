@@ -7,7 +7,7 @@ import re
 import subprocess
 import urllib.error
 import urllib.request
-import base64
+from pathlib import Path
 
 p = argparse.ArgumentParser()
 p.add_argument('--digest', required=True)
@@ -16,7 +16,7 @@ if not re.fullmatch('sha256:[0-9a-f]{64}', a.digest):
     raise ValueError('Exact registry digest required')
 # Docker credentials have already been installed by login-action. Obtain the
 # scoped registry token without printing it; only a genuine manifest 404 means absent.
-cfg = json.loads(open(os.path.join(os.environ.get('DOCKER_CONFIG', os.path.expanduser('~/.docker')), 'config.json')).read())
+cfg = json.loads((Path(os.environ.get('DOCKER_CONFIG', os.path.expanduser('~/.docker'))) / 'config.json').read_text())
 auth = cfg['auths']['ghcr.io']['auth']
 request = urllib.request.Request('https://ghcr.io/token?service=ghcr.io&scope=repository:jateeter/ei-energy:pull', headers={'Authorization': 'Basic ' + auth})
 with urllib.request.urlopen(request, timeout=30) as response:
@@ -26,6 +26,8 @@ request = urllib.request.Request('https://ghcr.io/v2/jateeter/ei-energy/manifest
 try:
     with urllib.request.urlopen(request, timeout=30) as response:
         existing = response.headers.get('Docker-Content-Digest')
+        if not isinstance(existing, str) or not re.fullmatch('sha256:[0-9a-f]{64}', existing):
+            raise ValueError('Existing registry manifest has no valid digest; refusing mutation')
 except urllib.error.HTTPError as error:
     if error.code != 404:
         raise
