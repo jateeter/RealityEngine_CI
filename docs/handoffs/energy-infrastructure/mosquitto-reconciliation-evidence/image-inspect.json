@@ -1,0 +1,81 @@
+[
+    {
+        "Id": "sha256:cae1fd5469edb7eba955f571d6237000a83d169f70d2f8f32a567b989b213001",
+        "RepoTags": [],
+        "RepoDigests": [],
+        "Parent": "",
+        "Comment": "buildkit.dockerfile.v0",
+        "Created": "2026-12-20T23:16:09.552692942Z",
+        "DockerVersion": "",
+        "Author": "",
+        "Config": {
+            "Hostname": "",
+            "Domainname": "",
+            "User": "mosquitto:mosquitto",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "ExposedPorts": {
+                "1883/tcp": {}
+            },
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "VERSION=2.1.4",
+                "DOWNLOAD_SHA256=ca30b26ccd3041c0e11fc407fe4f2e62bc445e8d8dea94a083cc60c09bd5ea30",
+                "GPG_KEYS=A0D6EEA1DCAE49A635A3B2F0779B22DFB3E717B7"
+            ],
+            "Cmd": [
+                "/usr/sbin/mosquitto",
+                "-c",
+                "/mosquitto/config/mosquitto.conf"
+            ],
+            "Image": "",
+            "Volumes": {
+                "/mosquitto/data": {},
+                "/mosquitto/log": {}
+            },
+            "WorkingDir": "/",
+            "Entrypoint": [
+                "/docker-entrypoint.sh"
+            ],
+            "OnBuild": null,
+            "Labels": {
+                "org.opencontainers.image.authors": "Roger Light <roger@atchoo.org>",
+                "org.opencontainers.image.description": "Eclipse Mosquitto MQTT Broker",
+                "org.opencontainers.image.documentation": "https://mosquitto.org/documentation/",
+                "org.opencontainers.image.licenses": "EPL-2.0 OR BSD-3-Clause",
+                "org.opencontainers.image.source": "https://github.com/eclipse-mosquitto/mosquitto",
+                "org.opencontainers.image.title": "eclipse-mosquitto",
+                "org.opencontainers.image.url": "https://mosquitto.org/",
+                "org.opencontainers.image.version": "2.1.4"
+            }
+        },
+        "Architecture": "arm64",
+        "Os": "linux",
+        "Size": 38735723,
+        "GraphDriver": {
+            "Data": {
+                "LowerDir": "/var/lib/docker/overlay2/b4e76680fb06d6770d9106e3114de5b0a281c66e719d0732a089110e7c3f6d4a/diff:/var/lib/docker/overlay2/838fc2253a456f8e5fe97047f7e66f3f0079fb1a5dd578ef83741d90f1b6e7f8/diff:/var/lib/docker/overlay2/f3255c0c1e29ad960cc683748743c8841da92f54fab6aa568a131888fea06493/diff",
+                "MergedDir": "/var/lib/docker/overlay2/4pq50sd4wkm39gs9mp5s0dzao/merged",
+                "UpperDir": "/var/lib/docker/overlay2/4pq50sd4wkm39gs9mp5s0dzao/diff",
+                "WorkDir": "/var/lib/docker/overlay2/4pq50sd4wkm39gs9mp5s0dzao/work"
+            },
+            "Name": "overlay2"
+        },
+        "RootFS": {
+            "Type": "layers",
+            "Layers": [
+                "sha256:3d971ddbca237031066ab6609a11ae2e9e5b109da24d5c5d94d2e584dd94bd54",
+                "sha256:232089da4d2bc9ba568c25754e8e83fa933e28083f59c9b146aa0c9a3d4e7f9d",
+                "sha256:7f6a4abc84f9fe81e782bc0ed05818dfbfa2a71eca19e03e6406157e84956958",
+                "sha256:d14f44e620ba16002e0e81703f4644267f8cb83af4e9bfd340b285a0bfabcfd0"
+            ]
+        },
+        "Metadata": {
+            "LastTagTime": "0001-01-01T00:00:00Z"
+        }
+    }
+]
