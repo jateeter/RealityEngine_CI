@@ -68,7 +68,8 @@ export RELEASE_TRANSPORT_INVENTORY="$COMPLIANT_INVENTORY"
 # $1=dir $2=status $3=worktreeSha $4=originMainSha [$5=profile] [$6=RepoB worktreeSha]
 make_run() {
   local profile="${5:-local-containerized}" b_sha="${6:-$SHA_B}"
-  mkdir -p "$1/reports"
+  mkdir -p "$1/reports/follower-ts"
+  printf '{"follower":"ts-1","stages":{"trajectory":"agrees"}}\n' > "$1/reports/follower-ts/summary.json"
   cat > "$1/manifest.json" <<EOF
 {
   "runId": "$(basename "$1")",
@@ -323,10 +324,8 @@ refuses "a failed stage report" "report mcp-smoke is failed" \
 refuses "a release without the native lane" "the native lane is missing" \
   --run-dir "$TMP/green" --images "$TMP/images.json" "${HK[@]}" --version release-v9.9.9
 
-# A follower that ran must agree on every stage it ran (#842). Rust and Go are
-# voters since 2026-12-09 (#839), so no follower is required and none exists
-# today; the rust-1/go-1 ids below exercise the gate's generic reading of a
-# follower lane's results, which stays for a future engine follower.
+# TypeScript is required; historical Rust/Go report fixtures below also
+# verify generic follower evidence remains readable. Both now vote (#839).
 add_followers() {  # add_followers <run dir> <rust stages json> <go stages json|-> [rust exit] [go exit]
   local dir="$1"
   : > "$dir/reports/follower-results.tsv"
@@ -375,7 +374,10 @@ refuses "a follower stage nobody compared" "follower rust-1: mqtt-yuma: not-comp
 make_run "$TMP/nf-none" "completed" "$SHA_A" "$SHA_A" local
 gen --run-dir "$TMP/green" --images "$TMP/images.json" "${HK[@]}" --native-run-dir "$TMP/nf-none" \
   --version release-v9.9.9 --out "$TMP/nf-none.json"
-assert_eq "$CODE" "0" "no follower lane is required: rust and go are voters (#839)"
+assert_eq "$CODE" "0" "TypeScript alone satisfies the required follower set (#842)"
+rm "$TMP/nf-none/reports/follower-ts/summary.json"
+refuses "missing TypeScript follower" "follower ts-1: not run" \
+  --run-dir "$TMP/green" --images "$TMP/images.json" "${HK[@]}" --native-run-dir "$TMP/nf-none" --version release-v9.9.9
 
 echo "every voter must have run (5-of-5, #839)"
 RUN_ENGINE_SPEC="cpp:1,lsp:1,scala:1,rust:1" make_run "$TMP/v-nogo" "completed" "$SHA_A" "$SHA_A" local
