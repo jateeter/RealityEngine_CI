@@ -49,7 +49,17 @@ print("  ok   live on-change traffic passes with varying delivery counts")
 bad_map = dict(reports)
 bad_map["scala-1"] = mk_report(count=4, accepted=3, mapped=3, pushed=2)
 res = mod.evaluate(bad_map)
-assert res["status"] == "failed" and any("mapping count disagreement" in d for d in res["disagreements"]), res
+assert res["status"] == "failed", res
+# #1143 records registry-fallback numeric decisions instead of the legacy
+# disagreement string. Check that decision and the actual rejected counts;
+# keep the legacy check for a source checkout predating that contract.
+comparison = res.get("numericComparisons", {}).get("acceptedMappings")
+if comparison is not None:
+    assert comparison["source"] == "registry" and comparison["passed"] is False, res
+    assert res["instances"]["scala-1"]["enableAcceptedCount"] == 3, res
+    assert res["instances"]["scala-1"]["mappingCount"] == 4, res
+else:
+    assert any("mapping count disagreement" in d for d in res["disagreements"]), res
 print("  ok   mapping count disagreement fails")
 
 # 3. On-change push invariant violation (pushesTriggered > messagesMapped) fails.
