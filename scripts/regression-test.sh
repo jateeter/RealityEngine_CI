@@ -405,8 +405,8 @@ OPENCLAW_HEALTH_URL="$LANE_SCHEME://localhost:18789"
 # profiles. CONTAINERIZED: the engines, Manager, localAI and OpenClaw come from
 # the release images, not from native builds.
 # A follower is built and measured with the run but never votes (R3,
-# docs/RUST_VALIDATION_WORKFLOW.md). The followers are Rust and Go (owner,
-# 2026-11-22), and the lane that holds them against the voters runs beside
+# docs/QUORUM_CONTRACT.md). Rust and Go are voters (#839). Manager's
+# TypeScript PE is the sole follower; this standalone runtime lane runs beside
 # native engines only. FOLLOWERS is the parsed list; FOLLOWER stays the
 # comma-separated form the provenance gate takes.
 FOLLOWERS=()

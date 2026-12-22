@@ -27,8 +27,8 @@ This module reads both and says what blocks.
 (2) A release needs every follower to have agreed on every stage it ran. A
     stage nobody compared is not evidence of agreement.
 
-The TypeScript PE is not read here. It is bound to Manager, and its deviations
-are decided case by case by the owner (2026-11-22), never blocked automatically.
+The TypeScript PE (ts-1), bound to Manager, is the sole required follower.
+Its stage verdicts use the same report format as other follower evidence.
 
 No network and no lane TLS: this reads files only, so release-manifest.py and
 regression-report.py can import it.
@@ -51,11 +51,8 @@ DIFFERS = "differs"
 UNSUPPORTED = "unsupported"
 NOT_COMPARED = "not-compared"
 
-# The followers a release must carry (#842). Rust and Go were (owner,
-# 2026-11-22) until they became voters (owner, 2026-12-09, #839); a release
-# now requires them as voters (release-manifest.py voter_problems), and no
-# follower. A follower that runs is still held strictly.
-RELEASE_FOLLOWERS: tuple[str, ...] = ()
+# Rust and Go are voters (#839); Manager's TypeScript PE alone follows.
+RELEASE_FOLLOWERS: tuple[str, ...] = ("ts-1",)
 
 LANE_EXITS = {0: "agrees", 1: "differs, a stale build, or would not start", 3: "unavailable"}
 
