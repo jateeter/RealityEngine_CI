@@ -1,0 +1,106 @@
+{
+  "kind": "EI_ENERGY_V004_COMPONENT_PUBLICATION",
+  "tag": "ghcr.io/jateeter/ei-energy:v0.0.4",
+  "digest": "sha256:930b549b9a464459436f05d80473beea453e7dcf75535b1676bf0716a52b0ea3",
+  "platform": "linux/arm64",
+  "workflow": "https://github.com/jateeter/RealityEngine_CI/actions/runs/50938509428",
+  "sourcePR": "https://github.com/jateeter/RealityEngine_CI/pull/1146",
+  "packageManifest": {
+    "name": "ei-energy",
+    "version": "0.0.4",
+    "platform": "linux/arm64",
+    "ciRevision": "8cee966625c551c6a26e544fef36eba4d661062b",
+    "machinesRevision": "3225bea86f93de7b06b77cf52604f844c3bdec93",
+    "chirpstackRevision": "fbdd5bf76b67807670a0240b11bffc7034ac09d5",
+    "nativeSHA256": "7c28079342476fd15569070b7a6a2a26779b22163c053048892776e15cecd401",
+    "nodeVersion": "v26.15.0",
+    "libatomicSHA256": "624af9adba159d28a04ea01331ccd26f73971c536585d1ecedca3c16872c9903",
+    "libatomicPackageVersion": "14.2.0-4ubuntu2~24.04.2",
+    "nodeSHA256": "0a641ff36b2298049753e28ff4b53a89d94d2047eff914307920861278f21ce3",
+    "scope": "PINNED_NOMINAL_WORKFLOW_PROOF_AND_SECURE_INTEGRATION_COMPONENTS",
+    "externalServices": [
+      "PostgreSQL",
+      "Redis",
+      "MQTT"
+    ],
+    "productionBindingsEnabled": false,
+    "v003": "CLOSED_UNCHANGED",
+    "otherMosquittoFindings": "OPEN",
+    "physicalEquipmentQualified": false,
+    "domainAdmissionGranted": false
+  },
+  "buildSelfTest": {
+    "kind": "EI_ENERGY_IMAGE_SELF_TEST",
+    "scope": "NOMINAL_SIMULATION_ONLY",
+    "testsRun": 17,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": true,
+    "productionQualified": false
+  },
+  "freshRunnerRegistrySelfTest": {
+    "kind": "EI_ENERGY_IMAGE_SELF_TEST",
+    "scope": "NOMINAL_SIMULATION_ONLY",
+    "testsRun": 17,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": true,
+    "productionQualified": false
+  },
+  "local2CpuSelfTest": {
+    "kind": "EI_ENERGY_IMAGE_SELF_TEST",
+    "scope": "NOMINAL_SIMULATION_ONLY",
+    "testsRun": 17,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "passed": false,
+    "productionQualified": false
+  },
+  "local2CpuElapsedSeconds": 282.102,
+  "local2CpuFailure": "post-commit crash subcase: Review capture or proposal expired before commit; no rule changed",
+  "local4CpuSelfTest": {
+    "kind": "EI_ENERGY_IMAGE_SELF_TEST",
+    "scope": "NOMINAL_SIMULATION_ONLY",
+    "testsRun": 17,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": true,
+    "productionQualified": false
+  },
+  "local4CpuElapsedSeconds": 87.093,
+  "anonymousPullCheck": {
+    "anonymousPullAllowed": true,
+    "digest": "sha256:930b549b9a464459436f05d80473beea453e7dcf75535b1676bf0716a52b0ea3"
+  },
+  "attestationPredicates": [
+    "https://spdx.dev/Document",
+    "https://slsa.dev/provenance/v1"
+  ],
+  "v003": "CLOSED_UNCHANGED",
+  "otherMosquittoFindings": "OPEN",
+  "sourceReview": "SEPARATE_PENDING",
+  "rawEvidenceSHA256": {
+    "anonymous-pull-check.json": "4b429d376a8305cf291ad11bda69fe886dc188f69680d79c85632281cf5dcc5a",
+    "build/build-metadata.json": "17a005e4538100d7e56f8970e2e5bc98cb4c37a9889cb366b7ae04104a3220b9",
+    "build/ei-energy-build/payload/manifest.json": "bcd75415a12d64bedc1efa39fa8ec6f9dadd0e5d17371309667d3955d71116c7",
+    "build/local-self-test.txt": "40197d291edb0373d0bd26fce4f72cc342e037d3b32eace9d40c42334b6baa9f",
+    "local-4cpu-self-test.stderr": "35aef741e661b9a611dcdb038dadbeb65ac746db5b4fc0ed16508d9797b90000",
+    "local-4cpu-self-test.txt": "40197d291edb0373d0bd26fce4f72cc342e037d3b32eace9d40c42334b6baa9f",
+    "local-image.txt": "ed0e1d40ae1231bd28c60f13d3397b0d8da034e4e41147e70d363057e2c22572",
+    "local-manifest.json": "082bffad94ec206192078c17cba6b14a967b4333e544e5ab7402cc00e9636a27",
+    "local-self-test.stderr": "4bf3ecfe03442c6abb52eb08065ba1ec3f063df4475fbe3aecd98d3e05c14d22",
+    "local-self-test.txt": "49d8f2f3a8a8518e02c418d0cd60b3374043d43104f319a0a98a1a7522332f93",
+    "local-tag-pull.txt": "3fdb1c7bd0769c950d1824361b13b71858623fc789cabca351a82935bef0b402",
+    "registry/attestations.json": "e1e071c9724353bddde6c3567707a084f63e1d610a136579e4f662895a75dc8c",
+    "registry/index.json": "930b549b9a464459436f05d80473beea453e7dcf75535b1676bf0716a52b0ea3",
+    "registry/published-ref.txt": "3297531b2372297ffe98fbb749d15097cf8343297ce8d4ad9a30ddf209e48d32",
+    "registry/registry-manifest.json": "082bffad94ec206192078c17cba6b14a967b4333e544e5ab7402cc00e9636a27",
+    "registry/registry-self-test.txt": "40197d291edb0373d0bd26fce4f72cc342e037d3b32eace9d40c42334b6baa9f",
+    "registry/tag-manifest.json": "082bffad94ec206192078c17cba6b14a967b4333e544e5ab7402cc00e9636a27",
+    "workflow.log": "9fbf0754e6984204631fc4b1d8e9376827312fd739f495d743c753e294662487"
+  }
+}
