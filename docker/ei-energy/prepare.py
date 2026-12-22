@@ -48,6 +48,7 @@ shutil.copy(ci / 'docker/ei-energy/ei-energy.py', a.out / 'ei-energy.py')
 manifest = {'name': 'ei-energy', 'version': '0.0.4', 'platform': 'linux/arm64',
     'ciRevision': revision(ci), 'machinesRevision': MACHINES, 'chirpstackRevision': UPSTREAM,
     'nativeSHA256': hashlib.sha256(a.native.read_bytes()).hexdigest(),
+    'nodeVersion': subprocess.check_output([str(a.node), '--version'], text=True).strip(),
     'nodeSHA256': hashlib.sha256(a.node.read_bytes()).hexdigest(),
     'scope': 'PINNED_NOMINAL_WORKFLOW_PROOF_AND_SECURE_INTEGRATION_COMPONENTS',
     'externalServices': ['PostgreSQL', 'Redis', 'MQTT'], 'productionBindingsEnabled': False,

@@ -22,6 +22,8 @@ def main():
             '--machines', os.environ['EI_OPERATIONAL_MACHINES'], *args])
     if command == 'self-test' and not args:
         # Fresh TEST_ONLY local state and ephemeral test keys; never production credentials.
+        if (os.getuid(), os.getgid()) != (65532, 65532):
+            raise ValueError('Qualified non-root runtime identity required')
         subprocess.run(['node', '--version'], check=True)
         subprocess.run(['chirpstack', '--help'], check=True, stdout=sys.stderr)
         suite = unittest.TestSuite()
