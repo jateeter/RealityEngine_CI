@@ -7,6 +7,7 @@ on:
       - '.github/workflows/energy-image-scan.yml'
       - 'scripts/test-energy-image-scan.py'
       - 'scripts/test-energy-mqtt-tls.py'
+      - 'scripts/tests/test-energy-mqtt-fixture.py'
       - 'docker/energy-mosquitto/**'
   workflow_dispatch:
 
@@ -31,6 +32,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 scripts/tests/test-energy-mqtt-fixture.py
           test "$(uname -m)" = aarch64
           python3 -c 'import shutil; assert shutil.disk_usage(".").free >= 4.25*2**30'
           docker pull --platform linux/arm64 docker.io/library/eclipse-mosquitto@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4
@@ -71,6 +73,18 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/test-energy-image-scan.py --run-dir "$RUNNER_TEMP/energy-image-scan" --ram-db-cache --image "$ENERGY_MQTT_IMAGE"
+      - name: Refuse BusyBox findings in the exact candidate scan
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          summary=json.loads((Path(os.environ['RUNNER_TEMP'])/'energy-image-scan/summary.json').read_text())
+          assert summary['result']=='COMPLETE' and summary['target']==os.environ['ENERGY_MQTT_IMAGE']
+          busybox=[f for f in summary['findings'] if f['package'] in ('busybox','busybox-binsh','ssl_client')]
+          assert not busybox, 'BusyBox candidate remains unqualified: '+json.dumps(busybox)
+          print('EXACT_CANDIDATE_BUSYBOX_SCAN_CLEAR; other findings retain separate dispositions')
+          PY
       - name: MQTT TLS component regression
         shell: bash
         run: python3 scripts/test-energy-mqtt-tls.py --run-dir "$RUNNER_TEMP/energy-mqtt-patched" --machines "$GITHUB_WORKSPACE/machines"

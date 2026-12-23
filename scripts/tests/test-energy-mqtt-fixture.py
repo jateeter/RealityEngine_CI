@@ -13,6 +13,34 @@ module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 
 
 class GuardTests(unittest.TestCase):
+    def test_fixed_busybox_family_and_newer_numeric_versions(self):
+        inventory='busybox-1.37.0-r35\nbusybox-binsh-1.37.0-r35\nssl_client-1.37.0-r35\n'
+        self.assertEqual(set(module.fixed_busybox_packages(inventory).values()), {'1.37.0-r35'})
+        self.assertEqual(set(module.fixed_busybox_packages(inventory.replace('1.37.0-r35','1.38.0-r0')).values()), {'1.38.0-r0'})
+
+    def test_old_missing_duplicate_and_unsupported_busybox_packages_refused(self):
+        good='busybox-1.37.0-r35\nbusybox-binsh-1.37.0-r35\nssl_client-1.37.0-r35\n'
+        for bad in (good.replace('ssl_client-1.37.0-r35','ssl_client-1.37.0-r34'),
+                    good.replace('busybox-binsh-1.37.0-r35\n',''),good+'busybox-1.37.0-r35\n',
+                    good.replace('busybox-1.37.0-r35','busybox-1.37.0_rc1-r35')):
+            with self.subTest(inventory=bad), self.assertRaises(ValueError): module.fixed_busybox_packages(bad)
+
+    def test_no_image_selection_has_no_upstream_fallback(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(module,'IMAGE',None), patch.object(module,'run') as run:
+            with self.assertRaisesRegex(ValueError,'no upstream fallback'): module.Fixture(Path(temp),Path(temp)).setup()
+            run.assert_not_called()
+
+    def test_old_package_image_refused_before_pki_or_broker_start(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as temp, patch.object(module,'IMAGE','sha256:'+'a'*64):
+            f=module.Fixture(Path(temp),Path(temp))
+            def command(name,args,**kwargs):
+                self.assertIn(name,('probe-image-inspect','image-inspect','installed-package-inventory'))
+                return subprocess.CompletedProcess(args,0,'busybox-1.37.0-r31\n','')
+            with patch.object(f,'command',side_effect=command), patch.object(f,'pki') as pki:
+                with self.assertRaisesRegex(ValueError,'Unpatched BusyBox'): f.setup()
+                pki.assert_not_called()
+
     def test_reused_evidence_is_refused_before_any_docker_or_write(self):
         with tempfile.TemporaryDirectory() as temp:
             directory=Path(temp);summary=directory/'summary.json';summary.write_text('preserved')
