@@ -18,12 +18,26 @@ import time
 import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
-IMAGE = 'docker.io/library/eclipse-mosquitto@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4'
-IMAGE = os.environ.get('ENERGY_MQTT_IMAGE', IMAGE)
-if not re.fullmatch(r'(?:[^\s]+@)?sha256:[0-9a-f]{64}', IMAGE):
+IMAGE = os.environ.get('ENERGY_MQTT_IMAGE')
+if IMAGE is not None and not re.fullmatch(r'(?:[^\s]+@)?sha256:[0-9a-f]{64}', IMAGE):
     raise ValueError('Content-addressed MQTT image required')
 PROBE_IMAGE = 'alpine/openssl@sha256:5a8034c63380257ea9aa9b7e3f34a0c3a454103cadc1ac5f401a11ead041736c'
 LABEL = 'org.realityengine.energy-mqtt-test'
+
+
+def fixed_busybox_packages(inventory):
+    """Bounded floor for the recorded numeric BusyBox versions, not a CVE scan."""
+    versions = {}
+    for package in ('busybox', 'busybox-binsh', 'ssl_client'):
+        matches = [line[len(package)+1:] for line in inventory.splitlines()
+                   if re.fullmatch(re.escape(package) + r'-\d+\.\d+\.\d+-r\d+', line)]
+        if len(matches) != 1:
+            raise ValueError('Exact installed BusyBox family package required: ' + package)
+        numeric = tuple(map(int, re.fullmatch(r'(\d+)\.(\d+)\.(\d+)-r(\d+)', matches[0]).groups()))
+        if numeric < (1, 37, 0, 35):
+            raise ValueError('Unpatched BusyBox family package refused: ' + package)
+        versions[package] = matches[0]
+    return versions
 
 
 def run(args, *, timeout=30, check=True, env=None, input=None, encoding="utf-8"):
@@ -112,6 +126,8 @@ class Fixture:
 
     def setup(self):
         # Reproduction must not reuse credentials, epochs or prior result files.
+        if IMAGE is None:
+            raise ValueError('Explicit ENERGY_MQTT_IMAGE content-addressed replacement required; no upstream fallback')
         self.directory.mkdir(parents=True, exist_ok=True)
         self.directory.chmod(0o700)
         if (self.directory/'pki').exists() or (self.directory/'summary.json').exists():
@@ -119,6 +135,11 @@ class Fixture:
         shutil.copyfile(Path(__file__), self.directory/'executed-runner.py')
         self.command('probe-image-inspect', ['docker','image','inspect',PROBE_IMAGE])
         self.command('image-inspect', ['docker','image','inspect',IMAGE])
+        inventory = self.command('installed-package-inventory', ['docker','run','--rm','--pull=never',
+            '--network','none','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges',
+            '--user',self.uid,'--entrypoint','/bin/sh',IMAGE,'-c','apk info -v | sort'])
+        versions = fixed_busybox_packages(inventory.stdout)
+        self.check('BUSYBOX_FIXED_PACKAGE_FLOOR', True, versions)
         self.command('version', ['docker','run','--rm','--pull=never','--network','none','--read-only',
                                 '--cap-drop','ALL','--user',self.uid,IMAGE,'mosquitto','-h'])
         self.pki('init')
