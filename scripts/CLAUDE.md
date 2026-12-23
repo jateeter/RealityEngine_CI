@@ -39,7 +39,12 @@ computes over the booted corpus (`MachineRegistry`, `--machines-repo` and
 registry annotates only and never decides. For a measure it holds no value
 for, the line says so. Using it today: reset-contract (machine count, with
 the registry), the corpus loop, frame-starter's counters, sandbox's affected
-machines, and MQTT parity. A booted universe holds
+machines, MQTT parity, kline-boundaries' per-runtime counts (all instances at
+once, before the pairwise record diff), the CES recorder's resident machines
+and stimulus counts, and `regression-report.py`'s per-instance measures (stated
+in the summary, with the registry reset-contract recorded for `machines`).
+localAssetStorageStack's `chain-voters.js` applies the same rule to the chain's
+numeric outcome fields. A booted universe holds
 localAI's runtime-registered topology machines as well, so on agreement its
 count can exceed the registry's (48 against 46 on cold1134).
 
