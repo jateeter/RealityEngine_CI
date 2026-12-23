@@ -38,3 +38,19 @@ production image or live deployment is replaced by this change.
 Old-image retirement/deployment inventory, immutable broker publication, binary/
 production security qualification and broader Mosquitto integration remain OPEN.
 V0.0.3/CI #1087 remains CLOSED. All work remains **release-v0.0.4**.
+
+## Observed qualification
+
+[Hosted ARM64 run 51217567132](https://github.com/jateeter/RealityEngine_CI/actions/runs/51217567132)
+passed at source `f4a679a18dcd07524bef695dc0367e3b1db5fa48`. Exact candidate image ID
+`sha256:6dc89c0e15f32b976f4786ae00175c58b5b52d85fccee974cb73b68528e6a803`
+contained all three BusyBox-family packages at 1.37.0-r35. The completed
+exact-candidate scan reported zero package vulnerabilities. Actual MQTT **29/29**
+and synthetic ChirpStack **18/18** checks passed on that same image, including
+`BUSYBOX_FIXED_PACKAGE_FLOOR` and non-root identity.
+
+The [qualification record](busybox-active-path-qualification.json) retains exact
+source/image/scanner/report identities, observed versions, test counts and hashes
+of original evidence. Raw downloaded logs/reports remain in
+`.ei-task-runs/mosquitto-busybox-evidence`. This does not change the earlier
+reconciliation candidate or assert old-image retirement/production rollout.
