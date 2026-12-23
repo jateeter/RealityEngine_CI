@@ -58,8 +58,11 @@ jobs:
         run: |
           set -euo pipefail
           docker buildx build --platform linux/arm64 --push --provenance=mode=max --sbom=true --build-arg "CI_REVISION=$GITHUB_SHA" -f docker/energy-mosquitto/Dockerfile -t "ghcr.io/jateeter/ei-mosquitto:v0.0.4-build.$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT" --metadata-file "$RUNNER_TEMP/broker-metadata.json" .
-          test "$(jq -r '.["containerimage.config.digest"]' "$RUNNER_TEMP/broker-metadata.json")" = "$(cat "$RUNNER_TEMP/local-image-id.txt")"
-          echo "digest=$(jq -r '.["containerimage.digest"]' "$RUNNER_TEMP/broker-metadata.json")" >> "$GITHUB_OUTPUT"
+          digest=$(jq -r '.["containerimage.digest"]' "$RUNNER_TEMP/broker-metadata.json")
+          ref="ghcr.io/jateeter/ei-mosquitto@$digest"
+          docker pull --platform linux/arm64 "$ref"
+          test "$(docker image inspect "$ref" --format '{{.Id}}')" = "$(cat "$RUNNER_TEMP/local-image-id.txt")"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
