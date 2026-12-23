@@ -8,13 +8,15 @@ import json
 from pathlib import Path
 import sqlite3
 import ssl
+from re_tls_server import ensure_profile, server_context
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    for name in ('database', 'cert', 'key', 'ca', 'port-file'):
+    for name in ('database', 'cert', 'key', 'ca', 'crl', 'port-file'):
         p.add_argument('--'+name, required=True, type=Path)
     a = p.parse_args()
+    ensure_profile(__file__, str(a.cert))
     with sqlite3.connect(a.database) as db:
         db.execute('PRAGMA synchronous=FULL')
         db.execute('CREATE TABLE IF NOT EXISTS sources(id TEXT PRIMARY KEY, body TEXT NOT NULL)')
@@ -78,11 +80,7 @@ def main():
         do_POST = call
         do_PATCH = call
 
-    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-    context.minimum_version = context.maximum_version = ssl.TLSVersion.TLSv1_3
-    context.load_cert_chain(a.cert, a.key)
-    context.load_verify_locations(a.ca)
-    context.verify_mode = ssl.CERT_REQUIRED
+    context = server_context(str(a.cert), str(a.key), str(a.ca), str(a.crl))
     server = HTTPServer(('127.0.0.1', 0), Handler)
     server.socket = context.wrap_socket(server.socket, server_side=True)
     a.port_file.write_text(str(server.server_port))

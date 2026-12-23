@@ -5146,15 +5146,15 @@
       ],
       "owner": "RealityEngine_CI",
       "issue": "RealityEngine_CI#1092",
-      "status": "tls",
+      "status": "compliant",
       "mtls": true,
-      "note": "TEST_ONLY loopback ephemeral service. Existing PEClient pins server leaf and verifies hostname/CA with TLS1.3; server requires a fixture-CA client certificate. Functional mTLS is observed. Full cipher/group/signature/revocation profile qualification is not established, so status is tls rather than compliant. Native PE/production deployment and source lifetime expiration are separate OPEN gates. No actuation endpoints.",
+      "note": "TEST_ONLY synthetic Source API, not a native PE. Source server, receiver worker and harness apply the existing re_tls_server transport profile through task-local OpenSSL config before contexts initialize. Both peers require fixture-CA certificates and check CRLs; PEClient verifies hostname and server leaf pin. Actual allowed suite/group/API probes and refused TLS1.2/AES128/P521/plaintext/missing/wrong/revoked identity probes passed. Preferred hybrid is configured when the linked OpenSSL supports it; otherwise profile fallback groups apply. Native PE, Source lifetime/TTL and production deployment remain OPEN.",
       "probe": {
         "native": {
           "profileId": "re-transport-2026.11",
-          "at": "2026-12-23T06:15:27.543234+00:00",
-          "run": "mqtt-receiver-reconciliation-local",
-          "verdict": "unverified",
+          "at": "2026-12-23T16:29:32.061904+00:00",
+          "run": "mqtt-receiver-profile-run-05",
+          "verdict": "compliant",
           "mtls": true,
           "scope": "ISOLATED_SYNTHETIC_SOURCE_API_NOT_NATIVE_PE",
           "endpoints": [
@@ -5162,9 +5162,28 @@
               "path": "/api/sources",
               "version": "TLSv1.3",
               "cipher": "TLS_AES_256_GCM_SHA384",
-              "mtls": "server CERT_REQUIRED and client certificate; CA/hostname/leaf-pin verified"
+              "allowedSuites": [
+                "TLS_AES_256_GCM_SHA384",
+                "TLS_CHACHA20_POLY1305_SHA256"
+              ],
+              "groups": [
+                "X25519",
+                "secp384r1"
+              ],
+              "preferredGroupObservedLocally": "X25519MLKEM768",
+              "tls12": "refused",
+              "nonProfileSuite": "refused",
+              "nonProfileGroup": "refused",
+              "plaintext": "refused",
+              "noClientCertificate": "refused",
+              "wrongClientCA": "refused",
+              "revokedClient": "refused",
+              "wrongHostname": "refused",
+              "wrongLeafPin": "refused",
+              "mtls": "CRL-checked client certificate plus verified CA/hostname/pinned server identity"
             }
-          ]
+          ],
+          "evidence": "docs/handoffs/energy-infrastructure/MQTT_SOURCE_TRANSPORT_CORRECTION.md"
         }
       }
     }

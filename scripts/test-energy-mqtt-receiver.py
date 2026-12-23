@@ -8,16 +8,20 @@ import copy
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import shutil
+import socket
 import ssl
 import subprocess
 import sys
 import time
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'scripts/lib'))
 from bacnet_source_client import PEClient
+from re_tls_server import ensure_profile
 BASE_PATH = ROOT/'scripts/test-energy-mqtt-tls.py'
 spec = importlib.util.spec_from_file_location('mqtt_inbox_base', BASE_PATH)
 base = importlib.util.module_from_spec(spec)
@@ -50,7 +54,8 @@ class Fixture(base.Fixture):
             '--database', str(self.directory/'source.sqlite'),
             '--cert', str(self.directory/'identities/mqtt-broker/cert.pem'),
             '--key', str(self.directory/'identities/mqtt-broker/key.pem'),
-            '--ca', str(self.directory/'pki/ca/ca.crt'), '--port-file', str(port_file)]
+            '--ca', str(self.directory/'pki/ca/ca.crt'),
+            '--crl', str(self.directory/'pki/ca/ca.crl'), '--port-file', str(port_file)]
         self.source_child = subprocess.Popen(args, stdout=self.source_log, stderr=self.source_log)
         deadline = time.monotonic()+10
         while not port_file.exists():
@@ -60,6 +65,8 @@ class Fixture(base.Fixture):
         context = ssl.create_default_context(cafile=str(self.directory/'pki/ca/ca.crt'))
         context.minimum_version = context.maximum_version = ssl.TLSVersion.TLSv1_3
         context.load_cert_chain(self.directory/'identities/consumer/cert.pem', self.directory/'identities/consumer/key.pem')
+        context.load_verify_locations(cafile=str(self.directory/'pki/ca/ca.crl'))
+        context.verify_flags |= ssl.VERIFY_CRL_CHECK_LEAF
         der = ssl.PEM_cert_to_DER_cert((self.directory/'identities/mqtt-broker/cert.pem').read_text())
         self.peer_sha = hashlib.sha256(der).hexdigest()
         self.pe = PEClient('https://127.0.0.1:'+port_file.read_text(), context, self.peer_sha)
@@ -68,6 +75,7 @@ class Fixture(base.Fixture):
         spec = {'url': self.pe.url.geturl(), 'peerSHA256': self.peer_sha,
             'machines': str(self.machines), 'manifest': self.manifest, 'owner': self.ident,
             'store': str(self.directory/'receiver'), 'ca': str(self.directory/'pki/ca/ca.crt'),
+            'crl': str(self.directory/'pki/ca/ca.crl'),
             'cert': str(self.directory/'identities/consumer/cert.pem'), 'key': str(self.directory/'identities/consumer/key.pem')}
         self.spec_file.write_text(json.dumps(spec));self.spec_file.chmod(0o600)
 
@@ -114,7 +122,60 @@ class Fixture(base.Fixture):
         self.check(name+'_WIRE_EXACT', row == payload and not retained)
         return {'topic': self.topic, 'payload': row}
 
+    def source_transport_checks(self):
+        # Probes deliberately use an unrestricted *offer*, while retaining CA
+        # and hostname checks, so a forbidden offer tests the server's policy.
+        environment = dict(os.environ, OPENSSL_CONF=os.devnull)
+        def probe(name, extra=(), role='consumer', certificate=True, hostname='localhost'):
+            args = ['openssl', 's_client', '-connect', f'127.0.0.1:{self.pe.url.port}',
+                '-servername', 'localhost', '-verify_return_error', '-verify_hostname', hostname,
+                '-CAfile', str(self.directory/'pki/ca/ca.crt'), '-brief', '-ign_eof', '-ignore_unexpected_eof']
+            if certificate:
+                args += ['-cert', str(self.directory/f'identities/{role}/cert.pem'),
+                    '-key', str(self.directory/f'identities/{role}/key.pem')]
+            # Wait through server-side client-auth verification, not merely the
+            # client's TLS1.3 Finished. An authenticated API response is required.
+            result = self.command(name, args+list(extra),
+                input='GET /api/sources HTTP/1.0\r\nHost: localhost\r\n\r\n',
+                check=False, env=environment, timeout=10)
+            return result, result.stdout+result.stderr
+        for name, extra, expected in [
+                ('source-profile-aes256', ['-tls1_3','-ciphersuites','TLS_AES_256_GCM_SHA384'], 'TLS_AES_256_GCM_SHA384'),
+                ('source-profile-chacha', ['-tls1_3','-ciphersuites','TLS_CHACHA20_POLY1305_SHA256'], 'TLS_CHACHA20_POLY1305_SHA256'),
+                ('source-profile-x25519', ['-tls1_3','-groups','X25519'], 'X25519'),
+                ('source-profile-p384', ['-tls1_3','-groups','P-384'], 'secp384r1')]:
+            result, transcript = probe(name, extra)
+            self.check(name+'_ACCEPTED', result.returncode==0 and '200 OK' in result.stdout and 'TLSv1.3' in transcript
+                and 'Verification: OK' in transcript and expected.lower() in transcript.lower())
+        for name, extra, role, certificate, diagnostic in [
+                ('source-tls12', ['-tls1_2'], 'consumer', True, 'protocol version'),
+                ('source-aes128', ['-tls1_3','-ciphersuites','TLS_AES_128_GCM_SHA256'], 'consumer', True, 'alert'),
+                ('source-group-p521', ['-tls1_3','-groups','P-521'], 'consumer', True, 'alert'),
+                ('source-no-client', ['-tls1_3'], 'consumer', False, 'certificate required'),
+                ('source-wrong-ca', ['-tls1_3'], 'wrong-ca', True, 'alert'),
+                ('source-revoked-client', ['-tls1_3'], 'revoked', True, 'certificate revoked')]:
+            result, transcript = probe(name, extra, role=role, certificate=certificate)
+            self.check(name+'_REFUSED', result.returncode!=0 and diagnostic in transcript.lower())
+        result, transcript = probe('source-wrong-hostname', ['-tls1_3'], hostname='wrong.invalid')
+        self.check('SOURCE_WRONG_HOSTNAME_REFUSED', result.returncode!=0 and 'hostname mismatch' in transcript.lower())
+        try:
+            PEClient(self.pe.url.geturl(), self.pe.context, 'b'*64)('GET', '/api/sources')
+        except ValueError as exc:
+            refused = 'certificate identity differs' in str(exc)
+        else:
+            refused = False
+        self.check('SOURCE_WRONG_LEAF_PIN_REFUSED', refused)
+        reply = b''
+        with socket.create_connection(('127.0.0.1', self.pe.url.port), timeout=2) as client:
+            try:
+                client.sendall(b'GET /api/sources HTTP/1.0\r\n\r\n')
+                reply = client.recv(256)
+            except ConnectionResetError:
+                pass
+        self.check('SOURCE_PLAINTEXT_REFUSED', not reply.startswith(b'HTTP/'))
+
     def tests(self):
+        self.source_transport_checks()
         self.worker('enroll', 'init')
         self.check('SOURCE_API_ACTUAL_TLS13', self.pe.tls['version']=='TLSv1.3')
         first = self.wire('initial', 1)
@@ -176,6 +237,12 @@ def main():
     binding = json.loads((ROOT/'config/energy-mosquitto-image.json').read_text())
     if base.IMAGE != binding['image']:
         parser.error('Exact qualified ENERGY_MQTT_IMAGE required')
+    # Configure OpenSSL before any TLS contexts are constructed. The inherited
+    # task-process environment also constrains both child Source/receiver roles.
+    if os.environ.get('RE_TLS_SERVER_CONF') != '1':
+        profile_dir = tempfile.mkdtemp(prefix='mqtt-receiver-profile-', dir=args.run_dir.parent)
+        os.environ['RE_TLS_SERVER_CONF_DIR'] = profile_dir
+        ensure_profile(__file__, str(Path(profile_dir)/'fixture-cert.pem'))
     fixture = Fixture(args.run_dir, args.machines)
     error = None
     try:

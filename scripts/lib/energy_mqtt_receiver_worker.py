@@ -9,6 +9,7 @@ import sys
 import time
 from bacnet_source_client import PEClient
 from energy_mqtt_receiver import DurableReceiver
+from re_tls_server import ensure_profile
 
 
 def main():
@@ -17,11 +18,14 @@ def main():
     parser.add_argument('--request', required=True, type=Path)
     args = parser.parse_args()
     s, request = json.loads(args.spec.read_text()), json.loads(args.request.read_text())
+    ensure_profile(__file__, s['cert'])
     sys.path.insert(0, str(Path(s['machines'])/'scripts/energy_v004'))
     from mqtt_telemetry import TelemetryReceiver
     context = ssl.create_default_context(cafile=s['ca'])
     context.minimum_version = context.maximum_version = ssl.TLSVersion.TLSv1_3
     context.load_cert_chain(s['cert'], s['key'])
+    context.load_verify_locations(cafile=s['crl'])
+    context.verify_flags |= ssl.VERIFY_CRL_CHECK_LEAF
     pe = PEClient(s['url'], context, s['peerSHA256'])
     receiver = None
     try:

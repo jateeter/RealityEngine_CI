@@ -1,3 +1,5 @@
+Later correction: [Source transport profile qualification and unchanged release-gate verification](MQTT_SOURCE_TRANSPORT_CORRECTION.md). The new 70-check run supersedes only the earlier Source-link transport qualification limit below. Original 57-check evidence and packet remain unchanged; native PE/TTL/production limits still apply.
+
 # V0.0.4 durable MQTT receiver and Source restart reconciliation
 
 The connector now persists replay watermarks, observation intents, delivery/readback receipts and reconciliation receipts. It passed **57/57 live component checks**, **13 regression tests** and **3 resource guards**. [Portable result](mqtt-receiver-reconciliation.json) and [final process transcript](mqtt-receiver-reconciliation-evidence/summary.json).

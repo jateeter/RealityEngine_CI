@@ -1,0 +1,2 @@
+Scripts Unit Tests	UNKNOWN STEP	2026-12-23T16:20:46.3578211Z   FAIL release gate: transport-inventory: release gate FAILS: 1 link(s) not compliant (with mTLS between services)
+Scripts Unit Tests	UNKNOWN STEP	2026-12-23T16:20:46.3578793Z   energy-test-only-mqtt-receiver-source: tls (owner RealityEngine_CI, RealityEngine_CI#1092)
