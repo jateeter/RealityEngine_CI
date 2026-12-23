@@ -1,0 +1,134 @@
+name: Energy V0.0.4 Mosquitto broker publication
+on:
+  push:
+    branches: [feat/mosquitto-v004-publish]
+    paths:
+      - '.github/workflows/energy-mosquitto-publish.yml'
+      - 'docker/energy-mosquitto/**'
+      - 'docker/ei-energy/promote.py'
+      - 'scripts/qualify-mosquitto-candidate.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ei-mosquitto-v004-publish
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.publish.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: actions/checkout@v7
+        with:
+          repository: jateeter/RealityEngine_Machines
+          ref: 3225bea86f93de7b06b77cf52604f844c3bdec93
+          path: machines
+      - uses: docker/setup-buildx-action@v4
+      - name: Test guards and pull approved fixtures
+        run: |
+          set -euo pipefail
+          python3 scripts/tests/test-ei-energy-image.py
+          python3 scripts/tests/test-energy-mqtt-fixture.py
+          docker pull --platform linux/arm64 ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+          docker pull --platform linux/arm64 alpine/openssl@sha256:5a8034c63380257ea9aa9b7e3f34a0c3a454103cadc1ac5f401a11ead041736c
+      - name: Build and qualify exact broker
+        run: |
+          set -euo pipefail
+          docker buildx build --platform linux/arm64 --load --provenance=false --build-arg "CI_REVISION=$GITHUB_SHA" -f docker/energy-mosquitto/Dockerfile -t ei-mosquitto:test .
+          docker image inspect ei-mosquitto:test --format '{{.Id}}' > "$RUNNER_TEMP/local-image-id.txt"
+          ENERGY_MQTT_IMAGE=$(cat "$RUNNER_TEMP/local-image-id.txt")
+          export ENERGY_MQTT_IMAGE
+          python3 scripts/qualify-mosquitto-candidate.py --out "$RUNNER_TEMP/broker-build" --machines "$GITHUB_WORKSPACE/machines"
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish candidate with SBOM and provenance
+        id: publish
+        run: |
+          set -euo pipefail
+          docker buildx build --platform linux/arm64 --push --provenance=mode=max --sbom=true --build-arg "CI_REVISION=$GITHUB_SHA" -f docker/energy-mosquitto/Dockerfile -t "ghcr.io/jateeter/ei-mosquitto:v0.0.4-build.$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT" --metadata-file "$RUNNER_TEMP/broker-metadata.json" .
+          digest=$(jq -r '.["containerimage.digest"]' "$RUNNER_TEMP/broker-metadata.json")
+          ref="ghcr.io/jateeter/ei-mosquitto@$digest"
+          docker pull --platform linux/arm64 "$ref"
+          test "$(docker image inspect "$ref" --format '{{.Id}}')" = "$(cat "$RUNNER_TEMP/local-image-id.txt")"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mosquitto-build-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/broker-metadata.json
+            ${{ runner.temp }}/local-image-id.txt
+            ${{ runner.temp }}/broker-build/qualification.json
+            ${{ runner.temp }}/broker-build/apk-inventory.txt
+            ${{ runner.temp }}/broker-build/scan/summary.json
+            ${{ runner.temp }}/broker-build/scan/output/scan.json
+            ${{ runner.temp }}/broker-build/scan/scanner.log
+            ${{ runner.temp }}/broker-build/mqtt/summary.json
+            ${{ runner.temp }}/broker-build/chirpstack/summary.json
+  pull-qualify-promote:
+    needs: build
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    env:
+      BROKER_DIGEST: ${{ needs.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: actions/checkout@v7
+        with:
+          repository: jateeter/RealityEngine_Machines
+          ref: 3225bea86f93de7b06b77cf52604f844c3bdec93
+          path: machines
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Pull and qualify actual registry image on fresh runner
+        run: |
+          set -euo pipefail
+          export ENERGY_MQTT_IMAGE="ghcr.io/jateeter/ei-mosquitto@$BROKER_DIGEST"
+          docker pull --platform linux/arm64 "$ENERGY_MQTT_IMAGE"
+          docker pull --platform linux/arm64 ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+          docker pull --platform linux/arm64 alpine/openssl@sha256:5a8034c63380257ea9aa9b7e3f34a0c3a454103cadc1ac5f401a11ead041736c
+          python3 scripts/qualify-mosquitto-candidate.py --out "$RUNNER_TEMP/broker-registry" --machines "$GITHUB_WORKSPACE/machines"
+          test "$(jq -r .sourceRevision "$RUNNER_TEMP/broker-registry/qualification.json")" = "$GITHUB_SHA"
+      - name: Assign write-once version to tested registry digest
+        run: |
+          set -euo pipefail
+          python3 docker/ei-energy/promote.py --image ghcr.io/jateeter/ei-mosquitto --digest "$BROKER_DIGEST"
+          docker pull --platform linux/arm64 ghcr.io/jateeter/ei-mosquitto:v0.0.4
+          test "$(docker image inspect ghcr.io/jateeter/ei-mosquitto:v0.0.4 --format '{{.Id}}')" = "$(jq -r .imageID "$RUNNER_TEMP/broker-registry/qualification.json")"
+          printf '%s\n' "ghcr.io/jateeter/ei-mosquitto@$BROKER_DIGEST" > "$RUNNER_TEMP/broker-published-ref.txt"
+          cat "$RUNNER_TEMP/broker-published-ref.txt" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mosquitto-registry-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/broker-published-ref.txt
+            ${{ runner.temp }}/broker-registry/qualification.json
+            ${{ runner.temp }}/broker-registry/apk-inventory.txt
+            ${{ runner.temp }}/broker-registry/scan/summary.json
+            ${{ runner.temp }}/broker-registry/scan/output/scan.json
+            ${{ runner.temp }}/broker-registry/scan/scanner.log
+            ${{ runner.temp }}/broker-registry/mqtt/summary.json
+            ${{ runner.temp }}/broker-registry/chirpstack/summary.json

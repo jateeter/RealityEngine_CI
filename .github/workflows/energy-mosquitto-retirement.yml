@@ -1,0 +1,30 @@
+name: Energy V0.0.4 Mosquitto retirement guards
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/energy-mosquitto-retirement.yml'
+      - 'scripts/inventory-mosquitto-retirement.py'
+      - 'scripts/tests/test-mosquitto-retirement.py'
+      - 'scripts/test-energy-image-scan.py'
+      - 'config/energy-mosquitto-image.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  retirement-guards:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Check bounded inventory and refusal of unverified retirement
+        run: python3 scripts/tests/test-mosquitto-retirement.py
+      - name: Check explicit-image scan and resource guards
+        run: python3 scripts/tests/test-energy-runtime-guards.py
+      - name: Check separate write-once publication namespaces
+        run: python3 scripts/tests/test-ei-energy-image.py
+      - name: Check immutable replacement binding
+        run: python3 scripts/inventory-mosquitto-retirement.py --print-image

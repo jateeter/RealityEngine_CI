@@ -1,0 +1,7 @@
+{
+  "taskOwnedPullPid": 33560,
+  "signal": "SIGINT",
+  "reason": "Local Docker API reads timed out; host free space fell to 146 MiB. No shared Docker restart or foreign deletion attempted.",
+  "hostedQualification": "PASSED_BEFORE_AND_AFTER_REGISTRY_PULL",
+  "localPullVerified": false
+}
