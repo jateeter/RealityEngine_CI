@@ -45,12 +45,14 @@ res = mod.evaluate(reports, live_status=live_status, live_sources=live_sources)
 assert res["status"] == "passed", res
 print("  ok   live on-change traffic passes with varying delivery counts")
 
-# 2. Mapping count disagreement fails. Since #1139 the comparison reports the
-#    instance and its count against the declared mapping count.
+# 2. Mapping count disagreement fails. Under #1139 step 2 the line carries every
+#    instance's accepted count, with the declared counts as annotation only.
 bad_map = dict(reports)
 bad_map["scala-1"] = mk_report(count=4, accepted=3, mapped=3, pushed=2)
 res = mod.evaluate(bad_map)
-assert res["status"] == "failed" and any("scala-1: accepted 3 mapping(s), expected 4" in d for d in res["disagreements"]), res
+assert res["status"] == "failed" and any(
+    "accepted MQTT mappings: instances disagree" in d and "scala-1=3" in d and "declared mappings:" in d
+    for d in res["disagreements"]), res
 print("  ok   mapping count disagreement fails")
 
 # 3. On-change push invariant violation (pushesTriggered > messagesMapped) fails.
