@@ -41,6 +41,31 @@ class RetirementTests(unittest.TestCase):
         foreign={'imageReference':'redis:7','imageID':'sha256:'+'a'*64,'status':'running','processNames':['redis-server']}
         self.assertEqual(m.container_kind(foreign,{'imageID':'sha256:'+'b'*64}), 'NOT_IDENTIFIED_AS_MOSQUITTO')
 
+    def test_containerd_index_identity_is_qualified_only_when_exactly_pinned(self):
+        approved={'imageID':'sha256:'+'b'*64,'image':'ghcr.io/jateeter/ei-mosquitto@sha256:'+'c'*64}
+        container={'imageReference':approved['image'],'imageID':'sha256:'+'c'*64,
+            'status':'running','processNames':['mosquitto']}
+        self.assertEqual(m.container_kind(container,approved),'QUALIFIED_IMAGE')
+        container['imageID']='sha256:'+'d'*64
+        self.assertEqual(m.container_kind(container,approved),'UNQUALIFIED_RUNNING_BROKER')
+
+    def test_docker_pid_column_preserves_renamed_broker_detection(self):
+        def read(args,**kwargs):
+            if args[1:3]==['context','ls']: out='desktop-linux\n'
+            elif 'ps' in args: out='container-id\n'
+            elif 'inspect' in args:
+                out=json.dumps({'id':'container-id','name':'renamed','imageReference':'private:old',
+                    'imageID':'sha256:'+'a'*64,'status':'running'})
+            else:
+                self.assertEqual(args[-2:],['-eo','pid,comm'])
+                out='PID COMMAND\n123 /usr/sbin/mosquitto\n'
+            return subprocess.CompletedProcess(args,0,out,'')
+        with patch.object(m,'call',side_effect=read):
+            result=m.deployments({'imageID':'sha256:'+'b'*64})
+        self.assertEqual(result[0]['status'],'READ_COMPLETE')
+        self.assertEqual(result[0]['containers'][0]['processNames'],['/usr/sbin/mosquitto'])
+        self.assertEqual(result[0]['containers'][0]['classification'],'UNQUALIFIED_RUNNING_BROKER')
+
     def test_deferred_docker_inventory_never_reports_runtime_retirement_clear(self):
         good={'status':'QUALIFIED_PUBLISHED','version':'v0.0.4','image':'ghcr.io/jateeter/ei-mosquitto@sha256:'+'a'*64,'imageID':'sha256:'+'b'*64}
         with tempfile.TemporaryDirectory() as temp:

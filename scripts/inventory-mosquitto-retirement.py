@@ -82,7 +82,10 @@ def container_kind(container, approved):
     server = any(Path(line.strip()).name == 'mosquitto' for line in container.get('processNames',[]))
     named = 'mosquitto' in container['imageReference'].lower()
     if not (server or named): return 'NOT_IDENTIFIED_AS_MOSQUITTO'
-    if container['imageID'] == approved['imageID']: return 'QUALIFIED_IMAGE'
+    # Classic Docker reports the config digest; its containerd image store can
+    # report the qualified OCI index digest instead. Both are pinned together.
+    approved_ids = {approved['imageID'], approved.get('image','').partition('@')[2]}
+    if container['imageID'] in approved_ids: return 'QUALIFIED_IMAGE'
     return 'UNQUALIFIED_RUNNING_BROKER' if container['status']=='running' else 'OLD_OR_UNQUALIFIED_STOPPED_IMAGE_PRESERVED'
 
 def deployments(approved):
@@ -110,10 +113,13 @@ def deployments(approved):
                 item = json.loads(inspected.stdout)
                 item['processNames'] = []
                 if item['status']=='running':
-                    top = call(['docker','--context',context,'top',ident,'-eo','comm'])
+                    # Docker needs the PID column to associate ps rows with the
+                    # container; requesting only comm fails on Docker Desktop.
+                    top = call(['docker','--context',context,'top',ident,'-eo','pid,comm'])
                     if top.returncode:
                         record['status']='PROCESS_INSPECTION_INCOMPLETE'
-                    else:item['processNames']=top.stdout.splitlines()[1:]
+                    else:item['processNames']=[line.split(None,1)[1].strip()
+                        for line in top.stdout.splitlines()[1:] if len(line.split(None,1))==2]
                 item['classification']=container_kind(item,approved)
                 record['containers'].append(item)
         except (subprocess.TimeoutExpired,json.JSONDecodeError) as error:

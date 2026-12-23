@@ -1,0 +1,73 @@
+{
+  "kind": "V004_LOCAL_MOSQUITTO_PULL_RUN_AND_RETIREMENT_SUCCESSOR",
+  "capturedAt": "2026-12-23T05:05:33.231096+00:00",
+  "supersedesCurrentLocalBlockerOnly": "mosquitto-publication-retirement.json#runtimeRetirement",
+  "image": "ghcr.io/jateeter/ei-mosquitto@sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f",
+  "localPullRun": "PASS",
+  "mqttChecks": 30,
+  "syntheticChirpstackChecks": 19,
+  "guardTests": {
+    "retirement": 8,
+    "publication": 6,
+    "runtime": 3
+  },
+  "observedLocalRetirement": "CLOSED_VERIFIED_NO_ACTIVE_OBSOLETE_BROKER_IN_ENUMERATED_SCOPES",
+  "dockerContexts": [
+    {
+      "context": "default",
+      "status": "READ_COMPLETE",
+      "containerCount": 16
+    },
+    {
+      "context": "desktop-linux",
+      "status": "READ_COMPLETE",
+      "containerCount": 16
+    }
+  ],
+  "uniqueContainers": 16,
+  "contextsShareSameDaemon": true,
+  "preExistingContainerIdsPreserved": true,
+  "nativeBrokerProcesses": 0,
+  "commonBrokerListeners": 0,
+  "activeOldSourceReferences": 0,
+  "unreviewedOtherImageReferences": 0,
+  "sourceReferenceStatus": "PR_BRANCH_PENDING_NON_AUTHOR_REVIEW_AND_MERGE",
+  "remoteOrUnregisteredFleetRetirement": "OPEN_UNVERIFIED",
+  "deploymentReplacementsRequired": 0,
+  "imagesDeleted": 0,
+  "sharedServicesModifiedByVerification": false,
+  "fixtureCleanup": "OWNED_CONTAINERS_AND_NETWORKS_ABSENT",
+  "newPackageScan": "NOT_RUN_LOCAL; retain exact-image hosted scan as historical evidence, not a fresh vulnerability assessment",
+  "remainingOpen": [
+    "Remote/unregistered fleet ownership and deployment inventory",
+    "Compiled broker and production identity/configuration/persistence qualification",
+    "Broader RealityEngine/BACnet/LoRaWAN integration"
+  ],
+  "historicalSHA256VerifiedUnchanged": {
+    "mosquitto-hosted-scan-findings.json": "bdc01b9750e7e2b41613b0c49c2ce64b0872fc5d5bd9959816d66b2aa4d1fa84",
+    "mosquitto-patched-review.json": "957ee2a9ef8a8f718b71d032e08f42a9bb423a37a213be8d54d85f44b529cfcc",
+    "mosquitto-ds0002-resolution.json": "3fa312ba4d4905e9666e8c5c2329a3c6bce9c8bd5938ef9909425ea926e7d38e",
+    "mosquitto-finding-dispositions.json": "8575fe8075211bcc98b6ec8d56c4f30d928711d647b7bcd485d4195536a018a9",
+    "busybox-active-path-qualification.json": "25d75bc71be4680698e31030a328d2fda092863625b5b03cdd38b5fa87d1794e",
+    "sqlite-active-path-qualification.json": "b31caac39ba019219d89d7bef04d5649b00fac62488ed7a02549b35ca7f780b9"
+  },
+  "sourceBaseCommit": "53e4fa1383540f64adc197142757973fcf9c493b",
+  "evidenceFilesSHA256": {
+    "chirpstack-summary.json": "0ee4dba5e3c2ddb4599558b147129c370dd12930ef32967aff2810e97cc01d06",
+    "executed-scripts_inventory-mosquitto-retirement.py.txt": "939c00d064065a3a2d84d381429526e38ec0f0309b199ad8ebd899fb9020dbd2",
+    "executed-scripts_test-energy-chirpstack-mqtt.py.txt": "046757bdab3705721ac930b71c79c129a259448a0cc2e3d6a84acd115f06a57b",
+    "executed-scripts_test-energy-mqtt-tls.py.txt": "5837fbc40a717ad555911030f27629f023b28f921b05e896e45e44932cff9c4f",
+    "executed-verify-local-image.py.txt": "ada6c71b48890f917ef060b14be5e95a848340cf8884e6a0752180b4da3f1e8f",
+    "mqtt-summary.json": "973b3ae09ed4f444bc5733d5ce095abf990a3e15887c35883c64663323298680",
+    "public-arm64-manifest.json": "803cf0d96b23bb77eb8bd93570c0a08d22aaaca52edb32fbc9a1fa08bc26d092",
+    "public-image-config.json": "6028f095374021c7be69a2c2129789119a9af0341d381d0eb538fcdc2e7a4fcb",
+    "public-index.json": "9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f",
+    "pull-run.json": "3ec96dc2de557ff81ccd36bf5ca28d9ba51f3302422d839c51d197906b3e03f4",
+    "retirement-after.json": "ec7311d7bb57f0c03cbc475942b77af502640425e3ddf067fd942f8efcdbfa1c",
+    "retirement-before.json": "650d6108602ecd1a339789aada3e852c13615a2d46c305257f04668b9ca7f9be",
+    "retirement-final.json": "63a2e394801bb9d39d62b03b73bd6f4b3df48381d2aac70de0ef231bdac2d442"
+  },
+  "v003": "CLOSED_UNCHANGED",
+  "milestone": "release-v0.0.4",
+  "domainAdmission": false
+}

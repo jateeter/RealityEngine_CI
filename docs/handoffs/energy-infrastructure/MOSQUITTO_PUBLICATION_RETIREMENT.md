@@ -1,3 +1,5 @@
+Current local successor: [local pull/run and bounded retirement verified](MOSQUITTO_LOCAL_RESUME.md). This later evidence resolves the local Docker-read blocker below; off-host/unregistered retirement remains OPEN. The original packet and earlier failure snapshots are preserved. V0.0.3 remains CLOSED; all work is V0.0.4.
+
 # V0.0.4 broker publication and bounded old-image retirement
 
 Published ARM64 broker: **`ghcr.io/jateeter/ei-mosquitto:v0.0.4`**.
