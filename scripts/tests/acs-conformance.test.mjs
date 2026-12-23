@@ -439,10 +439,13 @@ test('Manager compiled ACS endpoint & orchestrator pass identical vectors when b
     ['cpp-1', Buffer.alloc(32, 0x01)],
     ['lsp-1', Buffer.alloc(32, 0x02)],
     ['scala-1', Buffer.alloc(32, 0x03)],
+    ['rust-1', Buffer.alloc(32, 0x04)],
+    ['go-1', Buffer.alloc(32, 0x05)],
   ]);
+  const voters = ['cpp-1', 'lsp-1', 'scala-1', 'rust-1', 'go-1'];
   const corpusDigest = 'a'.repeat(64);
   const contextDigest = 'b'.repeat(64);
-  const splitVotes = ['cpp-1', 'lsp-1', 'scala-1'].map((id) => {
+  const splitVotes = voters.map((id) => {
     const verdict = id === 'scala-1' ? 'deny' : 'allow';
     const payload = { voteId: 'vote-split', instanceUuid: id, corpusDigest, contextDigest, verdict, chainHash: GENESIS_PREV_HASH };
     return { ...payload, signature: signInstanceVerdict(keys.get(id), payload) };
@@ -450,4 +453,9 @@ test('Manager compiled ACS endpoint & orchestrator pass identical vectors when b
   const splitRes = resolveQuorumVote('vote-split', corpusDigest, contextDigest, splitVotes, keys);
   assert.equal(splitRes.verdict, 'deny');
   assert.equal(splitRes.reason_code, 'engine_disagreement');
+
+  // A pool missing any of the 5 voters must be refused fail-closed (#839)
+  const missingVoterRes = resolveQuorumVote('vote-missing', corpusDigest, contextDigest, splitVotes.slice(0, 3), keys);
+  assert.equal(missingVoterRes.verdict, 'deny');
+  assert.equal(missingVoterRes.reason_code, 'instance_unverified');
 });
