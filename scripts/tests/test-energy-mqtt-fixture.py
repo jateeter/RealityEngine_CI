@@ -13,6 +13,27 @@ module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 
 
 class GuardTests(unittest.TestCase):
+    def test_sqlite_security_revision_and_newer_versions(self):
+        for value in ('3.54.1-r1', '3.54.1-r2', '3.54.2-r0'):
+            self.assertEqual(module.fixed_sqlite_package('sqlite-libs-'+value+'\n'), {'sqlite-libs':value})
+
+    def test_sqlite_missing_old_duplicate_and_unsupported_versions_refused(self):
+        for inventory in ('', 'sqlite-libs-3.54.1-r0\n', 'sqlite-libs-3.53.4-r99\n',
+                          'sqlite-libs-3.54.1_rc1-r1\n', 'sqlite-libs-3.54.1-r1\nsqlite-libs-3.54.1-r1\n'):
+            with self.subTest(inventory=inventory), self.assertRaises(ValueError): module.fixed_sqlite_package(inventory)
+
+    def test_old_sqlite_image_refused_before_pki_or_broker_start(self):
+        import subprocess
+        inventory='busybox-1.37.0-r35\nbusybox-binsh-1.37.0-r35\nssl_client-1.37.0-r35\nsqlite-libs-3.54.1-r0\n'
+        with tempfile.TemporaryDirectory() as temp, patch.object(module,'IMAGE','sha256:'+'a'*64):
+            f=module.Fixture(Path(temp),Path(temp))
+            def command(name,args,**kwargs):
+                self.assertIn(name,('probe-image-inspect','image-inspect','installed-package-inventory'))
+                return subprocess.CompletedProcess(args,0,inventory,'')
+            with patch.object(f,'command',side_effect=command), patch.object(f,'check'), patch.object(f,'pki') as pki:
+                with self.assertRaisesRegex(ValueError,'sqlite-libs'): f.setup()
+                pki.assert_not_called()
+
     def test_fixed_busybox_family_and_newer_numeric_versions(self):
         inventory='busybox-1.37.0-r35\nbusybox-binsh-1.37.0-r35\nssl_client-1.37.0-r35\n'
         self.assertEqual(set(module.fixed_busybox_packages(inventory).values()), {'1.37.0-r35'})

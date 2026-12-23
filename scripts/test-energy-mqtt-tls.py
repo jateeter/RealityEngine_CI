@@ -40,6 +40,18 @@ def fixed_busybox_packages(inventory):
     return versions
 
 
+def fixed_sqlite_package(inventory):
+    """Require the recorded SQLite security revision before fixture startup."""
+    matches = [m[1] for line in inventory.splitlines()
+               if (m := re.fullmatch(r'sqlite-libs-(\S+)', line))]
+    if len(matches) != 1:
+        raise ValueError('Exact installed sqlite-libs package required')
+    match = re.fullmatch(r'(\d+)\.(\d+)\.(\d+)-r(\d+)', matches[0])
+    if match is None or tuple(map(int, match.groups())) < (3, 54, 1, 1):
+        raise ValueError('Unpatched or unsupported sqlite-libs package refused')
+    return {'sqlite-libs': matches[0]}
+
+
 def run(args, *, timeout=30, check=True, env=None, input=None, encoding="utf-8"):
     result = subprocess.run(args, capture_output=True, text=True, encoding=encoding, timeout=timeout, env=env, input=input)
     if check and result.returncode:
@@ -140,6 +152,8 @@ class Fixture:
             '--user',self.uid,'--entrypoint','/bin/sh',IMAGE,'-c','apk info -v | sort'])
         versions = fixed_busybox_packages(inventory.stdout)
         self.check('BUSYBOX_FIXED_PACKAGE_FLOOR', True, versions)
+        sqlite = fixed_sqlite_package(inventory.stdout)
+        self.check('SQLITE_FIXED_PACKAGE_FLOOR', True, sqlite)
         self.command('version', ['docker','run','--rm','--pull=never','--network','none','--read-only',
                                 '--cap-drop','ALL','--user',self.uid,IMAGE,'mosquitto','-h'])
         self.pki('init')

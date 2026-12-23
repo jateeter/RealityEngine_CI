@@ -73,7 +73,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/test-energy-image-scan.py --run-dir "$RUNNER_TEMP/energy-image-scan" --ram-db-cache --image "$ENERGY_MQTT_IMAGE"
-      - name: Refuse BusyBox findings in the exact candidate scan
+      - name: Refuse BusyBox and SQLite findings in the exact candidate scan
         shell: bash
         run: |
           python3 - <<'PY'
@@ -81,9 +81,9 @@ jobs:
           from pathlib import Path
           summary=json.loads((Path(os.environ['RUNNER_TEMP'])/'energy-image-scan/summary.json').read_text())
           assert summary['result']=='COMPLETE' and summary['target']==os.environ['ENERGY_MQTT_IMAGE']
-          busybox=[f for f in summary['findings'] if f['package'] in ('busybox','busybox-binsh','ssl_client')]
-          assert not busybox, 'BusyBox candidate remains unqualified: '+json.dumps(busybox)
-          print('EXACT_CANDIDATE_BUSYBOX_SCAN_CLEAR; other findings retain separate dispositions')
+          affected=[f for f in summary['findings'] if f['package'] in ('busybox','busybox-binsh','ssl_client','sqlite-libs')]
+          assert not affected, 'BusyBox/SQLite candidate remains unqualified: '+json.dumps(affected)
+          print('EXACT_CANDIDATE_BUSYBOX_SQLITE_SCAN_CLEAR; other findings retain separate dispositions')
           PY
       - name: MQTT TLS component regression
         shell: bash
