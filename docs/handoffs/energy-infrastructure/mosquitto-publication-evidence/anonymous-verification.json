@@ -1,0 +1,10 @@
+{
+  "anonymousPullAllowed": true,
+  "digest": "sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f",
+  "indexSHA256Verified": true,
+  "attestationManifestDigest": "sha256:35103cf74857e9ffa4289689e46db063bb80c744d70e3ba744da5b0dea3b51d2",
+  "predicates": [
+    "https://spdx.dev/Document",
+    "https://slsa.dev/provenance/v1"
+  ]
+}

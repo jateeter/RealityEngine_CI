@@ -1,0 +1,19 @@
+{
+  "kind": "V004_MOSQUITTO_REGISTRY_QUALIFICATION",
+  "image": "ghcr.io/jateeter/ei-mosquitto@sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f",
+  "imageID": "sha256:6028f095374021c7be69a2c2129789119a9af0341d381d0eb538fcdc2e7a4fcb",
+  "defaultWithoutConfig": "REFUSED",
+  "defaultUID": 1883,
+  "defaultGID": 1883,
+  "sourceRevision": "efe71b1b787cda158ea643385b7b150a99ec1f0f",
+  "scanReportSHA256": "878f31e24bbbc5c2c15a104c1a7205614eca0d405392b9ca0f481261f16c497d",
+  "packageFindings": 0,
+  "apkInventorySHA256": "57012d881e3271a5ab0f1e4cda0717260145edb616f221d4cc6c16d186eb1926",
+  "runtimeChecks": {
+    "mqtt": 30,
+    "chirpstack": 19
+  },
+  "remainingMosquittoWork": "OPEN",
+  "v003": "CLOSED_UNCHANGED",
+  "productionDeploymentChanged": false
+}
