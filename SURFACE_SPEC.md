@@ -1,6 +1,6 @@
 # RealityEngine Canonical Surface Specification
 
-**Version:** 1.6.5  
+**Version:** 1.6.6  
 **Date:** 2026-12-21  
 **Scope:** All production runtimes — CPP, LSP, Scala, and the TypeScript PE
 
@@ -4010,6 +4010,9 @@ is designed to.
   its latched cells hold, and its other presented cells go on being `-1`.
   Before 1.6.5 a restore cleared them, so a restored engine dropped every
   latched value and diverged on the next step.
+- **K-lines** *(owner, 2026-12-21; RealityEngine_CI#1134; 1.6.6)*: a K-line
+  records the held cells it opened over (`heldBefore`, `re-kline/4`), so a
+  restore built from the K-line holds them too and commits its `-1` cells again.
 - **The corpus (2026-12-20).** 9 machines declare `latchedOutput: true` (the
   RS flip-flops, the RS ring latch stages and the data-center flip-flops);
   every other output is single-shot. Before 1.6.3 every engine held every
@@ -4193,7 +4196,7 @@ K-lines together:
   - the fold placed it: `ISRE_k[c] = v`.
 - **One splice per pair.** A pair `(K_i, K_j)` splices once, at the first step
   that qualifies. Its `cells` are that step's qualifying `[c, v]` pairs.
-- **The splice record** is a `re-kline/3` record with `kind: "splice"`, written
+- **The splice record** is a `re-kline/3` (from 1.6.6, `re-kline/4`) record with `kind: "splice"`, written
   right after `K_j`'s close record, whatever `K_j`'s outcome, `interrupted`
   included. Several are ordered by `(splice.step, splice.from.kline)`. Its
   fields:
@@ -4411,8 +4414,9 @@ reading of the owner's rules above. The owner may overrule any of them.*
     record format. An export whose range holds `re-kline/1` and `re-kline/2`
     records returns the `/1` records as `re-kline-bundle/1`, and the next
     export, from where that one ended, returns the `/2` records as
-    `re-kline-bundle/2`. The same holds at `/2` → `/3`: `/3` records are
-    exported as `re-kline-bundle/3`.
+    `re-kline-bundle/2`. The same holds at `/2` → `/3` and `/3` → `/4`: `/3`
+    records are exported as `re-kline-bundle/3`, `/4` records as
+    `re-kline-bundle/4`.
 
 #### Readings for flow windows (phase 2) *(2026-11-29)*
 
@@ -4607,7 +4611,8 @@ in "The PE half: ISRE composition" below. The RE's K-line record carries no
   and `episodes` resolved to the named K-lines' `(focal, open.step)`, never
   their ids. Under `re-kline/3` a splice record is compared by `focal`,
   `open.step`, `close.step`, `outcome`, its path event ids and steps, and
-  `splice` with `from.kline` and `into.kline` resolved the same way. `id`, `instance`, `lamport` and
+  `splice` with `from.kline` and `into.kline` resolved the same way. Under
+  `re-kline/4` a K-line also adds `heldBefore`. `id`, `instance`, `lamport` and
   `commit` are excluded, as everywhere else. The PE half is compared on its own
   terms (below).
 
@@ -4861,16 +4866,33 @@ changes, and nothing else:
   "domain", "from": {"kline", "machine", "sequence", "domain"}, "into": {…}}`,
   splice records only.
 
+**`re-kline/4`** (#1134, owner, 2026-12-21; 1.6.6) is `re-kline/3` with these
+changes, and nothing else:
+- `"format": "re-kline/4"`, splice records included;
+- every record except a splice record gains `"heldBefore": [<held>, …]`: the
+  output regions held when the K-line opened ("Latched and single-shot
+  outputs"), that is after step `open.step - 1`, of the machines in its
+  `scope`. Each `<held>` is `{"machine", "region": {"offset", "length"},
+  "latched": [[cell, value], …]}`, in the shape, order and meaning of the
+  snapshot body's `kline.heldAfter` (1.6.5). A region holding no latched cell is
+  listed with `latched: []`, because its cells are committed `-1`. When the step
+  ring did not survive (`feedbackTruncated`), it is the focal machine's alone,
+  as `activeBefore` is.
+
+`heldBefore` is what a restore from a K-line needs to commit its OSREs again: a
+narrowed snapshot built from the record carries it as `heldAfter` ("The
+sandbox"). A `re-kline/3` record has none, and a restore from it holds nothing.
+
 A `re-kline/2` record keeps the meaning it was recorded with, its `chain` and
-`fedBy` included; nothing converts it.
+`fedBy` included; nothing converts it. A `re-kline/3` record likewise.
 
 A `re-kline/1` record reads as `kind: "episode"`, `open.reason: "departure"`,
 `continues: null`, `episodes: []`, `chain` its own id and `fedBy: []`, with
 `interest` and `window` absent. It was recorded before any of these existed,
 and none is reconstructed. A store writes one format, sealing its
 segment when the format changes, as for a fingerprint change. A bundle carries
-one record format, so the bundle becomes `re-kline-bundle/2`, and then
-`re-kline-bundle/3`, with it. The
+one record format, so the bundle becomes `re-kline-bundle/2`, then
+`re-kline-bundle/3`, and then `re-kline-bundle/4`, with it. The
 archive keeps each bundle as exported.
 
 - **`difference`** (an `abandoned` K-line only) names the first comparison that
@@ -5236,7 +5258,9 @@ its own: `scripts/sandbox.py` (`export`, `up`, `replay`, `down`) and
   (no voter is the reference). The sandbox is then built from one of them.
   The replays on its three replicas must agree.
 - **Re-establishing a near-miss** restores a narrowed `re-snapshot/1` built from
-  the record: its `scope`, and its `activeBefore` as `activeAfter`, with a
+  the record: its `scope`, its `activeBefore` as `activeAfter` and its
+  `heldBefore` as `heldAfter` (`re-kline/4`; a record without one holds
+  nothing, and its `-1` cells are left out of the reproduction check), with a
   digest computed by `scripts/lib/jcs.py`. It then presents the record's ISRE
   pairs, faithfully and then varied at the failing step.
 - **`causedBy`.** The engines' K-line records have no `causedBy` field. The link
