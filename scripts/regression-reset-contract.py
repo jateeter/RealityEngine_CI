@@ -177,6 +177,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 from registry_url import registry_url  # noqa: E402
+import numeric_agreement as NA  # noqa: E402  (#1139)
 
 
 def load_stage(module_name: str, filename: str) -> Any:
@@ -568,8 +569,14 @@ def load_corpus(instances: list[dict[str, Any]], machines_root: Path,
     return {"loaded": [e["name"] for e in subset], "spaceWidth": width}, failures
 
 
-def compare_machines(instances: list[dict[str, Any]]) -> tuple[dict[str, Any], list[str]]:
-    """Load parity: does every runtime hold the same corpus, by name?"""
+def compare_machines(instances: list[dict[str, Any]],
+                     registry: "NA.MachineRegistry | None" = None) -> tuple[dict[str, Any], list[str]]:
+    """Load parity: does every runtime hold the same corpus, by name?
+
+    The machine count is compared by the #1139 rule (lib/numeric_agreement.py):
+    the instances agree, or the stage fails and the line carries the machine
+    registry's count for the booted corpus. Equal counts can still hold
+    different machines, so the sets are compared by name as well."""
     failures: list[str] = []
     names: dict[str, list[str]] = {}
     for instance in instances:
@@ -579,10 +586,15 @@ def compare_machines(instances: list[dict[str, Any]]) -> tuple[dict[str, Any], l
             continue
         names[instance["id"]] = sorted(loaded)
     counts = {name: len(v) for name, v in names.items()}
-    if len(names) >= 2 and len({json.dumps(v) for v in names.values()}) > 1:
-        shape = " | ".join("+".join(members) for members in TP.cluster(counts))
-        failures.append(f"runtimes hold different machine sets: {shape}")
-    return {"machineCounts": counts}, failures
+    verdict = NA.judge("machine count", counts, [i["id"] for i in instances],
+                       registry=registry, key="machines")
+    if verdict["failure"]:
+        failures.append(verdict["failure"])
+    elif len(names) >= 2 and len({json.dumps(v) for v in names.values()}) > 1:
+        shape = " | ".join("+".join(members) for members in TP.cluster(names))
+        failures.append(f"runtimes hold different machine sets of one count: {shape}")
+    return {"machineCounts": counts,
+            "machineRegistry": registry.values if registry else None}, failures
 
 
 def register_integration(instances: list[dict[str, Any]]) -> list[str]:
@@ -992,6 +1004,7 @@ def main() -> int:
                         help="stop after the contract phases. Useful while the contract is "
                              "still failing, since a trajectory result taken over unequal "
                              "source sets says nothing")
+    NA.add_corpus_args(parser)
     args = parser.parse_args()
 
     args.out.mkdir(parents=True, exist_ok=True)
@@ -1046,7 +1059,15 @@ def main() -> int:
     else:
         summary["loadParity"]["corpus"] = {"loaded": None,
                                            "note": "no --machines-root; using the loaded corpus"}
-    counts, errs = compare_machines(instances)
+    # The machine registry describes the booted corpus; after --machines-root
+    # loads a subset it describes nothing the runtimes hold.
+    try:
+        machine_registry = (None if args.machines_root else
+                            NA.MachineRegistry.from_args(args.machines_repo, args.registry_corpus))
+    except (OSError, ValueError, ImportError) as exc:
+        machine_registry = None
+        load_failures.append(f"machine registry: {exc}")
+    counts, errs = compare_machines(instances, machine_registry)
     summary["loadParity"]["corpus"].update(counts)
     load_failures.extend(errs)
     summary["loadParity"]["failures"] = load_failures

@@ -46,6 +46,7 @@ import re_tls  # noqa: E402
 re_tls.install_lane_opener()  # the lane CA and harness certificate when RE_TLS=on (#732)
 from followers import voters  # noqa: E402
 from reset_contract import reset_pair  # noqa: E402
+import numeric_agreement as NA  # noqa: E402  (#1139)
 
 from voting_set import QUORUM_NAME, VOTING_RUNTIMES as VOTERS  # noqa: E402  (QUORUM_CONTRACT.md section 1)
 COUNTS = ("started", "resumed", "closed", "concurrences", "divergences", "undelivered", "errors")
@@ -327,8 +328,15 @@ def self_leg(vs: list[Voter], steps: int, selection: list[dict], report: dict, w
     # drive and the drain: what the lifecycle sustained, with real pods.
     report["lifecycleThroughput"] = {"operations": ops, "seconds": round(elapsed, 1),
                                      "perSecond": round(ops / elapsed, 2) if elapsed else None}
-    if len({json.dumps(p, sort_keys=True) for p in per.values()}) > 1:
-        vs[0].failures.append("self: voters differ: " + json.dumps(per, sort_keys=True)[:1200])
+    # #1139: each counter is held to agreement across the voters; the machine
+    # registry holds no value for a starter counter, and the line says so.
+    ids = [v.id for v in vs]
+    for half in ("starter", "klines"):
+        for field in sorted({f for p in per.values() for f in (p.get(half) or {})}):
+            verdict = NA.judge(f"self {half}.{field}",
+                               {i: (per[i].get(half) or {}).get(field) for i in per}, ids)
+            if verdict["failure"]:
+                vs[0].failures.append(verdict["failure"])
 
 
 def oracle_leg(vs: list[Voter], steps: int, selection: list[dict], report: dict, warmup: int = 0) -> None:
