@@ -29,3 +29,20 @@ each rebuilt image still requires its own scan and actual runtime qualification.
 Old-image retirement/deployment inventory, immutable broker delivery, manually
 compiled broker/production security qualification and broader integration remain
 OPEN. V0.0.3/CI #1087 stays CLOSED; all new work stays **release-v0.0.4**.
+
+## Observed qualification
+
+[Hosted ARM64 run 51221930243](https://github.com/jateeter/RealityEngine_CI/actions/runs/51221930243)
+passed at source `17ed79f14fc17277784a3eace1537a29b6100deb`. Exact candidate image ID
+`sha256:22bd32a4e6cecf91138af472c509b88242b82f66e3decead7b890c615097c16f`
+contains `sqlite-libs` **3.54.1-r1**, with all three BusyBox-family packages still
+**1.37.0-r35**. The completed exact-candidate scan reported zero package
+vulnerabilities. Actual MQTT **30/30** and synthetic ChirpStack **19/19** checks
+passed on that same image, including both package-floor checks.
+
+The [qualification record](sqlite-active-path-qualification.json) persists exact
+source/image/scanner/report identities, the eleven recorded SQLite CVEs, observed
+versions and test counts. All historical and BusyBox records remain byte-identical.
+Raw downloaded evidence remains in `.ei-task-runs/mosquitto-sqlite-evidence`.
+This is candidate/component qualification, not a production rollout or old-image
+retirement. The following documentation commit changes no tested runtime code.
