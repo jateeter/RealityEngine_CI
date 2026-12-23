@@ -4042,7 +4042,7 @@
       "issue": "OpenCommons-Health---Personal-Information-Management#86",
       "status": "compliant",
       "mtls": false,
-      "note": "The HealthKit → PIM → POD mirror leg (scripts/pim-mirror-leg.sh). With RE_TLS_CERT PIM serves https only, TLS 1.3 at the profile (src/laneTls.ts). It is a user-facing port (browser UI and the bridge), so it uses server TLS and the bridge authenticates with PIM_HEALTHKIT_BRIDGE_TOKEN. The bridge's PIMClient holds its session to TLS 1.3 and the phone trusts the install CA through its profile (localHealthkitBridge#52). Server TLS only by design (mtls false). Not `compliant` until the probe (#728) records it. A release install carries it too: PIM's HealthKit mirror routes (127.0.0.1:8090) (2026-11-12).",
+      "note": "The HealthKit \u2192 PIM \u2192 POD mirror leg (scripts/pim-mirror-leg.sh). With RE_TLS_CERT PIM serves https only, TLS 1.3 at the profile (src/laneTls.ts). It is a user-facing port (browser UI and the bridge), so it uses server TLS and the bridge authenticates with PIM_HEALTHKIT_BRIDGE_TOKEN. The bridge's PIMClient holds its session to TLS 1.3 and the phone trusts the install CA through its profile (localHealthkitBridge#52). Server TLS only by design (mtls false). Not `compliant` until the probe (#728) records it. A release install carries it too: PIM's HealthKit mirror routes (127.0.0.1:8090) (2026-11-12).",
       "probe": {
         "native": {
           "profileId": "re-transport-2026.11",
@@ -5131,6 +5131,38 @@
               "revokedClient": "refused",
               "unauthorizedClient": "refused",
               "wrongServerPin": "refused"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "energy-test-only-mqtt-receiver-source",
+      "from": "Owned synthetic durable MQTT receiver worker",
+      "to": "Independent SQLite-backed synthetic Source fixture (not a native PE)",
+      "protocol": "HTTPS Source API fixture",
+      "lanes": [
+        "native"
+      ],
+      "owner": "RealityEngine_CI",
+      "issue": "RealityEngine_CI#1092",
+      "status": "tls",
+      "mtls": true,
+      "note": "TEST_ONLY loopback ephemeral service. Existing PEClient pins server leaf and verifies hostname/CA with TLS1.3; server requires a fixture-CA client certificate. Functional mTLS is observed. Full cipher/group/signature/revocation profile qualification is not established, so status is tls rather than compliant. Native PE/production deployment and source lifetime expiration are separate OPEN gates. No actuation endpoints.",
+      "probe": {
+        "native": {
+          "profileId": "re-transport-2026.11",
+          "at": "2026-12-23T06:15:27.543234+00:00",
+          "run": "mqtt-receiver-reconciliation-local",
+          "verdict": "unverified",
+          "mtls": true,
+          "scope": "ISOLATED_SYNTHETIC_SOURCE_API_NOT_NATIVE_PE",
+          "endpoints": [
+            {
+              "path": "/api/sources",
+              "version": "TLSv1.3",
+              "cipher": "TLS_AES_256_GCM_SHA384",
+              "mtls": "server CERT_REQUIRED and client certificate; CA/hostname/leaf-pin verified"
             }
           ]
         }
