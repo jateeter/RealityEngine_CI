@@ -106,6 +106,7 @@ import re_tls  # noqa: E402
 re_tls.install_lane_opener()  # the lane CA and harness certificate when RE_TLS=on (#732)
 from followers import voters  # noqa: E402
 from reset_contract import reset_pair  # noqa: E402
+import numeric_agreement as NA  # noqa: E402  (#1139)
 from step_observer import DEFAULT_WINDOW_MS, StepNotResolved, StepNotRetained, StepObserver  # noqa: E402
 import kline_restart  # noqa: E402
 import kline_windows  # noqa: E402
@@ -659,6 +660,15 @@ def main() -> int:
         for v in vs:
             v.restore()
     failures = [f for v in vs for f in v.failures]
+    # #1139: each per-runtime count is held to agreement across every
+    # instance, all at once rather than against the first voter. The machine
+    # registry holds no value for a K-line count, and the line says so.
+    runtimes = report.get("runtimes", {})
+    for measure in ("klines", "compositions", "openAtReset", "openAtToggle"):
+        verdict = NA.judge(f"K-line stage {measure}", {i: r.get(measure) for i, r in runtimes.items()},
+                           list(runtimes))
+        if runtimes and verdict["failure"]:
+            failures.append(verdict["failure"])
     for pair, a in report.get("agreement", {}).items():
         if a["parityKeyDiffer"] or a["recordsDiffer"] or a["compositionsDiffer"] or a["stepFactsDiffer"]:
             failures.append(f"{pair}: {a['parityKeyDiffer']} parity keys, {a['recordsDiffer']} K-line records, "

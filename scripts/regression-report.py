@@ -124,6 +124,7 @@ def collect_report_statuses(run_dir: Path) -> dict[str, Any]:
             block["reason"] = skip.get("reason", "")
     statuses["stages"] = stages
     statuses["measures"] = collect_measures(run_dir)
+    statuses["measureDisagreements"] = instance_disagreements(statuses["measures"], run_dir)
     # A stage that exited non-zero failed, whatever its section's report says:
     # the exit status is what failed the run, and the summary must agree with it.
     for stage, key in STAGE_SECTIONS.items():
@@ -183,6 +184,36 @@ def collect_measures(run_dir: Path) -> dict[str, Any]:
     put("escalation.machines",
         {iid: sorted(machines) for iid, machines in (escalation.get("escalatingMachines") or {}).items()})
     return measures
+
+
+_INSTANCE_ID = re.compile(r"^[a-z][a-z0-9]*-\d+$")
+
+
+def instance_disagreements(measures: dict[str, Any], run_dir: Path) -> list[str]:
+    """#1139 within one run: a per-instance numeric measure whose instances
+    disagree, as a line carrying every instance's value and the rule.
+
+    A measure is per-instance when every key is an instance id and every value
+    a number or nothing. `machines` is annotated with the machine registry the
+    reset-contract stage recorded for the booted corpus; no other measure has a
+    registry value. The report states these; the stages that gate on them fail
+    on their own lines.
+    """
+    import numeric_agreement as NA  # scripts/lib, on sys.path (top of file)
+
+    recorded = (((load_json(run_dir / "responses" / "reset-contract" / "reset-contract-summary.json", {})
+                  .get("loadParity") or {}).get("corpus") or {}).get("machineRegistry"))
+    registry = NA.MachineRegistry(recorded, "reset-contract") if isinstance(recorded, dict) else None
+    lines = []
+    for name, value in sorted(measures.items()):
+        if not (isinstance(value, dict) and value and all(_INSTANCE_ID.match(str(k)) for k in value)):
+            continue
+        if not all(v is None or (isinstance(v, (int, float)) and not isinstance(v, bool)) for v in value.values()):
+            continue
+        verdict = NA.judge(name, value, registry=registry, key="machines" if name == "machines" else None)
+        if verdict["failure"]:
+            lines.append(verdict["failure"])
+    return lines
 
 
 def compare_measures(current: dict[str, Any], previous: dict[str, Any]) -> list[dict[str, Any]]:
@@ -509,6 +540,9 @@ def summary_markdown(run_dir: Path, status: dict[str, Any], comparison: dict[str
         f"- Changed measures: `{len(comparison.get('measureChanges', []))}`",
     ])
     lines.extend(f"  - {describe_change(change)}" for change in comparison.get("measureChanges", []))
+    disagreements = status.get("measureDisagreements") or []
+    lines.append(f"- Measures the instances disagree on (#1139): `{len(disagreements)}`")
+    lines.extend(f"  - {line}" for line in disagreements)
     lines.extend(follower_markdown(followers))
     lines.extend([
         "",
