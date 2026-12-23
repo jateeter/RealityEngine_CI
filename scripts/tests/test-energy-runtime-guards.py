@@ -23,6 +23,7 @@ class Guards(unittest.TestCase):
                 module=load(name);directory=Path(temp)/'new-run'
                 argv=[name,'--run-dir',str(directory)]
                 if name!='test-energy-image-scan.py':argv+=['--machines',temp]
+                else:argv+=['--image','sha256:'+'a'*64]
                 usage=type('Disk',(),{'free':3*2**30})()
                 with patch.object(sys,'argv',argv),patch.object(module.shutil,'disk_usage',return_value=usage),patch.object(subprocess,'Popen') as process,patch.object(subprocess,'run') as run,patch.object(subprocess,'check_output') as output:
                     with self.assertRaises(SystemExit):module.main()
@@ -45,6 +46,7 @@ class Guards(unittest.TestCase):
                 module=load(name);directory=Path(temp);marker=directory/'keep';marker.write_text('original')
                 argv=[name,'--run-dir',temp]
                 if name!='test-energy-image-scan.py':argv+=['--machines',temp]
+                else:argv+=['--image','sha256:'+'a'*64]
                 with patch.object(sys,'argv',argv),patch.object(subprocess,'run') as run:
                     with self.assertRaises(SystemExit):module.main()
                     self.assertEqual(marker.read_text(),'original');run.assert_not_called()

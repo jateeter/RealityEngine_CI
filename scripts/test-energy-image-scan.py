@@ -12,7 +12,6 @@ import time
 import uuid
 
 SCANNER='ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36'
-MOSQUITTO='docker.io/library/eclipse-mosquitto@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4'
 LABEL='org.realityengine.energy-image-scan'
 
 
@@ -32,7 +31,7 @@ def scanner_command(root,name,ram_cache=False):
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--run-dir',required=True,type=Path)
     parser.add_argument('--ram-db-cache',action='store_true',help='Requires approval of the 3 GiB RAM retry proposal; never enabled automatically')
-    parser.add_argument('--image',default=MOSQUITTO)
+    parser.add_argument('--image',required=True,help='Explicit content-addressed target; no obsolete-image default')
     args=parser.parse_args();root=args.run_dir
     if not re.fullmatch(r'(?:[^\s]+@)?sha256:[0-9a-f]{64}',args.image):parser.error('Content-addressed image required')
     target=args.image
