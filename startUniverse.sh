@@ -215,7 +215,7 @@ startUniverse.sh — engine-selectable CI orchestrator
   --mqtt-broker-url=URL         MQTT broker URL for PE bridge
   --mqtt-mappings=PATH          Path to MQTT mappings JSON file
   --openclaw                    Force-start OpenClaw even if auto-detect would skip it
-  --no-openclaw                 Skip OpenClaw startup
+  --no-openclaw                 Skip OpenClaw startup; stops a running native gateway (#1137)
   --openclaw-runtime=MODE       native (default): the host's openclaw as a LaunchAgent on
                                 127.0.0.1; container: the openclaw-gateway compose service
   --healthkit-token=VALUE       Pin the PE HealthKit ingest bridge token (default: reuse
@@ -2329,12 +2329,25 @@ LAS_REMAINING=$(docker ps -a --format "{{.Names}}" 2>/dev/null | grep -c "^local
 [ "$LAS_REMAINING" -gt 0 ] && add_warn "$LAS_REMAINING localai_* container(s) still present" \
     || ok "localAIStack container state clean"
 
-# OpenClaw cleanup. --no-openclaw means "do not start it", not "tear it down":
-# a running gateway, its WebUI and a launchd-managed native gateway are left
-# alone (#479). stopUniverse.sh already keys its OpenClaw stop on the stamped
-# OPENCLAW value, so the stop side matches.
+# OpenClaw cleanup. --no-openclaw stops the native gateway (owner, 2026-12-21,
+# #1137): the stamp then says OPENCLAW=no and stopUniverse.sh skips OpenClaw, so a
+# gateway an earlier universe left running would outlive every stop and hold
+# :18789 against the next regression preflight. The WebUI and browser compose
+# services are still left as they are (#479).
 if [ "$OPENCLAW" = "no" ]; then
-    info "OpenClaw: left as is (--no-openclaw)"
+    if launchctl print "gui/$(id -u)/org.realityengine.openclaw-gateway" >/dev/null 2>&1; then
+        info "OpenClaw: stopping the native gateway (--no-openclaw, #1137)"
+        if [ -x "$OCS_DIR/scripts/native-gateway.sh" ]; then
+            (cd "$OCS_DIR" && ./scripts/native-gateway.sh down >/dev/null 2>&1) || true
+        fi
+        launchctl bootout "gui/$(id -u)/org.realityengine.openclaw-gateway" >/dev/null 2>&1 || true
+        if launchctl print "gui/$(id -u)/org.realityengine.openclaw-gateway" >/dev/null 2>&1; then
+            add_warn "native OpenClaw gateway still loaded after --no-openclaw stop"
+        else
+            ok "Native OpenClaw gateway stopped"
+        fi
+    fi
+    info "OpenClaw: not started (--no-openclaw); WebUI and browser services left as is"
 else
 if [ -d "$OCS_DIR" ] && [ -f "$OCS_DIR/docker-compose.yml" ]; then
     (cd "$OCS_DIR" && docker compose down 2>/dev/null) || true
