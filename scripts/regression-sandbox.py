@@ -54,6 +54,7 @@ import re_tls  # noqa: E402
 re_tls.install_lane_opener()
 import instance_uuids  # noqa: E402
 from followers import voters  # noqa: E402
+import numeric_agreement as NA  # noqa: E402  (#1139)
 
 spec = importlib.util.spec_from_file_location("sandbox", HERE / "sandbox.py")
 sandbox = importlib.util.module_from_spec(spec)
@@ -150,7 +151,15 @@ def main() -> int:
             r.update(klines=len(klines), affectedMachines=len(affected), scopedFingerprint=scope["fingerprint"],
                      assets=len(scope["assets"]))
         if len(agreed) == len(VOTERS):
+            # #1139: the number of affected machines first, held to agreement;
+            # then the sets themselves, which can differ at one count.
+            verdict = NA.judge("affected machines", {rt: len(v["affected"]) for rt, v in agreed.items()},
+                               list(agreed))
+            if verdict["failure"]:
+                failures.append(verdict["failure"])
             for field in ("sample", "affected", "fingerprint"):
+                if field == "affected" and verdict["failure"]:
+                    continue
                 if len({json.dumps(v[field]) for v in agreed.values()}) != 1:
                     failures.append(f"the voters' bundles differ in {field}: "
                                     + json.dumps({rt: v[field] if field != "affected" else len(v[field])

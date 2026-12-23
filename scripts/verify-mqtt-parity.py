@@ -32,6 +32,7 @@ CI_DIR = pathlib.Path(__file__).resolve().parents[1]
 LIB_DIR = CI_DIR / "scripts" / "lib"
 if str(LIB_DIR) not in sys.path:
     sys.path.insert(0, str(LIB_DIR))
+import numeric_agreement as NA  # noqa: E402  (#1139)
 
 
 def _fetch_json(url: str, timeout: float = 10.0) -> dict[str, Any]:
@@ -94,17 +95,19 @@ def _extract_mqtt_sources(payload: dict[str, Any]) -> dict[str, dict[str, Any]]:
 
 
 def numeric_comparison(values, expected, instance_ids):
-    """Prefer complete multi-instance numeric agreement; otherwise use declarations."""
-    complete = len(instance_ids) >= 2 and set(values) == set(instance_ids)
-    valid = all(isinstance(v, (int, float)) and not isinstance(v, bool)
-                and math.isfinite(v) for v in values.values())
-    if complete and valid and len(set(values.values())) == 1:
+    """The #1139 rule (lib/numeric_agreement.py): every instance reports the same
+    accepted mapping count, or the stage fails. A disagreement is never passed on
+    the declarations: each instance's declared count is added to the failure line
+    as annotation, and the machine registry holds no value for MQTT mappings."""
+    if len(instance_ids) < 2:
+        return {"source": "instance-consensus", "passed": False,
+                "failures": [f"accepted MQTT mappings: {len(instance_ids)} instance(s), nothing to agree"]}
+    verdict = NA.judge("accepted MQTT mappings", values, instance_ids)
+    if not verdict["failure"]:
         return {"source": "instance-consensus", "passed": True, "failures": []}
-    failures = [f"{inst}: accepted {values.get(inst)} mapping(s), expected {expected.get(inst)}"
-                for inst in instance_ids
-                if values.get(inst) is None or expected.get(inst) is None
-                or values.get(inst) != expected.get(inst)]
-    return {"source": "registry", "passed": not failures, "failures": failures}
+    declared = ", ".join(f"{inst}={expected.get(inst)}" for inst in sorted(instance_ids))
+    return {"source": "instance-consensus", "passed": False,
+            "failures": [verdict["failure"] + f"; declared mappings: {declared}"]}
 
 
 def evaluate(

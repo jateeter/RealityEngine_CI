@@ -29,6 +29,20 @@ If you are adding a stage and reach for "compare everything against
 `instance_order[0]`", that is the defect in #138 and the reason this rule is
 written down.
 
+**A number compared across instances goes through `lib/numeric_agreement.py`**
+(#1139; owner, 2026-12-21/22). `judge()` passes only when every instance
+reports the same value, and that value is the result, with no pinned constant.
+Otherwise the stage fails. The failure line adds the **machine registry**'s
+value: the corpus inventory that `RealityEngine_Machines/scripts/corpus_contract.py`
+computes over the booted corpus (`MachineRegistry`, `--machines-repo` and
+`--registry-corpus`). The line also names the instances that match it. The
+registry annotates only and never decides. For a measure it holds no value
+for, the line says so. Using it today: reset-contract (machine count, with
+the registry), the corpus loop, frame-starter's counters, sandbox's affected
+machines, and MQTT parity. A booted universe holds
+localAI's runtime-registered topology machines as well, so on agreement its
+count can exceed the registry's (48 against 46 on cold1134).
+
 **Rust and Go vote** (owner, 2026-12-09, #839). `startUniverse.sh
 --engines=…,rust:N,go:N` and the launch hook `engine-instance.sh add rust|go` /
 `remove <id>` (what Manager's Visualizer Settings call) start them through

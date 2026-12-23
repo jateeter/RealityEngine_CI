@@ -1963,10 +1963,18 @@ run_reset_contract() {
   # --skip-trajectory: run_trajectory_parity above is the trajectory gate, and
   # this stage reuses the same comparison as a module. Running it twice on the
   # same boot measures nothing new and doubles the slowest phase.
+  # The machine registry (#1139) is computed over the corpus the voters booted,
+  # so a machine-count disagreement's failure line carries its count.
+  local registry_corpus=(--registry-corpus "$(active_machines_dir)")
+  if [ -d "$(repo_root localAIStack)/data/machines" ]; then
+    registry_corpus+=(--registry-corpus "$(repo_root localAIStack)/data/machines")
+  fi
   run_cmd "reset-contract" python3 "$ci/scripts/regression-reset-contract.py" \
     --registry "$REGISTRY_FILE" \
     --run-id "$RUN_ID" \
     --skip-trajectory \
+    --machines-repo "$(repo_root RealityEngine_Machines)" \
+    "${registry_corpus[@]}" \
     --out "$RUN_DIR/responses/reset-contract"
 }
 
