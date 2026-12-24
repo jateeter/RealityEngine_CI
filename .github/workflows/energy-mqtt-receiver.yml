@@ -1,4 +1,4 @@
-name: Energy V0.0.4 MQTT receiver restart reconciliation
+name: Energy V0.0.3 MQTT receiver restart reconciliation
 on:
   pull_request:
     branches: [main]

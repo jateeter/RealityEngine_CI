@@ -1,4 +1,4 @@
-# V0.0.4 Source transport gate correction
+# V0.0.3 Source transport gate correction
 
 PR #1156's initial receiver restart job passed, but its shared Scripts Unit Tests correctly failed the committed transport release gate: the new Source-service link remained at `tls`. The failed Test Summary and skipped shared-core parity were consequences of that gate failure. [Original failure](https://github.com/jateeter/RealityEngine_CI/actions/runs/51264668340).
 
@@ -10,4 +10,4 @@ One initial negative probe stopped at the client's TLS 1.3 Finished and exited b
 
 The test-only link now has a measured `compliant` disposition. The **unchanged** `test-transport-inventory.sh` and `--require-compliant` gate pass locally, along with the 13 receiver regressions and 3 resource guards. No new deficiency/waiver or gate relaxation was introduced. [Successor packet and hashes](mqtt-source-transport-correction.json) retain the original receiver qualification packet unchanged, the failure excerpt and new public transcripts/executed sources.
 
-This closes only the isolated synthetic Source-link profile gap. Native-engine Source/TTL behavior, production identities and deployment, host/storage-loss recovery, compiled-binary review, off-host fleet retirement and wider BACnet/LoRaWAN integration remain OPEN. The Source API fixture is not a native PE or production endpoint. V0.0.3 remains CLOSED; all work stays in V0.0.4. Hosted requalification and non-author review remain required before merge authorization.
+This closes only the isolated synthetic Source-link profile gap. Native-engine Source/TTL behavior, production identities and deployment, host/storage-loss recovery, compiled-binary review, off-host fleet retirement and wider BACnet/LoRaWAN integration remain OPEN. The Source API fixture is not a native PE or production endpoint. This correction ships in V0.0.3 with the receiver (owner, 2026-12-24); the work it leaves OPEN stays V0.0.4.

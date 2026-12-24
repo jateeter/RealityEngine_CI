@@ -1,10 +1,10 @@
 Later correction: [Source transport profile qualification and unchanged release-gate verification](MQTT_SOURCE_TRANSPORT_CORRECTION.md). The new 70-check run supersedes only the earlier Source-link transport qualification limit below. Original 57-check evidence and packet remain unchanged; native PE/TTL/production limits still apply.
 
-# V0.0.4 durable MQTT receiver and Source restart reconciliation
+# V0.0.3 durable MQTT receiver and Source restart reconciliation
 
 The connector now persists replay watermarks, observation intents, delivery/readback receipts and reconciliation receipts. It passed **57/57 live component checks**, **13 regression tests** and **3 resource guards**. [Portable result](mqtt-receiver-reconciliation.json) and [final process transcript](mqtt-receiver-reconciliation-evidence/summary.json).
 
-The live lane uses the actual pinned Mosquitto broker over TLS/mTLS, separate receiver processes and an independently persistent **synthetic Source API service** over pinned TLS 1.3/mTLS. Two explicit Source configurations are enrolled; one receives observations. This service implements the existing native-compatible Source endpoint shapes, but is **not a native RealityEngine PE**. Native-engine/all-voter ingress, full corpus, production restart and operating authority are not qualified by this packet. V0.0.3 stays CLOSED; all work is V0.0.4 under CI #1092/#1066.
+The live lane uses the actual pinned Mosquitto broker over TLS/mTLS, separate receiver processes and an independently persistent **synthetic Source API service** over pinned TLS 1.3/mTLS. Two explicit Source configurations are enrolled; one receives observations. This service implements the existing native-compatible Source endpoint shapes, but is **not a native RealityEngine PE**. Native-engine/all-voter ingress, full corpus, production restart and operating authority are not qualified by this packet. This qualification ships in V0.0.3 (owner, 2026-12-24); the native, production and remaining Mosquitto work it does not qualify stays V0.0.4 under CI #1092/#1066.
 
 ## Implemented contract
 
@@ -50,3 +50,7 @@ python3 scripts/test-energy-mqtt-receiver.py \
 The runner requires cached approved images, an existing parent with at least 4 GiB free and a fresh run directory. Its private PKI, Source/receiver databases and runtime connection spec remain in protected execution storage and are not claimed portable. Only public synthetic observations, receipts, summaries and exact executed-source bytes are tracked. Earlier development summaries remain separate from the final run.
 
 All 16 original Docker container IDs/states and historical finding/qualification packets were verified unchanged; owned broker/network/Source-process resources were stopped. No shared service, image, volume or old evidence was deleted. The ARM64 hosted workflow reproduces the same isolated lane and uploads public logs without PKI or databases. Independent review, admission and certification remain separate gates.
+
+## Release boundary
+
+The owner moved this work from V0.0.4 into V0.0.3 on 2026-12-24 (PR #1156). The two evidence packets, [mqtt-receiver-reconciliation.json](mqtt-receiver-reconciliation.json) and [mqtt-source-transport-correction.json](mqtt-source-transport-correction.json), are kept exactly as recorded, including their `release-v0.0.4` milestone field: the correction packet pins the receiver packet by SHA-256, so the record of what was measured is not rewritten. Everything listed above as OPEN stays in V0.0.4.
