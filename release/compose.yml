@@ -44,6 +44,7 @@ services:
       - corpus-catalog:/volumes/catalog
       - localai-machines:/volumes/localai-machines
       - review-rules:/volumes/review-rules
+      - agent-corpus:/volumes/agent-corpus
 
   # Makes the engines' shared clock volume and the K-line and ISRE store volumes
   # (#603) writable by every engine's user.
@@ -147,8 +148,11 @@ services:
     environment:
       OLLAMA_MODEL: ${LLM_MODEL:-nemotron-3-nano:4b-mlx}
       RE_LANGSTACK_STATE_DIR: /data
+      # The corpus a clone's agent is derived against (RealityEngine_CI#841).
+      RE_MACHINES_ROOT: /RealityEngine_Machines
     volumes:
       - langchain-state:/data
+      - agent-corpus:/RealityEngine_Machines:ro
     ports:
       - "127.0.0.1:${RE_PORT_LANGCHAIN:-8095}:8090"
     security_opt: [no-new-privileges:true]
@@ -469,6 +473,7 @@ volumes:
   corpus-catalog:
   localai-machines:
   review-rules:
+  agent-corpus:
   engine-clock:
   engine-klines:
   pe-isre:

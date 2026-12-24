@@ -239,7 +239,8 @@
         "manager-frontend-to-backend",
         "manager-backend-to-engines",
         "prometheus-scrape",
-        "clients-to-lifecycle"
+        "clients-to-lifecycle",
+        "manager-backend-to-langchain"
       ]
     },
     {
@@ -1266,6 +1267,7 @@
       },
       "links": [
         "pe-to-langchain",
+        "manager-backend-to-langchain",
         "langchain-to-ollama"
       ]
     },

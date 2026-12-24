@@ -106,7 +106,11 @@ VALIDATE_CORPUS="once"       # once | off
 MANAGER_NATIVE=false
 ASSETS=no            # --assets: the dokieli asset storage stack and workflow instantiation
 LANGCHAIN=no         # --langchain: localLangChainStack A2A agent service (#847)
+LANGCHAIN_REFUSED=no # --no-langchain given
+# A port the operator pins is kept; otherwise --free-ports picks one at start.
+LANGSTACK_PORT_PINNED="${LANGSTACK_PORT:+yes}"
 LANGSTACK_PORT="${LANGSTACK_PORT:-8090}"
+LANGCHAIN_A2A_URL=""
 LANGCHAIN_STAMP="$CI_DIR/.universe-langchain"
 # K-line capture at boot, both halves (RE klineCapture, PE isreCapture; #603).
 # Off unless configured (owner, 2026-11-27); turned on and off at runtime through
@@ -186,7 +190,9 @@ startUniverse.sh — engine-selectable CI orchestrator
   --assets                      Start localAssetStorageStack (assets-css, assets-dokieli, the
                                 lifecycle API) with the instance registry, and run Manager's
                                 workflow instantiation against it (multi-engine mode;
-                                localAssetStorageStack ROADMAP phase 11)
+                                localAssetStorageStack ROADMAP phase 11). Each step's agent
+                                is dispatched over A2A, so --assets also starts
+                                localLangChainStack (#841) and refuses --no-langchain
                                 instead of Docker (points to Docker public endpoints: RE :5001, PE :3004)
   --langchain                   Start localLangChainStack (LangGraph A2A agent server, #847)
                                 and record it under a2a.agents.localLangChainStack in
@@ -277,7 +283,7 @@ for arg in "$@"; do
     --openclaw)            OPENCLAW=yes ;;
     --assets)              ASSETS=yes ;;
     --langchain)           LANGCHAIN=yes ;;
-    --no-langchain)        LANGCHAIN=no ;;
+    --no-langchain)        LANGCHAIN=no; LANGCHAIN_REFUSED=yes ;;
     --no-openclaw)         OPENCLAW=no ;;
     --openclaw-runtime=*)  OPENCLAW_RUNTIME="${arg#*=}" ;;
     --healthkit-token=*)   HEALTHKIT_BRIDGE_TOKEN="${arg#*=}"; HEALTHKIT_TOKEN_ENABLED=true ;;
@@ -299,6 +305,17 @@ for arg in "$@"; do
     *)                     echo "Unknown argument: $arg"; print_usage; exit 2 ;;
   esac
 done
+
+# A workflow step's agent is dispatched over A2A (RealityEngine_CI#841): with
+# --assets, Manager's instantiation runs every step's clone agent on
+# localLangChainStack, so --assets starts it. No other agent path is deployed.
+if [ "$ASSETS" = yes ]; then
+    if [ "$LANGCHAIN_REFUSED" = yes ]; then
+        echo "--assets dispatches every workflow step over A2A to localLangChainStack; it cannot run with --no-langchain" >&2
+        exit 2
+    fi
+    LANGCHAIN=yes
+fi
 
 # A sandboxed replica of one instance of the running universe (#605): no universe
 # is started or touched. The replica is an RE of the source's runtime, or of
@@ -3085,11 +3102,16 @@ start_langchain_stack() {
     [ -d "$LCS_DIR" ] && [ -f "$LCS_DIR/docker-compose.yml" ] || die "--langchain: localLangChainStack not found at $LCS_DIR"
     command -v docker >/dev/null 2>&1 || die "--langchain needs Docker"
     local scheme="http"
+    if [ "$RE_FREE_PORTS" = "true" ] && [ "$LANGSTACK_PORT_PINNED" != yes ]; then
+        _claim_free_port || die "Cannot allocate a free port for localLangChainStack"
+        LANGSTACK_PORT="$_RE_ALLOCATED_PORT"
+    fi
     if lane_tls_enabled; then
         scheme="https"
         lane_tls_langchain "$HOST_IP" || die "RE_TLS=on but localLangChainStack's lane certificate could not be issued"
     fi
     local base_url="${scheme}://127.0.0.1:${LANGSTACK_PORT}"
+    LANGCHAIN_A2A_URL="$base_url"
     if [ "$DRY_RUN" = true ]; then
         info "Dry-run: would start localLangChainStack on ${base_url}"
         return 0
@@ -3102,12 +3124,13 @@ start_langchain_stack() {
                 LANGSTACK_TLS_DIR="$LANE_TLS_LANGCHAIN_DIR" \
                 LANGSTACK_OLLAMA_URL="$(lane_ollama_url docker)" \
                 LANGSTACK_PORT="$LANGSTACK_PORT" \
+                RE_MACHINES_HOST_DIR="$FULL_MACHINES_DIR" \
                 A2A_PUBLIC_URL="$base_url" \
                 docker compose up -d --build > /tmp/langchain_stack_up.log 2>&1); then
             tail -20 /tmp/langchain_stack_up.log >&2
             die "localLangChainStack TLS compose up failed (/tmp/langchain_stack_up.log)"
         fi
-    elif ! (cd "$LCS_DIR" && env -u COMPOSE_PROJECT_NAME -u COMPOSE_FILE LANGSTACK_PORT="$LANGSTACK_PORT" A2A_PUBLIC_URL="$base_url" docker compose up -d --build > /tmp/langchain_stack_up.log 2>&1); then
+    elif ! (cd "$LCS_DIR" && env -u COMPOSE_PROJECT_NAME -u COMPOSE_FILE LANGSTACK_PORT="$LANGSTACK_PORT" A2A_PUBLIC_URL="$base_url" RE_MACHINES_HOST_DIR="$FULL_MACHINES_DIR" docker compose up -d --build > /tmp/langchain_stack_up.log 2>&1); then
         tail -20 /tmp/langchain_stack_up.log >&2
         die "localLangChainStack compose up failed (/tmp/langchain_stack_up.log)"
     fi
@@ -3229,22 +3252,13 @@ except Exception:
         # RealityEngine_Manager#323, docs/INSTANTIATION.md).
         if [ "$ASSETS" = yes ]; then
             _mgr_tls_env+=(INSTANTIATION_ENABLED=true LIFECYCLE_URL="$ASSETS_LIFECYCLE_URL" LIFECYCLE_ENGINE_TOKEN_FILE="$ASSETS_ENGINE_TOKEN_FILE")
-            # With --openclaw, each workflow step runs a per-clone OpenClaw
-            # agent (lass ROADMAP phase 8; localOpenClawStack#91): a copy of
-            # the template machine's agent, loaded and unloaded through
-            # localOpenClawStack's clone-agents CLI. Otherwise the simulated
-            # agent runs the steps.
-            _oc_cli="$OCS_DIR/scripts/clone-agents.mjs"
-            if [ "$OPENCLAW" = yes ] && [ -f "$_oc_cli" ] && [ -n "$_oc_tok_file" ]; then
-                _oc_port=$(grep -E '^OPENCLAW_GATEWAY_PORT=' "$OCS_DIR/.env" 2>/dev/null | tail -1 | cut -d= -f2- || true)
-                _mgr_tls_env+=(INSTANTIATION_AGENT=openclaw
-                    INSTANTIATION_OPENCLAW_URL="$(lane_tls_scheme)://127.0.0.1:${_oc_port:-18789}"
-                    INSTANTIATION_OPENCLAW_TOKEN_FILE="$_oc_tok_file"
-                    OPENCLAW_CLONE_AGENTS="$_oc_cli" OPENCLAW_STATE_DIR="$_oc_state" OPENCLAW_HOME_DIR="$_oc_home")
-                info "Instantiation: per-clone OpenClaw agents (gateway :${_oc_port:-18789}, $OPENCLAW_RUNTIME)"
-            else
-                info "Instantiation: the simulated agent runs workflow steps (per-clone OpenClaw agents need --openclaw and localOpenClawStack's clone-agents CLI)"
-            fi
+            # Each workflow step's agent is dispatched over A2A (RealityEngine_CI#841):
+            # a per-clone assistant on localLangChainStack, its behavior derived from
+            # the clone's own machine, the frame profile in its message, its return
+            # written to the frame. --assets starts localLangChainStack for it.
+            [ -n "$LANGCHAIN_A2A_URL" ] || die "--assets: localLangChainStack did not start, and workflow steps dispatch only over A2A"
+            _mgr_tls_env+=(INSTANTIATION_AGENT=a2a INSTANTIATION_A2A_URL="$LANGCHAIN_A2A_URL")
+            info "Instantiation: workflow steps dispatch over A2A to localLangChainStack ($LANGCHAIN_A2A_URL)"
         fi
         # The Load Machines catalog is the full corpus plus localAIStack's own
         # machines, not the bounded working copy MACHINES_DIR names in

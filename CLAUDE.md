@@ -170,10 +170,21 @@ python3 scripts/sandbox.py export --registry "$(cat .universe-registry-url)" --f
   engines, compared N-of-N (#715). The regression corpus carries the chain's two
   IFRS templates.
 
+  **Each workflow step's agent is dispatched over A2A** (#841): with `--assets`
+  (which starts localLangChainStack and refuses `--no-langchain`), Manager runs
+  every step with `INSTANTIATION_AGENT=a2a` and `INSTANTIATION_A2A_URL`. The
+  release install does the same (`compose.assets.yml`), and its langchain-agent
+  derives against the `agent-corpus` volume the corpus job seeds.
+  - The driver reads the clone from its engine and creates a per-clone assistant
+    from it; localLangChainStack derives the behavior (`derive.py`).
+  - The message carries the re-a2a-v0.1 frame profile (instance UUID, envelope,
+    continuation and generation). The § 6.4 return's echo must match, or the
+    step fails.
+
   **Per-clone OpenClaw agents** (lass ROADMAP phase 8, localOpenClawStack#91):
-  - With `--openclaw` as well, Manager runs each workflow step with
-    `INSTANTIATION_AGENT=openclaw`. The step's agent is a copy of the template
-    machine's agent, loaded and unloaded through localOpenClawStack's
+  - `INSTANTIATION_AGENT=openclaw` remains a Manager driver, and startUniverse
+    no longer selects it. The step's agent is a copy of the template machine's
+    agent, loaded and unloaded through localOpenClawStack's
     `scripts/clone-agents.mjs`, queued FIFO in Manager.
   - The driver reads the frame and documents and writes the return. The agent
     holds no lifecycle credential.
