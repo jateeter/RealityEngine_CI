@@ -92,6 +92,6 @@ test('the ACP adapter on the lane: lane CA, client certificate, no plaintext', a
   // A server the lane CA did not sign is refused: verification is never off.
   await assert.rejects(postJson(`https://127.0.0.1:${strangerPort}/x`, {}), (e) => /certificate|self.signed|verify/i.test(String(e.code || e.message)));
 
-  // Plaintext to an internal host is refused on the lane, before any connection.
-  await assert.rejects(postJson('http://127.0.0.1:18789/v1/chat/completions', {}), /refusing plaintext/); // insecure-transport: negative-test
+  // Plaintext to an internal host (here the single-label RFC 2606 name invalid) is refused on the lane, before any connection.
+  await assert.rejects(postJson('http://invalid:18789/v1/chat/completions', {}), /refusing plaintext/); // insecure-transport: negative-test
 });
