@@ -1,0 +1,207 @@
+{
+  "machine": {
+    "name": "Clone composition probe",
+    "description": "Synthetic bounded clone composition acceptance machine; no production admission.",
+    "metadata": {
+      "category": "synthetic",
+      "agentBinding": {
+        "agent": "aquaculture_water_quality_agent",
+        "mode": "advise",
+        "trigger": "aquaculture-water-quality-stability-risk-maintenance-or-optimization",
+        "allowedActions": [
+          "Dispatch aquaculture_water_quality_agent to stabilize water quality stability and record corrective action.",
+          "Run AI optimization for water quality stability using the latest operating window and production targets.",
+          "Create preventive-maintenance work for water quality stability and verify completion telemetry.",
+          "Continue automated monitoring for water quality stability while preserving current setpoints."
+        ],
+        "writeBack": {
+          "type": "pe-sensor",
+          "provider": "localai",
+          "sensorId": "localai.agx001.aquaculture.water.quality.agent.completion",
+          "name": "localAIStack agx001 aquaculture.water.quality.agent completion",
+          "region": {
+            "offset": 0,
+            "length": 2
+          },
+          "semantics": [
+            "process_stability",
+            "resource_efficiency",
+            "biosecurity_or_ipm_status",
+            "maintenance_readiness"
+          ],
+          "ttlMs": 300000,
+          "normalization": "already-normalized-0-1",
+          "ingest": {
+            "endpoint": "/api/integrations/completions",
+            "method": "POST",
+            "triggerPush": false,
+            "compactPush": true
+          },
+          "sourceMapping": {
+            "id": "localai-agx001-completion",
+            "sensorId": "localai.agx001.aquaculture.water.quality.agent.completion",
+            "name": "localAIStack agx001 aquaculture.water.quality.agent completion",
+            "region": {
+              "offset": 40,
+              "length": 4
+            },
+            "ttlMs": 300000
+          }
+        },
+        "riskControls": {
+          "requiresHumanApproval": false,
+          "requiresRunbook": false,
+          "maxAutonomy": "advise",
+          "blockedWhenRag": []
+        },
+        "autonomyPolicy": {
+          "mode": "advise",
+          "stage": 1,
+          "writeBackType": "pe-sensor",
+          "canWriteBack": true,
+          "canStageActions": false,
+          "canExecuteActions": false,
+          "requiresHumanApproval": false,
+          "requiresRunbook": false,
+          "blockedWhenRag": []
+        }
+      },
+      "interconnections": [
+        {
+          "id": "probe.edge-0",
+          "type": "published-domain-bus-producer",
+          "busId": "probe.bus-0",
+          "busTag": "probe-bus-0",
+          "sourceOutputRegion": {
+            "offset": 16,
+            "length": 4
+          },
+          "targetInputRegion": {
+            "offset": 100,
+            "length": 16
+          },
+          "targetInputElements": [
+            9,
+            2,
+            11,
+            4
+          ],
+          "fanoutNormalization": [
+            {
+              "outputElement": 0,
+              "op": "copy"
+            },
+            {
+              "outputElement": 1,
+              "op": "eq",
+              "value": 0.5
+            },
+            {
+              "outputElement": 2,
+              "op": "ne",
+              "value": 0
+            },
+            {
+              "outputElement": 3,
+              "op": "lt",
+              "value": 0.5
+            }
+          ],
+          "compositionOwner": "perception-engine",
+          "peCompositionRequired": true
+        },
+        {
+          "id": "probe.edge-1",
+          "type": "published-domain-bus-producer",
+          "busId": "probe.bus-1",
+          "busTag": "probe-bus-1",
+          "sourceOutputRegion": {
+            "offset": 16,
+            "length": 4
+          },
+          "targetInputRegion": {
+            "offset": 116,
+            "length": 16
+          },
+          "targetInputElements": [
+            9,
+            7,
+            4
+          ],
+          "fanoutNormalization": [
+            {
+              "outputElement": 0,
+              "op": "lte",
+              "value": 0.25
+            },
+            {
+              "outputElement": 1,
+              "op": "gt",
+              "value": 0.75
+            },
+            {
+              "outputElement": 2,
+              "op": "gte",
+              "value": 0.75
+            }
+          ],
+          "compositionOwner": "perception-engine",
+          "peCompositionRequired": true
+        }
+      ]
+    },
+    "arbiterRule": "PASSTHROUGH",
+    "latchedOutput": false,
+    "perceptualMapping": {
+      "input": {
+        "offset": 0,
+        "length": 2
+      },
+      "output": {
+        "offset": 16,
+        "length": 4
+      },
+      "bitsPerElement": 8
+    },
+    "sequences": [
+      {
+        "id": "clone-probe-sequence",
+        "name": "Clone input one",
+        "events": [
+          {
+            "id": "clone-probe-event",
+            "isInitial": true,
+            "elements": [
+              {
+                "value": 1,
+                "comparatorType": "equals",
+                "threshold": 0
+              },
+              {
+                "value": 0,
+                "comparatorType": "equals",
+                "threshold": 0
+              }
+            ],
+            "nextEventIds": [],
+            "outputEvents": [
+              {
+                "id": "clone-probe-output",
+                "vector": [
+                  0.25,
+                  0.5,
+                  0.75,
+                  1
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "inputSequences": [],
+    "id": "machine-clone-composition-probe",
+    "outputMergeTransformation": "join"
+  },
+  "version": "1.0.0"
+}

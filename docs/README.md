@@ -15,6 +15,7 @@ reports and obsolete fixed-vector notes have been removed.
 | [INTEGRATION_ARCHITECTURE.md](INTEGRATION_ARCHITECTURE.md) | Provider-neutral PE integration, trigger dispatch, source mapping, and MCP architecture. |
 | [TRANSPORT_SECURITY.md](TRANSPORT_SECURITY.md) | Authoritative: TLS 1.3 on every link, the system PKI, the link inventory and how each is enforced. |
 | [CONTINUATIONS_APPROVAL_CHAIN.md](CONTINUATIONS_APPROVAL_CHAIN.md) | Authoritative: multi-step agentic processes (the IFRS approval chain) as continuations carried in the assetID frame. |
+| [CLONE_PE_COMPOSITION_PLAN.md](CLONE_PE_COMPOSITION_PLAN.md) | Authored clone normalization and completion routing across five voting PEs and the TypeScript follower; 878-check local parity evidence and corpus migration limits. |
 | [PE_CATALOG_RETIREMENT.md](PE_CATALOG_RETIREMENT.md) | Plan, not applied: option A. The RE reports the fold's merge transformation and its K-line facts on each step, the PEs stop copying the machine catalog, and a PE starts K-line frames that the lifecycle governs. |
 | [PE_CATALOG_RETIREMENT_ROADMAP.md](PE_CATALOG_RETIREMENT_ROADMAP.md) | Implementation roadmap for option A: phase 0, then three tracks — catalog retirement, re-deployment, K-line frames — with each phase's exit gate. |
 | [MVP_ROADMAP.md](MVP_ROADMAP.md) | Route from the baseline tag to a tagged MVP release, and current gate status. |
