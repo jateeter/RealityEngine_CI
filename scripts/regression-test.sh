@@ -123,6 +123,7 @@ REGISTRY_FILE="/tmp/re-registry/re-registry.json"
 RE_SECRETS_DIR="$(re_secrets_dir)"
 export RE_SECRETS_DIR
 FOLLOWER=""
+FOLLOWER_EXPLICIT=false
 # What startUniverse.sh / stopUniverse.sh may replace although it runs from
 # another checkout: the stacks earlier runs started from their worktrees (#637).
 # Set after argument parsing, once HISTORY_DIR is final.
@@ -223,10 +224,10 @@ Options:
   --follower LIST           Hold each named follower against the voters through
                             the follower lane (scripts/follower-conformance.sh),
                             non-voting, reported in reports/follower-<name>/.
-                            There is no follower runtime today: Rust and Go are
-                            voters since 2026-12-09 (docs/QUORUM_CONTRACT.md),
-                            and Manager's TypeScript PE has its own lane. Naming
-                            rust or go is refused. Default: none.
+                            Rust and Go are voters since 2026-12-09
+                            (docs/QUORUM_CONTRACT.md) and are refused here.
+                            Manager's TypeScript PE is named 'ts' (#842).
+                            Default: ts under --profile local; none otherwise.
   --no-follower             Run without the follower.
   --retain N                Keep latest N local run histories. Default: 20
   --compare RUN_ID          Compare against a previous run id. Default: latest completed run.
@@ -258,9 +259,9 @@ while [ $# -gt 0 ]; do
     --build-only) START=false; LIVE_TESTS=false; RUN_SHAPING+=("$1"); shift ;;
     --engines=*) ENGINES_SPEC="${1#*=}"; shift ;;
     --engines) ENGINES_SPEC="$2"; shift 2 ;;
-    --follower) FOLLOWER="$2"; shift 2 ;;
-    --follower=*) FOLLOWER="${1#*=}"; shift ;;
-    --no-follower) FOLLOWER=""; shift ;;
+    --follower) FOLLOWER="$2"; FOLLOWER_EXPLICIT=true; shift 2 ;;
+    --follower=*) FOLLOWER="${1#*=}"; FOLLOWER_EXPLICIT=true; shift ;;
+    --no-follower) FOLLOWER=""; FOLLOWER_EXPLICIT=true; shift ;;
     --images=*) RELEASE_IMAGES_FILE="${1#*=}"; shift ;;
     --images) RELEASE_IMAGES_FILE="$2"; shift 2 ;;
     --mqtt-broker-url=*) MQTT_BROKER_URL="${1#*=}"; shift ;;
@@ -410,6 +411,11 @@ OPENCLAW_HEALTH_URL="$LANE_SCHEME://localhost:18789"
 # native engines only. FOLLOWERS is the parsed list; FOLLOWER stays the
 # comma-separated form the provenance gate takes.
 FOLLOWERS=()
+# On --profile local, Manager's TypeScript PE (ts-1) is the required release
+# follower (#842) unless the caller explicitly passed --follower or --no-follower.
+if [ "$FOLLOWER_EXPLICIT" = false ] && [ "$PROFILE" = local ]; then
+  FOLLOWER="ts"
+fi
 if [ -n "$FOLLOWER" ]; then
   if [ "$PROFILE" = local-containerized ]; then
     echo "error: --follower runs beside native engines (--profile local or hosted; this is $PROFILE)" >&2
@@ -418,9 +424,10 @@ if [ -n "$FOLLOWER" ]; then
   IFS=',' read -r -a FOLLOWERS <<< "$FOLLOWER"
 fi
 follower_repo() {  # follower_repo <name>: the repository a follower builds from
-  # None today: the follower lane's runtimes were Rust and Go, voters since
-  # 2026-12-09 (owner, #839). A future follower adds its repository here.
-  return 1
+  case "$1" in
+    ts) echo RealityEngine_Manager ;;
+    *) return 1 ;;
+  esac
 }
 for f in ${FOLLOWERS[@]+"${FOLLOWERS[@]}"}; do
   if is_voting_runtime "$f"; then

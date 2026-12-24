@@ -47,7 +47,14 @@ follower_spec() {
               FOLLOWER_RE_BIN=bin/reality-engine
               FOLLOWER_PE_BIN=bin/perception-engine
               FOLLOWER_PE_BASE=5850 FOLLOWER_FRONTED=true ;;
-        *) echo "follower_spec: a follower runtime is rust or go (got '$1')" >&2; return 2 ;;
+        # Manager's TypeScript PE: PE-only follower since #839 (#842). Paired
+        # with a disposable companion C++ RE so its PE pushes never collide with
+        # a voter's RE.
+        ts)   FOLLOWER_REPO_NAME=RealityEngine_Manager
+              FOLLOWER_RE_BIN=""
+              FOLLOWER_PE_BIN=perception-engine/backend/dist/server.js
+              FOLLOWER_PE_BASE=3004 FOLLOWER_FRONTED=false ;;
+        *) echo "follower_spec: a follower runtime is rust, go, or ts (got '$1')" >&2; return 2 ;;
     esac
 }
 
@@ -57,6 +64,7 @@ follower_build() {
         rust) (cd "$repo" && cargo build --release --quiet) ;;
         go)   # shellcheck source=go-toolchain.sh
               source "$ci_dir/scripts/lib/go-toolchain.sh"; go_build_engines "$repo" ;;
+        ts)   (cd "$repo/perception-engine/backend" && { [ -d node_modules ] || npm ci --silent; } && npm run build >/dev/null) ;;
         *)    false ;;
     esac || { echo "follower_build: $runtime build failed in $repo" >&2; return 1; }
 }
@@ -181,11 +189,32 @@ follower_start() {
     fi
 
     local re_log="$FS_LOG_DIR/$FS_ID.log" pe_log="$FS_LOG_DIR/$FS_ID-pe.log"
-    nohup env ${tls_env[@]+"${tls_env[@]}"} ${bind_env[@]+"${bind_env[@]}"} INSTANCE_ID="$FS_ID" INSTANCE_UUID="$FS_UUID" \
-        INSTANCE_CLOCK_DIR="$clock_dir" INSTANCE_KLINE_DIR="$kline_dir" MACHINES_DIR="$FS_CORPUS" \
-        VECTOR_DIMENSION="$FS_WIDTH" REALITY_ENGINE_PORT="$re_listen" \
-        "$FS_REPO/$FOLLOWER_RE_BIN" > "$re_log" 2>&1 &
-    FS_RE_PID=$!
+    local ts_ws_root=""
+    if [ "$FS_RUNTIME" = ts ]; then
+        ts_ws_root="$(dirname "$FS_CI_DIR")"
+        [ -d "$ts_ws_root/RealityEngine_CPP" ] || ts_ws_root="$(dirname "$FS_REPO")"
+        if [ ! -d "$ts_ws_root/RealityEngine_CPP" ]; then
+            local common_dir
+            common_dir="$(git -C "$FS_CI_DIR" rev-parse --git-common-dir 2>/dev/null || true)"
+            case "$common_dir" in
+                /*) ts_ws_root="$(cd "$common_dir/../.." 2>/dev/null && pwd || true)" ;;
+                ?*) ts_ws_root="$(cd "$FS_CI_DIR/$common_dir/../.." 2>/dev/null && pwd || true)" ;;
+            esac
+        fi
+        local cpp_re="$ts_ws_root/RealityEngine_CPP/bin/reality_engine_server"
+        [ -x "$cpp_re" ] || { echo "follower_start: companion C++ RE not built at $cpp_re" >&2; return 1; }
+        nohup env ${tls_env[@]+"${tls_env[@]}"} INSTANCE_ID="$FS_ID" INSTANCE_UUID="$FS_UUID" \
+            INSTANCE_CLOCK_DIR="$clock_dir" INSTANCE_KLINE_DIR="$kline_dir" \
+            RE_LOAD_MACHINES=1 ARBITRATION_REGISTRY="$ts_ws_root/RealityEngine_Machines/domains/arbitration-registry.json" \
+            "$cpp_re" "$re_listen" "$FS_CORPUS" "$FS_WIDTH" > "$re_log" 2>&1 &
+        FS_RE_PID=$!
+    else
+        nohup env ${tls_env[@]+"${tls_env[@]}"} ${bind_env[@]+"${bind_env[@]}"} INSTANCE_ID="$FS_ID" INSTANCE_UUID="$FS_UUID" \
+            INSTANCE_CLOCK_DIR="$clock_dir" INSTANCE_KLINE_DIR="$kline_dir" MACHINES_DIR="$FS_CORPUS" \
+            VECTOR_DIMENSION="$FS_WIDTH" REALITY_ENGINE_PORT="$re_listen" \
+            "$FS_REPO/$FOLLOWER_RE_BIN" > "$re_log" 2>&1 &
+        FS_RE_PID=$!
+    fi
     [ "$re_listen" = "$FS_PORT" ] || _follower_front "$FS_PORT" "$re_listen" "$FS_LOG_DIR/$FS_ID-front.log"
     FS_RE_URL="$scheme://$url_host:$FS_PORT"
     _follower_wait "$FS_RE_PID" "$scheme://127.0.0.1:$FS_PORT" || { _follower_fail "$FS_ID did not start" "$re_log"; return 1; }
@@ -201,29 +230,67 @@ follower_start() {
     source "$lib/healthkit-token.sh"
     local hk_token
     hk_token="$(healthkit_token_read "$FS_CI_DIR" 2>/dev/null || true)"
-    (
-        pe_env_defaults "$FS_CI_DIR/config/integrations.json"
-        [ -n "$hk_token" ] && export HEALTHKIT_BRIDGE_TOKEN="$hk_token"
-        export LOCAL_AI_API_URL="${LOCAL_AI_API_URL:-$scheme://localhost:4000}"
-        export LOCAL_AI_MACHINES_DIR="${LOCAL_AI_MACHINES_DIR:-$FS_CI_DIR/../localAIStack/data/machines}"
-        export MQTT_CLIENT_ID; MQTT_CLIENT_ID="$(mqtt_client_id "$FS_ID" "$FS_UUID")"
-        export MQTT_BROKER_HOST=""
-        # The PE's own clock participant (CI#600) when the caller allocated one.
-        if [ -n "${FS_PE_UUID:-}" ]; then
-            export PE_INSTANCE_UUID="$FS_PE_UUID" INSTANCE_CLOCK_DIR="$clock_dir"
-        fi
-        if [ -n "${FS_REGISTRY_URL:-}" ]; then
-            export RE_REGISTRY_URL="$FS_REGISTRY_URL"
-        fi
-        exec nohup env ${tls_env[@]+"${tls_env[@]}"} ${bind_env[@]+"${bind_env[@]}"} INSTANCE_ID="$FS_ID" PERCEPTION_ENGINE_PORT="$pe_listen" \
-            RE_URL="$scheme://127.0.0.1:$FS_PORT" MACHINES_DIR="$FS_CORPUS" \
-            INSTANCE_ISRE_DIR="$isre_dir" VECTOR_DIMENSION="$FS_WIDTH" \
-            "$FS_REPO/$FOLLOWER_PE_BIN"
-    ) > "$pe_log" 2>&1 &
-    FS_PE_PID=$!
+    if [ "$FS_RUNTIME" = ts ]; then
+        local ts_data="$FS_LOG_DIR/$FS_ID-data"
+        mkdir -p "$ts_data"
+        (
+            pe_env_defaults "$FS_CI_DIR/config/integrations.json"
+            [ -n "$hk_token" ] && export HEALTHKIT_BRIDGE_TOKEN="$hk_token"
+            export LOCAL_AI_API_URL="${LOCAL_AI_API_URL:-$scheme://localhost:4000}"
+            export LOCAL_AI_MACHINES_DIR="${LOCAL_AI_MACHINES_DIR:-$ts_ws_root/localAIStack/data/machines}"
+            export MQTT_CLIENT_ID; MQTT_CLIENT_ID="$(mqtt_client_id "$FS_ID" "$FS_UUID")"
+            export MQTT_BROKER_HOST=""
+            export MQTT_BROKER_URL=""
+            export ARBITRATION_REGISTRY="$ts_ws_root/RealityEngine_Machines/domains/arbitration-registry.json"
+            export PE_SOURCE_BOOTSTRAP="off"
+            if [ -n "${FS_PE_UUID:-}" ]; then
+                export PE_INSTANCE_UUID="$FS_PE_UUID" INSTANCE_CLOCK_DIR="$clock_dir"
+            fi
+            if [ -n "${FS_REGISTRY_URL:-}" ]; then
+                export RE_REGISTRY_URL="$FS_REGISTRY_URL"
+            fi
+            exec nohup env ${tls_env[@]+"${tls_env[@]}"} INSTANCE_ID="$FS_ID" \
+                PORT="$pe_listen" HOST="0.0.0.0" \
+                REALITY_ENGINE_URL="$scheme://127.0.0.1:$FS_PORT" \
+                DATA_PATH="$ts_data" VECTOR_DIMENSION="$FS_WIDTH" \
+                INSTANCE_ISRE_DIR="$isre_dir" \
+                node "$FS_REPO/$FOLLOWER_PE_BIN"
+        ) > "$pe_log" 2>&1 &
+        FS_PE_PID=$!
+    else
+        (
+            pe_env_defaults "$FS_CI_DIR/config/integrations.json"
+            [ -n "$hk_token" ] && export HEALTHKIT_BRIDGE_TOKEN="$hk_token"
+            export LOCAL_AI_API_URL="${LOCAL_AI_API_URL:-$scheme://localhost:4000}"
+            export LOCAL_AI_MACHINES_DIR="${LOCAL_AI_MACHINES_DIR:-$FS_CI_DIR/../localAIStack/data/machines}"
+            export MQTT_CLIENT_ID; MQTT_CLIENT_ID="$(mqtt_client_id "$FS_ID" "$FS_UUID")"
+            export MQTT_BROKER_HOST=""
+            # The PE's own clock participant (CI#600) when the caller allocated one.
+            if [ -n "${FS_PE_UUID:-}" ]; then
+                export PE_INSTANCE_UUID="$FS_PE_UUID" INSTANCE_CLOCK_DIR="$clock_dir"
+            fi
+            if [ -n "${FS_REGISTRY_URL:-}" ]; then
+                export RE_REGISTRY_URL="$FS_REGISTRY_URL"
+            fi
+            exec nohup env ${tls_env[@]+"${tls_env[@]}"} ${bind_env[@]+"${bind_env[@]}"} INSTANCE_ID="$FS_ID" PERCEPTION_ENGINE_PORT="$pe_listen" \
+                RE_URL="$scheme://127.0.0.1:$FS_PORT" MACHINES_DIR="$FS_CORPUS" \
+                INSTANCE_ISRE_DIR="$isre_dir" VECTOR_DIMENSION="$FS_WIDTH" \
+                "$FS_REPO/$FOLLOWER_PE_BIN"
+        ) > "$pe_log" 2>&1 &
+        FS_PE_PID=$!
+    fi
     [ "$pe_listen" = "$FS_PE_PORT" ] || _follower_front "$FS_PE_PORT" "$pe_listen" "$FS_LOG_DIR/$FS_ID-pe-front.log"
     FS_PE_URL="$scheme://$url_host:$FS_PE_PORT"
     _follower_wait "$FS_PE_PID" "$scheme://127.0.0.1:$FS_PE_PORT" || { _follower_fail "$FS_ID's PE did not start" "$pe_log"; return 1; }
+    if [ "$FS_RUNTIME" = ts ]; then
+        local curl_boot=(curl)
+        if lane_tls_enabled; then
+            curl_boot=("$(lane_curl)" --tlsv1.3 --cacert "$LANE_TLS_CA" --cert "$LANE_TLS_HARNESS_CERT" --key "$LANE_TLS_HARNESS_KEY")
+        fi
+        "${curl_boot[@]}" -sf --max-time 60 -X POST -H 'Content-Type: application/json' -d '{}' \
+            "$scheme://127.0.0.1:$FS_PE_PORT/api/sources/bootstrap-from-machines" >/dev/null \
+            || { _follower_fail "$FS_ID's PE source bootstrap failed" "$pe_log"; return 1; }
+    fi
     # Recorded for the transport probe: the hop behind a front.
     FS_RE_LISTEN="$re_listen"; FS_PE_LISTEN="$pe_listen"
     return 0
