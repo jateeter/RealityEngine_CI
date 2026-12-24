@@ -167,6 +167,17 @@ TARGETS: dict[str, dict] = {
         "artifacts": ["bin/reality-engine", "bin/perception-engine"],
         "sources": ["**/*.go", "go.mod", ".go-version", "internal/surface/spec-routes.json"],
     },
+    # Manager's TypeScript PE: the sole conformance follower since #839 (#842).
+    "ts": {
+        "dir": "RealityEngine_Manager",
+        "opt_in": True,
+        "artifacts": ["perception-engine/backend/dist/server.js"],
+        "sources": [
+            "perception-engine/backend/src/**/*.ts",
+            "perception-engine/backend/package.json",
+            "perception-engine/backend/tsconfig.json",
+        ],
+    },
     "machines": {"dir": "RealityEngine_Machines", "artifacts": [], "sources": []},
     "manager": {"dir": "RealityEngine_Manager", "artifacts": [], "sources": []},
     "localai": {"dir": "localAIStack", "artifacts": [], "sources": []},
