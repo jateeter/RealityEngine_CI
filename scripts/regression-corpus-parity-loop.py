@@ -70,6 +70,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 from registry_url import registry_url  # noqa: E402
+import numeric_agreement as NA  # noqa: E402  (#1139)
 
 
 def load_trajectory_module() -> Any:
@@ -715,9 +716,12 @@ def run_iteration(instances: list[dict[str, Any]], machines_root: Path, rel: str
     record["loadParity"]["machineCounts"] = counts
     record["loadParity"]["machinePresent"] = present
 
-    if len(set(counts.values())) > 1:
-        shape = " | ".join("+".join(members) for members in TP.cluster(counts))
-        record["loadParity"]["failures"].append(f"machine count differs across runtimes: {shape}")
+    # #1139: the instances agree or the iteration fails. The loop loads the
+    # corpus a machine at a time, so the machine registry (the whole corpus)
+    # holds no value for an iteration's count and the line says so.
+    verdict = NA.judge("machine count", counts, [i["id"] for i in instances])
+    if verdict["failure"]:
+        record["loadParity"]["failures"].append(verdict["failure"])
     for name, ok in present.items():
         if not ok:
             record["loadParity"]["failures"].append(
