@@ -134,6 +134,8 @@ def init() -> Path:
     root = state_dir()
     ca = root / "ca"
     if (ca / "ca.crt").exists() and (ca / "ca.key").exists():
+        ca_config(root)
+        crl_if_stale(root)
         return root
     if (ca / "ca.crt").exists() or (ca / "ca.key").exists():
         raise PkiError(f"{ca} holds half a CA (key or certificate missing); refusing to replace it")
@@ -169,6 +171,7 @@ def adopt(source: Path) -> Path:
     if (ca / "ca.crt").exists() or (ca / "ca.key").exists():
         if (ca / "ca.crt").read_bytes() == (src / "ca.crt").read_bytes() and (ca / "ca.key").exists():
             ca_config(root)
+            crl_if_stale(root)
             return root
         raise PkiError(f"{ca} already holds a different CA; refusing to replace it")
     (ca / "newcerts").mkdir(parents=True, exist_ok=True)
@@ -288,6 +291,24 @@ def crl() -> Path:
     out = root / "ca" / "ca.crl"
     run("openssl", "ca", "-config", str(root / "ca" / "openssl-ca.cnf"), "-gencrl", "-out", str(out))
     return out
+
+
+CRL_RENEW_WITHIN_DAYS = 10
+
+
+def crl_if_stale(root: Path) -> None:
+    """Regenerate the CRL when it is missing or within CRL_RENEW_WITHIN_DAYS
+    of its nextUpdate (a third of default_crl_days). Only init, adopt and revoke wrote one, so a lane that
+    revoked nothing for default_crl_days served an expired CRL, and every
+    CRL-checking peer refused it: PIM answered 502 "CRL has expired" on the
+    release lane (E1 run e1go-20261224, 2026-12-24)."""
+    out = root / "ca" / "ca.crl"
+    if out.exists():
+        text = run("openssl", "crl", "-in", str(out), "-noout", "-nextupdate").strip().split("=", 1)[1]
+        next_update = dt.datetime.strptime(text, "%b %d %H:%M:%S %Y %Z").replace(tzinfo=dt.timezone.utc)
+        if next_update - dt.datetime.now(dt.timezone.utc) > dt.timedelta(days=CRL_RENEW_WITHIN_DAYS):
+            return
+    crl()
 
 
 def verify(name: str) -> str:

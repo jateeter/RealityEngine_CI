@@ -2249,14 +2249,20 @@ run_snapshots() {
   # untouched universe.
   # --corpus and --repo are for its Qdrant leg (#900): a fresh RE per runtime
   # on the run's own https Qdrant, when the lane has one; not evaluated otherwise.
+  # The leg boots native REs from the run's worktrees. The containerized lane
+  # builds images, not binaries, so there it gets no --repo and reports the leg
+  # not evaluated (E1 e1go-20261224 failed on a missing
+  # RealityEngine_CPP/bin/reality_engine_server).
+  local repos=()
+  if [ "$CONTAINERIZED" != true ]; then
+    repos=(--repo "cpp=$(repo_root RealityEngine_CPP)" --repo "lsp=$(repo_root RealityEngine_LSP)"
+           --repo "scala=$(repo_root RealityEngine_Scala)" --repo "rust=$(repo_root RealityEngine_Rust)"
+           --repo "go=$(repo_root RealityEngine_GO)")
+  fi
   run_cmd "snapshots" python3 "$ci/scripts/regression-snapshots.py" \
     --registry "$REGISTRY_FILE" \
     --corpus "$(active_machines_dir)" \
-    --repo "cpp=$(repo_root RealityEngine_CPP)" \
-    --repo "lsp=$(repo_root RealityEngine_LSP)" \
-    --repo "scala=$(repo_root RealityEngine_Scala)" \
-    --repo "rust=$(repo_root RealityEngine_Rust)" \
-    --repo "go=$(repo_root RealityEngine_GO)" \
+    "${repos[@]}" \
     --out "$REPORT_DIR/snapshots.json"
 }
 
@@ -2314,6 +2320,16 @@ run_sandbox() {
       log "SKIP sandbox: corpus '$MACHINE_CORPUS'"
       return 0 ;;
   esac
+  # Its replicas are native engines booted from the run's worktrees, which the
+  # containerized lane does not build. There the stage belongs to the release
+  # CLI (realityengine sandbox up, #947); until then it is not run, with that
+  # reason, never a pass.
+  if [ "$CONTAINERIZED" = true ]; then
+    write_skip_report "sandbox-skipped.json" \
+      "the containerized lane builds no native replicas; the sandbox runs through realityengine sandbox up (#947)"
+    log "SKIP sandbox: containerized lane (#947)"
+    return 0
+  fi
   run_cmd "sandbox" python3 "$ci/scripts/regression-sandbox.py" \
     --registry "$REGISTRY_FILE" \
     --corpus "$(active_machines_dir)" \
