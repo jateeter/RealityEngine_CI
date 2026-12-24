@@ -1,0 +1,137 @@
+1798043303: mosquitto version 2.1.4 starting
+1798043303: Config loaded from /config/mosquitto.conf.
+1798043303: Bridge support available.
+1798043303: Persistence support available.
+1798043303: TLS support available.
+1798043303: TLS-PSK support available.
+1798043303: Websockets support available.
+1798043303: Plugin builtin-security has registered to receive 'acl-check' events.
+1798043303: Opening ipv4 listen socket on port 8883.
+1798043303: mosquitto version 2.1.4 running
+1798043304: New connection from 172.20.0.3:33966 on port 8883.
+1798043304: New client connected from 172.20.0.3:33966 as initial-sub (p5, c1, k60, u'consumer').
+1798043304: No will message specified.
+1798043304: Client initial-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798043304: Sending CONNACK to initial-sub (0, 0)
+1798043304: Received SUBSCRIBE from initial-sub
+1798043304: 	re/energy/v004/ei-mqtt-f8cb502fa90a/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798043304: initial-sub 1 re/energy/v004/ei-mqtt-f8cb502fa90a/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798043304: Sending SUBACK to initial-sub
+1798043304: New connection from 172.20.0.4:39262 on port 8883.
+1798043304: New client connected from 172.20.0.4:39262 as initial-pub (p5, c1, k60, u'producer').
+1798043304: No will message specified.
+1798043304: Client initial-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798043304: Sending CONNACK to initial-pub (0, 0)
+1798043304: Received PUBLISH from initial-pub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-f8cb502fa90a/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (681 bytes))
+1798043304: Sending PUBLISH to initial-sub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-f8cb502fa90a/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (681 bytes))
+1798043304: Sending PUBACK to initial-pub (m1, rc0)
+1798043304: Received PUBACK from initial-sub (Mid: 1, RC:0)
+1798043304: Received DISCONNECT from initial-sub
+1798043304: Client initial-sub [172.20.0.3:33966] disconnected.
+1798043304: Client initial-pub [172.20.0.4:39262] disconnected: connection closed by client.
+1798043305: New connection from 172.20.0.3:33974 on port 8883.
+1798043305: New client connected from 172.20.0.3:33974 as after-intent-sub (p5, c1, k60, u'consumer').
+1798043305: No will message specified.
+1798043305: Client after-intent-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798043305: Sending CONNACK to after-intent-sub (0, 0)
+1798043305: Received SUBSCRIBE from after-intent-sub
+1798043305: 	re/energy/v004/ei-mqtt-f8cb502fa90a/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798043305: after-intent-sub 1 re/energy/v004/ei-mqtt-f8cb502fa90a/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798043305: Sending SUBACK to after-intent-sub
+1798043306: New connection from 172.20.0.4:39274 on port 8883.
+1798043306: New client connected from 172.20.0.4:39274 as after-intent-pub (p5, c1, k60, u'producer').
+1798043306: No will message specified.
+1798043306: Client after-intent-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798043306: Sending CONNACK to after-intent-pub (0, 0)
+1798043306: Received PUBLISH from after-intent-pub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-f8cb502fa90a/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (681 bytes))
+1798043306: Sending PUBLISH to after-intent-sub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-f8cb502fa90a/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (681 bytes))
+1798043306: Sending PUBACK to after-intent-pub (m1, rc0)
+1798043306: Received PUBACK from after-intent-sub (Mid: 1, RC:0)
+1798043306: Received DISCONNECT from after-intent-sub
+1798043306: Client after-intent-sub [172.20.0.3:33974] disconnected.
+1798043306: Client after-intent-pub [172.20.0.4:39274] disconnected: connection closed by client.
+1798043307: New connection from 172.20.0.3:45360 on port 8883.
+1798043307: New client connected from 172.20.0.3:45360 as after-source-write-sub (p5, c1, k60, u'consumer').
+1798043307: No will message specified.
+1798043307: Client after-source-write-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798043307: Sending CONNACK to after-source-write-sub (0, 0)
+1798043307: Received SUBSCRIBE from after-source-write-sub
+1798043307: 	re/energy/v004/ei-mqtt-f8cb502fa90a/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798043307: after-source-write-sub 1 re/energy/v004/ei-mqtt-f8cb502fa90a/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798043307: Sending SUBACK to after-source-write-sub
+1798043307: New connection from 172.20.0.4:32986 on port 8883.
+1798043307: New client connected from 172.20.0.4:32986 as after-source-write-pub (p5, c1, k60, u'producer').
+1798043307: No will message specified.
+1798043307: Client after-source-write-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798043307: Sending CONNACK to after-source-write-pub (0, 0)
+1798043307: Received PUBLISH from after-source-write-pub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-f8cb502fa90a/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (681 bytes))
+1798043307: Sending PUBLISH to after-source-write-sub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-f8cb502fa90a/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (681 bytes))
+1798043307: Sending PUBACK to after-source-write-pub (m1, rc0)
+1798043307: Received PUBACK from after-source-write-sub (Mid: 1, RC:0)
+1798043307: Received DISCONNECT from after-source-write-sub
+1798043307: Client after-source-write-sub [172.20.0.3:45360] disconnected.
+1798043307: Client after-source-write-pub [172.20.0.4:32986] disconnected: connection closed by client.
+1798043308: New connection from 172.20.0.3:45372 on port 8883.
+1798043308: New client connected from 172.20.0.3:45372 as after-source-readback-sub (p5, c1, k60, u'consumer').
+1798043308: No will message specified.
+1798043308: Client after-source-readback-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798043308: Sending CONNACK to after-source-readback-sub (0, 0)
+1798043308: Received SUBSCRIBE from after-source-readback-sub
+1798043308: 	re/energy/v004/ei-mqtt-f8cb502fa90a/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798043308: after-source-readback-sub 1 re/energy/v004/ei-mqtt-f8cb502fa90a/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798043308: Sending SUBACK to after-source-readback-sub
+1798043308: New connection from 172.20.0.4:32998 on port 8883.
+1798043308: New client connected from 172.20.0.4:32998 as after-source-readback-pub (p5, c1, k60, u'producer').
+1798043308: No will message specified.
+1798043308: Client after-source-readback-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798043308: Sending CONNACK to after-source-readback-pub (0, 0)
+1798043308: Received PUBLISH from after-source-readback-pub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-f8cb502fa90a/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (681 bytes))
+1798043308: Sending PUBLISH to after-source-readback-sub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-f8cb502fa90a/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (681 bytes))
+1798043308: Sending PUBACK to after-source-readback-pub (m1, rc0)
+1798043308: Received PUBACK from after-source-readback-sub (Mid: 1, RC:0)
+1798043308: Received DISCONNECT from after-source-readback-sub
+1798043308: Client after-source-readback-sub [172.20.0.3:45372] disconnected.
+1798043308: Client after-source-readback-pub [172.20.0.4:32998] disconnected: connection closed by client.
+1798043309: New connection from 172.20.0.3:45384 on port 8883.
+1798043309: New client connected from 172.20.0.3:45384 as after-receipt-commit-sub (p5, c1, k60, u'consumer').
+1798043309: No will message specified.
+1798043309: Client after-receipt-commit-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798043309: Sending CONNACK to after-receipt-commit-sub (0, 0)
+1798043309: Received SUBSCRIBE from after-receipt-commit-sub
+1798043309: 	re/energy/v004/ei-mqtt-f8cb502fa90a/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798043309: after-receipt-commit-sub 1 re/energy/v004/ei-mqtt-f8cb502fa90a/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798043309: Sending SUBACK to after-receipt-commit-sub
+1798043310: New connection from 172.20.0.4:33008 on port 8883.
+1798043310: New client connected from 172.20.0.4:33008 as after-receipt-commit-pub (p5, c1, k60, u'producer').
+1798043310: No will message specified.
+1798043310: Client after-receipt-commit-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798043310: Sending CONNACK to after-receipt-commit-pub (0, 0)
+1798043310: Received PUBLISH from after-receipt-commit-pub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-f8cb502fa90a/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (681 bytes))
+1798043310: Sending PUBLISH to after-receipt-commit-sub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-f8cb502fa90a/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (681 bytes))
+1798043310: Sending PUBACK to after-receipt-commit-pub (m1, rc0)
+1798043310: Received PUBACK from after-receipt-commit-sub (Mid: 1, RC:0)
+1798043310: Received DISCONNECT from after-receipt-commit-sub
+1798043310: Client after-receipt-commit-sub [172.20.0.3:45384] disconnected.
+1798043310: Client after-receipt-commit-pub [172.20.0.4:33008] disconnected: connection closed by client.
+1798043311: New connection from 172.20.0.3:45386 on port 8883.
+1798043311: New client connected from 172.20.0.3:45386 as new-after-restarts-sub (p5, c1, k60, u'consumer').
+1798043311: No will message specified.
+1798043311: Client new-after-restarts-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798043311: Sending CONNACK to new-after-restarts-sub (0, 0)
+1798043311: Received SUBSCRIBE from new-after-restarts-sub
+1798043311: 	re/energy/v004/ei-mqtt-f8cb502fa90a/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798043311: new-after-restarts-sub 1 re/energy/v004/ei-mqtt-f8cb502fa90a/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798043311: Sending SUBACK to new-after-restarts-sub
+1798043311: New connection from 172.20.0.4:33016 on port 8883.
+1798043311: New client connected from 172.20.0.4:33016 as new-after-restarts-pub (p5, c1, k60, u'producer').
+1798043311: No will message specified.
+1798043311: Client new-after-restarts-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798043311: Sending CONNACK to new-after-restarts-pub (0, 0)
+1798043311: Received PUBLISH from new-after-restarts-pub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-f8cb502fa90a/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (681 bytes))
+1798043311: Sending PUBLISH to new-after-restarts-sub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-f8cb502fa90a/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (681 bytes))
+1798043311: Sending PUBACK to new-after-restarts-pub (m1, rc0)
+1798043311: Client new-after-restarts-pub [172.20.0.4:33016] disconnected: connection closed by client.
+1798043311: Received PUBACK from new-after-restarts-sub (Mid: 1, RC:0)
+1798043311: Received DISCONNECT from new-after-restarts-sub
+1798043311: Client new-after-restarts-sub [172.20.0.3:45386] disconnected.
+1798043303: Info: running mosquitto as user id: 501.

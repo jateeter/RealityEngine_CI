@@ -1293,6 +1293,32 @@
           "none": "isolated TEST_ONLY software utility peer; no released service"
         }
       }
+    },
+    {
+      "id": "energy-test-only-mqtt-receiver-source",
+      "name": "Energy TEST_ONLY synthetic Source API fixture for the durable MQTT receiver",
+      "kind": "source",
+      "repo": "RealityEngine_CI",
+      "links": [
+        "energy-test-only-mqtt-receiver-source"
+      ],
+      "lanes": {
+        "native": {
+          "source": "RealityEngine_CI",
+          "artifacts": [
+            "scripts/lib/energy_mqtt_source_fixture.py",
+            "scripts/lib/energy_mqtt_receiver_worker.py",
+            "scripts/lib/energy_mqtt_receiver.py",
+            "scripts/test-energy-mqtt-receiver.py"
+          ]
+        },
+        "docker": {
+          "none": "isolated TEST_ONLY synthetic Source fixture; no Docker service"
+        },
+        "release": {
+          "none": "isolated TEST_ONLY synthetic Source fixture; no released service"
+        }
+      }
     }
   ]
 }
