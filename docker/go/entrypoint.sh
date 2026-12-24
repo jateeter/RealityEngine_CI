@@ -34,6 +34,30 @@ inner=$((public + 10000))
 egress=$((public + 20000))
 python3 /app/front/scripts/lib/tls_front.py --egress --listen "127.0.0.1:$egress" &
 egress_pid=$!
+# Go must not start before the relay listens: the PE bootstraps its sources
+# from its RE at boot, once, through the relay. Started together, the
+# bootstrap's first call met a closed port, interned nothing and was not
+# retried, so a containerized go-1 ran with no test sources (#968).
+if ! python3 - "$egress" "$egress_pid" <<'PY'
+import os, socket, sys, time
+port, pid = int(sys.argv[1]), int(sys.argv[2])
+deadline = time.monotonic() + 30
+while time.monotonic() < deadline:
+    try:
+        os.kill(pid, 0)
+    except OSError:
+        sys.exit("entrypoint: the egress relay exited before it listened")
+    try:
+        socket.create_connection(("127.0.0.1", port), timeout=0.5).close()
+        sys.exit(0)
+    except OSError:
+        time.sleep(0.1)
+sys.exit(f"entrypoint: the egress relay did not listen on 127.0.0.1:{port} within 30 s")
+PY
+then
+    kill -TERM "$egress_pid" 2>/dev/null || true
+    exit 1
+fi
 export "$var=$inner" RE_BIND_HOST=127.0.0.1 RE_TLS_EGRESS="127.0.0.1:$egress"
 "$bin" &
 go_pid=$!
