@@ -420,6 +420,13 @@ def main() -> int:
              if i.get("runtime") not in VOTERS and i.get("re_url") and i.get("pe_url")]
     all_vs = [Voter(by_runtime[rt]) for rt in VOTERS] + [Voter(i) for i in extra]
     self_vs = [v for v in all_vs if v.uuid and (secrets / f"lifecycle-starter-{v.uuid}.token").exists()]
+    if not self_vs:
+        # The shared key can outlive the universe that wrote it (a native run
+        # before a containerized one); the per-instance keys are named by the
+        # instance UUID, so they say whether this deployment was provisioned.
+        # A release install writes none yet.
+        return skip(f"no voter has a frame-starter key (lifecycle-starter-<uuid>.token) in {secrets}: "
+                    "this deployment did not provision the PEs' frame starters")
     if any(v.started().get("role") is None for v in all_vs):
         return skip("a voter's PE does not serve GET /api/frames/started")
     try:

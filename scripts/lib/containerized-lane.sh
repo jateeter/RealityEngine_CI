@@ -220,6 +220,15 @@ containerized_start() {
     RE_REGISTRY_URL="https://localhost:${RE_PORT_REGISTRY:-5999}/re-registry.json"
     export RE_TLS=on RE_PKI_LANE=release RE_HARNESS_TLS_CA="$pki/ca/ca.crt" \
       RE_HARNESS_TLS_CERT="$pki/issued/harness/cert.pem" RE_HARNESS_TLS_KEY="$pki/issued/harness/key.pem"
+    # lane_curl_get (lib/lane-tls.sh) reads LANE_TLS_*, which lane_tls_init
+    # native pointed at the native PKI. Left there, every shell call into the
+    # install met a CA it did not trust and returned 000: no mqtt_bridges mute
+    # reached a PE, and the bridges stayed live through every stage (E1,
+    # e1go-20261224).
+    # shellcheck disable=SC2034  # read by lib/lane-tls.sh's lane_curl_get
+    LANE_TLS_CA="$RE_HARNESS_TLS_CA" LANE_TLS_CRL="$pki/ca/ca.crl"
+    # shellcheck disable=SC2034
+    LANE_TLS_HARNESS_CERT="$RE_HARNESS_TLS_CERT" LANE_TLS_HARNESS_KEY="$RE_HARNESS_TLS_KEY" LANE_TLS_READY=1
     log "the install serves TLS 1.3 (RE_TLS=on): stages use its CA and harness certificate"
   fi
   export RE_REGISTRY_URL
