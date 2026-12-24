@@ -312,12 +312,12 @@ arbiter) is the acceptance stage: the declared controls, the legacy body byte fo
 byte against `config/arbitration-legacy-baseline.json` (`registrySource` and
 `shards` masked), the reset fix, n = 0/1/2, every `?step=N` status, both toggle
 directions without a restart, and the instance clock (`lamport` never resets,
-`step` does) — then 3-of-3 byte equality of the retained bodies with the instance
+`step` does) — then 5-of-5 byte equality of the retained bodies with the instance
 facts (`clock.instance`, `clock.lamport`) and deployment facts removed.
 `--record-legacy-baseline` re-records the baseline from a conforming universe.
 
 `regression-clock-causality.py` (stage `clock-causality`, after retention) checks
-the full Lamport clock of #600 on every voter RE and PE, 3-of-3.
+the full Lamport clock of #600 on every voter RE and PE, 5-of-5.
 - **The clock routes** (`GET /api/engine/clock`, `GET /api/clock`) report the
   clock at the participant's last committed step. Its current lamport is the
   response's `RE-Clock`.
@@ -342,7 +342,7 @@ the full Lamport clock of #600 on every voter RE and PE, 3-of-3.
 - **Not in the follower lane yet.**
 
 `regression-kline-boundaries.py` (stage `kline-boundaries`, after clock-causality)
-checks both halves of a K-line on every voter, 3-of-3 (#603):
+checks both halves of a K-line on every voter, 5-of-5 (#603):
 - **Capture** (`klineCapture` on the RE, `isreCapture` on the PE) is turned on
   for the stage's own drive and restored after it. Both default to `false`.
 - **Stimulus:** after the reset it waits (at most `--sensor-quiesce-s`, 120 s)
@@ -403,7 +403,7 @@ historical archive"; owner, 2026-11-27):
   in-process, so no plaintext listener is needed.
 
 `regression-snapshots.py` (stage `snapshots`, beside arbitration-retention)
-checks runtime snapshots on every voter, 3-of-3 (#287, phase 2):
+checks runtime snapshots on every voter, 5-of-5 (#287, phase 2):
 - **The drive:** each RE is reset and driven with the same explicit vectors
   through `POST /api/perceive`, each step read at its completion point.
 - **Digest:** the same state has the same digest on every runtime, for one step,
@@ -439,7 +439,7 @@ checks runtime snapshots on every voter, 3-of-3 (#287, phase 2):
 - Measured on the snapshot branches, 2026-11-27: PASS in 7 s. With the Qdrant
   leg, on a TLS Qdrant v1.20.0 verifying client certificates: PASS in 23 s.
 `regression-sandbox.py` (stage `sandbox`, after kline-boundaries) checks the
-sandboxed learning deployment, 3-of-3 (#605; scoped corpus #935, #943). How to
+sandboxed learning deployment, 5-of-5 (#605; scoped corpus #935, #943). How to
 run an experiment by hand: `docs/SANDBOX_EXPERIMENTS.md`.
 - **Every voter exports** its near-misses (`sandbox.py export`). The three must
   agree on what the sandbox replays:

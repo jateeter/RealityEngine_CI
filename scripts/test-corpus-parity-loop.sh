@@ -39,7 +39,7 @@
 #   --vector-dimension N    Perceptual space width. Defaults to the corpus
 #                           requirement (max offset+length over every machine),
 #                           floored at the engine default of 7680
-#   --engines SPEC          Engine spec (default: cpp:1,lsp:1,scala:1)
+#   --engines SPEC          Engine spec (default: cpp:1,lsp:1,scala:1,rust:1,go:1)
 #   --report-dir DIR        Output directory (default: /tmp/re-corpus-parity)
 #   --fresh                 Pass --fresh to startUniverse
 #   --help                  Show this message
@@ -98,7 +98,7 @@ QUARANTINE=false
 RESUME=false
 SKIP_START=false
 KEEP_UNIVERSE=false
-ENGINES_SPEC="cpp:1,lsp:1,scala:1"
+ENGINES_SPEC="cpp:1,lsp:1,scala:1,rust:1,go:1"
 REPORT_DIR="/tmp/re-corpus-parity"
 FRESH_FLAG=""
 VECTOR_DIMENSION="${VECTOR_DIMENSION:-}"

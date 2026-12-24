@@ -17,14 +17,14 @@ npm run test
 npm run test:e2e
 npm run test:all
 npm run test:deployment
-./startUniverse.sh --engines=cpp:1,lsp:1,scala:1 --openclaw --machine-load=runtime --pe-source-bootstrap=auto --warn-only
+./startUniverse.sh --engines=cpp:1,lsp:1,scala:1,rust:1,go:1 --openclaw --machine-load=runtime --pe-source-bootstrap=auto --warn-only
 # With the dokieli asset storage stack and Manager's workflow instantiation:
-./startUniverse.sh --engines=cpp:1,lsp:1,scala:1 --assets --machine-load=runtime --warn-only
+./startUniverse.sh --engines=cpp:1,lsp:1,scala:1,rust:1,go:1 --assets --machine-load=runtime --warn-only
 # With localLangChainStack (replaces OpenClaw in release-v0.0.3, #847):
-./startUniverse.sh --engines=cpp:1,lsp:1,scala:1 --langchain --machine-load=runtime --warn-only
+./startUniverse.sh --engines=cpp:1,lsp:1,scala:1,rust:1,go:1 --langchain --machine-load=runtime --warn-only
 # K-lines off at boot unless configured (owner, 2026-11-27); this boots both
 # halves capturing. Either way they switch at runtime through each engine's API.
-./startUniverse.sh --engines=cpp:1,lsp:1,scala:1 --kline-capture --machine-load=runtime --warn-only
+./startUniverse.sh --engines=cpp:1,lsp:1,scala:1,rust:1,go:1 --kline-capture --machine-load=runtime --warn-only
 # A sandboxed replica of one instance, seeded from its near-miss K-lines (#605;
 # TLS lane; starts nothing else): docs/SANDBOX_EXPERIMENTS.md.
 python3 scripts/sandbox.py export --registry "$(cat .universe-registry-url)" --from cpp-1 --out near.jsonl
