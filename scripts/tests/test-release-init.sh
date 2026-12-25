@@ -292,6 +292,13 @@ assert_contains "$ASSETSY" "RE_IMAGE_DOKIELI" "assets-dokieli runs the release i
 assert_contains "$ASSETSY" "RE_IMAGE_LIFECYCLE" "the lifecycle runs the release image"
 assert_contains "$ASSETSY" "assets-grant" "a one-shot grants the lifecycle its access"
 assert_contains "$ASSETSY" "LIFECYCLE_URL" "Manager's instantiation reaches the lifecycle"
+# Each workflow step's agent is dispatched over A2A (#841): Manager's
+# instantiation runs the a2a driver against langchain-agent, which derives the
+# clone's agent against the agent corpus the corpus job seeds.
+assert_contains "$ASSETSY" "INSTANTIATION_AGENT: \"a2a\"" "workflow steps dispatch over A2A"
+assert_contains "$ASSETSY" "langchain-agent:8090" "to localLangChainStack on the install network"
+assert_contains "$(cat "$CI_DIR/release/compose.yml")" "agent-corpus:/RealityEngine_Machines:ro" "langchain-agent mounts the agent corpus"
+assert_contains "$(cat "$CI_DIR/release/corpus/Dockerfile")" "/corpus/agent-corpus/machine_factory/domains/ifrs-accounting/templates/" "the corpus image carries the IFRS templates the derivation binds to"
 # The lifecycle enacts the domains' review rules on a release install (#1056):
 # the corpus image carries domains/review-rules/, the corpus job seeds the
 # review-rules volume, and the lifecycle mounts it as REVIEW_RULES_DIR.
@@ -305,7 +312,7 @@ c = yaml.safe_load(open(sys.argv[1]))
 print("review-rules:/volumes/review-rules" in c["services"]["corpus"]["volumes"], "review-rules" in c["volumes"])' "$CI_DIR/release/compose.yml")"
 assert_eq "$RRC" "True True" "the corpus job writes the review-rules volume"
 assert_contains "$(cat "$CI_DIR/release/corpus/Dockerfile")" "COPY --from=machines domains/review-rules/ /corpus/review-rules/" "the corpus image carries the review rules"
-assert_contains "$(cat "$CI_DIR/release/corpus/Dockerfile")" "for d in boot localai-machines review-rules; do" "and refreshes them every boot"
+assert_contains "$(cat "$CI_DIR/release/corpus/Dockerfile")" "for d in boot localai-machines review-rules agent-corpus; do" "and refreshes them, and the agent corpus, every boot"
 assert_contains "$(cat "$INSTALL/.env")" "COMPOSE_FILE=compose.yml:compose.engines.yml:compose.assets.yml" "the asset stack is in COMPOSE_FILE"
 assert_contains "$(cat "$INSTALL/assets/runtime/registry.json" 2>/dev/null)" "https://lifecycle:8443/" "the stack's service file names the lifecycle"
 assert_eq "$([ -f "$INSTALL/assets/scripts/grant-assets.js" ] && echo yes)" yes "the provisioning scripts are in the install"

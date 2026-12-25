@@ -277,7 +277,8 @@
         "manager-frontend-to-backend",
         "manager-backend-to-engines",
         "prometheus-scrape",
-        "clients-to-lifecycle"
+        "clients-to-lifecycle",
+        "manager-backend-to-langchain"
       ],
       "lanes": {
         "native": {
@@ -1518,6 +1519,7 @@
       "repo": "localLangChainStack",
       "links": [
         "pe-to-langchain",
+        "manager-backend-to-langchain",
         "langchain-to-ollama"
       ],
       "lanes": {
@@ -1910,6 +1912,10 @@
       "rust-engine",
       "go-engine",
       "manager-ts-pe",
+      "langchain-agent"
+    ],
+    "manager-backend-to-langchain": [
+      "manager-visualizer",
       "langchain-agent"
     ],
     "langchain-to-ollama": [

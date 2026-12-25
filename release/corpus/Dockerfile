@@ -29,6 +29,15 @@ COPY --from=localai / /corpus/localai-machines/
 # localAssetStorageStack#8, RealityEngine_CI#1056). They version with the
 # release, so they are refreshed on every boot like the boot corpus.
 COPY --from=machines domains/review-rules/ /corpus/review-rules/
+# What localLangChainStack derives a clone's agent against (RealityEngine_CI#841):
+# the IFRS document catalog, runbook resolution, runbooks and templates that a
+# machine's document-workflow duty binds to. Refreshed on every boot.
+# hadolint ignore=DL3022
+COPY --from=machines machine_factory/domains/ifrs-accounting/document-asset-catalog.json machine_factory/domains/ifrs-accounting/runbook-resolution.json /corpus/agent-corpus/machine_factory/domains/ifrs-accounting/
+# hadolint ignore=DL3022
+COPY --from=machines machine_factory/domains/ifrs-accounting/runbooks/ /corpus/agent-corpus/machine_factory/domains/ifrs-accounting/runbooks/
+# hadolint ignore=DL3022
+COPY --from=machines machine_factory/domains/ifrs-accounting/templates/ /corpus/agent-corpus/machine_factory/domains/ifrs-accounting/templates/
 
 # Copy the shipped corpus into the mounted volumes. The script is written with
 # single quotes on purpose: it expands when it runs, not at build time. boot and localai-machines are
@@ -39,7 +48,7 @@ COPY --from=machines domains/review-rules/ /corpus/review-rules/
 RUN printf '%s\n' \
   '#!/bin/sh' \
   'set -eu' \
-  'for d in boot localai-machines review-rules; do' \
+  'for d in boot localai-machines review-rules agent-corpus; do' \
   '  mkdir -p "/volumes/$d"' \
   '  find "/volumes/$d" -mindepth 1 -delete' \
   '  cp -a "/corpus/$d/." "/volumes/$d/"' \

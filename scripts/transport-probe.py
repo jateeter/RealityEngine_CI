@@ -215,7 +215,15 @@ def resolve(ctx: ssl.SSLContext, manifest_path: Path, integrations_path: Path,
             add(link, ep)
 
     if integrations_path.is_file():
-        for integ in json.loads(integrations_path.read_text()).get("integrations", []):
+        integrations_doc = json.loads(integrations_path.read_text())
+        # localLangChainStack's A2A listener (startUniverse.sh records it): the PEs
+        # dispatch to it, and Manager's instantiation runs each workflow step's
+        # agent on it (RealityEngine_CI#841). One listener, two links.
+        lcs = ((integrations_doc.get("a2a") or {}).get("agents") or {}).get("localLangChainStack") or {}
+        if isinstance(lcs.get("url"), str) and lcs["url"].startswith("http"):
+            add("pe-to-langchain", endpoint(lcs["url"], "/.well-known/agent-card.json"))
+            add("manager-backend-to-langchain", endpoint(lcs["url"], "/.well-known/agent-card.json"))
+        for integ in integrations_doc.get("integrations", []):
             kind = str(integ.get("type") or integ.get("id") or "").lower()
             if "localai" in kind and integ.get("baseUrl"):
                 add("engines-to-localai", endpoint(integ["baseUrl"], "/health"))
