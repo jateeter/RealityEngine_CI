@@ -342,16 +342,19 @@ for (const adapter of ['claude-code', 'cursor', 'nvidia-nat']) {
   });
 }
 
-test('3 heterogeneous instances produce byte-identical signed ACS decisions and deny splits (CI#929, CI#932)', async () => {
+test('5 voting instances produce byte-identical signed ACS replies and deny splits/missing voters (CI#839, CI#929, CI#932)', async () => {
   const masterKey = Buffer.alloc(32, 0x77);
+  const voters = ['cpp-1', 'lsp-1', 'scala-1', 'rust-1', 'go-1'];
   const instanceKeys = new Map([
     ['cpp-1', Buffer.alloc(32, 0x11)],
     ['lsp-1', Buffer.alloc(32, 0x22)],
     ['scala-1', Buffer.alloc(32, 0x33)],
+    ['rust-1', Buffer.alloc(32, 0x44)],
+    ['go-1', Buffer.alloc(32, 0x55)],
   ]);
 
-  // Run identical transcript against 3 guardians with the same canonical state
-  const guardians = ['cpp-1', 'lsp-1', 'scala-1'].map(() => new ConformanceGuardian('quorum-guardian', masterKey));
+  // Run identical transcript against all 5 voting instances with the same canonical state
+  const guardians = voters.map(() => new ConformanceGuardian('quorum-guardian', masterKey));
   const replies = [];
   for (const g of guardians) {
     await g.rpc({
@@ -374,27 +377,28 @@ test('3 heterogeneous instances produce byte-identical signed ACS decisions and 
     });
     replies.push(jcs(r));
   }
-  assert.equal(replies[0], replies[1], 'cpp-1 and lsp-1 canonical signed replies must be byte-identical');
-  assert.equal(replies[1], replies[2], 'lsp-1 and scala-1 canonical signed replies must be byte-identical');
+  for (let i = 1; i < voters.length; i += 1) {
+    assert.equal(replies[0], replies[i], `${voters[0]} and ${voters[i]} canonical signed replies must be byte-identical`);
+  }
 
-  // Verify instance verdict signatures (CI#929) and fail-closed split handling
+  // Verify 5-of-5 instance verdict signatures (CI#929) and fail-closed tamper handling
   const corpusDigest = sha256Jcs({ corpus: 'v0.0.3' });
   const contextDigest = sha256Jcs({ tool: 're.read_state' });
-  const votes = ['cpp-1', 'lsp-1', 'scala-1'].map((id) => {
+  const votes = voters.map((id) => {
     const unsigned = { voteId: 'v-1', instanceUuid: id, corpusDigest, contextDigest, verdict: 'allow', chainHash: GENESIS_PREV_HASH };
     return { ...unsigned, signature: signVerdict(instanceKeys.get(id), unsigned) };
   });
   for (const v of votes) {
     assert.equal(verifyVerdict(instanceKeys.get(v.instanceUuid), v, v.signature), true);
   }
-  // Tamper scala-1 verdict -> signature must fail
+  // Tamper go-1 verdict -> signature must fail
   assert.equal(
-    verifyVerdict(instanceKeys.get('scala-1'), { ...votes[2], verdict: 'deny' }, votes[2].signature),
+    verifyVerdict(instanceKeys.get('go-1'), { ...votes[4], verdict: 'deny' }, votes[4].signature),
     false,
   );
 });
 
-test('Manager compiled ACS endpoint & orchestrator pass identical vectors when built', async (t) => {
+test('Manager compiled ACS endpoint & 5-voter orchestrator pass identical vectors and default-deny when unconfigured', async (t) => {
   const endpointPath = resolve(managerAcsDir, 'endpoint.js');
   const orchestratorPath = resolve(managerAcsDir, 'orchestrator.js');
   const cryptoPath = resolve(managerAcsDir, 'crypto.js');
@@ -408,7 +412,7 @@ test('Manager compiled ACS endpoint & orchestrator pass identical vectors when b
   const { deriveAcsSessionKey, signInstanceVerdict, verifyAcsEnvelope } = await import(pathToFileURL(cryptoPath).href);
 
   const mk = Buffer.alloc(32, 0x99);
-  const eps = [0, 1, 2].map(() => new AcsGuardianEndpoint({ masterKey: mk, now: () => 1_700_000_000_000, guardianId: 'mgr-g' }));
+  const eps = [0, 1, 2, 3, 4].map(() => new AcsGuardianEndpoint({ masterKey: mk, now: () => 1_700_000_000_000, guardianId: 'mgr-g' }));
   const outputs = [];
   for (const ep of eps) {
     await ep.handleRpc({
@@ -430,10 +434,13 @@ test('Manager compiled ACS endpoint & orchestrator pass identical vectors when b
       },
     });
     assert.equal(verifyAcsEnvelope(deriveAcsSessionKey(mk, 'mgr-q'), out), true);
+    assert.equal(out.result.disposition, 'deny', 'unconfigured Manager ACS endpoint must default-deny fail-closed');
+    assert.equal(out.result.reason_code, 'no_evaluator_configured');
     outputs.push(jcs(out));
   }
-  assert.equal(outputs[0], outputs[1]);
-  assert.equal(outputs[1], outputs[2]);
+  for (let i = 1; i < outputs.length; i += 1) {
+    assert.equal(outputs[0], outputs[i]);
+  }
 
   const keys = new Map([
     ['cpp-1', Buffer.alloc(32, 0x01)],

@@ -1286,12 +1286,21 @@ start_mcp_http_service() {
         return 0
     fi
 
-    info "Starting MCP HTTP gateway on $url/mcp..."
+    local acs_key_file="${RE_ACS_MASTER_KEY_FILE:-$RE_SECRETS_DIR/RealityEngine_CI/acs-master.key}"
+    if [ ! -f "$acs_key_file" ]; then
+        mkdir -p "$(dirname "$acs_key_file")"
+        openssl rand -hex 32 > "$acs_key_file"
+        chmod 600 "$acs_key_file"
+    fi
+    local acs_url="${RE_MCP_ACS_URL:-$(lane_tls_scheme)://127.0.0.1:${VIZ_PORT:-3001}/api/acs}"
+    info "Starting MCP HTTP gateway on $url/mcp (ACS Guardian: $acs_url)..."
     (
       cd "$CI_DIR"
       RE_REGISTRY_URL="${RE_REGISTRY_URL:-}" \
       RE_URL="${RE_URL:-}" \
       PE_URL="${PE_URL:-}" \
+      RE_MCP_ACS_URL="$acs_url" \
+      RE_ACS_MASTER_KEY_FILE="$acs_key_file" \
       RE_MCP_INSECURE_TLS="${RE_MCP_INSECURE_TLS:-}" \
       RE_MCP_HTTP_HOST="$RE_MCP_HTTP_HOST" \
       RE_MCP_HTTP_PORT="$RE_MCP_HTTP_PORT" \
@@ -3263,8 +3272,15 @@ except Exception:
         # The Load Machines catalog is the full corpus plus localAIStack's own
         # machines, not the bounded working copy MACHINES_DIR names in
         # standard-deployment and regression modes (Manager#256).
+        _acs_key_file="${RE_ACS_MASTER_KEY_FILE:-$RE_SECRETS_DIR/RealityEngine_CI/acs-master.key}"
+        if [ ! -f "$_acs_key_file" ]; then
+            mkdir -p "$(dirname "$_acs_key_file")"
+            openssl rand -hex 32 > "$_acs_key_file"
+            chmod 600 "$_acs_key_file"
+        fi
         env ${_mgr_tls_env[@]+"${_mgr_tls_env[@]}"} NVM_DIR="$_manager_nvm_dir" \
             RE_REGISTRY_URL="$(lane_tls_scheme)://$HOST_IP:${REGISTRY_PORT}/re-registry.json" \
+            RE_ACS_MASTER_KEY_FILE="$_acs_key_file" \
             MACHINES_CATALOG_DIR="$FULL_MACHINES_DIR" \
             MACHINES_CATALOG_EXTRA_DIRS="$LAS_DIR/data/machines" \
             VIZ_RATE_LIMIT_MAX="${VIZ_RATE_LIMIT_MAX:-5000}" \
