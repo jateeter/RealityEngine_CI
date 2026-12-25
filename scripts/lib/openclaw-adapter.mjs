@@ -1,4 +1,9 @@
 import { createHash, randomUUID } from 'node:crypto';
+// The lane's TLS (#668): with RE_TLS_CERT set, calls to the PE and the gateway go
+// over the lane, trusting the lane CA alone and presenting this certificate to
+// internal peers; plaintext to an internal host is refused. Off the lane it is the
+// global fetch, verification on.
+import { laneFetch } from '../../mcp/src/lane-tls.js';
 
 // ── The synthetic action answer ──────────────────────────────────────────────
 //
@@ -88,7 +93,7 @@ export async function dispatchContext(handoff, peUrl, options = {}) {
   if (!envelope && (handoff.dispatchId || handoff.id)) {
     const url = `${String(peUrl).replace(/\/+$/, '')}/api/dispatch/records/${encodeURIComponent(handoff.dispatchId || handoff.id)}`;
     try {
-      const response = await fetch(url, { signal: options.timeoutMs ? AbortSignal.timeout(options.timeoutMs) : undefined });
+      const response = await laneFetch(url, { signal: options.timeoutMs ? AbortSignal.timeout(options.timeoutMs) : undefined });
       if (response.ok) {
         const body = await response.json();
         record = body?.record || body;
@@ -211,7 +216,7 @@ export function completionValues(content, fallbackValues, options = {}) {
 }
 
 export async function postJson(url, body, headers = {}, options = {}) {
-  const response = await fetch(url, {
+  const response = await laneFetch(url, {
     method: 'POST',
     headers: { 'content-type': 'application/json', ...headers },
     body: JSON.stringify(body),
@@ -239,7 +244,7 @@ export async function patchDispatchRecord(peUrl, dispatchId, body, options = {})
     return undefined;
   }
   const url = `${String(peUrl).replace(/\/+$/, '')}/api/dispatch/records/${encodeURIComponent(dispatchId)}`;
-  const response = await fetch(url, {
+  const response = await laneFetch(url, {
     method: 'PATCH',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
