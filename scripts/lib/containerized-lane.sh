@@ -128,6 +128,12 @@ containerized_preflight_ports() {
   fi
 
   log "Containerized preflight failed: release port(s) $busy are already in use (likely a running native universe)."
+  # Name what holds them when it is a container (#1170: a leftover asset stack).
+  local p holder
+  for p in $busy; do
+    holder="$(docker ps --format '{{.Names}} {{.Ports}}' 2>/dev/null | awk -v p=":$p->" 'index($0, p) {print $1}' | head -1 || true)"
+    [ -n "$holder" ] && log "  port $p: container $holder"
+  done
   log "Stop it with './stopUniverse.sh --keep-ollama' or re-run with RE_CONTAINERIZED_STOP_NATIVE=true."
   return 1
 }
