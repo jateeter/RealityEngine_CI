@@ -194,6 +194,7 @@ async function startGateway(env, reUrl, peUrl) {
 let reStub;
 let reStubUrl;
 let peStub;
+let peStubUrl;
 let guardianStub;
 let guardianUrl;
 let gateway;
@@ -240,8 +241,9 @@ before(async () => {
   const pePort = await listen(peStub.server);
   const gPort = await listen(guardianStub);
   reStubUrl = `http://127.0.0.1:${rePort}`;
+  peStubUrl = `http://127.0.0.1:${pePort}`;
   guardianUrl = `http://127.0.0.1:${gPort}/api/acs`;
-  gateway = await startGateway({}, reStubUrl, `http://127.0.0.1:${pePort}`);
+  gateway = await startGateway({}, reStubUrl, peStubUrl);
   client = new McpClient(gateway.baseUrl);
   await client.initialize();
 });
@@ -343,8 +345,8 @@ test('mutating tools are refused unless explicitly enabled', async () => {
 test('an allowlist enables exactly the named mutating tool', async () => {
   const gw = await startGateway(
     { RE_MCP_ALLOWED_TOOLS: 'pe.enqueue_push' },
-    `http://127.0.0.1:${reStub.server.address().port}`,
-    `http://127.0.0.1:${peStub.server.address().port}`
+    reStubUrl,
+    peStubUrl
   );
   try {
     const c = new McpClient(gw.baseUrl);
@@ -370,7 +372,7 @@ test('an engine failure surfaces as a tool error rather than a hang', async () =
   const gw = await startGateway(
     {},
     `http://127.0.0.1:${port}`,
-    `http://127.0.0.1:${peStub.server.address().port}`
+    peStubUrl
   );
   try {
     const c = new McpClient(gw.baseUrl);
