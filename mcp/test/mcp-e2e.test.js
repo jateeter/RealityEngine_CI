@@ -23,6 +23,10 @@ import { fileURLToPath } from 'node:url';
 import { once } from 'node:events';
 
 import { TOOLS } from '../src/tools.js';
+import { deriveAcsSessionKey, signAcsEnvelope } from '../src/admission-proxy.js';
+
+const TEST_ACS_KEY_HEX = '7b'.repeat(32);
+const TEST_ACS_KEY = Buffer.from(TEST_ACS_KEY_HEX, 'hex');
 
 const here = dirname(fileURLToPath(import.meta.url));
 const gatewayEntry = resolve(here, '../src/http-server.js');
@@ -161,6 +165,8 @@ async function startGateway(env, reUrl, peUrl) {
       RE_MCP_HTTP_PORT: '0',
       RE_MCP_HTTP_HOST: '127.0.0.1',
       RE_MCP_TIMEOUT_MS: '5000',
+      RE_MCP_ACS_URL: guardianUrl,
+      RE_ACS_MASTER_KEY: TEST_ACS_KEY_HEX,
       ...env,
     },
     stdio: ['ignore', 'ignore', 'pipe'],
@@ -188,6 +194,8 @@ async function startGateway(env, reUrl, peUrl) {
 let reStub;
 let reStubUrl;
 let peStub;
+let guardianStub;
+let guardianUrl;
 let gateway;
 let client;
 
@@ -213,9 +221,26 @@ const writeTools = engineTools.filter((t) => t.mutating);
 before(async () => {
   reStub = startStubEngine('re');
   peStub = startStubEngine('pe');
+  guardianStub = createServer((req, res) => {
+    let raw = '';
+    req.on('data', (c) => { raw += c; });
+    req.on('end', () => {
+      const body = JSON.parse(raw || '{}');
+      const params = body.params || {};
+      const sid = params.session_id || params.metadata?.session_id || 'mcp-http';
+      const sk = deriveAcsSessionKey(TEST_ACS_KEY, sid);
+      const result = body.method === 'handshake/hello'
+        ? { server_hello: { acs_version: '0.1.5', session_id: sid } }
+        : { disposition: 'allow', reason_code: 'allow', reason: 'ok' };
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify(signAcsEnvelope(sk, { jsonrpc: '2.0', id: body.id ?? null, result })));
+    });
+  });
   const rePort = await listen(reStub.server);
   const pePort = await listen(peStub.server);
+  const gPort = await listen(guardianStub);
   reStubUrl = `http://127.0.0.1:${rePort}`;
+  guardianUrl = `http://127.0.0.1:${gPort}/api/acs`;
   gateway = await startGateway({}, reStubUrl, `http://127.0.0.1:${pePort}`);
   client = new McpClient(gateway.baseUrl);
   await client.initialize();
@@ -223,6 +248,7 @@ before(async () => {
 
 after(async () => {
   gateway?.child.kill('SIGKILL');
+  guardianStub?.close();
   reStub?.server.close();
   peStub?.server.close();
 });
