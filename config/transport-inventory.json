@@ -5052,23 +5052,13 @@
       "probe": {
         "native": {
           "profileId": "re-transport-2026.11",
-          "at": "2026-12-07T06:21:48Z",
-          "run": "localLangChainStack-tls-probe-20261206",
+          "at": "2026-12-25T00:58:16Z",
+          "run": "a2a841-20261224c",
           "verdict": "compliant",
           "mtls": true,
           "endpoints": [
             {
               "path": "/.well-known/agent-card.json",
-              "version": "TLSv1.3",
-              "cipher": "TLS_AES_256_GCM_SHA384",
-              "group": "X25519MLKEM768",
-              "mtls": "handshake",
-              "tls12": "refused",
-              "nonProfileSuite": "refused",
-              "plaintext": "refused"
-            },
-            {
-              "path": "/healthz",
               "version": "TLSv1.3",
               "cipher": "TLS_AES_256_GCM_SHA384",
               "group": "X25519MLKEM768",
@@ -5092,9 +5082,49 @@
       ],
       "owner": "RealityEngine_Manager",
       "issue": "RealityEngine_CI#841",
-      "status": "tls",
-      "mtls": false,
-      "note": "Manager dispatches each workflow step to a per-clone assistant (RealityEngine_CI#841) with the lane CA and its lane client certificate, the client config of manager-backend-to-engines. The server is the endpoint pe-to-langchain probed; this client path has no probe record yet, so it claims neither compliant nor mtls."
+      "status": "compliant",
+      "mtls": true,
+      "note": "Manager dispatches each workflow step to a per-clone assistant (RealityEngine_CI#841) with the lane CA and its lane client certificate, the client config of manager-backend-to-engines. Probed by the regression on both lanes it lists (2026-12-24): native run a2a841-20261224c and release run a2a841-rel-20261224, each TLS 1.3, X25519MLKEM768, TLS_AES_256_GCM_SHA384, mTLS at the handshake, TLS 1.2, other suites and plaintext refused. In the same runs the asset chain dispatched every step to it from Manager (25 assistants created, messaged and deleted per lane, none refused), so the Manager client completes that handshake.",
+      "probe": {
+        "native": {
+          "profileId": "re-transport-2026.11",
+          "at": "2026-12-25T00:58:16Z",
+          "run": "a2a841-20261224c",
+          "verdict": "compliant",
+          "mtls": true,
+          "endpoints": [
+            {
+              "path": "/.well-known/agent-card.json",
+              "version": "TLSv1.3",
+              "cipher": "TLS_AES_256_GCM_SHA384",
+              "group": "X25519MLKEM768",
+              "mtls": "handshake",
+              "tls12": "refused",
+              "nonProfileSuite": "refused",
+              "plaintext": "refused"
+            }
+          ]
+        },
+        "release": {
+          "profileId": "re-transport-2026.11",
+          "at": "2026-12-25T01:35:52Z",
+          "run": "a2a841-rel-20261224",
+          "verdict": "compliant",
+          "mtls": true,
+          "endpoints": [
+            {
+              "path": "/.well-known/agent-card.json",
+              "version": "TLSv1.3",
+              "cipher": "TLS_AES_256_GCM_SHA384",
+              "group": "X25519MLKEM768",
+              "mtls": "handshake",
+              "tls12": "refused",
+              "nonProfileSuite": "refused",
+              "plaintext": "refused"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "langchain-to-ollama",

@@ -3018,8 +3018,16 @@ Path(sys.argv[1]).write_text(json.dumps({"status": "skipped", "reason": "no runn
 PYEOF
     return 0
   fi
-  local acs_args=("--registry" "$REGISTRY_FILE" "--out" "$REPORT_DIR/acs-a2a.json")
-  [ -f "$ci/config/integrations.json" ] && acs_args+=("--integrations-config" "$ci/config/integrations.json")
+  local acs_args=("--registry" "$REGISTRY_FILE" "--out" "$REPORT_DIR/acs-a2a.json") lport
+  if [ "$CONTAINERIZED" = true ]; then
+    # A release install's A2A service is its own langchain-agent (#841). CI's
+    # config/integrations.json is the native lane's and may still name a native
+    # localLangChainStack that is no longer running.
+    lport="$(sed -n 's/^RE_PORT_LANGCHAIN=//p' "$RUN_DIR/install/.env" 2>/dev/null | tail -1)"
+    acs_args+=("--service-url" "https://127.0.0.1:${lport:-8095}")
+  elif [ -f "$ci/config/integrations.json" ]; then
+    acs_args+=("--integrations-config" "$ci/config/integrations.json")
+  fi
   run_cmd "acs-a2a" python3 "$ci/scripts/regression-acs-a2a.py" "${acs_args[@]}"
 }
 
