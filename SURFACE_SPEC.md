@@ -3686,6 +3686,12 @@ queues steps while it follows open frames or has steps queued. A malformed `fram
 so it writes the address there with the keys; `stopUniverse.sh` removes the
 address and keeps the keys.
 
+**Lifecycle call timeout** (`RealityEngine_LSP#275`): the starter's HTTP calls
+to the lifecycle service use a dedicated **120 s** request timeout (overrideable
+via `PE_FRAME_STARTER_TIMEOUT_SECONDS`, positive integer seconds), separate from
+each runtime's global outbound HTTP timeout so all five voters wait the same
+duration when the lifecycle is under load.
+
 **The shared key**, `re-frame-key/1`: the lower-case hex SHA-256 of these
 UTF-8 lines, each followed by `\n`:
 1. `re-frame-key/1`
