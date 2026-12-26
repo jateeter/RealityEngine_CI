@@ -171,6 +171,14 @@ notes are in `docs/CES_CONTRACT_RETIRED_RECORDER.md`.
   1..n interned and activating all of them applies the merged set: one push
   advances every machine's sequence a step at once. There is no synthetic seed.
 
+  A machine declaring `bitsPerElement > 1` is set aside (`non-binary`, `MVAL`)
+  by its declaration, never by its values. The reason in
+  `non-binary-machines.json` says what the declared values show: values above
+  1, fractional values in (0,1) (a scalar or ternary alphabet), or all 0/1 —
+  only that last class is wide on paper alone. On the 2026-12-26 corpus it is
+  empty: 294 of the 296 wide machines are fractional (all of IFRS's ternary
+  `{0, 0.5, 1}` among them) and 2 exceed 1 (RealityEngine_Machines#603).
+
   Each iteration records wall-clock per phase under `timings` and prints it
   beneath the verdict line, because a 1328-iteration sweep is long enough that
   "it is slow" names nothing. `perStepPerRuntime` is the figure that stays

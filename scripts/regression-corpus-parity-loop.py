@@ -132,21 +132,38 @@ def non_binary_reason(machine: dict[str, Any]) -> str | None:
     happens to use today.
 
     That declaration is the discriminator, and it is trustworthy: across the
-    1328-machine corpus no machine declaring `bitsPerElement: 1` carries a
-    declared value above 1 anywhere in its elements or output vectors. 1273
-    machines declare 1, 54 declare 8, and 1 declares 4.
+    1582-machine corpus (2026-12-26) no machine declaring `bitsPerElement: 1`
+    carries a declared value outside {0, 1} anywhere in its elements or output
+    vectors. 1286 machines declare 1, 295 declare 8, and 1 declares 4.
 
     Segregating on the declaration rather than on observed values is
-    deliberate. 53 of the 55 wide machines currently use only 0 and 1, so a
-    value-based rule would admit them and then be surprised the first time one
-    of them emitted a 2 — which is exactly how FallDetection was reached at
-    machine #691 after 691 apparently clean passes.
+    deliberate: a value-based rule would admit a wide machine and then be
+    surprised the first time it emitted a 2 — which is exactly how
+    FallDetection was reached at machine #691 after 691 apparently clean
+    passes.
 
     Multi-valued machines are out of scope for this sweep and are collected for
     separate study rather than tested and failed: the merge fold, the arbiter's
     comparators and the ontology's gate semantics are all stated over Boolean
     cells, so a multi-valued machine is not something these engines currently
     claim to agree about (RealityEngine_CI#158).
+
+    The reason names what the machine's declared values show, because that is
+    what decides whether it is wide only on paper. A value is read from every
+    element's `value` and `threshold`, every output vector and every
+    `inputSequences` event; the don't care `-1` is not a letter and is not
+    counted. Three answers, most specific first:
+
+    - `N declared value(s) above 1`: demonstrably multi-valued (FallDetection);
+    - `N fractional declared value(s) in (0,1)`: a scalar or ternary alphabet
+      (every IFRS machine's `{0, 0.5, 1}`, the [0,1] scalars of the monitor
+      domains, the continuous watchdogs of GOV-R11);
+    - `all declared values 0/1`: Boolean in use, wide only by declaration — the
+      one class a corpus re-declaration to `bitsPerElement: 1` would admit.
+
+    Until RealityEngine_Machines#603 this rule counted only values above 1 and
+    reported the second class as the third, so 294 scalar and ternary machines
+    read as Boolean-in-use. On the 2026-12-26 corpus the third class is empty.
     """
     bits = (machine.get("perceptualMapping") or {}).get("bitsPerElement")
     if not isinstance(bits, (int, float)) or bits <= 1:
@@ -154,19 +171,35 @@ def non_binary_reason(machine: dict[str, Any]) -> str | None:
     # Noted separately because it distinguishes a machine that merely *may* be
     # multi-valued from one that demonstrably *is*, which matters when picking
     # where to start on the mathematics.
-    exercised = 0
+    above = 0
+    fractional = 0
+
+    def see(value: Any) -> None:
+        nonlocal above, fractional
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return
+        if value > 1:
+            above += 1
+        elif 0 < value < 1:
+            fractional += 1
+
     for sequence in machine.get("sequences") or []:
         for vector in (sequence.get("events") or []):
             for element in vector.get("elements") or []:
-                value = element.get("value")
-                if isinstance(value, (int, float)) and value > 1:
-                    exercised += 1
+                see(element.get("value"))
+                see(element.get("threshold"))
             for output in (vector.get("outputEvents") or []):
                 for cell in output.get("vector") or []:
-                    if isinstance(cell, (int, float)) and cell > 1:
-                        exercised += 1
-    if exercised:
-        return f"bitsPerElement={int(bits)}, {exercised} declared value(s) above 1"
+                    see(cell)
+    for fixture in machine.get("inputSequences") or []:
+        for event in (fixture.get("events") or []):
+            if isinstance(event, list):
+                for cell in event:
+                    see(cell)
+    if above:
+        return f"bitsPerElement={int(bits)}, {above} declared value(s) above 1"
+    if fractional:
+        return f"bitsPerElement={int(bits)}, {fractional} fractional declared value(s) in (0,1)"
     return f"bitsPerElement={int(bits)}, all declared values 0/1"
 
 
