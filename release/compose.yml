@@ -341,10 +341,13 @@ services:
       RE_ACS_MASTER_KEY_FILE: /run/re-acs/master.key
       # The Guardian's per-call policy (#1175): MCP hooks are decided by it.
       RE_ACS_POLICY_PATH: /etc/re-acs/acs-mcp-policy.json
+      # The voters' own keys, for the opt-in vote orchestrator (SURFACE_SPEC 1.7.0, #1175).
+      RE_ACS_INSTANCE_KEYS_FILE: /run/re-acs/instance-keys.json
     volumes:
       - ./certs:/etc/certs:ro
       - ./config/acs-mcp-policy.json:/etc/re-acs/acs-mcp-policy.json:ro
       - ./state/acs-master.key:/run/re-acs/master.key:ro
+      - ./state/acs-keys/instance-keys.json:/run/re-acs/instance-keys.json:ro
       - corpus-catalog:/app/corpus:ro
       - localai-machines:/app/catalog-extra:ro
       - ${RE_KLINE_ARCHIVE_HOST:-${HOME}/.reality-engine/kline-archive}:/var/lib/reality-engine/kline-archive

@@ -141,6 +141,10 @@ follower_start() {
     done
     local clock_dir kline_dir isre_dir
     clock_dir="$(python3 "$lib/instance_uuids.py" clock-dir)"
+    # Its ACS signing key and the per-call policy it votes by (SURFACE_SPEC
+    # 1.7.0, RealityEngine_CI#1175).
+    local acs_key_file acs_policy="${RE_ACS_POLICY_PATH:-$FS_CI_DIR/config/acs-mcp-policy.json}"
+    acs_key_file="$(python3 "$lib/acs_keys.py" ensure "$FS_UUID")" || { echo "follower_start: $FS_ID: ACS key failed" >&2; return 1; }
     # The K-line and ISRE composition store parents (#603), beside the clock.
     kline_dir="$(dirname "$clock_dir")/klines"; isre_dir="$(dirname "$clock_dir")/isre"
     mkdir -p "$kline_dir" "$isre_dir" "$FS_LOG_DIR"
@@ -205,12 +209,14 @@ follower_start() {
         [ -x "$cpp_re" ] || { echo "follower_start: companion C++ RE not built at $cpp_re" >&2; return 1; }
         nohup env ${tls_env[@]+"${tls_env[@]}"} INSTANCE_ID="$FS_ID" INSTANCE_UUID="$FS_UUID" \
             INSTANCE_CLOCK_DIR="$clock_dir" INSTANCE_KLINE_DIR="$kline_dir" \
+            INSTANCE_ACS_KEY_FILE="$acs_key_file" RE_ACS_POLICY_PATH="$acs_policy" \
             RE_LOAD_MACHINES=1 ARBITRATION_REGISTRY="$ts_ws_root/RealityEngine_Machines/domains/arbitration-registry.json" \
             "$cpp_re" "$re_listen" "$FS_CORPUS" "$FS_WIDTH" > "$re_log" 2>&1 &
         FS_RE_PID=$!
     else
         nohup env ${tls_env[@]+"${tls_env[@]}"} ${bind_env[@]+"${bind_env[@]}"} INSTANCE_ID="$FS_ID" INSTANCE_UUID="$FS_UUID" \
             INSTANCE_CLOCK_DIR="$clock_dir" INSTANCE_KLINE_DIR="$kline_dir" MACHINES_DIR="$FS_CORPUS" \
+            INSTANCE_ACS_KEY_FILE="$acs_key_file" RE_ACS_POLICY_PATH="$acs_policy" \
             VECTOR_DIMENSION="$FS_WIDTH" REALITY_ENGINE_PORT="$re_listen" \
             "$FS_REPO/$FOLLOWER_RE_BIN" > "$re_log" 2>&1 &
         FS_RE_PID=$!
