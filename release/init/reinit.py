@@ -219,11 +219,15 @@ def allocate_uuids(install: pathlib.Path, insts: list[dict]) -> None:
     os.environ["RE_INSTANCE_STATE_DIR"] = str(install / "state")
     sys.path.insert(0, str(CI / "scripts" / "lib"))
     import instance_uuids  # noqa: E402  (CI's allocator, unchanged)
+    import acs_keys  # noqa: E402  (CI's per-instance ACS keys, #1175)
 
     if LANE not in instance_uuids.LANES:
         instance_uuids.LANES = (*instance_uuids.LANES, LANE)
     for inst in insts:
         inst["instance_uuid"] = instance_uuids.allocate(LANE, inst["id"])
+        # Its ACS signing key (SURFACE_SPEC 1.7.0, #1175): state/acs-keys/<uuid>.key,
+        # kept with its UUID; state/acs-keys/instance-keys.json is Manager's map.
+        acs_keys.ensure(inst["instance_uuid"])
         # A unique MQTT client id per instance (scripts/lib/pe-env.sh
         # mqtt_client_id): two PEs sharing one evict each other on a broker.
         client_id = f"re-pe-{inst['id']}-{inst['instance_uuid'].replace('-', '')[-8:]}"
@@ -276,11 +280,20 @@ def engine_services(insts: list[dict], tls: bool = False) -> dict:
             "QDRANT_URL": f"{scheme}://qdrant:6333",
             "INSTANCE_ID": iid,
         }
+        # The ACS vote (SURFACE_SPEC 1.7.0, #1175): the instance's own key and the
+        # per-call policy it decides by, both read once at boot.
+        acs_env, acs_mounts = {}, []
+        if inst.get("instance_uuid"):
+            acs_env = {"INSTANCE_ACS_KEY_FILE": "/run/re-acs/instance.key",
+                       "RE_ACS_POLICY_PATH": "/etc/re-acs/acs-mcp-policy.json"}
+            acs_mounts = [f"./state/acs-keys/{inst['instance_uuid']}.key:/run/re-acs/instance.key:ro",
+                          "./config/acs-mcp-policy.json:/etc/re-acs/acs-mcp-policy.json:ro"]
         re_svc_def = {
             **common,
             "image": f"${{RE_IMAGE_{rt.upper()}}}",
-            "environment": dict(corpus_env),
-            "volumes": ["corpus-boot:/app/corpus:ro", f"engine-clock:{CLOCK_DIR}", f"engine-klines:{KLINE_DIR}"],
+            "environment": {**corpus_env, **acs_env},
+            "volumes": ["corpus-boot:/app/corpus:ro", f"engine-clock:{CLOCK_DIR}", f"engine-klines:{KLINE_DIR}",
+                        *acs_mounts],
             "ports": [f"{inst['re_port']}:{RE_PORT}"],
             "depends_on": {"corpus": {"condition": "service_completed_successfully"},
                            "prepare": {"condition": "service_completed_successfully"},
