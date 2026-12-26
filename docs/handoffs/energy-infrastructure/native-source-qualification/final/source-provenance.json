@@ -1,0 +1,53 @@
+{
+  "cpp": {
+    "sourceCommit": "bcd3cd0b196e178bc0769030812ccda214a5301f",
+    "sourceRepo": "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-native-cpp-source",
+    "artifacts": {
+      "bin/perception_engine_server": "f1f4b33a4ed7d027f2abb2e794633d126abfce92b6340e478ac7b7875fa823a0",
+      "bin/reality_engine_server": "8e73eb115ff405bd0e56b1f4e542971d59d383abe159f34462467dad228b25b2"
+    }
+  },
+  "lsp": {
+    "sourceCommit": "9ef4edc575d606706f15ccfdd56dc3baec51327d",
+    "sourceRepo": "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-native-lsp-source",
+    "artifacts": {
+      "bin/reality-engine-lsp": "06f9300791ef5d2c0b7162d22e5263d0b426fa3da1db4b9d924eeeb6a4baa8d1"
+    }
+  },
+  "scala": {
+    "sourceCommit": "8a7a6d8cdc838725cc598a98d2d18a36f68c40b5",
+    "sourceRepo": "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-native-scala-source",
+    "artifacts": {
+      "target/scala-2.13/reality-engine.jar": "d348d23eb10fd0469a772d8ac1150522ed2f6616fe02928c43a70a7eae4174a8",
+      "perception-engine/target/scala-2.13/perception-engine.jar": "f4be1c55096b230563fca382475132139d4e0dffd090dd8a8ac3b156c92c7be2"
+    }
+  },
+  "rust": {
+    "sourceCommit": "bd242cb48cb52b02498d62caf46b54e196f5d9b3",
+    "sourceRepo": "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-native-rust-source",
+    "artifacts": {
+      "target/release/perception-engine": "01b3b6cb4aabeb895bee412e62ef75b081d29d9978899f4886fca11999de0184",
+      "target/release/reality-engine": "f15e2d1eb6fdd74b455dd8d9529177047b9e40b2ea17de88b2888bb302aa4fa8"
+    }
+  },
+  "go": {
+    "sourceCommit": "cc7e6e294099132428ceacfda4b9a678a3fa97d8",
+    "sourceRepo": "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-native-go-source",
+    "artifacts": {
+      "bin/perception-engine": "98c59289777ec1c18e7e262da24d0c96ad799aeef5525da28199c99d04d66442",
+      "bin/reality-engine": "cf606266ba682fb40c91f2f0095bba2a160aaa1d884ea54509a9e18111473b2d"
+    }
+  },
+  "machines": {
+    "sourceCommit": "f001ff0b9a3f327574787b8dc38220fb25f3dd46",
+    "mappingSHA256": "0f90d5e6263be810435cf78ab0cb08a07c468a5dd6134f23aa253e90288f4c91",
+    "files": {
+      "scripts/energy_v004/mqtt_telemetry.py": "412e09ca595d41a133ea7c5f908c173d1ac37f2c9070cbff49d75f4da8824ff0",
+      "scripts/energy_v004/coverage.py": "18c97b11d3944364ad4ef578a60d9b88b84b6a9d33f93cc7d596d3c878a99451"
+    }
+  },
+  "harness": {
+    "scriptSHA256": "339ac827bb4dcbf828365394896b002d3717bfb3370c281f39ad7ce770ab7532",
+    "receiverSHA256": "c01fefaf79cfe06172a6e1a342808350a6e9440d402f2c90fe903cf52788ab81"
+  }
+}

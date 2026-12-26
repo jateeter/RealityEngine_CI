@@ -1,0 +1,38 @@
+transport inventory
+  ok   committed profile and inventory pass
+  ok   the committed inventory passes the release gate
+  ok   tls12
+  ok   cbc
+  ok   nopq
+  ok   dup
+  ok   status
+  ok   lane
+  ok   owner
+  ok   issue
+  ok   issue in a hyphenated repository is accepted
+  ok   issuespace
+  ok   claim
+  ok   mtlsclaim
+  ok   onelane
+  ok   disagrees
+  ok   srcnotplain
+  ok   srcshape
+  ok   srcpattern
+  ok   defnoowner
+  ok   defallows
+  ok   defmissing
+  ok   accepts
+  ok   badauth
+  ok   authowner
+  ok   gate passes a token-authenticated service link without mTLS
+  ok   gate passes a link within its accepted deficiency, and lists it
+  ok   gate fails a deficient link beyond what it allows
+  ok   release gate passes when every link is compliant with mTLS
+  ok   badaudience
+  ok   gate passes user-facing and external links on TLS without mTLS
+  ok   gate still demands mTLS between services
+  ok   gate fails a plaintext user link without a deficiency
+  ok   gate fails a user link whose TLS is not verified at the profile
+  ok   gate fails a plaintext external link without a deficiency
+  ok   gate fails a external link whose TLS is not verified at the profile
+transport-inventory: 36 passed, 0 failed

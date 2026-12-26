@@ -1,0 +1,34 @@
+name: Energy V0.0.4 native Source reconciliation guards
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/energy-native-source-reconciliation.yml'
+      - 'scripts/lib/energy_mqtt_receiver.py'
+      - 'scripts/test-energy-native-source.py'
+      - 'scripts/tests/test-mqtt-receiver-reconciliation.py'
+      - 'scripts/tests/test-energy-native-source-lane.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-reconciliation-guards:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.15'
+      - uses: actions/checkout@v7
+        with:
+          repository: jateeter/RealityEngine_Machines
+          ref: 3225bea86f93de7b06b77cf52604f844c3bdec93
+          path: machines
+      - name: Check durable policy, TTL and matrix completeness guards
+        run: |
+          python3 scripts/tests/test-mqtt-receiver-reconciliation.py --machines "$GITHUB_WORKSPACE/machines"
+          python3 scripts/tests/test-energy-native-source-lane.py
+      # This job does not claim execution of five native engine binaries.
+      # The pinned local native run and its raw observations are indexed in
+      # docs/handoffs/energy-infrastructure/NATIVE_SOURCE_QUALIFICATION.md.

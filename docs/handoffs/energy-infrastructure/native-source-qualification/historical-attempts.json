@@ -1,0 +1,56 @@
+[
+  {
+    "attempt": 1,
+    "disposition": "4 GiB preflight refusal; no engines started.",
+    "files": [
+      "preflight.log"
+    ]
+  },
+  {
+    "attempt": 2,
+    "disposition": "Scala build freshness refusal; no engines started.",
+    "files": [
+      "summary.json"
+    ]
+  },
+  {
+    "attempt": 3,
+    "disposition": "Rust build freshness refusal after parallel main update; no engines started.",
+    "files": [
+      "summary.json"
+    ]
+  },
+  {
+    "attempt": 4,
+    "disposition": "Harness recreated its RE client without re-probing health before TLS inspection; no native semantic verdict.",
+    "files": [
+      "summary.json"
+    ]
+  },
+  {
+    "attempt": 5,
+    "disposition": "66 earlier bounded checks passed; did not include ambiguous native cache recovery or explicit pinned PE participant identity.",
+    "files": [
+      "summary.json"
+    ]
+  },
+  {
+    "attempt": 6,
+    "disposition": "All five voters exposed retained assembled input .5/output 1 after inactive-source reconciliation. Preserved failure; superseded by exclusive owned-PE reset.",
+    "files": [
+      "summary.json",
+      "cpp-retained-input.json",
+      "lsp-retained-input.json",
+      "scala-retained-input.json",
+      "rust-retained-input.json",
+      "go-retained-input.json"
+    ]
+  },
+  {
+    "attempt": 7,
+    "disposition": "126 native checks passed after cache reset and explicit successor enrollment; before canonical numeric-agreement integration.",
+    "files": [
+      "summary.json"
+    ]
+  }
+]

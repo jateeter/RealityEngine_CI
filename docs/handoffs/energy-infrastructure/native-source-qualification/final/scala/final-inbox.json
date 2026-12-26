@@ -1,0 +1,149 @@
+{
+  "phase": "HOLD",
+  "cursors": {
+    "synthetic.bacnet.allassets.pcc.net_import_kw": {
+      "sequence": 4,
+      "stamp": 1798305523116
+    }
+  },
+  "intents": [
+    {
+      "id": "9f56ceca00b6c95b59983e866c034c8c1b99015f2d8e52809a3713a08068a464",
+      "status": "COMMITTED",
+      "receipt": {
+        "actuationAuthorized": false,
+        "bindingSHA256": "2094a8719497a2050fc005d452cc6eb87a6a9ef7483d9f72e851193438c92935",
+        "domainAdmission": false,
+        "intentId": "9f56ceca00b6c95b59983e866c034c8c1b99015f2d8e52809a3713a08068a464",
+        "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+        "normalizedValue": "0.5",
+        "payloadSHA256": "82668dc48fe2bf78afdae73e4b51a6940b7d6762c2492de3e376174e35a12f21",
+        "sequence": 1,
+        "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw"
+      }
+    },
+    {
+      "id": "f89a0224208a6258fc7ab73c14e7549e28e62c5e05e119864bb6c76b53b9f70a",
+      "status": "COMMITTED",
+      "receipt": {
+        "actuationAuthorized": false,
+        "bindingSHA256": "2094a8719497a2050fc005d452cc6eb87a6a9ef7483d9f72e851193438c92935",
+        "domainAdmission": false,
+        "intentId": "f89a0224208a6258fc7ab73c14e7549e28e62c5e05e119864bb6c76b53b9f70a",
+        "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+        "normalizedValue": "0.5",
+        "payloadSHA256": "62b6eb9cedbd5172625f9835c92d69eb8b65d5164b1840cb821340bbcf651c39",
+        "sequence": 2,
+        "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw"
+      }
+    },
+    {
+      "id": "4458ffaa177c905b093037bdd3a7501c2232782531b1fe2625df945481f2ba68",
+      "status": "QUARANTINED",
+      "receipt": null
+    },
+    {
+      "id": "a19c541727d8d5a2ac3c484143d0a4ae1c55287e1be742f29a065b2c834ea0cb",
+      "status": "COMMITTED",
+      "receipt": {
+        "actuationAuthorized": false,
+        "bindingSHA256": "2094a8719497a2050fc005d452cc6eb87a6a9ef7483d9f72e851193438c92935",
+        "domainAdmission": false,
+        "intentId": "a19c541727d8d5a2ac3c484143d0a4ae1c55287e1be742f29a065b2c834ea0cb",
+        "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+        "normalizedValue": "0.5",
+        "payloadSHA256": "96f2948dec7e1b4c61cb26fbad18d538c25ba58d0f3964b579edd052e60f787b",
+        "sequence": 4,
+        "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw"
+      }
+    }
+  ],
+  "reconciliations": [
+    {
+      "actuationAuthorized": false,
+      "bindingSHA256": "2094a8719497a2050fc005d452cc6eb87a6a9ef7483d9f72e851193438c92935",
+      "clockBasis": "BOUNDED_SAME_HOST_PE_WALL_CLOCK",
+      "domainAdmission": false,
+      "kind": "SYNTHETIC_MQTT_RECEIVER_RECONCILIATION",
+      "nativeLeaseDrainVerified": true,
+      "nativeLeaseProof": {
+        "clockUncertaintyMs": 100,
+        "strictlyExpiredAtLowerClockBound": true,
+        "wallClockMs": 1798305509817
+      },
+      "nativeResetProof": {
+        "lastPushCleared": true,
+        "ownedCellsZero": true,
+        "resetAckSHA256": "50ed04d26a6a5151bbd0c2c04cbeccf628bbfb98463e66740b433dd7deece457",
+        "stateReadbackSHA256": "b9c24c39ad3af628b9b73f6de0d7c526bf58c3b98471150c35929677e06d9fc3"
+      },
+      "ownedPECompositionReset": true,
+      "ownedSourcesInactive": true,
+      "producerQuiescedRequired": true,
+      "quarantinedIntentIds": [],
+      "quarantinedIntents": 0,
+      "reconciliationId": "23b3bbfd69c14212835df93f7798bbdd",
+      "resetScope": "EXCLUSIVE_OWNED_PE_RUN_STATE",
+      "sensorWritesReplayed": 0,
+      "sourceReadbackSHA256": "da70bb6e91de7ec32ce1c228966eb8601a5abd0c05962c07d3263593db211dd9"
+    },
+    {
+      "actuationAuthorized": false,
+      "bindingSHA256": "2094a8719497a2050fc005d452cc6eb87a6a9ef7483d9f72e851193438c92935",
+      "clockBasis": "BOUNDED_SAME_HOST_PE_WALL_CLOCK",
+      "domainAdmission": false,
+      "kind": "SYNTHETIC_MQTT_RECEIVER_RECONCILIATION",
+      "nativeLeaseDrainVerified": true,
+      "nativeLeaseProof": {
+        "clockUncertaintyMs": 100,
+        "strictlyExpiredAtLowerClockBound": true,
+        "wallClockMs": 1798305516425
+      },
+      "nativeResetProof": {
+        "lastPushCleared": true,
+        "ownedCellsZero": true,
+        "resetAckSHA256": "50ed04d26a6a5151bbd0c2c04cbeccf628bbfb98463e66740b433dd7deece457",
+        "stateReadbackSHA256": "cae0cc032c42a86cf837b284cb96377a1dda7cf388f3dca031490dd0a5cfb5f5"
+      },
+      "ownedPECompositionReset": true,
+      "ownedSourcesInactive": true,
+      "producerQuiescedRequired": true,
+      "quarantinedIntentIds": [],
+      "quarantinedIntents": 0,
+      "reconciliationId": "308362c2e14b461e87db7032b19d5fc8",
+      "resetScope": "EXCLUSIVE_OWNED_PE_RUN_STATE",
+      "sensorWritesReplayed": 0,
+      "sourceReadbackSHA256": "dc8f8b879485121a1ce95736b3e9e9256ae975b03e826fd7a0f64d35e34f4f25"
+    },
+    {
+      "actuationAuthorized": false,
+      "bindingSHA256": "2094a8719497a2050fc005d452cc6eb87a6a9ef7483d9f72e851193438c92935",
+      "clockBasis": "BOUNDED_SAME_HOST_PE_WALL_CLOCK",
+      "domainAdmission": false,
+      "kind": "SYNTHETIC_MQTT_RECEIVER_RECONCILIATION",
+      "nativeLeaseDrainVerified": true,
+      "nativeLeaseProof": {
+        "clockUncertaintyMs": 100,
+        "strictlyExpiredAtLowerClockBound": true,
+        "wallClockMs": 1798305522974
+      },
+      "nativeResetProof": {
+        "lastPushCleared": true,
+        "ownedCellsZero": true,
+        "resetAckSHA256": "50ed04d26a6a5151bbd0c2c04cbeccf628bbfb98463e66740b433dd7deece457",
+        "stateReadbackSHA256": "094f59771c5d14f1e61e5ccec1f8566cef199a7ca5a1b9e48533878c44cc7473"
+      },
+      "ownedPECompositionReset": true,
+      "ownedSourcesInactive": true,
+      "producerQuiescedRequired": true,
+      "quarantinedIntentIds": [
+        "4458ffaa177c905b093037bdd3a7501c2232782531b1fe2625df945481f2ba68"
+      ],
+      "quarantinedIntents": 1,
+      "reconciliationId": "9138918aef924d7f9d3f24798d12c7b7",
+      "resetScope": "EXCLUSIVE_OWNED_PE_RUN_STATE",
+      "sensorWritesReplayed": 0,
+      "sourceReadbackSHA256": "a58d34d106621cf0508ced9f805e38321d4efa0a51c4c7e6cb6427fca5393b90"
+    }
+  ]
+}

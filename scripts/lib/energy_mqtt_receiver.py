@@ -8,6 +8,7 @@ from contextlib import contextmanager
 import fcntl
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import sqlite3
@@ -28,7 +29,8 @@ def digest(value):
 
 class DurableReceiver:
     def __init__(self, directory, manifest, receiver_class, pe, *, owner, session,
-                 collector_epoch, expected_peer_sha256, create=False):
+                 collector_epoch, expected_peer_sha256, create=False,
+                 reconciliation_policy='fixture-invalidation'):
         self.root = Path(directory)
         if not self.root.is_absolute():
             raise ValueError('Absolute private receiver directory required')
@@ -42,6 +44,13 @@ class DurableReceiver:
         validator = receiver_class(manifest, owner=owner, session=session, collector_epoch=collector_epoch)
         self.binding = {'schema': 1, 'mappingSHA256': validator.mapping.mapping_digest,
             'owner': owner, 'session': session, 'collectorEpoch': collector_epoch, 'peerSHA256': self.peer}
+        if reconciliation_policy not in ('fixture-invalidation', 'native-ttl-drain'):
+            raise ValueError('Unknown Source reconciliation policy')
+        self.reconciliation_policy = reconciliation_policy
+        # Preserve old fixture bindings byte-for-byte; native databases cannot
+        # be reopened under the weaker fixture policy (or implicitly upgraded).
+        if reconciliation_policy == 'native-ttl-drain':
+            self.binding['reconciliationPolicy'] = reconciliation_policy
         if (not isinstance(self.peer, str) or len(self.peer) != 64
                 or any(c not in '0123456789abcdef' for c in self.peer)):
             raise ValueError('Exact pinned Source endpoint required')
@@ -159,6 +168,72 @@ class DurableReceiver:
                 db.execute("UPDATE sources SET stage='CONFIRMED' WHERE id=?", (ident,))
 
     def reconcile(self, checkpoint=lambda _: None):
+        if self.reconciliation_policy == 'native-ttl-drain':
+            self.ready = False
+            with self.db() as db:
+                self.check(db)
+                db.execute("UPDATE meta SET phase='HOLD'")
+            raise ValueError('Native Source lease-drain reconciliation required; HOLD')
+        return self._reconcile(checkpoint=checkpoint)
+
+    def reconcile_native(self, *, producer_quiesced, now_ms, clock_uncertainty_ms,
+                         exclusive_pe=False, checkpoint=lambda _: None):
+        """Same-host native PE lease drain; caller must stop its producer first.
+
+        `now_ms` is a callable reading the PE's wall-clock domain, not the MQTT
+        observation clock. Its declared uncertainty is subtracted conservatively.
+        Remote clocks without a justified bound are outside this integration.
+        Requires ownership of the entire PE run state: resetting its persistent
+        assembly is necessary because deactivation alone can retain old cells.
+        Shared PEs are refused. No sensor write, Source recreation, RE push or
+        operating-authority regrant occurs.
+        """
+        def drained(rows, configs):
+            if exclusive_pe is not True or set(rows) != set(configs):
+                raise ValueError('Exclusive owned PE and exact Source inventory required; HOLD')
+            if producer_quiesced is not True or not callable(now_ms):
+                raise ValueError('Quiesced producer and same-host clock required; HOLD')
+            if type(clock_uncertainty_ms) is not int or clock_uncertainty_ms < 0:
+                raise ValueError('Nonnegative clock uncertainty required; HOLD')
+            now = now_ms()
+            if type(now) is not int or now < 0:
+                raise ValueError('Invalid native wall clock; HOLD')
+            for ident, (cfg, _) in configs.items():
+                row = rows.get(ident)
+                if not self.same(row, cfg):
+                    raise ValueError('Original native Source missing or replaced; HOLD')
+                stamp, value, ttl = row.get('lastUpdated'), row.get('lastValue'), cfg['ttlMs']
+                if stamp is None and (value is None or value == []):
+                    continue
+                if (type(stamp) not in (int, float) or not math.isfinite(stamp)
+                        or stamp < 0 or not isinstance(value, list)
+                        or type(ttl) is not int or ttl <= 0
+                        or not now - clock_uncertainty_ms > stamp + ttl):
+                    raise ValueError('Native Source lease not provably expired; HOLD')
+            return {'wallClockMs': now, 'clockUncertaintyMs': clock_uncertainty_ms,
+                    'strictlyExpiredAtLowerClockBound': True}
+
+        def reset_owned(configs):
+            before = self.pe('GET', '/api/state')
+            if before.get('auto', {}).get('running') is not False:
+                raise ValueError('Owned PE auto-push must be quiesced; HOLD')
+            ack = self.pe('POST', '/api/reset', {})
+            after = self.pe('GET', '/api/state')
+            vector = after.get('assembledVector')
+            if (ack.get('success') is not True or after.get('globalStep') != 0
+                    or after.get('lastPush') is not None
+                    or after.get('auto', {}).get('running') is not False
+                    or not isinstance(vector, list)
+                    or any(cfg['region']['offset'] >= len(vector)
+                           or vector[cfg['region']['offset']] != 0 for cfg, _ in configs.values())):
+                raise ValueError('Owned PE reset/composition readback differs; HOLD')
+            return {'resetAckSHA256': digest(ack), 'stateReadbackSHA256': digest(after),
+                    'ownedCellsZero': True, 'lastPushCleared': True}
+
+        return self._reconcile(checkpoint=checkpoint, native_guard=drained,
+                               native_reset=reset_owned)
+
+    def _reconcile(self, checkpoint=lambda _: None, native_guard=None, native_reset=None):
         """Accountable caller invokes explicitly after quiescing its producer.
 
         No old sensor write is repeated. Missing/unconfirmed/replaced Sources keep
@@ -174,14 +249,28 @@ class DurableReceiver:
             if any(stage != 'CONFIRMED' or not self.same(current.get(ident), cfg)
                    for ident, (cfg, stage) in configs.items()):
                 raise ValueError('Missing, unconfirmed or foreign Source; no mutation or regrant')
+            if native_guard:
+                native_guard(current, configs)
             # Recheck each configuration immediately before its limited mutation.
             for ident, (cfg, _) in configs.items():
-                if not self.same(self.snapshot().get(ident), cfg):
+                fresh = self.snapshot()
+                if native_guard:
+                    native_guard(fresh, configs)
+                if not self.same(fresh.get(ident), cfg):
                     raise ValueError('Source changed during reconciliation; HOLD')
                 actual = self.pe('PATCH', '/api/sources/'+ident, {'active': False})['source']
                 if not self.same(actual, cfg) or actual.get('active') is not False:
                     raise ValueError('Source invalidation ACK differs; HOLD')
+            reset_proof = None
+            if native_reset:
+                native_guard(self.snapshot(), configs)
+                # No replay/zero injection and no RE step. Reset is safe only
+                # under the explicit exclusive-PE ownership precondition.
+                reset_proof = native_reset(configs)
             observed = self.snapshot()
+            native_proof = None
+            if native_guard:
+                native_proof = native_guard(observed, configs)
             if any(not self.same(observed.get(i), cfg) or observed[i].get('active') is not False for i, (cfg, _) in configs.items()):
                 raise ValueError('Source invalidation readback differs; HOLD')
             with self.db() as db:
@@ -193,6 +282,14 @@ class DurableReceiver:
                     'sourceReadbackSHA256': digest({i: observed[i] for i in configs}),
                     'ownedSourcesInactive': True, 'sensorWritesReplayed': 0,
                     'actuationAuthorized': False, 'domainAdmission': False}
+                if native_guard:
+                    receipt.update(nativeLeaseDrainVerified=True,
+                                   producerQuiescedRequired=True,
+                                   clockBasis='BOUNDED_SAME_HOST_PE_WALL_CLOCK',
+                                   nativeLeaseProof=native_proof,
+                                   nativeResetProof=reset_proof,
+                                   ownedPECompositionReset=True,
+                                   resetScope='EXCLUSIVE_OWNED_PE_RUN_STATE')
                 db.execute("UPDATE inbox SET status='QUARANTINED' WHERE status='PREPARED'")
                 db.execute('INSERT INTO reconciliations VALUES(?,?)', (receipt['reconciliationId'], canonical(receipt)))
                 db.execute("UPDATE meta SET phase='READY'")

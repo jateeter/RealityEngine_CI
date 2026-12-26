@@ -1,0 +1,56 @@
+{
+  "phase": "READY",
+  "cursors": {
+    "synthetic.bacnet.allassets.pcc.net_import_kw": {
+      "sequence": 1,
+      "stamp": 1798305559297
+    }
+  },
+  "intents": [
+    {
+      "id": "a711562af8b53d66672c603872626a01aa9421f4ff3e680c9f9053cb76633760",
+      "status": "COMMITTED",
+      "receipt": {
+        "actuationAuthorized": false,
+        "bindingSHA256": "fe7a2a866d23253605918aec5dd5e1fa3144d493f2c2ddf13d8e0c4d46a95cd1",
+        "domainAdmission": false,
+        "intentId": "a711562af8b53d66672c603872626a01aa9421f4ff3e680c9f9053cb76633760",
+        "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+        "normalizedValue": "0.5",
+        "payloadSHA256": "49f504c7832ee1889fe5675848ce9dbae33097dea883b0634341599dcf09a6c7",
+        "sequence": 1,
+        "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw"
+      }
+    }
+  ],
+  "reconciliations": [
+    {
+      "actuationAuthorized": false,
+      "bindingSHA256": "fe7a2a866d23253605918aec5dd5e1fa3144d493f2c2ddf13d8e0c4d46a95cd1",
+      "clockBasis": "BOUNDED_SAME_HOST_PE_WALL_CLOCK",
+      "domainAdmission": false,
+      "kind": "SYNTHETIC_MQTT_RECEIVER_RECONCILIATION",
+      "nativeLeaseDrainVerified": true,
+      "nativeLeaseProof": {
+        "clockUncertaintyMs": 100,
+        "strictlyExpiredAtLowerClockBound": true,
+        "wallClockMs": 1798305559294
+      },
+      "nativeResetProof": {
+        "lastPushCleared": true,
+        "ownedCellsZero": true,
+        "resetAckSHA256": "50ed04d26a6a5151bbd0c2c04cbeccf628bbfb98463e66740b433dd7deece457",
+        "stateReadbackSHA256": "3eddc8230152f3ba00aab31e3e122b463fb8816186e0492cc0926867e79fd99b"
+      },
+      "ownedPECompositionReset": true,
+      "ownedSourcesInactive": true,
+      "producerQuiescedRequired": true,
+      "quarantinedIntentIds": [],
+      "quarantinedIntents": 0,
+      "reconciliationId": "3c2608f642ca41efbf4ac5c41608b52b",
+      "resetScope": "EXCLUSIVE_OWNED_PE_RUN_STATE",
+      "sensorWritesReplayed": 0,
+      "sourceReadbackSHA256": "2e40b5f8cdb0596fba92b9865adc17c746d59186f84f86dab0252719bff04bd6"
+    }
+  ]
+}

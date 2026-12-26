@@ -1,3 +1,5 @@
+Current V0.0.4 native follow-up: [Source/TTL/restart and PE-to-RE qualification on all five voters](NATIVE_SOURCE_QUALIFICATION.md). The native policy requires drained leases and exclusive-PE cache reset; shared-PE/production recovery and other Mosquitto work remain OPEN. V0.0.3 remains CLOSED. Earlier native-open statements below describe the scope of their historical packets.
+
 Current PR #1156 correction: [Source-link profile enforced and release transport gate restored](MQTT_SOURCE_TRANSPORT_CORRECTION.md). 70 local live checks, 13 regressions and resource/inventory guards passed. The release gate is unchanged; no waiver was added. Retargeted to V0.0.3 by the owner (2026-12-24); remaining Mosquitto work stays OPEN in V0.0.4.
 
 Current V0.0.3 MQTT receiver result: [durable inbox and synthetic Source restart reconciliation](MQTT_RECEIVER_RECONCILIATION.md). 57 live checks and 13 regressions passed, including five SIGKILL windows, durable replay/quarantine/receipts, a separate Source-service restart and no sensor-write replay. Native PE/TTL/production qualification, compiled-binary review and off-host retirement remain OPEN.
