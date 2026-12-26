@@ -339,8 +339,11 @@ services:
       # The install's ACS master key (re-init, #1175): Manager's Guardian signs
       # its replies with it and every wrapped caller verifies them (#1169).
       RE_ACS_MASTER_KEY_FILE: /run/re-acs/master.key
+      # The Guardian's per-call policy (#1175): MCP hooks are decided by it.
+      RE_ACS_POLICY_PATH: /etc/re-acs/acs-mcp-policy.json
     volumes:
       - ./certs:/etc/certs:ro
+      - ./config/acs-mcp-policy.json:/etc/re-acs/acs-mcp-policy.json:ro
       - ./state/acs-master.key:/run/re-acs/master.key:ro
       - corpus-catalog:/app/corpus:ro
       - localai-machines:/app/catalog-extra:ro
