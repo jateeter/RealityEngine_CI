@@ -1,0 +1,506 @@
+{
+  "milestone": "V0.0.4",
+  "v003Closed": true,
+  "qualified": true,
+  "results": [
+    {
+      "runtime": "cpp",
+      "case": "NATIVE_TLS13_MTLS_HEALTH",
+      "result": "PASS",
+      "peTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      },
+      "reTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      }
+    },
+    {
+      "runtime": "cpp",
+      "case": "EXACT_FIXTURE_MACHINE_MEMBERSHIP",
+      "result": "PASS"
+    },
+    {
+      "runtime": "cpp",
+      "case": "FRESH_SOURCE_RE_COMMITTED_EFFECT",
+      "result": "PASS",
+      "input": 0.5,
+      "output": 1,
+      "step": 0
+    },
+    {
+      "runtime": "cpp",
+      "case": "RECEIVER_REOPEN_HOLD",
+      "result": "PASS"
+    },
+    {
+      "runtime": "cpp",
+      "case": "LIVE_NATIVE_LEASE_REFUSES_RECONCILIATION",
+      "result": "PASS"
+    },
+    {
+      "runtime": "cpp",
+      "case": "SAME_HOST_CLOCK_BOUND",
+      "result": "PASS"
+    },
+    {
+      "runtime": "cpp",
+      "case": "EXPIRED_SOURCE_ZERO_IN_RE",
+      "result": "PASS",
+      "input": 0,
+      "output": 0,
+      "step": 0
+    },
+    {
+      "runtime": "cpp",
+      "case": "RESET_CANNOT_REACTIVATE_EXPIRED_SOURCE",
+      "result": "PASS"
+    },
+    {
+      "runtime": "cpp",
+      "case": "RECONCILED_SOURCE_ZERO_IN_RE",
+      "result": "PASS",
+      "input": 0,
+      "output": 0,
+      "step": 0
+    },
+    {
+      "runtime": "cpp",
+      "case": "DURABLE_REPLAY_REFUSED",
+      "result": "PASS"
+    },
+    {
+      "runtime": "cpp",
+      "case": "NEW_OBSERVATION_RE_COMMITTED_EFFECT",
+      "result": "PASS",
+      "input": 0.5,
+      "output": 1,
+      "step": 0
+    },
+    {
+      "runtime": "cpp",
+      "case": "PE_RESTART_RECEIVER_HOLD",
+      "result": "PASS"
+    },
+    {
+      "runtime": "cpp",
+      "case": "PE_RESTART_UNRESOLVED_ENROLLMENT_HOLD",
+      "result": "PASS"
+    },
+    {
+      "runtime": "cpp",
+      "case": "PE_RESTART_NO_RECREATION_OR_SENSOR_REPLAY",
+      "result": "PASS"
+    },
+    {
+      "runtime": "lsp",
+      "case": "NATIVE_TLS13_MTLS_HEALTH",
+      "result": "PASS",
+      "peTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      },
+      "reTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      }
+    },
+    {
+      "runtime": "lsp",
+      "case": "EXACT_FIXTURE_MACHINE_MEMBERSHIP",
+      "result": "PASS"
+    },
+    {
+      "runtime": "lsp",
+      "case": "FRESH_SOURCE_RE_COMMITTED_EFFECT",
+      "result": "PASS",
+      "input": 0.5,
+      "output": 1,
+      "step": 0
+    },
+    {
+      "runtime": "lsp",
+      "case": "RECEIVER_REOPEN_HOLD",
+      "result": "PASS"
+    },
+    {
+      "runtime": "lsp",
+      "case": "LIVE_NATIVE_LEASE_REFUSES_RECONCILIATION",
+      "result": "PASS"
+    },
+    {
+      "runtime": "lsp",
+      "case": "SAME_HOST_CLOCK_BOUND",
+      "result": "PASS"
+    },
+    {
+      "runtime": "lsp",
+      "case": "EXPIRED_SOURCE_ZERO_IN_RE",
+      "result": "PASS",
+      "input": 0,
+      "output": 0,
+      "step": 0
+    },
+    {
+      "runtime": "lsp",
+      "case": "RESET_CANNOT_REACTIVATE_EXPIRED_SOURCE",
+      "result": "PASS"
+    },
+    {
+      "runtime": "lsp",
+      "case": "RECONCILED_SOURCE_ZERO_IN_RE",
+      "result": "PASS",
+      "input": 0,
+      "output": 0,
+      "step": 0
+    },
+    {
+      "runtime": "lsp",
+      "case": "DURABLE_REPLAY_REFUSED",
+      "result": "PASS"
+    },
+    {
+      "runtime": "lsp",
+      "case": "NEW_OBSERVATION_RE_COMMITTED_EFFECT",
+      "result": "PASS",
+      "input": 0.5,
+      "output": 1,
+      "step": 0
+    },
+    {
+      "runtime": "lsp",
+      "case": "PE_RESTART_RECEIVER_HOLD",
+      "result": "PASS"
+    },
+    {
+      "runtime": "lsp",
+      "case": "PE_RESTART_UNRESOLVED_ENROLLMENT_HOLD",
+      "result": "PASS"
+    },
+    {
+      "runtime": "lsp",
+      "case": "PE_RESTART_NO_RECREATION_OR_SENSOR_REPLAY",
+      "result": "PASS"
+    },
+    {
+      "runtime": "scala",
+      "case": "NATIVE_TLS13_MTLS_HEALTH",
+      "result": "PASS",
+      "peTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      },
+      "reTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      }
+    },
+    {
+      "runtime": "scala",
+      "case": "EXACT_FIXTURE_MACHINE_MEMBERSHIP",
+      "result": "PASS"
+    },
+    {
+      "runtime": "scala",
+      "case": "FRESH_SOURCE_RE_COMMITTED_EFFECT",
+      "result": "PASS",
+      "input": 0.5,
+      "output": 1,
+      "step": 0
+    },
+    {
+      "runtime": "scala",
+      "case": "RECEIVER_REOPEN_HOLD",
+      "result": "PASS"
+    },
+    {
+      "runtime": "scala",
+      "case": "LIVE_NATIVE_LEASE_REFUSES_RECONCILIATION",
+      "result": "PASS"
+    },
+    {
+      "runtime": "scala",
+      "case": "SAME_HOST_CLOCK_BOUND",
+      "result": "PASS"
+    },
+    {
+      "runtime": "scala",
+      "case": "EXPIRED_SOURCE_ZERO_IN_RE",
+      "result": "PASS",
+      "input": 0,
+      "output": 0,
+      "step": 0
+    },
+    {
+      "runtime": "scala",
+      "case": "RESET_CANNOT_REACTIVATE_EXPIRED_SOURCE",
+      "result": "PASS"
+    },
+    {
+      "runtime": "scala",
+      "case": "RECONCILED_SOURCE_ZERO_IN_RE",
+      "result": "PASS",
+      "input": 0,
+      "output": 0,
+      "step": 0
+    },
+    {
+      "runtime": "scala",
+      "case": "DURABLE_REPLAY_REFUSED",
+      "result": "PASS"
+    },
+    {
+      "runtime": "scala",
+      "case": "NEW_OBSERVATION_RE_COMMITTED_EFFECT",
+      "result": "PASS",
+      "input": 0.5,
+      "output": 1,
+      "step": 0
+    },
+    {
+      "runtime": "scala",
+      "case": "PE_RESTART_RECEIVER_HOLD",
+      "result": "PASS"
+    },
+    {
+      "runtime": "scala",
+      "case": "PE_RESTART_UNRESOLVED_ENROLLMENT_HOLD",
+      "result": "PASS"
+    },
+    {
+      "runtime": "scala",
+      "case": "PE_RESTART_NO_RECREATION_OR_SENSOR_REPLAY",
+      "result": "PASS"
+    },
+    {
+      "runtime": "rust",
+      "case": "NATIVE_TLS13_MTLS_HEALTH",
+      "result": "PASS",
+      "peTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      },
+      "reTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      }
+    },
+    {
+      "runtime": "rust",
+      "case": "EXACT_FIXTURE_MACHINE_MEMBERSHIP",
+      "result": "PASS"
+    },
+    {
+      "runtime": "rust",
+      "case": "FRESH_SOURCE_RE_COMMITTED_EFFECT",
+      "result": "PASS",
+      "input": 0.5,
+      "output": 1,
+      "step": 0
+    },
+    {
+      "runtime": "rust",
+      "case": "RECEIVER_REOPEN_HOLD",
+      "result": "PASS"
+    },
+    {
+      "runtime": "rust",
+      "case": "LIVE_NATIVE_LEASE_REFUSES_RECONCILIATION",
+      "result": "PASS"
+    },
+    {
+      "runtime": "rust",
+      "case": "SAME_HOST_CLOCK_BOUND",
+      "result": "PASS"
+    },
+    {
+      "runtime": "rust",
+      "case": "EXPIRED_SOURCE_ZERO_IN_RE",
+      "result": "PASS",
+      "input": 0,
+      "output": 0,
+      "step": 0
+    },
+    {
+      "runtime": "rust",
+      "case": "RESET_CANNOT_REACTIVATE_EXPIRED_SOURCE",
+      "result": "PASS"
+    },
+    {
+      "runtime": "rust",
+      "case": "RECONCILED_SOURCE_ZERO_IN_RE",
+      "result": "PASS",
+      "input": 0,
+      "output": 0,
+      "step": 0
+    },
+    {
+      "runtime": "rust",
+      "case": "DURABLE_REPLAY_REFUSED",
+      "result": "PASS"
+    },
+    {
+      "runtime": "rust",
+      "case": "NEW_OBSERVATION_RE_COMMITTED_EFFECT",
+      "result": "PASS",
+      "input": 0.5,
+      "output": 1,
+      "step": 0
+    },
+    {
+      "runtime": "rust",
+      "case": "PE_RESTART_RECEIVER_HOLD",
+      "result": "PASS"
+    },
+    {
+      "runtime": "rust",
+      "case": "PE_RESTART_UNRESOLVED_ENROLLMENT_HOLD",
+      "result": "PASS"
+    },
+    {
+      "runtime": "rust",
+      "case": "PE_RESTART_NO_RECREATION_OR_SENSOR_REPLAY",
+      "result": "PASS"
+    },
+    {
+      "runtime": "go",
+      "case": "NATIVE_TLS13_MTLS_HEALTH",
+      "result": "PASS",
+      "peTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      },
+      "reTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      }
+    },
+    {
+      "runtime": "go",
+      "case": "EXACT_FIXTURE_MACHINE_MEMBERSHIP",
+      "result": "PASS"
+    },
+    {
+      "runtime": "go",
+      "case": "FRESH_SOURCE_RE_COMMITTED_EFFECT",
+      "result": "PASS",
+      "input": 0.5,
+      "output": 1,
+      "step": 0
+    },
+    {
+      "runtime": "go",
+      "case": "RECEIVER_REOPEN_HOLD",
+      "result": "PASS"
+    },
+    {
+      "runtime": "go",
+      "case": "LIVE_NATIVE_LEASE_REFUSES_RECONCILIATION",
+      "result": "PASS"
+    },
+    {
+      "runtime": "go",
+      "case": "SAME_HOST_CLOCK_BOUND",
+      "result": "PASS"
+    },
+    {
+      "runtime": "go",
+      "case": "EXPIRED_SOURCE_ZERO_IN_RE",
+      "result": "PASS",
+      "input": 0,
+      "output": 0,
+      "step": 0
+    },
+    {
+      "runtime": "go",
+      "case": "RESET_CANNOT_REACTIVATE_EXPIRED_SOURCE",
+      "result": "PASS"
+    },
+    {
+      "runtime": "go",
+      "case": "RECONCILED_SOURCE_ZERO_IN_RE",
+      "result": "PASS",
+      "input": 0,
+      "output": 0,
+      "step": 0
+    },
+    {
+      "runtime": "go",
+      "case": "DURABLE_REPLAY_REFUSED",
+      "result": "PASS"
+    },
+    {
+      "runtime": "go",
+      "case": "NEW_OBSERVATION_RE_COMMITTED_EFFECT",
+      "result": "PASS",
+      "input": 0.5,
+      "output": 1,
+      "step": 0
+    },
+    {
+      "runtime": "go",
+      "case": "PE_RESTART_RECEIVER_HOLD",
+      "result": "PASS"
+    },
+    {
+      "runtime": "go",
+      "case": "PE_RESTART_UNRESOLVED_ENROLLMENT_HOLD",
+      "result": "PASS"
+    },
+    {
+      "runtime": "go",
+      "case": "PE_RESTART_NO_RECREATION_OR_SENSOR_REPLAY",
+      "result": "PASS"
+    },
+    {
+      "runtime": "go",
+      "case": "ALL_FIVE_VOTERS_EXECUTED",
+      "result": "PASS"
+    }
+  ],
+  "sourceProvenance": {
+    "cpp": {
+      "sourceCommit": "bcd3cd0b196e178bc0769030812ccda214a5301f",
+      "sourceRepo": "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-native-cpp-source",
+      "artifacts": {
+        "bin/perception_engine_server": "f1f4b33a4ed7d027f2abb2e794633d126abfce92b6340e478ac7b7875fa823a0",
+        "bin/reality_engine_server": "8e73eb115ff405bd0e56b1f4e542971d59d383abe159f34462467dad228b25b2"
+      }
+    },
+    "lsp": {
+      "sourceCommit": "9ef4edc575d606706f15ccfdd56dc3baec51327d",
+      "sourceRepo": "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-native-lsp-source",
+      "artifacts": {
+        "bin/reality-engine-lsp": "06f9300791ef5d2c0b7162d22e5263d0b426fa3da1db4b9d924eeeb6a4baa8d1"
+      }
+    },
+    "scala": {
+      "sourceCommit": "8a7a6d8cdc838725cc598a98d2d18a36f68c40b5",
+      "sourceRepo": "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-native-scala-source",
+      "artifacts": {
+        "perception-engine/target/scala-2.13/perception-engine.jar": "f4be1c55096b230563fca382475132139d4e0dffd090dd8a8ac3b156c92c7be2",
+        "target/scala-2.13/reality-engine.jar": "d348d23eb10fd0469a772d8ac1150522ed2f6616fe02928c43a70a7eae4174a8"
+      }
+    },
+    "rust": {
+      "sourceCommit": "bd242cb48cb52b02498d62caf46b54e196f5d9b3",
+      "sourceRepo": "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-native-rust-source",
+      "artifacts": {
+        "target/release/perception-engine": "01b3b6cb4aabeb895bee412e62ef75b081d29d9978899f4886fca11999de0184",
+        "target/release/reality-engine": "f15e2d1eb6fdd74b455dd8d9529177047b9e40b2ea17de88b2888bb302aa4fa8"
+      }
+    },
+    "go": {
+      "sourceCommit": "cc7e6e294099132428ceacfda4b9a678a3fa97d8",
+      "sourceRepo": "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-native-go-source",
+      "artifacts": {
+        "bin/reality-engine": "cf606266ba682fb40c91f2f0095bba2a160aaa1d884ea54509a9e18111473b2d",
+        "bin/perception-engine": "98c59289777ec1c18e7e262da24d0c96ad799aeef5525da28199c99d04d66442"
+      }
+    }
+  },
+  "domainAdmission": false,
+  "mqttWireQualification": false,
+  "taskChildrenStopped": true
+}

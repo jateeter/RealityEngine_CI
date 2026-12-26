@@ -28,8 +28,12 @@ class PE:
         self.writes = 0
         self.fail_after_write = False
     def __call__(self, method, path, body=None):
+        if method == 'GET' and path == '/api/state':
+            return {'assembledVector': [0.0]*64, 'auto': {'running': False}, 'globalStep': 0, 'lastPush': None}
         if method == 'GET':
             return {'sources': copy.deepcopy(list(self.rows.values()))}
+        if path == '/api/reset':
+            return {'success': True}
         ident = body['id'] if path == '/api/sources' else path.rsplit('/', 1)[1]
         if path == '/api/sources':
             if ident in self.rows:
@@ -92,6 +96,103 @@ class Reconciliation(unittest.TestCase):
         self.assertEqual(self.receiver.inspect()['intents'][0]['receipt'], receipt)
         self.accept(self.row(2))
         self.assertEqual(self.pe.writes, 2)
+
+    def native(self, now=16001, uncertainty=0, quiesced=True):
+        return self.receiver.reconcile_native(producer_quiesced=quiesced,
+            now_ms=lambda: now, clock_uncertainty_ms=uncertainty, exclusive_pe=True)
+
+    def test_native_live_lease_blocks_before_any_invalidation(self):
+        self.accept()
+        ident = next(i for i, row in self.pe.rows.items() if row.get('active'))
+        self.pe.rows[ident]['lastUpdated'] = 10000
+        ttl = self.pe.rows[ident]['ttlMs']
+        before = copy.deepcopy(self.pe.rows)
+        self.reopen()
+        for now, uncertainty in ((10000+ttl, 0), (10001+ttl, 1)):
+            with self.assertRaisesRegex(ValueError, 'not provably expired'):
+                self.native(now, uncertainty)
+            self.assertEqual(self.pe.rows, before)
+            self.assertEqual(self.receiver.inspect()['phase'], 'HOLD')
+        receipt = self.native(10002+ttl, 1)
+        self.assertTrue(receipt['nativeLeaseDrainVerified'])
+        self.assertEqual(self.pe.writes, 1)
+        # Native reset recomputes from the retained observation, not active=False.
+        self.assertFalse(10002+ttl - self.pe.rows[ident]['lastUpdated'] <= ttl)
+        self.assertEqual(self.pe.rows[ident]['lastValue'], before[ident]['lastValue'])
+
+    def test_native_missing_clock_or_quiescence_holds(self):
+        for kwargs in ({'quiesced': False}, {'uncertainty': -1}, {'now': True}):
+            with self.assertRaises(ValueError):
+                self.native(**kwargs)
+            self.assertFalse(self.receiver.ready)
+            self.assertEqual(self.receiver.inspect()['phase'], 'HOLD')
+
+    def test_native_unknown_or_nonfinite_observation_clock_holds(self):
+        ident = next(iter(self.pe.rows))
+        for stamp in (None, float('nan'), float('inf'), float('-inf'), -1, True, 999999999):
+            self.pe.rows[ident].update(lastUpdated=stamp, lastValue=[1.0])
+            with self.assertRaises(ValueError):
+                self.native()
+            self.assertFalse(self.receiver.ready)
+
+    def test_native_concurrent_refresh_holds_after_invalidation(self):
+        original = self.pe.__class__.__call__
+        ident = next(iter(self.pe.rows))
+        def refresh(pe, method, path, body=None):
+            result = original(pe, method, path, body)
+            if method == 'PATCH':
+                pe.rows[ident].update(lastUpdated=16001, lastValue=[0.5], active=True)
+            return result
+        with patch.object(PE, '__call__', refresh):
+            with self.assertRaises(ValueError):
+                self.native()
+        self.assertEqual(self.receiver.inspect()['phase'], 'HOLD')
+        self.assertEqual(self.pe.writes, 0)
+
+    def test_native_shared_pe_or_foreign_source_refused_without_mutation(self):
+        before = copy.deepcopy(self.pe.rows)
+        with self.assertRaisesRegex(ValueError, 'Exclusive owned PE'):
+            self.receiver.reconcile_native(producer_quiesced=True, now_ms=lambda: 16001,
+                clock_uncertainty_ms=0)
+        self.assertEqual(self.pe.rows, before)
+        self.pe.rows['foreign'] = {'id': 'foreign'}
+        before = copy.deepcopy(self.pe.rows)
+        with self.assertRaisesRegex(ValueError, 'Exclusive owned PE'):
+            self.native()
+        self.assertEqual(self.pe.rows, before)
+
+    def test_native_reset_readback_or_auto_push_failure_keeps_hold(self):
+        original = PE.__call__
+        for state_change in ({'assembledVector': [1.0]*64}, {'auto': {'running': True}},
+                             {'globalStep': 1}, {'lastPush': {'step': 1}}):
+            def changed(pe, method, path, body=None):
+                result = original(pe, method, path, body)
+                if method == 'GET' and path == '/api/state':
+                    result.update(state_change)
+                return result
+            with patch.object(PE, '__call__', changed):
+                with self.assertRaises(ValueError):
+                    self.native()
+            self.assertEqual(self.receiver.inspect()['phase'], 'HOLD')
+            self.assertEqual(self.receiver.inspect()['reconciliations'][-1]['kind'],
+                             'SYNTHETIC_MQTT_RECEIVER_RECONCILIATION')
+            self.assertFalse(self.receiver.ready)
+
+    def test_native_policy_is_durably_bound_and_fixture_downgrade_refused(self):
+        self.receiver.close()
+        self.path = Path(self.temp.name)/'native-receiver'
+        self.pe.rows.clear()
+        self.receiver = self.open(create=True, reconciliation_policy='native-ttl-drain')
+        self.receiver.provision()
+        with self.assertRaisesRegex(ValueError, 'lease-drain'):
+            self.receiver.reconcile()
+        self.native()
+        self.receiver.close()
+        with self.assertRaisesRegex(ValueError, 'binding differs'):
+            self.open()
+        self.receiver = self.open(reconciliation_policy='native-ttl-drain')
+        self.assertEqual(self.receiver.inspect()['phase'], 'HOLD')
+        self.native()
 
     def test_all_ambiguous_windows_quarantine_without_replaying_sensor_writes(self):
         for window in ('after-intent', 'after-source-write', 'after-source-readback', 'after-receipt-commit'):

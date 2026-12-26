@@ -1,0 +1,25 @@
+{
+  "milestone": "V0.0.4",
+  "v003Closed": true,
+  "results": [],
+  "sourceProvenance": {
+    "cpp": {
+      "sourceCommit": "bcd3cd0b196e178bc0769030812ccda214a5301f",
+      "sourceRepo": "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-native-cpp-source",
+      "artifacts": {
+        "bin/reality_engine_server": "8e73eb115ff405bd0e56b1f4e542971d59d383abe159f34462467dad228b25b2",
+        "bin/perception_engine_server": "f1f4b33a4ed7d027f2abb2e794633d126abfce92b6340e478ac7b7875fa823a0"
+      }
+    },
+    "lsp": {
+      "sourceCommit": "9ef4edc575d606706f15ccfdd56dc3baec51327d",
+      "sourceRepo": "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-native-lsp-source",
+      "artifacts": {
+        "bin/reality-engine-lsp": "06f9300791ef5d2c0b7162d22e5263d0b426fa3da1db4b9d924eeeb6a4baa8d1"
+      }
+    }
+  },
+  "domainAdmission": false,
+  "mqttWireQualification": false,
+  "taskChildrenStopped": true
+}

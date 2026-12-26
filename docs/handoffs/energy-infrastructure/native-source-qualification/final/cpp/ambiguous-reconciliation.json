@@ -1,0 +1,30 @@
+{
+  "kind": "SYNTHETIC_MQTT_RECEIVER_RECONCILIATION",
+  "reconciliationId": "fc0ff962f79546b0a43e39a841cd5179",
+  "bindingSHA256": "dfb759462043d29a4540355e76a793fdd136e892b2f1cb865206032844e1cfbb",
+  "quarantinedIntents": 1,
+  "quarantinedIntentIds": [
+    "e308cb9eeafb14004c1fc4b1df26d406b4bf3de296bb29e6be9e5eaa6cc4790f"
+  ],
+  "sourceReadbackSHA256": "f4293177b780d3e20f9dfc55214e620739004712c1631d03bdf74efdb36f9767",
+  "ownedSourcesInactive": true,
+  "sensorWritesReplayed": 0,
+  "actuationAuthorized": false,
+  "domainAdmission": false,
+  "nativeLeaseDrainVerified": true,
+  "producerQuiescedRequired": true,
+  "clockBasis": "BOUNDED_SAME_HOST_PE_WALL_CLOCK",
+  "nativeLeaseProof": {
+    "wallClockMs": 1798305487050,
+    "clockUncertaintyMs": 100,
+    "strictlyExpiredAtLowerClockBound": true
+  },
+  "nativeResetProof": {
+    "resetAckSHA256": "50ed04d26a6a5151bbd0c2c04cbeccf628bbfb98463e66740b433dd7deece457",
+    "stateReadbackSHA256": "b366b438e18084ab2f97ebc0e60f5eb1a0d8716dc548bb967be00afeff236401",
+    "ownedCellsZero": true,
+    "lastPushCleared": true
+  },
+  "ownedPECompositionReset": true,
+  "resetScope": "EXCLUSIVE_OWNED_PE_RUN_STATE"
+}

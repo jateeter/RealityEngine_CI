@@ -1,0 +1,8 @@
+voting set
+  ok   voting_set.sh carries voting_set.py's values
+  ok   rust votes
+  ok   go votes
+  ok   ts is not a runtime in the voting set
+  ok   e2e/lib/parity-surface.ts RUNTIMES is the voting set
+  ok   no stage defines its own VOTERS or NATIVE_QUORUM tuple
+all ok
