@@ -2787,11 +2787,15 @@ run_asset_workflow_install() {
   local -a envs=(env ASSETS_COMPOSE_DIR="$install" LIFECYCLE_URL="https://localhost:${lport:-13445}/"
     NODE_EXTRA_CA_CERTS="$RE_HARNESS_TLS_CA")
   if [ "$EXECUTE" = true ]; then
-    [ -f "$install/assets/.secrets/accounts.json" ] && [ -f "$install/state/secrets.json" ] || {
-      log "asset-workflow: the install has no asset storage accounts or lifecycle tokens ($install)"; return 1; }
+    # acs-voter-keys.json: the checks sign each frame's 5-of-5 entry vote with
+    # the keys the install's lifecycle verifies (localAssetStorageStack#76, #1175).
+    [ -f "$install/assets/.secrets/accounts.json" ] && [ -f "$install/state/secrets.json" ] \
+      && [ -f "$install/assets/.secrets/acs-voter-keys.json" ] || {
+      log "asset-workflow: the install has no asset storage accounts, lifecycle tokens or ACS voter keys ($install)"; return 1; }
     home="$(mktemp -d)" || return 1
     if ! (umask 077 && mkdir "$home/localAssetStorageStack" \
         && cp "$install/assets/.secrets/accounts.json" "$home/localAssetStorageStack/accounts.json" \
+        && cp "$install/assets/.secrets/acs-voter-keys.json" "$home/localAssetStorageStack/acs-voter-keys.json" \
         && python3 - "$install/state/secrets.json" "$home/localAssetStorageStack/service.env" <<'PYEOF'
 import json, os, sys
 s = json.load(open(sys.argv[1]))

@@ -472,6 +472,40 @@ REINIT_INSTALL="$INSTALL" reinit sandbox-prepare --from cpp-1 --bundle "$TLSI/st
 assert_eq "$RC" 1 "an install with TLS off has no replicas"
 assert_contains "$OUT" "TLS only" "and says why"
 
+echo "the install's ACS keys (#1175)"
+# Its own install: the checks after this one read the shared one's TLS switch.
+ACSI="$TMP/acs-install"
+reinit configure --install "$ACSI" --engines cpp:1,lsp:1,scala:1,rust:1,go:1 --version dev --skip-openclaw
+assert_eq "$RC" 0 "configure exits 0"
+MK="$ACSI/state/acs-master.key"
+VK="$ACSI/assets/.secrets/acs-voter-keys.json"
+assert_eq "$(grep -cE '^[0-9a-f]{64}$' "$MK" 2>/dev/null)" 1 "the ACS master key is 32 random bytes as hex"
+assert_eq "$(stat -f %Lp "$MK" 2>/dev/null || stat -c %a "$MK")" 600 "and only the owner reads it"
+assert_eq "$(json "$VK" "sorted(d)")" "['cpp-1', 'go-1', 'lsp-1', 'rust-1', 'scala-1']" "the lifecycle's voter keys name the five voters"
+assert_eq "$(json "$VK" "all(len(bytes.fromhex(v)) == 32 for v in d.values())")" True "each voter key is 32 bytes"
+assert_eq "$(json "$VK" "len(set(d.values()))")" 5 "no two voters share a key"
+assert_eq "$(stat -f %Lp "$VK" 2>/dev/null || stat -c %a "$VK")" 600 "and only the owner reads them"
+MK1="$(cat "$MK")"; VK1="$(cat "$VK")"
+reinit configure --install "$ACSI" --engines cpp:1,lsp:1,scala:1,rust:1,go:1 --version dev --skip-openclaw
+assert_eq "$(cat "$MK")" "$MK1" "a re-run keeps the master key"
+assert_eq "$(cat "$VK")" "$VK1" "a re-run keeps the voter keys"
+assert_eq "$(grep -c "ACS_MASTER\|acs-voter\|$(head -c 16 "$MK")" "$ACSI/.env")" 0 "neither key is written into .env"
+ACSMOUNT="$(python3 -c 'import sys, yaml
+c = yaml.safe_load(open(sys.argv[1]))
+for s in ("mcp", "visualizer-backend", "localai-api"):
+    svc = c["services"][s]
+    print(s, svc["environment"].get("RE_ACS_MASTER_KEY_FILE"), "./state/acs-master.key:/run/re-acs/master.key:ro" in svc["volumes"])' "$ACSI/compose.yml")"
+assert_eq "$ACSMOUNT" "mcp /run/re-acs/master.key True
+visualizer-backend /run/re-acs/master.key True
+localai-api /run/re-acs/master.key True" "mcp, Manager and localAI read the one master key"
+VOTERS="$(python3 -c 'import sys, yaml
+c = yaml.safe_load(open(sys.argv[1]))
+svc = c["services"]["lifecycle"]
+print(svc["environment"].get("ACS_VOTER_KEYS_FILE"), "assets-acs-voter-keys" in svc["secrets"], c["secrets"]["assets-acs-voter-keys"]["file"])' "$ACSI/compose.assets.yml")"
+assert_eq "$VOTERS" "/run/secrets/assets-acs-voter-keys True ./assets/.secrets/acs-voter-keys.json" "the lifecycle verifies entry votes against the install's voter keys"
+assert_contains "$(cat "$CI_DIR/scripts/regression-test.sh")" 'cp "$install/assets/.secrets/acs-voter-keys.json" "$home/localAssetStorageStack/acs-voter-keys.json"' \
+  "the release asset-workflow checks sign with the same voter keys"
+
 echo "machines-load preserves TLS switch from .env (#829)"
 TLS_CHECK="$(python3 -c '
 import importlib.util, pathlib, sys
