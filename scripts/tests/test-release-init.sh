@@ -482,5 +482,27 @@ print(m.install_tls_enabled(pathlib.Path(sys.argv[2])), m.install_tls_enabled(pa
 ' "$CI_DIR/release/init/reinit.py" "$TLSI" "$INSTALL")"
 assert_eq "$TLS_CHECK" "True False" "install_tls_enabled reads RE_TLS=on/off from install .env"
 
+echo "openclaw off disables gateway dependents (#847)"
+NOOC="$TMP/no-openclaw"
+reinit configure --install "$NOOC" --engines cpp:1 --version dev --skip-openclaw --tls on --openclaw off
+assert_eq "$RC" 0 "configure with --openclaw off succeeds"
+assert_contains "$(cat "$NOOC/.env")" "RE_OPENCLAW=off" ".env records RE_OPENCLAW=off"
+assert_contains "$(cat "$NOOC/.env")" "compose.no-openclaw.yml" "COMPOSE_FILE appends compose.no-openclaw.yml"
+assert_contains "$(cat "$NOOC/compose.engines.yml")" 'ACP_ENABLED: "false"' "PE ACP_ENABLED is false when OpenClaw is off"
+NOOC_YML="$(cat "$NOOC/compose.no-openclaw.yml")"
+assert_contains "$NOOC_YML" '"openclaw"' "browser sidecar gated behind openclaw compose profile"
+assert_contains "$NOOC_YML" 'ENABLE_OPENAI_API: "false"' "Open WebUI OpenAI backend disabled when OpenClaw is off"
+assert_contains "$NOOC_YML" 'OPENCLAW_ENABLED: "false"' "bridge-metrics skips OpenClaw probes when OpenClaw is off"
+if command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; then
+  NOOC_SVCS="$( (cd "$NOOC" && docker compose config --services) 2>&1)"
+  assert_eq "$?" 0 "docker compose parses --tls on --openclaw off install"
+  case "$NOOC_SVCS" in
+    *browser*) FAIL=$((FAIL+1)); echo "  FAIL: browser sidecar should not be in default services when --openclaw off" ;;
+    *) PASS=$((PASS+1)); echo "  PASS: browser sidecar excluded from default services when --openclaw off" ;;
+  esac
+fi
+reinit configure --install "$NOOC" --engines cpp:1 --version dev --skip-openclaw --tls on --openclaw on
+[ ! -f "$NOOC/compose.no-openclaw.yml" ]; assert_eq "$?" 0 "turning --openclaw back on removes compose.no-openclaw.yml"
+
 echo "$PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

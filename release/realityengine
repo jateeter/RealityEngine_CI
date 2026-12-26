@@ -731,6 +731,8 @@ check_ports() {
   # Ports held by this install's own containers are fine (an `up` over a running
   # install); anything else holding one is a conflict.
   busy=""
+  local oc_on=true
+  openclaw_usable || oc_on=false
   for p in "${RE_PORT_MANAGER_UI:-5173}" "${RE_PORT_MANAGER_API:-3001}" "${RE_PORT_LOCALAI:-4000}" \
            "${RE_PORT_OPENCLAW:-18789}" "${RE_PORT_WEBUI:-8080}" "${RE_PORT_PIM:-8090}" \
            "${RE_PORT_CSS:-13000}" "${RE_PORT_MCP:-7331}" "${RE_PORT_REGISTRY:-5999}" \
@@ -738,6 +740,10 @@ check_ports() {
            "${RE_PORT_BROWSER_CDP:-9222}" 13443 13444 "${RE_PORT_LIFECYCLE:-13445}" \
            "${RE_PORT_TS_PE:-3004}" "${RE_PORT_GRAFANA_PROXY:-3000}" "${RE_PORT_PIM_DEVICE:-8091}" \
            $ENGINE_PORTS; do
+    # OpenClaw and its browser sidecar are skipped when OpenClaw is off/absent (#847).
+    if [ "$oc_on" = false ] && { [ "$p" = "${RE_PORT_OPENCLAW:-18789}" ] || [ "$p" = "${RE_PORT_BROWSER_CDP:-9222}" ]; }; then
+      continue
+    fi
     # The gateway's port is held by its own LaunchAgent between an `up` and the next.
     if [ "$p" = "${RE_PORT_OPENCLAW:-18789}" ] && gateway_pid >/dev/null; then
       [ "$(lsof -nP -tiTCP:"$p" -sTCP:LISTEN 2>/dev/null | head -1)" = "$(gateway_pid)" ] && continue
@@ -944,6 +950,10 @@ configure() {
   kcap="${RE_KLINE_CAPTURE:-}"
   [ -z "$kcap" ] && [ -f "$DIR/.env" ] && kcap="$(sed -n 's/^RE_KLINE_CAPTURE=//p' "$DIR/.env" | tail -1)"
   case "$help_out" in *--kline-capture*) set -- "$@" --kline-capture "${kcap:-off}" ;; esac
+  # OpenClaw dependents (#847): disable when OpenClaw is off or absent on the Mac.
+  local oc_mode="on"
+  openclaw_usable || oc_mode="off"
+  case "$help_out" in *--openclaw*) set -- "$@" --openclaw "$oc_mode" ;; esac
   "$@"
   provision_assets
   save_conf

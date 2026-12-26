@@ -301,11 +301,13 @@ when:
   exactly the images in `--images` (its own `reports/images.json`);
 - every image has a digest and was built from its repo's pin, and the images
   file was pushed;
-- every required stage is present and passed: `service-inventory`,
+- every required stage is present and passed: `transport-probe`, `service-inventory`,
   `trajectory-parity`, `universal-vectors`, `machine-set-parity`,
   `export-parity`, `pe-step-contract`, `engine-process-parity`, `mcp`,
-  `openclaw`, `local-ai` and `pim-mirror` (D2), plus any stage named
-  `*parity*`; none of these can be omitted;
+  `acs-a2a` (replacing `openclaw` under #847; `openclaw` is optional and may be
+  omitted with `--omission openclaw=...`), `local-ai`, `pim-mirror` (D2), and
+  `healthkit-bridge` (#808), plus any stage named `*parity*`; none of these can
+  be omitted;
 - no stage or stage report failed, and every other stage that was skipped or
   not run has a decision recorded with `--omission STAGE=REASON`;
 - for a release (not a candidate), the native lane (`--native-run-dir`) is

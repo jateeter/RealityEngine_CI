@@ -48,7 +48,7 @@ trap 'rm -rf "$TMP"' EXIT
 SHA_A="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 SHA_B="bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 DIGEST="sha256:1111111111111111111111111111111111111111111111111111111111111111"
-REQUIRED=(transport-probe service-inventory trajectory-parity universal-vectors machine-set-parity export-parity pe-step-contract engine-process-parity mcp openclaw acs-a2a local-ai pim-mirror healthkit-bridge)
+REQUIRED=(transport-probe service-inventory trajectory-parity universal-vectors machine-set-parity export-parity pe-step-contract engine-process-parity mcp acs-a2a local-ai pim-mirror healthkit-bridge)
 
 # The release gate reads the link inventory (#729). The committed one is not yet
 # compliant, so the generate cases read a compliant copy: every link compliant
@@ -291,6 +291,23 @@ make_run "$TMP/hkskip" "completed" "$SHA_A" "$SHA_A"
 edit_status "$TMP/hkskip" "stages['healthkit-bridge'] = {'status': 'skipped', 'reason': 'no connected iPhone'}"
 refuses "healthkit-bridge skipped, even with an omission" "healthkit-bridge is skipped (required)" \
   --run-dir "$TMP/hkskip" --images "$TMP/images.json" "${HK[@]}" --omission "healthkit-bridge=A10: no iPhone" --version release-v9.9.9-rc1
+
+# OpenClaw is sunset in v0.0.3 (#847, A13/A14): acs-a2a is the required
+# agent-gateway stage, while a skipped openclaw stage is accepted when recorded
+# with --omission and still refused if left undecided.
+make_run "$TMP/no-openclaw" "completed" "$SHA_A" "$SHA_A"
+edit_status "$TMP/no-openclaw" "stages['openclaw'] = {'status': 'skipped', 'reason': 'not requested (--no-openclaw)'}"
+gen --run-dir "$TMP/no-openclaw" --images "$TMP/images.json" "${HK[@]}" \
+  --omission "openclaw=OpenClaw sunset (#847); replaced by localLangChainStack over A2A (acs-a2a)" \
+  --version release-v9.9.9-rc1 --out "$TMP/no-openclaw.json"
+assert_eq "$CODE" "0" "openclaw skipped with an omission is accepted (#847)"
+refuses "openclaw skipped with no recorded omission" "openclaw is skipped with no recorded decision" \
+  --run-dir "$TMP/no-openclaw" --images "$TMP/images.json" "${HK[@]}" --version release-v9.9.9-rc1
+
+make_run "$TMP/no-a2a" "completed" "$SHA_A" "$SHA_A"
+edit_status "$TMP/no-a2a" "stages['acs-a2a'] = {'status': 'skipped', 'reason': 'skipped'}"
+refuses "acs-a2a skipped, even with an omission" "acs-a2a is skipped (required)" \
+  --run-dir "$TMP/no-a2a" --images "$TMP/images.json" "${HK[@]}" --omission "acs-a2a=skipped" --version release-v9.9.9-rc1
 
 make_run "$TMP/pimfail" "completed" "$SHA_A" "$SHA_A"
 edit_status "$TMP/pimfail" "stages['pim-mirror']['status'] = 'failed'"

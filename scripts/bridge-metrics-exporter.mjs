@@ -26,6 +26,12 @@ const gatewayLogPath = process.env.BRIDGE_METRICS_GATEWAY_LOG
   || path.join(process.env.OPENCLAW_HOME || path.join(homedir(), '.realityengine', 'openclaw'), 'logs', 'gateway.log');
 
 const openclawUrl = trim(process.env.OPENCLAW_GATEWAY_URL || process.env.ACP_GATEWAY_URL || 'http://127.0.0.1:18789');
+// OpenClaw is optional/sunset in v0.0.3 (RealityEngine_CI#847): when
+// OPENCLAW_ENABLED=false or RE_OPENCLAW=off, skip probing the gateway so
+// scrapes do not stall for timeoutMs or report a disabled gateway as down.
+const openclawEnabled = !['false', '0', 'off', 'no'].includes(
+  String(process.env.OPENCLAW_ENABLED ?? process.env.RE_OPENCLAW ?? 'true').trim().toLowerCase()
+);
 const openclawToken = process.env.OPENCLAW_GATEWAY_TOKEN || '';
 // startUniverse.sh starts this exporter before it reads the OpenClaw token, so
 // it passes the env file instead and the token is read at scrape time. That
@@ -209,33 +215,38 @@ async function collectMetrics() {
   const lines = [];
 
   emit(lines, 're_ai_bridge_target_info', 'Configured AI bridge endpoint metadata.', 'gauge');
-  lines.push(`re_ai_bridge_target_info${labels({ provider: 'openclaw', endpoint: openclawUrl })} 1`);
+  if (openclawEnabled) {
+    lines.push(`re_ai_bridge_target_info${labels({ provider: 'openclaw', endpoint: openclawUrl })} 1`);
+  }
   lines.push(`re_ai_bridge_target_info${labels({ provider: 'localaistack', endpoint: localAiUrl })} 1`);
   lines.push(`re_ai_bridge_target_info${labels({ provider: 'qdrant', endpoint: qdrantUrl })} 1`);
   lines.push(`re_ai_bridge_target_info${labels({ provider: 'ollama', endpoint: ollamaUrl })} 1`);
 
   // Probe every target at once: sequential probes summed their timeouts.
   const settle = (promise) => promise.then((value) => ({ value }), (error) => ({ error }));
-  const token = await resolveOpenclawToken();
+  const token = openclawEnabled ? await resolveOpenclawToken() : '';
   const openclawHeaders = token ? { authorization: `Bearer ${token}` } : {};
   const [openclawHealth, openclawModelList, localAiHealth, qdrantCollections, ollamaTags, ollamaVersion, ollamaPs, ledger, gatewayLogRead] = await Promise.all([
-    settle(fetchJson(`${openclawUrl}/healthz`)),
-    settle(fetchJson(`${openclawUrl}/v1/models`, { headers: openclawHeaders })),
+    openclawEnabled ? settle(fetchJson(`${openclawUrl}/healthz`)) : Promise.resolve({ skipped: true }),
+    openclawEnabled ? settle(fetchJson(`${openclawUrl}/v1/models`, { headers: openclawHeaders })) : Promise.resolve({ skipped: true }),
     settle(fetchJson(`${localAiUrl}/health`)),
     settle(fetchJson(`${qdrantUrl}/collections`)),
     settle(fetchJson(`${ollamaUrl}/api/tags`)),
     settle(fetchJson(`${ollamaUrl}/api/version`)),
     settle(fetchJson(`${ollamaUrl}/api/ps`)),
     readLedger(),
-    readGatewayLog()
+    openclawEnabled ? readGatewayLog() : Promise.resolve(false)
   ]);
 
+  emit(lines, 're_openclaw_gateway_enabled', 'Whether OpenClaw gateway probing is enabled (0 when RE_OPENCLAW=off / OPENCLAW_ENABLED=false, #847).', 'gauge');
+  lines.push(`re_openclaw_gateway_enabled${labels({ provider: 'openclaw' })} ${openclawEnabled ? 1 : 0}`);
+
   emit(lines, 're_openclaw_gateway_up', 'OpenClaw gateway health probe result.', 'gauge');
-  const openclawUp = openclawHealth.error ? 0 : 1;
+  const openclawUp = openclawEnabled && !openclawHealth.error ? 1 : 0;
   lines.push(`re_openclaw_gateway_up${labels({ provider: 'openclaw' })} ${openclawUp}`);
 
   emit(lines, 're_openclaw_models_total', 'Models visible through the OpenClaw OpenAI-compatible gateway.', 'gauge');
-  const openclawModels = Array.isArray(openclawModelList.value?.data) ? openclawModelList.value.data.length : 0;
+  const openclawModels = openclawEnabled && Array.isArray(openclawModelList.value?.data) ? openclawModelList.value.data.length : 0;
   lines.push(`re_openclaw_models_total${labels({ provider: 'openclaw' })} ${openclawModels}`);
 
   emit(lines, 're_localaistack_service_up', 'localAIStack service health from /health.', 'gauge');
