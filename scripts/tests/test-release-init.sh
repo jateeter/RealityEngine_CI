@@ -34,7 +34,7 @@ cp "$CI_DIR/scripts/bridge-metrics-exporter.mjs" "$OPT/ci/scripts/"
 # realityengine sandbox (#605): CI's sandbox code and its imports.
 cp "$CI_DIR/scripts/sandbox.py" "$OPT/ci/scripts/"
 cp "$CI_DIR"/scripts/lib/{jcs.py,kline_archive.py,kline_restart.py,re_tls.py,voting_set.py} "$OPT/ci/scripts/lib/"
-cp "$CI_DIR"/config/{integrations.example.json,loki-config.yml,grafana-datasources.yml,grafana-dashboards.yml} "$OPT/ci/config/"
+cp "$CI_DIR"/config/{integrations.example.json,loki-config.yml,grafana-datasources.yml,grafana-dashboards.yml,acs-mcp-policy.json} "$OPT/ci/config/"
 cp -R "$CI_DIR/config/dashboards" "$OPT/ci/config/dashboards"
 # localAssetStorageStack's files (the init image's `assets` build context).
 LASS="$CI_DIR/../localAssetStorageStack"
@@ -503,6 +503,12 @@ c = yaml.safe_load(open(sys.argv[1]))
 svc = c["services"]["lifecycle"]
 print(svc["environment"].get("ACS_VOTER_KEYS_FILE"), "assets-acs-voter-keys" in svc["secrets"], c["secrets"]["assets-acs-voter-keys"]["file"])' "$ACSI/compose.assets.yml")"
 assert_eq "$VOTERS" "/run/secrets/assets-acs-voter-keys True ./assets/.secrets/acs-voter-keys.json" "the lifecycle verifies entry votes against the install's voter keys"
+assert_eq "$(cmp -s "$CI_DIR/config/acs-mcp-policy.json" "$ACSI/config/acs-mcp-policy.json" && echo same)" same "the install carries the MCP per-call policy"
+assert_eq "$(python3 -c 'import sys, yaml
+svc = yaml.safe_load(open(sys.argv[1]))["services"]["visualizer-backend"]
+print(svc["environment"].get("RE_ACS_POLICY_PATH"), "./config/acs-mcp-policy.json:/etc/re-acs/acs-mcp-policy.json:ro" in svc["volumes"])' "$ACSI/compose.yml")" \
+  "/etc/re-acs/acs-mcp-policy.json True" "Manager's Guardian reads it"
+assert_contains "$(cat "$CI_DIR/release/init/Dockerfile")" "config/acs-mcp-policy.json" "the init image carries it"
 assert_contains "$(cat "$CI_DIR/scripts/regression-test.sh")" 'cp "$install/assets/.secrets/acs-voter-keys.json" "$home/localAssetStorageStack/acs-voter-keys.json"' \
   "the release asset-workflow checks sign with the same voter keys"
 

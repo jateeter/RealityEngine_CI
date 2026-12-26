@@ -1219,6 +1219,8 @@ def copy_config(install: pathlib.Path) -> None:
     cfg = install / "config"
     (cfg / "grafana").mkdir(parents=True, exist_ok=True)
     shutil.copyfile(CI / "config" / "loki-config.yml", cfg / "loki.yml")
+    # The ACS Guardian's per-call policy (#1175), generated from the MCP manifest.
+    shutil.copyfile(CI / "config" / "acs-mcp-policy.json", cfg / "acs-mcp-policy.json")
     shutil.copyfile(CI / "config" / "grafana-datasources.yml", cfg / "grafana" / "datasources.yml")
     shutil.copyfile(CI / "config" / "grafana-dashboards.yml", cfg / "grafana" / "dashboards.yml")
     if (cfg / "dashboards").exists():
