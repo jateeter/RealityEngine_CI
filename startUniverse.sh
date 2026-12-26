@@ -3281,6 +3281,7 @@ except Exception:
         env ${_mgr_tls_env[@]+"${_mgr_tls_env[@]}"} NVM_DIR="$_manager_nvm_dir" \
             RE_REGISTRY_URL="$(lane_tls_scheme)://$HOST_IP:${REGISTRY_PORT}/re-registry.json" \
             RE_ACS_MASTER_KEY_FILE="$_acs_key_file" \
+            RE_ACS_POLICY_PATH="${RE_ACS_POLICY_PATH:-$CI_DIR/config/acs-mcp-policy.json}" \
             MACHINES_CATALOG_DIR="$FULL_MACHINES_DIR" \
             MACHINES_CATALOG_EXTRA_DIRS="$LAS_DIR/data/machines" \
             VIZ_RATE_LIMIT_MAX="${VIZ_RATE_LIMIT_MAX:-5000}" \
