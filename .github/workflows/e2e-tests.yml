@@ -700,6 +700,10 @@ jobs:
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-stop-universe-registry.sh
 
+      - name: stopUniverse.sh stops the asset storage stack whichever checkout started it
+        working-directory: RealityEngine_CI
+        run: bash scripts/tests/test-stop-asset-stack.sh
+
       - name: A refused start keeps the running universe's stamp
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-universe-stamp.sh

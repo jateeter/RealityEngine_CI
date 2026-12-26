@@ -160,9 +160,10 @@ python3 scripts/sandbox.py export --registry "$(cat .universe-registry-url)" --f
     and gives Manager `INSTANTIATION_ENABLED`, `LIFECYCLE_URL` and
     `LIFECYCLE_ENGINE_TOKEN_FILE`;
   - it records the stack's addresses as `assetStorage` in `config/integrations.json`;
-  - `stopUniverse.sh` stops the stack only when `.universe-assets` says this universe
-    started it, and keeps its volumes (pods and frames survive at the same
-    addresses).
+  - `stopUniverse.sh` stops the stack and keeps its volumes (pods and frames
+    survive at the same addresses): the one `.universe-assets` names, else a
+    running `localassetstoragestack` compose project, since a regression run's
+    stamp is in its run worktree (owner, 2026-12-25; #1170).
 
   `regression-test.sh` passes `--assets` on the local lane when the repo is in the
   run and Docker is up. Its `asset-workflow` stage runs the stack's
