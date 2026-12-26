@@ -551,6 +551,11 @@ jobs:
       - name: ACS MCP policy is current
         working-directory: RealityEngine_CI
         run: python3 scripts/acs-mcp-policy.py --check
+      - name: ACS vote golden vectors are current
+        working-directory: RealityEngine_CI
+        # Every voter reproduces config/acs-vote-golden.json byte for byte
+        # (SURFACE_SPEC 1.7.0, #1175); this keeps it in step with the reference.
+        run: python3 scripts/acs-vote-golden.py --check
       - name: Transport inventory checker tests
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-transport-inventory.sh

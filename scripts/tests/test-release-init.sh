@@ -26,7 +26,7 @@ OPT="$TMP/opt"
 mkdir -p "$OPT/release/config" "$OPT/ci/scripts/lib" "$OPT/ci/config"
 cp "$CI_DIR/release/compose.yml" "$CI_DIR/release/images.json" "$CI_DIR/release/ollama-tls-front.mjs" "$OPT/release/"
 cp "$CI_DIR"/release/config/* "$OPT/release/config/"
-cp "$CI_DIR/scripts/lib/instance_uuids.py" "$CI_DIR/scripts/lib/re_pki.py" "$CI_DIR/scripts/lib/re_tls_server.py" \
+cp "$CI_DIR/scripts/lib/instance_uuids.py" "$CI_DIR/scripts/lib/acs_keys.py" "$CI_DIR/scripts/lib/re_pki.py" "$CI_DIR/scripts/lib/re_tls_server.py" \
    "$CI_DIR/scripts/lib/tls_proxy_lane_conf.py" "$CI_DIR/scripts/lib/obs_front_conf.py" "$OPT/ci/scripts/lib/"
 cp "$CI_DIR"/config/{transport-profile.json,prometheus-web.lane.yml,prometheus-health.lane.yml,grafana-datasources.lane.yml} "$OPT/ci/config/"
 mkdir -p "$OPT/ci/mcp/src" && cp "$CI_DIR/mcp/src/lane-tls.js" "$OPT/ci/mcp/src/"
@@ -509,6 +509,27 @@ svc = yaml.safe_load(open(sys.argv[1]))["services"]["visualizer-backend"]
 print(svc["environment"].get("RE_ACS_POLICY_PATH"), "./config/acs-mcp-policy.json:/etc/re-acs/acs-mcp-policy.json:ro" in svc["volumes"])' "$ACSI/compose.yml")" \
   "/etc/re-acs/acs-mcp-policy.json True" "Manager's Guardian reads it"
 assert_contains "$(cat "$CI_DIR/release/init/Dockerfile")" "config/acs-mcp-policy.json" "the init image carries it"
+# The engine-signed vote (SURFACE_SPEC 1.7.0): each RE its own key, Manager the map.
+ENGVOTE="$(python3 -c 'import json, os, sys, yaml
+inst = sys.argv[1]
+c = yaml.safe_load(open(os.path.join(inst, "compose.engines.yml")))
+keys = json.load(open(os.path.join(inst, "state/acs-keys/instance-keys.json")))
+res = []
+for name, svc in sorted(c["services"].items()):
+    if svc.get("environment", {}).get("INSTANCE_ACS_KEY_FILE") is None:
+        continue
+    uuid = next(l.split("=", 1)[1].strip() for l in open(os.path.join(inst, svc["env_file"][0]["path"])) if l.startswith("INSTANCE_UUID="))
+    mounted = f"./state/acs-keys/{uuid}.key:/run/re-acs/instance.key:ro" in svc["volumes"]
+    policy = "./config/acs-mcp-policy.json:/etc/re-acs/acs-mcp-policy.json:ro" in svc["volumes"]
+    res.append(mounted and policy and uuid in keys and svc["environment"]["RE_ACS_POLICY_PATH"] == "/etc/re-acs/acs-mcp-policy.json")
+print(len(res), all(res), len(keys), len(set(keys.values())))' "$ACSI")"
+assert_eq "$ENGVOTE" "5 True 5 5" "each of the five REs mounts its own ACS key and the policy, and the map holds five distinct keys"
+assert_eq "$(stat -f %Lp "$ACSI/state/acs-keys/instance-keys.json" 2>/dev/null || stat -c %a "$ACSI/state/acs-keys/instance-keys.json")" 600 "the key map is the owner's alone"
+assert_eq "$(python3 -c 'import sys, yaml
+svc = yaml.safe_load(open(sys.argv[1]))["services"]["visualizer-backend"]
+print(svc["environment"].get("RE_ACS_INSTANCE_KEYS_FILE"), "./state/acs-keys/instance-keys.json:/run/re-acs/instance-keys.json:ro" in svc["volumes"])' "$ACSI/compose.yml")" \
+  "/run/re-acs/instance-keys.json True" "Manager verifies the voters against the map"
+assert_contains "$(cat "$CI_DIR/release/init/Dockerfile")" "scripts/lib/acs_keys.py" "the init image carries the key helper"
 assert_contains "$(cat "$CI_DIR/scripts/regression-test.sh")" 'cp "$install/assets/.secrets/acs-voter-keys.json" "$home/localAssetStorageStack/acs-voter-keys.json"' \
   "the release asset-workflow checks sign with the same voter keys"
 
