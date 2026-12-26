@@ -236,9 +236,11 @@ REQUIRED_STAGES = (
     "pe-step-contract",
     "engine-process-parity",
     "mcp",
-    "openclaw",
     # A2A framework conformance across the voting PEs (G9, #841, #928);
-    # followers must agree on the native lane via follower-conformance.sh (#842).
+    # replaces OpenClaw as the required agent-gateway stage (#847, A13/A14).
+    # Followers must agree on the native lane via follower-conformance.sh (#842).
+    # `openclaw` remains an optional stage: if run it must pass, and if skipped
+    # under `--no-openclaw` it is recorded with `--omission openclaw=...`.
     "acs-a2a",
     "local-ai",
     "pim-mirror",
