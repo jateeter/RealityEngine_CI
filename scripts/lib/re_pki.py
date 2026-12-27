@@ -5,7 +5,9 @@ One certificate authority per install. It issues a certificate to every
 service and engine instance, for TLS 1.3 and mTLS under
 config/transport-profile.json. An engine instance's certificate carries the
 URI SAN `urn:uuid:<instance_uuid>` (#296), so a handshake proves which instance
-is speaking.
+is speaking. A person who approves ACS asks gets a client certificate with the
+URI SAN `urn:re:approver:<name>` (RealityEngine_Manager#473): the one SAN the
+Guardian accepts as an approver, which no service or engine certificate carries.
 
 STATE
   $RE_PKI_DIR, default ~/.reality-engine/pki/<lane> (lane: $RE_PKI_LANE, default
@@ -30,10 +32,12 @@ COMMANDS
                                 another PKI under the same trust anchor, so a
                                 device that trusts SOURCE trusts its leaves
                                 (the containerized lane's installs, #808)
-  issue NAME --kind K [--dns D]... [--ip I]... [--instance-uuid U]
+  issue NAME --kind K [--dns D]... [--ip I]... [--instance-uuid U] [--approver]
                                 issue, or keep a current certificate whose SANs
                                 and kind match; re-issue inside the renewal window
                                 K: server | client | both
+                                --approver: a person's ACS approver certificate,
+                                client only, SAN urn:re:approver:NAME
   renew                         re-issue every certificate inside its window
   revoke NAME                   revoke and regenerate the CRL
   crl                           regenerate the CRL
@@ -195,10 +199,15 @@ def require_ca() -> Path:
     return root
 
 
-def sans(dns: list[str], ips: list[str], instance_uuid: str | None) -> list[str]:
+APPROVER_URI = "urn:re:approver:"
+
+
+def sans(dns: list[str], ips: list[str], instance_uuid: str | None, approver: str | None = None) -> list[str]:
     out = [f"DNS:{d}" for d in dns] + [f"IP:{i}" for i in ips]
     if instance_uuid:
         out.append(f"URI:urn:uuid:{instance_uuid}")
+    if approver:
+        out.append(f"URI:{APPROVER_URI}{approver}")
     return out
 
 
@@ -211,7 +220,8 @@ def serial_of(cert: Path) -> str:
     return run("openssl", "x509", "-in", str(cert), "-noout", "-serial").strip().split("=", 1)[1].upper()
 
 
-def issue(name: str, kind: str, dns: list[str], ips: list[str], instance_uuid: str | None, force: bool = False) -> dict[str, Any]:
+def issue(name: str, kind: str, dns: list[str], ips: list[str], instance_uuid: str | None, force: bool = False,
+          approver: bool = False) -> dict[str, Any]:
     if not NAME.match(name):
         raise PkiError(f"invalid certificate name {name!r}")
     if kind not in ("server", "client", "both"):
@@ -220,9 +230,13 @@ def issue(name: str, kind: str, dns: list[str], ips: list[str], instance_uuid: s
         raise PkiError(f"instance uuid {instance_uuid!r} is not a lowercase UUID")
     if kind in ("server", "both") and not (dns or ips):
         raise PkiError("a server certificate needs at least one --dns or --ip")
+    # An approver is a person (RealityEngine_Manager#473): a client certificate
+    # with no service identity, so it can never double as an engine or service.
+    if approver and (kind != "client" or dns or ips or instance_uuid):
+        raise PkiError("an approver certificate is client only, with no --dns, --ip or --instance-uuid")
     root = require_ca()
     out = root / "issued" / name
-    want = {"kind": kind, "sans": sans(dns, ips, instance_uuid)}
+    want = {"kind": kind, "sans": sans(dns, ips, instance_uuid, name if approver else None)}
     meta_path = out / "meta.json"
     if meta_path.exists() and not force:
         meta = json.loads(meta_path.read_text())
@@ -257,7 +271,7 @@ def issue(name: str, kind: str, dns: list[str], ips: list[str], instance_uuid: s
             "-in", str(csr), "-out", str(out / "cert.pem"))
     (out / "chain.pem").write_text((out / "cert.pem").read_text() + (root / "ca" / "ca.crt").read_text())
     meta = {
-        "name": name, **want, "instanceUuid": instance_uuid,
+        "name": name, **want, "instanceUuid": instance_uuid, "approver": approver,
         "serial": serial_of(out / "cert.pem"),
         "notAfter": not_after(out / "cert.pem").isoformat(),
         "revoked": False,
@@ -333,7 +347,8 @@ def renew() -> list[dict[str, Any]]:
             continue
         dns = [s[4:] for s in meta["sans"] if s.startswith("DNS:")]
         ips = [s[3:] for s in meta["sans"] if s.startswith("IP:")]
-        results.append(issue(meta["name"], meta["kind"], dns, ips, meta.get("instanceUuid")))
+        results.append(issue(meta["name"], meta["kind"], dns, ips, meta.get("instanceUuid"),
+                             approver=bool(meta.get("approver"))))
     return results
 
 
@@ -363,6 +378,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--ip", action="append", default=[])
     p.add_argument("--instance-uuid")
     p.add_argument("--force", action="store_true")
+    p.add_argument("--approver", action="store_true")
     sub.add_parser("renew")
     sub.add_parser("crl")
     sub.add_parser("status")
@@ -376,7 +392,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.cmd == "adopt":
             print(f"re_pki: CA adopted from {args.source} at {adopt(args.source) / 'ca' / 'ca.crt'}")
         elif args.cmd == "issue":
-            m = issue(args.name, args.kind, args.dns, args.ip, args.instance_uuid, args.force)
+            m = issue(args.name, args.kind, args.dns, args.ip, args.instance_uuid, args.force, args.approver)
             print(f"re_pki: {m['action']} {m['name']} ({m['kind']}) serial {m['serial']} until {m['notAfter']}")
         elif args.cmd == "renew":
             for m in renew():

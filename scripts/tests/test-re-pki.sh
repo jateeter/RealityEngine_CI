@@ -53,8 +53,24 @@ pki issue nosan --kind server >/dev/null 2>&1 && bad "server without SANs accept
 pki issue BadName --kind client >/dev/null 2>&1 && bad "invalid name accepted" || ok "invalid names are refused"
 pki issue x --kind client --instance-uuid NOT-A-UUID >/dev/null 2>&1 && bad "invalid uuid accepted" || ok "invalid instance uuids are refused"
 
+# ACS approver certificates (RealityEngine_Manager#473): a person, client only.
+RE_PKI_LEAF_DAYS=10 pki issue alice --kind client --approver >/dev/null && ok "issue an approver certificate" || bad "approver issue"
+atext=$(openssl x509 -in "$RE_PKI_DIR/issued/alice/cert.pem" -noout -text)
+[[ "$atext" == *"URI:urn:re:approver:alice"* ]] && ok "approver certificate carries urn:re:approver:<name>" || bad "approver SAN"
+[[ "$atext" == *"TLS Web Client Authentication"* && "$atext" != *"TLS Web Server Authentication"* ]] && ok "approver certificate is client auth only" || bad "approver EKU"
+python3 -c 'import json,sys;sys.exit(0 if json.load(open(sys.argv[1]))["approver"] is True else 1)' "$RE_PKI_DIR/issued/alice/meta.json" && ok "meta records the approver" || bad "approver meta"
+[[ "$(openssl x509 -in "$RE_PKI_DIR/issued/cpp-1/cert.pem" -noout -text)" != *"urn:re:approver:"* ]] && ok "an instance certificate carries no approver SAN" || bad "instance has approver SAN"
+pki issue mallory --kind both --dns m.localhost --approver >/dev/null 2>&1 && bad "server-capable approver accepted" || ok "an approver certificate cannot be a server"
+pki issue mallory --kind client --instance-uuid "$UUID" --approver >/dev/null 2>&1 && bad "approver with an instance uuid accepted" || ok "an approver certificate carries no instance identity"
+pki issue alice --kind client | grep -q issued && ok "dropping --approver re-issues without the approver SAN" || bad "approver flag change"
+[[ "$(openssl x509 -in "$RE_PKI_DIR/issued/alice/cert.pem" -noout -text)" != *"urn:re:approver:"* ]] && ok "the re-issued certificate is no longer an approver" || bad "approver SAN kept"
+RE_PKI_LEAF_DAYS=10 pki issue alice --kind client --approver >/dev/null
+
 RE_PKI_LEAF_DAYS=10 pki issue short --kind server --dns short.localhost >/dev/null
-pki renew | grep -q "issued short" && ok "renew re-issues inside the renewal window" || bad "renew"
+renewed=$(pki renew)
+[[ "$renewed" == *"issued short"* ]] && ok "renew re-issues inside the renewal window" || bad "renew"
+[[ "$renewed" == *"issued alice"* && "$(openssl x509 -in "$RE_PKI_DIR/issued/alice/cert.pem" -noout -text)" == *"URI:urn:re:approver:alice"* ]] \
+  && ok "renew keeps an approver certificate an approver" || bad "renew dropped the approver SAN"
 
 pki revoke client-a >/dev/null
 pki verify client-a >/dev/null 2>&1 && bad "revoked certificate verifies" || ok "revoked certificate fails verification"
