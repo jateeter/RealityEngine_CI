@@ -57,6 +57,10 @@ repaired.
   can approve (RealityEngine_Manager#473). The owner installs it in a browser
   or passes it to a client, the same as the CA's trust. This is the v0.0.3
   stand-in for a WebID reviewer in the lifecycle (localAssetStorageStack#77).
+  Where Manager is wired to the lifecycle (`--assets`, release install), asks
+  are decided there by a Solid-OIDC reviewer instead, and Manager's route
+  answers 409 (#1187); the approver certificate route remains for a deployment
+  without the asset stack.
 
 **Issuing.** `re_pki.py issue NAME --kind K --dns D --ip I [--instance-uuid U]`
 is idempotent.

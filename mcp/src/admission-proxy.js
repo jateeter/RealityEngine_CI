@@ -225,12 +225,18 @@ export function createAdmissionProxy(options = {}) {
     return { ok: true, status: resp.status, json: await resp.json() };
   }
 
-  async function consultGuardian(cfg, method, params, caller, sessionId, frameId) {
+  // An ACS ask (RealityEngine_CI#1187): the Guardian answers `ask` with an
+  // ask_id, which the proxy returns in the -32008 error data. The caller retries
+  // the same call with that id in the x-acs-ask-id header; the proxy passes it
+  // as the hook call's ask_id, outside the payload, so the request the Guardian
+  // binds the ask to (requestS256 over the payload) is the same. Only the
+  // Guardian decides whether the retry is admitted.
+  async function consultGuardian(cfg, method, params, caller, sessionId, frameId, askId = '') {
     const hook = method.startsWith('protocols/MCP/') ? method : `protocols/MCP/${method}`;
     const payload = { ...params, ...(frameId ? { frame_id: frameId } : {}) };
     if (guardianEvaluator) {
       const res = await Promise.race([
-        Promise.resolve(guardianEvaluator({ hook, method, params: payload, caller, sessionId, frameId })),
+        Promise.resolve(guardianEvaluator({ hook, method, params: payload, caller, sessionId, frameId, askId })),
         new Promise((_, reject) =>
           setTimeout(() => reject(new Error('guardian_timeout')), guardianTimeoutMs)
         ),
@@ -241,6 +247,8 @@ export function createAdmissionProxy(options = {}) {
           code: -32008,
           reasonCode: res?.reason_code || 'guardian_denied',
           reason: res?.reason || 'Denied by ACS Guardian',
+          guardianDisposition: res?.disposition || 'deny',
+          ...(typeof res?.ask_id === 'string' ? { askId: res.ask_id } : {}),
         };
       }
       return { allowed: true, reasonCode: res.reason_code || 'allow', reason: res.reason || 'allow' };
@@ -327,6 +335,7 @@ export function createAdmissionProxy(options = {}) {
             timestamp: Date.now(),
             metadata: { session_id: effectiveSessionId, agent_id: effectiveAgentId },
             payload,
+            ...(askId ? { ask_id: askId } : {}),
           },
         },
         controller.signal,
@@ -350,11 +359,14 @@ export function createAdmissionProxy(options = {}) {
       }
       const disp = json?.result?.disposition;
       if (disp !== 'allow') {
+        const resultAskId = json?.result?.ask_id;
         return {
           allowed: false,
           code: -32008,
           reasonCode: json?.result?.reason_code || 'guardian_denied',
           reason: json?.result?.reason || json?.error?.message || 'Denied by ACS Guardian',
+          guardianDisposition: typeof disp === 'string' ? disp : 'deny',
+          ...(typeof resultAskId === 'string' ? { askId: resultAskId } : {}),
         };
       }
       return {
@@ -385,6 +397,7 @@ export function createAdmissionProxy(options = {}) {
     const sessionId =
       firstHeader(headers, 'mcp-session-id') || firstHeader(headers, 'x-acs-session-id') || '';
     const frameId = firstHeader(headers, 'x-acs-frame-id') || '';
+    const askId = firstHeader(headers, 'x-acs-ask-id') || '';
 
     const rpcMethod = body && typeof body === 'object' && !Array.isArray(body) ? String(body.method || '') : '';
     const params =
@@ -398,6 +411,10 @@ export function createAdmissionProxy(options = {}) {
     let reasonCode = 'allow';
     let reason = 'admitted by inbound MCP proxy';
     let target = rpcMethod;
+    // The Guardian's own disposition and ask id when it answered `ask`, for the
+    // -32008 error data; the proxy's disposition stays allow or deny.
+    let guardianDisposition = '';
+    let resultAskId = '';
 
     const recordAndReturn = () => {
       const entry = auditChain.append({
@@ -416,6 +433,8 @@ export function createAdmissionProxy(options = {}) {
         code,
         reasonCode,
         reason,
+        ...(guardianDisposition ? { guardianDisposition } : {}),
+        ...(resultAskId ? { askId: resultAskId } : {}),
         chainHash: entry.chainHash,
         requestHash,
         audit: entry,
@@ -433,6 +452,14 @@ export function createAdmissionProxy(options = {}) {
       code = -32600;
       reasonCode = 'invalid_request';
       reason = 'JSON-RPC method is required';
+      return recordAndReturn();
+    }
+
+    if (askId && !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(askId)) {
+      allowed = false;
+      code = -32602;
+      reasonCode = 'invalid_ask_id';
+      reason = 'x-acs-ask-id must be 1-128 letters, digits, ".", "_", ":" or "-"';
       return recordAndReturn();
     }
 
@@ -511,12 +538,15 @@ export function createAdmissionProxy(options = {}) {
         caller,
         sessionId,
         frameId,
+        askId,
       );
       if (!guardianDecision.allowed) {
         allowed = false;
         code = guardianDecision.code;
         reasonCode = guardianDecision.reasonCode;
         reason = guardianDecision.reason;
+        guardianDisposition = guardianDecision.guardianDisposition || '';
+        resultAskId = guardianDecision.askId || '';
       }
     } catch (err) {
       allowed = false;
