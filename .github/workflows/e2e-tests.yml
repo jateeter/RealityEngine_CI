@@ -547,6 +547,10 @@ jobs:
       - name: Transport profile and link inventory (#668)
         working-directory: RealityEngine_CI
         run: python3 scripts/check-transport-inventory.py
+      # The ACS Guardian's per-call MCP policy is what the MCP manifest gives (#1175).
+      - name: ACS MCP policy is current
+        working-directory: RealityEngine_CI
+        run: python3 scripts/acs-mcp-policy.py --check
       - name: Transport inventory checker tests
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-transport-inventory.sh

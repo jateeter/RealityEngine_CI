@@ -232,6 +232,9 @@ function bodyError(result) {
   return '';
 }
 
+// The admission proxy's code for a call the ACS Guardian refused (mcp/src/admission-proxy.js).
+const GUARDIAN_REFUSED = -32008;
+
 function toolCallIsError(result) {
   return Boolean(result?.body?.result?.isError);
 }
@@ -504,13 +507,20 @@ async function main() {
         triggerPush: false
       }
     }), sessionId, args.timeoutMs);
+    // Refused either by the tool (result.isError) or, since the admission proxy
+    // (#1008) consults the ACS Guardian on every call, before the tool runs:
+    // a JSON-RPC error with the Guardian's refusal code, -32008. A transport or
+    // configuration fault carries another code and is not a policy decision.
+    const guardianRefused = mutationResult?.body?.error?.code === GUARDIAN_REFUSED;
+    const denied = toolCallIsError(mutationResult) || guardianRefused;
     report.mutationPolicy = {
       tool: 'integrations.completion',
-      status: toolCallIsError(mutationResult) ? 'default-denied' : 'failed',
+      status: denied ? 'default-denied' : 'failed',
+      deniedBy: guardianRefused ? 'acs-guardian' : (denied ? 'tool' : ''),
       httpStatus: mutationResult.status,
       error: bodyError(mutationResult) || mutationResult.error || ''
     };
-    if (!toolCallIsError(mutationResult)) {
+    if (!denied) {
       failures.push('MCP mutating completion tool was not default-denied by policy');
     }
   } else {

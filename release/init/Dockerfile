@@ -33,7 +33,7 @@ COPY scripts/lib/jcs.py scripts/lib/kline_archive.py scripts/lib/kline_restart.p
      /opt/ci/scripts/lib/
 COPY mcp/src/lane-tls.js /opt/ci/mcp/src/
 COPY config/integrations.example.json config/loki-config.yml config/grafana-datasources.yml \
-     config/grafana-dashboards.yml config/regression-corpus.txt /opt/ci/config/
+     config/grafana-dashboards.yml config/regression-corpus.txt config/acs-mcp-policy.json /opt/ci/config/
 COPY config/dashboards/ /opt/ci/config/dashboards/
 
 # localOpenClawStack at the release commit: its config scripts and the agent
