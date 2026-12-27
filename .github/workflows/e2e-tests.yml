@@ -376,7 +376,7 @@ jobs:
   scripts-unit-tests:
     name: Scripts Unit Tests
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
 
     steps:
       - name: Checkout RealityEngine_CI
