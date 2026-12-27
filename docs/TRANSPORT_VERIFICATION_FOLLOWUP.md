@@ -8,6 +8,9 @@ Verified 2026-12-26/27 on CI `f1597b2`, merged into this report branch. This sup
 
 The current inventory has **72 links: 59 marked compliant, 8 marked tls and 5 marked plaintext**. These are inventory statuses, not a recomputation of the initial report's historical meets/partial categories.
 
+
+Release init configuration verification: **228 passed, 0 failed**, using `scripts/tests/test-release-init.sh` against disposable installs. It verifies key and policy mounts and OpenClaw-off rendering; no live release vote is implied.
+
 ## Verification performed
 
 - Transport inventory regression tests: **36 passed, 0 failed** (`scripts/tests/test-transport-inventory.sh`).
