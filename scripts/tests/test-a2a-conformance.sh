@@ -10,6 +10,7 @@ trap 'rm -rf "$TMP"' EXIT
 
 echo "1. A2A conformance kit self-test"
 python3 "$DRIVER" --self-test
+python3 "$CI_DIR/scripts/tests/test_acs_vote_probe.py"
 
 echo "2. acs-a2a regression stage CLI and quorum/follower aggregation tests"
 python3 "$STAGE" --help >/dev/null

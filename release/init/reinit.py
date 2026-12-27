@@ -219,11 +219,15 @@ def allocate_uuids(install: pathlib.Path, insts: list[dict]) -> None:
     os.environ["RE_INSTANCE_STATE_DIR"] = str(install / "state")
     sys.path.insert(0, str(CI / "scripts" / "lib"))
     import instance_uuids  # noqa: E402  (CI's allocator, unchanged)
+    import acs_keys  # noqa: E402  (CI's per-instance ACS keys, #1175)
 
     if LANE not in instance_uuids.LANES:
         instance_uuids.LANES = (*instance_uuids.LANES, LANE)
     for inst in insts:
         inst["instance_uuid"] = instance_uuids.allocate(LANE, inst["id"])
+        # Its ACS signing key (SURFACE_SPEC 1.7.0, #1175): state/acs-keys/<uuid>.key,
+        # kept with its UUID; state/acs-keys/instance-keys.json is Manager's map.
+        acs_keys.ensure(inst["instance_uuid"])
         # A unique MQTT client id per instance (scripts/lib/pe-env.sh
         # mqtt_client_id): two PEs sharing one evict each other on a broker.
         client_id = f"re-pe-{inst['id']}-{inst['instance_uuid'].replace('-', '')[-8:]}"
@@ -276,11 +280,20 @@ def engine_services(insts: list[dict], tls: bool = False, openclaw_on: bool = Tr
             "QDRANT_URL": f"{scheme}://qdrant:6333",
             "INSTANCE_ID": iid,
         }
+        # The ACS vote (SURFACE_SPEC 1.7.0, #1175): the instance's own key and the
+        # per-call policy it decides by, both read once at boot.
+        acs_env, acs_mounts = {}, []
+        if inst.get("instance_uuid"):
+            acs_env = {"INSTANCE_ACS_KEY_FILE": "/run/re-acs/instance.key",
+                       "RE_ACS_POLICY_PATH": "/etc/re-acs/acs-mcp-policy.json"}
+            acs_mounts = [f"./state/acs-keys/{inst['instance_uuid']}.key:/run/re-acs/instance.key:ro",
+                          "./config/acs-mcp-policy.json:/etc/re-acs/acs-mcp-policy.json:ro"]
         re_svc_def = {
             **common,
             "image": f"${{RE_IMAGE_{rt.upper()}}}",
-            "environment": dict(corpus_env),
-            "volumes": ["corpus-boot:/app/corpus:ro", f"engine-clock:{CLOCK_DIR}", f"engine-klines:{KLINE_DIR}"],
+            "environment": {**corpus_env, **acs_env},
+            "volumes": ["corpus-boot:/app/corpus:ro", f"engine-clock:{CLOCK_DIR}", f"engine-klines:{KLINE_DIR}",
+                        *acs_mounts],
             "ports": [f"{inst['re_port']}:{RE_PORT}"],
             "depends_on": {"corpus": {"condition": "service_completed_successfully"},
                            "prepare": {"condition": "service_completed_successfully"},
@@ -864,6 +877,8 @@ def secrets_env(install: pathlib.Path) -> dict[str, str]:
         "ASSETS_ADMIN_TOKEN": lambda: secrets.token_urlsafe(33),
         "ASSETS_REGISTRAR_TOKEN": lambda: secrets.token_urlsafe(33),
         "ASSETS_ENGINE_TOKEN": lambda: secrets.token_urlsafe(33),
+        # Manager's ACS Guardian registers asks for review (localAssetStorageStack#77, #1187).
+        "ASSETS_GUARDIAN_TOKEN": lambda: secrets.token_urlsafe(33),
     }
     changed = False
     for k, make in want.items():
@@ -873,6 +888,33 @@ def secrets_env(install: pathlib.Path) -> dict[str, str]:
     if changed:
         write_json(path, have, 0o600)
     return have
+
+
+# The voters whose signed entry votes the lifecycle's frame gate verifies
+# (localAssetStorageStack#76, CI#929): the IDs its scripts/up.js provisions.
+ACS_VOTER_IDS = ("cpp-1", "lsp-1", "scala-1", "rust-1", "go-1")
+
+
+def acs_keys(install: pathlib.Path) -> None:
+    """The install's ACS keys, generated once and kept (#1175), as
+    startUniverse.sh and localAssetStorageStack's up.js make them on the native
+    lane. state/acs-master.key is the shared HMAC master key: Manager's ACS
+    Guardian signs its replies with it, and the MCP server and localAI's wrapped
+    MCP refuse every call without it (#1169, Manager#469, localAIStack#234).
+    assets/.secrets/acs-voter-keys.json holds the voters' keys, against which
+    the lifecycle verifies a frame's 5-of-5 entry vote (lass#76). A new key
+    would orphan every signature made with the old one, so neither is rotated
+    here."""
+    master = install / "state" / "acs-master.key"
+    if not master.exists() or not master.read_text().strip():
+        write(master, secrets.token_hex(32) + "\n", 0o600)
+    voters_path = install / "assets" / ".secrets" / "acs-voter-keys.json"
+    have = json.loads(voters_path.read_text()) if voters_path.exists() else {}
+    want = {**have, **{v: have.get(v) or secrets.token_hex(32) for v in ACS_VOTER_IDS}}
+    if want != have:
+        voters_path.parent.mkdir(parents=True, exist_ok=True)
+        voters_path.parent.chmod(0o700)
+        write_json(voters_path, want, 0o600)
 
 
 def image_refs(version: str, images_file: pathlib.Path | None, registry: str) -> dict[str, str]:
@@ -1122,7 +1164,8 @@ def assets_services(ports: dict[str, int], tls: bool = False) -> dict:
             **hardening, "labels": labels, "image": "${RE_IMAGE_LIFECYCLE}", "read_only": True,
             "environment": {
                 "ADMIN_TOKEN": "${ASSETS_ADMIN_TOKEN}", "REGISTRAR_TOKEN": "${ASSETS_REGISTRAR_TOKEN}",
-                "ENGINE_TOKEN": "${ASSETS_ENGINE_TOKEN}", "CSS_ORIGIN": "https://assets-css.localhost:13443",
+                "ENGINE_TOKEN": "${ASSETS_ENGINE_TOKEN}", "GUARDIAN_TOKEN": "${ASSETS_GUARDIAN_TOKEN}",
+                "CSS_ORIGIN": "https://assets-css.localhost:13443",
                 "REGISTRY_FILE": "/registry/registry.json", "ROLES_FILE": "/registry/roles.json",
                 # The install's instance registry, for continuation rule 7; the
                 # lifecycle presents its certificate to it and to the PEs.
@@ -1135,10 +1178,14 @@ def assets_services(ports: dict[str, int], tls: bool = False) -> dict:
                 # domains/review-rules/, carried by the release corpus and seeded
                 # into their volume by the corpus job. Unset, every frame was held
                 # to the baseline (#1056).
-                "REVIEW_RULES_DIR": "/review-rules"},
+                "REVIEW_RULES_DIR": "/review-rules",
+                # The voters' keys, against which POST /frames verifies a signed
+                # 5-of-5 entry vote (localAssetStorageStack#76). Without them
+                # every frame is refused: insufficient_quorum (#1175).
+                "ACS_VOTER_KEYS_FILE": "/run/secrets/assets-acs-voter-keys"},
             "volumes": ["assets-lifecycle-data:/data", "./assets/runtime:/registry:ro",
                         "review-rules:/review-rules:ro", *pki("lifecycle")],
-            "secrets": ["assets-lifecycle-account"],
+            "secrets": ["assets-lifecycle-account", "assets-acs-voter-keys"],
             "ports": [f"127.0.0.1:{ports['LIFECYCLE']}:8443"],
             "networks": ["realityengine"],
             "depends_on": {"assets-css": {"condition": "service_healthy"},
@@ -1165,9 +1212,12 @@ def assets_services(ports: dict[str, int], tls: bool = False) -> dict:
         "visualizer-backend": {
             "environment": {"INSTANTIATION_ENABLED": "true", "LIFECYCLE_URL": "https://lifecycle:8443/",
                             "LIFECYCLE_ENGINE_TOKEN_FILE": "/run/assets/engine-token",
+                            # ACS asks are reviewed in the lifecycle (#1187).
+                            "LIFECYCLE_GUARDIAN_TOKEN_FILE": "/run/assets/guardian-token",
                             "INSTANTIATION_AGENT": "a2a",
                             "INSTANTIATION_A2A_URL": f"{'https' if tls else 'http'}://langchain-agent:8090"},
-            "volumes": ["./state/lifecycle-engine-token:/run/assets/engine-token:ro"],
+            "volumes": ["./state/lifecycle-engine-token:/run/assets/engine-token:ro",
+                        "./state/lifecycle-guardian-token:/run/assets/guardian-token:ro"],
             "depends_on": {"lifecycle": {"condition": "service_healthy"},
                            "langchain-agent": {"condition": "service_started"}}},
     }
@@ -1188,6 +1238,8 @@ def copy_config(install: pathlib.Path) -> None:
     cfg = install / "config"
     (cfg / "grafana").mkdir(parents=True, exist_ok=True)
     shutil.copyfile(CI / "config" / "loki-config.yml", cfg / "loki.yml")
+    # The ACS Guardian's per-call policy (#1175), generated from the MCP manifest.
+    shutil.copyfile(CI / "config" / "acs-mcp-policy.json", cfg / "acs-mcp-policy.json")
     shutil.copyfile(CI / "config" / "grafana-datasources.yml", cfg / "grafana" / "datasources.yml")
     shutil.copyfile(CI / "config" / "grafana-dashboards.yml", cfg / "grafana" / "dashboards.yml")
     if (cfg / "dashboards").exists():
@@ -1234,7 +1286,8 @@ def cmd_configure(args) -> int:
           "# Generated by re-init: the asset storage stack (localAssetStorageStack). Do not edit.\n"
           + yaml_dump({"services": assets_services(ports, tls),
                        "secrets": {"assets-css-seed": {"file": "./assets/.secrets/css-seed.json"},
-                                   "assets-lifecycle-account": {"file": "./assets/.secrets/lifecycle-account.json"}},
+                                   "assets-lifecycle-account": {"file": "./assets/.secrets/lifecycle-account.json"},
+                                   "assets-acs-voter-keys": {"file": "./assets/.secrets/acs-voter-keys.json"}},
                        "volumes": {"assets-css-data": {}, "assets-lifecycle-data": {}}}) + "\n")
     tls_overlay = install / "compose.tls.yml"
     if tls:
@@ -1326,8 +1379,11 @@ def cmd_configure(args) -> int:
     certificates(install, ip)
 
     sec = secrets_env(install)
+    acs_keys(install)
     # Manager's copy of the lifecycle's engine token, mounted read-only.
     write(install / "state" / "lifecycle-engine-token", sec["ASSETS_ENGINE_TOKEN"], 0o600)
+    # And of its guardian token: the ACS Guardian registers asks for review (#1187).
+    write(install / "state" / "lifecycle-guardian-token", sec["ASSETS_GUARDIAN_TOKEN"], 0o600)
     if not args.skip_openclaw:
         configure_openclaw(install, sec, tls)
 

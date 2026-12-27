@@ -49,6 +49,18 @@ repaired.
 - An engine instance's certificate also carries `urn:uuid:<instance_uuid>`, the
   UUID from `scripts/lib/instance_uuids.py`. A peer that checks that SAN knows
   which instance it is talking to, not just which host.
+- A person who approves ACS asks gets an approver certificate:
+  `re_pki.py issue NAME --kind client --approver`. It carries
+  `urn:re:approver:NAME`, and it is client only, with no DNS, IP or instance
+  SAN. Manager's `POST /api/acs/asks/:id` accepts an approver only from that SAN,
+  on a certificate the lane CA verifies, so no service or engine certificate
+  can approve (RealityEngine_Manager#473). The owner installs it in a browser
+  or passes it to a client, the same as the CA's trust. This is the v0.0.3
+  stand-in for a WebID reviewer in the lifecycle (localAssetStorageStack#77).
+  Where Manager is wired to the lifecycle (`--assets`, release install), asks
+  are decided there by a Solid-OIDC reviewer instead, and Manager's route
+  answers 409 (#1187); the approver certificate route remains for a deployment
+  without the asset stack.
 
 **Issuing.** `re_pki.py issue NAME --kind K --dns D --ip I [--instance-uuid U]`
 is idempotent.

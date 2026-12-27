@@ -1,0 +1,117 @@
+{
+  "profileId": "re-transport-2026.11",
+  "lane": "native",
+  "at": "2026-12-27T01:20:45Z",
+  "run": "pr1145-followup",
+  "links": {
+    "clients-to-cpp-re": {
+      "verdict": "compliant",
+      "mtls": true,
+      "endpoints": [
+        {
+          "endpoint": "192.168.1.5:50754",
+          "path": "/api/health",
+          "version": "TLSv1.3",
+          "cipher": "TLS_AES_256_GCM_SHA384",
+          "group": "X25519MLKEM768",
+          "serverVerified": true,
+          "httpWithCertificate": 200,
+          "tls12": "refused",
+          "nonProfileSuite": "refused",
+          "plaintext": "refused",
+          "mtls": "handshake",
+          "failures": [],
+          "verdict": "compliant"
+        }
+      ]
+    },
+    "clients-to-lsp-re": {
+      "verdict": "compliant",
+      "mtls": true,
+      "endpoints": [
+        {
+          "endpoint": "192.168.1.5:50773",
+          "path": "/api/health",
+          "version": "TLSv1.3",
+          "cipher": "TLS_AES_256_GCM_SHA384",
+          "group": "X25519MLKEM768",
+          "serverVerified": true,
+          "httpWithCertificate": 200,
+          "tls12": "refused",
+          "nonProfileSuite": "refused",
+          "plaintext": "refused",
+          "mtls": "handshake",
+          "failures": [],
+          "verdict": "compliant"
+        }
+      ]
+    },
+    "clients-to-scala-re": {
+      "verdict": "compliant",
+      "mtls": true,
+      "endpoints": [
+        {
+          "endpoint": "192.168.1.5:50782",
+          "path": "/api/health",
+          "version": "TLSv1.3",
+          "cipher": "TLS_AES_256_GCM_SHA384",
+          "group": "X25519",
+          "serverVerified": true,
+          "httpWithCertificate": 200,
+          "tls12": "refused",
+          "nonProfileSuite": "refused",
+          "plaintext": "refused",
+          "mtls": "handshake",
+          "failures": [],
+          "verdict": "compliant"
+        }
+      ]
+    },
+    "rust-re-pe": {
+      "verdict": "compliant",
+      "mtls": true,
+      "endpoints": [
+        {
+          "endpoint": "192.168.1.5:50802",
+          "path": "/api/health",
+          "version": "TLSv1.3",
+          "cipher": "TLS_AES_256_GCM_SHA384",
+          "group": "X25519MLKEM768",
+          "serverVerified": true,
+          "httpWithCertificate": 200,
+          "tls12": "refused",
+          "nonProfileSuite": "refused",
+          "plaintext": "refused",
+          "mtls": "handshake",
+          "failures": [],
+          "verdict": "compliant"
+        }
+      ]
+    },
+    "go-re-pe": {
+      "verdict": "compliant",
+      "mtls": true,
+      "endpoints": [
+        {
+          "endpoint": "192.168.1.5:50822",
+          "path": "/api/health",
+          "version": "TLSv1.3",
+          "cipher": "TLS_AES_256_GCM_SHA384",
+          "group": "X25519MLKEM768",
+          "serverVerified": true,
+          "httpWithCertificate": 200,
+          "tls12": "refused",
+          "nonProfileSuite": "refused",
+          "plaintext": "refused",
+          "mtls": "handshake",
+          "failures": [],
+          "verdict": "compliant"
+        }
+      ]
+    }
+  },
+  "counts": {
+    "compliant": 5
+  },
+  "failures": []
+}

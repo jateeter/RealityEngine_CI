@@ -27,6 +27,7 @@ TARGETS=(
   "$CI_DIR/scripts/tests/test-install-sh.sh"
   "$CI_DIR/scripts/tests/test-release-init.sh"
   "$CI_DIR/scripts/tests/test-release-images.sh"
+  "$CI_DIR/scripts/tests/test-doc-audit.sh"
   "$CI_DIR/../RealityEngine_CPP/start.sh"
   "$CI_DIR/../RealityEngine_CPP/stop.sh"
   "$CI_DIR/../RealityEngine_LSP/start.sh"

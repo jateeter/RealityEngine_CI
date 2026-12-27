@@ -26,7 +26,7 @@ OPT="$TMP/opt"
 mkdir -p "$OPT/release/config" "$OPT/ci/scripts/lib" "$OPT/ci/config"
 cp "$CI_DIR/release/compose.yml" "$CI_DIR/release/images.json" "$CI_DIR/release/ollama-tls-front.mjs" "$OPT/release/"
 cp "$CI_DIR"/release/config/* "$OPT/release/config/"
-cp "$CI_DIR/scripts/lib/instance_uuids.py" "$CI_DIR/scripts/lib/re_pki.py" "$CI_DIR/scripts/lib/re_tls_server.py" \
+cp "$CI_DIR/scripts/lib/instance_uuids.py" "$CI_DIR/scripts/lib/acs_keys.py" "$CI_DIR/scripts/lib/re_pki.py" "$CI_DIR/scripts/lib/re_tls_server.py" \
    "$CI_DIR/scripts/lib/tls_proxy_lane_conf.py" "$CI_DIR/scripts/lib/obs_front_conf.py" "$OPT/ci/scripts/lib/"
 cp "$CI_DIR"/config/{transport-profile.json,prometheus-web.lane.yml,prometheus-health.lane.yml,grafana-datasources.lane.yml} "$OPT/ci/config/"
 mkdir -p "$OPT/ci/mcp/src" && cp "$CI_DIR/mcp/src/lane-tls.js" "$OPT/ci/mcp/src/"
@@ -34,7 +34,7 @@ cp "$CI_DIR/scripts/bridge-metrics-exporter.mjs" "$OPT/ci/scripts/"
 # realityengine sandbox (#605): CI's sandbox code and its imports.
 cp "$CI_DIR/scripts/sandbox.py" "$OPT/ci/scripts/"
 cp "$CI_DIR"/scripts/lib/{jcs.py,kline_archive.py,kline_restart.py,re_tls.py,voting_set.py} "$OPT/ci/scripts/lib/"
-cp "$CI_DIR"/config/{integrations.example.json,loki-config.yml,grafana-datasources.yml,grafana-dashboards.yml} "$OPT/ci/config/"
+cp "$CI_DIR"/config/{integrations.example.json,loki-config.yml,grafana-datasources.yml,grafana-dashboards.yml,acs-mcp-policy.json} "$OPT/ci/config/"
 cp -R "$CI_DIR/config/dashboards" "$OPT/ci/config/dashboards"
 # localAssetStorageStack's files (the init image's `assets` build context).
 LASS="$CI_DIR/../localAssetStorageStack"
@@ -472,6 +472,103 @@ REINIT_INSTALL="$INSTALL" reinit sandbox-prepare --from cpp-1 --bundle "$TLSI/st
 assert_eq "$RC" 1 "an install with TLS off has no replicas"
 assert_contains "$OUT" "TLS only" "and says why"
 
+echo "the install's ACS keys (#1175)"
+# Its own install: the checks after this one read the shared one's TLS switch.
+ACSI="$TMP/acs-install"
+reinit configure --install "$ACSI" --engines cpp:1,lsp:1,scala:1,rust:1,go:1 --version dev --skip-openclaw
+assert_eq "$RC" 0 "configure exits 0"
+MK="$ACSI/state/acs-master.key"
+VK="$ACSI/assets/.secrets/acs-voter-keys.json"
+assert_eq "$(grep -cE '^[0-9a-f]{64}$' "$MK" 2>/dev/null)" 1 "the ACS master key is 32 random bytes as hex"
+assert_eq "$(stat -c %a "$MK" 2>/dev/null || stat -f %Lp "$MK")" 600 "and only the owner reads it"
+assert_eq "$(json "$VK" "sorted(d)")" "['cpp-1', 'go-1', 'lsp-1', 'rust-1', 'scala-1']" "the lifecycle's voter keys name the five voters"
+assert_eq "$(json "$VK" "all(len(bytes.fromhex(v)) == 32 for v in d.values())")" True "each voter key is 32 bytes"
+assert_eq "$(json "$VK" "len(set(d.values()))")" 5 "no two voters share a key"
+assert_eq "$(stat -c %a "$VK" 2>/dev/null || stat -f %Lp "$VK")" 600 "and only the owner reads them"
+TRUST_RESULT="$(node --input-type=module - "$ACSI" "$LASS" <<'JS'
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+const [install, assets] = process.argv.slice(2);
+const { loadVoterKeys, createSignedEntryVote, evaluateFrameEntryPolicy } =
+  await import(pathToFileURL(path.join(assets, 'lifecycle/src/frame-policy.js')).href);
+const voterKeys = loadVoterKeys(path.join(install, 'assets/.secrets/acs-voter-keys.json'));
+const entryVote = createSignedEntryVote({ voterKeys, voteId: 'release-generated-trust' });
+const accepted = evaluateFrameEntryPolicy({ voterKeys, entryVote }).allow;
+const badVote = structuredClone(entryVote);
+badVote.votes[0].signature = '0'.repeat(64);
+const refused = !evaluateFrameEntryPolicy({ voterKeys, entryVote: badVote }).allow;
+console.log(accepted, refused, entryVote.votes.length);
+JS
+)"
+assert_eq "$TRUST_RESULT" "true true 5" "generated lifecycle trust accepts five matching signatures and refuses a bad signature"
+MK1="$(cat "$MK")"; VK1="$(cat "$VK")"
+reinit configure --install "$ACSI" --engines cpp:1,lsp:1,scala:1,rust:1,go:1 --version dev --skip-openclaw
+assert_eq "$(cat "$MK")" "$MK1" "a re-run keeps the master key"
+assert_eq "$(cat "$VK")" "$VK1" "a re-run keeps the voter keys"
+assert_eq "$(grep -c "ACS_MASTER\|acs-voter\|$(head -c 16 "$MK")" "$ACSI/.env")" 0 "neither key is written into .env"
+ACSMOUNT="$(python3 -c 'import sys, yaml
+c = yaml.safe_load(open(sys.argv[1]))
+for s in ("mcp", "visualizer-backend", "localai-api"):
+    svc = c["services"][s]
+    print(s, svc["environment"].get("RE_ACS_MASTER_KEY_FILE"), "./state/acs-master.key:/run/re-acs/master.key:ro" in svc["volumes"])' "$ACSI/compose.yml")"
+assert_eq "$ACSMOUNT" "mcp /run/re-acs/master.key True
+visualizer-backend /run/re-acs/master.key True
+localai-api /run/re-acs/master.key True" "mcp, Manager and localAI read the one master key"
+VOTERS="$(python3 -c 'import sys, yaml
+c = yaml.safe_load(open(sys.argv[1]))
+svc = c["services"]["lifecycle"]
+print(svc["environment"].get("ACS_VOTER_KEYS_FILE"), "assets-acs-voter-keys" in svc["secrets"], c["secrets"]["assets-acs-voter-keys"]["file"])' "$ACSI/compose.assets.yml")"
+assert_eq "$VOTERS" "/run/secrets/assets-acs-voter-keys True ./assets/.secrets/acs-voter-keys.json" "the lifecycle verifies entry votes against the install's voter keys"
+assert_eq "$(cmp -s "$CI_DIR/config/acs-mcp-policy.json" "$ACSI/config/acs-mcp-policy.json" && echo same)" same "the install carries the MCP per-call policy"
+assert_eq "$(python3 -c 'import sys, yaml
+svc = yaml.safe_load(open(sys.argv[1]))["services"]["visualizer-backend"]
+print(svc["environment"].get("RE_ACS_POLICY_PATH"), "./config/acs-mcp-policy.json:/etc/re-acs/acs-mcp-policy.json:ro" in svc["volumes"])' "$ACSI/compose.yml")" \
+  "/etc/re-acs/acs-mcp-policy.json True" "Manager's Guardian reads it"
+assert_contains "$(cat "$CI_DIR/release/init/Dockerfile")" "config/acs-mcp-policy.json" "the init image carries it"
+# ACS asks are reviewed in the lifecycle (#1187, localAssetStorageStack#77):
+# the Guardian's own service token, given to the lifecycle and mounted for
+# Manager, and the ask ledger on Manager's state volume.
+GT="$ACSI/state/lifecycle-guardian-token"
+assert_eq "$(python3 -c 'import json, sys
+s = json.load(open(sys.argv[1]))
+t = s.get("ASSETS_GUARDIAN_TOKEN", "")
+print(len(t.encode()) >= 32, open(sys.argv[2]).read() == t, t != s.get("ASSETS_ENGINE_TOKEN"))' "$ACSI/state/secrets.json" "$GT" 2>/dev/null)" \
+  "True True True" "the install has a guardian token of its own, and Manager's copy is it"
+assert_eq "$(stat -c %a "$GT" 2>/dev/null || stat -f %Lp "$GT")" 600 "and only the owner reads Manager's copy"
+assert_eq "$(python3 -c 'import sys, yaml
+c = yaml.safe_load(open(sys.argv[1]))["services"]
+lc, mgr = c["lifecycle"], c["visualizer-backend"]
+print(lc["environment"].get("GUARDIAN_TOKEN"), mgr["environment"].get("LIFECYCLE_GUARDIAN_TOKEN_FILE"),
+      "./state/lifecycle-guardian-token:/run/assets/guardian-token:ro" in mgr["volumes"])' "$ACSI/compose.assets.yml")" \
+  '${ASSETS_GUARDIAN_TOKEN} /run/assets/guardian-token True' "the lifecycle takes the guardian token and Manager's Guardian holds it"
+assert_eq "$(python3 -c 'import sys, yaml
+svc = yaml.safe_load(open(sys.argv[1]))["services"]["visualizer-backend"]
+print(svc["environment"].get("RE_ACS_ASK_LEDGER"), "manager-state:/var/lib/reality-engine/manager" in svc["volumes"])' "$CI_DIR/release/compose.yml")" \
+  "/var/lib/reality-engine/manager/acs-asks.jsonl True" "pending asks persist on Manager's state volume"
+# The engine-signed vote (SURFACE_SPEC 1.7.0): each RE its own key, Manager the map.
+ENGVOTE="$(python3 -c 'import json, os, sys, yaml
+inst = sys.argv[1]
+c = yaml.safe_load(open(os.path.join(inst, "compose.engines.yml")))
+keys = json.load(open(os.path.join(inst, "state/acs-keys/instance-keys.json")))
+res = []
+for name, svc in sorted(c["services"].items()):
+    if svc.get("environment", {}).get("INSTANCE_ACS_KEY_FILE") is None:
+        continue
+    uuid = next(l.split("=", 1)[1].strip() for l in open(os.path.join(inst, svc["env_file"][0]["path"])) if l.startswith("INSTANCE_UUID="))
+    mounted = f"./state/acs-keys/{uuid}.key:/run/re-acs/instance.key:ro" in svc["volumes"]
+    policy = "./config/acs-mcp-policy.json:/etc/re-acs/acs-mcp-policy.json:ro" in svc["volumes"]
+    res.append(mounted and policy and uuid in keys and svc["environment"]["RE_ACS_POLICY_PATH"] == "/etc/re-acs/acs-mcp-policy.json")
+print(len(res), all(res), len(keys), len(set(keys.values())))' "$ACSI")"
+assert_eq "$ENGVOTE" "5 True 5 5" "each of the five REs mounts its own ACS key and the policy, and the map holds five distinct keys"
+assert_eq "$(stat -c %a "$ACSI/state/acs-keys/instance-keys.json" 2>/dev/null || stat -f %Lp "$ACSI/state/acs-keys/instance-keys.json")" 600 "the key map is the owner's alone"
+assert_eq "$(python3 -c 'import sys, yaml
+svc = yaml.safe_load(open(sys.argv[1]))["services"]["visualizer-backend"]
+print(svc["environment"].get("RE_ACS_INSTANCE_KEYS_FILE"), "./state/acs-keys/instance-keys.json:/run/re-acs/instance-keys.json:ro" in svc["volumes"])' "$ACSI/compose.yml")" \
+  "/run/re-acs/instance-keys.json True" "Manager verifies the voters against the map"
+assert_contains "$(cat "$CI_DIR/release/init/Dockerfile")" "scripts/lib/acs_keys.py" "the init image carries the key helper"
+assert_contains "$(cat "$CI_DIR/scripts/regression-test.sh")" 'cp "$install/assets/.secrets/acs-voter-keys.json" "$home/localAssetStorageStack/acs-voter-keys.json"' \
+  "the release asset-workflow checks sign with the same voter keys"
+
 echo "machines-load preserves TLS switch from .env (#829)"
 TLS_CHECK="$(python3 -c '
 import importlib.util, pathlib, sys
@@ -500,6 +597,11 @@ if command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; 
     *browser*) FAIL=$((FAIL+1)); echo "  FAIL: browser sidecar should not be in default services when --openclaw off" ;;
     *) PASS=$((PASS+1)); echo "  PASS: browser sidecar excluded from default services when --openclaw off" ;;
   esac
+  for vote_mode in off on; do
+    RENDERED_VOTE_MODE="$(cd "$NOOC" && RE_ACS_VOTE_ORCHESTRATOR="$vote_mode" docker compose config --format json |
+      python3 -c 'import json,sys; print(json.load(sys.stdin)["services"]["visualizer-backend"]["environment"]["RE_ACS_VOTE_ORCHESTRATOR"])')"
+    assert_eq "$RENDERED_VOTE_MODE" "$vote_mode" "release Manager receives the selected ACS orchestrator mode: $vote_mode"
+  done
 fi
 reinit configure --install "$NOOC" --engines cpp:1 --version dev --skip-openclaw --tls on --openclaw on
 [ ! -f "$NOOC/compose.no-openclaw.yml" ]; assert_eq "$?" 0 "turning --openclaw back on removes compose.no-openclaw.yml"

@@ -331,9 +331,10 @@ it) are not in the lane. Rust#11's and #12's acceptance criteria name them.
 Still to build:
 
 3. **The declaration cross-check.** For every sequence R1 compares, replay it
-   on the three voters and compare their 3-of-3 agreement with the corpus
-   declaration. Agreement confirms R1's oracle for that sequence. **A
-   disagreement between the corpus declaration and the three engines is
+   on the active voting set (`docs/QUORUM_CONTRACT.md`, 5-of-5 since 2026-12-09
+   `#839`; historically 3-of-3 when drafted) and compare their unanimous agreement
+   with the corpus declaration. Agreement confirms R1's oracle for that sequence.
+   **A disagreement between the corpus declaration and the voting engines is
    reported to the owner to arbitrate**: the run names the machine, sequence,
    declaration and every engine's emission, and neither side is changed to make
    the other pass. Until the owner rules, R1 keeps the sequence as a known

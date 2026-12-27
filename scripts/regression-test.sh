@@ -2762,6 +2762,30 @@ run_asset_workflow() {
     node --dns-result-order=ipv4first "$lass/scripts/chain-regression.js" "$REPORT_DIR/asset-chain.json"
 }
 
+# ACS asks reviewed in the lifecycle (#1187, localAssetStorageStack#77): a
+# mutating MCP call gets `ask`, a reviewer signed in with Solid-OIDC approves it
+# in the lifecycle, and the retried call is admitted exactly once; other
+# arguments and a second use are refused. The admitted call is one the tool's
+# schema refuses, so the stage writes nothing. Native lane with the asset stack
+# and lane TLS, as asset-workflow; the release lane asserts the wiring in
+# test-release-init.sh.
+run_acs_ask_review() {
+  step "ACS ask: lifecycle review, approval and one admitted retry"
+  if [ "$CONTAINERIZED" = true ] || [ "$ASSETS_FLAG" != "--assets" ] || [ "${RE_TLS:-off}" != on ]; then
+    log "SKIP acs-ask-review: needs the native lane with the asset storage stack and RE_TLS=on"
+    write_skip_report "acs-ask-review-skipped.json" "needs the native lane with the asset storage stack and RE_TLS=on"
+    return 0
+  fi
+  local lass ci
+  lass="$(repo_root localAssetStorageStack)"
+  ci="$(repo_root RealityEngine_CI)"
+  run_cmd "acs-ask-review" env NODE_EXTRA_CA_CERTS="$RE_HARNESS_TLS_CA" \
+    RE_TLS_CERT="$RE_HARNESS_TLS_CERT" RE_TLS_KEY="$RE_HARNESS_TLS_KEY" RE_TLS_CA="$RE_HARNESS_TLS_CA" \
+    node --dns-result-order=ipv4first "$ci/scripts/regression-acs-ask-review.mjs" \
+    --mcp-url "$MCP_URL" --lass "$lass" --manager-url "https://localhost:3001" \
+    --out "$REPORT_DIR/acs-ask-review.json"
+}
+
 # The same checks on the release install (E1): the stack is the install's own
 # (assets-css and dokieli on their fixed ports, the lifecycle on
 # RE_PORT_LIFECYCLE, Manager's instantiation on RE_PORT_MANAGER_API), and smoke's
@@ -2787,11 +2811,15 @@ run_asset_workflow_install() {
   local -a envs=(env ASSETS_COMPOSE_DIR="$install" LIFECYCLE_URL="https://localhost:${lport:-13445}/"
     NODE_EXTRA_CA_CERTS="$RE_HARNESS_TLS_CA")
   if [ "$EXECUTE" = true ]; then
-    [ -f "$install/assets/.secrets/accounts.json" ] && [ -f "$install/state/secrets.json" ] || {
-      log "asset-workflow: the install has no asset storage accounts or lifecycle tokens ($install)"; return 1; }
+    # acs-voter-keys.json: the checks sign each frame's 5-of-5 entry vote with
+    # the keys the install's lifecycle verifies (localAssetStorageStack#76, #1175).
+    [ -f "$install/assets/.secrets/accounts.json" ] && [ -f "$install/state/secrets.json" ] \
+      && [ -f "$install/assets/.secrets/acs-voter-keys.json" ] || {
+      log "asset-workflow: the install has no asset storage accounts, lifecycle tokens or ACS voter keys ($install)"; return 1; }
     home="$(mktemp -d)" || return 1
     if ! (umask 077 && mkdir "$home/localAssetStorageStack" \
         && cp "$install/assets/.secrets/accounts.json" "$home/localAssetStorageStack/accounts.json" \
+        && cp "$install/assets/.secrets/acs-voter-keys.json" "$home/localAssetStorageStack/acs-voter-keys.json" \
         && python3 - "$install/state/secrets.json" "$home/localAssetStorageStack/service.env" <<'PYEOF'
 import json, os, sys
 s = json.load(open(sys.argv[1]))
@@ -2799,6 +2827,9 @@ fd = os.open(sys.argv[2], os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
 with os.fdopen(fd, "w") as f:
     for k in ("ADMIN_TOKEN", "REGISTRAR_TOKEN", "ENGINE_TOKEN"):
         f.write(f"{k}={s['ASSETS_' + k]}\n")
+    # The Guardian's token (#1187), on an install that has one.
+    if s.get("ASSETS_GUARDIAN_TOKEN"):
+        f.write(f"GUARDIAN_TOKEN={s['ASSETS_GUARDIAN_TOKEN']}\n")
 PYEOF
     ); then
       rm -rf "$home"
@@ -3019,6 +3050,15 @@ PYEOF
     return 0
   fi
   local acs_args=("--registry" "$REGISTRY_FILE" "--out" "$REPORT_DIR/acs-a2a.json") lport
+  if [ "$PROFILE" != hosted ]; then
+    local vote_policy="$ci/config/acs-mcp-policy.json"
+    local vote_keys="${RE_ACS_INSTANCE_KEYS_FILE:-${RE_INSTANCE_STATE_DIR:-$HOME/.reality-engine}/acs-keys/instance-keys.json}"
+    if [ "$CONTAINERIZED" = true ]; then
+      vote_policy="$RUN_DIR/install/config/acs-mcp-policy.json"
+      vote_keys="$RUN_DIR/install/state/acs-keys/instance-keys.json"
+    fi
+    acs_args+=("--verify-votes" "--policy" "$vote_policy" "--instance-keys" "$vote_keys")
+  fi
   if [ "$CONTAINERIZED" = true ]; then
     # A release install's A2A service is its own langchain-agent (#841). CI's
     # config/integrations.json is the native lane's and may still name a native
@@ -3280,6 +3320,8 @@ if [ "$LIVE_TESTS" = true ]; then
   # sensor quiesce and would drive the voters unequally (run 20261205T010401Z).
   run_stage "frame-starter"     run_frame_starter
   run_stage "asset-workflow"    run_asset_workflow
+  # After asset-workflow, with the lifecycle up; it writes nothing (#1187).
+  run_stage "acs-ask-review"    run_acs_ask_review
   # With every lane service up, and before mqtt-yuma: it reads, writes nothing.
   run_stage "transport-probe"   run_transport_probe
   # After every stage that measures the universe. A live MQTT session leaves
