@@ -1,3 +1,6 @@
-# Agent boundary evidence review
+# v0.0.3 verification reports
 
-Current verification and remaining v0.0.3 blockers are recorded in [the follow-up report](docs/AGENT_BOUNDARY_VERIFICATION.md). The original review has been superseded by current source, tests and issue state.
+- [Agent boundaries and remaining acceptance gaps](docs/AGENT_BOUNDARY_VERIFICATION.md)
+- [Transport verification and accepted exceptions](docs/TRANSPORT_VERIFICATION_FOLLOWUP.md)
+
+The reports record measured component and bounded live verification separately from the remaining integrated release certificate.
