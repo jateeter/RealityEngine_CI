@@ -32,6 +32,11 @@
 #   --quarantine-failures   Queue each machine that fails (with its record and
 #                           context) in defects-queue.jsonl, unload it from every
 #                           runtime and keep walking the corpus
+#   --step-ratio-ceiling X  Fail when a runtime's per-step push time stays above
+#                           X times the fastest runtime's (median over the window);
+#                           0 turns the step-cost gate off (default 3.5; #1167)
+#   --step-ratio-floor-ms N Ignore a runtime at or under N ms per step (default 50)
+#   --step-ratio-window N   Iterations the median is taken over (default 5)
 #   --resume                Reuse the running universe and append to existing
 #                           results, skipping iterations already recorded
 #   --skip-start            Do not start a universe; use the one already running
@@ -45,7 +50,8 @@
 #   --help                  Show this message
 #
 # Exit status is 0 only when every iteration passed both load parity and
-# trajectory parity.
+# trajectory parity and the step-cost gate held; 1 is a parity failure, and 3
+# is parity held but a runtime's per-step cost breached the gate.
 #
 # Requires: bash 3.2+, curl, python3
 # =============================================================================
@@ -102,6 +108,7 @@ ENGINES_SPEC="cpp:1,lsp:1,scala:1,rust:1,go:1"
 REPORT_DIR="/tmp/re-corpus-parity"
 FRESH_FLAG=""
 VECTOR_DIMENSION="${VECTOR_DIMENSION:-}"
+STEP_RATIO_ARGS=()
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -118,6 +125,10 @@ while [[ $# -gt 0 ]]; do
     --step-window-ms=*) STEP_WINDOW_MS="${1#*=}"; shift ;;
     --step-window-ms)  STEP_WINDOW_MS="$2"; shift 2 ;;
     --stop-on-fail)    STOP_ON_FAIL=true; shift ;;
+    --step-ratio-ceiling=*|--step-ratio-floor-ms=*|--step-ratio-window=*)
+                       STEP_RATIO_ARGS+=("$1"); shift ;;
+    --step-ratio-ceiling|--step-ratio-floor-ms|--step-ratio-window)
+                       STEP_RATIO_ARGS+=("$1" "$2"); shift 2 ;;
     --quarantine-failures) QUARANTINE=true; shift ;;
     --resume)          RESUME=true; SKIP_START=true; shift ;;
     --skip-start)      SKIP_START=true; shift ;;
@@ -393,6 +404,7 @@ LOOP_ARGS=(
 [ "$STOP_ON_FAIL" = true ] && LOOP_ARGS+=(--stop-on-fail)
 [ "$QUARANTINE" = true ]   && LOOP_ARGS+=(--quarantine-failures)
 [ "$RESUME" = true ]       && LOOP_ARGS+=(--resume)
+[ "${#STEP_RATIO_ARGS[@]}" -gt 0 ] && LOOP_ARGS+=("${STEP_RATIO_ARGS[@]}")
 
 LOOP_STATUS=0
 python3 "$CI_DIR/scripts/regression-corpus-parity-loop.py" "${LOOP_ARGS[@]}" || LOOP_STATUS=$?
@@ -401,6 +413,8 @@ echo ""
 echo "============================================================"
 if [ "$LOOP_STATUS" -eq 0 ]; then
   ok "corpus parity verified across all $INSTANCE_COUNT RE/PE pairs"
+elif [ "$LOOP_STATUS" -eq 3 ]; then
+  fail "parity held, but a runtime's per-step cost breached the step-cost gate — see stepRatioGate in $LOOP_DIR/corpus-parity-summary.json"
 else
   fail "corpus parity broke — see $LOOP_DIR/corpus-parity-summary.json"
 fi

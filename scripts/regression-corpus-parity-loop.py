@@ -71,6 +71,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 from registry_url import registry_url  # noqa: E402
 import numeric_agreement as NA  # noqa: E402  (#1139)
+import step_ratio_gate as SRG  # noqa: E402  (#1167)
 
 
 def load_trajectory_module() -> Any:
@@ -972,6 +973,15 @@ def main() -> int:
                         help="skip the run-start source quarantine. Diagnostic only: sources left "
                              "over from an earlier run are stimulus one runtime has and another "
                              "does not, and read as engine divergence")
+    parser.add_argument("--step-ratio-ceiling", type=float, default=SRG.DEFAULT_CEILING,
+                        help="fail the sweep when a runtime's per-step push time stays above this "
+                             "multiple of the fastest runtime's (median over --step-ratio-window "
+                             f"iterations); 0 turns the gate off (default {SRG.DEFAULT_CEILING})")
+    parser.add_argument("--step-ratio-floor-ms", type=float, default=SRG.DEFAULT_FLOOR_MS,
+                        help="ignore a runtime whose median per-step push time is at or below this "
+                             f"many ms, however large its ratio (default {SRG.DEFAULT_FLOOR_MS:g})")
+    parser.add_argument("--step-ratio-window", type=int, default=SRG.DEFAULT_WINDOW,
+                        help=f"iterations the median is taken over (default {SRG.DEFAULT_WINDOW})")
     parser.add_argument("--quarantine-failures", action="store_true",
                         help="on a fail or error, append the machine and its record to "
                              "defects-queue.jsonl, unload it from every runtime, and continue, "
@@ -1033,6 +1043,10 @@ def main() -> int:
     first_failure: dict[str, Any] | None = None
     quarantined: list[dict[str, Any]] = []
     halted_reason: str | None = None
+    # A cost gate, not a vote: it never decides agreement, so measuring against
+    # the fastest runtime is not a reference member (docs/QUORUM_CONTRACT.md).
+    step_gate = SRG.StepRatioGate(args.step_ratio_ceiling, args.step_ratio_floor_ms,
+                                  args.step_ratio_window)
     started = time.time()
 
     with results_path.open("a", encoding="utf-8") as sink:
@@ -1048,6 +1062,7 @@ def main() -> int:
             # which machines left the corpus: corpus-parity-checkpoint.py
             # rebuilds the resident set from it, and a quarantined machine is
             # not resident after its own iteration.
+            record["stepRatio"] = step_gate.observe(position, record)
             unload = (args.quarantine_failures and record["status"] in ("fail", "error")
                       and bool(record.get("machineName")))
             if unload:
@@ -1085,13 +1100,18 @@ def main() -> int:
                       f"{tm.get('perStepPerRuntime', 0)}s/step/runtime]")
                 # Inside stepCycle, per runtime: PE push (assembly + RE step)
                 # against the wait for the step's pair at its completion point.
+                ratio = record["stepRatio"]["ratio"]
                 for iid, bd in (record.get("stepBreakdown") or {}).items():
                     n = max(bd.get("steps", 0), 1)
                     eng = " ".join(f"{k}={v}ms" for k, v in bd.get("engineReported", {}).items())
+                    x = f", {ratio[iid]:.1f}x fastest" if iid in ratio else ""
                     print(f"          step {iid}: push={bd['push']}s "
-                          f"({bd['push'] / n * 1000:.0f}ms/step, max {bd['pushMax'] * 1000:.0f}) "
+                          f"({bd['push'] / n * 1000:.0f}ms/step{x}, max {bd['pushMax'] * 1000:.0f}) "
                           f"pair={bd['pair']}s ({bd['pair'] / n * 1000:.0f}ms/step, "
                           f"max {bd['pairMax'] * 1000:.0f})" + (f" engine: {eng}" if eng else ""))
+            for iid in record["stepRatio"]["breaching"]:
+                print(f"          step-ratio: {iid} median over the last {step_gate.window} "
+                      f"iterations is above {step_gate.ceiling:g}x the fastest runtime")
             for failures in (record["loadParity"]["failures"],
                              record["guardrail"]["failures"],
                              record["capacity"]["failures"],
@@ -1175,6 +1195,7 @@ def main() -> int:
         "quarantined": quarantined,
         "haltedReason": halted_reason,
         "defectsQueue": str(defects_path) if args.quarantine_failures else None,
+        "stepRatioGate": step_gate.summary(),
         "elapsedSeconds": round(time.time() - started, 1),
         "results": str(results_path),
     }
@@ -1223,8 +1244,23 @@ def main() -> int:
         print(f"\nFAIL corpus not fully verified: {tally['pass']} machine(s) passed but "
               f"{tally['capacity']} were never evaluated", file=sys.stderr)
         return 1
+    if step_gate.failed:
+        # After every parity verdict, so a parity break is always what a failing
+        # run reports first. Parity held; a runtime's cost did not (#1167).
+        for iid, b in sorted(step_gate.breaches.items()):
+            print(f"\nFAIL step cost: {iid} ran above {step_gate.ceiling:g}x the fastest runtime "
+                  f"per step from iteration {b['firstPosition']} ({b['iterations']} iteration(s); "
+                  f"worst median {b['worstMedianRatio']}x at {b['msPerStepAtWorst']} ms/step)",
+                  file=sys.stderr)
+        print(f"parity held: {tally['pass']} machine(s) verified across {len(instances)} runtimes",
+              file=sys.stderr)
+        return 3
     print(f"\nPASS corpus parity: {tally['pass']} machine(s) verified across "
           f"{len(instances)} runtimes")
+    if step_gate.enabled:
+        worst = step_gate.summary()["worstMedianRatio"]
+        print(f"step cost within {step_gate.ceiling:g}x of the fastest runtime: "
+              + ", ".join(f"{k} {v}x" for k, v in worst.items()))
     return 0
 
 
