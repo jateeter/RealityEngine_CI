@@ -1,0 +1,568 @@
+{
+  "certifiedBy": {
+    "coverage": {
+      "localAI": true,
+      "machineCorpus": "regression",
+      "openclaw": false
+    },
+    "engineSpec": "cpp:1,lsp:1,scala:1,rust:1,go:1",
+    "native": {
+      "drift": {},
+      "engineSpec": "cpp:1,lsp:1,scala:1,rust:1,go:1",
+      "followers": {
+        "ts-1": {
+          "laneExit": 0,
+          "stages": {
+            "acs-a2a": "agrees",
+            "arbiter": "agrees",
+            "escalation-dispatch": "agrees",
+            "metrics-parity": "agrees",
+            "mqtt-yuma": "agrees",
+            "pe-step-contract": "agrees",
+            "reset-contract": "agrees",
+            "trajectory": "agrees"
+          }
+        }
+      },
+      "omissions": {
+        "acs-ask-review": "Native-lane-only stage; passed in v003-native-20261227T170700Z",
+        "arbiter-sweep": "Optional all-rule sweep not requested; default arbiter and arbitration-retention passed on both lanes",
+        "openclaw": "Sunset for release-v0.0.3 (#847, #1181); replaced by localLangChainStack verified in acs-a2a",
+        "sandbox": "Native-lane-only stage (#947); passed in v003-native-20261227T170700Z",
+        "section:deployment": "Playwright deployment suite runs on the hosted lane; local lanes certify live end-to-end runtime stages"
+      },
+      "profile": "local",
+      "runId": "v003-native-20261227T170700Z",
+      "stageResults": {
+        "acs-a2a": {
+          "status": "passed"
+        },
+        "acs-ask-review": {
+          "status": "passed"
+        },
+        "agent-corpus-current": {
+          "status": "passed"
+        },
+        "arbiter": {
+          "status": "passed"
+        },
+        "arbiter-sweep": {
+          "reason": "not requested; pass --arbiter-sweep to compare ISRE/OSRE under every arbiter rule",
+          "status": "skipped"
+        },
+        "arbitration-retention": {
+          "status": "passed"
+        },
+        "asset-workflow": {
+          "status": "passed"
+        },
+        "boot-source-declaration": {
+          "status": "passed"
+        },
+        "clock-causality": {
+          "status": "passed"
+        },
+        "engine-process-parity": {
+          "status": "passed"
+        },
+        "escalation-dispatch": {
+          "status": "passed"
+        },
+        "export-parity": {
+          "status": "passed"
+        },
+        "frame-starter": {
+          "status": "passed"
+        },
+        "healthkit-bridge": {
+          "status": "passed"
+        },
+        "kline-boundaries": {
+          "status": "passed"
+        },
+        "live-trace": {
+          "status": "passed"
+        },
+        "local-ai": {
+          "status": "passed"
+        },
+        "localai-machines": {
+          "status": "passed"
+        },
+        "machine-output-parity": {
+          "status": "passed"
+        },
+        "machine-set-parity": {
+          "status": "passed"
+        },
+        "mcp": {
+          "status": "passed"
+        },
+        "mqtt-parity": {
+          "status": "passed"
+        },
+        "mqtt-yuma": {
+          "status": "passed"
+        },
+        "openclaw": {
+          "reason": "--no-openclaw",
+          "status": "skipped"
+        },
+        "pe-step-contract": {
+          "status": "passed"
+        },
+        "pim-mirror": {
+          "status": "passed"
+        },
+        "redeploy": {
+          "status": "passed"
+        },
+        "reset-contract": {
+          "status": "passed"
+        },
+        "reset-trace-clean": {
+          "status": "passed"
+        },
+        "sandbox": {
+          "status": "passed"
+        },
+        "section:build": {
+          "status": "passed"
+        },
+        "section:deployment": {
+          "status": "not-run"
+        },
+        "service-inventory": {
+          "status": "passed"
+        },
+        "snapshots": {
+          "status": "passed"
+        },
+        "trajectory-parity": {
+          "status": "passed"
+        },
+        "transport-probe": {
+          "status": "passed"
+        },
+        "universal-vectors": {
+          "status": "passed"
+        }
+      },
+      "status": "completed"
+    },
+    "omissions": {
+      "acs-ask-review": "Native-lane-only stage; passed in v003-native-20261227T170700Z",
+      "arbiter-sweep": "Optional all-rule sweep not requested; default arbiter and arbitration-retention passed on both lanes",
+      "openclaw": "Sunset for release-v0.0.3 (#847, #1181); replaced by localLangChainStack verified in acs-a2a",
+      "sandbox": "Native-lane-only stage (#947); passed in v003-native-20261227T170700Z",
+      "section:deployment": "Playwright deployment suite runs on the hosted lane; local lanes certify live end-to-end runtime stages"
+    },
+    "profile": "local-containerized",
+    "runId": "v003-release-rc1-20261227T213700Z",
+    "serviceInventoryStatus": "passed",
+    "stageResults": {
+      "acs-a2a": {
+        "status": "passed"
+      },
+      "acs-ask-review": {
+        "reason": "needs the native lane with the asset storage stack and RE_TLS=on",
+        "status": "skipped"
+      },
+      "agent-corpus-current": {
+        "status": "passed"
+      },
+      "arbiter": {
+        "status": "passed"
+      },
+      "arbiter-sweep": {
+        "reason": "not requested; pass --arbiter-sweep to compare ISRE/OSRE under every arbiter rule",
+        "status": "skipped"
+      },
+      "arbitration-retention": {
+        "status": "passed"
+      },
+      "asset-workflow": {
+        "status": "passed"
+      },
+      "boot-source-declaration": {
+        "status": "passed"
+      },
+      "clock-causality": {
+        "status": "passed"
+      },
+      "engine-process-parity": {
+        "status": "passed"
+      },
+      "escalation-dispatch": {
+        "status": "passed"
+      },
+      "export-parity": {
+        "status": "passed"
+      },
+      "frame-starter": {
+        "status": "passed"
+      },
+      "healthkit-bridge": {
+        "status": "passed"
+      },
+      "kline-boundaries": {
+        "status": "passed"
+      },
+      "live-trace": {
+        "status": "passed"
+      },
+      "local-ai": {
+        "status": "passed"
+      },
+      "localai-machines": {
+        "status": "passed"
+      },
+      "machine-output-parity": {
+        "status": "passed"
+      },
+      "machine-set-parity": {
+        "status": "passed"
+      },
+      "mcp": {
+        "status": "passed"
+      },
+      "mqtt-parity": {
+        "status": "passed"
+      },
+      "mqtt-yuma": {
+        "status": "passed"
+      },
+      "openclaw": {
+        "reason": "--no-openclaw",
+        "status": "skipped"
+      },
+      "pe-step-contract": {
+        "status": "passed"
+      },
+      "pim-mirror": {
+        "status": "passed"
+      },
+      "redeploy": {
+        "status": "passed"
+      },
+      "reset-contract": {
+        "status": "passed"
+      },
+      "reset-trace-clean": {
+        "status": "passed"
+      },
+      "sandbox": {
+        "reason": "the containerized lane builds no native replicas; the sandbox runs through realityengine sandbox up (#947)",
+        "status": "skipped"
+      },
+      "section:build": {
+        "status": "passed"
+      },
+      "section:deployment": {
+        "status": "not-run"
+      },
+      "service-inventory": {
+        "status": "passed"
+      },
+      "snapshots": {
+        "status": "passed"
+      },
+      "trajectory-parity": {
+        "status": "passed"
+      },
+      "transport-probe": {
+        "status": "passed"
+      },
+      "universal-vectors": {
+        "status": "passed"
+      }
+    },
+    "stages": {
+      "acs-a2a": "passed",
+      "acs-ask-review-skipped": "skipped",
+      "arbiter": "passed",
+      "arbiter-sweep-skipped": "skipped",
+      "arbitration-retention": "passed",
+      "asset-chain": "passed",
+      "asset-smoke": "passed",
+      "clock-causality": "passed",
+      "engine-config-parity": "passed",
+      "engine-process-parity": "passed",
+      "escalation-dispatch": "passed",
+      "export-parity": "passed",
+      "frame-starter": "passed",
+      "images": "passed",
+      "kline-boundaries": "passed",
+      "live-trace": "passed",
+      "local-ai": "passed",
+      "machine-output-parity": "passed",
+      "machine-set-parity": "passed",
+      "mcp-smoke": "passed",
+      "mqtt-parity": "passed",
+      "mqtt-yuma-cpp-1": "passed",
+      "mqtt-yuma-go-1": "passed",
+      "mqtt-yuma-lsp-1": "passed",
+      "mqtt-yuma-rust-1": "passed",
+      "mqtt-yuma-scala-1": "passed",
+      "openclaw-skipped": "skipped",
+      "pe-step-contract": "passed",
+      "pim-mirror": "passed",
+      "redeploy": "passed",
+      "regression-comparison": "compared",
+      "regression-status": "passed",
+      "sandbox-skipped": "skipped",
+      "service-inventory": "passed",
+      "snapshots": "passed",
+      "transport-probe": "passed",
+      "transport-probe-grafana": "passed",
+      "transport-probe-loki": "passed",
+      "transport-probe-network": "passed",
+      "transport-probe-prometheus": "passed",
+      "transport-probe-qdrant": "passed"
+    },
+    "status": "completed"
+  },
+  "generatedAt": "2026-12-27T23:17:15Z",
+  "images": [
+    {
+      "digest": "sha256:a2fa56efed58294e03c1ed4e024f4e85223add2ca3d2158491b4198698c9f735",
+      "name": "re-corpus",
+      "ref": "ghcr.io/jateeter/re-corpus",
+      "repo": "RealityEngine_Machines",
+      "revision": "ec1c89de8f525d55c83b59be72d5de90960d6e53"
+    },
+    {
+      "digest": "sha256:b71b50af91405cb72f019c9c7474ea1b0ffb0d6d9d4e30a6b09954326f5e8da8",
+      "name": "re-cpp",
+      "ref": "ghcr.io/jateeter/re-cpp",
+      "repo": "RealityEngine_CPP",
+      "revision": "b1c3fda2a95ac3e351b605fd8c15a65df1b6d106"
+    },
+    {
+      "digest": "sha256:301e8d4295bc958002a915424cfd3ada859fd5a8031b2c9bb2e4c13352d62591",
+      "name": "re-css",
+      "ref": "ghcr.io/jateeter/re-css",
+      "repo": "OpenCommons-Health---Personal-Information-Management",
+      "revision": "1c214a3034348151e2efc8f17187f5e652ef439d"
+    },
+    {
+      "digest": "sha256:f03320eb2d81fa4ae2ec1dc13801840c00ddbb69429e10d5f6e5f9af94330c86",
+      "name": "re-dokieli",
+      "ref": "ghcr.io/jateeter/re-dokieli",
+      "repo": "localAssetStorageStack",
+      "revision": "d59bb145ec0930ec9a43210d8b338f89784ac677"
+    },
+    {
+      "digest": "sha256:25b72dba97c8e62ba142d47cb11ed7abdb38dd37e62619999d8ec57e5a613c27",
+      "name": "re-go",
+      "ref": "ghcr.io/jateeter/re-go",
+      "repo": "RealityEngine_GO",
+      "revision": "97ffb5056a305706f5da64f44c2fec47c7097efe"
+    },
+    {
+      "digest": "sha256:a78af08a07596692ba93f70a17306fb3ec515b9b71bde3c86f7f63ca73a4c96e",
+      "name": "re-init",
+      "ref": "ghcr.io/jateeter/re-init",
+      "repo": "RealityEngine_CI",
+      "revision": "b0a18d8d59439008a16c247ba9a4da5200f7dd36"
+    },
+    {
+      "digest": "sha256:b094efd967f2401d7d7785ed557e8c523daefedc168ae2f0730b1acfc1695ed2",
+      "name": "re-langchain",
+      "ref": "ghcr.io/jateeter/re-langchain",
+      "repo": "localLangChainStack",
+      "revision": "e634e7af30fc878d53805c46387fb687b17d94fa"
+    },
+    {
+      "digest": "sha256:ad2c6b3320dadd42df16b43b323ee04abf2afbb9cbd7fac091443c71e883aed1",
+      "name": "re-lifecycle",
+      "ref": "ghcr.io/jateeter/re-lifecycle",
+      "repo": "localAssetStorageStack",
+      "revision": "d59bb145ec0930ec9a43210d8b338f89784ac677"
+    },
+    {
+      "digest": "sha256:00b757bcd13f322d2c8232c1859d88938d4c71f44a436ff1fd7485834b7d8d18",
+      "name": "re-localai-api",
+      "ref": "ghcr.io/jateeter/re-localai-api",
+      "repo": "localAIStack",
+      "revision": "38bd5aedae21d5660954f8c874d0fd90c7993a0d"
+    },
+    {
+      "digest": "sha256:2b45888028ea453d78d2659f90d630636ccd85c5c6ff32593613a940356ebaf1",
+      "name": "re-lsp",
+      "ref": "ghcr.io/jateeter/re-lsp",
+      "repo": "RealityEngine_LSP",
+      "revision": "37e7414b5ae2c54141c75fb3bee5e74d354ad87a"
+    },
+    {
+      "digest": "sha256:ffcc2751cc369284e290f4c77d29c61fee6b4c8e2d09aaca9a246f2bd55e8aee",
+      "name": "re-mcp",
+      "ref": "ghcr.io/jateeter/re-mcp",
+      "repo": "RealityEngine_CI",
+      "revision": "b0a18d8d59439008a16c247ba9a4da5200f7dd36"
+    },
+    {
+      "digest": "sha256:e022fbcf724dd3663b30a6d47b75cd7ea6480a19824aab67157adb082d5b78a7",
+      "name": "re-pim",
+      "ref": "ghcr.io/jateeter/re-pim",
+      "repo": "OpenCommons-Health---Personal-Information-Management",
+      "revision": "1c214a3034348151e2efc8f17187f5e652ef439d"
+    },
+    {
+      "digest": "sha256:fe356fa81281ec0aed8fbe29e89c407d811da27cd287eae8c3c4eb4e6d549618",
+      "name": "re-rust",
+      "ref": "ghcr.io/jateeter/re-rust",
+      "repo": "RealityEngine_Rust",
+      "revision": "eb82d8224553bc034d245ba17fdfd022f4966853"
+    },
+    {
+      "digest": "sha256:8d256ac34115a3cb67e95f71d033bdf3aa60c4bcba72260420ae8b9103dad6b6",
+      "name": "re-scala",
+      "ref": "ghcr.io/jateeter/re-scala",
+      "repo": "RealityEngine_Scala",
+      "revision": "7a65e1e8f42645c83a8203637af57ec16bb364f1"
+    },
+    {
+      "digest": "sha256:afd83ddb5cc604534ce7408da00526e2576ae78f97ccbb7394224705d979f24a",
+      "name": "re-scala-pe",
+      "ref": "ghcr.io/jateeter/re-scala-pe",
+      "repo": "RealityEngine_Scala",
+      "revision": "7a65e1e8f42645c83a8203637af57ec16bb364f1"
+    },
+    {
+      "digest": "sha256:4b8493f5724d6c003521348a1867fd8264031d38a60ab3843aef0d0cb3491fbe",
+      "name": "re-ts-pe",
+      "ref": "ghcr.io/jateeter/re-ts-pe",
+      "repo": "RealityEngine_Manager",
+      "revision": "0295e9fc326e3b98539eefa2ecc4e2337c3f1981"
+    },
+    {
+      "digest": "sha256:05f01b41bdff4ea220e3b14feb305b38234d47e7bfa8a1701b0c89f43e80c211",
+      "name": "re-visualizer-backend",
+      "ref": "ghcr.io/jateeter/re-visualizer-backend",
+      "repo": "RealityEngine_Manager",
+      "revision": "0295e9fc326e3b98539eefa2ecc4e2337c3f1981"
+    },
+    {
+      "digest": "sha256:d766ed8fcfcf14d831cd2bece5d2f45b7feecc437dd3539fe0491137636031c4",
+      "name": "re-visualizer-frontend",
+      "ref": "ghcr.io/jateeter/re-visualizer-frontend",
+      "repo": "RealityEngine_Manager",
+      "revision": "0295e9fc326e3b98539eefa2ecc4e2337c3f1981"
+    }
+  ],
+  "imagesFile": {
+    "platform": "linux/arm64",
+    "pushed": true,
+    "registry": "ghcr.io/jateeter",
+    "sha256": "433c3a8dceef677dd054bbcb3b5a851a0ade540beeb4703e493e51d437bf599c",
+    "tag": "release-v0.0.3-rc1"
+  },
+  "repos": [
+    {
+      "buildStatus": "passed",
+      "name": "OpenCommons-Health---Personal-Information-Management",
+      "originMainShaAtRun": "1c214a3034348151e2efc8f17187f5e652ef439d",
+      "remoteUrl": "https://github.com/jateeter/OpenCommons-Health---Personal-Information-Management.git",
+      "sha": "1c214a3034348151e2efc8f17187f5e652ef439d"
+    },
+    {
+      "buildStatus": "passed",
+      "name": "RealityEngine_CI",
+      "originMainShaAtRun": "b0a18d8d59439008a16c247ba9a4da5200f7dd36",
+      "remoteUrl": "git@github.com:jateeter/RealityEngine_CI.git",
+      "sha": "b0a18d8d59439008a16c247ba9a4da5200f7dd36"
+    },
+    {
+      "buildStatus": "unknown",
+      "name": "RealityEngine_CPP",
+      "originMainShaAtRun": "b1c3fda2a95ac3e351b605fd8c15a65df1b6d106",
+      "remoteUrl": "git@github.com:jateeter/RealityEngine_CPP.git",
+      "sha": "b1c3fda2a95ac3e351b605fd8c15a65df1b6d106"
+    },
+    {
+      "buildStatus": "unknown",
+      "name": "RealityEngine_GO",
+      "originMainShaAtRun": "97ffb5056a305706f5da64f44c2fec47c7097efe",
+      "remoteUrl": "https://github.com/jateeter/RealityEngine_GO.git",
+      "sha": "97ffb5056a305706f5da64f44c2fec47c7097efe"
+    },
+    {
+      "buildStatus": "unknown",
+      "name": "RealityEngine_LSP",
+      "originMainShaAtRun": "37e7414b5ae2c54141c75fb3bee5e74d354ad87a",
+      "remoteUrl": "git@github.com:jateeter/RealityEngine_LSP.git",
+      "sha": "37e7414b5ae2c54141c75fb3bee5e74d354ad87a"
+    },
+    {
+      "buildStatus": "passed",
+      "name": "RealityEngine_Machines",
+      "originMainShaAtRun": "ec1c89de8f525d55c83b59be72d5de90960d6e53",
+      "remoteUrl": "git@github.com:jateeter/RealityEngine_Machines.git",
+      "sha": "ec1c89de8f525d55c83b59be72d5de90960d6e53"
+    },
+    {
+      "buildStatus": "passed",
+      "name": "RealityEngine_Manager",
+      "originMainShaAtRun": "0295e9fc326e3b98539eefa2ecc4e2337c3f1981",
+      "remoteUrl": "git@github.com:jateeter/RealityEngine_Manager.git",
+      "sha": "0295e9fc326e3b98539eefa2ecc4e2337c3f1981"
+    },
+    {
+      "buildStatus": "unknown",
+      "name": "RealityEngine_Rust",
+      "originMainShaAtRun": "eb82d8224553bc034d245ba17fdfd022f4966853",
+      "remoteUrl": "git@github.com:jateeter/RealityEngine_Rust.git",
+      "sha": "eb82d8224553bc034d245ba17fdfd022f4966853"
+    },
+    {
+      "buildStatus": "unknown",
+      "name": "RealityEngine_Scala",
+      "originMainShaAtRun": "7a65e1e8f42645c83a8203637af57ec16bb364f1",
+      "remoteUrl": "git@github.com:jateeter/RealityEngine_Scala.git",
+      "sha": "7a65e1e8f42645c83a8203637af57ec16bb364f1"
+    },
+    {
+      "buildStatus": "unknown",
+      "name": "localAIStack",
+      "originMainShaAtRun": "38bd5aedae21d5660954f8c874d0fd90c7993a0d",
+      "remoteUrl": "git@github.com:jateeter/localAIStack.git",
+      "sha": "38bd5aedae21d5660954f8c874d0fd90c7993a0d"
+    },
+    {
+      "buildStatus": "passed",
+      "name": "localAssetStorageStack",
+      "originMainShaAtRun": "d59bb145ec0930ec9a43210d8b338f89784ac677",
+      "remoteUrl": "https://github.com/jateeter/localAssetStorageStack.git",
+      "sha": "d59bb145ec0930ec9a43210d8b338f89784ac677"
+    },
+    {
+      "buildStatus": "passed",
+      "name": "localHealthkitBridge",
+      "originMainShaAtRun": "53adb962ce3bf77a782793a3c77e9aac51b180ad",
+      "remoteUrl": "https://github.com/jateeter/localHealthkitBridge.git",
+      "sha": "53adb962ce3bf77a782793a3c77e9aac51b180ad"
+    },
+    {
+      "buildStatus": "passed",
+      "name": "localLangChainStack",
+      "originMainShaAtRun": "e634e7af30fc878d53805c46387fb687b17d94fa",
+      "remoteUrl": "https://github.com/jateeter/localLangChainStack.git",
+      "sha": "e634e7af30fc878d53805c46387fb687b17d94fa"
+    },
+    {
+      "buildStatus": "unknown",
+      "name": "localOpenClawStack",
+      "originMainShaAtRun": "4e83e805572701a06670a57c0684a28fab3e1aed",
+      "remoteUrl": "git@github.com:jateeter/localOpenClawStack.git",
+      "sha": "4e83e805572701a06670a57c0684a28fab3e1aed"
+    }
+  ],
+  "schemaVersion": 1,
+  "transport": {
+    "compliant": true,
+    "gaps": [],
+    "profileId": "re-transport-2026.11"
+  },
+  "version": "release-v0.0.3"
+}
