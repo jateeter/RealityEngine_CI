@@ -766,6 +766,10 @@ jobs:
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-census-root.sh
 
+      - name: Run documentation audit fixture tests (#1081, #611)
+        working-directory: RealityEngine_CI
+        run: bash scripts/tests/test-doc-audit.sh
+
       - name: Run reset contract unit tests
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-reset-contract.sh
