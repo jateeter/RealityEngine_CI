@@ -942,6 +942,10 @@ jobs:
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-corpus-parity-mval-classifier.sh
 
+      - name: Run corpus parity step-cost gate unit tests
+        working-directory: RealityEngine_CI
+        run: bash scripts/tests/test-step-ratio-gate.sh
+
   # ── Phase 4: Dry-run pre-flight validation ──────────────────────────────────
   dry-run-validate:
     name: Dry-Run Validate
