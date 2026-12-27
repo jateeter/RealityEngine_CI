@@ -17,10 +17,14 @@ import argparse
 import json
 import subprocess
 import sys
+import urllib.request
 from pathlib import Path
 from typing import Any
 
 CI_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(CI_DIR / "scripts" / "lib"))
+from acs_vote_probe import verify_votes
+import re_tls
 DRIVER = CI_DIR / "conformance" / "a2a" / "harness" / "driver.py"
 
 
@@ -138,6 +142,9 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--out", type=Path, help="Output report JSON path")
     parser.add_argument("--service-url", action="append", default=[], help="Compatible A2A service URL to probe")
     parser.add_argument("--integrations-config", type=Path, help="Optional integrations.json declaring a2a.agents")
+    parser.add_argument("--verify-votes", action="store_true", help="Verify engine signatures and unchanged committing counters")
+    parser.add_argument("--policy", type=Path, default=CI_DIR / "config/acs-mcp-policy.json")
+    parser.add_argument("--instance-keys", type=Path, help="Deployment UUID-to-key map; never written into the report")
     parser.add_argument(
         "--allow-unsupported",
         action="store_true",
@@ -151,6 +158,26 @@ def main(argv: list[str]) -> int:
         allow_unsupported=args.allow_unsupported,
         service_urls=services,
     )
+    if args.verify_votes:
+        try:
+            if args.instance_keys is None:
+                raise ValueError("--instance-keys is required with --verify-votes")
+            re_tls.install_lane_opener()
+            def request(method, url, body=None):
+                data = json.dumps(body).encode() if body is not None else None
+                req = urllib.request.Request(url, data=data, method=method,
+                                             headers={"Content-Type": "application/json"})
+                with urllib.request.urlopen(req, timeout=30) as response:
+                    return json.load(response)
+            voters, _ = load_instances(args.registry)
+            report["engineVotes"] = verify_votes(
+                voters, json.loads(args.policy.read_text()),
+                json.loads(args.instance_keys.read_text()),
+                json.loads((CI_DIR / "config/acs-vote-golden.json").read_text())["cases"], request)
+        except (ValueError, TypeError, KeyError, OSError) as exc:
+            report["engineVotes"] = {"status": "failed", "failures": [str(exc)]}
+        if report["engineVotes"]["status"] != "passed":
+            report["status"] = "failed"
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

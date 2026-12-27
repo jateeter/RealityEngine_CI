@@ -3050,6 +3050,15 @@ PYEOF
     return 0
   fi
   local acs_args=("--registry" "$REGISTRY_FILE" "--out" "$REPORT_DIR/acs-a2a.json") lport
+  if [ "$PROFILE" != hosted ]; then
+    local vote_policy="$ci/config/acs-mcp-policy.json"
+    local vote_keys="${RE_ACS_INSTANCE_KEYS_FILE:-${RE_INSTANCE_STATE_DIR:-$HOME/.reality-engine}/acs-keys/instance-keys.json}"
+    if [ "$CONTAINERIZED" = true ]; then
+      vote_policy="$RUN_DIR/install/config/acs-mcp-policy.json"
+      vote_keys="$RUN_DIR/install/state/acs-keys/instance-keys.json"
+    fi
+    acs_args+=("--verify-votes" "--policy" "$vote_policy" "--instance-keys" "$vote_keys")
+  fi
   if [ "$CONTAINERIZED" = true ]; then
     # A release install's A2A service is its own langchain-agent (#841). CI's
     # config/integrations.json is the native lane's and may still name a native

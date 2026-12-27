@@ -1282,6 +1282,12 @@ name here are `allow`, `deny` and `ask`. A vote reports one of the two verdicts
 the quorum counts: `allow` when the decision is `allow`, `deny` otherwise
 (`ask` is a deny to the quorum, and Manager raises the ask itself).
 
+Manager verifies the verdict signature and checks that `chainHash` binds the
+returned `disposition` and `ruleId` to this vote and hook. Only five verified
+`ask` decisions may raise an ASK through the Guardian's distinct-approver
+workflow. A mismatch or an ASK/DENY split stays denied; the binary verdict
+alone never authorizes raising an ASK.
+
 **The signed verdict** is CI#929's, over the JCS bytes of exactly these six
 members:
 
