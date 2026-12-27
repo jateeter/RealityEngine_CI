@@ -357,6 +357,7 @@ class SharedLane(native_lane.Lane):
                     pe_process=self.start(commands['pe'],pe_env,directory,'pe-readback-restart')
                     self.healthy(pe,pe_process);restarted.append(True)
                 return pe(method,path,body)
+            restart_at_readback.expected_peer_sha256=pin
             receiver.pe=restart_at_readback
             blocked=refused(lambda:reconcile(receiver))
             inspection=receiver.inspect()
