@@ -68,7 +68,7 @@ release manifest or a claim that every component has been certified.
 | [localHealthkitBridge](https://github.com/jateeter/localHealthkitBridge) | Swift HealthKit-to-PE integration. |
 | [OpenCommons-Health---Personal-Information-Management](https://github.com/jateeter/OpenCommons-Health---Personal-Information-Management) | Health information management using Solid pods. |
 | [localAssetStorageStack](https://github.com/jateeter/localAssetStorageStack) | Solid/dokieli asset storage and lifecycle services (from release-v0.0.2). |
-| [localBACnetSstack](https://github.com/jateeter/localBACnetSstack) | Independently owned optional BACnet simulated plant/Source provider; also discovered locally as localBACnetStack. |
+| [localBACnetStack](https://github.com/jateeter/localBACnetStack) | Independently owned optional BACnet simulated plant/Source provider. |
 
 See the [quorum contract](docs/QUORUM_CONTRACT.md) for the five voting runtimes
 and the non-voting TypeScript PE. See [BACnet integration](docs/BACNET_INTEGRATION.md)

@@ -1,6 +1,12 @@
 # OpenClaw Integration — the ACP pattern
 
-Scope: `RealityEngine_CPP`, `RealityEngine_Scala`, and `RealityEngine_LSP`. The deprecated TypeScript prototype is intentionally out of scope. The integration owner for cross-engine orchestration and examples is `RealityEngine_CI`.
+> **Release transition (`release-v0.0.3`, `#847` / `#1181`):** `localLangChainStack`
+> (A2A 1.0) replaces `localOpenClawStack` as the default agent path for
+> `release-v0.0.3` (`acs-a2a` is required in `release-manifest.py`; `--openclaw on|off`
+> gates the optional OpenClaw profile). This document remains the reference for
+> the closed `release-v0.0.2` OpenClaw profile and explicit `--openclaw on` transition runs.
+
+Scope: `RealityEngine_CPP`, `RealityEngine_Scala`, `RealityEngine_LSP`, `RealityEngine_Rust`, and `RealityEngine_GO` (five voting runtimes, `docs/QUORUM_CONTRACT.md`). The deprecated TypeScript prototype is intentionally out of scope. The integration owner for cross-engine orchestration and examples is `RealityEngine_CI`.
 
 ## Which pattern this is
 
@@ -222,7 +228,7 @@ npm run test:openclaw-adapter
 ```
 
 Run the PE-boundary OpenClaw e2e against every engine in the instance registry
-(the three native engines must pass identically):
+(all five voting engines must pass identically when `--openclaw on` is enabled):
 
 ```bash
 npm run test:e2e:openclaw

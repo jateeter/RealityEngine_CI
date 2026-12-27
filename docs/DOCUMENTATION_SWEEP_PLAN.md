@@ -1,12 +1,13 @@
 # Cross-repository documentation sweep and validation plan
 
-Status: active — **DOC-01, DOC-02, and DOC-03 mechanical baseline completed**
-(`2026-12-27`, `RealityEngine_CI` `origin/main` `ce6a0af88e`); not a claim that
+Status: active — **DOC-01, DOC-02, DOC-03, and DOC-04 completed; DOC-05 wave 1 repairs in progress**
+(`2026-12-27`, `RealityEngine_CI` `origin/main` `f2543b6`); not a claim that
 the suite or its documentation has been certified.
 Tracked audit artifacts:
 - Baseline (DOC-01): [audit/DOC_SWEEP_BASELINE.md](audit/DOC_SWEEP_BASELINE.md)
 - Classified asset index (DOC-02): [audit/DOC_ASSET_INDEX.json](audit/DOC_ASSET_INDEX.json)
 - Findings register (DOC-03 + `#611`): [audit/DOC_SWEEP_FINDINGS.md](audit/DOC_SWEEP_FINDINGS.md)
+- Cross-repo claim evidence matrix (DOC-04): [audit/DOC_CLAIM_EVIDENCE_MATRIX.md](audit/DOC_CLAIM_EVIDENCE_MATRIX.md)
 - Tooling & fixture tests: `scripts/doc-audit.py`, `scripts/tests/test-doc-audit.sh`
 Scope: [current repository inventory](../README.md#running-from-source), the
 separately scoped historical RealityEngine_AI prototype, and the CI wiki at its

@@ -63,10 +63,10 @@ CURRENT_REPOS: list[dict[str, Any]] = [
     {"name": "OpenCommons-Health---Personal-Information-Management", "role": "health-pim", "optional": False, "aliases": []},
     {"name": "localAssetStorageStack", "role": "asset-storage", "optional": False, "aliases": []},
     {
-        "name": "localBACnetSstack",
+        "name": "localBACnetStack",
         "role": "optional-bacnet-provider",
         "optional": True,
-        "aliases": ["localBACnetStack"],
+        "aliases": ["localBACnetSstack"],
     },
 ]
 
@@ -813,9 +813,9 @@ def check_root_map(
     # 2. Every active suite repository must be mentioned in the root map
     repos_to_require = expected_repos or [r["name"] for r in CURRENT_REPOS]
     for repo in repos_to_require:
-        # Allow localBACnetStack/localBACnetSstack alias mention
-        if repo == "localBACnetSstack":
-            if "localBACnetSstack" not in text and "localBACnetStack" not in text:
+        # Allow legacy localBACnetSstack alias only when explicitly checking historical docs
+        if repo == "localBACnetStack":
+            if "localBACnetStack" not in text:
                 findings.append(
                     {
                         "category": "scope-conflict",

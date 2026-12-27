@@ -9,7 +9,7 @@ The earlier live-specialist hold text below is historical. Later owner direction
 This reconciles the fork's BNS01–BNS12 backlog with the verified operational
 loop. It is a delivery workplan, not a standards-compliance or admission claim.
 The authoritative backlog and formal BSAC dispositions remain in
-`localBACnetSstack/integration/realityengine/roadmap.json`.
+`localBACnetStack/integration/realityengine/roadmap.json`.
 
 ## Implemented component
 
