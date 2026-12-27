@@ -24,6 +24,8 @@ class NativePE(helpers.PE):
             if self.lose_reply:raise ConnectionError('Lost scoped reply')
             return {'source':copy.deepcopy(self.rows[ident]),'reconciliation':{
                 'version':1,'scope':'SOURCE_REGION','cacheFence':True,'sensorWritesReplayed':0}}
+        if method=='GET' and path=='/api/state':
+            return {'sources':copy.deepcopy(list(self.rows.values())), 'assembledVector':[0]*64}
         result=super().__call__(method,path,body)
         if method=='POST' and path=='/api/sources':
             self.rows[body['id']].update(lastUpdated=None,lastValue=[])
@@ -99,6 +101,38 @@ class Shared(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'readback not zero'):self.reconcile()
         self.assertFalse(self.receiver.ready)
         self.assertEqual(self.receiver.inspect()['phase'],'HOLD')
+
+    def test_restart_between_source_and_state_reads_stays_hold(self):
+        original=NativePE.__call__
+        from unittest.mock import patch
+        def restart(pe,method,path,body=None):
+            if method=='GET' and path=='/api/state':pe.rows.clear()
+            return original(pe,method,path,body)
+        with patch.object(NativePE,'__call__',restart):
+            with self.assertRaisesRegex(ValueError,'missing or replaced'):self.reconcile()
+        self.assertFalse(self.receiver.ready)
+        self.assertEqual(self.receiver.inspect()['phase'],'HOLD')
+        self.assertEqual(self.receiver.inspect()['reconciliations'],[])
+
+    def test_state_snapshot_rechecks_inactivity_lease_conflict_and_inventory(self):
+        original=NativePE.__call__
+        from unittest.mock import patch
+        for fault in ('active','lease','conflict','duplicate','missing'):
+            def changed(pe,method,path,body=None):
+                result=original(pe,method,path,body)
+                if method=='GET' and path=='/api/state':
+                    row=next(r for r in result['sources'] if r['id']!='foreign')
+                    if fault=='active':row['active']=True
+                    if fault=='lease':row.update(lastUpdated=16000,lastValue=[.5])
+                    if fault=='conflict':result['sources'][-1]['region']=row['region']
+                    if fault=='duplicate':result['sources'].append(copy.deepcopy(row))
+                    if fault=='missing':del result['sources']
+                return result
+            with self.subTest(fault=fault),patch.object(NativePE,'__call__',changed):
+                with self.assertRaises(ValueError):self.reconcile()
+                self.assertFalse(self.receiver.ready)
+                self.assertEqual(self.receiver.inspect()['phase'],'HOLD')
+                self.assertEqual(self.receiver.inspect()['reconciliations'],[])
 
     def test_live_sample_refuses_native_retirement(self):
         ident=next(i for i in self.pe.rows if i!='foreign')

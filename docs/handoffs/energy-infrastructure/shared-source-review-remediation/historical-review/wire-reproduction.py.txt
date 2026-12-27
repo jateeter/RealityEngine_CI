@@ -1,0 +1,66 @@
+import argparse,hashlib,http.client,importlib.util,json,os,ssl,sys,time,uuid
+from pathlib import Path
+CI=Path('/Users/johnt/workspace/GitHub/.ei-task-runs/energy-shared-ci-source')
+sys.path.insert(0,str(CI/'scripts/lib'))
+spec=importlib.util.spec_from_file_location('shared_review_harness',CI/'scripts/test-energy-shared-source.py')
+shared=importlib.util.module_from_spec(spec);spec.loader.exec_module(shared)
+# Reuse the reviewed lane's exact private startup, not a shared universe.
+text=(CI/'scripts/test-energy-shared-source.py').read_text()
+start=text.index('    def pair(self, runtime):');end=text.index('        foreign_role =',start)
+boot=text[start:end]
+body=r'''
+        def raw(method,path,body=None):
+            connection=http.client.HTTPSConnection(pe.url.hostname,pe.url.port,context=pe.context,timeout=8)
+            try:
+                connection.connect()
+                assert hashlib.sha256(connection.sock.getpeercert(binary_form=True)).hexdigest()==pin
+                connection.request(method,path,None if body is None else json.dumps(body),{'Content-Type':'application/json'})
+                response=connection.getresponse();return response.status,json.loads(response.read(1024*1024))
+            finally:connection.close()
+        def create(ident,offset,length):
+            return raw('POST','/api/sources',{'id':ident,'sensorId':ident,'name':ident,'type':'sensor',
+                'origin':'mqtt','ttlMs':5,'region':{'offset':offset,'length':length},'active':False})
+        def snapshot(ident):
+            value={s['id']:s for s in pe('GET','/api/sources')['sources']}[ident]
+            return {k:value[k] for k in ('id','sensorId','name','type','origin','ttlMs','region','lastUpdated','lastValue')}
+        cases=[]
+        try:
+            created=create('review-whole',0,1)
+            pe('POST','/api/sensors/review-whole',{'values':[1.0]});time.sleep(.04)
+            expected=snapshot('review-whole');status,reply=raw('PATCH','/api/sources/review-whole',{'reconcileExpired':expected})
+            cases.append({'case':'HTTP_WHOLE_VALUE_SNAPSHOT_ROUND_TRIP','expectedStatus':200,'actualStatus':status,'snapshot':expected,'reply':reply,'creation':created})
+            target=create('review-region',4,4);foreign=create('review-empty',6,0)
+            if target[0]==200 and foreign[0]==200:
+                pe('POST','/api/sensors/review-region',{'values':[.5,.5,.5,.5]});time.sleep(.04)
+                expected=snapshot('review-region');status,reply=raw('PATCH','/api/sources/review-region',{'reconcileExpired':expected})
+                cases.append({'case':'EMPTY_FOREIGN_REGION_INSIDE_TARGET','expectedStatus':200,'actualStatus':status,'snapshot':expected,'reply':reply,'targetCreation':target,'foreignCreation':foreign})
+            else:
+                cases.append({'case':'EMPTY_FOREIGN_REGION_INSIDE_TARGET','unavailable':True,'targetCreation':target,'foreignCreation':foreign})
+            origin_create=raw('POST','/api/sources',{'id':'review-empty-origin','sensorId':'review-empty-origin',
+                'name':'review-empty-origin','type':'sensor','origin':'','ttlMs':5,'region':{'offset':10,'length':1},'active':False})
+            pe('POST','/api/sensors/review-empty-origin',{'values':[.5]});time.sleep(.04)
+            current={x['id']:x for x in pe('GET','/api/sources')['sources']}['review-empty-origin']
+            exp={key:current.get(key) for key in ('id','sensorId','name','type','origin','ttlMs','region','lastUpdated','lastValue')}
+            exp['origin']=''
+            status,reply=raw('PATCH','/api/sources/review-empty-origin',{'reconcileExpired':exp})
+            cases.append({'case':'EMPTY_ORIGIN_ATTRIBUTION','expectedStatus':409,'actualStatus':status,'creation':origin_create,'snapshot':exp,'reply':reply})
+        finally:
+            shared.write(directory/'review-reproductions.json',{'runtime':runtime,'cases':cases})
+        print(runtime,[(c['case'],c.get('actualStatus'),c.get('unavailable',False)) for c in cases],flush=True)
+'''
+ns=vars(shared).copy();ns["shared"]=shared
+exec('class ReviewProbe(SharedLane):\n'+boot+body,ns)
+base=CI.parent
+args=argparse.Namespace(output=base/'energy-shared-non-author-reproductions-03',machines=Path('/Users/johnt/workspace/GitHub/RealityEngine_Machines'),
+ **{k:base/f'energy-shared-{k}-source' for k in shared.VOTERS})
+lane=ns['ReviewProbe'](args)
+try:
+    lane.provenance()
+    for runtime in shared.VOTERS:
+        at=len(lane.children)
+        try:lane.pair(runtime)
+        finally:
+            for p in reversed(lane.children[at:]):lane.stop(p)
+finally:
+    for p in reversed(lane.children):lane.stop(p)
+    shared.write(lane.root/'process-closeout.json',{'taskChildrenStopped':all(p.poll() is not None for p in lane.children),'sourceChanged':False,'PRHeadsChanged':False})

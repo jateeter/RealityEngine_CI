@@ -1,0 +1,44 @@
+{
+  "verdict": "CHANGES_REQUIRED_DO_NOT_MERGE",
+  "reviewer": "copilot-pull-request-reviewer[bot]",
+  "submittedExactHeadReviews": 6,
+  "inlineComments": 9,
+  "uniqueTriageItems": 7,
+  "reviewStates": [
+    "COMMENTED",
+    "COMMENTED",
+    "COMMENTED",
+    "COMMENTED",
+    "COMMENTED",
+    "COMMENTED"
+  ],
+  "sourceOrPRHeadsChanged": false,
+  "formalApprovalIssued": false,
+  "organizationalCertification": false,
+  "ciReviewFilesWithExplicitCoverageCaveat": 62,
+  "reviewedHeads": {
+    "jateeter/RealityEngine_CPP": "4ffdce1567999beeb3805733d5ee9547716e42f4",
+    "jateeter/RealityEngine_LSP": "e23d893f8945d4df10aed808d6f35d1199581dfd",
+    "jateeter/RealityEngine_Scala": "fffabb53a09e70418072a7ca0b9e20c49e0fb323",
+    "jateeter/RealityEngine_Rust": "74799e3e18821d7f80d75938b6bf49e94aca3a86",
+    "jateeter/RealityEngine_GO": "68da6297097d1210216c3c904ce3ed1324656b5c",
+    "jateeter/RealityEngine_CI": "0fb522fa5115e72cecb7a1c8417e18bab05a6b56"
+  },
+  "v003Closed": true,
+  "remainingMosquittoWorkOpen": true,
+  "milestone": "V0.0.4",
+  "evidenceSHA256": {
+    "go-wire-reproductions.json": "9d8b84d3c014e28ac2db7ddf88b2e6a82987d3a4d7c41d1606a0eb26ec27bb7a",
+    "existing-output-oracle-audit.json": "ad5e8ee126858a699b34db226984af00a0d2803e1c0239f3ffd47cc682f2c62b",
+    "external-reviews.json": "82c465d39bf9a1c320377a1e6e822bbe9fe24ec91a3b57d471d312caff8ff5b3",
+    "cpp-wire-reproductions.json": "dfd4888e3810f30b960ce0ff22b54074a9529bf40efe502a099ef0f021634918",
+    "scala-wire-reproductions.json": "b644865f66bc7e01ed96341065a5fc6dc13f06fac722fb74d9dc7f1d2b97fd87",
+    "ci-race-reproduction.py.txt": "2e7b6a27a284eefb81517eae2221a72dfe1a1dff2b603ad338cad7a046ff2457",
+    "rust-wire-reproductions.json": "0832be49f09343c7553d099bcc408e2d57d871375df7e6e2e786d58adc455f3f",
+    "ci-restart-between-readbacks.json": "3050d1f9d96d950337516d2033d1c93ca859ebe2798a730d558bcae5085932fd",
+    "wire-reproduction.py.txt": "b706359649d97286a67173b75eed1ff2b106971409011dc8792421321a9148ed",
+    "scala-race-reproduction.scala.txt": "a4dc6be6b0a38c68d7682c874ef2f8d04bfdb6e56a34a009d12ab70b3cc2cac5",
+    "lsp-wire-reproductions.json": "756b7dd42261886423b79c989f4a3369ced986d15c7b0f0d4b002f071974bef2",
+    "scala-publication-race.log": "d3bda24f18fffbdd903aeff5ffa63ac6a27b7c531862bc31ae7226a9b25f7462"
+  }
+}

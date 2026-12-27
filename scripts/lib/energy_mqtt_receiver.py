@@ -271,7 +271,7 @@ class DurableReceiver:
                         continue
                     region = other['region']
                     if (other.get('sensorId') == cfg['sensorId']
-                            or region['offset'] < offset+length and offset < region['offset']+region['length']):
+                            or region['length'] > 0 and region['offset'] < offset+length and offset < region['offset']+region['length']):
                         raise ValueError('Shared sensor identity or Source region conflict; HOLD')
             return {'wallClockMs': now, 'clockUncertaintyMs': clock_uncertainty_ms,
                     'strictlyExpiredAtLowerClockBound': True,
@@ -292,6 +292,15 @@ class DurableReceiver:
 
         def verify_owned_cells(configs):
             state = self.pe('GET', '/api/state')
+            rows = state.get('sources')
+            if (not isinstance(rows, list) or any(not isinstance(r, dict) or not isinstance(r.get('id'), str) for r in rows)
+                    or len({r['id'] for r in rows}) != len(rows)):
+                raise ValueError('Native state Source inventory unavailable or ambiguous; HOLD')
+            observed = {r['id']: r for r in rows}
+            lease_proof = drained(observed, configs)
+            if any(not self.same(observed.get(i), cfg) or observed[i].get('active') is not False
+                   for i, (cfg, _) in configs.items()):
+                raise ValueError('Native state original Source readback differs; HOLD')
             vector = state.get('assembledVector')
             if not isinstance(vector, list):
                 raise ValueError('Native owned-cell readback unavailable; HOLD')
@@ -300,7 +309,9 @@ class DurableReceiver:
                 for cell in range(region['offset'], region['offset']+region['length']):
                     if cell >= len(vector) or type(vector[cell]) not in (int, float) or vector[cell] != 0:
                         raise ValueError('Native owned-cell readback not zero; HOLD')
-            return {'stateReadbackSHA256': digest(state), 'ownedCellsZero': True}
+            return {'stateReadbackSHA256': digest(state), 'ownedCellsZero': True,
+                    'ownedSourcesInactive': True, 'sameSnapshotSourcesAndCells': True,
+                    'nativeLeaseProof': lease_proof}
 
         retire.acknowledgements = acknowledgements
         return self._reconcile(checkpoint=checkpoint, native_guard=drained, native_retire=retire,

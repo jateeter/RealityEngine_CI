@@ -13,4 +13,10 @@ class Matrix(unittest.TestCase):
     def test_missing_voter_or_failed_skipped_case_refused(self):
         for patch in ({'runtime':'ts'},{'case':'unknown'},{'result':'FAIL'},{'result':'SKIP'}):
             rows=copy.deepcopy(self.rows);rows[0].update(patch);self.assertFalse(lane.qualification_complete(rows))
+    def test_unanimous_wrong_output_cannot_pass_declared_oracle(self):
+        for runtime in lane.VOTERS:
+            self.assertFalse(lane.push_matches_oracle({0:.5,50:.75},{63:0},.5,.75))
+            self.assertFalse(lane.push_matches_oracle({0:0,50:.75},{63:1},0,.75))
+            self.assertTrue(lane.push_matches_oracle({0:.5,50:.75},{63:1},.5,.75))
+            self.assertTrue(lane.push_matches_oracle({0:0,50:.75},{},0,.75))
 if __name__=='__main__':unittest.main()

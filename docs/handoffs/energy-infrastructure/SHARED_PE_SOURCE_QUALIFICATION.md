@@ -148,3 +148,7 @@ Public synthetic observations, receipts and executed-source snapshots are tracke
 Private PKI, original SQLite state, build outputs and raw process logs remain in
 the protected task directory. Unknown worktrees, foreign services and off-host
 deployments were not audited or modified.
+
+## Review successor
+
+The original packet above remains historical. See [review remediation](shared-source-review-remediation/README.md) for the seven findings, fixes and fresh qualification/review disposition.

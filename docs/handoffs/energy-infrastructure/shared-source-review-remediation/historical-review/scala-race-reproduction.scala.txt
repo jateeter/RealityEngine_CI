@@ -1,0 +1,21 @@
+import com.realityengine.perception.engine.PerceptionEngine
+import com.realityengine.perception.models._
+import com.realityengine.perception.models.PerceptionJsonCodecs._
+import io.circe.Json
+import io.circe.syntax._
+object EnergyReviewPublicationRace {
+  def main(args:Array[String]):Unit = {
+    val pe=new PerceptionEngine(8)
+    val source=SensorSourceConfig("owned","original",Region(0,1),false,"owned",Vector(.5),Some(System.currentTimeMillis()-1000),10,Some("mqtt"))
+    pe.addSource(source)
+    val actual=pe.reported(pe.getSource("owned").get).asJson
+    val keys=Vector("id","sensorId","name","type","origin","ttlMs","region","lastUpdated","lastValue")
+    val expected=Json.obj(keys.map(k=>k->actual.hcursor.downField(k).focus.get):_*)
+    pe.setOsreFoldCells(Map.empty)
+    // These are the separate public monitor acquisitions in doPush.
+    pe.updateFromPerceptualSpace(Vector(.75,0,0,0,0,0,0,0))
+    val retired=pe.reconcileExpiredSource("owned",expected).isDefined
+    pe.setOsreFoldCells(Map(0->("new-unrelated-machine","or")))
+    println(Json.obj("retirementAccepted"->retired.asJson,"expectedForeignValue"->.75.asJson,"actualForeignValue"->pe.assembleVector()(0).asJson).noSpaces)
+  }
+}

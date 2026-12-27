@@ -1,0 +1,159 @@
+{
+  "runtime": "rust",
+  "cases": [
+    {
+      "case": "HTTP_WHOLE_VALUE_SNAPSHOT_ROUND_TRIP",
+      "expectedStatus": 200,
+      "actualStatus": 409,
+      "snapshot": {
+        "id": "review-whole",
+        "sensorId": "review-whole",
+        "name": "review-whole",
+        "type": "sensor",
+        "origin": "mqtt",
+        "ttlMs": 5,
+        "region": {
+          "length": 1,
+          "offset": 0
+        },
+        "lastUpdated": 1798351901384,
+        "lastValue": [
+          1
+        ]
+      },
+      "reply": {
+        "error": "Source reconciliation precondition failed"
+      },
+      "creation": [
+        200,
+        {
+          "source": {
+            "active": false,
+            "id": "review-whole",
+            "lastUpdated": null,
+            "lastValue": [],
+            "name": "review-whole",
+            "origin": "mqtt",
+            "region": {
+              "length": 1,
+              "offset": 0
+            },
+            "sensorId": "review-whole",
+            "ttlMs": 5,
+            "type": "sensor"
+          }
+        }
+      ]
+    },
+    {
+      "case": "EMPTY_FOREIGN_REGION_INSIDE_TARGET",
+      "expectedStatus": 200,
+      "actualStatus": 409,
+      "snapshot": {
+        "id": "review-region",
+        "sensorId": "review-region",
+        "name": "review-region",
+        "type": "sensor",
+        "origin": "mqtt",
+        "ttlMs": 5,
+        "region": {
+          "length": 4,
+          "offset": 4
+        },
+        "lastUpdated": 1798351901448,
+        "lastValue": [
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "reply": {
+        "error": "Source reconciliation precondition failed"
+      },
+      "targetCreation": [
+        200,
+        {
+          "source": {
+            "active": false,
+            "id": "review-region",
+            "lastUpdated": null,
+            "lastValue": [],
+            "name": "review-region",
+            "origin": "mqtt",
+            "region": {
+              "length": 4,
+              "offset": 4
+            },
+            "sensorId": "review-region",
+            "ttlMs": 5,
+            "type": "sensor"
+          }
+        }
+      ],
+      "foreignCreation": [
+        200,
+        {
+          "source": {
+            "active": false,
+            "id": "review-empty",
+            "lastUpdated": null,
+            "lastValue": [],
+            "name": "review-empty",
+            "origin": "mqtt",
+            "region": {
+              "length": 0,
+              "offset": 6
+            },
+            "sensorId": "review-empty",
+            "ttlMs": 5,
+            "type": "sensor"
+          }
+        }
+      ]
+    },
+    {
+      "case": "EMPTY_ORIGIN_ATTRIBUTION",
+      "expectedStatus": 409,
+      "actualStatus": 409,
+      "creation": [
+        200,
+        {
+          "source": {
+            "active": false,
+            "id": "review-empty-origin",
+            "lastUpdated": null,
+            "lastValue": [],
+            "name": "review-empty-origin",
+            "region": {
+              "length": 1,
+              "offset": 10
+            },
+            "sensorId": "review-empty-origin",
+            "ttlMs": 5,
+            "type": "sensor"
+          }
+        }
+      ],
+      "snapshot": {
+        "id": "review-empty-origin",
+        "sensorId": "review-empty-origin",
+        "name": "review-empty-origin",
+        "type": "sensor",
+        "origin": "",
+        "ttlMs": 5,
+        "region": {
+          "length": 1,
+          "offset": 10
+        },
+        "lastUpdated": 1798351901506,
+        "lastValue": [
+          0.5
+        ]
+      },
+      "reply": {
+        "error": "Source reconciliation precondition failed"
+      }
+    }
+  ]
+}

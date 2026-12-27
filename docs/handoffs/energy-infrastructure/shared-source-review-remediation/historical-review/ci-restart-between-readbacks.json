@@ -1,0 +1,47 @@
+{
+  "expected": "HOLD without reconciliation receipt when the original Source inventory disappears",
+  "actualPhase": "READY",
+  "ready": true,
+  "cacheFenceVerified": true,
+  "sourcesBefore": 49,
+  "sourcesAfter": 0,
+  "restart": {
+    "oldPID": 29990,
+    "newPID": 29991,
+    "sourcesAfterRestart": []
+  },
+  "receipt": {
+    "kind": "SYNTHETIC_MQTT_RECEIVER_RECONCILIATION",
+    "reconciliationId": "4608dc0e6fb94b61915f250360e22b64",
+    "bindingSHA256": "0a6afe79a9926a5693b49c14a8f9b7ca39e398f94c34c653e01daad2ac1b1f12",
+    "quarantinedIntents": 0,
+    "quarantinedIntentIds": [],
+    "sourceReadbackSHA256": "359ae5e9bfee4cb948c8dc46b501d81d617862d1c461eee28220fb714fa519e5",
+    "ownedSourcesInactive": true,
+    "sensorWritesReplayed": 0,
+    "actuationAuthorized": false,
+    "domainAdmission": false,
+    "nativeLeaseDrainVerified": true,
+    "producerQuiescedRequired": true,
+    "clockBasis": "BOUNDED_SAME_HOST_PE_WALL_CLOCK",
+    "nativeLeaseProof": {
+      "wallClockMs": 1798351839539,
+      "clockUncertaintyMs": 100,
+      "strictlyExpiredAtLowerClockBound": true,
+      "scope": "SOURCE_REGION",
+      "foreignSourceCount": 0
+    },
+    "nativeResetProof": null,
+    "ownedPECompositionReset": false,
+    "resetScope": "SOURCE_REGION",
+    "sharedPEScopedRetirement": true,
+    "cacheFenceVerified": true,
+    "globalResetIssued": false,
+    "rePushIssued": false,
+    "scopedRetirementAckSHA256": "90c5d4659561853eda10baf1b2bc85e662085e6972872d9d043f361827ada625",
+    "scopedReadback": {
+      "stateReadbackSHA256": "5b91897d8f22a05b0f81eb760ed6b12be7973c10a344bf68c886500f8212c197",
+      "ownedCellsZero": true
+    }
+  }
+}

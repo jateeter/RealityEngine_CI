@@ -34,6 +34,8 @@ import re_pki
 write, sha, free_port = native_lane.write, native_lane.sha, native_lane.free_port
 
 EXPECTED_CASES = (
+ 'WHOLE_VALUE_HTTP_SNAPSHOT', 'INVALID_NUMERIC_SNAPSHOT_REFUSED', 'EMPTY_FOREIGN_REGION_ALLOWED',
+ 'EMPTY_ORIGIN_REFUSED', 'RESTART_BETWEEN_READBACKS_HOLD',
  'NATIVE_TLS13_MTLS_HEALTH', 'PINNED_PARTICIPANT_IDENTITIES', 'EXACT_FIXTURE_MACHINE_MEMBERSHIP',
  'SHARED_POLICY_NO_GLOBAL_RESET', 'FRESH_OWNED_AND_FOREIGN_COMMITTED',
  'CURRENT_OSRE_OWNER_REFUSED', 'LIVE_NATIVE_LEASE_REFUSED', 'RECEIVER_REOPEN_HOLD',
@@ -53,6 +55,10 @@ def qualification_complete(results):
     return (Counter((r.get('runtime'),r.get('case')) for r in results) ==
             Counter((runtime,case) for runtime in VOTERS for case in EXPECTED_CASES)
             and all(r.get('result') == 'PASS' for r in results))
+
+def push_matches_oracle(vector, out, owned, foreign_value):
+    return (vector.get(0,0)==owned and vector.get(50,0)==foreign_value
+            and out.get(63,0)==(1 if owned==.5 else 0))
 
 class SharedLane(native_lane.Lane):
     def provenance(self):
@@ -166,7 +172,7 @@ class SharedLane(native_lane.Lane):
             pair=re('GET',f'/api/engine/steps/{step}/pair?timeoutMs=5000')
             vector=native_lane.cells(pair['isre']);out=native_lane.cells(pair['osre'])
             write(directory/(label+'.json'),{'push':result,'pair':pair,'peStateAfter':state()})
-            self.record(label,vector.get(0,0)==owned and vector.get(50,0)==foreign_value,
+            self.record(label,push_matches_oracle(vector,out,owned,foreign_value),
                         ownedInput=vector.get(0,0),foreignInput=vector.get(50,0),foreignCache=vector.get(55,0),
                         cursorInput=vector.get(51,0),outputCell=out.get(63,0))
             return before,state(),vector,cursor
@@ -199,6 +205,35 @@ class SharedLane(native_lane.Lane):
             time.sleep(self.manifest['ttlMs']/1000+.2)
             if abs((time.time()-wall)-(time.monotonic()-mono))>=.1:
                 raise ValueError('Same-host clock bound violated')
+
+        # Actual HTTP round trips catch integer/float wire normalization and
+        # geometry/attribution edge cases before the workflow fixtures enroll.
+        def probe_create(ident,offset,length,origin='mqtt'):
+            return pe('POST','/api/sources',{'id':ident,'sensorId':ident,'name':ident,
+                'type':'sensor','origin':origin,'ttlMs':5,
+                'region':{'offset':offset,'length':length},'active':False})
+        probe_create('probe.whole',4,1)
+        pe('POST','/api/sensors/probe.whole',{'values':[1]});time.sleep(.04)
+        whole=expected('probe.whole')
+        invalid=[]
+        for sample in (["1"],[True],[],[1,1],[.5]):
+            bad=copy.deepcopy(whole);bad['lastValue']=sample
+            invalid.append(native_refused(pe,'/api/sources/probe.whole',{'reconcileExpired':bad}))
+        self.record('INVALID_NUMERIC_SNAPSHOT_REFUSED',all(invalid) and expected('probe.whole')==whole)
+        reply=pe('PATCH','/api/sources/probe.whole',{'reconcileExpired':whole})
+        self.record('WHOLE_VALUE_HTTP_SNAPSHOT',reply['source']['active'] is False and
+                    reply['reconciliation']['cacheFence'] is True)
+        pe('DELETE','/api/sources/probe.whole')
+        probe_create('probe.region',4,4);probe_create('probe.empty',6,0)
+        pe('POST','/api/sensors/probe.region',{'values':[.5]*4});time.sleep(.04)
+        reply=pe('PATCH','/api/sources/probe.region',{'reconcileExpired':expected('probe.region')})
+        self.record('EMPTY_FOREIGN_REGION_ALLOWED',reply['source']['active'] is False)
+        pe('DELETE','/api/sources/probe.region');pe('DELETE','/api/sources/probe.empty')
+        probe_create('probe.origin',4,1,'')
+        src={x['id']:x for x in pe('GET','/api/sources')['sources']}['probe.origin']
+        empty={k:src.get(k) for k in STATIC+('lastUpdated','lastValue')};empty['origin']=''
+        self.record('EMPTY_ORIGIN_REFUSED',native_refused(pe,'/api/sources/probe.origin',{'reconcileExpired':empty}))
+        pe('DELETE','/api/sources/probe.origin')
 
         make_foreign()
         receiver=open_receiver(True)
@@ -309,6 +344,27 @@ class SharedLane(native_lane.Lane):
                 and {x['id']:x for x in state()['sources']}['foreign.live']['lastValue']==[.625])
             write(directory/'fault-reconciliation.json',{'receipt':receipt,'inspection':receiver.inspect(),'state':state()})
             push('POST_RECOVERY_RE_COMMITTED',0,.625)
+            receiver.close()
+            # Restart exactly between the old Source read and final state read.
+            # The receiver must refuse the now-empty inventory, even with zero cells.
+            receiver=open_receiver();pause()
+            before_receipts=len(receiver.inspect()['reconciliations'])
+            restarted=[]
+            def restart_at_readback(method,path,body=None):
+                nonlocal pe_process
+                if method=='GET' and path=='/api/state' and not restarted:
+                    pe_process.kill();pe_process.wait(timeout=5)
+                    pe_process=self.start(commands['pe'],pe_env,directory,'pe-readback-restart')
+                    self.healthy(pe,pe_process);restarted.append(True)
+                return pe(method,path,body)
+            receiver.pe=restart_at_readback
+            blocked=refused(lambda:reconcile(receiver))
+            inspection=receiver.inspect()
+            self.record('RESTART_BETWEEN_READBACKS_HOLD',blocked and bool(restarted)
+                and not receiver.ready and inspection['phase']=='HOLD'
+                and len(inspection['reconciliations'])==before_receipts and state()['sources']==[])
+            write(directory/'restart-between-readbacks.json',{'inspection':inspection,'state':state(),
+                'blocked':blocked,'restartTriggered':bool(restarted)})
             receiver.close()
             # Only this test harness crashes its private shared PE; reconciliation
             # never stops a shared service or enrolls another owner's Sources.
