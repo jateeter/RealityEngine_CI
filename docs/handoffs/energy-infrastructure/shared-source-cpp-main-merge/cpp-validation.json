@@ -1,0 +1,23 @@
+{
+  "milestone": "V0.0.4",
+  "v003Closed": true,
+  "remainingMosquittoWorkOpen": true,
+  "nonAuthorReview": "PENDING",
+  "sourceHead": "e6fa646eba78231d5c15f3bf20286c2d0cd471e2",
+  "makeAll": "PASS",
+  "makeTest": "PASS",
+  "commands": [
+    "RE_FREE_PORTS=true make -j2 OPENSSL_PREFIX=/opt/homebrew/opt/openssl@3 BOOST_PREFIX=/opt/homebrew/opt/boost all test"
+  ],
+  "bothRegressionTargetsExecuted": [
+    "shared_source_reconciliation_tests",
+    "acs_vote_tests"
+  ],
+  "dryRunBothTargetsPresent": true,
+  "initialAutomaticPrefixAttempt": "FAIL_LINKER_EMPTY_OPENSSL_PREFIX",
+  "retryExistingPrefixes": "PASS",
+  "newDependenciesInstalled": false,
+  "globalConfigurationChanged": false,
+  "scope": "C++ build and make test target; native five-voter qualification reported separately",
+  "rawBuildLogs": "Retained in protected task execution directory; not included as portable raw logs"
+}

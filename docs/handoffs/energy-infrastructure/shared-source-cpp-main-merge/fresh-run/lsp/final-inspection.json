@@ -1,0 +1,237 @@
+{
+  "phase": "HOLD",
+  "cursors": {
+    "synthetic.bacnet.allassets.pcc.net_import_kw": {
+      "sequence": 4,
+      "stamp": 1798385667060
+    }
+  },
+  "intents": [
+    {
+      "id": "2c3d101bba0c1c93d298a872ba3535419cded86322b03f1e8fbc1b102e268b09",
+      "status": "COMMITTED",
+      "receipt": {
+        "actuationAuthorized": false,
+        "bindingSHA256": "0f1f17e12ec2e167dccbe4cfa7affa2285fc6c6a78576841238ed44596840c55",
+        "domainAdmission": false,
+        "intentId": "2c3d101bba0c1c93d298a872ba3535419cded86322b03f1e8fbc1b102e268b09",
+        "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+        "normalizedValue": "0.5",
+        "payloadSHA256": "6f4e8a99a804d35c68ac398710988e6f2083834b7cea7ae56d681aa955b71791",
+        "sequence": 1,
+        "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw"
+      }
+    },
+    {
+      "id": "3760f55f7a470c6e7522ca5d7e1d1d505849d9f0c9b0903bea59eef88c40f87a",
+      "status": "COMMITTED",
+      "receipt": {
+        "actuationAuthorized": false,
+        "bindingSHA256": "0f1f17e12ec2e167dccbe4cfa7affa2285fc6c6a78576841238ed44596840c55",
+        "domainAdmission": false,
+        "intentId": "3760f55f7a470c6e7522ca5d7e1d1d505849d9f0c9b0903bea59eef88c40f87a",
+        "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+        "normalizedValue": "0.5",
+        "payloadSHA256": "6c508c5f5dc7f8e19283150b8283fc3d474207fa4dd1c2ae89d5c60dea7f8387",
+        "sequence": 2,
+        "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw"
+      }
+    },
+    {
+      "id": "e455ddc94684d878dfbb765600307537e20c6cb07fe8b970e9237084b73825dd",
+      "status": "COMMITTED",
+      "receipt": {
+        "actuationAuthorized": false,
+        "bindingSHA256": "0f1f17e12ec2e167dccbe4cfa7affa2285fc6c6a78576841238ed44596840c55",
+        "domainAdmission": false,
+        "intentId": "e455ddc94684d878dfbb765600307537e20c6cb07fe8b970e9237084b73825dd",
+        "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+        "normalizedValue": "0.5",
+        "payloadSHA256": "261b9ef82497c415886368f8d042d355bdb30dd228268a2a1d3ecb53d078439a",
+        "sequence": 3,
+        "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw"
+      }
+    },
+    {
+      "id": "d2f6479bce9665fb2d828aaf4d1705c02de070bd117ddea52d0259e2c407d5e3",
+      "status": "QUARANTINED",
+      "receipt": null
+    }
+  ],
+  "reconciliations": [
+    {
+      "actuationAuthorized": false,
+      "bindingSHA256": "0f1f17e12ec2e167dccbe4cfa7affa2285fc6c6a78576841238ed44596840c55",
+      "cacheFenceVerified": true,
+      "clockBasis": "BOUNDED_SAME_HOST_PE_WALL_CLOCK",
+      "domainAdmission": false,
+      "globalResetIssued": false,
+      "kind": "SYNTHETIC_MQTT_RECEIVER_RECONCILIATION",
+      "nativeLeaseDrainVerified": true,
+      "nativeLeaseProof": {
+        "clockUncertaintyMs": 100,
+        "foreignSourceCount": 3,
+        "scope": "SOURCE_REGION",
+        "strictlyExpiredAtLowerClockBound": true,
+        "wallClockMs": 1798385655330
+      },
+      "nativeResetProof": null,
+      "ownedPECompositionReset": false,
+      "ownedSourcesInactive": true,
+      "producerQuiescedRequired": true,
+      "quarantinedIntentIds": [],
+      "quarantinedIntents": 0,
+      "rePushIssued": false,
+      "reconciliationId": "424d80053fc74c02bffb55fc48512719",
+      "resetScope": "SOURCE_REGION",
+      "scopedReadback": {
+        "nativeLeaseProof": {
+          "clockUncertaintyMs": 100,
+          "foreignSourceCount": 3,
+          "scope": "SOURCE_REGION",
+          "strictlyExpiredAtLowerClockBound": true,
+          "wallClockMs": 1798385655336
+        },
+        "ownedCellsZero": true,
+        "ownedSourcesInactive": true,
+        "sameSnapshotSourcesAndCells": true,
+        "stateReadbackSHA256": "22607d6dd72844cd18645b72576c4c81fdb1a837db52fd80501be5c5409e15f4"
+      },
+      "scopedRetirementAckSHA256": "5a4cfb4220ccfc014c6f2ce17da900baa8f0e0a644511eec91bd193e09b6f2dd",
+      "sensorWritesReplayed": 0,
+      "sharedPEScopedRetirement": true,
+      "sourceReadbackSHA256": "e3233a2b4b936acb4b5008ea4fbe6f1cc8a9c2e98323cdfa43af5653031397da"
+    },
+    {
+      "actuationAuthorized": false,
+      "bindingSHA256": "0f1f17e12ec2e167dccbe4cfa7affa2285fc6c6a78576841238ed44596840c55",
+      "cacheFenceVerified": true,
+      "clockBasis": "BOUNDED_SAME_HOST_PE_WALL_CLOCK",
+      "domainAdmission": false,
+      "globalResetIssued": false,
+      "kind": "SYNTHETIC_MQTT_RECEIVER_RECONCILIATION",
+      "nativeLeaseDrainVerified": true,
+      "nativeLeaseProof": {
+        "clockUncertaintyMs": 100,
+        "foreignSourceCount": 3,
+        "scope": "SOURCE_REGION",
+        "strictlyExpiredAtLowerClockBound": true,
+        "wallClockMs": 1798385661108
+      },
+      "nativeResetProof": null,
+      "ownedPECompositionReset": false,
+      "ownedSourcesInactive": true,
+      "producerQuiescedRequired": true,
+      "quarantinedIntentIds": [],
+      "quarantinedIntents": 0,
+      "rePushIssued": false,
+      "reconciliationId": "af339abbd8b042288f8044dd66ec93a8",
+      "resetScope": "SOURCE_REGION",
+      "scopedReadback": {
+        "nativeLeaseProof": {
+          "clockUncertaintyMs": 100,
+          "foreignSourceCount": 3,
+          "scope": "SOURCE_REGION",
+          "strictlyExpiredAtLowerClockBound": true,
+          "wallClockMs": 1798385661113
+        },
+        "ownedCellsZero": true,
+        "ownedSourcesInactive": true,
+        "sameSnapshotSourcesAndCells": true,
+        "stateReadbackSHA256": "92a13355850033ef4c4df40e799f029f639046b9a75e5b389192d826a2367e2f"
+      },
+      "scopedRetirementAckSHA256": "2b6d48e7fb130ad111387d7ad00249191b30cb3ac7ae2cd2cbab489e60f1441d",
+      "sensorWritesReplayed": 0,
+      "sharedPEScopedRetirement": true,
+      "sourceReadbackSHA256": "e4f033b14002d9dc8c4f0e38b1ec5ed5342ecda2b33ab4595c907ec4df8b7e12"
+    },
+    {
+      "actuationAuthorized": false,
+      "bindingSHA256": "0f1f17e12ec2e167dccbe4cfa7affa2285fc6c6a78576841238ed44596840c55",
+      "cacheFenceVerified": true,
+      "clockBasis": "BOUNDED_SAME_HOST_PE_WALL_CLOCK",
+      "domainAdmission": false,
+      "globalResetIssued": false,
+      "kind": "SYNTHETIC_MQTT_RECEIVER_RECONCILIATION",
+      "nativeLeaseDrainVerified": true,
+      "nativeLeaseProof": {
+        "clockUncertaintyMs": 100,
+        "foreignSourceCount": 3,
+        "scope": "SOURCE_REGION",
+        "strictlyExpiredAtLowerClockBound": true,
+        "wallClockMs": 1798385666972
+      },
+      "nativeResetProof": null,
+      "ownedPECompositionReset": false,
+      "ownedSourcesInactive": true,
+      "producerQuiescedRequired": true,
+      "quarantinedIntentIds": [],
+      "quarantinedIntents": 0,
+      "rePushIssued": false,
+      "reconciliationId": "dbcbafea45004130b23e05d89c24d877",
+      "resetScope": "SOURCE_REGION",
+      "scopedReadback": {
+        "nativeLeaseProof": {
+          "clockUncertaintyMs": 100,
+          "foreignSourceCount": 3,
+          "scope": "SOURCE_REGION",
+          "strictlyExpiredAtLowerClockBound": true,
+          "wallClockMs": 1798385666978
+        },
+        "ownedCellsZero": true,
+        "ownedSourcesInactive": true,
+        "sameSnapshotSourcesAndCells": true,
+        "stateReadbackSHA256": "a49cd69f2b9619bfd90bf6aaecec82966ce1eb5bdbef66c0a07257f926a9751f"
+      },
+      "scopedRetirementAckSHA256": "0b38d72ee015992bd89fa98b7d567023805259bba7bc37e1af2b5138a6cd1db0",
+      "sensorWritesReplayed": 0,
+      "sharedPEScopedRetirement": true,
+      "sourceReadbackSHA256": "658ecb8e8de85c1e1f8f2d210271229b04f3028073f818a6b1da9448ad67cf4c"
+    },
+    {
+      "actuationAuthorized": false,
+      "bindingSHA256": "0f1f17e12ec2e167dccbe4cfa7affa2285fc6c6a78576841238ed44596840c55",
+      "cacheFenceVerified": true,
+      "clockBasis": "BOUNDED_SAME_HOST_PE_WALL_CLOCK",
+      "domainAdmission": false,
+      "globalResetIssued": false,
+      "kind": "SYNTHETIC_MQTT_RECEIVER_RECONCILIATION",
+      "nativeLeaseDrainVerified": true,
+      "nativeLeaseProof": {
+        "clockUncertaintyMs": 100,
+        "foreignSourceCount": 3,
+        "scope": "SOURCE_REGION",
+        "strictlyExpiredAtLowerClockBound": true,
+        "wallClockMs": 1798385672945
+      },
+      "nativeResetProof": null,
+      "ownedPECompositionReset": false,
+      "ownedSourcesInactive": true,
+      "producerQuiescedRequired": true,
+      "quarantinedIntentIds": [
+        "d2f6479bce9665fb2d828aaf4d1705c02de070bd117ddea52d0259e2c407d5e3"
+      ],
+      "quarantinedIntents": 1,
+      "rePushIssued": false,
+      "reconciliationId": "8912848c180f46bda0fda0cd5b95c48b",
+      "resetScope": "SOURCE_REGION",
+      "scopedReadback": {
+        "nativeLeaseProof": {
+          "clockUncertaintyMs": 100,
+          "foreignSourceCount": 3,
+          "scope": "SOURCE_REGION",
+          "strictlyExpiredAtLowerClockBound": true,
+          "wallClockMs": 1798385672951
+        },
+        "ownedCellsZero": true,
+        "ownedSourcesInactive": true,
+        "sameSnapshotSourcesAndCells": true,
+        "stateReadbackSHA256": "d84d7b1756ce721eb73c437c2b9c52b2f416788bd50e5c77ad745b90bd7f2649"
+      },
+      "scopedRetirementAckSHA256": "31614689a876e160b136dd4f7e39880e503d2074cc3508d3fcfe3b7f94c269ff",
+      "sensorWritesReplayed": 0,
+      "sharedPEScopedRetirement": true,
+      "sourceReadbackSHA256": "eb86c50b751f8530a0c6fd98e7a441a7d45976cbf3a07b5e2f613f8f1c51b1e7"
+    }
+  ]
+}

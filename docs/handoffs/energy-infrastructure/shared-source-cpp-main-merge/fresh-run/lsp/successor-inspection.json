@@ -1,0 +1,71 @@
+{
+  "phase": "READY",
+  "cursors": {
+    "synthetic.bacnet.allassets.pcc.net_import_kw": {
+      "sequence": 1,
+      "stamp": 1798385680365
+    }
+  },
+  "intents": [
+    {
+      "id": "bc06f6a3de079b05b8611b2c75843b4b8e2a7c2b475159dfb3f25136071784ca",
+      "status": "COMMITTED",
+      "receipt": {
+        "actuationAuthorized": false,
+        "bindingSHA256": "040fa28b46a081618cb010021ecbe590b92cdd1b0c739ad677deff7ba31b8e64",
+        "domainAdmission": false,
+        "intentId": "bc06f6a3de079b05b8611b2c75843b4b8e2a7c2b475159dfb3f25136071784ca",
+        "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+        "normalizedValue": "0.5",
+        "payloadSHA256": "ed8ec52981b2f09379a04a47169e91988857625daae26491dccde1f56385ae20",
+        "sequence": 1,
+        "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw"
+      }
+    }
+  ],
+  "reconciliations": [
+    {
+      "actuationAuthorized": false,
+      "bindingSHA256": "040fa28b46a081618cb010021ecbe590b92cdd1b0c739ad677deff7ba31b8e64",
+      "cacheFenceVerified": true,
+      "clockBasis": "BOUNDED_SAME_HOST_PE_WALL_CLOCK",
+      "domainAdmission": false,
+      "globalResetIssued": false,
+      "kind": "SYNTHETIC_MQTT_RECEIVER_RECONCILIATION",
+      "nativeLeaseDrainVerified": true,
+      "nativeLeaseProof": {
+        "clockUncertaintyMs": 100,
+        "foreignSourceCount": 3,
+        "scope": "SOURCE_REGION",
+        "strictlyExpiredAtLowerClockBound": true,
+        "wallClockMs": 1798385680356
+      },
+      "nativeResetProof": null,
+      "ownedPECompositionReset": false,
+      "ownedSourcesInactive": true,
+      "producerQuiescedRequired": true,
+      "quarantinedIntentIds": [],
+      "quarantinedIntents": 0,
+      "rePushIssued": false,
+      "reconciliationId": "4c113aaea3334da287cb3d8cd5a1eb9c",
+      "resetScope": "SOURCE_REGION",
+      "scopedReadback": {
+        "nativeLeaseProof": {
+          "clockUncertaintyMs": 100,
+          "foreignSourceCount": 3,
+          "scope": "SOURCE_REGION",
+          "strictlyExpiredAtLowerClockBound": true,
+          "wallClockMs": 1798385680362
+        },
+        "ownedCellsZero": true,
+        "ownedSourcesInactive": true,
+        "sameSnapshotSourcesAndCells": true,
+        "stateReadbackSHA256": "8360d28e5b5ae76236111290dd5b43bb4327bc6a0fb4abac132d6803abe5c960"
+      },
+      "scopedRetirementAckSHA256": "7b525972f5b0c549833d9f92d13dd7ce68eabdeb1c69fc6c209b1da55ff93893",
+      "sensorWritesReplayed": 0,
+      "sharedPEScopedRetirement": true,
+      "sourceReadbackSHA256": "1aeef0417ea760c0594e74bedfbc3c429edaf4be94bc8337821e6d39d7f75fb6"
+    }
+  ]
+}
