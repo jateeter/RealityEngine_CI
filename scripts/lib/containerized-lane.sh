@@ -128,6 +128,12 @@ containerized_preflight_ports() {
   fi
 
   log "Containerized preflight failed: release port(s) $busy are already in use (likely a running native universe)."
+  # Name what holds them when it is a container (#1170: a leftover asset stack).
+  local p holder
+  for p in $busy; do
+    holder="$(docker ps --format '{{.Names}} {{.Ports}}' 2>/dev/null | awk -v p=":$p->" 'index($0, p) {print $1}' | head -1 || true)"
+    [ -n "$holder" ] && log "  port $p: container $holder"
+  done
   log "Stop it with './stopUniverse.sh --keep-ollama' or re-run with RE_CONTAINERIZED_STOP_NATIVE=true."
   return 1
 }
@@ -216,14 +222,35 @@ containerized_start() {
   # https, with the install's own CA and its CLI harness certificate (re_tls.py
   # and lane_curl read RE_HARNESS_TLS_*), as they do the native lane's.
   if grep -qx 'RE_TLS=on' "$RUN_DIR/install/.env" 2>/dev/null; then
-    local pki="$RUN_DIR/install/pki"
     RE_REGISTRY_URL="https://localhost:${RE_PORT_REGISTRY:-5999}/re-registry.json"
-    export RE_TLS=on RE_PKI_LANE=release RE_HARNESS_TLS_CA="$pki/ca/ca.crt" \
-      RE_HARNESS_TLS_CERT="$pki/issued/harness/cert.pem" RE_HARNESS_TLS_KEY="$pki/issued/harness/key.pem"
+    containerized_lane_tls "$RUN_DIR/install/pki"
     log "the install serves TLS 1.3 (RE_TLS=on): stages use its CA and harness certificate"
   fi
   export RE_REGISTRY_URL
   log "instance registry: $REGISTRY_FILE"
+}
+
+# containerized_lane_tls PKI_DIR: the harness's trust for the install. The
+# Python stages read RE_HARNESS_TLS_* (re_tls.py). The shell stages' https calls
+# go through lane_curl_get (lib/lane-tls.sh), which reads LANE_TLS_*, and
+# prepare_lane_tls loads that library only on the native lane: here it was
+# never defined, mqtt_bridges fell back to a bare curl with no CA or
+# certificate, every mute returned 000, and the bridges stayed live through
+# every stage (E1 e1go-20261224 and -b). So the library is loaded from the
+# run's CI worktree and pointed at the install's PKI.
+containerized_lane_tls() {
+  local pki="$1" ci
+  ci="$(repo_root RealityEngine_CI)"
+  export RE_TLS=on RE_PKI_LANE=release RE_HARNESS_TLS_CA="$pki/ca/ca.crt" \
+    RE_HARNESS_TLS_CERT="$pki/issued/harness/cert.pem" RE_HARNESS_TLS_KEY="$pki/issued/harness/key.pem"
+  # shellcheck disable=SC2034  # read by lib/lane-tls.sh
+  LANE_TLS_PKI="$ci/scripts/lib/re_pki.py"
+  # shellcheck source-path=SCRIPTDIR source=lane-tls.sh
+  . "$ci/scripts/lib/lane-tls.sh"
+  # shellcheck disable=SC2034  # read by lib/lane-tls.sh's lane_curl_get
+  LANE_TLS_CA="$RE_HARNESS_TLS_CA" LANE_TLS_CRL="$pki/ca/ca.crl"
+  # shellcheck disable=SC2034
+  LANE_TLS_HARNESS_CERT="$RE_HARNESS_TLS_CERT" LANE_TLS_HARNESS_KEY="$RE_HARNESS_TLS_KEY" LANE_TLS_READY=1
 }
 
 containerized_finish() {

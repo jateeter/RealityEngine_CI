@@ -1,14 +1,21 @@
-// Fail-closed Inbound MCP Admission Proxy (RealityEngine_CI#850, #714).
+// Fail-closed Inbound MCP Admission Proxy (RealityEngine_CI#850, #714, #928).
 //
 // Evaluates every inbound MCP JSON-RPC request before it reaches the MCP server
-// or downstream RE/PE/lifecycle endpoints, and records both admissions and refusals
-// in an RFC 8785 JCS SHA-256 hash-chained audit ledger.
+// or downstream RE/PE/lifecycle endpoints, consults the mandatory upstream
+// OWASP ACS Guardian (refusing to start without RE_MCP_ACS_URL or an explicit
+// evaluator), verifies every Guardian envelope signature (RFC 5869 HKDF-SHA256
+// + RFC 8785 JCS HMAC-SHA256), mints a unique per-request UUID request_id so
+// repeated identical legitimate calls never collide on replay protection, and
+// records both admissions and refusals in an RFC 8785 JCS SHA-256 hash-chained
+// audit ledger.
 
-import { createHash } from 'node:crypto';
+import { createHash, createHmac, hkdfSync, randomUUID, timingSafeEqual } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
 import { laneFetch } from './lane-tls.js';
 import { toolByName } from './tools.js';
 
 export const GENESIS_PREV_HASH = '0'.repeat(64);
+const HEX64_RE = /^[0-9a-f]{64}$/i;
 
 export function jcs(value) {
   if (value === null || value === undefined) return 'null';
@@ -30,6 +37,60 @@ export function jcs(value) {
 
 export function sha256Jcs(value) {
   return createHash('sha256').update(jcs(value), 'utf8').digest('hex');
+}
+
+export function deriveAcsSessionKey(masterKey, sessionId) {
+  return Buffer.from(
+    hkdfSync('sha256', masterKey, Buffer.alloc(32, 0), Buffer.from(sessionId, 'utf8'), 32),
+  );
+}
+
+export function signAcsEnvelope(sessionKey, envelope) {
+  const unsigned = {};
+  for (const [k, v] of Object.entries(envelope)) {
+    if (k !== 'signature' && v !== undefined) unsigned[k] = v;
+  }
+  const signature = createHmac('sha256', sessionKey).update(jcs(unsigned), 'utf8').digest('hex');
+  return { ...unsigned, signature };
+}
+
+export function verifyAcsEnvelope(sessionKey, envelope) {
+  if (!envelope || typeof envelope !== 'object' || Array.isArray(envelope)) return false;
+  const sig = envelope.signature;
+  if (typeof sig !== 'string' || !HEX64_RE.test(sig)) return false;
+  const unsigned = {};
+  for (const [k, v] of Object.entries(envelope)) {
+    if (k !== 'signature' && v !== undefined) unsigned[k] = v;
+  }
+  const expected = createHmac('sha256', sessionKey).update(jcs(unsigned), 'utf8').digest('hex');
+  const a = Buffer.from(sig.toLowerCase(), 'ascii');
+  const b = Buffer.from(expected.toLowerCase(), 'ascii');
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+function parseKeyMaterial(raw) {
+  if (!raw) return null;
+  if (Buffer.isBuffer(raw)) return raw.length > 0 ? raw : null;
+  const text = String(raw).trim();
+  if (!text) return null;
+  if (/^[0-9a-f]{64,}$/i.test(text) && text.length % 2 === 0) {
+    return Buffer.from(text, 'hex');
+  }
+  return Buffer.from(text, 'utf8');
+}
+
+function resolveMasterKeyFromEnv() {
+  for (const fileVar of ['RE_MCP_ACS_MASTER_KEY_FILE', 'RE_ACS_MASTER_KEY_FILE']) {
+    const file = (process.env[fileVar] ?? '').trim();
+    if (file && existsSync(file)) {
+      return parseKeyMaterial(readFileSync(file, 'utf8'));
+    }
+  }
+  for (const rawVar of ['RE_MCP_ACS_MASTER_KEY', 'RE_ACS_MASTER_KEY']) {
+    const val = (process.env[rawVar] ?? '').trim();
+    if (val) return parseKeyMaterial(val);
+  }
+  return null;
 }
 
 export class McpAdmissionAuditChain {
@@ -122,6 +183,9 @@ export function createAdmissionProxy(options = {}) {
   const auditChain = new McpAdmissionAuditChain();
   const guardianEvaluator = options.guardianEvaluator || null;
   const guardianTimeoutMs = Number(options.guardianTimeoutMs ?? process.env.RE_MCP_ACS_TIMEOUT_MS ?? 3000);
+  const requireGuardian = options.requireGuardian !== false;
+  const explicitMasterKey = options.acsMasterKey !== undefined ? parseKeyMaterial(options.acsMasterKey) : undefined;
+  const handshakenSessions = new Set();
 
   function policyConfig() {
     return {
@@ -139,7 +203,26 @@ export function createAdmissionProxy(options = {}) {
       deniedResources: options.deniedResources ?? splitCsv(process.env.RE_MCP_DENIED_RESOURCES),
       allowedResources: options.allowedResources ?? splitCsv(process.env.RE_MCP_ALLOWED_RESOURCES),
       acsUrl: (options.acsUrl ?? process.env.RE_MCP_ACS_URL ?? '').trim(),
+      acsMasterKey: explicitMasterKey !== undefined ? explicitMasterKey : resolveMasterKeyFromEnv(),
     };
+  }
+
+  const startupCfg = policyConfig();
+  if (requireGuardian && startupCfg.mode !== 'disabled' && !guardianEvaluator && !startupCfg.acsUrl) {
+    throw new Error('RE_MCP_ACS_URL is required for MCP admission proxy (fail-closed startup)');
+  }
+
+  async function postGuardianJson(url, body, signal) {
+    const resp = await laneFetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify(body),
+      signal,
+    });
+    if (!resp.ok) {
+      return { ok: false, status: resp.status, json: null };
+    }
+    return { ok: true, status: resp.status, json: await resp.json() };
   }
 
   async function consultGuardian(cfg, method, params, caller, sessionId, frameId) {
@@ -163,58 +246,132 @@ export function createAdmissionProxy(options = {}) {
       return { allowed: true, reasonCode: res.reason_code || 'allow', reason: res.reason || 'allow' };
     }
 
-    if (cfg.acsUrl) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), guardianTimeoutMs);
-      try {
-        const resp = await laneFetch(cfg.acsUrl, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json', accept: 'application/json' },
-          body: JSON.stringify({
+    if (!cfg.acsUrl) {
+      return {
+        allowed: false,
+        code: -32005,
+        reasonCode: 'guardian_unconfigured',
+        reason: 'RE_MCP_ACS_URL is not configured (fail-closed)',
+      };
+    }
+
+    if (!cfg.acsMasterKey) {
+      return {
+        allowed: false,
+        code: -32005,
+        reasonCode: 'guardian_key_missing',
+        reason: 'RE_MCP_ACS_MASTER_KEY(_FILE) is required to verify ACS Guardian signatures',
+      };
+    }
+
+    const effectiveSessionId = sessionId || 'mcp-http';
+    const effectiveAgentId = caller || 'mcp-client';
+    const sessionKey = deriveAcsSessionKey(cfg.acsMasterKey, effectiveSessionId);
+    const sessionCacheKey = `${effectiveSessionId}::${effectiveAgentId}`;
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), guardianTimeoutMs);
+    try {
+      if (!handshakenSessions.has(sessionCacheKey)) {
+        const hello = await postGuardianJson(
+          cfg.acsUrl,
+          {
             jsonrpc: '2.0',
-            id: `mcp-${Date.now()}`,
-            method: hook,
+            id: `mcp-hello-${randomUUID()}`,
+            method: 'handshake/hello',
             params: {
               acs_version: '0.1.5',
-              request_id: `mcp-${sha256Jcs({ hook, params, caller, sessionId }).slice(0, 16)}`,
-              timestamp: Date.now(),
-              metadata: { session_id: sessionId || 'mcp-http', agent_id: caller || 'mcp-client' },
-              payload,
+              session_id: effectiveSessionId,
+              agent_id: effectiveAgentId,
             },
-          }),
-          signal: controller.signal,
-        });
-        if (!resp.ok) {
+          },
+          controller.signal,
+        );
+        if (!hello.ok) {
           return {
             allowed: false,
             code: -32005,
             reasonCode: 'guardian_unavailable',
-            reason: `ACS Guardian returned HTTP ${resp.status}`,
+            reason: `ACS Guardian handshake returned HTTP ${hello.status}`,
           };
         }
-        const json = await resp.json();
-        const disp = json?.result?.disposition;
-        if (disp !== 'allow') {
+        if (!verifyAcsEnvelope(sessionKey, hello.json)) {
           return {
             allowed: false,
-            code: -32008,
-            reasonCode: json?.result?.reason_code || 'guardian_denied',
-            reason: json?.result?.reason || json?.error?.message || 'Denied by ACS Guardian',
+            code: -32005,
+            reasonCode: 'guardian_signature_invalid',
+            reason: 'ACS Guardian ServerHello signature verification failed',
           };
         }
-      } catch (err) {
+        if (!hello.json?.result) {
+          return {
+            allowed: false,
+            code: -32005,
+            reasonCode: 'guardian_handshake_failed',
+            reason: hello.json?.error?.message || 'ACS Guardian handshake failed',
+          };
+        }
+        handshakenSessions.add(sessionCacheKey);
+      }
+
+      const requestId = `mcp-${randomUUID()}`;
+      const call = await postGuardianJson(
+        cfg.acsUrl,
+        {
+          jsonrpc: '2.0',
+          id: requestId,
+          method: hook,
+          params: {
+            acs_version: '0.1.5',
+            request_id: requestId,
+            timestamp: Date.now(),
+            metadata: { session_id: effectiveSessionId, agent_id: effectiveAgentId },
+            payload,
+          },
+        },
+        controller.signal,
+      );
+      if (!call.ok) {
         return {
           allowed: false,
           code: -32005,
           reasonCode: 'guardian_unavailable',
-          reason: `ACS Guardian unavailable (fail-closed): ${err.message}`,
+          reason: `ACS Guardian returned HTTP ${call.status}`,
         };
-      } finally {
-        clearTimeout(timer);
       }
+      const json = call.json;
+      if (!verifyAcsEnvelope(sessionKey, json)) {
+        return {
+          allowed: false,
+          code: -32005,
+          reasonCode: 'guardian_signature_invalid',
+          reason: 'ACS Guardian response signature verification failed',
+        };
+      }
+      const disp = json?.result?.disposition;
+      if (disp !== 'allow') {
+        return {
+          allowed: false,
+          code: -32008,
+          reasonCode: json?.result?.reason_code || 'guardian_denied',
+          reason: json?.result?.reason || json?.error?.message || 'Denied by ACS Guardian',
+        };
+      }
+      return {
+        allowed: true,
+        reasonCode: json?.result?.reason_code || 'allow',
+        reason: json?.result?.reason || 'admitted',
+      };
+    } catch (err) {
+      return {
+        allowed: false,
+        code: -32005,
+        reasonCode: 'guardian_unavailable',
+        reason: `ACS Guardian unavailable (fail-closed): ${err.message}`,
+      };
+    } finally {
+      clearTimeout(timer);
     }
-
-    return { allowed: true, reasonCode: 'allow', reason: 'admitted' };
   }
 
   async function evaluate(req, body) {

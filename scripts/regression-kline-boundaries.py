@@ -30,8 +30,8 @@ and `isreCapture` (PE, /api/config) turned on for the stage and restored after:
              spawned engines recover the same K-lines (lib/kline_restart.py).
              The voters are never restarted; each fresh engine takes a sandbox
              UUID and is brought down after (owner, 2026-11-27);
-  schema     every record validates against its format, re-kline/3 (or a
-             stored re-kline/1 or /2) and re-isre-composition/1 (RealityEngine_Machines
+  schema     every record validates against its format, re-kline/4 (or a
+             stored re-kline/1, /2 or /3) and re-isre-composition/1 (RealityEngine_Machines
              schemas/, with its ajv), when --machines names a checkout that has
              them installed;
   corpus     every record agrees with the corpus the universe booted from
@@ -47,7 +47,7 @@ and `isreCapture` (PE, /api/config) turned on for the stage and restored after:
              any active event and end at any event (owner, 2026-11-28);
   taxonomy   every composition record names re-source-kinds/2.
 
-  windows    re-kline/3, phase 1 (#911, #1103; lib/kline_windows.py): with
+  windows    re-kline/4, phase 1 (#911, #1103, #1134; lib/kline_windows.py): with
              RealityEngine_Machines tests/fixtures/kline POSTed to each voter
              and driven with explicit vectors, a non-disjoint machine answers
              422, RS1's K-line splices into RS2's, RS2's answer splices back
@@ -106,6 +106,7 @@ import re_tls  # noqa: E402
 re_tls.install_lane_opener()  # the lane CA and harness certificate when RE_TLS=on (#732)
 from followers import voters  # noqa: E402
 from reset_contract import reset_pair  # noqa: E402
+import numeric_agreement as NA  # noqa: E402  (#1139)
 from step_observer import DEFAULT_WINDOW_MS, StepNotResolved, StepNotRetained, StepObserver  # noqa: E402
 import kline_restart  # noqa: E402
 import kline_windows  # noqa: E402
@@ -387,6 +388,7 @@ def validate(machines: Path | None, kl: list[dict], comp: list[dict]) -> dict:
         records.write_text(json.dumps({"re-kline": [k for k in kl if k.get("format") == "re-kline/1"],
                                        "re-kline-v2": [k for k in kl if k.get("format") == "re-kline/2"],
                                        "re-kline-v3": [k for k in kl if k.get("format") == "re-kline/3"],
+                                       "re-kline-v4": [k for k in kl if k.get("format") == "re-kline/4"],
                                        "re-isre-composition": comp}))
         script = Path(tmp) / "validate.mjs"
         script.write_text(VALIDATOR)
@@ -658,6 +660,15 @@ def main() -> int:
         for v in vs:
             v.restore()
     failures = [f for v in vs for f in v.failures]
+    # #1139: each per-runtime count is held to agreement across every
+    # instance, all at once rather than against the first voter. The machine
+    # registry holds no value for a K-line count, and the line says so.
+    runtimes = report.get("runtimes", {})
+    for measure in ("klines", "compositions", "openAtReset", "openAtToggle"):
+        verdict = NA.judge(f"K-line stage {measure}", {i: r.get(measure) for i, r in runtimes.items()},
+                           list(runtimes))
+        if runtimes and verdict["failure"]:
+            failures.append(verdict["failure"])
     for pair, a in report.get("agreement", {}).items():
         if a["parityKeyDiffer"] or a["recordsDiffer"] or a["compositionsDiffer"] or a["stepFactsDiffer"]:
             failures.append(f"{pair}: {a['parityKeyDiffer']} parity keys, {a['recordsDiffer']} K-line records, "

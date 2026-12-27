@@ -68,6 +68,9 @@ def main() -> int:
         "browser-to-assets-dokieli": [{"url": "https://127.0.0.1:13444", "path": "/"}],
         "clients-to-lifecycle": host("RE_PORT_LIFECYCLE", "13445", "/health"),
         "openclaw-agents-to-lifecycle": host("RE_PORT_LIFECYCLE", "13445", "/health"),
+        # localLangChainStack's A2A listener, which Manager's instantiation
+        # dispatches each workflow step to (RealityEngine_CI#841).
+        "manager-backend-to-langchain": host("RE_PORT_LANGCHAIN", "8095", "/.well-known/agent-card.json"),
         # Ollama: through its TLS front (to-ollama), and directly, as Open WebUI
         # reaches it (release-to-ollama) and the front does (ollama-front-to-ollama).
         "to-ollama": [{"url": "https://127.0.0.1:11443", "path": "/"}],

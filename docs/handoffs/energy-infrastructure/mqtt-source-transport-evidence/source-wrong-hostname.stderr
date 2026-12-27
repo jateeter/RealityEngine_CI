@@ -1,0 +1,5 @@
+Connecting to 127.0.0.1
+depth=0 CN=mqtt-broker, O=RealityEngine
+verify error:num=62:hostname mismatch
+0013C6FA01000000:error:0A000086:SSL routines:tls_post_process_server_certificate:certificate verify failed:ssl/statem/statem_clnt.c:2126:
+0013C6FA01000000:error:0A000197:SSL routines:SSL_shutdown:shutdown while in init:ssl/ssl_lib.c:2804:

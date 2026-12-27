@@ -17,14 +17,14 @@ npm run test
 npm run test:e2e
 npm run test:all
 npm run test:deployment
-./startUniverse.sh --engines=cpp:1,lsp:1,scala:1 --openclaw --machine-load=runtime --pe-source-bootstrap=auto --warn-only
+./startUniverse.sh --engines=cpp:1,lsp:1,scala:1,rust:1,go:1 --openclaw --machine-load=runtime --pe-source-bootstrap=auto --warn-only
 # With the dokieli asset storage stack and Manager's workflow instantiation:
-./startUniverse.sh --engines=cpp:1,lsp:1,scala:1 --assets --machine-load=runtime --warn-only
+./startUniverse.sh --engines=cpp:1,lsp:1,scala:1,rust:1,go:1 --assets --machine-load=runtime --warn-only
 # With localLangChainStack (replaces OpenClaw in release-v0.0.3, #847):
-./startUniverse.sh --engines=cpp:1,lsp:1,scala:1 --langchain --machine-load=runtime --warn-only
+./startUniverse.sh --engines=cpp:1,lsp:1,scala:1,rust:1,go:1 --langchain --machine-load=runtime --warn-only
 # K-lines off at boot unless configured (owner, 2026-11-27); this boots both
 # halves capturing. Either way they switch at runtime through each engine's API.
-./startUniverse.sh --engines=cpp:1,lsp:1,scala:1 --kline-capture --machine-load=runtime --warn-only
+./startUniverse.sh --engines=cpp:1,lsp:1,scala:1,rust:1,go:1 --kline-capture --machine-load=runtime --warn-only
 # A sandboxed replica of one instance, seeded from its near-miss K-lines (#605;
 # TLS lane; starts nothing else): docs/SANDBOX_EXPERIMENTS.md.
 python3 scripts/sandbox.py export --registry "$(cat .universe-registry-url)" --from cpp-1 --out near.jsonl
@@ -40,6 +40,8 @@ python3 scripts/sandbox.py export --registry "$(cat .universe-registry-url)" --f
 ```
 
 ## Runtime Contract
+
+- V0.0.4 native energy Source reconciliation: `scripts/test-energy-native-source.py` qualifies synthetic, exclusively owned PE/RE pairs across the canonical five voters; policy and evidence are in [NATIVE_SOURCE_QUALIFICATION.md](docs/handoffs/energy-infrastructure/NATIVE_SOURCE_QUALIFICATION.md). It does not authorize shared-PE reset, production recovery or domain admission.
 
 - Energy Infrastructure candidate verification is `scripts/energy-acceptance.py`: source-pinned package/completion, inventory/BOM, bounded advisory, actual isolated provider transport and simulated accounting execution. It preserves all 43 dispositions and cannot grant admission; see `docs/ENERGY_ACCEPTANCE_LANE.md`.
 
@@ -160,9 +162,10 @@ python3 scripts/sandbox.py export --registry "$(cat .universe-registry-url)" --f
     and gives Manager `INSTANTIATION_ENABLED`, `LIFECYCLE_URL` and
     `LIFECYCLE_ENGINE_TOKEN_FILE`;
   - it records the stack's addresses as `assetStorage` in `config/integrations.json`;
-  - `stopUniverse.sh` stops the stack only when `.universe-assets` says this universe
-    started it, and keeps its volumes (pods and frames survive at the same
-    addresses).
+  - `stopUniverse.sh` stops the stack and keeps its volumes (pods and frames
+    survive at the same addresses): the one `.universe-assets` names, else a
+    running `localassetstoragestack` compose project, since a regression run's
+    stamp is in its run worktree (owner, 2026-12-25; #1170).
 
   `regression-test.sh` passes `--assets` on the local lane when the repo is in the
   run and Docker is up. Its `asset-workflow` stage runs the stack's
@@ -170,10 +173,21 @@ python3 scripts/sandbox.py export --registry "$(cat .universe-registry-url)" --f
   engines, compared N-of-N (#715). The regression corpus carries the chain's two
   IFRS templates.
 
+  **Each workflow step's agent is dispatched over A2A** (#841): with `--assets`
+  (which starts localLangChainStack and refuses `--no-langchain`), Manager runs
+  every step with `INSTANTIATION_AGENT=a2a` and `INSTANTIATION_A2A_URL`. The
+  release install does the same (`compose.assets.yml`), and its langchain-agent
+  derives against the `agent-corpus` volume the corpus job seeds.
+  - The driver reads the clone from its engine and creates a per-clone assistant
+    from it; localLangChainStack derives the behavior (`derive.py`).
+  - The message carries the re-a2a-v0.1 frame profile (instance UUID, envelope,
+    continuation and generation). The § 6.4 return's echo must match, or the
+    step fails.
+
   **Per-clone OpenClaw agents** (lass ROADMAP phase 8, localOpenClawStack#91):
-  - With `--openclaw` as well, Manager runs each workflow step with
-    `INSTANTIATION_AGENT=openclaw`. The step's agent is a copy of the template
-    machine's agent, loaded and unloaded through localOpenClawStack's
+  - `INSTANTIATION_AGENT=openclaw` remains a Manager driver, and startUniverse
+    no longer selects it. The step's agent is a copy of the template machine's
+    agent, loaded and unloaded through localOpenClawStack's
     `scripts/clone-agents.mjs`, queued FIFO in Manager.
   - The driver reads the frame and documents and writes the return. The agent
     holds no lifecycle credential.
@@ -274,3 +288,5 @@ falls behind the contract. Read it before changing anything here.
 - BACnet universe provider: `--bacnet`, `--bacnet-repo`, `--bacnet-url`, `--bacnet-managed-config` and `--no-bacnet` select the independently owned `localBACnetStack`/`localBACnetSstack` simulated plant/Source provider. CI owns `scripts/build-bacnet-stack.py` and `scripts/test-bacnet-btm.py`; see `docs/BACNET_INTEGRATION.md`. Optional MCP control attachment is separate from native BACnet Source delivery and governed actuation; no full simulation/admission claim is implied.
 
 - Managed BACnet operator: `scripts/bacnet-service.py` and `scripts/lib/bacnet_universe.py` implement explicit private-config startup, owner/session-bound status/stop and confirmed Source retirement. The configured native PE is an isolated existing endpoint; full universe cold-start and PE-to-RE/all-engine proof remain separate. BACnet is the owner-selected FSGIM working surrogate; formal text access does not block current work.
+
+- MQTT restart connector: `scripts/lib/energy_mqtt_receiver.py` persists synthetic inbox/replay and Source readback/reconciliation receipts. `scripts/test-energy-mqtt-receiver.py` qualifies real broker transport with a separate synthetic Source API, not native PE ingress. See `docs/handoffs/energy-infrastructure/MQTT_RECEIVER_RECONCILIATION.md`.

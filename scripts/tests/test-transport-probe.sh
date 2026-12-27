@@ -200,6 +200,26 @@ if [ "${meta[*]}" = "re-regression ghcr.io/x/re-localai-api:t1" ] && [ "$got" = 
 else
   bad "release endpoints: ${meta[*]} / $got"
 fi
+# localLangChainStack's A2A listener, which Manager dispatches workflow steps to (#841).
+printf 'COMPOSE_PROJECT_NAME=re-regression\nRE_TLS=on\nRE_PORT_LANGCHAIN=18095\nRE_IMAGE_LOCALAI_API=ghcr.io/x/re-localai-api:t1\n' > inst/.env
+python3 "$CI_DIR/scripts/lib/release_probe_endpoints.py" inst eps-lcs >/dev/null
+got=$(python3 -c "import json; e=json.load(open('eps-lcs/host.json'))['manager-backend-to-langchain'][0]; print(e['url'] + e['path'])")
+if [ "$got" = "https://127.0.0.1:18095/.well-known/agent-card.json" ]; then ok "release endpoints: Manager's A2A step agent listener"; else bad "release endpoints, langchain: $got"; fi
+# On the native lane the listener comes from integrations.json, as startUniverse.sh records it.
+printf '{"integrations": [], "a2a": {"agents": {"localLangChainStack": {"url": "https://127.0.0.1:18090"}}}}\n' > lcs-integrations.json
+got=$(python3 - "$PROBE" "$TMP/lcs-integrations.json" <<'PY'
+import importlib.util, ssl, sys
+from pathlib import Path
+spec = importlib.util.spec_from_file_location("probe", sys.argv[1]); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+t = m.resolve(ssl.create_default_context(), Path("/nonexistent"), Path(sys.argv[2]), ("", "", "", ""), lane="native")
+print(" ".join(f"{k}={t[k][0]['port']}{t[k][0]['path']}" for k in ("pe-to-langchain", "manager-backend-to-langchain")))
+PY
+)
+if [ "$got" = "pe-to-langchain=18090/.well-known/agent-card.json manager-backend-to-langchain=18090/.well-known/agent-card.json" ]; then
+  ok "native endpoints: localLangChainStack from integrations.json, for the PEs and Manager"
+else
+  bad "native endpoints, langchain: $got"
+fi
 printf 'RE_TLS=off\n' > inst/.env
 if ! python3 "$CI_DIR/scripts/lib/release_probe_endpoints.py" inst eps-off >/dev/null 2>&1; then ok "release endpoints: an install with TLS off has nothing to probe"; else bad "release endpoints with RE_TLS=off"; fi
 

@@ -84,9 +84,8 @@ A follower:
 - **The TypeScript PE is bound to Manager** (owner, 2026-11-22). It follows
   Manager's lead first, because it exists for Manager's observation, manual
   testing and validation. Second, it is measured and reported against what the
-  voters agree on. A TypeScript PE deviation does not block a release
-  automatically. Each one is decided by the owner **case by case**, and the
-  decision is recorded on the deviation's issue and in the release notes.
+  voters agree on. For the #842 release gate, TypeScript is the sole required
+  follower: differing, unsupported or missing evidence blocks certification.
 
 **Shipping is not voting.** A runtime can ship as a follower, as Rust did in
 release-v0.0.2 (`re-rust`, owner 2026-11-13); only promotion makes it a voter.

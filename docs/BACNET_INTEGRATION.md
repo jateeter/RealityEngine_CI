@@ -7,10 +7,10 @@ The required architecture is **simulated behind-meter asset → BACnet/SC Source
 ## Universe selection
 
 ```bash
-RE_FREE_PORTS=true ./startUniverse.sh --engines=cpp:1,lsp:1,scala:1 --bacnet --dry-run
+RE_FREE_PORTS=true ./startUniverse.sh --engines=cpp:1,lsp:1,scala:1,rust:1,go:1 --bacnet --dry-run
 # Optional, independently owned agent-control endpoint:
 BACNET_CA_FILE=/private/ca.pem BACNET_CLIENT_CERT_FILE=/private/client.pem BACNET_CLIENT_KEY_FILE=/private/client.key \
-RE_FREE_PORTS=true ./startUniverse.sh --engines=cpp:1,lsp:1,scala:1 --bacnet-url=https://HOST:PORT/mcp
+RE_FREE_PORTS=true ./startUniverse.sh --engines=cpp:1,lsp:1,scala:1,rust:1,go:1 --bacnet-url=https://HOST:PORT/mcp
 ```
 
 `--bacnet` registers the provider selection and reports REGISTERED_NOT_RUNNING without a live endpoint; it does not pretend to start a full plant or provision native Sources. `--no-bacnet` opts out. The optional control endpoint uses TLS1.3/mTLS MCP initialization/tools discovery before attachment. No tools are invoked by discovery; default allowedTools is empty. Only a probed URL is published as `services.bacnet-agent-control` in the instance registry. Existing MQTT behavior remains unchanged.

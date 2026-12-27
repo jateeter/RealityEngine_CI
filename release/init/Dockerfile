@@ -22,7 +22,7 @@ COPY release/realityengine release/ollama-tls-front.mjs /opt/release/
 # The RealityEngine_CI files an install needs, unchanged: the instance UUID
 # allocator (#296), the integration registry template, and the monitoring
 # configuration and dashboards.
-COPY scripts/lib/instance_uuids.py scripts/lib/re_pki.py scripts/lib/re_tls_server.py scripts/lib/tls_proxy_lane_conf.py \
+COPY scripts/lib/instance_uuids.py scripts/lib/acs_keys.py scripts/lib/re_pki.py scripts/lib/re_tls_server.py scripts/lib/tls_proxy_lane_conf.py \
      scripts/lib/obs_front_conf.py /opt/ci/scripts/lib/
 COPY config/transport-profile.json config/prometheus-web.lane.yml config/prometheus-health.lane.yml \
      config/grafana-datasources.lane.yml /opt/ci/config/
@@ -33,7 +33,7 @@ COPY scripts/lib/jcs.py scripts/lib/kline_archive.py scripts/lib/kline_restart.p
      /opt/ci/scripts/lib/
 COPY mcp/src/lane-tls.js /opt/ci/mcp/src/
 COPY config/integrations.example.json config/loki-config.yml config/grafana-datasources.yml \
-     config/grafana-dashboards.yml config/regression-corpus.txt /opt/ci/config/
+     config/grafana-dashboards.yml config/regression-corpus.txt config/acs-mcp-policy.json /opt/ci/config/
 COPY config/dashboards/ /opt/ci/config/dashboards/
 
 # localOpenClawStack at the release commit: its config scripts and the agent

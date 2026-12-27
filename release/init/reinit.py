@@ -219,11 +219,15 @@ def allocate_uuids(install: pathlib.Path, insts: list[dict]) -> None:
     os.environ["RE_INSTANCE_STATE_DIR"] = str(install / "state")
     sys.path.insert(0, str(CI / "scripts" / "lib"))
     import instance_uuids  # noqa: E402  (CI's allocator, unchanged)
+    import acs_keys  # noqa: E402  (CI's per-instance ACS keys, #1175)
 
     if LANE not in instance_uuids.LANES:
         instance_uuids.LANES = (*instance_uuids.LANES, LANE)
     for inst in insts:
         inst["instance_uuid"] = instance_uuids.allocate(LANE, inst["id"])
+        # Its ACS signing key (SURFACE_SPEC 1.7.0, #1175): state/acs-keys/<uuid>.key,
+        # kept with its UUID; state/acs-keys/instance-keys.json is Manager's map.
+        acs_keys.ensure(inst["instance_uuid"])
         # A unique MQTT client id per instance (scripts/lib/pe-env.sh
         # mqtt_client_id): two PEs sharing one evict each other on a broker.
         client_id = f"re-pe-{inst['id']}-{inst['instance_uuid'].replace('-', '')[-8:]}"
@@ -254,7 +258,7 @@ def allocate_uuids(install: pathlib.Path, insts: list[dict]) -> None:
 
 # ── the engine services ──────────────────────────────────────────────────────
 
-def engine_services(insts: list[dict], tls: bool = False) -> dict:
+def engine_services(insts: list[dict], tls: bool = False, openclaw_on: bool = True) -> dict:
     services: dict[str, dict] = {}
     scheme = "https" if tls else "http"
     for inst in insts:
@@ -276,11 +280,20 @@ def engine_services(insts: list[dict], tls: bool = False) -> dict:
             "QDRANT_URL": f"{scheme}://qdrant:6333",
             "INSTANCE_ID": iid,
         }
+        # The ACS vote (SURFACE_SPEC 1.7.0, #1175): the instance's own key and the
+        # per-call policy it decides by, both read once at boot.
+        acs_env, acs_mounts = {}, []
+        if inst.get("instance_uuid"):
+            acs_env = {"INSTANCE_ACS_KEY_FILE": "/run/re-acs/instance.key",
+                       "RE_ACS_POLICY_PATH": "/etc/re-acs/acs-mcp-policy.json"}
+            acs_mounts = [f"./state/acs-keys/{inst['instance_uuid']}.key:/run/re-acs/instance.key:ro",
+                          "./config/acs-mcp-policy.json:/etc/re-acs/acs-mcp-policy.json:ro"]
         re_svc_def = {
             **common,
             "image": f"${{RE_IMAGE_{rt.upper()}}}",
-            "environment": dict(corpus_env),
-            "volumes": ["corpus-boot:/app/corpus:ro", f"engine-clock:{CLOCK_DIR}", f"engine-klines:{KLINE_DIR}"],
+            "environment": {**corpus_env, **acs_env},
+            "volumes": ["corpus-boot:/app/corpus:ro", f"engine-clock:{CLOCK_DIR}", f"engine-klines:{KLINE_DIR}",
+                        *acs_mounts],
             "ports": [f"{inst['re_port']}:{RE_PORT}"],
             "depends_on": {"corpus": {"condition": "service_completed_successfully"},
                            "prepare": {"condition": "service_completed_successfully"},
@@ -293,7 +306,7 @@ def engine_services(insts: list[dict], tls: bool = False) -> dict:
             "LOCAL_AI_API_URL": f"{scheme}://localai-api:8000",
             "LOCAL_AI_MACHINES_DIR": "/app/localai-machines",
             "INTEGRATIONS_CONFIG": "/app/config/integrations.json",
-            "ACP_ENABLED": "true", "ACP_PLATFORM": "OpenClaw", "ACP_SURFACE": "xACP",
+            "ACP_ENABLED": "true" if openclaw_on else "false", "ACP_PLATFORM": "OpenClaw", "ACP_SURFACE": "xACP",
             "ACP_GATEWAY_URL": f"{'wss' if tls else 'ws'}://{GATEWAY_HOST}:{gateway_port()}",
             "OPENCLAW_GATEWAY_URL": f"{'wss' if tls else 'ws'}://{GATEWAY_HOST}:{gateway_port()}",
             "ACP_SESSION_KEY": "agent:main:main", "OPENCLAW_ACP_SESSION": "agent:main:main",
@@ -875,6 +888,33 @@ def secrets_env(install: pathlib.Path) -> dict[str, str]:
     return have
 
 
+# The voters whose signed entry votes the lifecycle's frame gate verifies
+# (localAssetStorageStack#76, CI#929): the IDs its scripts/up.js provisions.
+ACS_VOTER_IDS = ("cpp-1", "lsp-1", "scala-1", "rust-1", "go-1")
+
+
+def acs_keys(install: pathlib.Path) -> None:
+    """The install's ACS keys, generated once and kept (#1175), as
+    startUniverse.sh and localAssetStorageStack's up.js make them on the native
+    lane. state/acs-master.key is the shared HMAC master key: Manager's ACS
+    Guardian signs its replies with it, and the MCP server and localAI's wrapped
+    MCP refuse every call without it (#1169, Manager#469, localAIStack#234).
+    assets/.secrets/acs-voter-keys.json holds the voters' keys, against which
+    the lifecycle verifies a frame's 5-of-5 entry vote (lass#76). A new key
+    would orphan every signature made with the old one, so neither is rotated
+    here."""
+    master = install / "state" / "acs-master.key"
+    if not master.exists() or not master.read_text().strip():
+        write(master, secrets.token_hex(32) + "\n", 0o600)
+    voters_path = install / "assets" / ".secrets" / "acs-voter-keys.json"
+    have = json.loads(voters_path.read_text()) if voters_path.exists() else {}
+    want = {**have, **{v: have.get(v) or secrets.token_hex(32) for v in ACS_VOTER_IDS}}
+    if want != have:
+        voters_path.parent.mkdir(parents=True, exist_ok=True)
+        voters_path.parent.chmod(0o700)
+        write_json(voters_path, want, 0o600)
+
+
 def image_refs(version: str, images_file: pathlib.Path | None, registry: str) -> dict[str, str]:
     """RE_IMAGE_<NAME> per first-party image: by digest when an images file is
     given (a release, A2), else by tag (a local or dev install)."""
@@ -1085,7 +1125,7 @@ def assets_files(install: pathlib.Path, ports: dict[str, int]) -> None:
         }})
 
 
-def assets_services(ports: dict[str, int]) -> dict:
+def assets_services(ports: dict[str, int], tls: bool = False) -> dict:
     """The asset storage stack (localAssetStorageStack's docker-compose.yml) in
     the install (owner, 2026-11-12): assets-css (Solid Community Server, its
     pinned upstream image), assets-dokieli and the lifecycle API (release images
@@ -1135,10 +1175,14 @@ def assets_services(ports: dict[str, int]) -> dict:
                 # domains/review-rules/, carried by the release corpus and seeded
                 # into their volume by the corpus job. Unset, every frame was held
                 # to the baseline (#1056).
-                "REVIEW_RULES_DIR": "/review-rules"},
+                "REVIEW_RULES_DIR": "/review-rules",
+                # The voters' keys, against which POST /frames verifies a signed
+                # 5-of-5 entry vote (localAssetStorageStack#76). Without them
+                # every frame is refused: insufficient_quorum (#1175).
+                "ACS_VOTER_KEYS_FILE": "/run/secrets/assets-acs-voter-keys"},
             "volumes": ["assets-lifecycle-data:/data", "./assets/runtime:/registry:ro",
                         "review-rules:/review-rules:ro", *pki("lifecycle")],
-            "secrets": ["assets-lifecycle-account"],
+            "secrets": ["assets-lifecycle-account", "assets-acs-voter-keys"],
             "ports": [f"127.0.0.1:{ports['LIFECYCLE']}:8443"],
             "networks": ["realityengine"],
             "depends_on": {"assets-css": {"condition": "service_healthy"},
@@ -1159,12 +1203,17 @@ def assets_services(ports: dict[str, int]) -> dict:
                         "./pki/ca/ca.crt:/pki/ca.crt:ro"],
             "networks": ["realityengine"],
             "depends_on": {"assets-css": {"condition": "service_healthy"}}},
-        # Manager's workflow instantiation runs each step against the lifecycle.
+        # Manager's workflow instantiation runs each step against the lifecycle,
+        # and dispatches the step's agent over A2A to localLangChainStack
+        # (RealityEngine_CI#841): a per-clone assistant derived from the clone.
         "visualizer-backend": {
             "environment": {"INSTANTIATION_ENABLED": "true", "LIFECYCLE_URL": "https://lifecycle:8443/",
-                            "LIFECYCLE_ENGINE_TOKEN_FILE": "/run/assets/engine-token"},
+                            "LIFECYCLE_ENGINE_TOKEN_FILE": "/run/assets/engine-token",
+                            "INSTANTIATION_AGENT": "a2a",
+                            "INSTANTIATION_A2A_URL": f"{'https' if tls else 'http'}://langchain-agent:8090"},
             "volumes": ["./state/lifecycle-engine-token:/run/assets/engine-token:ro"],
-            "depends_on": {"lifecycle": {"condition": "service_healthy"}}},
+            "depends_on": {"lifecycle": {"condition": "service_healthy"},
+                           "langchain-agent": {"condition": "service_started"}}},
     }
 
 
@@ -1183,6 +1232,8 @@ def copy_config(install: pathlib.Path) -> None:
     cfg = install / "config"
     (cfg / "grafana").mkdir(parents=True, exist_ok=True)
     shutil.copyfile(CI / "config" / "loki-config.yml", cfg / "loki.yml")
+    # The ACS Guardian's per-call policy (#1175), generated from the MCP manifest.
+    shutil.copyfile(CI / "config" / "acs-mcp-policy.json", cfg / "acs-mcp-policy.json")
     shutil.copyfile(CI / "config" / "grafana-datasources.yml", cfg / "grafana" / "datasources.yml")
     shutil.copyfile(CI / "config" / "grafana-dashboards.yml", cfg / "grafana" / "dashboards.yml")
     if (cfg / "dashboards").exists():
@@ -1214,6 +1265,7 @@ def cmd_configure(args) -> int:
     KLINE_CAPTURE = args.kline_capture == "on"  # before the env files are written
     allocate_uuids(install, insts)
     tls = args.tls == "on"
+    openclaw_on = args.openclaw == "on"
     pki(install, insts, ip)
     log("instances: " + ", ".join(f"{i['id']} (PE {i['pe_port']}, RE {i['re_port']})" for i in insts))
 
@@ -1221,14 +1273,15 @@ def cmd_configure(args) -> int:
     write(install / "compose.engines.yml",
           "# Generated by re-init from the engine spec " + args.engines + ". Do not edit:\n"
           "# `realityengine up --engines=...` regenerates it.\n"
-          + yaml_dump({"services": {**engine_services(insts, tls), **ts_pe_services(tls)}}) + "\n")
+          + yaml_dump({"services": {**engine_services(insts, tls, openclaw_on), **ts_pe_services(tls)}}) + "\n")
     compose_files = ["compose.yml", "compose.engines.yml", "compose.assets.yml"]
     assets_files(install, ports)
     write(install / "compose.assets.yml",
           "# Generated by re-init: the asset storage stack (localAssetStorageStack). Do not edit.\n"
-          + yaml_dump({"services": assets_services(ports),
+          + yaml_dump({"services": assets_services(ports, tls),
                        "secrets": {"assets-css-seed": {"file": "./assets/.secrets/css-seed.json"},
-                                   "assets-lifecycle-account": {"file": "./assets/.secrets/lifecycle-account.json"}},
+                                   "assets-lifecycle-account": {"file": "./assets/.secrets/lifecycle-account.json"},
+                                   "assets-acs-voter-keys": {"file": "./assets/.secrets/acs-voter-keys.json"}},
                        "volumes": {"assets-css-data": {}, "assets-lifecycle-data": {}}}) + "\n")
     tls_overlay = install / "compose.tls.yml"
     if tls:
@@ -1283,6 +1336,27 @@ def cmd_configure(args) -> int:
     elif tls_overlay.exists():
         tls_overlay.unlink()
 
+    no_oc_overlay = install / "compose.no-openclaw.yml"
+    if not openclaw_on:
+        # OpenClaw sunset (#847): when the optional OpenClaw gateway is off or
+        # absent on the Mac, disable its four dependents so the install runs
+        # cleanly on localLangChainStack (A2A) + Ollama:
+        #   - PEs: ACP_ENABLED=false (above in compose.engines.yml)
+        #   - browser: gated behind compose profile `openclaw` (skipped by `up`)
+        #   - open-webui: OpenAI/OpenClaw backend disabled; uses Ollama directly
+        #   - bridge-metrics: OPENCLAW_ENABLED=false (skips gateway probes)
+        write(no_oc_overlay, "# Generated by re-init (RE_OPENCLAW=off, RealityEngine_CI#847). Do not edit.\n"
+              + yaml_dump({"services": {
+                  "browser": {"profiles": ["openclaw"]},
+                  "open-webui": {"environment": {"ENABLE_OPENAI_API": "false",
+                                                 "OPENAI_API_BASE_URL": "",
+                                                 "OPENAI_API_KEY": ""}},
+                  "bridge-metrics": {"environment": {"OPENCLAW_ENABLED": "false"}},
+              }}) + "\n")
+        compose_files.append("compose.no-openclaw.yml")
+    elif no_oc_overlay.exists():
+        no_oc_overlay.unlink()
+
     host_reg, internal_reg = registries(insts, ip, ports, tls)
     write_json(install / "registry" / "re-registry.json", host_reg)
     write_json(install / "registry" / "re-registry.internal.json", internal_reg)
@@ -1299,6 +1373,7 @@ def cmd_configure(args) -> int:
     certificates(install, ip)
 
     sec = secrets_env(install)
+    acs_keys(install)
     # Manager's copy of the lifecycle's engine token, mounted read-only.
     write(install / "state" / "lifecycle-engine-token", sec["ASSETS_ENGINE_TOKEN"], 0o600)
     if not args.skip_openclaw:
@@ -1312,6 +1387,7 @@ def cmd_configure(args) -> int:
         f"COMPOSE_PROJECT_NAME={args.project}",
         "COMPOSE_FILE=" + ":".join(compose_files),
         f"RE_TLS={'on' if tls else 'off'}",
+        f"RE_OPENCLAW={'on' if openclaw_on else 'off'}",
         f"RE_KLINE_CAPTURE={'on' if KLINE_CAPTURE else 'off'}",
         f"RE_VERSION={args.version}",
         f"RE_ENGINES={args.engines}",
@@ -1736,6 +1812,10 @@ def main(argv: list[str]) -> int:
     c.add_argument("--registry", default="ghcr.io/jateeter")
     c.add_argument("--project", default="realityengine")
     c.add_argument("--skip-openclaw", action="store_true")
+    c.add_argument("--openclaw", choices=("on", "off"),
+                   default=("off" if os.environ.get("RE_OPENCLAW", "on").strip().lower() == "off" else "on"),
+                   help="enable OpenClaw gateway dependents (ACP, browser sidecar, Open WebUI OpenAI backend, "
+                        "bridge-metrics probe; #847). Set off when OpenClaw is absent or RE_OPENCLAW=off")
     c.add_argument("--kline-capture", choices=("on", "off"), default=os.environ.get("RE_KLINE_CAPTURE", "off"),
                    help="boot every engine with K-line capture on, both halves (#603); off by default")
     c.add_argument("--tls", choices=("on", "off"), default=os.environ.get("RE_TLS", "on"),

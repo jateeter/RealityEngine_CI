@@ -238,6 +238,13 @@ since 2026-11-09) — keeps its repo-specific CI **deliberately minimal**:
 enough to force the local validation, never enough to stand in for it. A fix is
 fully verified by this repo, against a live universe.
 
+`localBACnetStack` (the bacnet-stack fork) is **not** in the focus set, but its
+CI is held to this rule too (owner direction, 2026-12-22). Its own lane runs the
+`integration/realityengine` Python tests and checks; the BACnet/SC component
+build and loop stay here (`scripts/build-bacnet-stack.py`,
+`scripts/test-bacnet-btm.py`). This note adds no build control, regression or
+release obligation.
+
 ### Why
 
 A per-repo lane can only exercise what a lone checkout reaches. It cannot stand

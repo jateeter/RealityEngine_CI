@@ -1,0 +1,55 @@
+name: Energy V0.0.4 MQTT receiver restart reconciliation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/energy-mqtt-receiver.yml'
+      - 'scripts/lib/energy_mqtt_receiver*.py'
+      - 'scripts/lib/energy_mqtt_source_fixture.py'
+      - 'scripts/lib/bacnet_source_client.py'
+      - 'scripts/lib/re_tls_server.py'
+      - 'config/transport-profile.json'
+      - 'config/transport-inventory.json'
+      - 'scripts/test-energy-mqtt-receiver.py'
+      - 'scripts/tests/test-mqtt-receiver-reconciliation.py'
+      - 'scripts/tests/test-energy-runtime-guards.py'
+      - 'config/energy-mosquitto-image.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  receiver-reconciliation:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    env:
+      ENERGY_MQTT_IMAGE: ghcr.io/jateeter/ei-mosquitto@sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: actions/checkout@v7
+        with:
+          repository: jateeter/RealityEngine_Machines
+          ref: 3225bea86f93de7b06b77cf52604f844c3bdec93
+          path: machines
+      - name: Check durable receiver and resource guards
+        run: |
+          python3 scripts/tests/test-mqtt-receiver-reconciliation.py --machines "$GITHUB_WORKSPACE/machines"
+          python3 scripts/tests/test-energy-runtime-guards.py
+      - name: Pull exact approved component images
+        run: |
+          set -euo pipefail
+          docker pull --platform linux/arm64 "$ENERGY_MQTT_IMAGE"
+          docker pull --platform linux/arm64 alpine/openssl@sha256:5a8034c63380257ea9aa9b7e3f34a0c3a454103cadc1ac5f401a11ead041736c
+      - name: Qualify receiver and separate synthetic Source process restarts
+        run: python3 scripts/test-energy-mqtt-receiver.py --run-dir "$RUNNER_TEMP/mqtt-receiver" --machines "$GITHUB_WORKSPACE/machines"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mqtt-receiver-reconciliation-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/mqtt-receiver/summary.json
+            ${{ runner.temp }}/mqtt-receiver/broker.log
+            ${{ runner.temp }}/mqtt-receiver/*.stdout
+            ${{ runner.temp }}/mqtt-receiver/*.stderr

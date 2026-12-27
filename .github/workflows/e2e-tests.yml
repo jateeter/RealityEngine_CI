@@ -376,7 +376,7 @@ jobs:
   scripts-unit-tests:
     name: Scripts Unit Tests
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
 
     steps:
       - name: Checkout RealityEngine_CI
@@ -547,6 +547,15 @@ jobs:
       - name: Transport profile and link inventory (#668)
         working-directory: RealityEngine_CI
         run: python3 scripts/check-transport-inventory.py
+      # The ACS Guardian's per-call MCP policy is what the MCP manifest gives (#1175).
+      - name: ACS MCP policy is current
+        working-directory: RealityEngine_CI
+        run: python3 scripts/acs-mcp-policy.py --check
+      - name: ACS vote golden vectors are current
+        working-directory: RealityEngine_CI
+        # Every voter reproduces config/acs-vote-golden.json byte for byte
+        # (SURFACE_SPEC 1.7.0, #1175); this keeps it in step with the reference.
+        run: python3 scripts/acs-vote-golden.py --check
       - name: Transport inventory checker tests
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-transport-inventory.sh
@@ -699,6 +708,10 @@ jobs:
       - name: stopUniverse.sh follows the current instance registry
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-stop-universe-registry.sh
+
+      - name: stopUniverse.sh stops the asset storage stack whichever checkout started it
+        working-directory: RealityEngine_CI
+        run: bash scripts/tests/test-stop-asset-stack.sh
 
       - name: A refused start keeps the running universe's stamp
         working-directory: RealityEngine_CI
@@ -933,6 +946,10 @@ jobs:
       - name: Run corpus parity checkpoint unit tests
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-corpus-parity-checkpoint.sh
+
+      - name: Run corpus parity MVAL classifier unit tests
+        working-directory: RealityEngine_CI
+        run: bash scripts/tests/test-corpus-parity-mval-classifier.sh
 
   # ── Phase 4: Dry-run pre-flight validation ──────────────────────────────────
   dry-run-validate:

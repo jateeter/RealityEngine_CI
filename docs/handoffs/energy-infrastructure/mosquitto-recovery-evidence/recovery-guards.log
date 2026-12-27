@@ -1,0 +1,11 @@
+.usage: test-energy-mosquitto-recovery.py [-h] --run-dir RUN_DIR
+                                         --machines MACHINES
+test-energy-mosquitto-recovery.py: error: Fresh nonexistent run directory required
+usage: test-energy-mosquitto-recovery.py [-h] --run-dir RUN_DIR
+                                         --machines MACHINES
+test-energy-mosquitto-recovery.py: error: Existing parent and approved 4 GiB free disk floor required
+...
+----------------------------------------------------------------------
+Ran 4 tests in 0.005s
+
+OK

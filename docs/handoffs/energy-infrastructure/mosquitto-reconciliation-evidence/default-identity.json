@@ -1,0 +1,9 @@
+{
+  "result": "PASS_MOSQUITTO_DEFAULT_NONROOT",
+  "configuredUser": "mosquitto:mosquitto",
+  "effectiveUID": 1883,
+  "effectiveGID": 1883,
+  "effectiveUser": "mosquitto",
+  "otherMosquittoFindingsDisposition": "OPEN_UNCHANGED",
+  "V003Reopened": false
+}

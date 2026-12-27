@@ -1,0 +1,16 @@
+{
+  "instances": [
+    {
+      "id": "energy-cpp",
+      "runtime": "cpp",
+      "re_url": "https://127.0.0.1:63435",
+      "pe_url": "https://127.0.0.1:63436",
+      "rePID": 74261,
+      "pePID": 74262,
+      "reUUID": "6ecc145a-0bd5-4f85-afc3-b66e9fd416d5",
+      "peUUID": "0fc43619-0dfd-4c0f-9b25-9d520ec692d6",
+      "peerSHA256": "c46d19f64f37bf0f54d92012c05c32b4f89a67c3cfd9b1ed1fdaa06504a6f1b4"
+    }
+  ],
+  "scope": "V0.0.4_TEST_ONLY"
+}

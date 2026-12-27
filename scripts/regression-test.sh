@@ -123,6 +123,7 @@ REGISTRY_FILE="/tmp/re-registry/re-registry.json"
 RE_SECRETS_DIR="$(re_secrets_dir)"
 export RE_SECRETS_DIR
 FOLLOWER=""
+FOLLOWER_EXPLICIT=false
 # What startUniverse.sh / stopUniverse.sh may replace although it runs from
 # another checkout: the stacks earlier runs started from their worktrees (#637).
 # Set after argument parsing, once HISTORY_DIR is final.
@@ -223,10 +224,10 @@ Options:
   --follower LIST           Hold each named follower against the voters through
                             the follower lane (scripts/follower-conformance.sh),
                             non-voting, reported in reports/follower-<name>/.
-                            There is no follower runtime today: Rust and Go are
-                            voters since 2026-12-09 (docs/QUORUM_CONTRACT.md),
-                            and Manager's TypeScript PE has its own lane. Naming
-                            rust or go is refused. Default: none.
+                            Rust and Go are voters since 2026-12-09
+                            (docs/QUORUM_CONTRACT.md) and are refused here.
+                            Manager's TypeScript PE is named 'ts' (#842).
+                            Default: ts under --profile local; none otherwise.
   --no-follower             Run without the follower.
   --retain N                Keep latest N local run histories. Default: 20
   --compare RUN_ID          Compare against a previous run id. Default: latest completed run.
@@ -258,9 +259,9 @@ while [ $# -gt 0 ]; do
     --build-only) START=false; LIVE_TESTS=false; RUN_SHAPING+=("$1"); shift ;;
     --engines=*) ENGINES_SPEC="${1#*=}"; shift ;;
     --engines) ENGINES_SPEC="$2"; shift 2 ;;
-    --follower) FOLLOWER="$2"; shift 2 ;;
-    --follower=*) FOLLOWER="${1#*=}"; shift ;;
-    --no-follower) FOLLOWER=""; shift ;;
+    --follower) FOLLOWER="$2"; FOLLOWER_EXPLICIT=true; shift 2 ;;
+    --follower=*) FOLLOWER="${1#*=}"; FOLLOWER_EXPLICIT=true; shift ;;
+    --no-follower) FOLLOWER=""; FOLLOWER_EXPLICIT=true; shift ;;
     --images=*) RELEASE_IMAGES_FILE="${1#*=}"; shift ;;
     --images) RELEASE_IMAGES_FILE="$2"; shift 2 ;;
     --mqtt-broker-url=*) MQTT_BROKER_URL="${1#*=}"; shift ;;
@@ -405,11 +406,16 @@ OPENCLAW_HEALTH_URL="$LANE_SCHEME://localhost:18789"
 # profiles. CONTAINERIZED: the engines, Manager, localAI and OpenClaw come from
 # the release images, not from native builds.
 # A follower is built and measured with the run but never votes (R3,
-# docs/RUST_VALIDATION_WORKFLOW.md). The followers are Rust and Go (owner,
-# 2026-11-22), and the lane that holds them against the voters runs beside
+# docs/QUORUM_CONTRACT.md). Rust and Go are voters (#839). Manager's
+# TypeScript PE is the sole follower; this standalone runtime lane runs beside
 # native engines only. FOLLOWERS is the parsed list; FOLLOWER stays the
 # comma-separated form the provenance gate takes.
 FOLLOWERS=()
+# On --profile local, Manager's TypeScript PE (ts-1) is the required release
+# follower (#842) unless the caller explicitly passed --follower or --no-follower.
+if [ "$FOLLOWER_EXPLICIT" = false ] && [ "$PROFILE" = local ]; then
+  FOLLOWER="ts"
+fi
 if [ -n "$FOLLOWER" ]; then
   if [ "$PROFILE" = local-containerized ]; then
     echo "error: --follower runs beside native engines (--profile local or hosted; this is $PROFILE)" >&2
@@ -418,9 +424,10 @@ if [ -n "$FOLLOWER" ]; then
   IFS=',' read -r -a FOLLOWERS <<< "$FOLLOWER"
 fi
 follower_repo() {  # follower_repo <name>: the repository a follower builds from
-  # None today: the follower lane's runtimes were Rust and Go, voters since
-  # 2026-12-09 (owner, #839). A future follower adds its repository here.
-  return 1
+  case "$1" in
+    ts) echo RealityEngine_Manager ;;
+    *) return 1 ;;
+  esac
 }
 for f in ${FOLLOWERS[@]+"${FOLLOWERS[@]}"}; do
   if is_voting_runtime "$f"; then
@@ -1963,10 +1970,18 @@ run_reset_contract() {
   # --skip-trajectory: run_trajectory_parity above is the trajectory gate, and
   # this stage reuses the same comparison as a module. Running it twice on the
   # same boot measures nothing new and doubles the slowest phase.
+  # The machine registry (#1139) is computed over the corpus the voters booted,
+  # so a machine-count disagreement's failure line carries its count.
+  local registry_corpus=(--registry-corpus "$(active_machines_dir)")
+  if [ -d "$(repo_root localAIStack)/data/machines" ]; then
+    registry_corpus+=(--registry-corpus "$(repo_root localAIStack)/data/machines")
+  fi
   run_cmd "reset-contract" python3 "$ci/scripts/regression-reset-contract.py" \
     --registry "$REGISTRY_FILE" \
     --run-id "$RUN_ID" \
     --skip-trajectory \
+    --machines-repo "$(repo_root RealityEngine_Machines)" \
+    "${registry_corpus[@]}" \
     --out "$RUN_DIR/responses/reset-contract"
 }
 
@@ -2241,14 +2256,20 @@ run_snapshots() {
   # untouched universe.
   # --corpus and --repo are for its Qdrant leg (#900): a fresh RE per runtime
   # on the run's own https Qdrant, when the lane has one; not evaluated otherwise.
+  # The leg boots native REs from the run's worktrees. The containerized lane
+  # builds images, not binaries, so there it gets no --repo and reports the leg
+  # not evaluated (E1 e1go-20261224 failed on a missing
+  # RealityEngine_CPP/bin/reality_engine_server).
+  local repos=()
+  if [ "$CONTAINERIZED" != true ]; then
+    repos=(--repo "cpp=$(repo_root RealityEngine_CPP)" --repo "lsp=$(repo_root RealityEngine_LSP)"
+           --repo "scala=$(repo_root RealityEngine_Scala)" --repo "rust=$(repo_root RealityEngine_Rust)"
+           --repo "go=$(repo_root RealityEngine_GO)")
+  fi
   run_cmd "snapshots" python3 "$ci/scripts/regression-snapshots.py" \
     --registry "$REGISTRY_FILE" \
     --corpus "$(active_machines_dir)" \
-    --repo "cpp=$(repo_root RealityEngine_CPP)" \
-    --repo "lsp=$(repo_root RealityEngine_LSP)" \
-    --repo "scala=$(repo_root RealityEngine_Scala)" \
-    --repo "rust=$(repo_root RealityEngine_Rust)" \
-    --repo "go=$(repo_root RealityEngine_GO)" \
+    "${repos[@]}" \
     --out "$REPORT_DIR/snapshots.json"
 }
 
@@ -2306,6 +2327,16 @@ run_sandbox() {
       log "SKIP sandbox: corpus '$MACHINE_CORPUS'"
       return 0 ;;
   esac
+  # Its replicas are native engines booted from the run's worktrees, which the
+  # containerized lane does not build. There the stage belongs to the release
+  # CLI (realityengine sandbox up, #947); until then it is not run, with that
+  # reason, never a pass.
+  if [ "$CONTAINERIZED" = true ]; then
+    write_skip_report "sandbox-skipped.json" \
+      "the containerized lane builds no native replicas; the sandbox runs through realityengine sandbox up (#947)"
+    log "SKIP sandbox: containerized lane (#947)"
+    return 0
+  fi
   run_cmd "sandbox" python3 "$ci/scripts/regression-sandbox.py" \
     --registry "$REGISTRY_FILE" \
     --corpus "$(active_machines_dir)" \
@@ -2756,11 +2787,15 @@ run_asset_workflow_install() {
   local -a envs=(env ASSETS_COMPOSE_DIR="$install" LIFECYCLE_URL="https://localhost:${lport:-13445}/"
     NODE_EXTRA_CA_CERTS="$RE_HARNESS_TLS_CA")
   if [ "$EXECUTE" = true ]; then
-    [ -f "$install/assets/.secrets/accounts.json" ] && [ -f "$install/state/secrets.json" ] || {
-      log "asset-workflow: the install has no asset storage accounts or lifecycle tokens ($install)"; return 1; }
+    # acs-voter-keys.json: the checks sign each frame's 5-of-5 entry vote with
+    # the keys the install's lifecycle verifies (localAssetStorageStack#76, #1175).
+    [ -f "$install/assets/.secrets/accounts.json" ] && [ -f "$install/state/secrets.json" ] \
+      && [ -f "$install/assets/.secrets/acs-voter-keys.json" ] || {
+      log "asset-workflow: the install has no asset storage accounts, lifecycle tokens or ACS voter keys ($install)"; return 1; }
     home="$(mktemp -d)" || return 1
     if ! (umask 077 && mkdir "$home/localAssetStorageStack" \
         && cp "$install/assets/.secrets/accounts.json" "$home/localAssetStorageStack/accounts.json" \
+        && cp "$install/assets/.secrets/acs-voter-keys.json" "$home/localAssetStorageStack/acs-voter-keys.json" \
         && python3 - "$install/state/secrets.json" "$home/localAssetStorageStack/service.env" <<'PYEOF'
 import json, os, sys
 s = json.load(open(sys.argv[1]))
@@ -2987,8 +3022,16 @@ Path(sys.argv[1]).write_text(json.dumps({"status": "skipped", "reason": "no runn
 PYEOF
     return 0
   fi
-  local acs_args=("--registry" "$REGISTRY_FILE" "--out" "$REPORT_DIR/acs-a2a.json")
-  [ -f "$ci/config/integrations.json" ] && acs_args+=("--integrations-config" "$ci/config/integrations.json")
+  local acs_args=("--registry" "$REGISTRY_FILE" "--out" "$REPORT_DIR/acs-a2a.json") lport
+  if [ "$CONTAINERIZED" = true ]; then
+    # A release install's A2A service is its own langchain-agent (#841). CI's
+    # config/integrations.json is the native lane's and may still name a native
+    # localLangChainStack that is no longer running.
+    lport="$(sed -n 's/^RE_PORT_LANGCHAIN=//p' "$RUN_DIR/install/.env" 2>/dev/null | tail -1)"
+    acs_args+=("--service-url" "https://127.0.0.1:${lport:-8095}")
+  elif [ -f "$ci/config/integrations.json" ]; then
+    acs_args+=("--integrations-config" "$ci/config/integrations.json")
+  fi
   run_cmd "acs-a2a" python3 "$ci/scripts/regression-acs-a2a.py" "${acs_args[@]}"
 }
 

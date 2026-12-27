@@ -15,7 +15,7 @@ as context for a sandboxed replica of an instance, used for experimentation.
            runtime (--runtime); the bundle's controls; the bundle imported read-only under
            klines/<replica uuid>/imported/<source uuid>/
   replay   re-establish near-misses on the replica: restore each K-line's
-           activeBefore for its scope (a narrowed snapshot built from the
+           activeBefore and heldBefore for its scope (a narrowed snapshot built from the
            record), present its ISRE pairs, check the OSREs reproduce, then
            present them again with the failing cell varied. The replica records
            the K-lines that result in its own store, and each experiment is
@@ -104,7 +104,7 @@ def load_registry(source: str) -> dict:
 
 
 # A near-miss bundle is re-kline-bundle/1 or, from the windows (#911), /2.
-KLINE_BUNDLES = ("re-kline-bundle/1", "re-kline-bundle/2", "re-kline-bundle/3")
+KLINE_BUNDLES = ("re-kline-bundle/1", "re-kline-bundle/2", "re-kline-bundle/3", "re-kline-bundle/4")
 
 
 def instance_of(registry: dict, iid: str) -> dict:
@@ -171,7 +171,7 @@ def affected_machines(records: list[dict]) -> list[str]:
     names (#1103)."""
     names: set[str] = set()
     for r in records:
-        if r.get("format") not in ("re-kline/1", "re-kline/2", "re-kline/3"):
+        if r.get("format") not in ("re-kline/1", "re-kline/2", "re-kline/3", "re-kline/4"):
             continue
         names.add(r["focal"]["machine"])
         names.update(r.get("scope") or [])
@@ -501,7 +501,9 @@ def dense(entry: dict) -> list[float]:
 
 
 def restore_body(k: dict, fingerprint: str, machines: int) -> dict:
-    """A narrowed snapshot whose activeAfter is the K-line's activeBefore, for its scope."""
+    """A narrowed snapshot whose activeAfter is the K-line's activeBefore, and whose
+    heldAfter is its heldBefore (re-kline/4, #1134), for its scope. A record from
+    before re-kline/4 carries no heldBefore and restores holding nothing."""
     start = max(0, int(k["open"]["step"]) - 1)
     clock = {"instance": k["open"]["instance"], "lamport": k["open"]["lamport"], "step": start}
     body = {"format": "re-snapshot/1",
@@ -509,7 +511,8 @@ def restore_body(k: dict, fingerprint: str, machines: int) -> dict:
             "controls": {}, "machineControls": {}, "machineOverrides": {},
             "kline": {"scope": sorted(k["scope"], key=lambda n: n.encode()),
                       "span": {"from": start, "to": start}, "clocks": {"from": clock, "to": clock},
-                      "activeBefore": [], "pairs": [], "activeAfter": k["activeBefore"], "sharedCells": []},
+                      "activeBefore": [], "pairs": [], "activeAfter": k["activeBefore"],
+                      "heldAfter": k.get("heldBefore", []), "sharedCells": []},
             "arbitration": None}
     body["digest"] = jcs.snapshot_digest(body)
     return body
@@ -545,13 +548,15 @@ def replay_once(url: str, k: dict, fingerprint: str, machines: int, outputs: lis
         n = step.get("stepNumber", (step.get("step") or {}).get("stepNumber"))
         _, got = http("GET", f"{url}/api/engine/steps/{n}/pair?timeoutMs=5000")
         # A -1 is the don't-care an unlatched cell of a held region commits
-        # (SURFACE_SPEC 1.6.3). Which regions were held when the K-line opened is
-        # not in the K-line, so a restore from it holds none, and those cells are
-        # left out on both sides (RealityEngine_CI#1108).
+        # (SURFACE_SPEC 1.6.3). A re-kline/4 record carries the regions held when
+        # it opened (heldBefore, #1134) and the restore holds them, so its -1
+        # cells must reproduce. A record from before /4 does not: its -1 cells are
+        # left out on both sides (#1108).
+        held_known = "heldBefore" in k
         want = {c["index"]: c["value"] for c in pair["osre"]["nonZero"]
-                if c["index"] not in shared and c["value"] != -1}
+                if c["index"] not in shared and (held_known or c["value"] != -1)}
         mine = {c["index"]: c["value"] for c in got["osre"]["nonZero"]
-                if c["index"] not in shared and c["value"] != -1
+                if c["index"] not in shared and (held_known or c["value"] != -1)
                 and any(o <= c["index"] < o + n_ for o, n_ in outputs)}
         reproduced &= mine == want
     klines: list[dict] = []
@@ -578,7 +583,7 @@ def default_vary(k: dict) -> dict[int, float]:
 
 
 def near_misses(records: list[dict]) -> list[dict]:
-    return [r for r in records if r.get("format") in ("re-kline/1", "re-kline/2", "re-kline/3") and r.get("kind") != "splice" and r.get("outcome") == "abandoned"
+    return [r for r in records if r.get("format") in ("re-kline/1", "re-kline/2", "re-kline/3", "re-kline/4") and r.get("kind") != "splice" and r.get("outcome") == "abandoned"
             and r.get("difference")]
 
 

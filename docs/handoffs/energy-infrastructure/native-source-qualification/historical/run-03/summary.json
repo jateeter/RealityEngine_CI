@@ -1,0 +1,34 @@
+{
+  "milestone": "V0.0.4",
+  "v003Closed": true,
+  "qualified": false,
+  "results": [],
+  "sourceProvenance": {
+    "cpp": {
+      "sourceCommit": "bcd3cd0b196e178bc0769030812ccda214a5301f",
+      "sourceRepo": "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-native-cpp-source",
+      "artifacts": {
+        "bin/perception_engine_server": "f1f4b33a4ed7d027f2abb2e794633d126abfce92b6340e478ac7b7875fa823a0",
+        "bin/reality_engine_server": "8e73eb115ff405bd0e56b1f4e542971d59d383abe159f34462467dad228b25b2"
+      }
+    },
+    "lsp": {
+      "sourceCommit": "9ef4edc575d606706f15ccfdd56dc3baec51327d",
+      "sourceRepo": "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-native-lsp-source",
+      "artifacts": {
+        "bin/reality-engine-lsp": "06f9300791ef5d2c0b7162d22e5263d0b426fa3da1db4b9d924eeeb6a4baa8d1"
+      }
+    },
+    "scala": {
+      "sourceCommit": "8a7a6d8cdc838725cc598a98d2d18a36f68c40b5",
+      "sourceRepo": "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-native-scala-source",
+      "artifacts": {
+        "perception-engine/target/scala-2.13/perception-engine.jar": "f4be1c55096b230563fca382475132139d4e0dffd090dd8a8ac3b156c92c7be2",
+        "target/scala-2.13/reality-engine.jar": "d348d23eb10fd0469a772d8ac1150522ed2f6616fe02928c43a70a7eae4174a8"
+      }
+    }
+  },
+  "domainAdmission": false,
+  "mqttWireQualification": false,
+  "taskChildrenStopped": true
+}

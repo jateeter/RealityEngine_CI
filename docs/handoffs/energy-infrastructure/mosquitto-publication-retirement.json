@@ -1,0 +1,144 @@
+{
+  "kind": "V004_PUBLISHED_MOSQUITTO_AND_SCOPED_RETIREMENT",
+  "binding": {
+    "kind": "QUALIFIED_ENERGY_MOSQUITTO_IMAGE",
+    "status": "QUALIFIED_PUBLISHED",
+    "version": "v0.0.4",
+    "platform": "linux/arm64",
+    "image": "ghcr.io/jateeter/ei-mosquitto@sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f",
+    "imageID": "sha256:6028f095374021c7be69a2c2129789119a9af0341d381d0eb538fcdc2e7a4fcb",
+    "sourceRevision": "efe71b1b787cda158ea643385b7b150a99ec1f0f",
+    "qualificationRun": "https://github.com/jateeter/RealityEngine_CI/actions/runs/51229527780",
+    "scanReportSHA256": "878f31e24bbbc5c2c15a104c1a7205614eca0d405392b9ca0f481261f16c497d",
+    "runtimeChecks": {
+      "mqtt": 30,
+      "chirpstack": 19
+    },
+    "defaultWithoutConfig": "REFUSED"
+  },
+  "publicationRun": "https://github.com/jateeter/RealityEngine_CI/actions/runs/51229527780",
+  "publicationSourceRevision": "efe71b1b787cda158ea643385b7b150a99ec1f0f",
+  "deliveryDisposition": "CLOSED_VERIFIED_PUBLISHED_PULL_RUN",
+  "anonymousRegistryPull": true,
+  "attestations": [
+    "SPDX",
+    "SLSA_V1"
+  ],
+  "prePushQualification": {
+    "kind": "V004_MOSQUITTO_REGISTRY_QUALIFICATION",
+    "image": "sha256:6028f095374021c7be69a2c2129789119a9af0341d381d0eb538fcdc2e7a4fcb",
+    "imageID": "sha256:6028f095374021c7be69a2c2129789119a9af0341d381d0eb538fcdc2e7a4fcb",
+    "defaultWithoutConfig": "REFUSED",
+    "defaultUID": 1883,
+    "defaultGID": 1883,
+    "sourceRevision": "efe71b1b787cda158ea643385b7b150a99ec1f0f",
+    "scanReportSHA256": "405bab56b9e6e95d8dbd0b2762280aa28abbd8d04588424aa3124b7be948f4a6",
+    "packageFindings": 0,
+    "apkInventorySHA256": "57012d881e3271a5ab0f1e4cda0717260145edb616f221d4cc6c16d186eb1926",
+    "runtimeChecks": {
+      "mqtt": 30,
+      "chirpstack": 19
+    },
+    "remainingMosquittoWork": "OPEN",
+    "v003": "CLOSED_UNCHANGED",
+    "productionDeploymentChanged": false
+  },
+  "freshRunnerRegistryQualification": {
+    "kind": "V004_MOSQUITTO_REGISTRY_QUALIFICATION",
+    "image": "ghcr.io/jateeter/ei-mosquitto@sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f",
+    "imageID": "sha256:6028f095374021c7be69a2c2129789119a9af0341d381d0eb538fcdc2e7a4fcb",
+    "defaultWithoutConfig": "REFUSED",
+    "defaultUID": 1883,
+    "defaultGID": 1883,
+    "sourceRevision": "efe71b1b787cda158ea643385b7b150a99ec1f0f",
+    "scanReportSHA256": "878f31e24bbbc5c2c15a104c1a7205614eca0d405392b9ca0f481261f16c497d",
+    "packageFindings": 0,
+    "apkInventorySHA256": "57012d881e3271a5ab0f1e4cda0717260145edb616f221d4cc6c16d186eb1926",
+    "runtimeChecks": {
+      "mqtt": 30,
+      "chirpstack": 19
+    },
+    "remainingMosquittoWork": "OPEN",
+    "v003": "CLOSED_UNCHANGED",
+    "productionDeploymentChanged": false
+  },
+  "sourceRetirement": {
+    "status": "IMPLEMENTED_ON_PR_BRANCH_PENDING_REVIEW",
+    "sourceCommit": "8ea16c9b75e2f4ed9ee34b6091ec7de17986c541",
+    "obsoleteActiveDefaultsBefore": 1,
+    "obsoleteActiveDefaultsAfter": 0,
+    "unreviewedImageReferencesAfter": 0,
+    "configBinding": "config/energy-mosquitto-image.json",
+    "historicalAndPatchedBuildInputs": "PRESERVED"
+  },
+  "runtimeRetirement": {
+    "status": "OPEN_UNVERIFIED",
+    "reason": "Both local Docker context reads timed out; observed host free space fell to 146 MiB. Task-owned local pull was interrupted. No shared service was stopped or reset.",
+    "deploymentChangesPerformed": 0,
+    "imagesDeleted": 0,
+    "hostNativeBrokerProcessesObserved": 0,
+    "commonBrokerListenersObserved": 0,
+    "remoteFleet": "OPEN_UNVERIFIED"
+  },
+  "preservedHistoricalSHA256": {
+    "mosquitto-hosted-scan-findings.json": "bdc01b9750e7e2b41613b0c49c2ce64b0872fc5d5bd9959816d66b2aa4d1fa84",
+    "mosquitto-patched-review.json": "957ee2a9ef8a8f718b71d032e08f42a9bb423a37a213be8d54d85f44b529cfcc",
+    "mosquitto-ds0002-resolution.json": "3fa312ba4d4905e9666e8c5c2329a3c6bce9c8bd5938ef9909425ea926e7d38e",
+    "mosquitto-finding-dispositions.json": "8575fe8075211bcc98b6ec8d56c4f30d928711d647b7bcd485d4195536a018a9",
+    "busybox-active-path-qualification.json": "25d75bc71be4680698e31030a328d2fda092863625b5b03cdd38b5fa87d1794e",
+    "sqlite-active-path-qualification.json": "b31caac39ba019219d89d7bef04d5649b00fac62488ed7a02549b35ca7f780b9"
+  },
+  "evidenceFilesSHA256": {
+    "registry-qualification.json": "ceddee47f8cbce7a2b285454834ec705c78e2108f2e8248a2204e743e8771efc",
+    "build-qualification.json": "60623e0212b3265c3afb37f89293a11efa4e2ebb52a575e63a6b40928bccba78",
+    "registry-scan.json": "878f31e24bbbc5c2c15a104c1a7205614eca0d405392b9ca0f481261f16c497d",
+    "apk-inventory.txt": "57012d881e3271a5ab0f1e4cda0717260145edb616f221d4cc6c16d186eb1926",
+    "registry-index.json": "9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f",
+    "attestation-manifest.json": "35103cf74857e9ffa4289689e46db063bb80c744d70e3ba744da5b0dea3b51d2",
+    "anonymous-verification.json": "7bba32f69e7f99cccce99a3c4743b8099b25bbee9bdde58c35ab367ea4fdb5fe",
+    "retirement-before.json": "fc56d278e3bce0ddcf9b603a4ba4845c977147f8f259e566617f660f02a69c82",
+    "retirement-source-after.json": "4a8a454d1e0b43e3f66091f9cd2267efa5e172649fc89b8e23332172a5db10a3",
+    "local-pull-blocker.json": "5a3aa8e3a5adfb40450e20b85beb072897e83857cefcfad94b53d92563cc41dc"
+  },
+  "remainingOpen": [
+    "Local/remote deployment retirement verification",
+    "Compiled broker and production security qualification",
+    "Broader RealityEngine/BACnet/ChirpStack integration"
+  ],
+  "v003": "CLOSED_UNCHANGED",
+  "milestone": "release-v0.0.4",
+  "domainAdmission": false,
+  "executedSources": {
+    "commit": "efe71b1b787cda158ea643385b7b150a99ec1f0f",
+    "files": {
+      "docker/energy-mosquitto/Dockerfile": {
+        "archive": "executed-docker_energy-mosquitto_Dockerfile.txt",
+        "sha256": "9941caac6b101ba6fe0af3f5e0cc075f4e942ea82c6f52ffa718115047bf3c8f"
+      },
+      "scripts/qualify-mosquitto-candidate.py": {
+        "archive": "executed-scripts_qualify-mosquitto-candidate.py.txt",
+        "sha256": "c9aa94d918a149f9b571d55bfff1ed25a0f8b74597f3c4d9971720bd91599522"
+      },
+      "scripts/test-energy-image-scan.py": {
+        "archive": "executed-scripts_test-energy-image-scan.py.txt",
+        "sha256": "bbb8d3fb9c3eca76e51988aa449492ebce54315cb9b9415c69dda607f9119a7c"
+      },
+      "scripts/test-energy-mqtt-tls.py": {
+        "archive": "executed-scripts_test-energy-mqtt-tls.py.txt",
+        "sha256": "5837fbc40a717ad555911030f27629f023b28f921b05e896e45e44932cff9c4f"
+      },
+      "scripts/test-energy-chirpstack-mqtt.py": {
+        "archive": "executed-scripts_test-energy-chirpstack-mqtt.py.txt",
+        "sha256": "046757bdab3705721ac930b71c79c129a259448a0cc2e3d6a84acd115f06a57b"
+      },
+      ".github/workflows/energy-mosquitto-publish.yml": {
+        "archive": "executed-.github_workflows_energy-mosquitto-publish.yml.txt",
+        "sha256": "590dc26b5aaf0c76d42d96cb246ca1af69126f2b6dd1014c1f8351e749624524"
+      },
+      "docker/ei-energy/promote.py": {
+        "archive": "executed-docker_ei-energy_promote.py.txt",
+        "sha256": "7374dfb111a9423fe0f6768d1c5c278c40cbd7829ea0321b6ac806683fcc0235"
+      }
+    }
+  }
+}

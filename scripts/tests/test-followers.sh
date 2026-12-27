@@ -332,6 +332,11 @@ expect "regression-test.sh refuses --follower rust: it is a voter" 2 "$(plan rus
 grep -q 'is a voter' "$TMP/plan.out" && ok "  and says it is a voter" || bad "  the refusal does not say rust is a voter"
 expect "regression-test.sh refuses --follower go: it is a voter" 2 "$(plan go)"
 expect "regression-test.sh refuses an unknown follower" 2 "$(plan cobol)"
+expect "regression-test.sh accepts --follower ts (Manager TypeScript PE, #842)" 0 "$(plan ts)"
+grep -q 'followers:    ts ' "$TMP/plan.out" && ok "the local plan defaults to follower ts (#842)" || bad "the local plan did not schedule follower ts"
+expect "ts-1 with no universe is unavailable" 3 "$(lane --follower ts --registry "$TMP/none.json")"
+grep -q 'ts-1 unavailable' "$TMP/lane.out" && ok "ts-1's unavailable names ts-1" || bad "ts-1's unavailable does not name ts-1"
+expect "ts-1 on a TLS lane with no universe is unavailable" 3 "$(RE_TLS=on RE_PKI_DIR="$TMP/pki" lane --follower ts --registry "$TMP/none.json")"
 
 # ── the build provenance gate knows Go, opt-in ───────────────────────────────
 if python3 - "$CI_DIR/scripts/verify-build-provenance.py" <<'PROV'

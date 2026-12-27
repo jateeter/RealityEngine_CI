@@ -1,7 +1,5 @@
 #!/usr/bin/env node
 
-process.env.NODE_TLS_REJECT_UNAUTHORIZED = process.env.NODE_TLS_REJECT_UNAUTHORIZED || '0';
-
 // The lane's TLS (#668): with RE_TLS_CERT set, the completion goes to an
 // internal PE over the lane's mTLS, presenting that certificate and trusting the
 // lane CA alone; off the lane it is the global fetch, as before.

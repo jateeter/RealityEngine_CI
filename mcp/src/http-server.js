@@ -24,7 +24,13 @@ if (insecureTlsAllowed()) {
 
 // Active transports keyed by session id.
 const transports = new Map();
-const admissionProxy = createAdmissionProxy();
+let admissionProxy;
+try {
+  admissionProxy = createAdmissionProxy();
+} catch (err) {
+  process.stderr.write(`[realityengine-mcp:http] startup refused (fail-closed): ${err.message}\n`);
+  process.exit(1);
+}
 
 async function readBody(req) {
   const chunks = [];
