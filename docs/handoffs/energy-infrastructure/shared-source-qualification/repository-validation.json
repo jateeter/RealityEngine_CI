@@ -1,0 +1,60 @@
+{
+  "cpp": {
+    "result": "PASS",
+    "gates": [
+      "make all",
+      "make test including scoped regression"
+    ],
+    "log": "energy-shared-cpp-bounds-final.log",
+    "rawLogSHA256": "0ddcb36236b782015181aa60cac5a60e30bb5652fe0873b9eb35aa817f94a236",
+    "rawLogAvailability": "protected local task directory; full raw core logs are not distributed in this public packet"
+  },
+  "lsp": {
+    "result": "PASS_WITH_EXPLICIT_ORACLE_SKIP",
+    "gates": [
+      "saved-image build",
+      "core tests including scoped regression"
+    ],
+    "skipped": "oracle parity: isolated checkout has no oracle set",
+    "log": "energy-shared-lsp-bounds-final.log",
+    "rawLogSHA256": "882a7ae6922a6da4a112e1dd9ba60bc6520fe11c64c8fb22cef3646921eb1054",
+    "rawLogAvailability": "protected local task directory; full raw core logs are not distributed in this public packet"
+  },
+  "scala": {
+    "result": "PASS",
+    "gates": [
+      "RE assembly",
+      "PE assembly",
+      "254 PE tests including scoped regression"
+    ],
+    "log": "energy-shared-scala-bounds-final.log",
+    "rawLogSHA256": "dc597e383cbd300d2662c0dcc2481c0a61edb083bc9875a18fa9d1322ceb9998",
+    "rawLogAvailability": "protected local task directory; full raw core logs are not distributed in this public packet"
+  },
+  "rust": {
+    "result": "PASS",
+    "gates": [
+      "R0",
+      "R1"
+    ],
+    "unitTests": 124,
+    "declaredOraclePasses": 65,
+    "noOracleNotCompared": 30,
+    "unexpectedFailures": 0,
+    "log": "energy-shared-rust-bounds-final.log",
+    "rawLogSHA256": "b9bfcab52904d5a60d6d7eb4cc498928efdeb349b6dcb76aff4837d93b556ae4",
+    "rawLogAvailability": "protected local task directory; full raw core logs are not distributed in this public packet"
+  },
+  "go": {
+    "result": "PASS",
+    "gates": [
+      "gofmt",
+      "go vet ./...",
+      "go test -race ./...",
+      "RE and PE builds"
+    ],
+    "log": "energy-shared-go-bounds-final.log",
+    "rawLogSHA256": "328f3c0e72411f46c6b5f91e6bce9f10fee83d823ef6afa93778320db806bc7c",
+    "rawLogAvailability": "protected local task directory; full raw core logs are not distributed in this public packet"
+  }
+}

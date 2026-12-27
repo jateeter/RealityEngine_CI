@@ -1,0 +1,242 @@
+{
+  "milestone": "V0.0.4",
+  "v003Closed": true,
+  "qualified": false,
+  "results": [
+    {
+      "runtime": "cpp",
+      "case": "NATIVE_TLS13_MTLS_HEALTH",
+      "result": "PASS",
+      "peTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      },
+      "reTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      }
+    },
+    {
+      "runtime": "cpp",
+      "case": "PINNED_PARTICIPANT_IDENTITIES",
+      "result": "PASS"
+    },
+    {
+      "runtime": "cpp",
+      "case": "EXACT_FIXTURE_MACHINE_MEMBERSHIP",
+      "result": "PASS"
+    },
+    {
+      "runtime": "cpp",
+      "case": "SHARED_POLICY_NO_GLOBAL_RESET",
+      "result": "PASS"
+    },
+    {
+      "runtime": "cpp",
+      "case": "NATIVE_EXECUTION",
+      "result": "FAIL",
+      "error": "cannot access free variable 'native' where it is not associated with a value in enclosing scope"
+    },
+    {
+      "runtime": "lsp",
+      "case": "NATIVE_TLS13_MTLS_HEALTH",
+      "result": "PASS",
+      "peTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      },
+      "reTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      }
+    },
+    {
+      "runtime": "lsp",
+      "case": "PINNED_PARTICIPANT_IDENTITIES",
+      "result": "PASS"
+    },
+    {
+      "runtime": "lsp",
+      "case": "EXACT_FIXTURE_MACHINE_MEMBERSHIP",
+      "result": "PASS"
+    },
+    {
+      "runtime": "lsp",
+      "case": "SHARED_POLICY_NO_GLOBAL_RESET",
+      "result": "PASS"
+    },
+    {
+      "runtime": "lsp",
+      "case": "NATIVE_EXECUTION",
+      "result": "FAIL",
+      "error": "cannot access free variable 'native' where it is not associated with a value in enclosing scope"
+    },
+    {
+      "runtime": "scala",
+      "case": "NATIVE_TLS13_MTLS_HEALTH",
+      "result": "PASS",
+      "peTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      },
+      "reTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      }
+    },
+    {
+      "runtime": "scala",
+      "case": "PINNED_PARTICIPANT_IDENTITIES",
+      "result": "PASS"
+    },
+    {
+      "runtime": "scala",
+      "case": "EXACT_FIXTURE_MACHINE_MEMBERSHIP",
+      "result": "PASS"
+    },
+    {
+      "runtime": "scala",
+      "case": "SHARED_POLICY_NO_GLOBAL_RESET",
+      "result": "PASS"
+    },
+    {
+      "runtime": "scala",
+      "case": "NATIVE_EXECUTION",
+      "result": "FAIL",
+      "error": "cannot access free variable 'native' where it is not associated with a value in enclosing scope"
+    },
+    {
+      "runtime": "rust",
+      "case": "NATIVE_TLS13_MTLS_HEALTH",
+      "result": "PASS",
+      "peTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      },
+      "reTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      }
+    },
+    {
+      "runtime": "rust",
+      "case": "PINNED_PARTICIPANT_IDENTITIES",
+      "result": "PASS"
+    },
+    {
+      "runtime": "rust",
+      "case": "EXACT_FIXTURE_MACHINE_MEMBERSHIP",
+      "result": "PASS"
+    },
+    {
+      "runtime": "rust",
+      "case": "SHARED_POLICY_NO_GLOBAL_RESET",
+      "result": "PASS"
+    },
+    {
+      "runtime": "rust",
+      "case": "NATIVE_EXECUTION",
+      "result": "FAIL",
+      "error": "cannot access free variable 'native' where it is not associated with a value in enclosing scope"
+    },
+    {
+      "runtime": "go",
+      "case": "NATIVE_TLS13_MTLS_HEALTH",
+      "result": "PASS",
+      "peTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      },
+      "reTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      }
+    },
+    {
+      "runtime": "go",
+      "case": "PINNED_PARTICIPANT_IDENTITIES",
+      "result": "PASS"
+    },
+    {
+      "runtime": "go",
+      "case": "EXACT_FIXTURE_MACHINE_MEMBERSHIP",
+      "result": "PASS"
+    },
+    {
+      "runtime": "go",
+      "case": "SHARED_POLICY_NO_GLOBAL_RESET",
+      "result": "PASS"
+    },
+    {
+      "runtime": "go",
+      "case": "NATIVE_EXECUTION",
+      "result": "FAIL",
+      "error": "'int' object has no attribute 'cells'"
+    },
+    {
+      "runtime": "go",
+      "case": "ALL_FIVE_VOTERS_EXECUTED",
+      "result": "FAIL"
+    }
+  ],
+  "sourceProvenance": {
+    "cpp": {
+      "sourceCommit": "6e049fd71941147c56074f0a5c33e86a49144fca",
+      "sourceRepo": "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-shared-cpp-source",
+      "artifacts": {
+        "bin/reality_engine_server": "81361e6644967bb465fe8e67ecacf0cbabc530d1ab4c0257ad9e44770ec6cb38",
+        "bin/perception_engine_server": "96613767b9b89cf0d67cdeea7a9c49ef18a397e89f85895f63dbbd6958839b18"
+      }
+    },
+    "lsp": {
+      "sourceCommit": "e750ba241fc9ee3de59f27c5c0ffb0bb1ccebf5d",
+      "sourceRepo": "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-shared-lsp-source",
+      "artifacts": {
+        "bin/reality-engine-lsp": "0539bce2fdd72c41f2f34e49da87d974f1fc21603b79d6c28567dcf424a25287"
+      }
+    },
+    "scala": {
+      "sourceCommit": "731d734a69d4b8fbf429f47e629fb493ac9186db",
+      "sourceRepo": "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-shared-scala-source",
+      "artifacts": {
+        "target/scala-2.13/reality-engine.jar": "1720a565c5a4cdf1d3801a914b6ff4db3e8d0aeedacea38756a4d6395787baa6",
+        "perception-engine/target/scala-2.13/perception-engine.jar": "1b80c9aedb4b1403285b904ad1c502b4ae1a111ad19fef4804051654e7339975"
+      }
+    },
+    "rust": {
+      "sourceCommit": "9ea4b2232e8913f828135e4247369b1d51e0d8f1",
+      "sourceRepo": "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-shared-rust-source",
+      "artifacts": {
+        "target/release/reality-engine": "384954df081e72c40303181fff79de797f10b4f0a5e1492a00cfc074e1e01e08",
+        "target/release/perception-engine": "d1331c51fcf001c050b689734a263edbf48341eb705dfe620dccf4b0b3e62c81"
+      }
+    },
+    "go": {
+      "sourceCommit": "a819df05d4bc6b1970b8f1f4857c4443f9ddf8f1",
+      "sourceRepo": "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-shared-go-source",
+      "artifacts": {
+        "bin/reality-engine": "44a5384ee83f2fff9b7c9d83e37326a721b2b8a6ca8a5aecbfe5585ed50ed8ac",
+        "bin/perception-engine": "fbaf1d33fe0a10937db234725bd25848ff9d4da40d4d965106b28dbdfb85941c"
+      }
+    },
+    "machines": {
+      "sourceCommit": "f001ff0b9a3f327574787b8dc38220fb25f3dd46",
+      "mappingSHA256": "0f90d5e6263be810435cf78ab0cb08a07c468a5dd6134f23aa253e90288f4c91",
+      "files": {
+        "scripts/energy_v004/mqtt_telemetry.py": "412e09ca595d41a133ea7c5f908c173d1ac37f2c9070cbff49d75f4da8824ff0",
+        "scripts/energy_v004/coverage.py": "18c97b11d3944364ad4ef578a60d9b88b84b6a9d33f93cc7d596d3c878a99451"
+      }
+    },
+    "harness": {
+      "scriptSHA256": "339ac827bb4dcbf828365394896b002d3717bfb3370c281f39ad7ce770ab7532",
+      "receiverSHA256": "18da001733eba24c66e6366b87a0b51b8de9f63531955696648d72cb32faae62"
+    },
+    "sharedHarness": {
+      "scriptSHA256": "2d88951189bfcf9399f8b03238d4361941995691ce52db665bdaa42e399b750d",
+      "receiverSHA256": "18da001733eba24c66e6366b87a0b51b8de9f63531955696648d72cb32faae62"
+    }
+  },
+  "domainAdmission": false,
+  "productionOwnershipQualification": false,
+  "taskChildrenStopped": true
+}

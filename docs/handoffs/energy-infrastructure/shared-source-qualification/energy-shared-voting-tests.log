@@ -1,0 +1,9 @@
+voting set
+  ok   voting_set.sh carries voting_set.py's values
+  ok   rust votes
+  ok   go votes
+  ok   ts is not a runtime in the voting set
+  ok   e2e/lib/parity-surface.ts RUNTIMES is the voting set
+error: fsmonitor_ipc__send_query: unspecified error on '/Users/johnt/workspace/GitHub/RealityEngine_CI/.git/worktrees/energy-shared-ci-source/fsmonitor--daemon.ipc'
+  ok   no stage defines its own VOTERS or NATIVE_QUORUM tuple
+all ok

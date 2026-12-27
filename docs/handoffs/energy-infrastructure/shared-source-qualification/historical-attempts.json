@@ -1,0 +1,42 @@
+[
+  {
+    "attempt": 1,
+    "disposition": "Harness local variable shadowed its native helper; semantic checks did not complete.",
+    "executedSourceAvailability": {
+      "scriptSHA256": "archived exact bytes",
+      "receiverSHA256": "digest only; exact raw source snapshot not retained"
+    }
+  },
+  {
+    "attempt": 2,
+    "disposition": "Four voters completed; Scala alias probe did not install an alias because existing creation deduplicates sensorId. Probe corrected, not registration semantics.",
+    "executedSourceAvailability": {
+      "scriptSHA256": "archived exact bytes",
+      "receiverSHA256": "archived exact bytes"
+    }
+  },
+  {
+    "attempt": 3,
+    "disposition": "141 checks passed before final region-bound hardening.",
+    "executedSourceAvailability": {
+      "scriptSHA256": "archived exact bytes",
+      "receiverSHA256": "archived exact bytes"
+    }
+  },
+  {
+    "attempt": 4,
+    "disposition": "141 checks passed on bounds-hardened native commits before exact negative HTTP status/body checks.",
+    "executedSourceAvailability": {
+      "scriptSHA256": "archived exact bytes",
+      "receiverSHA256": "archived exact bytes"
+    }
+  },
+  {
+    "attempt": 5,
+    "disposition": "141 checks and all 25 HTTP 409 probes passed before independent cached-cell readback was added to the receiver.",
+    "executedSourceAvailability": {
+      "scriptSHA256": "archived exact bytes",
+      "receiverSHA256": "archived exact bytes"
+    }
+  }
+]

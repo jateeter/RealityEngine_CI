@@ -1,0 +1,872 @@
+[
+  {
+    "runtime": "cpp",
+    "case": "NATIVE_TLS13_MTLS_HEALTH",
+    "result": "PASS",
+    "peTLS": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384"
+    },
+    "reTLS": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384"
+    }
+  },
+  {
+    "runtime": "cpp",
+    "case": "PINNED_PARTICIPANT_IDENTITIES",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "EXACT_FIXTURE_MACHINE_MEMBERSHIP",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "SHARED_POLICY_NO_GLOBAL_RESET",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "FRESH_OWNED_AND_FOREIGN_COMMITTED",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.125,
+    "outputCell": 1
+  },
+  {
+    "runtime": "cpp",
+    "case": "CURRENT_OSRE_OWNER_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "LIVE_NATIVE_LEASE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "RECEIVER_REOPEN_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "LIVE_RECONCILIATION_NO_FOREIGN_MUTATION",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "SCOPED_RETIREMENT_PRESERVES_FOREIGN_AND_HISTORY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "RETIRED_CELLS_ZERO_IN_COMMITTED_RE",
+    "result": "PASS",
+    "ownedInput": 0,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.25,
+    "outputCell": 0
+  },
+  {
+    "runtime": "cpp",
+    "case": "CACHED_FOREIGN_CELL_AND_CURSOR_CONTINUE",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "OLD_SEQUENCE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "FRESH_OWNED_OBSERVATION_AFTER_RETIREMENT",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.375,
+    "outputCell": 1
+  },
+  {
+    "runtime": "cpp",
+    "case": "AMBIGUOUS_NATIVE_WRITE_PENDING",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "OVERLAPPING_FOREIGN_SOURCE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "SENSOR_ALIAS_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "STALE_COMPARE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "PARTIAL_RETIREMENT_LOST_REPLY_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "QUARANTINE_WITHOUT_SENSOR_REPLAY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "FOREIGN_PRODUCER_ADVANCES_DURING_RECONCILIATION",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "POST_RECOVERY_RE_COMMITTED",
+    "result": "PASS",
+    "ownedInput": 0,
+    "foreignInput": 0.625,
+    "foreignCache": 0.375,
+    "cursorInput": 0.125,
+    "outputCell": 0
+  },
+  {
+    "runtime": "cpp",
+    "case": "PE_RESTART_IDENTITY_PRESERVED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "MISSING_ORIGINAL_SOURCE_HOLD_NO_ADOPTION",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "FOREIGN_OWNER_RECOVERS_INDEPENDENTLY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "OLD_SCOPE_CANNOT_RESET_FOREIGN_RECOVERY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "EXPLICIT_SUCCESSOR_REJECTS_OLD_SCOPE",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "SUCCESSOR_AND_FOREIGN_RE_COMMITTED",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.625,
+    "foreignCache": 0.375,
+    "cursorInput": 0.125,
+    "outputCell": 1
+  },
+  {
+    "runtime": "lsp",
+    "case": "NATIVE_TLS13_MTLS_HEALTH",
+    "result": "PASS",
+    "peTLS": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384"
+    },
+    "reTLS": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384"
+    }
+  },
+  {
+    "runtime": "lsp",
+    "case": "PINNED_PARTICIPANT_IDENTITIES",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "EXACT_FIXTURE_MACHINE_MEMBERSHIP",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "SHARED_POLICY_NO_GLOBAL_RESET",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "FRESH_OWNED_AND_FOREIGN_COMMITTED",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.125,
+    "outputCell": 1
+  },
+  {
+    "runtime": "lsp",
+    "case": "CURRENT_OSRE_OWNER_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "LIVE_NATIVE_LEASE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "RECEIVER_REOPEN_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "LIVE_RECONCILIATION_NO_FOREIGN_MUTATION",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "SCOPED_RETIREMENT_PRESERVES_FOREIGN_AND_HISTORY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "RETIRED_CELLS_ZERO_IN_COMMITTED_RE",
+    "result": "PASS",
+    "ownedInput": 0,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.25,
+    "outputCell": 0
+  },
+  {
+    "runtime": "lsp",
+    "case": "CACHED_FOREIGN_CELL_AND_CURSOR_CONTINUE",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "OLD_SEQUENCE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "FRESH_OWNED_OBSERVATION_AFTER_RETIREMENT",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.375,
+    "outputCell": 1
+  },
+  {
+    "runtime": "lsp",
+    "case": "AMBIGUOUS_NATIVE_WRITE_PENDING",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "OVERLAPPING_FOREIGN_SOURCE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "SENSOR_ALIAS_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "STALE_COMPARE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "PARTIAL_RETIREMENT_LOST_REPLY_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "QUARANTINE_WITHOUT_SENSOR_REPLAY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "FOREIGN_PRODUCER_ADVANCES_DURING_RECONCILIATION",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "POST_RECOVERY_RE_COMMITTED",
+    "result": "PASS",
+    "ownedInput": 0,
+    "foreignInput": 0.625,
+    "foreignCache": 0.375,
+    "cursorInput": 0.125,
+    "outputCell": 0
+  },
+  {
+    "runtime": "lsp",
+    "case": "PE_RESTART_IDENTITY_PRESERVED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "MISSING_ORIGINAL_SOURCE_HOLD_NO_ADOPTION",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "FOREIGN_OWNER_RECOVERS_INDEPENDENTLY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "OLD_SCOPE_CANNOT_RESET_FOREIGN_RECOVERY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "EXPLICIT_SUCCESSOR_REJECTS_OLD_SCOPE",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "SUCCESSOR_AND_FOREIGN_RE_COMMITTED",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.625,
+    "foreignCache": 0.375,
+    "cursorInput": 0.125,
+    "outputCell": 1
+  },
+  {
+    "runtime": "scala",
+    "case": "NATIVE_TLS13_MTLS_HEALTH",
+    "result": "PASS",
+    "peTLS": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384"
+    },
+    "reTLS": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384"
+    }
+  },
+  {
+    "runtime": "scala",
+    "case": "PINNED_PARTICIPANT_IDENTITIES",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "EXACT_FIXTURE_MACHINE_MEMBERSHIP",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "SHARED_POLICY_NO_GLOBAL_RESET",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "FRESH_OWNED_AND_FOREIGN_COMMITTED",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.125,
+    "outputCell": 1
+  },
+  {
+    "runtime": "scala",
+    "case": "CURRENT_OSRE_OWNER_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "LIVE_NATIVE_LEASE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "RECEIVER_REOPEN_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "LIVE_RECONCILIATION_NO_FOREIGN_MUTATION",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "SCOPED_RETIREMENT_PRESERVES_FOREIGN_AND_HISTORY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "RETIRED_CELLS_ZERO_IN_COMMITTED_RE",
+    "result": "PASS",
+    "ownedInput": 0,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.25,
+    "outputCell": 0
+  },
+  {
+    "runtime": "scala",
+    "case": "CACHED_FOREIGN_CELL_AND_CURSOR_CONTINUE",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "OLD_SEQUENCE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "FRESH_OWNED_OBSERVATION_AFTER_RETIREMENT",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.375,
+    "outputCell": 1
+  },
+  {
+    "runtime": "scala",
+    "case": "AMBIGUOUS_NATIVE_WRITE_PENDING",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "OVERLAPPING_FOREIGN_SOURCE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "SENSOR_ALIAS_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "STALE_COMPARE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "PARTIAL_RETIREMENT_LOST_REPLY_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "QUARANTINE_WITHOUT_SENSOR_REPLAY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "FOREIGN_PRODUCER_ADVANCES_DURING_RECONCILIATION",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "POST_RECOVERY_RE_COMMITTED",
+    "result": "PASS",
+    "ownedInput": 0,
+    "foreignInput": 0.625,
+    "foreignCache": 0.375,
+    "cursorInput": 0.125,
+    "outputCell": 0
+  },
+  {
+    "runtime": "scala",
+    "case": "PE_RESTART_IDENTITY_PRESERVED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "MISSING_ORIGINAL_SOURCE_HOLD_NO_ADOPTION",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "FOREIGN_OWNER_RECOVERS_INDEPENDENTLY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "OLD_SCOPE_CANNOT_RESET_FOREIGN_RECOVERY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "EXPLICIT_SUCCESSOR_REJECTS_OLD_SCOPE",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "SUCCESSOR_AND_FOREIGN_RE_COMMITTED",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.625,
+    "foreignCache": 0.375,
+    "cursorInput": 0.125,
+    "outputCell": 1
+  },
+  {
+    "runtime": "rust",
+    "case": "NATIVE_TLS13_MTLS_HEALTH",
+    "result": "PASS",
+    "peTLS": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384"
+    },
+    "reTLS": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384"
+    }
+  },
+  {
+    "runtime": "rust",
+    "case": "PINNED_PARTICIPANT_IDENTITIES",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "EXACT_FIXTURE_MACHINE_MEMBERSHIP",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "SHARED_POLICY_NO_GLOBAL_RESET",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "FRESH_OWNED_AND_FOREIGN_COMMITTED",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.125,
+    "outputCell": 1
+  },
+  {
+    "runtime": "rust",
+    "case": "CURRENT_OSRE_OWNER_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "LIVE_NATIVE_LEASE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "RECEIVER_REOPEN_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "LIVE_RECONCILIATION_NO_FOREIGN_MUTATION",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "SCOPED_RETIREMENT_PRESERVES_FOREIGN_AND_HISTORY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "RETIRED_CELLS_ZERO_IN_COMMITTED_RE",
+    "result": "PASS",
+    "ownedInput": 0,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.25,
+    "outputCell": 0
+  },
+  {
+    "runtime": "rust",
+    "case": "CACHED_FOREIGN_CELL_AND_CURSOR_CONTINUE",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "OLD_SEQUENCE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "FRESH_OWNED_OBSERVATION_AFTER_RETIREMENT",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.375,
+    "outputCell": 1
+  },
+  {
+    "runtime": "rust",
+    "case": "AMBIGUOUS_NATIVE_WRITE_PENDING",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "OVERLAPPING_FOREIGN_SOURCE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "SENSOR_ALIAS_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "STALE_COMPARE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "PARTIAL_RETIREMENT_LOST_REPLY_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "QUARANTINE_WITHOUT_SENSOR_REPLAY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "FOREIGN_PRODUCER_ADVANCES_DURING_RECONCILIATION",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "POST_RECOVERY_RE_COMMITTED",
+    "result": "PASS",
+    "ownedInput": 0,
+    "foreignInput": 0.625,
+    "foreignCache": 0.375,
+    "cursorInput": 0.125,
+    "outputCell": 0
+  },
+  {
+    "runtime": "rust",
+    "case": "PE_RESTART_IDENTITY_PRESERVED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "MISSING_ORIGINAL_SOURCE_HOLD_NO_ADOPTION",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "FOREIGN_OWNER_RECOVERS_INDEPENDENTLY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "OLD_SCOPE_CANNOT_RESET_FOREIGN_RECOVERY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "EXPLICIT_SUCCESSOR_REJECTS_OLD_SCOPE",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "SUCCESSOR_AND_FOREIGN_RE_COMMITTED",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.625,
+    "foreignCache": 0.375,
+    "cursorInput": 0.125,
+    "outputCell": 1
+  },
+  {
+    "runtime": "go",
+    "case": "NATIVE_TLS13_MTLS_HEALTH",
+    "result": "PASS",
+    "peTLS": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384"
+    },
+    "reTLS": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384"
+    }
+  },
+  {
+    "runtime": "go",
+    "case": "PINNED_PARTICIPANT_IDENTITIES",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "EXACT_FIXTURE_MACHINE_MEMBERSHIP",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "SHARED_POLICY_NO_GLOBAL_RESET",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "FRESH_OWNED_AND_FOREIGN_COMMITTED",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.125,
+    "outputCell": 1
+  },
+  {
+    "runtime": "go",
+    "case": "CURRENT_OSRE_OWNER_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "LIVE_NATIVE_LEASE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "RECEIVER_REOPEN_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "LIVE_RECONCILIATION_NO_FOREIGN_MUTATION",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "SCOPED_RETIREMENT_PRESERVES_FOREIGN_AND_HISTORY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "RETIRED_CELLS_ZERO_IN_COMMITTED_RE",
+    "result": "PASS",
+    "ownedInput": 0,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.25,
+    "outputCell": 0
+  },
+  {
+    "runtime": "go",
+    "case": "CACHED_FOREIGN_CELL_AND_CURSOR_CONTINUE",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "OLD_SEQUENCE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "FRESH_OWNED_OBSERVATION_AFTER_RETIREMENT",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.375,
+    "outputCell": 1
+  },
+  {
+    "runtime": "go",
+    "case": "AMBIGUOUS_NATIVE_WRITE_PENDING",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "OVERLAPPING_FOREIGN_SOURCE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "SENSOR_ALIAS_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "STALE_COMPARE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "PARTIAL_RETIREMENT_LOST_REPLY_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "QUARANTINE_WITHOUT_SENSOR_REPLAY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "FOREIGN_PRODUCER_ADVANCES_DURING_RECONCILIATION",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "POST_RECOVERY_RE_COMMITTED",
+    "result": "PASS",
+    "ownedInput": 0,
+    "foreignInput": 0.625,
+    "foreignCache": 0.375,
+    "cursorInput": 0.125,
+    "outputCell": 0
+  },
+  {
+    "runtime": "go",
+    "case": "PE_RESTART_IDENTITY_PRESERVED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "MISSING_ORIGINAL_SOURCE_HOLD_NO_ADOPTION",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "FOREIGN_OWNER_RECOVERS_INDEPENDENTLY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "OLD_SCOPE_CANNOT_RESET_FOREIGN_RECOVERY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "EXPLICIT_SUCCESSOR_REJECTS_OLD_SCOPE",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "SUCCESSOR_AND_FOREIGN_RE_COMMITTED",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.625,
+    "foreignCache": 0.375,
+    "cursorInput": 0.125,
+    "outputCell": 1
+  },
+  {
+    "runtime": "go",
+    "case": "ALL_FIVE_VOTERS_EXECUTED",
+    "result": "PASS"
+  }
+]

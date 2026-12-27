@@ -1,0 +1,37 @@
+[
+  {
+    "path": "/api/sources/probe.osre",
+    "status": 409,
+    "body": {
+      "error": "Source reconciliation precondition failed"
+    }
+  },
+  {
+    "path": "/api/sources/synthetic.bacnet.allassets.pcc.net_import_kw",
+    "status": 409,
+    "body": {
+      "error": "Source reconciliation precondition failed"
+    }
+  },
+  {
+    "path": "/api/sources/synthetic.bacnet.allassets.pcc.net_import_kw",
+    "status": 409,
+    "body": {
+      "error": "Source reconciliation precondition failed"
+    }
+  },
+  {
+    "path": "/api/sources/synthetic.bacnet.allassets.pcc.net_import_kw",
+    "status": 409,
+    "body": {
+      "error": "Source reconciliation precondition failed"
+    }
+  },
+  {
+    "path": "/api/sources/synthetic.bacnet.allassets.pcc.net_import_kw",
+    "status": 409,
+    "body": {
+      "error": "Source reconciliation precondition failed"
+    }
+  }
+]

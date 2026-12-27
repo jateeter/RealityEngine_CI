@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-shared-ci-source/scripts/test-energy-shared-source.py", line 290, in run
+    try:self.pair(runtime)
+        ~~~~~~~~~^^^^^^^^^
+  File "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-shared-ci-source/scripts/test-energy-shared-source.py", line 194, in pair
+    push('FRESH_OWNED_AND_FOREIGN_COMMITTED',.5,.75)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-shared-ci-source/scripts/test-energy-shared-source.py", line 165, in push
+    vector=native.cells(pair['isre']);out=native.cells(pair['osre'])
+           ^^^^^^^^^^^^
+AttributeError: 'int' object has no attribute 'cells'
