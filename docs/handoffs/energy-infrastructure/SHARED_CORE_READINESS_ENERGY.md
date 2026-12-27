@@ -62,7 +62,7 @@ and compares its corpus identity; it is not all-asset operational qualification.
 
 ## Validation and next evidence
 
-Local checks cover real isolated Loki HTTPS/process behavior; eight readiness
+Local checks cover real isolated Loki HTTPS/process behavior; nine readiness
 regressions including bad/untrusted/unavailable application evidence; nine
 execution/topology regressions including missing required titles; actual
 29-file materialization; the 25 parity tests; three shared-seed tests; and
@@ -73,3 +73,16 @@ is required after these changes; no merge is part of this repair.
 
 Other excluded AI/full-corpus cases remain separately disclosed. Historical
 findings and all prior evidence are retained; current work stays V0.0.4.
+
+### First successor attempt retained
+
+[Run 52187376551](https://github.com/jateeter/RealityEngine_CI/actions/runs/52187376551)
+at `21bea88c1d5b59e4a64162088c7f06f61566e445` stopped before shared-core
+startup: the transport gate counted three plaintext literals in a new mocked
+readiness test. That attempt did not qualify live readiness or energy coverage.
+The corrected positive fixtures use HTTPS and reserved `.invalid` hosts; the
+one intentional rejected HTTP case uses the checker's existing documented
+negative-test marker. A regression asserts the whole test file adds no insecure
+occurrences. The transport checker, baseline and accepted deficiencies are
+unchanged. The failed run/log remains historical evidence; a fresh exact-head
+run is required.

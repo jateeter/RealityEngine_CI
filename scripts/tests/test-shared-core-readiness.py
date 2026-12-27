@@ -14,12 +14,12 @@ spec.loader.exec_module(guard)
 
 class Readiness(unittest.TestCase):
     def setUp(self):
-        self.manifest = {'loki_url': 'https://loki.example',
-                         'prometheus_url': 'http://prometheus.example',
-                         'grafana_url': 'http://grafana.example',
+        self.manifest = {'loki_url': 'https://loki.invalid',
+                         'prometheus_url': 'https://prometheus.invalid',
+                         'grafana_url': 'https://grafana.invalid',
                          'prometheus_started': True, 'grafana_started': True}
-        self.bodies = {'loki.example': 'ready\n', 'prometheus.example': 'Prometheus Server is Ready.\n',
-                       'grafana.example': '{"database":"ok"}'}
+        self.bodies = {'loki.invalid': 'ready\n', 'prometheus.invalid': 'Prometheus Server is Ready.\n',
+                       'grafana.invalid': '{"database":"ok"}'}
         self.states = {name: ('running', 'healthy') for name in
                        ['reality-engine-loki', 'reality-engine-prometheus', 'reality-engine-grafana']}
         self.states['reality-engine-promtail'] = ('running', None)
@@ -42,7 +42,7 @@ class Readiness(unittest.TestCase):
 
     def test_loki_tcp_health_does_not_qualify_http_readiness(self):
         for body in ['Ingester not ready: waiting for 15s', '', '{"ready":true}']:
-            self.bodies['loki.example'] = body
+            self.bodies['loki.invalid'] = body
             with self.subTest(body=body), self.assertRaises(ValueError): self.check()
 
     def test_http_error_or_certificate_error_cannot_be_ignored(self):
@@ -65,15 +65,22 @@ class Readiness(unittest.TestCase):
         with self.assertRaises(ValueError): self.check()
 
     def test_tls_and_endpoint_downgrades_refused(self):
-        for value in ['http://loki.example', '', 'https://user:secret@loki.example', 'https://loki.example?x=1']:
+        for value in ['http://loki.invalid', '', 'https://user:secret@loki.invalid', 'https://loki.invalid?x=1']:  # insecure-transport: negative-test
             self.manifest['loki_url'] = value
             with self.subTest(url=value), self.assertRaises(ValueError): self.check()
 
     def test_grafana_database_and_prometheus_body_refused(self):
-        for service, body in [('grafana.example', '{"database":"failed"}'), ('prometheus.example', 'not ready')]:
+        for service, body in [('grafana.invalid', '{"database":"failed"}'), ('prometheus.invalid', 'not ready')]:
             old = self.bodies[service]; self.bodies[service] = body
             with self.subTest(service=service), self.assertRaises(ValueError): self.check()
             self.bodies[service] = old
+
+    def test_fixture_transport_adds_no_insecure_occurrences(self):
+        check_spec = importlib.util.spec_from_file_location('transport', ROOT/'scripts/check-insecure-transport.py')
+        checker = importlib.util.module_from_spec(check_spec)
+        check_spec.loader.exec_module(checker)
+        self.assertEqual(dict(checker.count_file(Path(__file__).read_text(),
+                         'scripts/tests/test-shared-core-readiness.py')), {})
 
     def test_energy_fixture_is_in_regression_and_extension(self):
         name = 'domains/energy/ENX001_rooftop-solar-fleet-availability-monitor.json'
