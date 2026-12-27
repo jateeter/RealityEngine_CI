@@ -1,0 +1,1371 @@
+{
+  "receipt": {
+    "kind": "SYNTHETIC_MQTT_RECEIVER_RECONCILIATION",
+    "reconciliationId": "f736a670efa6434d8f6e9588525d81b4",
+    "bindingSHA256": "ab07ab99cb42c7e8b6dabde178f9cdb6466f59cc684fb0bec443c53165695e63",
+    "quarantinedIntents": 1,
+    "quarantinedIntentIds": [
+      "ed3e9de5810a8e220916ae92f16e5738bea7a86841c924d62c4577669b15303b"
+    ],
+    "sourceReadbackSHA256": "47c7c12755871d05daeddced2dea601ceb05910a2ba7db0a016e55f8d6cf7e2a",
+    "ownedSourcesInactive": true,
+    "sensorWritesReplayed": 0,
+    "actuationAuthorized": false,
+    "domainAdmission": false,
+    "nativeLeaseDrainVerified": true,
+    "producerQuiescedRequired": true,
+    "clockBasis": "BOUNDED_SAME_HOST_PE_WALL_CLOCK",
+    "nativeLeaseProof": {
+      "wallClockMs": 1798380849238,
+      "clockUncertaintyMs": 100,
+      "strictlyExpiredAtLowerClockBound": true,
+      "scope": "SOURCE_REGION",
+      "foreignSourceCount": 3
+    },
+    "nativeResetProof": null,
+    "ownedPECompositionReset": false,
+    "resetScope": "SOURCE_REGION",
+    "sharedPEScopedRetirement": true,
+    "cacheFenceVerified": true,
+    "globalResetIssued": false,
+    "rePushIssued": false,
+    "scopedRetirementAckSHA256": "e8ceb3713cb2ddae3f2efeaa987d069a098d5e4ca1351209278821eff513b728",
+    "scopedReadback": {
+      "stateReadbackSHA256": "aa513c8c6d6f792b956d62a394ed69b52b7a7b7042bc2196c60a059ca537f0a6",
+      "ownedCellsZero": true,
+      "ownedSourcesInactive": true,
+      "sameSnapshotSourcesAndCells": true,
+      "nativeLeaseProof": {
+        "wallClockMs": 1798380849244,
+        "clockUncertaintyMs": 100,
+        "strictlyExpiredAtLowerClockBound": true,
+        "scope": "SOURCE_REGION",
+        "foreignSourceCount": 3
+      }
+    }
+  },
+  "inspection": {
+    "phase": "READY",
+    "cursors": {
+      "synthetic.bacnet.allassets.pcc.net_import_kw": {
+        "sequence": 4,
+        "stamp": 1798380843401
+      }
+    },
+    "intents": [
+      {
+        "id": "b2bd4be1bf991635563860a12a0c258e8b83518eec222047d5b5ad3dd24d92c2",
+        "status": "COMMITTED",
+        "receipt": {
+          "actuationAuthorized": false,
+          "bindingSHA256": "ab07ab99cb42c7e8b6dabde178f9cdb6466f59cc684fb0bec443c53165695e63",
+          "domainAdmission": false,
+          "intentId": "b2bd4be1bf991635563860a12a0c258e8b83518eec222047d5b5ad3dd24d92c2",
+          "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+          "normalizedValue": "0.5",
+          "payloadSHA256": "3299b844fc4eafdf35782a181f2a3e7711b689f182ce1a0e18c446276e13520e",
+          "sequence": 1,
+          "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw"
+        }
+      },
+      {
+        "id": "1762acf6409dde23c13eb680087444fba6cc2f4ad31931ca4ad0deee4631de49",
+        "status": "COMMITTED",
+        "receipt": {
+          "actuationAuthorized": false,
+          "bindingSHA256": "ab07ab99cb42c7e8b6dabde178f9cdb6466f59cc684fb0bec443c53165695e63",
+          "domainAdmission": false,
+          "intentId": "1762acf6409dde23c13eb680087444fba6cc2f4ad31931ca4ad0deee4631de49",
+          "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+          "normalizedValue": "0.5",
+          "payloadSHA256": "9b224fc8c84b6c0e58137faad7d9d7055cb4af5135104967a4cc319c9442db05",
+          "sequence": 2,
+          "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw"
+        }
+      },
+      {
+        "id": "936263db22a4e50c64c579c88e63e11bff75cd317917d6605c547ce8e64ea478",
+        "status": "COMMITTED",
+        "receipt": {
+          "actuationAuthorized": false,
+          "bindingSHA256": "ab07ab99cb42c7e8b6dabde178f9cdb6466f59cc684fb0bec443c53165695e63",
+          "domainAdmission": false,
+          "intentId": "936263db22a4e50c64c579c88e63e11bff75cd317917d6605c547ce8e64ea478",
+          "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+          "normalizedValue": "0.5",
+          "payloadSHA256": "88f6e159992272f645bb6d513854d219e79f67fed6119da68a5ec6877427590b",
+          "sequence": 3,
+          "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw"
+        }
+      },
+      {
+        "id": "ed3e9de5810a8e220916ae92f16e5738bea7a86841c924d62c4577669b15303b",
+        "status": "QUARANTINED",
+        "receipt": null
+      }
+    ],
+    "reconciliations": [
+      {
+        "actuationAuthorized": false,
+        "bindingSHA256": "ab07ab99cb42c7e8b6dabde178f9cdb6466f59cc684fb0bec443c53165695e63",
+        "cacheFenceVerified": true,
+        "clockBasis": "BOUNDED_SAME_HOST_PE_WALL_CLOCK",
+        "domainAdmission": false,
+        "globalResetIssued": false,
+        "kind": "SYNTHETIC_MQTT_RECEIVER_RECONCILIATION",
+        "nativeLeaseDrainVerified": true,
+        "nativeLeaseProof": {
+          "clockUncertaintyMs": 100,
+          "foreignSourceCount": 3,
+          "scope": "SOURCE_REGION",
+          "strictlyExpiredAtLowerClockBound": true,
+          "wallClockMs": 1798380831645
+        },
+        "nativeResetProof": null,
+        "ownedPECompositionReset": false,
+        "ownedSourcesInactive": true,
+        "producerQuiescedRequired": true,
+        "quarantinedIntentIds": [],
+        "quarantinedIntents": 0,
+        "rePushIssued": false,
+        "reconciliationId": "6e8ef2f292fd4e67b56f7cf3f8ce33f0",
+        "resetScope": "SOURCE_REGION",
+        "scopedReadback": {
+          "nativeLeaseProof": {
+            "clockUncertaintyMs": 100,
+            "foreignSourceCount": 3,
+            "scope": "SOURCE_REGION",
+            "strictlyExpiredAtLowerClockBound": true,
+            "wallClockMs": 1798380831650
+          },
+          "ownedCellsZero": true,
+          "ownedSourcesInactive": true,
+          "sameSnapshotSourcesAndCells": true,
+          "stateReadbackSHA256": "4b0607561f520d529f61428a25a5d662de05334dc5cde87cae990e1728efbf30"
+        },
+        "scopedRetirementAckSHA256": "f9a63def04daad9c809d60492161bd7387a11f212f8d59b5ca16f367d6b98852",
+        "sensorWritesReplayed": 0,
+        "sharedPEScopedRetirement": true,
+        "sourceReadbackSHA256": "79ebe57d006f7ab339af703e165875523154763141df7af58363cc9b1126b5de"
+      },
+      {
+        "actuationAuthorized": false,
+        "bindingSHA256": "ab07ab99cb42c7e8b6dabde178f9cdb6466f59cc684fb0bec443c53165695e63",
+        "cacheFenceVerified": true,
+        "clockBasis": "BOUNDED_SAME_HOST_PE_WALL_CLOCK",
+        "domainAdmission": false,
+        "globalResetIssued": false,
+        "kind": "SYNTHETIC_MQTT_RECEIVER_RECONCILIATION",
+        "nativeLeaseDrainVerified": true,
+        "nativeLeaseProof": {
+          "clockUncertaintyMs": 100,
+          "foreignSourceCount": 3,
+          "scope": "SOURCE_REGION",
+          "strictlyExpiredAtLowerClockBound": true,
+          "wallClockMs": 1798380837414
+        },
+        "nativeResetProof": null,
+        "ownedPECompositionReset": false,
+        "ownedSourcesInactive": true,
+        "producerQuiescedRequired": true,
+        "quarantinedIntentIds": [],
+        "quarantinedIntents": 0,
+        "rePushIssued": false,
+        "reconciliationId": "b116f959af3249baa9d0662bc84c9d7b",
+        "resetScope": "SOURCE_REGION",
+        "scopedReadback": {
+          "nativeLeaseProof": {
+            "clockUncertaintyMs": 100,
+            "foreignSourceCount": 3,
+            "scope": "SOURCE_REGION",
+            "strictlyExpiredAtLowerClockBound": true,
+            "wallClockMs": 1798380837419
+          },
+          "ownedCellsZero": true,
+          "ownedSourcesInactive": true,
+          "sameSnapshotSourcesAndCells": true,
+          "stateReadbackSHA256": "d00ea829b8e542fad97029fe276f310210581bc53b2b9c1d965ba9098d8e635f"
+        },
+        "scopedRetirementAckSHA256": "5ac7e9bb9cb39d10dd52332f12b92487d6c5f9a76ee6edb94931143e7bcaf3e2",
+        "sensorWritesReplayed": 0,
+        "sharedPEScopedRetirement": true,
+        "sourceReadbackSHA256": "e17075dc95046e702794b871eba6cd2e54ee2757557558b0f2cbe05fc80e8dc7"
+      },
+      {
+        "actuationAuthorized": false,
+        "bindingSHA256": "ab07ab99cb42c7e8b6dabde178f9cdb6466f59cc684fb0bec443c53165695e63",
+        "cacheFenceVerified": true,
+        "clockBasis": "BOUNDED_SAME_HOST_PE_WALL_CLOCK",
+        "domainAdmission": false,
+        "globalResetIssued": false,
+        "kind": "SYNTHETIC_MQTT_RECEIVER_RECONCILIATION",
+        "nativeLeaseDrainVerified": true,
+        "nativeLeaseProof": {
+          "clockUncertaintyMs": 100,
+          "foreignSourceCount": 3,
+          "scope": "SOURCE_REGION",
+          "strictlyExpiredAtLowerClockBound": true,
+          "wallClockMs": 1798380843293
+        },
+        "nativeResetProof": null,
+        "ownedPECompositionReset": false,
+        "ownedSourcesInactive": true,
+        "producerQuiescedRequired": true,
+        "quarantinedIntentIds": [],
+        "quarantinedIntents": 0,
+        "rePushIssued": false,
+        "reconciliationId": "d4f697ab2087423bbd003fdf8c5da70e",
+        "resetScope": "SOURCE_REGION",
+        "scopedReadback": {
+          "nativeLeaseProof": {
+            "clockUncertaintyMs": 100,
+            "foreignSourceCount": 3,
+            "scope": "SOURCE_REGION",
+            "strictlyExpiredAtLowerClockBound": true,
+            "wallClockMs": 1798380843299
+          },
+          "ownedCellsZero": true,
+          "ownedSourcesInactive": true,
+          "sameSnapshotSourcesAndCells": true,
+          "stateReadbackSHA256": "dd288bf01afbd2ee2ed8cf78f37a5a6e1ef6905a4b8e3d9b5d4e57220e1237b1"
+        },
+        "scopedRetirementAckSHA256": "8333b512f9570398b80d1e80bf84ea21f8c8d22a92903abccd3dddf16b1ac600",
+        "sensorWritesReplayed": 0,
+        "sharedPEScopedRetirement": true,
+        "sourceReadbackSHA256": "834cec80de57a64f40f0f63e4d87e96a927561891f2fe956bdd2c4e033a2355a"
+      },
+      {
+        "actuationAuthorized": false,
+        "bindingSHA256": "ab07ab99cb42c7e8b6dabde178f9cdb6466f59cc684fb0bec443c53165695e63",
+        "cacheFenceVerified": true,
+        "clockBasis": "BOUNDED_SAME_HOST_PE_WALL_CLOCK",
+        "domainAdmission": false,
+        "globalResetIssued": false,
+        "kind": "SYNTHETIC_MQTT_RECEIVER_RECONCILIATION",
+        "nativeLeaseDrainVerified": true,
+        "nativeLeaseProof": {
+          "clockUncertaintyMs": 100,
+          "foreignSourceCount": 3,
+          "scope": "SOURCE_REGION",
+          "strictlyExpiredAtLowerClockBound": true,
+          "wallClockMs": 1798380849238
+        },
+        "nativeResetProof": null,
+        "ownedPECompositionReset": false,
+        "ownedSourcesInactive": true,
+        "producerQuiescedRequired": true,
+        "quarantinedIntentIds": [
+          "ed3e9de5810a8e220916ae92f16e5738bea7a86841c924d62c4577669b15303b"
+        ],
+        "quarantinedIntents": 1,
+        "rePushIssued": false,
+        "reconciliationId": "f736a670efa6434d8f6e9588525d81b4",
+        "resetScope": "SOURCE_REGION",
+        "scopedReadback": {
+          "nativeLeaseProof": {
+            "clockUncertaintyMs": 100,
+            "foreignSourceCount": 3,
+            "scope": "SOURCE_REGION",
+            "strictlyExpiredAtLowerClockBound": true,
+            "wallClockMs": 1798380849244
+          },
+          "ownedCellsZero": true,
+          "ownedSourcesInactive": true,
+          "sameSnapshotSourcesAndCells": true,
+          "stateReadbackSHA256": "aa513c8c6d6f792b956d62a394ed69b52b7a7b7042bc2196c60a059ca537f0a6"
+        },
+        "scopedRetirementAckSHA256": "e8ceb3713cb2ddae3f2efeaa987d069a098d5e4ca1351209278821eff513b728",
+        "sensorWritesReplayed": 0,
+        "sharedPEScopedRetirement": true,
+        "sourceReadbackSHA256": "47c7c12755871d05daeddced2dea601ceb05910a2ba7db0a016e55f8d6cf7e2a"
+      }
+    ]
+  },
+  "state": {
+    "assembledVector": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.625,
+      0.125,
+      0,
+      0,
+      0,
+      0.375,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    "auto": {
+      "intervalMs": 1000,
+      "running": false
+    },
+    "globalStep": 3,
+    "lastPush": {
+      "activeRegions": [
+        {
+          "length": 1,
+          "machineId": "machine-ei-native-ttl-fixture",
+          "offset": 0,
+          "type": "input"
+        },
+        {
+          "length": 1,
+          "machineId": "machine-ei-native-ttl-fixture",
+          "offset": 63,
+          "type": "output"
+        }
+      ],
+      "clock": {
+        "commit": 3,
+        "instance": "2a95e09a-6ca2-4d63-ab79-5056360edfc6",
+        "lamport": 962,
+        "step": 2
+      },
+      "corpus": {
+        "algorithm": "sha256/resident-declared-v1",
+        "fingerprint": "718bb2c6c33eab8d4cb90a3dd16219a53307a63b1a8f08a98915576c61afee03"
+      },
+      "eventBus": [],
+      "klines": null,
+      "machineResults": {
+        "machine-ei-native-ttl-fixture": {
+          "inputEvent": [
+            0.5
+          ],
+          "inputRegion": {
+            "length": 1,
+            "offset": 0
+          },
+          "machineId": "machine-ei-native-ttl-fixture",
+          "machineName": "EI Native TTL Fixture",
+          "mergedOutputVector": [
+            1
+          ],
+          "outputMergeTransformation": "or",
+          "outputRegion": {
+            "length": 1,
+            "offset": 63
+          },
+          "outputVector": [
+            1
+          ],
+          "transitionResult": {
+            "arbiterMetadata": {
+              "rule": "passthrough",
+              "sequencesWithOutput": 1,
+              "shouldOutput": true,
+              "totalInputs": 2
+            },
+            "inputEvent": [
+              0.5
+            ],
+            "machineOutput": {
+              "assertedOutputs": [
+                {
+                  "outputVectorId": "output-live",
+                  "provenance": [
+                    "event-live"
+                  ],
+                  "vector": [
+                    1
+                  ]
+                }
+              ],
+              "id": "machine-output-01a2b7d9-f178-7000-b6ef-e6cb5a7e23af",
+              "metadata": {
+                "arbiter": true,
+                "combinedFrom": 1,
+                "sources": [
+                  "output-live"
+                ]
+              },
+              "provenance": [
+                "event-live"
+              ],
+              "timestamp": 1798380843384,
+              "vector": [
+                1
+              ]
+            },
+            "mergedOutput": [
+              1
+            ],
+            "sequenceResults": {
+              "case-live": {
+                "activatedEvents": [],
+                "assertedOutputs": [
+                  {
+                    "id": "output-live",
+                    "metadata": {},
+                    "provenance": [
+                      "event-live"
+                    ],
+                    "timestamp": 1798380829764,
+                    "vector": [
+                      1
+                    ]
+                  }
+                ],
+                "matchedEvents": [
+                  "event-live"
+                ]
+              },
+              "case-stale": {
+                "activatedEvents": [],
+                "assertedOutputs": [],
+                "matchedEvents": []
+              }
+            },
+            "timestamp": 1798380843384
+          }
+        }
+      },
+      "mergeBatch": [
+        {
+          "klines": [],
+          "machineId": "machine-ei-native-ttl-fixture",
+          "machineName": "EI Native TTL Fixture",
+          "outputMergeTransformation": "or",
+          "provenance": [
+            "event-live"
+          ],
+          "region": {
+            "length": 1,
+            "offset": 63
+          },
+          "sequenceIds": [
+            "case-live"
+          ],
+          "values": [
+            1
+          ]
+        }
+      ],
+      "perceptualSpace": [
+        0.5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.75,
+        0.375,
+        0,
+        0,
+        0,
+        0.375,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "perceptualSpaceIsDebugProjection": true,
+      "redeployed": [],
+      "stepNumber": 2,
+      "timestamp": 1798380843384
+    },
+    "matchAlgorithm": "gte",
+    "perceptionDimension": 64,
+    "sources": [
+      {
+        "active": false,
+        "id": "foreign.cached",
+        "lastUpdated": 1798380830597,
+        "lastValue": [
+          0.375
+        ],
+        "name": "foreign.cached:one",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 55
+        },
+        "sensorId": "foreign.cached",
+        "ttlMs": 600000,
+        "type": "sensor"
+      },
+      {
+        "active": true,
+        "id": "foreign.cursor",
+        "inputs": [
+          [
+            0.125
+          ],
+          [
+            0.25
+          ],
+          [
+            0.375
+          ]
+        ],
+        "loop": true,
+        "machineId": "",
+        "machineName": "",
+        "metadata": {},
+        "name": "foreign.cursor:one",
+        "region": {
+          "length": 1,
+          "offset": 51
+        },
+        "sequence": {},
+        "sequenceName": "",
+        "type": "test"
+      },
+      {
+        "active": true,
+        "id": "foreign.live",
+        "lastUpdated": 1798380849246,
+        "lastValue": [
+          0.625
+        ],
+        "name": "foreign.live:one",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 50
+        },
+        "sensorId": "foreign.live",
+        "ttlMs": 600000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.battery.active_power_kw",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.battery.active_power_kw",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 19
+        },
+        "sensorId": "synthetic.bacnet.allassets.battery.active_power_kw",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.battery.loss_kw",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.battery.loss_kw",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 22
+        },
+        "sensorId": "synthetic.bacnet.allassets.battery.loss_kw",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.battery.soc_fraction",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.battery.soc_fraction",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 21
+        },
+        "sensorId": "synthetic.bacnet.allassets.battery.soc_fraction",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.battery.stored_kwh",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.battery.stored_kwh",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 20
+        },
+        "sensorId": "synthetic.bacnet.allassets.battery.stored_kwh",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.breaker.closed",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.breaker.closed",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 44
+        },
+        "sensorId": "synthetic.bacnet.allassets.breaker.closed",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.clock.logical_time_s",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.clock.logical_time_s",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 48
+        },
+        "sensorId": "synthetic.bacnet.allassets.clock.logical_time_s",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.controller.dispatch_sequence",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.controller.dispatch_sequence",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 46
+        },
+        "sensorId": "synthetic.bacnet.allassets.controller.dispatch_sequence",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.controller.schedule_fraction",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.controller.schedule_fraction",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 47
+        },
+        "sensorId": "synthetic.bacnet.allassets.controller.schedule_fraction",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.critical.active_power_kw",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.critical.active_power_kw",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 7
+        },
+        "sensorId": "synthetic.bacnet.allassets.critical.active_power_kw",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.critical.loss_kw",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.critical.loss_kw",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 8
+        },
+        "sensorId": "synthetic.bacnet.allassets.critical.loss_kw",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.ev.active_power_kw",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.ev.active_power_kw",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 23
+        },
+        "sensorId": "synthetic.bacnet.allassets.ev.active_power_kw",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.ev.connected",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.ev.connected",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 24
+        },
+        "sensorId": "synthetic.bacnet.allassets.ev.connected",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.ev.soc_fraction",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.ev.soc_fraction",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 26
+        },
+        "sensorId": "synthetic.bacnet.allassets.ev.soc_fraction",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.ev.stored_kwh",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.ev.stored_kwh",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 25
+        },
+        "sensorId": "synthetic.bacnet.allassets.ev.stored_kwh",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.evse.active_power_kw",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.evse.active_power_kw",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 27
+        },
+        "sensorId": "synthetic.bacnet.allassets.evse.active_power_kw",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.evse.loss_kw",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.evse.loss_kw",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 28
+        },
+        "sensorId": "synthetic.bacnet.allassets.evse.loss_kw",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.flexible.active_power_kw",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.flexible.active_power_kw",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 9
+        },
+        "sensorId": "synthetic.bacnet.allassets.flexible.active_power_kw",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.flexible.loss_kw",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.flexible.loss_kw",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 10
+        },
+        "sensorId": "synthetic.bacnet.allassets.flexible.loss_kw",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.hvac.active_power_kw",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.hvac.active_power_kw",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 29
+        },
+        "sensorId": "synthetic.bacnet.allassets.hvac.active_power_kw",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.hvac.ambient_exchange_kw",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.hvac.ambient_exchange_kw",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 33
+        },
+        "sensorId": "synthetic.bacnet.allassets.hvac.ambient_exchange_kw",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.hvac.loss_kw",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.hvac.loss_kw",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 34
+        },
+        "sensorId": "synthetic.bacnet.allassets.hvac.loss_kw",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.hvac.temperature_degC",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.hvac.temperature_degC",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 30
+        },
+        "sensorId": "synthetic.bacnet.allassets.hvac.temperature_degC",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.hvac.thermal_loss_kw",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.hvac.thermal_loss_kw",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 32
+        },
+        "sensorId": "synthetic.bacnet.allassets.hvac.thermal_loss_kw",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.hvac.thermal_power_kw",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.hvac.thermal_power_kw",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 31
+        },
+        "sensorId": "synthetic.bacnet.allassets.hvac.thermal_power_kw",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.inverter.active_power_kw",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.inverter.active_power_kw",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 16
+        },
+        "sensorId": "synthetic.bacnet.allassets.inverter.active_power_kw",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.inverter.enabled",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.inverter.enabled",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 17
+        },
+        "sensorId": "synthetic.bacnet.allassets.inverter.enabled",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.inverter.loss_kw",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.inverter.loss_kw",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 18
+        },
+        "sensorId": "synthetic.bacnet.allassets.inverter.loss_kw",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.meter.export_kwh",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.meter.export_kwh",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 6
+        },
+        "sensorId": "synthetic.bacnet.allassets.meter.export_kwh",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.meter.import_kwh",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.meter.import_kwh",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 5
+        },
+        "sensorId": "synthetic.bacnet.allassets.meter.import_kwh",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.meter.net_import_kw",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.meter.net_import_kw",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 4
+        },
+        "sensorId": "synthetic.bacnet.allassets.meter.net_import_kw",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.pcc.export_kwh",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.pcc.export_kwh",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 2
+        },
+        "sensorId": "synthetic.bacnet.allassets.pcc.export_kwh",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.pcc.import_kwh",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.pcc.import_kwh",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 1
+        },
+        "sensorId": "synthetic.bacnet.allassets.pcc.import_kwh",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.pcc.net_import_kw",
+        "lastUpdated": 1798380843413,
+        "lastValue": [
+          0.5
+        ],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.pcc.net_import_kw",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 0
+        },
+        "sensorId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.pcc.unserved_kw",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.pcc.unserved_kw",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 3
+        },
+        "sensorId": "synthetic.bacnet.allassets.pcc.unserved_kw",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.protection.tripped",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.protection.tripped",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 45
+        },
+        "sensorId": "synthetic.bacnet.allassets.protection.tripped",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.pv.active_power_kw",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.pv.active_power_kw",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 11
+        },
+        "sensorId": "synthetic.bacnet.allassets.pv.active_power_kw",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.pv.available_power_kw",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.pv.available_power_kw",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 14
+        },
+        "sensorId": "synthetic.bacnet.allassets.pv.available_power_kw",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.pv.curtailed_kw",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.pv.curtailed_kw",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 15
+        },
+        "sensorId": "synthetic.bacnet.allassets.pv.curtailed_kw",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.pv.limit_fraction",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.pv.limit_fraction",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 12
+        },
+        "sensorId": "synthetic.bacnet.allassets.pv.limit_fraction",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.pv.loss_kw",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.pv.loss_kw",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 13
+        },
+        "sensorId": "synthetic.bacnet.allassets.pv.loss_kw",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.thermal.active_power_kw",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.thermal.active_power_kw",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 35
+        },
+        "sensorId": "synthetic.bacnet.allassets.thermal.active_power_kw",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.thermal.ambient_exchange_kw",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.thermal.ambient_exchange_kw",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 40
+        },
+        "sensorId": "synthetic.bacnet.allassets.thermal.ambient_exchange_kw",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.thermal.loss_kw",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.thermal.loss_kw",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 41
+        },
+        "sensorId": "synthetic.bacnet.allassets.thermal.loss_kw",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.thermal.soc_fraction",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.thermal.soc_fraction",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 37
+        },
+        "sensorId": "synthetic.bacnet.allassets.thermal.soc_fraction",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.thermal.stored_kwh",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.thermal.stored_kwh",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 36
+        },
+        "sensorId": "synthetic.bacnet.allassets.thermal.stored_kwh",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.thermal.thermal_loss_kw",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.thermal.thermal_loss_kw",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 39
+        },
+        "sensorId": "synthetic.bacnet.allassets.thermal.thermal_loss_kw",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.thermal.thermal_power_kw",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.thermal.thermal_power_kw",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 38
+        },
+        "sensorId": "synthetic.bacnet.allassets.thermal.thermal_power_kw",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.transformer.loss_kw",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.transformer.loss_kw",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 43
+        },
+        "sensorId": "synthetic.bacnet.allassets.transformer.loss_kw",
+        "ttlMs": 5000,
+        "type": "sensor"
+      },
+      {
+        "active": false,
+        "id": "synthetic.bacnet.allassets.transformer.net_import_kw",
+        "lastUpdated": null,
+        "lastValue": [],
+        "name": "mqtt:shared-energy:enrollment:8d99acd02c7148a994df269fcd2818aa:synthetic.bacnet.allassets.transformer.net_import_kw",
+        "origin": "mqtt",
+        "region": {
+          "length": 1,
+          "offset": 42
+        },
+        "sensorId": "synthetic.bacnet.allassets.transformer.net_import_kw",
+        "ttlMs": 5000,
+        "type": "sensor"
+      }
+    ]
+  }
+}

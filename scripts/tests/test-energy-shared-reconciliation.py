@@ -134,6 +134,12 @@ class Shared(unittest.TestCase):
                 self.assertEqual(self.receiver.inspect()['phase'],'HOLD')
                 self.assertEqual(self.receiver.inspect()['reconciliations'],[])
 
+    def test_empty_foreign_interval_does_not_block_receiver(self):
+        self.pe.rows['foreign']['region']={'offset':0,'length':0}
+        receipt=self.reconcile()
+        self.assertTrue(self.receiver.ready)
+        self.assertTrue(receipt['scopedReadback']['sameSnapshotSourcesAndCells'])
+
     def test_live_sample_refuses_native_retirement(self):
         ident=next(i for i in self.pe.rows if i!='foreign')
         self.pe.rows[ident].update(lastUpdated=16000,lastValue=[.5],active=True)

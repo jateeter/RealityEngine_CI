@@ -1,0 +1,262 @@
+[
+  {
+    "ok": true,
+    "value": 0.125,
+    "values": {
+      "cpp": 0.125,
+      "go": 0.125,
+      "lsp": 0.125,
+      "rust": 0.125,
+      "scala": 0.125
+    },
+    "registry": null,
+    "failure": null
+  },
+  {
+    "ok": true,
+    "value": 0.375,
+    "values": {
+      "cpp": 0.375,
+      "go": 0.375,
+      "lsp": 0.375,
+      "rust": 0.375,
+      "scala": 0.375
+    },
+    "registry": null,
+    "failure": null
+  },
+  {
+    "ok": true,
+    "value": 0.75,
+    "values": {
+      "cpp": 0.75,
+      "go": 0.75,
+      "lsp": 0.75,
+      "rust": 0.75,
+      "scala": 0.75
+    },
+    "registry": null,
+    "failure": null
+  },
+  {
+    "ok": true,
+    "value": 1,
+    "values": {
+      "cpp": 1,
+      "go": 1,
+      "lsp": 1,
+      "rust": 1,
+      "scala": 1
+    },
+    "registry": null,
+    "failure": null
+  },
+  {
+    "ok": true,
+    "value": 0.5,
+    "values": {
+      "cpp": 0.5,
+      "go": 0.5,
+      "lsp": 0.5,
+      "rust": 0.5,
+      "scala": 0.5
+    },
+    "registry": null,
+    "failure": null
+  },
+  {
+    "ok": true,
+    "value": 0.375,
+    "values": {
+      "cpp": 0.375,
+      "go": 0.375,
+      "lsp": 0.375,
+      "rust": 0.375,
+      "scala": 0.375
+    },
+    "registry": null,
+    "failure": null
+  },
+  {
+    "ok": true,
+    "value": 0.375,
+    "values": {
+      "cpp": 0.375,
+      "go": 0.375,
+      "lsp": 0.375,
+      "rust": 0.375,
+      "scala": 0.375
+    },
+    "registry": null,
+    "failure": null
+  },
+  {
+    "ok": true,
+    "value": 0.75,
+    "values": {
+      "cpp": 0.75,
+      "go": 0.75,
+      "lsp": 0.75,
+      "rust": 0.75,
+      "scala": 0.75
+    },
+    "registry": null,
+    "failure": null
+  },
+  {
+    "ok": true,
+    "value": 1,
+    "values": {
+      "cpp": 1,
+      "go": 1,
+      "lsp": 1,
+      "rust": 1,
+      "scala": 1
+    },
+    "registry": null,
+    "failure": null
+  },
+  {
+    "ok": true,
+    "value": 0.5,
+    "values": {
+      "cpp": 0.5,
+      "go": 0.5,
+      "lsp": 0.5,
+      "rust": 0.5,
+      "scala": 0.5
+    },
+    "registry": null,
+    "failure": null
+  },
+  {
+    "ok": true,
+    "value": 0.125,
+    "values": {
+      "cpp": 0.125,
+      "go": 0.125,
+      "lsp": 0.125,
+      "rust": 0.125,
+      "scala": 0.125
+    },
+    "registry": null,
+    "failure": null
+  },
+  {
+    "ok": true,
+    "value": 0.375,
+    "values": {
+      "cpp": 0.375,
+      "go": 0.375,
+      "lsp": 0.375,
+      "rust": 0.375,
+      "scala": 0.375
+    },
+    "registry": null,
+    "failure": null
+  },
+  {
+    "ok": true,
+    "value": 0.625,
+    "values": {
+      "cpp": 0.625,
+      "go": 0.625,
+      "lsp": 0.625,
+      "rust": 0.625,
+      "scala": 0.625
+    },
+    "registry": null,
+    "failure": null
+  },
+  {
+    "ok": true,
+    "value": 0,
+    "values": {
+      "cpp": 0,
+      "go": 0,
+      "lsp": 0,
+      "rust": 0,
+      "scala": 0
+    },
+    "registry": null,
+    "failure": null
+  },
+  {
+    "ok": true,
+    "value": 0,
+    "values": {
+      "cpp": 0,
+      "go": 0,
+      "lsp": 0,
+      "rust": 0,
+      "scala": 0
+    },
+    "registry": null,
+    "failure": null
+  },
+  {
+    "ok": true,
+    "value": 0.25,
+    "values": {
+      "cpp": 0.25,
+      "go": 0.25,
+      "lsp": 0.25,
+      "rust": 0.25,
+      "scala": 0.25
+    },
+    "registry": null,
+    "failure": null
+  },
+  {
+    "ok": true,
+    "value": 0.375,
+    "values": {
+      "cpp": 0.375,
+      "go": 0.375,
+      "lsp": 0.375,
+      "rust": 0.375,
+      "scala": 0.375
+    },
+    "registry": null,
+    "failure": null
+  },
+  {
+    "ok": true,
+    "value": 0.75,
+    "values": {
+      "cpp": 0.75,
+      "go": 0.75,
+      "lsp": 0.75,
+      "rust": 0.75,
+      "scala": 0.75
+    },
+    "registry": null,
+    "failure": null
+  },
+  {
+    "ok": true,
+    "value": 0,
+    "values": {
+      "cpp": 0,
+      "go": 0,
+      "lsp": 0,
+      "rust": 0,
+      "scala": 0
+    },
+    "registry": null,
+    "failure": null
+  },
+  {
+    "ok": true,
+    "value": 0,
+    "values": {
+      "cpp": 0,
+      "go": 0,
+      "lsp": 0,
+      "rust": 0,
+      "scala": 0
+    },
+    "registry": null,
+    "failure": null
+  }
+]

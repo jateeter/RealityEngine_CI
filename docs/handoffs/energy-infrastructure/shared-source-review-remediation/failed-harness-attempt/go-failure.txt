@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-shared-ci-source/scripts/test-energy-shared-source.py", line 398, in run
+    start=len(self.children)
+        ^^^^^^^^^^^^^^^^^^
+  File "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-shared-ci-source/scripts/test-energy-shared-source.py", line 362, in pair
+    blocked=refused(lambda:reconcile(receiver))
+               ^^^^^^^^^^^^^^^^^^
+  File "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-shared-ci-source/scripts/lib/energy_mqtt_receiver.py", line 394, in inspect
+    self.check(db)
+    ~~~~~~~~~~^^^^
+  File "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-shared-ci-source/scripts/lib/energy_mqtt_receiver.py", line 122, in check
+    raise ValueError('Pinned Source transport changed')
+ValueError: Pinned Source transport changed

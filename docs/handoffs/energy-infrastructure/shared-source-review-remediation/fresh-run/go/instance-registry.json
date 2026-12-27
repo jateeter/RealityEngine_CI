@@ -1,0 +1,16 @@
+{
+  "instances": [
+    {
+      "id": "energy-go",
+      "runtime": "go",
+      "re_url": "https://127.0.0.1:62921",
+      "pe_url": "https://127.0.0.1:62922",
+      "rePID": 74834,
+      "pePID": 74835,
+      "reUUID": "df15fa30-d3b8-4f93-932b-e93eeebe6bf8",
+      "peUUID": "b9d5ab06-3cf5-456e-83b0-eeb9fb4ee71a",
+      "peerSHA256": "44dfe3d01201c01237e0017717a701bd42ed98673d03155383ff5abda57bf033"
+    }
+  ],
+  "scope": "V0.0.4_TEST_ONLY"
+}
