@@ -19,7 +19,7 @@
 #
 #   bash install.sh [--engines SPEC] [--dir DIR] [--check]
 #     --engines SPEC  engine instances, default cpp:1,lsp:1,scala:1,rust:1,go:1
-#                     (rust and go: followers)
+#                     (5-of-5 voting quorum)
 #     --dir DIR       install directory, default ~/.realityengine
 #     --check         report what would be done, change nothing
 #
@@ -32,11 +32,11 @@ set -euo pipefail
 # (RELEASE.md §2). Each value is the certified one: the installer at the commit
 # the images were built from, and the images file committed under
 # release/candidates/, both checked by sha256 before they are used.
-RELEASE_TAG="release-v0.0.2"
-INSTALLER_COMMIT="a3acd7e075a9cf4bacd984591073e060101e98e8"
-INSTALLER_SHA256="e0963eace3e9c710e366a0a90d80de6676f10da805b963af92b0f5f17108ddb4"
-IMAGES_COMMIT="025d9c862b94d5bd96c9370c00c51aeb1ee86dc4"
-IMAGES_SHA256="11623b7ecee1f6c262d4c6ed08d521285d2a13a739712d9116ed1171d7840712"
+RELEASE_TAG="release-v0.0.3"
+INSTALLER_COMMIT="b0a18d8d59439008a16c247ba9a4da5200f7dd36"
+INSTALLER_SHA256="3cf18e48f0c6320bacc6b794cac1efaf7b0a21085c04585c518e36a554b376ca"
+IMAGES_COMMIT="28118238956ab78de36942f5d5a1314201bd1591"
+IMAGES_SHA256="02f8b9248da387a5d6aecda5b06acf2f5bf3d4ea8da0fbd507d6032d5daafb0a"
 
 # Host requirements (release/host-requirements.json for this release).
 NODE_VERSION="26.15.0"
