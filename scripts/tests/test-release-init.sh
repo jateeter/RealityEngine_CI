@@ -524,7 +524,7 @@ for name, svc in sorted(c["services"].items()):
     res.append(mounted and policy and uuid in keys and svc["environment"]["RE_ACS_POLICY_PATH"] == "/etc/re-acs/acs-mcp-policy.json")
 print(len(res), all(res), len(keys), len(set(keys.values())))' "$ACSI")"
 assert_eq "$ENGVOTE" "5 True 5 5" "each of the five REs mounts its own ACS key and the policy, and the map holds five distinct keys"
-assert_eq "$(stat -f %Lp "$ACSI/state/acs-keys/instance-keys.json" 2>/dev/null || stat -c %a "$ACSI/state/acs-keys/instance-keys.json")" 600 "the key map is the owner's alone"
+assert_eq "$(stat -c %a "$ACSI/state/acs-keys/instance-keys.json" 2>/dev/null || stat -f %Lp "$ACSI/state/acs-keys/instance-keys.json")" 600 "the key map is the owner's alone"
 assert_eq "$(python3 -c 'import sys, yaml
 svc = yaml.safe_load(open(sys.argv[1]))["services"]["visualizer-backend"]
 print(svc["environment"].get("RE_ACS_INSTANCE_KEYS_FILE"), "./state/acs-keys/instance-keys.json:/run/re-acs/instance-keys.json:ro" in svc["volumes"])' "$ACSI/compose.yml")" \
