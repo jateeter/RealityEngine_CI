@@ -1230,7 +1230,7 @@ def run_checks(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
                                 "message": f"Anchor '#{frag}' not found in {target_repo}/{target_rel}.",
                             }
                             (historical_notes if is_hist_doc else findings).append(rec)
-                elif target_repo.endswith("/wiki") and (target_rel + ".md") in tprov["files"]:
+                elif (target_repo.endswith("/wiki") or target_repo.endswith("-wiki") or target_repo == "wiki") and (target_rel + ".md") in tprov["files"]:
                     # GitHub Wiki extensionless page link (e.g. [Home](Home) -> Home.md)
                     wiki_file = target_rel + ".md"
                     if frag:
@@ -1369,6 +1369,31 @@ def run_checks(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
             else:
                 findings.append(rf)
 
+    # 4. Apply explicit waiver policy if provided (--waivers PATH)
+    waived: list[dict[str, Any]] = []
+    if args.waivers:
+        raw_waivers = json.loads(pathlib.Path(args.waivers).read_text(encoding="utf-8"))
+        waiver_entries = raw_waivers.get("waivers", raw_waivers) if isinstance(raw_waivers, dict) else raw_waivers
+        kept: list[dict[str, Any]] = []
+        for f in findings:
+            matched_waiver = None
+            for w in waiver_entries:
+                if w.get("category") and w["category"] != f.get("category"):
+                    continue
+                if w.get("repo") and w["repo"] != f.get("repo"):
+                    continue
+                if w.get("path") and w["path"] != f.get("path"):
+                    continue
+                if w.get("rule") and w["rule"] != f.get("rule"):
+                    continue
+                matched_waiver = w
+                break
+            if matched_waiver is not None:
+                waived.append({**f, "waiverReason": matched_waiver.get("reason", ""), "waiverIssue": matched_waiver.get("issue", "")})
+            else:
+                kept.append(f)
+        findings = kept
+
     by_category: dict[str, int] = {}
     for f in findings:
         by_category[f["category"]] = by_category.get(f["category"], 0) + 1
@@ -1376,10 +1401,12 @@ def run_checks(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
     result = {
         "stats": stats,
         "findingCount": len(findings),
+        "waivedCount": len(waived),
         "byCategory": by_category,
         "unavailableCount": len(unavailable),
         "historicalCount": len(historical_notes),
         "findings": findings,
+        "waived": waived,
         "unavailable": unavailable,
         "historical": historical_notes,
     }
@@ -1466,6 +1493,7 @@ def main() -> int:
     p_chk.add_argument("--check-root-map", action="store_true", help="Check workspace root CLAUDE.md for staleness (#611).")
     p_chk.add_argument("--root-map", default=None, help="Explicit path to workspace root CLAUDE.md.")
     p_chk.add_argument("--expected-repos", default=None, help="Comma-separated repo names expected in root map.")
+    p_chk.add_argument("--waivers", default=None, help="JSON waiver file of explicitly accepted/deferred findings.")
     p_chk.add_argument("--report-only", action="store_true", help="Always exit 0 while reporting full findings.")
 
     args = parser.parse_args()
@@ -1487,7 +1515,8 @@ def main() -> int:
             lines = [
                 f"doc-audit: scanned={data['stats']['filesScanned']} links={data['stats']['linksChecked']} "
                 f"pointers={data['stats']['pointersChecked']} findings={data['findingCount']} "
-                f"unavailable={data['unavailableCount']} historical={data['historicalCount']}"
+                f"waived={data.get('waivedCount', 0)} unavailable={data['unavailableCount']} "
+                f"historical={data['historicalCount']}"
             ]
             for f in data["findings"]:
                 lines.append(f"FAIL [{f['category']}] {f['repo']}/{f['path']}:{f.get('line', 0)} — {f['message']}")

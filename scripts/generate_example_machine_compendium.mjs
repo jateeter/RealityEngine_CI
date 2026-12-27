@@ -9,10 +9,15 @@ const root = new URL('../', import.meta.url);
 // which has not existed for some time, so the generator threw ENOENT and the
 // two pages it produces could not be regenerated at all. They were last built
 // on 13 Jun and had no way back (RealityEngine_CI#183).
-const machinesDir = new URL('../../RealityEngine_Machines/machines/', import.meta.url);
+const machinesDir = process.env.RE_MACHINES_DIR
+  ? new URL(`file://${process.env.RE_MACHINES_DIR.replace(/\/?$/, '/')}`)
+  : new URL('../../RealityEngine_Machines/machines/', import.meta.url);
+const wikiDir = process.env.RE_WIKI_DIR
+  ? new URL(`file://${process.env.RE_WIKI_DIR.replace(/\/?$/, '/')}`)
+  : new URL('../wiki/', import.meta.url);
 const docsPath = new URL('../docs/EXAMPLE_DOMAIN_COMPENDIUM.md', import.meta.url);
-const wikiCompendiumPath = new URL('../wiki/Example-Machine-Compendium.md', import.meta.url);
-const wikiInterconnectionPath = new URL('../wiki/Machine-Interconnection-Index.md', import.meta.url);
+const wikiCompendiumPath = new URL('Example-Machine-Compendium.md', wikiDir);
+const wikiInterconnectionPath = new URL('Machine-Interconnection-Index.md', wikiDir);
 
 function esc(value) {
   return String(value ?? '')
@@ -46,7 +51,7 @@ function machineCode(file) {
 }
 
 function relMachinePath(file) {
-  return `RealityEngine_Machines/machines/${file}`;
+  return `https://github.com/jateeter/RealityEngine_Machines/blob/main/machines/${file}`;
 }
 
 // Recursive: the corpus lives in domains/<name>/ with nothing at the root, so a
@@ -265,7 +270,7 @@ function domainSections() {
       `Machine count: ${domainMachines.length}\n\n` +
       `Vector block: [${block.start}:${block.end}] (${block.length} domain-local positions)\n\n` +
       (domainBridgeRanges[domain].length ? `Bridge positions: ${domainBridgeRanges[domain].join(', ')}\n\n` : '') +
-      `Search terms: ${esc(topTerms.join(', '))}\n\n` +
+      `Search terms: ${esc(topTerms.join(', ')) || '(none)'}\n\n` +
       '| Workstream / Domain Label | Machines |\n| --- | ---: |\n' +
       [...workstreams.entries()].sort((a, b) => a[0].localeCompare(b[0]))
         .map(([name, count]) => `| ${esc(name)} | ${count} |`).join('\n') +

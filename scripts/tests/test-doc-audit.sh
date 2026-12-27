@@ -194,5 +194,26 @@ run_expect "current workspace CLAUDE.md passes (#611)" 0 "findings=0" \
   check --working-tree --repos RealityEngine_CI --check-root-map \
   --root-map "$work/ws/CLAUDE-fresh.md" --expected-repos RealityEngine_CI,RealityEngine_GO
 
+# 10. Explicit waiver policy (DOC-07): waived finding passes, unwaived finding still fails
+cat > "$work/missing/waivers.json" <<'JSON'
+{
+  "waivers": [
+    {
+      "category": "missing-link",
+      "repo": "missing",
+      "path": "README.md",
+      "reason": "fixture waiver",
+      "issue": "#1081"
+    }
+  ]
+}
+JSON
+run_expect "explicit waiver suppresses only matching finding (DOC-07)" 0 "waived=1" \
+  python3 "$TOOL" check --single-repo "$work/missing" --waivers "$work/missing/waivers.json"
+
+echo "Also broken: [Other](docs/other-missing.md)" > "$work/missing/OTHER.md"
+run_expect "unwaived finding in another file still fails with waivers active (DOC-07)" 1 "[missing-link]" \
+  python3 "$TOOL" check --single-repo "$work/missing" --waivers "$work/missing/waivers.json"
+
 [ "$fails" -eq 0 ] && { echo "all ok"; exit 0; }
 echo "$fails failure(s)"; exit 1

@@ -1,0 +1,58 @@
+{
+  "policy": "Explicit, reasoned waivers for scripts/doc-audit.py (DOC-07, #1081). Never hide new broken links or active contract drift; every entry must name a concrete issue and reason.",
+  "waivers": [
+    {
+      "category": "scope-conflict",
+      "repo": "RealityEngine_CI",
+      "path": "docs/MVP_ROADMAP.md",
+      "rule": "stale-three-engine-quorum",
+      "reason": "Historical v0.0.1/v0.0.2 milestone record (three-engine baseline prior to #839); preserved intact per DOCUMENTATION_SWEEP_PLAN.md.",
+      "issue": "RealityEngine_CI#1081"
+    },
+    {
+      "category": "scope-conflict",
+      "repo": "RealityEngine_CI",
+      "path": "docs/RUST_RUNTIME_EVALUATION.md",
+      "rule": "stale-three-engine-quorum",
+      "reason": "Historical 2026-10-30 evaluation record (#606) prior to Rust/Go voter promotion (#839); preserved intact.",
+      "issue": "RealityEngine_CI#1081"
+    },
+    {
+      "category": "scope-conflict",
+      "repo": "RealityEngine_CI",
+      "path": "docs/ReleaseRoadmap.md",
+      "rule": "stale-three-engine-quorum",
+      "reason": "Dated historical release task log (D7 live suites, V3 completed items); preserved intact.",
+      "issue": "RealityEngine_CI#1081"
+    },
+    {
+      "category": "scope-conflict",
+      "repo": "RealityEngine_CI",
+      "path": "docs/OWASP_ACS_ROADMAP.md",
+      "rule": "stale-three-engine-quorum",
+      "reason": "Historical ACP v0.1.0 milestone section preserved for traceability alongside K1-K14 A2A work.",
+      "issue": "RealityEngine_CI#1081"
+    },
+    {
+      "category": "missing-link",
+      "repo": "RealityEngine_CI",
+      "path": "docs/handoffs/energy-infrastructure/GOVERNED_AUDIT_RECONCILIATION_QUALIFICATION.md",
+      "reason": "DOC-F011: v0.0.4 energy-infrastructure handoff doc; deferred to coordinate with active energy-infrastructure workstream.",
+      "issue": "RealityEngine_CI#1081"
+    },
+    {
+      "category": "missing-link",
+      "repo": "RealityEngine_CI",
+      "path": "docs/handoffs/energy-infrastructure/NATIVE_OPERATIONAL_PUBLICATION_QUALIFICATION.md",
+      "reason": "DOC-F011: v0.0.4 energy-infrastructure handoff doc; deferred to coordinate with active energy-infrastructure workstream.",
+      "issue": "RealityEngine_CI#1081"
+    },
+    {
+      "category": "missing-link",
+      "repo": "RealityEngine_CI",
+      "path": "docs/handoffs/energy-infrastructure/OPERATIONAL_RECONCILIATION_QUALIFICATION.md",
+      "reason": "DOC-F011: v0.0.4 energy-infrastructure handoff doc; deferred to coordinate with active energy-infrastructure workstream.",
+      "issue": "RealityEngine_CI#1081"
+    }
+  ]
+}
