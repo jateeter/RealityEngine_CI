@@ -493,6 +493,7 @@ jobs:
         run: |
           bash scripts/tests/test-workflow-topology.sh
           python3 scripts/tests/test-parity-execution.py
+          python3 scripts/tests/test-shared-core-seed.py
 
       - name: Run release-manifest unit tests
         working-directory: RealityEngine_CI

@@ -1,3 +1,5 @@
+Current V0.0.4 follow-up: [shared-core parity diagnosis and repair](SHARED_CORE_PARITY_DIAGNOSIS.md).
+
 V0.0.4 shared-core follow-up: [all-voter startup and blocking parity execution](SHARED_CORE_FIVE_VOTERS.md). [Remaining Mosquitto work](MOSQUITTO_REMAINING_V004.md) separates bounded completed evidence from open production/integration scope. Historical packets remain unchanged; V0.0.3 remains closed.
 
 Latest V0.0.4 shared-PE validation: [C++ Makefile conflict resolution and fresh five-voter run](shared-source-cpp-main-merge/README.md). Both shared-Source and upstream ACS tests pass; the new candidate repeats 166 checks, 25 unanimous measures and 55 refusal probes. Non-author review remains PENDING; V0.0.3 remains CLOSED and remaining Mosquitto work stays OPEN. This supersedes older shared-PE status entries below; their evidence remains historical and unchanged.

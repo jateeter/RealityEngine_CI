@@ -13,6 +13,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 
 import {
   compareSurface,
@@ -284,4 +285,40 @@ test('#610: health endpoints compare status while ignoring per-call timestamp an
     });
     assert.ok(split, `${sig}: differing status must still fail`);
   }
+});
+
+// Exact response bodies from the failed all-voter run, preserved with hashes.
+const captured52134625132 = (name) => fs.readFileSync(
+  new URL(`./fixtures/shared-core-52134625132/${name}.json`, import.meta.url));
+
+test('#1185: active events agree as a multiset on the captured five-voter failure', () => {
+  const a = captured52134625132('lsp-engine_active');
+  const b = captured52134625132('rust-engine_active');
+  assert.notDeepEqual(a, b, 'the original wire responses differ');
+  const bodies = agreeing(JSON.parse(a));
+  bodies.rust = capture(b.toString());
+  bodies.go = capture(b.toString());
+  assert.equal(compareSurface('GET /api/engine/active', bodies), null);
+  assert.deepEqual(ruleFor('GET /api/engine/active').unorderedArrays, ['activeEvents']);
+  for (const mutate of [
+    x => x.activeEvents.pop(),
+    x => x.activeEvents.push(x.activeEvents[0]),
+    x => { x.activeEvents[0].vector.id = 'changed-corpus-event'; },
+    x => { x.activeEvents[0].vector.elements[0].value = 0.75; },
+    x => { x.activeEvents[0].vector.elements.reverse(); },
+  ]) {
+    const changed = JSON.parse(b);
+    mutate(changed);
+    assert.ok(compareSurface('GET /api/engine/active', { ...bodies, go: capture(changed) }),
+      'membership, multiplicity, identity, values and nested order must still fail');
+  }
+});
+
+test('#1185: PE dimensions and trailing zero cells remain strictly compared', () => {
+  const a = JSON.parse(captured52134625132('lsp-pe_state'));
+  const b = JSON.parse(captured52134625132('rust-pe_state'));
+  assert.equal(a.perceptionDimension, 16942);
+  assert.equal(b.perceptionDimension, 18993);
+  assert.equal(ruleFor('GET /api/pe/state').compare, 'bytes');
+  assert.ok(compareSurface('GET /api/pe/state', { ...agreeing(a), rust: capture(b) }));
 });

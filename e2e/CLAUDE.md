@@ -31,7 +31,7 @@ Three strictness levels:
 | Level | Meaning |
 |---|---|
 | `bytes` | bodies identical — whitespace and key order included, because uniform presentation is part of the API |
-| `projection` | identical after the rule's **named** allowances are removed; key and array order still compared |
+| `projection` | identical after the rule's **named** allowances are removed; key and array order still compared, except explicitly named multiset arrays |
 | `observed` | captured and reported, never compared (the Manager control plane) |
 
 An undeclared signature is byte-compared, which is what everything got before
@@ -186,3 +186,11 @@ The standing rules are in
 `../docs/ENGINEERING_CONTRACT.md`, which is
 authoritative. They are not listed or summarised here, so this file never
 falls behind the contract. Read it before changing anything here.
+
+V0.0.4 shared-core follow-up (#1185): `GET /api/engine/active` follows the
+surface specification's explicit **multiset** contract. Only top-level
+`activeEvents` order is normalized; duplicates, complete entries and nested
+array order remain compared. `GET /api/pe/state` remains byte-strict, including
+width and trailing zeros. See the exact failed-run captures in
+`scripts/tests/fixtures/shared-core-52134625132/` and
+[the diagnosis](../docs/handoffs/energy-infrastructure/SHARED_CORE_PARITY_DIAGNOSIS.md).
