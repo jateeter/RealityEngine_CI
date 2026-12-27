@@ -509,6 +509,26 @@ svc = yaml.safe_load(open(sys.argv[1]))["services"]["visualizer-backend"]
 print(svc["environment"].get("RE_ACS_POLICY_PATH"), "./config/acs-mcp-policy.json:/etc/re-acs/acs-mcp-policy.json:ro" in svc["volumes"])' "$ACSI/compose.yml")" \
   "/etc/re-acs/acs-mcp-policy.json True" "Manager's Guardian reads it"
 assert_contains "$(cat "$CI_DIR/release/init/Dockerfile")" "config/acs-mcp-policy.json" "the init image carries it"
+# ACS asks are reviewed in the lifecycle (#1187, localAssetStorageStack#77):
+# the Guardian's own service token, given to the lifecycle and mounted for
+# Manager, and the ask ledger on Manager's state volume.
+GT="$ACSI/state/lifecycle-guardian-token"
+assert_eq "$(python3 -c 'import json, sys
+s = json.load(open(sys.argv[1]))
+t = s.get("ASSETS_GUARDIAN_TOKEN", "")
+print(len(t.encode()) >= 32, open(sys.argv[2]).read() == t, t != s.get("ASSETS_ENGINE_TOKEN"))' "$ACSI/state/secrets.json" "$GT" 2>/dev/null)" \
+  "True True True" "the install has a guardian token of its own, and Manager's copy is it"
+assert_eq "$(stat -c %a "$GT" 2>/dev/null || stat -f %Lp "$GT")" 600 "and only the owner reads Manager's copy"
+assert_eq "$(python3 -c 'import sys, yaml
+c = yaml.safe_load(open(sys.argv[1]))["services"]
+lc, mgr = c["lifecycle"], c["visualizer-backend"]
+print(lc["environment"].get("GUARDIAN_TOKEN"), mgr["environment"].get("LIFECYCLE_GUARDIAN_TOKEN_FILE"),
+      "./state/lifecycle-guardian-token:/run/assets/guardian-token:ro" in mgr["volumes"])' "$ACSI/compose.assets.yml")" \
+  '${ASSETS_GUARDIAN_TOKEN} /run/assets/guardian-token True' "the lifecycle takes the guardian token and Manager's Guardian holds it"
+assert_eq "$(python3 -c 'import sys, yaml
+svc = yaml.safe_load(open(sys.argv[1]))["services"]["visualizer-backend"]
+print(svc["environment"].get("RE_ACS_ASK_LEDGER"), "manager-state:/var/lib/reality-engine/manager" in svc["volumes"])' "$CI_DIR/release/compose.yml")" \
+  "/var/lib/reality-engine/manager/acs-asks.jsonl True" "pending asks persist on Manager's state volume"
 # The engine-signed vote (SURFACE_SPEC 1.7.0): each RE its own key, Manager the map.
 ENGVOTE="$(python3 -c 'import json, os, sys, yaml
 inst = sys.argv[1]

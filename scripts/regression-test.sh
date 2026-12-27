@@ -2762,6 +2762,30 @@ run_asset_workflow() {
     node --dns-result-order=ipv4first "$lass/scripts/chain-regression.js" "$REPORT_DIR/asset-chain.json"
 }
 
+# ACS asks reviewed in the lifecycle (#1187, localAssetStorageStack#77): a
+# mutating MCP call gets `ask`, a reviewer signed in with Solid-OIDC approves it
+# in the lifecycle, and the retried call is admitted exactly once; other
+# arguments and a second use are refused. The admitted call is one the tool's
+# schema refuses, so the stage writes nothing. Native lane with the asset stack
+# and lane TLS, as asset-workflow; the release lane asserts the wiring in
+# test-release-init.sh.
+run_acs_ask_review() {
+  step "ACS ask: lifecycle review, approval and one admitted retry"
+  if [ "$CONTAINERIZED" = true ] || [ "$ASSETS_FLAG" != "--assets" ] || [ "${RE_TLS:-off}" != on ]; then
+    log "SKIP acs-ask-review: needs the native lane with the asset storage stack and RE_TLS=on"
+    write_skip_report "acs-ask-review-skipped.json" "needs the native lane with the asset storage stack and RE_TLS=on"
+    return 0
+  fi
+  local lass ci
+  lass="$(repo_root localAssetStorageStack)"
+  ci="$(repo_root RealityEngine_CI)"
+  run_cmd "acs-ask-review" env NODE_EXTRA_CA_CERTS="$RE_HARNESS_TLS_CA" \
+    RE_TLS_CERT="$RE_HARNESS_TLS_CERT" RE_TLS_KEY="$RE_HARNESS_TLS_KEY" RE_TLS_CA="$RE_HARNESS_TLS_CA" \
+    node --dns-result-order=ipv4first "$ci/scripts/regression-acs-ask-review.mjs" \
+    --mcp-url "$MCP_URL" --lass "$lass" --manager-url "https://localhost:3001" \
+    --out "$REPORT_DIR/acs-ask-review.json"
+}
+
 # The same checks on the release install (E1): the stack is the install's own
 # (assets-css and dokieli on their fixed ports, the lifecycle on
 # RE_PORT_LIFECYCLE, Manager's instantiation on RE_PORT_MANAGER_API), and smoke's
@@ -2803,6 +2827,9 @@ fd = os.open(sys.argv[2], os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
 with os.fdopen(fd, "w") as f:
     for k in ("ADMIN_TOKEN", "REGISTRAR_TOKEN", "ENGINE_TOKEN"):
         f.write(f"{k}={s['ASSETS_' + k]}\n")
+    # The Guardian's token (#1187), on an install that has one.
+    if s.get("ASSETS_GUARDIAN_TOKEN"):
+        f.write(f"GUARDIAN_TOKEN={s['ASSETS_GUARDIAN_TOKEN']}\n")
 PYEOF
     ); then
       rm -rf "$home"
@@ -3284,6 +3311,8 @@ if [ "$LIVE_TESTS" = true ]; then
   # sensor quiesce and would drive the voters unequally (run 20261205T010401Z).
   run_stage "frame-starter"     run_frame_starter
   run_stage "asset-workflow"    run_asset_workflow
+  # After asset-workflow, with the lifecycle up; it writes nothing (#1187).
+  run_stage "acs-ask-review"    run_acs_ask_review
   # With every lane service up, and before mqtt-yuma: it reads, writes nothing.
   run_stage "transport-probe"   run_transport_probe
   # After every stage that measures the universe. A live MQTT session leaves

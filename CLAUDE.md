@@ -173,6 +173,15 @@ python3 scripts/sandbox.py export --registry "$(cat .universe-registry-url)" --f
   engines, compared N-of-N (#715). The regression corpus carries the chain's two
   IFRS templates.
 
+  **ACS asks are reviewed in the lifecycle** (#1187, localAssetStorageStack#77).
+  With `--assets`, `startUniverse.sh` gives Manager the lifecycle's
+  `GUARDIAN_TOKEN` (`LIFECYCLE_GUARDIAN_TOKEN_FILE`). A Solid-OIDC reviewer
+  decides each ask there, and the MCP proxy passes a retry's `x-acs-ask-id` to the
+  Guardian, which admits it once on a verified receipt for that very call. The
+  `acs-ask-review` stage (`scripts/regression-acs-ask-review.mjs`) runs it end to
+  end after `asset-workflow`, writing nothing. Release init provisions the token
+  and the ask ledger (`test-release-init.sh` asserts both).
+
   **Each workflow step's agent is dispatched over A2A** (#841): with `--assets`
   (which starts localLangChainStack and refuses `--no-langchain`), Manager runs
   every step with `INSTANTIATION_AGENT=a2a` and `INSTANTIATION_A2A_URL`. The

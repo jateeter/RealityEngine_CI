@@ -84,6 +84,10 @@ const { server: httpServer, scheme, note } = createListener(async (req, res) => 
               reason_code: decision.reasonCode,
               chain_hash: decision.chainHash,
               request_hash: decision.requestHash,
+              // An ACS ask (RealityEngine_CI#1187): retry the same call with
+              // this id in x-acs-ask-id once a reviewer has approved it.
+              ...(decision.guardianDisposition ? { guardian_disposition: decision.guardianDisposition } : {}),
+              ...(decision.askId ? { ask_id: decision.askId } : {}),
             },
           },
         });
