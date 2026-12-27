@@ -1,3 +1,5 @@
+> **Historical draft, superseded.** See [current verification](TRANSPORT_VERIFICATION_FOLLOWUP.md) for the current 72-link inventory, existing owner-approved exceptions, passing gate, fresh bounded probes and release evidence gaps. The proposed approval dates and targets below are historical proposals and do not supersede the canonical inventory.
+
 # DRAFT — v0.0.3 transport exceptions
 
 **Proposal for #668 / G3, pending owner approval. Prepared 2026-12-21.** No approval or gate change is implied. Each exception requires the owner's signature and approval date; proposed targets are not commitments.
