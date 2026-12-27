@@ -4291,7 +4291,7 @@ manifest = {
     # The OpenClaw browser sidecar's CDP proxy, and Loki: probed by
     # scripts/transport-probe.py (#729).
     "openclaw_browser_cdp_url": "$(lane_tls_scheme)://127.0.0.1:${RE_PORT_BROWSER_CDP:-9222}" if "$OCS_STARTED" == "true" else "",
-    "loki_url":                "$(lane_tls_scheme)://localhost:3100",
+    "loki_url":                "https://localhost:3100",
     # localAIStack's Qdrant and Redis (its compose publishes 4333 and 4379) and
     # the host's Ollama behind its TLS front.
     "qdrant_url":              "$(lane_tls_scheme)://127.0.0.1:4333",

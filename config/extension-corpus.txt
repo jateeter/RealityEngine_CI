@@ -36,6 +36,7 @@ session_rag_context.json
 session_agent_context.json
 domains/ifrs-accounting/IFRS_Sec01_GeneralPurposeFS_Verifier.json
 domains/ifrs-accounting/IFRS_Sec03_Compliance_Assertion_Arbiter.json
+domains/energy/ENX001_rooftop-solar-fleet-availability-monitor.json
 
 # --- candidates: ai-governance-regime (candidate-not-admitted, band [19456:19925]) ---
 domains/ai-governance-regime/GOV00_governance-verdict-aggregator.json

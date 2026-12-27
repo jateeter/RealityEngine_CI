@@ -494,6 +494,7 @@ jobs:
           bash scripts/tests/test-workflow-topology.sh
           python3 scripts/tests/test-parity-execution.py
           python3 scripts/tests/test-shared-core-seed.py
+          python3 scripts/tests/test-shared-core-readiness.py
 
       - name: Run release-manifest unit tests
         working-directory: RealityEngine_CI
@@ -1266,6 +1267,14 @@ jobs:
             --engines="$engine_spec" \
             --free-ports
 
+      # Loki's in-container TCP process check cannot prove HTTPS readiness.
+      - name: Require shared-core observability application readiness
+        working-directory: RealityEngine_CI
+        run: |
+          python3 scripts/verify-shared-core-readiness.py \
+            --manifest /tmp/universe-manifest.json --ca-cert certs/ca.crt \
+            --output shared-core-readiness.json
+
       - name: Resolve shared registry endpoints
         working-directory: RealityEngine_CI
         run: |
@@ -1434,23 +1443,8 @@ jobs:
             tests/integration/pe-source-lane-compliance.spec.ts \
             --reporter=list,json || pw_exit=$?
 
-          node -e '
-            const fs = require("fs");
-            const f = "contract-results.json";
-            if (!fs.existsSync(f)) {
-              console.error("::error::no Playwright JSON report — cannot prove these specs ran");
-              process.exit(1);
-            }
-            const s = JSON.parse(fs.readFileSync(f, "utf8")).stats || {};
-            const ran = (s.expected || 0) + (s.unexpected || 0) + (s.flaky || 0);
-            console.log(`executed=${ran} skipped=${s.skipped || 0}`);
-            if (ran === 0) {
-              console.error("::error::every cross-runtime contract spec skipped — " +
-                "this step enforced nothing. Check RE_REGISTRY_URL, the registry, " +
-                "and INTEGRATIONS_CONFIG.");
-              process.exit(1);
-            }
-          '
+          python3 ../RealityEngine_CI/scripts/verify-parity-execution.py contract-results.json \
+            --required-title 'nested energy machine resolves to the same identity on every engine'
           exit "$pw_exit"
 
       # Every canonical voter must execute the parity test successfully.
@@ -1474,13 +1468,18 @@ jobs:
         working-directory: RealityEngine_Machines
         env:
           REUSE_SERVICES: 'true'
+          PLAYWRIGHT_JSON_OUTPUT_NAME: corpus-addressing-results.json
         run: |
           stamp="${{ github.workspace }}/RealityEngine_CI/.universe-engine-selection"
           MACHINES_CORPUS_DIR="$(sed -n 's/^MACHINE_CORPUS_ACTIVE_DIR=//p' "$stamp" 2>/dev/null)"
           export MACHINES_CORPUS_DIR
           echo "Active corpus: ${MACHINES_CORPUS_DIR:-<repo default>}"
+          pw_exit=0
           npx playwright test tests/integration/machine-json-listing.spec.ts \
-            --project=chromium --workers=1 --reporter=list
+            --project=chromium --workers=1 --reporter=list,json || pw_exit=$?
+          python3 ../RealityEngine_CI/scripts/verify-parity-execution.py corpus-addressing-results.json \
+            --required-title 'nested energy machine resolves to the same identity on every engine'
+          exit "$pw_exit"
 
       - name: Upload multi-engine and parity artifacts
         if: always()
@@ -1491,6 +1490,8 @@ jobs:
             RealityEngine_Machines/e2e-report/
             RealityEngine_Machines/test-results/
             RealityEngine_Machines/contract-results.json
+            RealityEngine_Machines/corpus-addressing-results.json
+            RealityEngine_CI/shared-core-readiness.json
             RealityEngine_CI/tri-runtime-results.json
             RealityEngine_CI/e2e-report/
             RealityEngine_CI/test-results/

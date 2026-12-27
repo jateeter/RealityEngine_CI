@@ -22,6 +22,15 @@ class Execution(unittest.TestCase):
                            {'status': 'expected', 'expectedStatus': 'passed',
                             'results': [{'status': 'passed'}]}]}]}]}]}
 
+    def test_required_energy_title_cannot_disappear(self):
+        title = 'nested energy machine resolves to the same identity on every engine'
+        with self.assertRaises(ValueError): guard.verify(self.report, [title])
+        report = copy.deepcopy(self.report)
+        report['suites'][0]['suites'][0]['specs'][0]['title'] = title
+        self.assertEqual(guard.verify(report, [title])['executed'], 1)
+        report['stats']['skipped'] = 1
+        with self.assertRaises(ValueError): guard.verify(report, [title])
+
     def test_actual_pass(self):
         self.assertEqual(guard.verify(self.report)['executed'], 1)
 

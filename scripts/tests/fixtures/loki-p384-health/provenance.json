@@ -1,0 +1,10 @@
+{
+  "scope": "isolated ARM64 fixture; no production or ingestion qualification",
+  "files": {
+    "original-health.json": "ff8ed67460248c3d82dc50326948d8d54e3a4abd649c200bb43bc2ae8354bb8d",
+    "corrected-health.json": "4140550e3d470e57b0f1277bf0afe253e912517d8a295209fb43f3181b9e67d5",
+    "qualification.json": "d34c230874a45d76a5d9e6879e35771351cd9afe878ebebfea7daa25770ffd9f"
+  },
+  "readinessVerifierSha256": "2d801e7a9b7bf6f449f3c341a405cff02094ad4b74aef7b56a19745c821c77b4",
+  "privateCertificatesIncluded": false
+}

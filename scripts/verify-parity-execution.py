@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 
-def verify(report):
+def verify(report, required_titles=()):
     stats = report.get('stats')
     if not isinstance(stats, dict):
         raise ValueError('Missing Playwright execution statistics')
@@ -18,11 +18,16 @@ def verify(report):
 
     def executions(suite):
         for spec in suite.get('specs', []):
-            yield from spec.get('tests', [])
+            for test in spec.get('tests', []):
+                yield spec, test
         for child in suite.get('suites', []):
             yield from executions(child)
 
-    tests = [test for suite in report.get('suites', []) for test in executions(suite)]
+    records = [record for suite in report.get('suites', []) for record in executions(suite)]
+    tests = [test for _, test in records]
+    for title in required_titles:
+        if not any(spec.get('title') == title for spec, _ in records):
+            raise ValueError('Required execution title is missing: '+title)
     if len(tests) != stats['expected']:
         raise ValueError('Parity statistics lack matching execution records')
     for test in tests:
@@ -37,9 +42,10 @@ def verify(report):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('report', type=Path)
+    parser.add_argument('--required-title', action='append', default=[])
     args = parser.parse_args()
     try:
-        result = verify(json.loads(args.report.read_text()))
+        result = verify(json.loads(args.report.read_text()), args.required_title)
     except (OSError, ValueError, TypeError, AttributeError, KeyError) as exc:
         print('::error::Parity execution qualification refused: '+str(exc), file=sys.stderr)
         return 1

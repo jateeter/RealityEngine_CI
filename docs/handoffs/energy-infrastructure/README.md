@@ -1,3 +1,5 @@
+Current V0.0.4 follow-up: [Loki readiness and mandatory energy addressing](SHARED_CORE_READINESS_ENERGY.md).
+
 Current V0.0.4 follow-up: [shared-core parity diagnosis and repair](SHARED_CORE_PARITY_DIAGNOSIS.md).
 
 V0.0.4 shared-core follow-up: [all-voter startup and blocking parity execution](SHARED_CORE_FIVE_VOTERS.md). [Remaining Mosquitto work](MOSQUITTO_REMAINING_V004.md) separates bounded completed evidence from open production/integration scope. Historical packets remain unchanged; V0.0.3 remains closed.

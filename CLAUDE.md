@@ -41,6 +41,8 @@ python3 scripts/sandbox.py export --registry "$(cat .universe-registry-url)" --f
 
 ## Runtime Contract
 
+- Hosted shared-core requires real observability application readiness (Loki HTTPS with CA verification) and zero-skip execution of the accepted energy addressing case in both contract invocations. See [readiness and energy correction](docs/handoffs/energy-infrastructure/SHARED_CORE_READINESS_ENERGY.md).
+
 - Hosted shared-core derives all voters from `scripts/lib/voting_set.sh`, retains cpp-2 for same-runtime tests, and requires actual successful parity records through `scripts/verify-parity-execution.py`. See [shared-core correction](docs/handoffs/energy-infrastructure/SHARED_CORE_FIVE_VOTERS.md).
 
 - V0.0.4 shared-PE energy Source retirement uses `scripts/test-energy-shared-source.py` and the opt-in [shared-PE contract](docs/contracts/SHARED_PE_SOURCE_RETIREMENT_V1.md); [source-pinned handoff](docs/handoffs/energy-infrastructure/SHARED_PE_SOURCE_QUALIFICATION.md). Shared bindings cannot invoke global reset; production principal/region authorization and domain admission remain separate.
