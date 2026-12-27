@@ -24,7 +24,7 @@ reports and obsolete fixed-vector notes have been removed.
 | [OWASP_ACS_ROADMAP.md](OWASP_ACS_ROADMAP.md) | Authoritative plan for OWASP Agentic Control System (ACS) governance and the A2A framework (K1–K14). |
 | [owasp_acs.md](owasp_acs.md) | Concise summary of OWASP ACS v0.1.5 hooks, policies, and RealityEngine mapping. |
 | [LLM_CHAOS_DYNAMICS.md](LLM_CHAOS_DYNAMICS.md) | Non-authoritative research notes linking LLM activation chaos dynamics, Minsky's K-lines, and Winstonian near-miss governance. |
-| [DOCUMENTATION_SWEEP_PLAN.md](DOCUMENTATION_SWEEP_PLAN.md) | Cross-repository documentation sweep plan (`#1081`, `#611`) with tracked [baseline](audit/DOC_SWEEP_BASELINE.md), [asset index](audit/DOC_ASSET_INDEX.json), and [findings register](audit/DOC_SWEEP_FINDINGS.md). |
+| [DOCUMENTATION_SWEEP_PLAN.md](DOCUMENTATION_SWEEP_PLAN.md) | Cross-repository documentation sweep plan (`#1081`, `#611`) with tracked [baseline](audit/DOC_SWEEP_BASELINE.md), [asset index](audit/DOC_ASSET_INDEX.json), [findings register](audit/DOC_SWEEP_FINDINGS.md), and [claim evidence matrix](audit/DOC_CLAIM_EVIDENCE_MATRIX.md). |
 | [../RELEASE.md](../RELEASE.md) | What a release is, how it is cut, certified, verified and rolled back. |
 | [../INSTALL.md](../INSTALL.md) | Installing and running the suite on a Mac from the release images. |
 | [../releases/release-v0.0.1.md](../releases/release-v0.0.1.md) | Release notes for `release-v0.0.1`: contents, certification, what it does not cover, and known limitations. |

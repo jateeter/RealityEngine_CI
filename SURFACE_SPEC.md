@@ -2,7 +2,7 @@
 
 **Version:** 1.7.0  
 **Date:** 2026-12-26  
-**Scope:** All production runtimes — CPP, LSP, Scala, and the TypeScript PE
+**Scope:** All five voting runtimes (`CPP`, `LSP`, `Scala`, `Rust`, `Go`) and the TypeScript PE conformance follower
 
 **This file is the single master.** It lives here, in `RealityEngine_CI`, and
 nowhere else. Each runtime repository holds a `SURFACE_SPEC.md` that points
@@ -14,12 +14,12 @@ This document is the authoritative HTTP API contract for the RealityEngine platf
 Runtimes: `CPP` = RealityEngine_CPP · `LSP` = RealityEngine_LSP · `Scala` = RealityEngine_Scala · `Rust` = RealityEngine_Rust · `Go` = RealityEngine_GO (the five voters, `docs/QUORUM_CONTRACT.md`)
 
 The **TypeScript Perception Engine** in `RealityEngine_Manager`
-(`perception-engine/backend/`) is a fourth implementation of the PE half of
-this surface. Earlier revisions scoped the contract to the three native
-engines and omitted it, which let it drift unnoticed — it carried the same
-`POST /api/reset` defect as the other three and was found only when the
-contract was written down (RealityEngine_CI#163, #166). Where this document
-says "every runtime", the TypeScript PE is included for PE routes.
+(`perception-engine/backend/`) implements the PE half of this surface alongside
+the five voting runtimes. Early revisions (prior to Rust and Go joining the
+voting set) omitted it from the contract, which let it drift unnoticed — it
+carried the same `POST /api/reset` defect as the native engines and was found
+only when the contract was written down (RealityEngine_CI#163, #166). Where
+this document says "every runtime", the TypeScript PE is included for PE routes.
 
 The TypeScript PE is a **conformance follower** (owner, 2026-11-06;
 `docs/QUORUM_CONTRACT.md`), the only one since Rust and Go became voters

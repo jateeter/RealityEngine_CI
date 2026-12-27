@@ -1,6 +1,6 @@
 # BACnet behind-the-meter universe provider
 
-The owner-selected `localBACnetStack` is the existing sibling fork `localBACnetSstack` (`jateeter/localBACnetSstack`). Both checkout spellings are recognized; `--bacnet-repo=PATH` overrides discovery. The fork is independent, not a CI submodule. CI owns orchestration/build/test decisions; the fork owns its BACnet simulated plant and protocol implementation; Machines owns semantic contracts, Source allocation and admission.
+The owner-selected `localBACnetStack` (`jateeter/localBACnetStack`; owner ruling 2026-12-26 standardizes on `localBACnetStack`, while `--bacnet-repo=PATH` overrides discovery) is an independently owned sibling repository, not a CI submodule. CI owns orchestration/build/test decisions; the fork owns its BACnet simulated plant and protocol implementation; Machines owns semantic contracts, Source allocation and admission.
 
 The required architecture is **simulated behind-meter asset → BACnet/SC Source → RealityEngine → governed agentic dispatch → authorized simulator actuation → BACnet readback**. ASHRAE FSGIM is the umbrella; retain OPC UA DI and BEDES/BuildingSync mappings. Full behind-meter asset and operation coverage is the target. A generic scalar object, MCP capability response or signed test receipt cannot establish that coverage.
 
@@ -24,8 +24,8 @@ The provider is externally owned, like the MQTT broker. Universe stop does not k
 The task-owned toolchain pins CMake3.31.10, pkgconf3.0.11 and libwebsockets4.3.10 (`2288cf200bc1c28680765bd4f07e437356106c2d`), built with LWS_MAX_SMP=32, against existing OpenSSL. Acquisition hashes, logs and receipts remain in the private task evidence directory. No global installation or trust-store change is needed.
 
 ```bash
-python3 scripts/build-bacnet-stack.py --source ../localBACnetSstack --output /private/new-build --prefix /private/toolchain-prefix --cmake /private/venv/bin/cmake --openssl /existing/openssl
-python3 scripts/test-bacnet-btm.py --repo ../localBACnetSstack --build /private/new-build --output /private/new-run
+python3 scripts/build-bacnet-stack.py --source ../localBACnetStack --output /private/new-build --prefix /private/toolchain-prefix --cmake /private/venv/bin/cmake --openssl /existing/openssl
+python3 scripts/test-bacnet-btm.py --repo ../localBACnetStack --build /private/new-build --output /private/new-run
 python3 scripts/tests/test-bacnet-provider.py
 ```
 
@@ -41,7 +41,7 @@ the approved SC build (now including `bacrpm`). Use Python 3.15+ so the shared
 
 ```bash
 /opt/homebrew/bin/python3.15 scripts/test-bacnet-source-readback.py \
-  --repo ../localBACnetSstack --build /private/bacnet-build \
+  --repo ../localBACnetStack --build /private/bacnet-build \
   --output /private/new-source-readback-run \
   --cpp ../RealityEngine_CPP --machines ../RealityEngine_Machines
 ```

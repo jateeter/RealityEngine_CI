@@ -93,7 +93,7 @@ comparing provider output across runtimes meaningless before it starts
 (`RealityEngine_Scala#38`).
 
 Overriding stays per engine. Setting `OLLAMA_MODEL` for one instance changes only
-that instance; the regression local lane exports it once so all three native
+that instance; the regression local lane exports it once so all five voting
 engines share a model.
 
 ### Defaults run on MLX
