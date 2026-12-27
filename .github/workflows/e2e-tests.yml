@@ -488,6 +488,12 @@ jobs:
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-ci-e2e-specs.sh
 
+      - name: Run shared-core topology and parity execution guards
+        working-directory: RealityEngine_CI
+        run: |
+          bash scripts/tests/test-workflow-topology.sh
+          python3 scripts/tests/test-parity-execution.py
+
       - name: Run release-manifest unit tests
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-release-manifest.sh
@@ -1007,55 +1013,13 @@ jobs:
         working-directory: RealityEngine_CI
         run: ./startUniverse.sh --dry-run --engines=scala:2,cpp:1 --no-openclaw
 
-  # ── Multi-engine + tri-runtime parity, shared core ─────────────────────────
-  # Both gates used to boot their own universe from scratch (multi-engine-tests
-  # via `--engines=scala:2`, tri-runtime-parity via `--engines=cpp:1,lsp:1,scala:1`)
-  # — two full checkouts, two native toolchain installs, two Manager builds, two
-  # `startUniverse.sh` bring-ups. Merged into one job, one boot:
-  # `--engines=cpp:2,scala:1,lsp:1` registers cpp-1, cpp-2, scala-1, lsp-1 in a
-  # single registry, and every gate below is reallocated onto that one pool
-  # instead of re-deploying it.
-  #
-  # The flag order no longer matters. `multi-instance.spec.ts` used to take its
-  # same-runtime pair positionally (`const [a, b] = instances`), which made this
-  # order load-bearing; it now groups instances by the registry's `runtime`
-  # field and checks every runtime with two or more instances
-  # (RealityEngine_Machines#205, RealityEngine_CI#274).
-  #
-  # Engine counts do not drive boot time here — corpus size does. This job boots
-  # the `regression` corpus (config/regression-corpus.txt): standard-deployment's
-  # twelve, the RS-latch ring (propagation), and ArbitrationWriterA/B + Reader,
-  # whose shared output [16930:16932] makes the only contended cells, so the
-  # parity gates run with the arbiter firing. standard-deployment-plus-ring, which
-  # this job booted before, has none (#274). cpp is doubled rather than scala: cpp was observed ready in
-  # ~84s against Scala's up-to-450s (JVM boot contending with Loki/Grafana/
-  # Prometheus on a shared runner) — the doubled family is the cheapest one to
-  # form, not the most expensive.
-  #
-  # Allocation:
-  #   multi-engine-tests' same-runtime comparison: cpp-1 + cpp-2 (was scala-1 +
-  #     scala-2 — functionally equivalent, the gate only needs two instances of
-  #     one runtime family, and cpp is the doubled one now).
-  #   tri-runtime-parity: cpp-1 + lsp-1 + scala-1, unchanged — this is the set
-  #     tree-to-pe-manager-equivalence.spec.ts hardcodes and cannot substitute.
-  #
-  # No reset step runs between the two gate sections below: both drew against
-  # one boot in the pre-merge tri-runtime-parity job already (its byte-
-  # equivalence and corpus-addressing steps ran back to back with no reset),
-  # so sequencing the multi-engine gate ahead of the parity gate against the
-  # same boot follows existing, working precedent rather than a new one.
-  # scripts/regression-reset-contract.py is NOT that reset primitive — it is a
-  # settled-contract conformance stage that fails by design against today's
-  # engines (RealityEngine_CI#163), not a general reset utility.
-  #
-  # Known gap this merge does NOT close: smoke-tests and e2e-tests still boot
-  # their own Docker-mode universe. Their Playwright specs (RealityEngine_
-  # Machines' tests/smoke, tests/integration, tests/e2e) hardcode the Docker
-  # The legacy single-engine specs are now also run against the shared registry
-  # core; endpoint selection is handled by the resolver rather than this file.
-  # Folding them onto this native core would need spec changes in
-  # RealityEngine_Machines, a repo not present in this checkout, so it is left
-  # as follow-up work rather than attempted blind here.
+  # One shared native core includes every canonical voter and a second C++
+  # instance for same-runtime comparisons. The historical check display name
+  # stays stable; parity coverage follows voting_set.py, not that legacy name.
+  # Regression-corpus startup and all test suites reuse this one core. Rust and
+  # Go are built by the existing native lifecycle using repository-pinned tools.
+  # Every parity invocation must run successfully; no continue-on-error waiver
+  # can turn a missing voter, skipped test or failed comparison into acceptance.
   multi-engine-and-parity-tests:
     name: Multi-Engine & Tri-Runtime Parity (shared core)
     runs-on: ubuntu-24.04
@@ -1093,6 +1057,20 @@ jobs:
         with:
           repository: ${{ github.repository_owner }}/RealityEngine_LSP
           path: RealityEngine_LSP
+          token: ${{ secrets.REPO_ACCESS_TOKEN || github.token }}
+
+      - name: Checkout RealityEngine_Rust
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/RealityEngine_Rust
+          path: RealityEngine_Rust
+          token: ${{ secrets.REPO_ACCESS_TOKEN || github.token }}
+
+      - name: Checkout RealityEngine_GO
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/RealityEngine_GO
+          path: RealityEngine_GO
           token: ${{ secrets.REPO_ACCESS_TOKEN || github.token }}
 
       - name: Checkout RealityEngine_Manager
@@ -1150,6 +1128,19 @@ jobs:
           cmake --version | head -1
           sbcl --version
           echo "boost/asio.hpp: $(ls /usr/include/boost/asio.hpp 2>/dev/null || echo MISSING)"
+
+      - name: Setup pinned Rust toolchain
+        working-directory: RealityEngine_Rust
+        run: |
+          rustup show active-toolchain
+          rustc --version
+          cargo --version
+
+      - name: Setup Go for the native Go engine
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: RealityEngine_GO/.go-version
+          cache: false
 
       - name: Setup Java for native Scala engines
         uses: actions/setup-java@v6
@@ -1253,7 +1244,7 @@ jobs:
       # arbiter runs. standard-deployment writes 40 cells and none has two
       # writers, so this gate previously ran where arbitration could not be
       # observed (RealityEngine_CI#274).
-      - name: Start shared multi-engine core (scala:1,lsp:1,cpp:2)
+      - name: Start shared multi-engine core (all voters plus cpp-2)
         working-directory: RealityEngine_CI
         env:
           MACHINES_DIR: ${{ github.workspace }}/RealityEngine_Machines
@@ -1266,9 +1257,12 @@ jobs:
           NATIVE_HEALTH_ATTEMPTS: '450'
           HOST_IP_OVERRIDE: 127.0.0.1
         run: |
-          ./startUniverse.sh --no-openclaw --no-local-ai --skip-seed \
+          . scripts/lib/voting_set.sh
+          # Keep the same-runtime comparison while including every voter.
+          engine_spec="${DEFAULT_ENGINE_SPEC/cpp:1/cpp:2}"
+          RE_FREE_PORTS=true ./startUniverse.sh --no-openclaw --no-local-ai --skip-seed \
             --machine-corpus=regression \
-            --engines=cpp:2,scala:1,lsp:1 \
+            --engines="$engine_spec" \
             --free-ports
 
       - name: Resolve shared registry endpoints
@@ -1277,12 +1271,20 @@ jobs:
           test -s .universe-registry-url
           echo "RE_REGISTRY_URL=$(cat .universe-registry-url)" >> "$GITHUB_ENV"
           . scripts/lib/resolve-endpoint.sh
+          . scripts/lib/voting_set.sh
+          instance_ids="$(registry_instance_ids)"
+          for runtime in "${VOTING_RUNTIMES[@]}"; do
+            if ! grep -Fxq "$runtime-1" <<< "$instance_ids"; then
+              echo "::error::shared-core instance registry is missing voter $runtime-1"
+              exit 1
+            fi
+          done
           echo "VIZ_BASE_URL=$(service_endpoint manager_backend)" >> "$GITHUB_ENV"
           echo "PLAYWRIGHT_BASE_URL=$(service_endpoint manager_frontend)" >> "$GITHUB_ENV"
           # corpus-integrity.spec.ts (RealityEngine_Machines) falls back to the
           # Docker stack's https://localhost:5001 for RE_BASE_URL when it is
           # unset, which nothing listens on here — the first registered
-          # instance (cpp-1, given the cpp:2,scala:1,lsp:1 engine mix started
+          # instance (cpp-1, given the canonical all-voter engine mix started
           # above) stands in for "the RE" the same way scripts/run-all-tests.sh
           # does locally.
           first_id="$(registry_instance_ids | head -1)"
@@ -1291,7 +1293,7 @@ jobs:
           # e2e/lib/registry.ts's reEndpointOr()/peEndpointOr() (RealityEngine_CI
           # api.spec.ts, full-integration.spec.ts) only auto-resolve without this
           # when the registry holds exactly one instance. Against this
-          # cpp:2,scala:1,lsp:1 core there are four, so they otherwise fall back
+          # all-voter core plus cpp-2 there are six, so they otherwise fall back
           # to the unreachable Docker literal (https://localhost:5001) — same
           # failure mode as RE_BASE_URL above, same fix: name the instance.
           echo "RE_E2E_INSTANCE=$first_id" >> "$GITHUB_ENV"
@@ -1450,25 +1452,10 @@ jobs:
           '
           exit "$pw_exit"
 
-      # ── Gate: tri-runtime parity (cpp-1 + lsp-1 + scala-1) ─────────────────
-      # Byte equivalence is only meaningful across *distinct* runtimes, so the
-      # cpp-1/cpp-2 pair above cannot substitute here: it would compare cpp-1
-      # to cpp-2. tree-to-pe-manager-equivalence.spec.ts hardcodes lsp-1,
-      # scala-1 and cpp-1 — the gap left open in #77/#80.
-      #
-      # The prize: byte equivalence across three distinct runtimes. This spec
-      # self-skips when the registry lacks cpp-1/lsp-1/scala-1, so the step
-      # asserts it actually executed rather than trusting a green exit.
-      # continue-on-error covers only pre-existing product drift, not the
-      # skip: the guard below still fails hard when the spec does not execute,
-      # so this step cannot silently no-op. The first run of this spec — ever,
-      # in any environment — found six endpoints whose bytes differ across
-      # cpp/lsp/scala while all return 200. Fixing that means changing
-      # serialization in three engines and deciding which is canonical, so it
-      # is tracked in #91 rather than blocking this job from landing.
-      # The flag comes off when #91 closes.
-      - name: Byte-equivalence parity across runtimes
-        continue-on-error: true
+      # Every canonical voter must execute the parity test successfully.
+      # A missing/empty/skipped report and a failing Playwright command are
+      # blocking failures, including when product drift is discovered.
+      - name: Byte-equivalence parity across all voters
         working-directory: RealityEngine_CI
         env:
           REUSE_SERVICES: 'true'
@@ -1478,27 +1465,10 @@ jobs:
           pw_exit=0
           npx playwright test e2e/tests/tree-to-pe-manager-equivalence.spec.ts \
             --project=chromium --workers=1 --reporter=list,json || pw_exit=$?
-
-          node -e '
-            const fs = require("fs");
-            const f = "tri-runtime-results.json";
-            if (!fs.existsSync(f)) {
-              console.error("::error::no Playwright JSON report — the parity spec did not run");
-              process.exit(1);
-            }
-            const s = JSON.parse(fs.readFileSync(f, "utf8")).stats || {};
-            const ran = (s.expected || 0) + (s.unexpected || 0) + (s.flaky || 0);
-            console.log(`executed=${ran} skipped=${s.skipped || 0}`);
-            if (ran === 0) {
-              console.error("::error::the tri-runtime parity spec skipped — this job " +
-                "spawned a universe for nothing. Check that cpp-1, lsp-1 and scala-1 " +
-                "are all in the registry.");
-              process.exit(1);
-            }
-          '
+          python3 scripts/verify-parity-execution.py tri-runtime-results.json
           exit "$pw_exit"
 
-      # Corpus addressing across three runtimes rather than two of the same.
+      # Corpus addressing across the shared all-voter core.
       - name: Corpus addressing parity across runtimes
         working-directory: RealityEngine_Machines
         env:
