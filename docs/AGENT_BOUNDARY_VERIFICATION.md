@@ -2,6 +2,9 @@
 
 Verified 2026-12-26/27 against CI main `f1597b2`, merged into this report branch. Manager was fetched and built separately at `2a7e8c8`; localAI source `22a9abe0`; lifecycle source `e3e65c7`. The main workspace and running universe were preserved.
 
+
+Release init configuration verification: **228 passed, 0 failed**, using `scripts/tests/test-release-init.sh` against disposable installs. It verifies key and policy mounts and OpenClaw-off rendering; no live release vote is implied.
+
 ## Results
 
 | Verification | Result | Scope |
@@ -11,6 +14,7 @@ Verified 2026-12-26/27 against CI main `f1597b2`, merged into this report branch
 | ACS conformance | 6 passed, 0 skipped | Includes current compiled Manager; 5-voter signed agreement, split/missing voter denial, default-deny fallback |
 | Manager Guardian implementation | 15 passed across 3 files | Protocol, ISRE hooks and orchestrator tests on current source build |
 | localAI ACS wrapper | 7 passed | Existing virtual environment; 18 dependency deprecation warnings |
+| localLangChainStack MCP/capabilities | 4 passed | `test_mcp_acs` and `test_capability`; source `e634e7af`, disposable environment using pinned requirements; dependency deprecation warnings |
 | Lifecycle frame policy | 3 passed, 0 skipped | Missing/forged/split votes refused, signed 5-of-5 allowed |
 | Current running PEs | 5 passed | Read-only K2 surface checks against registry-selected C++, Lisp, Scala, Rust, Go PEs; compatible service and TS follower were not selected in this check |
 
@@ -29,7 +33,8 @@ Current release provisioning creates the shared ACS master key and mounts per-in
 1. **Clean integrated release certification is outstanding.** Saved release run `rel1014-20261225b` (CI `98cf10d`) failed MCP for a missing ACS master key and asset-workflow for insufficient/unverifiable lifecycle votes. Those receipts predate merged #1176/#1183/#1184. They are historical failures, not proof that the new fixes fail. #1175's closing evidence reports 70/70 native votes and recovered stages, but explicitly says no release install voted live and no single regression passed end to end. Require a cold release run on the merged revisions with MCP, actual engine-signed Guardian votes, frame starter, lifecycle asset chain and TS follower disposition all recorded in one run.
 2. **ASK needs disposition.** #1175 records that `ask` is signed as `verdict: deny` on the quorum path and never reaches an approver. Read-only allow/deny tests do not discharge the GOV07 distinct-approver obligation. Correct the path or obtain an explicit owner scope decision before claiming full v0.1.5 closure.
 3. **Lifecycle trust configuration needs end-to-end verification.** Lifecycle voter keys and per-instance engine keys are currently separate. Component tests pass with valid fixture signatures; the release run must prove actual generated entry votes verify under deployed lifecycle trust.
-4. **#928 checklist and conformance receipts need reconciliation.** Attach evidence to the actual child obligations. A K2-compatible service response proves surface compatibility, not K4–K11 behavior, live ASK/DEFER, signed vote lineage, or a live TS follower. Preserve v0.2.0 deferrals separately from v0.0.3 obligations.
+4. **Release vehicle and follower receipts.** #847 still requires the installer step to move from v0.0.2 at the v0.0.3-rc1 cut and a live dual-lane certifying run. #842 has negative follower gate evidence, but its comments explicitly distinguish an after-run fault injection from a fault exercised through a complete regression. #1181 fixes the former mandatory OpenClaw-stage refusal; do not keep reporting it as open. Verify the final release manifest, pinned images and follower agreement on the candidate.
+5. **#928 checklist and conformance receipts need reconciliation.** Attach evidence to the actual child obligations. A K2-compatible service response proves surface compatibility, not K4–K11 behavior, live ASK/DEFER, signed vote lineage, or a live TS follower. Preserve v0.2.0 deferrals separately from v0.0.3 obligations.
 
 Docker-lane ACS key/policy wiring is a reported gap in #1175; classify it against the chosen release vehicle rather than describing it as verified. Do not turn accepted transport exceptions or v0.0.4 dynamic-domain work into new v0.0.3 blockers.
 
