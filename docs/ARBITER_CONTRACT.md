@@ -1016,8 +1016,8 @@ unstated and reading today's agreement as evidence of tomorrow's.
    registry from the real one with the rule forced and the cell set and provider
    ranks preserved, and by `regression-test.sh --arbiter-sweep`. Because every
    runtime loads the arbitration registry at boot and none exposes a reload, the
-   sweep restarts the universe once per rule; the configuration reaches all three
-   engines through `ARBITRATION_REGISTRY`.
+   sweep restarts the universe once per rule; the configuration reaches all five
+   voting engines through `ARBITRATION_REGISTRY`.
 
    `regression-trajectory-parity.py` additionally asserts, on every run, that the
    runtimes booted the same registry. Nothing previously did — each engine

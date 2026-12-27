@@ -877,6 +877,8 @@ def secrets_env(install: pathlib.Path) -> dict[str, str]:
         "ASSETS_ADMIN_TOKEN": lambda: secrets.token_urlsafe(33),
         "ASSETS_REGISTRAR_TOKEN": lambda: secrets.token_urlsafe(33),
         "ASSETS_ENGINE_TOKEN": lambda: secrets.token_urlsafe(33),
+        # Manager's ACS Guardian registers asks for review (localAssetStorageStack#77, #1187).
+        "ASSETS_GUARDIAN_TOKEN": lambda: secrets.token_urlsafe(33),
     }
     changed = False
     for k, make in want.items():
@@ -1162,7 +1164,8 @@ def assets_services(ports: dict[str, int], tls: bool = False) -> dict:
             **hardening, "labels": labels, "image": "${RE_IMAGE_LIFECYCLE}", "read_only": True,
             "environment": {
                 "ADMIN_TOKEN": "${ASSETS_ADMIN_TOKEN}", "REGISTRAR_TOKEN": "${ASSETS_REGISTRAR_TOKEN}",
-                "ENGINE_TOKEN": "${ASSETS_ENGINE_TOKEN}", "CSS_ORIGIN": "https://assets-css.localhost:13443",
+                "ENGINE_TOKEN": "${ASSETS_ENGINE_TOKEN}", "GUARDIAN_TOKEN": "${ASSETS_GUARDIAN_TOKEN}",
+                "CSS_ORIGIN": "https://assets-css.localhost:13443",
                 "REGISTRY_FILE": "/registry/registry.json", "ROLES_FILE": "/registry/roles.json",
                 # The install's instance registry, for continuation rule 7; the
                 # lifecycle presents its certificate to it and to the PEs.
@@ -1209,9 +1212,12 @@ def assets_services(ports: dict[str, int], tls: bool = False) -> dict:
         "visualizer-backend": {
             "environment": {"INSTANTIATION_ENABLED": "true", "LIFECYCLE_URL": "https://lifecycle:8443/",
                             "LIFECYCLE_ENGINE_TOKEN_FILE": "/run/assets/engine-token",
+                            # ACS asks are reviewed in the lifecycle (#1187).
+                            "LIFECYCLE_GUARDIAN_TOKEN_FILE": "/run/assets/guardian-token",
                             "INSTANTIATION_AGENT": "a2a",
                             "INSTANTIATION_A2A_URL": f"{'https' if tls else 'http'}://langchain-agent:8090"},
-            "volumes": ["./state/lifecycle-engine-token:/run/assets/engine-token:ro"],
+            "volumes": ["./state/lifecycle-engine-token:/run/assets/engine-token:ro",
+                        "./state/lifecycle-guardian-token:/run/assets/guardian-token:ro"],
             "depends_on": {"lifecycle": {"condition": "service_healthy"},
                            "langchain-agent": {"condition": "service_started"}}},
     }
@@ -1376,6 +1382,8 @@ def cmd_configure(args) -> int:
     acs_keys(install)
     # Manager's copy of the lifecycle's engine token, mounted read-only.
     write(install / "state" / "lifecycle-engine-token", sec["ASSETS_ENGINE_TOKEN"], 0o600)
+    # And of its guardian token: the ACS Guardian registers asks for review (#1187).
+    write(install / "state" / "lifecycle-guardian-token", sec["ASSETS_GUARDIAN_TOKEN"], 0o600)
     if not args.skip_openclaw:
         configure_openclaw(install, sec, tls)
 

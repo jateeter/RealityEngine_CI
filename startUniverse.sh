@@ -3010,6 +3010,8 @@ fi
 # its address and engine token.
 ASSETS_LIFECYCLE_URL=""
 ASSETS_ENGINE_TOKEN_FILE=""
+# Manager's ACS Guardian token: it registers asks for review (RealityEngine_CI#1187).
+ASSETS_GUARDIAN_TOKEN_FILE=""
 ASSETS_STAMP="$CI_DIR/.universe-assets"
 # The PEs' frame-starter material (RealityEngine_CI#972, option A C2;
 # SURFACE_SPEC "Frame starter"): the shared key an oracle holds, each
@@ -3102,6 +3104,16 @@ PYEOF
     ASSETS_ENGINE_TOKEN_FILE="$token_dir/lifecycle-engine-token"
     ( umask 077; grep '^ENGINE_TOKEN=' "$RE_SECRETS_DIR/localAssetStorageStack/service.env" | cut -d= -f2- | tr -d '\n' > "$ASSETS_ENGINE_TOKEN_FILE" )
     [ -s "$ASSETS_ENGINE_TOKEN_FILE" ] || die "Asset storage: no ENGINE_TOKEN in $RE_SECRETS_DIR/localAssetStorageStack/service.env (up.js makes it)"
+    # The Guardian's token (localAssetStorageStack#77): ACS asks are reviewed in
+    # the lifecycle (RealityEngine_CI#1187). A stack from before #77 has none;
+    # Manager then keeps its own approval route (#473) and says so.
+    ASSETS_GUARDIAN_TOKEN_FILE="$token_dir/lifecycle-guardian-token"
+    ( umask 077; grep '^GUARDIAN_TOKEN=' "$RE_SECRETS_DIR/localAssetStorageStack/service.env" | cut -d= -f2- | tr -d '\n' > "$ASSETS_GUARDIAN_TOKEN_FILE" )
+    if [ ! -s "$ASSETS_GUARDIAN_TOKEN_FILE" ]; then
+        rm -f "$ASSETS_GUARDIAN_TOKEN_FILE"
+        ASSETS_GUARDIAN_TOKEN_FILE=""
+        warn "Asset storage: no GUARDIAN_TOKEN in $RE_SECRETS_DIR/localAssetStorageStack/service.env (a stack before localAssetStorageStack#77): ACS asks stay with Manager's own approval route"
+    fi
     echo "$LASS_DIR" > "$ASSETS_STAMP"
     write_frame_starter_keys "$token_dir"
     # The stack's addresses, for the PE integrations config.
@@ -3276,6 +3288,8 @@ except Exception:
         # RealityEngine_Manager#323, docs/INSTANTIATION.md).
         if [ "$ASSETS" = yes ]; then
             _mgr_tls_env+=(INSTANTIATION_ENABLED=true LIFECYCLE_URL="$ASSETS_LIFECYCLE_URL" LIFECYCLE_ENGINE_TOKEN_FILE="$ASSETS_ENGINE_TOKEN_FILE")
+            # ACS asks are reviewed in the lifecycle (RealityEngine_CI#1187).
+            [ -n "$ASSETS_GUARDIAN_TOKEN_FILE" ] && _mgr_tls_env+=(LIFECYCLE_GUARDIAN_TOKEN_FILE="$ASSETS_GUARDIAN_TOKEN_FILE")
             # Each workflow step's agent is dispatched over A2A (RealityEngine_CI#841):
             # a per-clone assistant on localLangChainStack, its behavior derived from
             # the clone's own machine, the frame profile in its message, its return
@@ -3505,6 +3519,11 @@ if [ "$ASSETS" = yes ] && [ "$DRY_RUN" = false ]; then
         cp "$ASSETS_ENGINE_TOKEN_FILE" "$_mgr_assets_dir/engine-token" && chmod 600 "$_mgr_assets_dir/engine-token"
         printf 'INSTANTIATION_ENABLED=true\nLIFECYCLE_URL=https://lifecycle:8443/\nLIFECYCLE_ENGINE_TOKEN_FILE=/run/assets/engine-token\n' \
             > "$_mgr_assets_env"
+        # ACS asks reviewed in the lifecycle (RealityEngine_CI#1187).
+        if [ -n "$ASSETS_GUARDIAN_TOKEN_FILE" ]; then
+            cp "$ASSETS_GUARDIAN_TOKEN_FILE" "$_mgr_assets_dir/guardian-token" && chmod 600 "$_mgr_assets_dir/guardian-token"
+            printf 'LIFECYCLE_GUARDIAN_TOKEN_FILE=/run/assets/guardian-token\n' >> "$_mgr_assets_env"
+        fi
     fi
 fi
 

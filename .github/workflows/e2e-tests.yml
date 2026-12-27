@@ -766,6 +766,14 @@ jobs:
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-census-root.sh
 
+      - name: Run documentation audit fixture tests (#1081, #611)
+        working-directory: RealityEngine_CI
+        run: bash scripts/tests/test-doc-audit.sh
+
+      - name: Documentation mechanical & scope gate (#1081, DOC-07)
+        working-directory: RealityEngine_CI
+        run: python3 scripts/doc-audit.py --root .. --ci-dir . check --working-tree --repos RealityEngine_CI --check-scope --waivers config/doc-audit-waivers.json
+
       - name: Run reset contract unit tests
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-reset-contract.sh

@@ -344,6 +344,8 @@ services:
       # The voters' own keys, for the opt-in vote orchestrator (SURFACE_SPEC 1.7.0, #1175).
       RE_ACS_INSTANCE_KEYS_FILE: /run/re-acs/instance-keys.json
       RE_ACS_VOTE_ORCHESTRATOR: ${RE_ACS_VOTE_ORCHESTRATOR:-off}
+      # Pending ACS asks survive a restart (#1187): the ask ledger, on Manager's state volume.
+      RE_ACS_ASK_LEDGER: /var/lib/reality-engine/manager/acs-asks.jsonl
     volumes:
       - ./certs:/etc/certs:ro
       - ./config/acs-mcp-policy.json:/etc/re-acs/acs-mcp-policy.json:ro

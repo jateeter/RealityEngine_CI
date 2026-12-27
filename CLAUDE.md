@@ -175,6 +175,15 @@ python3 scripts/sandbox.py export --registry "$(cat .universe-registry-url)" --f
   engines, compared N-of-N (#715). The regression corpus carries the chain's two
   IFRS templates.
 
+  **ACS asks are reviewed in the lifecycle** (#1187, localAssetStorageStack#77).
+  With `--assets`, `startUniverse.sh` gives Manager the lifecycle's
+  `GUARDIAN_TOKEN` (`LIFECYCLE_GUARDIAN_TOKEN_FILE`). A Solid-OIDC reviewer
+  decides each ask there, and the MCP proxy passes a retry's `x-acs-ask-id` to the
+  Guardian, which admits it once on a verified receipt for that very call. The
+  `acs-ask-review` stage (`scripts/regression-acs-ask-review.mjs`) runs it end to
+  end after `asset-workflow`, writing nothing. Release init provisions the token
+  and the ask ledger (`test-release-init.sh` asserts both).
+
   **Each workflow step's agent is dispatched over A2A** (#841): with `--assets`
   (which starts localLangChainStack and refuses `--no-langchain`), Manager runs
   every step with `INSTANTIATION_AGENT=a2a` and `INSTANTIATION_A2A_URL`. The
@@ -287,7 +296,7 @@ The standing rules are in
 authoritative. They are not listed or summarised here, so this file never
 falls behind the contract. Read it before changing anything here.
 
-- BACnet universe provider: `--bacnet`, `--bacnet-repo`, `--bacnet-url`, `--bacnet-managed-config` and `--no-bacnet` select the independently owned `localBACnetStack`/`localBACnetSstack` simulated plant/Source provider. CI owns `scripts/build-bacnet-stack.py` and `scripts/test-bacnet-btm.py`; see `docs/BACNET_INTEGRATION.md`. Optional MCP control attachment is separate from native BACnet Source delivery and governed actuation; no full simulation/admission claim is implied.
+- BACnet universe provider: `--bacnet`, `--bacnet-repo`, `--bacnet-url`, `--bacnet-managed-config` and `--no-bacnet` select the independently owned `localBACnetStack` simulated plant/Source provider. CI owns `scripts/build-bacnet-stack.py` and `scripts/test-bacnet-btm.py`; see `docs/BACNET_INTEGRATION.md`. Optional MCP control attachment is separate from native BACnet Source delivery and governed actuation; no full simulation/admission claim is implied.
 
 - Managed BACnet operator: `scripts/bacnet-service.py` and `scripts/lib/bacnet_universe.py` implement explicit private-config startup, owner/session-bound status/stop and confirmed Source retirement. The configured native PE is an isolated existing endpoint; full universe cold-start and PE-to-RE/all-engine proof remain separate. BACnet is the owner-selected FSGIM working surrogate; formal text access does not block current work.
 

@@ -1,7 +1,19 @@
 # Cross-repository documentation sweep and validation plan
 
-Status: proposed; first pass is an inventory and evidence audit, not a claim that
-the suite or its documentation has been certified.
+Status: **DOC-01 through DOC-07 implemented and verified** (`2026-12-27`;
+wave 1 merged in `RealityEngine_CI#1190` `f2543b6`, `RealityEngine_CI#1191` `0d21caf`,
+`RealityEngine_GO#96` `97ffb50`, `RealityEngine_CPP#282` `b1c3fda`; wiki published at
+`da08298`; recurring CI gate wired in `.github/workflows/e2e-tests.yml` with explicit
+waiver policy `config/doc-audit-waivers.json`; `#611` workspace `CLAUDE.md` verified
+0 findings). Remaining deferred item: `DOC-F011` (`v0.0.4` energy-infrastructure
+handoffs, explicitly waived while parallel work is active). Not a claim that the
+suite runtime or release has been certified.
+Tracked audit artifacts:
+- Baseline (DOC-01): [audit/DOC_SWEEP_BASELINE.md](audit/DOC_SWEEP_BASELINE.md)
+- Classified asset index (DOC-02): [audit/DOC_ASSET_INDEX.json](audit/DOC_ASSET_INDEX.json)
+- Findings register (DOC-03 + `#611`): [audit/DOC_SWEEP_FINDINGS.md](audit/DOC_SWEEP_FINDINGS.md)
+- Cross-repo claim evidence matrix (DOC-04): [audit/DOC_CLAIM_EVIDENCE_MATRIX.md](audit/DOC_CLAIM_EVIDENCE_MATRIX.md)
+- Tooling, waiver policy & fixture tests (DOC-07): `scripts/doc-audit.py`, `config/doc-audit-waivers.json`, `scripts/tests/test-doc-audit.sh`
 Scope: [current repository inventory](../README.md#running-from-source), the
 separately scoped historical RealityEngine_AI prototype, and the CI wiki at its
 tracked gitlink and published revision.

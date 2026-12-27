@@ -1,9 +1,9 @@
 # External Integration Contract v1.0
 
-Status: **the invariants are implemented in all three engines**; the verification
+Status: **the invariants are implemented across all five voting engines** (`CPP`, `LSP`, `Scala`, `Rust`, `Go`); the verification
 ladder in §5 is completed to different rungs by each worked instance.
-Applies to: RealityEngine_CPP, RealityEngine_LSP, RealityEngine_Scala, and the
-TypeScript PE in RealityEngine_Manager.
+Applies to: RealityEngine_CPP, RealityEngine_LSP, RealityEngine_Scala,
+RealityEngine_Rust, RealityEngine_GO, and the TypeScript PE in RealityEngine_Manager.
 
 | | |
 |---|---|

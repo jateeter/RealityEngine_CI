@@ -2,7 +2,7 @@
 
 **Version:** 1.7.0  
 **Date:** 2026-12-26  
-**Scope:** All production runtimes — CPP, LSP, Scala, and the TypeScript PE
+**Scope:** All five voting runtimes (`CPP`, `LSP`, `Scala`, `Rust`, `Go`) and the TypeScript PE conformance follower
 
 **This file is the single master.** It lives here, in `RealityEngine_CI`, and
 nowhere else. Each runtime repository holds a `SURFACE_SPEC.md` that points
@@ -14,12 +14,12 @@ This document is the authoritative HTTP API contract for the RealityEngine platf
 Runtimes: `CPP` = RealityEngine_CPP · `LSP` = RealityEngine_LSP · `Scala` = RealityEngine_Scala · `Rust` = RealityEngine_Rust · `Go` = RealityEngine_GO (the five voters, `docs/QUORUM_CONTRACT.md`)
 
 The **TypeScript Perception Engine** in `RealityEngine_Manager`
-(`perception-engine/backend/`) is a fourth implementation of the PE half of
-this surface. Earlier revisions scoped the contract to the three native
-engines and omitted it, which let it drift unnoticed — it carried the same
-`POST /api/reset` defect as the other three and was found only when the
-contract was written down (RealityEngine_CI#163, #166). Where this document
-says "every runtime", the TypeScript PE is included for PE routes.
+(`perception-engine/backend/`) implements the PE half of this surface alongside
+the five voting runtimes. Early revisions (prior to Rust and Go joining the
+voting set) omitted it from the contract, which let it drift unnoticed — it
+carried the same `POST /api/reset` defect as the native engines and was found
+only when the contract was written down (RealityEngine_CI#163, #166). Where
+this document says "every runtime", the TypeScript PE is included for PE routes.
 
 The TypeScript PE is a **conformance follower** (owner, 2026-11-06;
 `docs/QUORUM_CONTRACT.md`), the only one since Rust and Go became voters
@@ -1980,8 +1980,34 @@ quarter belong to the block and are never allocated to anything else.
 declared order, and within each edge its `targetInputElements` in declared
 order. Cell i of the fanout quarter is the clone's private copy of the i-th
 target input element its template's output would fold into, so a clone never
-writes a shared bus. It is filled by the template's normal fold of the clone's
-output.
+writes a shared bus. It is filled by the PE from the clone's own committed output under the machine-authored
+`fanoutNormalization` rules on that edge (owner decision, Manager#324).
+
+Each producer edge carries `fanoutNormalization`, an array with exactly one
+rule per `targetInputElements` entry, in the same order. Each rule names
+`outputElement`, a zero-based index relative to the clone's own output region,
+and `op`: `copy`, `eq`, `ne`, `lt`, `lte`, `gt` or `gte`. Predicates require a
+finite numeric `value` and emit 1.0 when true, 0.0 otherwise; `copy` preserves
+the selected finite output value. The canonical schema is Machines'
+`schemas/fanout-normalization.schema.json`. An index outside the clone's output
+width, a missing/unknown rule or a count mismatch refuses composition before
+the RE is stepped. No implementation infers rules from `normalizedElements`
+prose or silently uses positional copying. Existing templates without authored
+rules need those rules before their clones can be driven through a PE.
+
+The PE writes only the allocated fanout cells, never the template's published
+bus or another clone's cells. It updates its next-input persistent vector
+from the committed OSRE; the RE's step response remains the RE's own result.
+
+A PE push carries `cloneGenerations`, an object mapping every live clone id to
+its nonnegative integer block generation. The RE validates this complete
+allocation snapshot under the same lock/actor that serializes clone recycling
+and stepping, before committing the step. A malformed snapshot is 400; a
+changed allocation is 409 with no step. Omitting the field retains the existing
+manual-perception surface. The PE discards completion sources for allocations
+no longer live and clears retained private-block values on generation changes,
+including after block reuse. A clone's id and generation together identify its
+tenancy; an allocation lookup followed by an unchecked step is insufficient.
 
 **The bus cells are intra-machine** (owner, 2026-11-06, RealityEngine_CI#721).
 The 4 bus cells carry interconnection within the clone, never between machines.
@@ -2002,7 +2028,14 @@ of the universe only by:
    - For a template with an `agentBinding`, the completion is its
      `agentBinding.writeBack`: the agent's completion, ingested by the PE
      (`/api/integrations/completions`) and written into the clone's own input
-     quarter. The corpus already requires a write-back region to equal the
+     quarter. Such a completion supplies `cloneId` and `generation` together.
+     The PE resolves the input region from its paired RE's live clone allocation,
+     overrides the template source-mapping destination, and uses a source scoped
+     to that clone tenancy. Missing/malformed identity or non-finite/wrong-width
+     values are 400, no live clone is 404, and a stale generation or conflicting
+     explicit region/envelopeId is 409. Refusal creates no signal source. An
+     ordinary completion without either identity field retains its current
+     mapping behavior. The corpus already requires a write-back region to equal the
      machine's input region, so the clone's input region is that region moved
      into its block.
    - For a document-workflow template (`metadata.documentAssetWorkflow`), the

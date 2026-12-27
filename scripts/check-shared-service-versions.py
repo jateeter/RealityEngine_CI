@@ -43,7 +43,7 @@ REPOS = [
     "RealityEngine_Rust", "RealityEngine_GO",
     "localAIStack", "localOpenClawStack", "localHealthkitBridge",
     "OpenCommons-Health---Personal-Information-Management",
-    "localAssetStorageStack", "localLangChainStack", "localBACnetSstack",
+    "localAssetStorageStack", "localLangChainStack", "localBACnetStack",
 ]
 
 # Where a declaration can hide. Compose files and Dockerfiles are the obvious
