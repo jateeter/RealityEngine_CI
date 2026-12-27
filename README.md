@@ -8,7 +8,9 @@ system.
 - [Why this system exists](https://github.com/jateeter/RealityEngine_CI/wiki/Why-This-System-Exists) states the system's purpose,
   its design commitments, and what it declines to be.
 - [System document index](https://github.com/jateeter/RealityEngine_CI/wiki/System-Document-Index) maps the documentation across
-  all ten repositories and opens with a reading order for a new reader.
+  the system and opens with a reading order for a new reader. See the repository
+  inventory below for the current scope; the index itself is subject to the
+  [documentation validation sweep](docs/DOCUMENTATION_SWEEP_PLAN.md).
 
 ## Authoritative Specifications
 
@@ -44,21 +46,42 @@ The corpus at `release-v0.0.1` (`RealityEngine_Machines` `7d9bf07`,
 
 ## Running from source
 
-Clone these twelve repositories side by side in one workspace directory:
+The current development and documentation focus covers 15 repositories: the
+14 suite checkouts below and the independently owned optional BACnet provider.
+Clone the suite repositories side by side in one workspace directory; also
+clone the BACnet fork when working on that provider. This inventory is not a
+release manifest or a claim that every component has been certified.
 
-- RealityEngine_CI
-- RealityEngine_Machines
-- RealityEngine_Manager
-- RealityEngine_CPP
-- RealityEngine_LSP
-- RealityEngine_Scala
-- RealityEngine_Rust (a voter from release-v0.0.3)
-- RealityEngine_GO (a voter from release-v0.0.3)
-- localAIStack
-- localOpenClawStack
-- localHealthkitBridge
-- OpenCommons-Health---Personal-Information-Management
-- localAssetStorageStack (from release-v0.0.2)
+| Repository | Responsibility |
+| --- | --- |
+| [RealityEngine_CI](https://github.com/jateeter/RealityEngine_CI) | Orchestration, canonical contracts, deployment, regression and release evidence. |
+| [RealityEngine_Machines](https://github.com/jateeter/RealityEngine_Machines) | Machine corpus, domains, semantic contracts, schemas and admission tests. |
+| [RealityEngine_Manager](https://github.com/jateeter/RealityEngine_Manager) | Orchestration and visualization UI; TypeScript PE conformance follower (non-voting). |
+| [RealityEngine_CPP](https://github.com/jateeter/RealityEngine_CPP) | Native C++ RE/PE; voting runtime. |
+| [RealityEngine_LSP](https://github.com/jateeter/RealityEngine_LSP) | Common Lisp RE/PE; voting runtime. |
+| [RealityEngine_Scala](https://github.com/jateeter/RealityEngine_Scala) | Scala/Akka RE/PE; voting runtime. |
+| [RealityEngine_Rust](https://github.com/jateeter/RealityEngine_Rust) | Rust RE/PE; voter from release-v0.0.3. |
+| [RealityEngine_GO](https://github.com/jateeter/RealityEngine_GO) | Go RE/PE; voter from release-v0.0.3. |
+| [localAIStack](https://github.com/jateeter/localAIStack) | Local AI orchestration, RAG, Qdrant, Redis and observability. |
+| [localOpenClawStack](https://github.com/jateeter/localOpenClawStack) | OpenClaw/ACP integration; retained for historical release and transition work. |
+| [localLangChainStack](https://github.com/jateeter/localLangChainStack) | LangGraph/A2A agent service; planned OpenClaw replacement for release-v0.0.3. |
+| [localHealthkitBridge](https://github.com/jateeter/localHealthkitBridge) | Swift HealthKit-to-PE integration. |
+| [OpenCommons-Health---Personal-Information-Management](https://github.com/jateeter/OpenCommons-Health---Personal-Information-Management) | Health information management using Solid pods. |
+| [localAssetStorageStack](https://github.com/jateeter/localAssetStorageStack) | Solid/dokieli asset storage and lifecycle services (from release-v0.0.2). |
+| [localBACnetSstack](https://github.com/jateeter/localBACnetSstack) | Independently owned optional BACnet simulated plant/Source provider; also discovered locally as localBACnetStack. |
+
+See the [quorum contract](docs/QUORUM_CONTRACT.md) for the five voting runtimes
+and the non-voting TypeScript PE. See [BACnet integration](docs/BACNET_INTEGRATION.md)
+for optional provider selection and verification limits. For the agent-stack
+transition, see [issue #847](https://github.com/jateeter/RealityEngine_CI/issues/847)
+and [CI guidance](CLAUDE.md).
+
+The original [RealityEngine_AI](https://github.com/jateeter/RealityEngine_AI)
+TypeScript RE/PE prototype is a historical, deprecated reference, not a current
+suite checkout or voting runtime. Its historical claims must not be treated
+as current operational instructions. Release membership is recorded separately
+in the applicable release manifest (including the twelve repositories of the
+closed release-v0.0.2 below).
 
 Then, from `RealityEngine_CI`:
 
