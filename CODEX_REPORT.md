@@ -1,3 +1,6 @@
-# Transport verification follow-up
+# v0.0.3 verification reports
 
-See [current verification](docs/TRANSPORT_VERIFICATION_FOLLOWUP.md) for measured checks, the canonical exception dispositions and remaining v0.0.3 evidence requirements. The initial draft is retained as historical material.
+- [Agent boundaries and remaining acceptance gaps](docs/AGENT_BOUNDARY_VERIFICATION.md)
+- [Transport verification and accepted exceptions](docs/TRANSPORT_VERIFICATION_FOLLOWUP.md)
+
+The reports record measured component and bounded live verification separately from the remaining integrated release certificate.

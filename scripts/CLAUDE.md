@@ -211,6 +211,30 @@ notes are in `docs/CES_CONTRACT_RETIRED_RECORDER.md`.
   set by the longest loaded sequence, a sweep's cost is quadratic in the
   corpus size.
 
+  **The step-cost gate** (`lib/step_ratio_gate.py`, #1167) fails a sweep whose
+  parity held but where one runtime's cost ran away. Each iteration it divides
+  every runtime's push ms/step by the fastest runtime's (printed as `Nx fastest`
+  on the step line, recorded as `stepRatio`). A runtime breaches when, over the
+  last `--step-ratio-window` iterations (default 5), the median of its ratio is
+  above `--step-ratio-ceiling` (default 3.5) and the median of its own time is
+  above `--step-ratio-floor-ms` (default 50). The window absorbs one slow
+  iteration; the floor ignores large ratios of small times. The summary carries
+  `stepRatioGate` (verdict, breaches, worst median ratio per runtime), and a
+  breach exits **3**, after every parity verdict, so a parity break is still
+  what a failing run reports first. `--step-ratio-ceiling 0` turns it off. It is
+  a cost gate, not a vote: it never decides agreement, so measuring against the
+  fastest runtime is not a reference member.
+  - Why it exists: on run `20261224T143824Z` Scala reached 3.1x and lsp 3.8x the
+    fastest, with lsp at 172 ms against 5 at three machines. Parity held 1,285
+    of 1,285, and the growth was found only by reading the log.
+  - What it reads after the #1167 fixes (2026-12-26): two to 41 machines, every
+    runtime under 30 ms, so the floor holds (lsp's ratio is about 4 there and
+    falling); at 1,002 to 1,014 machines, lsp 2.79x, rust 1.21x, scala 1.17x and cpp 1.12x
+    the fastest (go), with lsp at 271 ms/step. The default 3.5 leaves lsp about
+    25% headroom. It would have caught the old lsp fixed cost (172 ms against 5
+    at three machines), but not Scala's 3.1x. A forced `--step-ratio-ceiling 2`
+    run exits 3 and names lsp.
+
   `--quarantine-failures` turns a sweep into a defect walk: each machine that
   fails, errors, trips the cycle guardrail or exceeds capacity is appended,
   with its record, its corpus document and what was loaded before it, to

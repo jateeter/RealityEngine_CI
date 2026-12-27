@@ -1,0 +1,44 @@
+{
+  "sourceCi": "f1597b2",
+  "verification": "live K2 surface only",
+  "result": {
+    "stage": "acs-a2a",
+    "version": "re-a2a-v0.1",
+    "status": "passed",
+    "voters": {
+      "cpp-1": {
+        "peUrl": "https://192.168.1.5:50755",
+        "exitCode": 0,
+        "status": "passed",
+        "output": "PE at https://192.168.1.5:50755 satisfies K2 surface checks"
+      },
+      "lsp-1": {
+        "peUrl": "https://192.168.1.5:50774",
+        "exitCode": 0,
+        "status": "passed",
+        "output": "PE at https://192.168.1.5:50774 satisfies K2 surface checks"
+      },
+      "scala-1": {
+        "peUrl": "https://192.168.1.5:50783",
+        "exitCode": 0,
+        "status": "passed",
+        "output": "PE at https://192.168.1.5:50783 satisfies K2 surface checks"
+      },
+      "rust-1": {
+        "peUrl": "https://192.168.1.5:50803",
+        "exitCode": 0,
+        "status": "passed",
+        "output": "PE at https://192.168.1.5:50803 satisfies K2 surface checks"
+      },
+      "go-1": {
+        "peUrl": "https://192.168.1.5:50823",
+        "exitCode": 0,
+        "status": "passed",
+        "output": "PE at https://192.168.1.5:50823 satisfies K2 surface checks"
+      }
+    },
+    "followers": {},
+    "services": {}
+  },
+  "sha256": "0f9a1357b24087843f83cf79e3c0d356f584e41298c93514635823b1732ee1ee"
+}
