@@ -1,0 +1,16 @@
+{
+  "kind": "QUALIFIED_ENERGY_MOSQUITTO_IMAGE",
+  "status": "QUALIFIED_PUBLISHED",
+  "version": "v0.0.4",
+  "platform": "linux/arm64",
+  "image": "ghcr.io/jateeter/ei-mosquitto@sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f",
+  "imageID": "sha256:6028f095374021c7be69a2c2129789119a9af0341d381d0eb538fcdc2e7a4fcb",
+  "sourceRevision": "efe71b1b787cda158ea643385b7b150a99ec1f0f",
+  "qualificationRun": "https://github.com/jateeter/RealityEngine_CI/actions/runs/51229527780",
+  "scanReportSHA256": "878f31e24bbbc5c2c15a104c1a7205614eca0d405392b9ca0f481261f16c497d",
+  "runtimeChecks": {
+    "mqtt": 30,
+    "chirpstack": 19
+  },
+  "defaultWithoutConfig": "REFUSED"
+}

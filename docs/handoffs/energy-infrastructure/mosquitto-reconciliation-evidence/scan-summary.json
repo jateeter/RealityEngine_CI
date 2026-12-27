@@ -1,0 +1,21 @@
+{
+  "kind": "TASK_OWNED_PUBLIC_IMAGE_VULNERABILITY_SCAN_NOT_CERTIFICATION",
+  "result": "COMPLETE",
+  "target": "sha256:cae1fd5469edb7eba955f571d6237000a83d169f70d2f8f32a567b989b213001",
+  "scanner": "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36",
+  "error": null,
+  "exitCode": 0,
+  "durationSeconds": 6.111,
+  "findings": [],
+  "reportSHA256": "9cf093f6b09d313dbd958cb8856c31014dcbf292adc74a623619da8c31961826",
+  "logSHA256": "04a943753682fc82d43e803dc0e8e6c991e4aa3e6b8fca5592cc9eb0083dfa9b",
+  "ramCacheMode": true,
+  "memoryLimitMiB": 3072,
+  "dockerSocketMounted": false,
+  "hostCredentialsMounted": false,
+  "ignoreUnfixed": false,
+  "freeDiskGiB": 105.398,
+  "sourceSHA256": "bbb8d3fb9c3eca76e51988aa449492ebce54315cb9b9415c69dda607f9119a7c",
+  "coverageLimit": "Package database matching only; not absence-of-vulnerabilities or full runtime security proof.",
+  "domainAdmission": false
+}

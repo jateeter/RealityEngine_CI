@@ -1,0 +1,12 @@
+Connecting to 127.0.0.1
+CONNECTION ESTABLISHED
+Protocol version: TLSv1.3
+Ciphersuite: TLS_AES_256_GCM_SHA384
+Requested Signature Algorithms: ECDSA+SHA256:ECDSA+SHA384:ECDSA+SHA512:ed25519:RSA-PSS+SHA256:RSA-PSS+SHA384:RSA-PSS+SHA512:RSA+SHA256:RSA+SHA384:RSA+SHA512
+Peer certificate: CN=mqtt-broker, O=RealityEngine
+Hash used: SHA384
+Signature type: ecdsa_secp384r1_sha384
+Verification: OK
+Verified peername: localhost
+Negotiated TLS1.3 group: X25519MLKEM768
+DONE

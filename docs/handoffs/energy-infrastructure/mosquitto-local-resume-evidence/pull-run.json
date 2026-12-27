@@ -1,0 +1,17 @@
+{
+  "kind": "LOCAL_PINNED_MOSQUITTO_PULL_RUN_VERIFICATION",
+  "image": "ghcr.io/jateeter/ei-mosquitto@sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f",
+  "dockerReportedID": "sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f",
+  "ociConfigDigest": "sha256:6028f095374021c7be69a2c2129789119a9af0341d381d0eb538fcdc2e7a4fcb",
+  "arm64ManifestDigest": "sha256:803cf0d96b23bb77eb8bd93570c0a08d22aaaca52edb32fbc9a1fa08bc26d092",
+  "digestChainVerified": true,
+  "localRootFSDiffIDsMatch": true,
+  "localRuntimeConfigurationMatches": true,
+  "platform": "linux/arm64",
+  "defaultUID": 1883,
+  "defaultGID": 1883,
+  "defaultWithoutConfig": "REFUSED",
+  "v003": "CLOSED_UNCHANGED",
+  "milestone": "release-v0.0.4",
+  "note": "Docker Desktop containerd image store reports OCI index digest as image Id; the config digest is independently hash-verified through the immutable OCI manifest chain."
+}

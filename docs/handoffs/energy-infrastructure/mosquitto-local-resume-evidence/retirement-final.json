@@ -1,0 +1,1347 @@
+{
+  "kind": "V004_SCOPED_MOSQUITTO_RETIREMENT_INVENTORY",
+  "capturedAt": "2026-12-23T05:05:33.231096+00:00",
+  "binding": {
+    "kind": "QUALIFIED_ENERGY_MOSQUITTO_IMAGE",
+    "status": "QUALIFIED_PUBLISHED",
+    "version": "v0.0.4",
+    "platform": "linux/arm64",
+    "image": "ghcr.io/jateeter/ei-mosquitto@sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f",
+    "imageID": "sha256:6028f095374021c7be69a2c2129789119a9af0341d381d0eb538fcdc2e7a4fcb",
+    "sourceRevision": "efe71b1b787cda158ea643385b7b150a99ec1f0f",
+    "qualificationRun": "https://github.com/jateeter/RealityEngine_CI/actions/runs/51229527780",
+    "scanReportSHA256": "878f31e24bbbc5c2c15a104c1a7205614eca0d405392b9ca0f481261f16c497d",
+    "runtimeChecks": {
+      "mqtt": 30,
+      "chirpstack": 19
+    },
+    "defaultWithoutConfig": "REFUSED"
+  },
+  "dockerContexts": [
+    {
+      "context": "default",
+      "containers": [
+        {
+          "id": "55fdef79e614657eab7db0504ccc58c1431ac2ec0fea7e981c4c45e26d6a06be",
+          "name": "/localopenclawstack-browser-1",
+          "imageID": "sha256:c5f8a9d812992429be2c5a0b6b8f5d70d63e81cc1b381c5475e067a91e0d3179",
+          "imageReference": "coollabsio/openclaw-browser@sha256:c5f8a9d812992429be2c5a0b6b8f5d70d63e81cc1b381c5475e067a91e0d3179",
+          "status": "running",
+          "restartPolicy": "unless-stopped",
+          "composeProject": "localopenclawstack",
+          "composeService": "browser",
+          "composeWorkingDirectory": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localOpenClawStack",
+          "composeConfigFiles": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localOpenClawStack/docker-compose.yml,/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localOpenClawStack/docker-compose.tls.yml",
+          "processNames": [
+            "s6-svscan",
+            "s6-supervise",
+            "s6-linux-init-s",
+            "s6-supervise",
+            "s6-supervise",
+            "s6-supervise",
+            "s6-supervise",
+            "s6-supervise",
+            "s6-supervise",
+            "s6-supervise",
+            "s6-supervise",
+            "s6-supervise",
+            "s6-supervise",
+            "s6-supervise",
+            "s6-supervise",
+            "s6-supervise",
+            "s6-ipcserverd",
+            "Xvfb",
+            "bash",
+            "pulseaudio",
+            "sleep",
+            "bash",
+            "dbus-daemon",
+            "nginx",
+            "sleep",
+            "sleep",
+            "selkies",
+            "bash",
+            "dbus-launch",
+            "dbus-daemon",
+            "openbox",
+            "dbus-launch",
+            "dbus-daemon",
+            "nginx",
+            "xsettingsd",
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx",
+            "openbox-autosta",
+            "sh",
+            "wrapped-chromiu",
+            "chromium",
+            "chrome_crashpad",
+            "chrome_crashpad",
+            "chromium",
+            "chromium",
+            "chromium",
+            "chromium",
+            "chromium",
+            "chromium",
+            "chromium",
+            "dunst",
+            "chromium"
+          ],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "ffe6bc677ea5bf81785f1a526beb05acf9a19b4d9410648f625a99d04a468c9b",
+          "name": "/localai_api",
+          "imageID": "sha256:66f63db105cc93e3b10262b2f91329c8a05b4e0efee4c6652caef184e202adcc",
+          "imageReference": "localaistack-api",
+          "status": "running",
+          "restartPolicy": "unless-stopped",
+          "composeProject": "localaistack",
+          "composeService": "api",
+          "composeWorkingDirectory": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAIStack",
+          "composeConfigFiles": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAIStack/docker-compose.yml,/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAIStack/docker-compose.tls.yml",
+          "processNames": [
+            "python",
+            "python",
+            "python"
+          ],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "a980254df71c4a2a57b44c895a286bd4ea3fc28ca046d96e10317d185df18293",
+          "name": "/realityengine_ci-grafana-front-1",
+          "imageID": "sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "imageReference": "nginx:1.30-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "status": "running",
+          "restartPolicy": "unless-stopped",
+          "composeProject": "realityengine_ci",
+          "composeService": "grafana-front",
+          "composeWorkingDirectory": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI",
+          "composeConfigFiles": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI/docker-compose.yml,/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI/docker-compose.observability-tls.yml",
+          "processNames": [
+            "nginx",
+            "nginx"
+          ],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "2c705102338dea6489ee6084c29b72193cf0f5db46a77625cda1e93687b27830",
+          "name": "/realityengine_ci-prometheus-front-1",
+          "imageID": "sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "imageReference": "nginx:1.30-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "status": "running",
+          "restartPolicy": "unless-stopped",
+          "composeProject": "realityengine_ci",
+          "composeService": "prometheus-front",
+          "composeWorkingDirectory": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI",
+          "composeConfigFiles": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI/docker-compose.yml,/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI/docker-compose.observability-tls.yml",
+          "processNames": [
+            "nginx",
+            "nginx"
+          ],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "a9c48e23414f3bc2b8020723d0d6d18b5e01306374f7c4a2318de7db5895ee85",
+          "name": "/reality-engine-grafana",
+          "imageID": "sha256:52c3e20686b860c6dc1f623811565773cf51eefa378817a4896dfc863c3c82c8",
+          "imageReference": "grafana/grafana:11.6.1",
+          "status": "running",
+          "restartPolicy": "unless-stopped",
+          "composeProject": "realityengine_ci",
+          "composeService": "grafana",
+          "composeWorkingDirectory": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI",
+          "composeConfigFiles": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI/docker-compose.yml,/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI/docker-compose.observability-tls.yml",
+          "processNames": [
+            "grafana"
+          ],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "c5bd42f2733cb66cce8e88db4a2e4cb8151df2ac87bd1f43a22beace717f4390",
+          "name": "/reality-engine-prometheus",
+          "imageID": "sha256:fa3302279710be2f21a8301ec17a8b4f2301fd829bd113839b3b6b02b6f191a2",
+          "imageReference": "prom/prometheus:v3.15.1",
+          "status": "running",
+          "restartPolicy": "unless-stopped",
+          "composeProject": "realityengine_ci",
+          "composeService": "prometheus",
+          "composeWorkingDirectory": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI",
+          "composeConfigFiles": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI/docker-compose.yml,/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI/docker-compose.observability-tls.yml",
+          "processNames": [
+            "prometheus"
+          ],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "3c38923f1aee8952b27f8115240620eb847cb54243ca4ffa33a085253be54caf",
+          "name": "/reality-engine-promtail",
+          "imageID": "sha256:6c4e4dc1ecf78e1e0099507509dd7b420a06a0e2ca5792dc452d4938a052e8e3",
+          "imageReference": "grafana/promtail:3.5.10",
+          "status": "running",
+          "restartPolicy": "unless-stopped",
+          "composeProject": "realityengine_ci",
+          "composeService": "promtail",
+          "composeWorkingDirectory": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI",
+          "composeConfigFiles": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI/docker-compose.yml,/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI/docker-compose.observability-tls.yml",
+          "processNames": [
+            "promtail"
+          ],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "eccd8f42cc37f01daadd6d7544a77c4a40032ab5a4ea675252f2e853a5f83740",
+          "name": "/localassetstoragestack-lifecycle-1",
+          "imageID": "sha256:f983988175e62c747d0a061441771bccf5c34582956c810419c574865711a3a9",
+          "imageReference": "localassetstoragestack-lifecycle",
+          "status": "running",
+          "restartPolicy": "unless-stopped",
+          "composeProject": "localassetstoragestack",
+          "composeService": "lifecycle",
+          "composeWorkingDirectory": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAssetStorageStack",
+          "composeConfigFiles": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAssetStorageStack/docker-compose.yml",
+          "processNames": [
+            "node-MainThread"
+          ],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "6845ffdd2793aba61097ebe7c4e9d5681b4b48a162276ad1049d761e582a1519",
+          "name": "/localassetstoragestack-assets-css-1",
+          "imageID": "sha256:93a1c84f40c8e6091cf4a845f9ed1929db95b416783530c9c0ac86f998f8ea84",
+          "imageReference": "solidproject/community-server:7.3.1",
+          "status": "running",
+          "restartPolicy": "unless-stopped",
+          "composeProject": "localassetstoragestack",
+          "composeService": "assets-css",
+          "composeWorkingDirectory": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAssetStorageStack",
+          "composeConfigFiles": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAssetStorageStack/docker-compose.yml",
+          "processNames": [
+            "MainThread"
+          ],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "979d76e5e90f6110e5d20036dd89a4f4bd0f1cf5873f3bca4ab1a4e20fe103a6",
+          "name": "/localassetstoragestack-assets-dokieli-1",
+          "imageID": "sha256:49406dcaaea85c306f43115d7efe779a0cde13bd9b13e770673e0a86b5f32ec8",
+          "imageReference": "localassetstoragestack-assets-dokieli",
+          "status": "running",
+          "restartPolicy": "unless-stopped",
+          "composeProject": "localassetstoragestack",
+          "composeService": "assets-dokieli",
+          "composeWorkingDirectory": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAssetStorageStack",
+          "composeConfigFiles": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAssetStorageStack/docker-compose.yml",
+          "processNames": [
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx"
+          ],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "2b2201010642e0e116b7bec4f89488667334826f2cf373629c7c56b6a598b71e",
+          "name": "/localai_qdrant",
+          "imageID": "sha256:9bfc89f9914fc14876a88c05270685921a55b8877b254a98bcc1cc2f0a424cd2",
+          "imageReference": "qdrant/qdrant:v1.20.0",
+          "status": "running",
+          "restartPolicy": "unless-stopped",
+          "composeProject": "localaistack",
+          "composeService": "qdrant",
+          "composeWorkingDirectory": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAIStack",
+          "composeConfigFiles": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAIStack/docker-compose.yml,/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAIStack/docker-compose.tls.yml",
+          "processNames": [
+            "bash",
+            "qdrant"
+          ],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "10bdb88d4692d2f80b1e27583b43e09515da855dc635c54aa4ead3ad7d49e4ac",
+          "name": "/localai_qdrant_front",
+          "imageID": "sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "imageReference": "nginx:1.30-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "status": "running",
+          "restartPolicy": "unless-stopped",
+          "composeProject": "localaistack",
+          "composeService": "qdrant-front",
+          "composeWorkingDirectory": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAIStack",
+          "composeConfigFiles": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAIStack/docker-compose.yml,/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAIStack/docker-compose.tls.yml",
+          "processNames": [
+            "nginx",
+            "nginx"
+          ],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "9491b76d78663019bfd59c52f1732fc005042780a3c70bf2a4944e304e2361f8",
+          "name": "/localai_redis",
+          "imageID": "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+          "imageReference": "redis:7.4-alpine",
+          "status": "running",
+          "restartPolicy": "unless-stopped",
+          "composeProject": "localaistack",
+          "composeService": "redis",
+          "composeWorkingDirectory": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAIStack",
+          "composeConfigFiles": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAIStack/docker-compose.yml,/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAIStack/docker-compose.tls.yml",
+          "processNames": [
+            "redis-server"
+          ],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "40bf91dd13b097a2f7eba53f672d13a832cb5721d95fc2ab865beae1527b5cd7",
+          "name": "/realityengine_ci-loki-front-1",
+          "imageID": "sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "imageReference": "nginx:1.30-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "status": "running",
+          "restartPolicy": "unless-stopped",
+          "composeProject": "realityengine_ci",
+          "composeService": "loki-front",
+          "composeWorkingDirectory": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI",
+          "composeConfigFiles": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI/docker-compose.yml,/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI/docker-compose.observability-tls.yml",
+          "processNames": [
+            "nginx",
+            "nginx"
+          ],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "bb8889e8e59a39e967e094a050dc1e36ab5cb30bdfeebf2b30c6569c6ce799a0",
+          "name": "/reality-engine-loki",
+          "imageID": "sha256:38f083d60b5fe84d79af9521ff5ee6ef0ab7bba429faddf6ad13bafd01fb43b8",
+          "imageReference": "grafana/loki:3.5.10",
+          "status": "running",
+          "restartPolicy": "unless-stopped",
+          "composeProject": "realityengine_ci",
+          "composeService": "loki",
+          "composeWorkingDirectory": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI",
+          "composeConfigFiles": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI/docker-compose.yml,/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI/docker-compose.observability-tls.yml",
+          "processNames": [
+            "loki"
+          ],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "cc2999b5f6c90dde4c449706d78debd69f9fde0e5ceeb86f0db87d154f1e0260",
+          "name": "/ei-energy-a2a-0s24_2aj",
+          "imageID": "sha256:d8b4ad719ca6097e6a06d5809d09d1e4ce8c94eede774a7446c281caa4599c34",
+          "imageReference": "ei-energy-a2a:20261208-0s24_2aj",
+          "status": "exited",
+          "restartPolicy": "no",
+          "composeProject": null,
+          "composeService": null,
+          "composeWorkingDirectory": null,
+          "composeConfigFiles": null,
+          "processNames": [],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        }
+      ],
+      "status": "READ_COMPLETE"
+    },
+    {
+      "context": "desktop-linux",
+      "containers": [
+        {
+          "id": "55fdef79e614657eab7db0504ccc58c1431ac2ec0fea7e981c4c45e26d6a06be",
+          "name": "/localopenclawstack-browser-1",
+          "imageID": "sha256:c5f8a9d812992429be2c5a0b6b8f5d70d63e81cc1b381c5475e067a91e0d3179",
+          "imageReference": "coollabsio/openclaw-browser@sha256:c5f8a9d812992429be2c5a0b6b8f5d70d63e81cc1b381c5475e067a91e0d3179",
+          "status": "running",
+          "restartPolicy": "unless-stopped",
+          "composeProject": "localopenclawstack",
+          "composeService": "browser",
+          "composeWorkingDirectory": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localOpenClawStack",
+          "composeConfigFiles": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localOpenClawStack/docker-compose.yml,/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localOpenClawStack/docker-compose.tls.yml",
+          "processNames": [
+            "s6-svscan",
+            "s6-supervise",
+            "s6-linux-init-s",
+            "s6-supervise",
+            "s6-supervise",
+            "s6-supervise",
+            "s6-supervise",
+            "s6-supervise",
+            "s6-supervise",
+            "s6-supervise",
+            "s6-supervise",
+            "s6-supervise",
+            "s6-supervise",
+            "s6-supervise",
+            "s6-supervise",
+            "s6-supervise",
+            "s6-ipcserverd",
+            "Xvfb",
+            "bash",
+            "pulseaudio",
+            "sleep",
+            "bash",
+            "dbus-daemon",
+            "nginx",
+            "sleep",
+            "sleep",
+            "selkies",
+            "bash",
+            "dbus-launch",
+            "dbus-daemon",
+            "openbox",
+            "dbus-launch",
+            "dbus-daemon",
+            "nginx",
+            "xsettingsd",
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx",
+            "openbox-autosta",
+            "sh",
+            "wrapped-chromiu",
+            "chromium",
+            "chrome_crashpad",
+            "chrome_crashpad",
+            "chromium",
+            "chromium",
+            "chromium",
+            "chromium",
+            "chromium",
+            "chromium",
+            "chromium",
+            "dunst",
+            "chromium"
+          ],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "ffe6bc677ea5bf81785f1a526beb05acf9a19b4d9410648f625a99d04a468c9b",
+          "name": "/localai_api",
+          "imageID": "sha256:66f63db105cc93e3b10262b2f91329c8a05b4e0efee4c6652caef184e202adcc",
+          "imageReference": "localaistack-api",
+          "status": "running",
+          "restartPolicy": "unless-stopped",
+          "composeProject": "localaistack",
+          "composeService": "api",
+          "composeWorkingDirectory": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAIStack",
+          "composeConfigFiles": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAIStack/docker-compose.yml,/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAIStack/docker-compose.tls.yml",
+          "processNames": [
+            "python",
+            "python",
+            "python",
+            "python"
+          ],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "a980254df71c4a2a57b44c895a286bd4ea3fc28ca046d96e10317d185df18293",
+          "name": "/realityengine_ci-grafana-front-1",
+          "imageID": "sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "imageReference": "nginx:1.30-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "status": "running",
+          "restartPolicy": "unless-stopped",
+          "composeProject": "realityengine_ci",
+          "composeService": "grafana-front",
+          "composeWorkingDirectory": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI",
+          "composeConfigFiles": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI/docker-compose.yml,/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI/docker-compose.observability-tls.yml",
+          "processNames": [
+            "nginx",
+            "nginx"
+          ],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "2c705102338dea6489ee6084c29b72193cf0f5db46a77625cda1e93687b27830",
+          "name": "/realityengine_ci-prometheus-front-1",
+          "imageID": "sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "imageReference": "nginx:1.30-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "status": "running",
+          "restartPolicy": "unless-stopped",
+          "composeProject": "realityengine_ci",
+          "composeService": "prometheus-front",
+          "composeWorkingDirectory": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI",
+          "composeConfigFiles": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI/docker-compose.yml,/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI/docker-compose.observability-tls.yml",
+          "processNames": [
+            "nginx",
+            "nginx"
+          ],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "a9c48e23414f3bc2b8020723d0d6d18b5e01306374f7c4a2318de7db5895ee85",
+          "name": "/reality-engine-grafana",
+          "imageID": "sha256:52c3e20686b860c6dc1f623811565773cf51eefa378817a4896dfc863c3c82c8",
+          "imageReference": "grafana/grafana:11.6.1",
+          "status": "running",
+          "restartPolicy": "unless-stopped",
+          "composeProject": "realityengine_ci",
+          "composeService": "grafana",
+          "composeWorkingDirectory": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI",
+          "composeConfigFiles": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI/docker-compose.yml,/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI/docker-compose.observability-tls.yml",
+          "processNames": [
+            "grafana"
+          ],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "c5bd42f2733cb66cce8e88db4a2e4cb8151df2ac87bd1f43a22beace717f4390",
+          "name": "/reality-engine-prometheus",
+          "imageID": "sha256:fa3302279710be2f21a8301ec17a8b4f2301fd829bd113839b3b6b02b6f191a2",
+          "imageReference": "prom/prometheus:v3.15.1",
+          "status": "running",
+          "restartPolicy": "unless-stopped",
+          "composeProject": "realityengine_ci",
+          "composeService": "prometheus",
+          "composeWorkingDirectory": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI",
+          "composeConfigFiles": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI/docker-compose.yml,/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI/docker-compose.observability-tls.yml",
+          "processNames": [
+            "prometheus"
+          ],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "3c38923f1aee8952b27f8115240620eb847cb54243ca4ffa33a085253be54caf",
+          "name": "/reality-engine-promtail",
+          "imageID": "sha256:6c4e4dc1ecf78e1e0099507509dd7b420a06a0e2ca5792dc452d4938a052e8e3",
+          "imageReference": "grafana/promtail:3.5.10",
+          "status": "running",
+          "restartPolicy": "unless-stopped",
+          "composeProject": "realityengine_ci",
+          "composeService": "promtail",
+          "composeWorkingDirectory": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI",
+          "composeConfigFiles": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI/docker-compose.yml,/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI/docker-compose.observability-tls.yml",
+          "processNames": [
+            "promtail"
+          ],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "eccd8f42cc37f01daadd6d7544a77c4a40032ab5a4ea675252f2e853a5f83740",
+          "name": "/localassetstoragestack-lifecycle-1",
+          "imageID": "sha256:f983988175e62c747d0a061441771bccf5c34582956c810419c574865711a3a9",
+          "imageReference": "localassetstoragestack-lifecycle",
+          "status": "running",
+          "restartPolicy": "unless-stopped",
+          "composeProject": "localassetstoragestack",
+          "composeService": "lifecycle",
+          "composeWorkingDirectory": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAssetStorageStack",
+          "composeConfigFiles": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAssetStorageStack/docker-compose.yml",
+          "processNames": [
+            "node-MainThread"
+          ],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "6845ffdd2793aba61097ebe7c4e9d5681b4b48a162276ad1049d761e582a1519",
+          "name": "/localassetstoragestack-assets-css-1",
+          "imageID": "sha256:93a1c84f40c8e6091cf4a845f9ed1929db95b416783530c9c0ac86f998f8ea84",
+          "imageReference": "solidproject/community-server:7.3.1",
+          "status": "running",
+          "restartPolicy": "unless-stopped",
+          "composeProject": "localassetstoragestack",
+          "composeService": "assets-css",
+          "composeWorkingDirectory": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAssetStorageStack",
+          "composeConfigFiles": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAssetStorageStack/docker-compose.yml",
+          "processNames": [
+            "MainThread"
+          ],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "979d76e5e90f6110e5d20036dd89a4f4bd0f1cf5873f3bca4ab1a4e20fe103a6",
+          "name": "/localassetstoragestack-assets-dokieli-1",
+          "imageID": "sha256:49406dcaaea85c306f43115d7efe779a0cde13bd9b13e770673e0a86b5f32ec8",
+          "imageReference": "localassetstoragestack-assets-dokieli",
+          "status": "running",
+          "restartPolicy": "unless-stopped",
+          "composeProject": "localassetstoragestack",
+          "composeService": "assets-dokieli",
+          "composeWorkingDirectory": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAssetStorageStack",
+          "composeConfigFiles": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAssetStorageStack/docker-compose.yml",
+          "processNames": [
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx",
+            "nginx"
+          ],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "2b2201010642e0e116b7bec4f89488667334826f2cf373629c7c56b6a598b71e",
+          "name": "/localai_qdrant",
+          "imageID": "sha256:9bfc89f9914fc14876a88c05270685921a55b8877b254a98bcc1cc2f0a424cd2",
+          "imageReference": "qdrant/qdrant:v1.20.0",
+          "status": "running",
+          "restartPolicy": "unless-stopped",
+          "composeProject": "localaistack",
+          "composeService": "qdrant",
+          "composeWorkingDirectory": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAIStack",
+          "composeConfigFiles": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAIStack/docker-compose.yml,/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAIStack/docker-compose.tls.yml",
+          "processNames": [
+            "bash",
+            "qdrant"
+          ],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "10bdb88d4692d2f80b1e27583b43e09515da855dc635c54aa4ead3ad7d49e4ac",
+          "name": "/localai_qdrant_front",
+          "imageID": "sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "imageReference": "nginx:1.30-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "status": "running",
+          "restartPolicy": "unless-stopped",
+          "composeProject": "localaistack",
+          "composeService": "qdrant-front",
+          "composeWorkingDirectory": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAIStack",
+          "composeConfigFiles": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAIStack/docker-compose.yml,/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAIStack/docker-compose.tls.yml",
+          "processNames": [
+            "nginx",
+            "nginx"
+          ],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "9491b76d78663019bfd59c52f1732fc005042780a3c70bf2a4944e304e2361f8",
+          "name": "/localai_redis",
+          "imageID": "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+          "imageReference": "redis:7.4-alpine",
+          "status": "running",
+          "restartPolicy": "unless-stopped",
+          "composeProject": "localaistack",
+          "composeService": "redis",
+          "composeWorkingDirectory": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAIStack",
+          "composeConfigFiles": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAIStack/docker-compose.yml,/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/localAIStack/docker-compose.tls.yml",
+          "processNames": [
+            "redis-server"
+          ],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "40bf91dd13b097a2f7eba53f672d13a832cb5721d95fc2ab865beae1527b5cd7",
+          "name": "/realityengine_ci-loki-front-1",
+          "imageID": "sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "imageReference": "nginx:1.30-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "status": "running",
+          "restartPolicy": "unless-stopped",
+          "composeProject": "realityengine_ci",
+          "composeService": "loki-front",
+          "composeWorkingDirectory": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI",
+          "composeConfigFiles": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI/docker-compose.yml,/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI/docker-compose.observability-tls.yml",
+          "processNames": [
+            "nginx",
+            "nginx"
+          ],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "bb8889e8e59a39e967e094a050dc1e36ab5cb30bdfeebf2b30c6569c6ce799a0",
+          "name": "/reality-engine-loki",
+          "imageID": "sha256:38f083d60b5fe84d79af9521ff5ee6ef0ab7bba429faddf6ad13bafd01fb43b8",
+          "imageReference": "grafana/loki:3.5.10",
+          "status": "running",
+          "restartPolicy": "unless-stopped",
+          "composeProject": "realityengine_ci",
+          "composeService": "loki",
+          "composeWorkingDirectory": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI",
+          "composeConfigFiles": "/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI/docker-compose.yml,/Users/johnt/workspace/GitHub/RealityEngine_CI/.regression-tests/runs/cold1134/worktrees/RealityEngine_CI/docker-compose.observability-tls.yml",
+          "processNames": [
+            "loki"
+          ],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "cc2999b5f6c90dde4c449706d78debd69f9fde0e5ceeb86f0db87d154f1e0260",
+          "name": "/ei-energy-a2a-0s24_2aj",
+          "imageID": "sha256:d8b4ad719ca6097e6a06d5809d09d1e4ce8c94eede774a7446c281caa4599c34",
+          "imageReference": "ei-energy-a2a:20261208-0s24_2aj",
+          "status": "exited",
+          "restartPolicy": "no",
+          "composeProject": null,
+          "composeService": null,
+          "composeWorkingDirectory": null,
+          "composeConfigFiles": null,
+          "processNames": [],
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        }
+      ],
+      "status": "READ_COMPLETE"
+    }
+  ],
+  "sourceRepositories": [
+    {
+      "repo": "RealityEngine_CI",
+      "ref": "HEAD",
+      "commit": "53e4fa1383540f64adc197142757973fcf9c493b",
+      "status": "READ_COMPLETE",
+      "oldBaseReferences": [
+        {
+          "path": ".github/workflows/energy-image-scan.yml",
+          "line": 38,
+          "kind": "BUILD_INPUT_PATCHED_BY_REVIEWED_RECIPE"
+        },
+        {
+          "path": "docker/energy-mosquitto/Dockerfile",
+          "line": 1,
+          "kind": "BUILD_INPUT_PATCHED_BY_REVIEWED_RECIPE"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/chirpstack-runtime-approved-recovery.json",
+          "line": 19,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/chirpstack-runtime-failed-sources/mosquitto-scan-ram.py.txt",
+          "line": 14,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/chirpstack-runtime-failed-sources/mosquitto-scan-v2.py.txt",
+          "line": 14,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/chirpstack-runtime-failed-sources/mosquitto-scan-v3.py.txt",
+          "line": 14,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/chirpstack-runtime-failed-sources/mosquitto-scan.py.txt",
+          "line": 14,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/container-historical-sources/mosquitto-Dockerfile-before-nonroot.txt",
+          "line": 1,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/executed-sources/test-energy-mqtt-tls-58ea503ae040cfa701c634b9a9214d477579723de2b5b18e3fc2557701820fc5.py.txt",
+          "line": 20,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 25,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 38,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 51,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 64,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 77,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 90,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 103,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 116,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 129,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 142,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 155,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 168,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 181,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 194,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 207,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 220,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 233,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 246,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 259,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 272,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 285,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 298,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 311,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 324,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 337,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 350,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 363,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 376,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 389,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 402,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 415,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 428,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 441,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 454,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 467,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 480,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 493,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 506,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 519,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 532,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 545,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 558,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 571,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 584,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 597,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 610,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 623,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 636,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 649,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 662,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 675,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 688,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 701,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 714,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 727,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+          "line": 740,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-hosted-scan-findings.json",
+          "line": 4,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/executed-docker_energy-mosquitto_Dockerfile.txt",
+          "line": 1,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/executed-scripts_test-energy-image-scan.py.txt",
+          "line": 15,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mqtt-v004-chirpstack-evidence.json",
+          "line": 3,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mqtt-v004-component-evidence.json",
+          "line": 3,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "scripts/inventory-mosquitto-retirement.py",
+          "line": 14,
+          "kind": "READ_ONLY_AUDIT_RULE"
+        }
+      ],
+      "otherMosquittoImageReferences": [
+        {
+          "path": ".github/workflows/energy-mosquitto-publish.yml",
+          "line": 60,
+          "kind": "QUALIFIED_PUBLICATION_CONTROL"
+        },
+        {
+          "path": ".github/workflows/energy-mosquitto-publish.yml",
+          "line": 62,
+          "kind": "QUALIFIED_PUBLICATION_CONTROL"
+        },
+        {
+          "path": ".github/workflows/energy-mosquitto-publish.yml",
+          "line": 108,
+          "kind": "QUALIFIED_PUBLICATION_CONTROL"
+        },
+        {
+          "path": ".github/workflows/energy-mosquitto-publish.yml",
+          "line": 117,
+          "kind": "QUALIFIED_PUBLICATION_CONTROL"
+        },
+        {
+          "path": ".github/workflows/energy-mosquitto-publish.yml",
+          "line": 118,
+          "kind": "QUALIFIED_PUBLICATION_CONTROL"
+        },
+        {
+          "path": ".github/workflows/energy-mosquitto-publish.yml",
+          "line": 119,
+          "kind": "QUALIFIED_PUBLICATION_CONTROL"
+        },
+        {
+          "path": ".github/workflows/energy-mosquitto-publish.yml",
+          "line": 120,
+          "kind": "QUALIFIED_PUBLICATION_CONTROL"
+        },
+        {
+          "path": "config/energy-mosquitto-image.json",
+          "line": 6,
+          "kind": "QUALIFIED_RUNTIME_BINDING"
+        },
+        {
+          "path": "docker/ei-energy/promote.py",
+          "line": 15,
+          "kind": "QUALIFIED_PUBLICATION_CONTROL"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/MOSQUITTO_PUBLICATION_RETIREMENT.md",
+          "line": 3,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/MOSQUITTO_PUBLICATION_RETIREMENT.md",
+          "line": 7,
+          "kind": "QUALIFIED_RUNTIME_BINDING"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/executed-.github_workflows_energy-mosquitto-publish.yml.txt",
+          "line": 60,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/executed-.github_workflows_energy-mosquitto-publish.yml.txt",
+          "line": 62,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/executed-.github_workflows_energy-mosquitto-publish.yml.txt",
+          "line": 108,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/executed-.github_workflows_energy-mosquitto-publish.yml.txt",
+          "line": 117,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/executed-.github_workflows_energy-mosquitto-publish.yml.txt",
+          "line": 118,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/executed-.github_workflows_energy-mosquitto-publish.yml.txt",
+          "line": 119,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/executed-.github_workflows_energy-mosquitto-publish.yml.txt",
+          "line": 120,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/executed-docker_ei-energy_promote.py.txt",
+          "line": 15,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/registry-qualification.json",
+          "line": 3,
+          "kind": "QUALIFIED_RUNTIME_BINDING"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/retirement-before.json",
+          "line": 9,
+          "kind": "QUALIFIED_RUNTIME_BINDING"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/retirement-source-after.json",
+          "line": 9,
+          "kind": "QUALIFIED_RUNTIME_BINDING"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-retirement.json",
+          "line": 8,
+          "kind": "QUALIFIED_RUNTIME_BINDING"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-retirement.json",
+          "line": 48,
+          "kind": "QUALIFIED_RUNTIME_BINDING"
+        },
+        {
+          "path": "scripts/inventory-mosquitto-retirement.py",
+          "line": 23,
+          "kind": "READ_ONLY_AUDIT_RULE"
+        },
+        {
+          "path": "scripts/inventory-mosquitto-retirement.py",
+          "line": 68,
+          "kind": "READ_ONLY_AUDIT_RULE"
+        },
+        {
+          "path": "scripts/tests/test-ei-energy-image.py",
+          "line": 43,
+          "kind": "TEST_REFERENCE_PRESERVED"
+        },
+        {
+          "path": "scripts/tests/test-ei-energy-image.py",
+          "line": 45,
+          "kind": "TEST_REFERENCE_PRESERVED"
+        },
+        {
+          "path": "scripts/tests/test-ei-energy-image.py",
+          "line": 46,
+          "kind": "TEST_REFERENCE_PRESERVED"
+        },
+        {
+          "path": "scripts/tests/test-mosquitto-retirement.py",
+          "line": 17,
+          "kind": "TEST_REFERENCE_PRESERVED"
+        },
+        {
+          "path": "scripts/tests/test-mosquitto-retirement.py",
+          "line": 21,
+          "kind": "TEST_REFERENCE_PRESERVED"
+        },
+        {
+          "path": "scripts/tests/test-mosquitto-retirement.py",
+          "line": 36,
+          "kind": "TEST_REFERENCE_PRESERVED"
+        },
+        {
+          "path": "scripts/tests/test-mosquitto-retirement.py",
+          "line": 45,
+          "kind": "TEST_REFERENCE_PRESERVED"
+        }
+      ]
+    },
+    {
+      "repo": "RealityEngine_Manager",
+      "ref": "origin/main",
+      "commit": "999205816d5bb85550ace3476e512ec4a69e7563",
+      "status": "READ_COMPLETE",
+      "oldBaseReferences": [],
+      "otherMosquittoImageReferences": []
+    },
+    {
+      "repo": "RealityEngine_Machines",
+      "ref": "origin/main",
+      "commit": "b420b8dfb58e0bd8e3007e7b17ce72fc23452cda",
+      "status": "READ_COMPLETE",
+      "oldBaseReferences": [
+        {
+          "path": "docs/handoffs/energy-infrastructure-v004/mqtt-service-approval.json",
+          "line": 5,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure-v004/mqtt-service-plan.json",
+          "line": 10,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        },
+        {
+          "path": "docs/handoffs/energy-infrastructure-v004/mqtt-service-plan.json",
+          "line": 18,
+          "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+        }
+      ],
+      "otherMosquittoImageReferences": []
+    },
+    {
+      "repo": "RealityEngine_CPP",
+      "ref": "origin/main",
+      "commit": "8a49c07c1aabe73e9d571dd3c093366362d1996c",
+      "status": "READ_COMPLETE",
+      "oldBaseReferences": [],
+      "otherMosquittoImageReferences": []
+    },
+    {
+      "repo": "RealityEngine_LSP",
+      "ref": "origin/main",
+      "commit": "11a7eee41a95e86248b05bc1ad4e50d934b0dc19",
+      "status": "READ_COMPLETE",
+      "oldBaseReferences": [],
+      "otherMosquittoImageReferences": []
+    },
+    {
+      "repo": "RealityEngine_Scala",
+      "ref": "origin/main",
+      "commit": "20ce499774dce2d8af8529c93aabec200d80f0db",
+      "status": "READ_COMPLETE",
+      "oldBaseReferences": [],
+      "otherMosquittoImageReferences": []
+    },
+    {
+      "repo": "localAIStack",
+      "ref": "origin/main",
+      "commit": "eb56f3e4a7c4c0043cd4e3e25638c486bf54d117",
+      "status": "READ_COMPLETE",
+      "oldBaseReferences": [],
+      "otherMosquittoImageReferences": []
+    },
+    {
+      "repo": "localOpenClawStack",
+      "ref": "origin/main",
+      "commit": "942f12145938ef0caf970c49247079e9b05307bc",
+      "status": "READ_COMPLETE",
+      "oldBaseReferences": [],
+      "otherMosquittoImageReferences": []
+    },
+    {
+      "repo": "localHealthkitBridge",
+      "ref": "origin/main",
+      "commit": "53adb962ce3bf77a782793a3c77e9aac51b180ad",
+      "status": "READ_COMPLETE",
+      "oldBaseReferences": [],
+      "otherMosquittoImageReferences": []
+    },
+    {
+      "repo": "localAssetStorageStack",
+      "ref": "origin/main",
+      "commit": "c9bd9264e3c018f3f13ca13716319c4e48fff51c",
+      "status": "READ_COMPLETE",
+      "oldBaseReferences": [],
+      "otherMosquittoImageReferences": []
+    },
+    {
+      "repo": "localBACnetStack",
+      "ref": "origin/master",
+      "commit": "05c61b6bac24a46e1346d02903cae37e6b522b2d",
+      "status": "READ_COMPLETE",
+      "oldBaseReferences": [],
+      "otherMosquittoImageReferences": []
+    },
+    {
+      "repo": "localBACnetSstack",
+      "status": "NOT_CHECKED_OUT"
+    }
+  ],
+  "hostProcessInspectionComplete": true,
+  "hostNativeMosquittoProcesses": [],
+  "commonBrokerListeners": {
+    "status": "READ_COMPLETE",
+    "listeners": []
+  },
+  "unqualifiedRunningBrokerIds": [],
+  "activeOldBaseReferences": [],
+  "unreviewedOtherImageReferences": [],
+  "observedScopesClear": true,
+  "scope": "Enumerated Docker contexts, host process names/common ports and recorded repository refs only",
+  "remoteOrUnregisteredFleetRetirement": "OPEN_UNVERIFIED",
+  "servicesModified": false,
+  "imagesDeleted": false,
+  "dockerInspectionDeferred": false,
+  "historicalEvidence": "PRESERVED",
+  "v003": "CLOSED_UNCHANGED",
+  "milestone": "release-v0.0.4"
+}

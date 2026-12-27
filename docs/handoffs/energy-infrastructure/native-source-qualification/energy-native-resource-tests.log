@@ -1,0 +1,63 @@
+usage: test-energy-image-scan.py [-h] --run-dir RUN_DIR [--ram-db-cache]
+                                 --image IMAGE
+test-energy-image-scan.py: error: Disk safety margin insufficient; no scan started
+usage: test-energy-chirpstack-services.py [-h] --run-dir RUN_DIR
+                                          --machines MACHINES
+test-energy-chirpstack-services.py: error: Approved 4 GiB disk floor not met; no runtime started
+usage: test-energy-chirpstack-native.py [-h] --run-dir RUN_DIR
+                                        --machines MACHINES
+test-energy-chirpstack-native.py: error: Approved 4 GiB disk floor not met; no runtime started
+usage: test-energy-chirpstack-audit.py [-h] --run-dir RUN_DIR
+                                       --machines MACHINES
+test-energy-chirpstack-audit.py: error: Approved disk floor not met
+usage: test-energy-chirpstack-outbox.py [-h] --run-dir RUN_DIR
+                                        --machines MACHINES
+test-energy-chirpstack-outbox.py: error: Approved disk floor not met
+usage: test-energy-chirpstack-governance.py [-h] --run-dir RUN_DIR
+                                            --machines MACHINES
+test-energy-chirpstack-governance.py: error: Approved disk floor not met
+usage: test-energy-operational-reconciliation.py [-h] --run-dir RUN_DIR
+                                                 --machines MACHINES
+test-energy-operational-reconciliation.py: error: Approved disk floor not met
+usage: test-energy-chirpstack-publication.py [-h] --run-dir RUN_DIR
+                                             --machines MACHINES
+test-energy-chirpstack-publication.py: error: Approved disk floor not met
+usage: test-energy-mosquitto-recovery.py [-h] --run-dir RUN_DIR
+                                         --machines MACHINES
+test-energy-mosquitto-recovery.py: error: Existing parent and approved 4 GiB free disk floor required
+usage: test-energy-mqtt-receiver.py [-h] --run-dir RUN_DIR --machines MACHINES
+test-energy-mqtt-receiver.py: error: Existing parent and approved 4 GiB disk floor required
+.usage: test-energy-image-scan.py [-h] --run-dir RUN_DIR [--ram-db-cache]
+                                 --image IMAGE
+test-energy-image-scan.py: error: Fresh empty scan directory required
+usage: test-energy-chirpstack-services.py [-h] --run-dir RUN_DIR
+                                          --machines MACHINES
+test-energy-chirpstack-services.py: error: Fresh empty run directory required
+usage: test-energy-chirpstack-native.py [-h] --run-dir RUN_DIR
+                                        --machines MACHINES
+test-energy-chirpstack-native.py: error: Fresh nonexistent directory required
+usage: test-energy-chirpstack-audit.py [-h] --run-dir RUN_DIR
+                                       --machines MACHINES
+test-energy-chirpstack-audit.py: error: Fresh nonexistent directory required
+usage: test-energy-chirpstack-outbox.py [-h] --run-dir RUN_DIR
+                                        --machines MACHINES
+test-energy-chirpstack-outbox.py: error: Fresh nonexistent directory required
+usage: test-energy-chirpstack-governance.py [-h] --run-dir RUN_DIR
+                                            --machines MACHINES
+test-energy-chirpstack-governance.py: error: Fresh nonexistent directory required
+usage: test-energy-operational-reconciliation.py [-h] --run-dir RUN_DIR
+                                                 --machines MACHINES
+test-energy-operational-reconciliation.py: error: Fresh nonexistent directory required
+usage: test-energy-chirpstack-publication.py [-h] --run-dir RUN_DIR
+                                             --machines MACHINES
+test-energy-chirpstack-publication.py: error: Fresh nonexistent directory required
+usage: test-energy-mosquitto-recovery.py [-h] --run-dir RUN_DIR
+                                         --machines MACHINES
+test-energy-mosquitto-recovery.py: error: Fresh nonexistent run directory required
+usage: test-energy-mqtt-receiver.py [-h] --run-dir RUN_DIR --machines MACHINES
+test-energy-mqtt-receiver.py: error: Fresh nonexistent run directory required
+..
+----------------------------------------------------------------------
+Ran 3 tests in 0.189s
+
+OK

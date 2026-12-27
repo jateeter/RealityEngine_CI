@@ -1,7 +1,7 @@
 # RealityEngine Canonical Surface Specification
 
-**Version:** 1.6.5  
-**Date:** 2026-12-21  
+**Version:** 1.7.0  
+**Date:** 2026-12-26  
 **Scope:** All production runtimes — CPP, LSP, Scala, and the TypeScript PE
 
 **This file is the single master.** It lives here, in `RealityEngine_CI`, and
@@ -1242,6 +1242,97 @@ the count. Two things are gated, not one:
   vacuous pass a parity stage exists to prevent.
 
 `regression-engine-process-parity.py` gates both.
+
+#### `POST /api/engine/process` with `acsVote` — an ACS Guardian vote *(1.7.0; owner, 2026-12-26; RealityEngine_CI#1175)*
+
+When Manager's ACS Guardian runs as the 5-of-5 vote orchestrator
+(`RE_ACS_VOTE_ORCHESTRATOR=on`), it asks each voter for a signed verdict on one
+hook. It asks through this route, because the route **commits nothing**: a vote
+must not change the state it guards. A body with `acsVote` is a vote. It may
+not also carry `vector`, `sparseVector` or `domainVectors`. A vote:
+
+- takes no step, ticks no clock (neither `lamport` nor `step`), records no
+  coverage and writes no K-line, ISRE or `/api/engine/history` record;
+- decides the hook by the instance's **per-call policy**, a K7 decision table
+  (`docs/A2A_FRAMEWORK_SPEC.md` § 7.1) read once at boot from
+  `RE_ACS_POLICY_PATH`. In regression and the release it is
+  `config/acs-mcp-policy.json`, the same document Manager's Guardian decides by
+  when the orchestrator is off;
+- signs its verdict with the instance's own ACS key (CI#929), read once at boot
+  from `INSTANCE_ACS_KEY_FILE`: 32 bytes as 64 lowercase hex characters.
+
+**Request:**
+
+```json
+{ "acsVote": {
+    "voteId": "vote-17",
+    "hook": "protocols/MCP/tools/call",
+    "request":  { "name": "re.read_state", "arguments": {} },
+    "metadata": { "session_id": "mcp-http", "agent_id": "mcp-client" },
+    "caller":   { "agentId": "mcp-client", "sessionId": "mcp-http" } } }
+```
+
+`request`, `metadata` and `caller` are the three roots a policy rule's `field`
+may address. Each defaults to `{}` when absent; any other key in `acsVote` is
+ignored.
+
+**Decision:** § 7.1 exactly. The first rule whose `hook` equals `acsVote.hook`
+and whose `when` holds decides, else `default`. The dispositions the table may
+name here are `allow`, `deny` and `ask`. A vote reports one of the two verdicts
+the quorum counts: `allow` when the decision is `allow`, `deny` otherwise
+(`ask` is a deny to the quorum, and Manager raises the ask itself).
+
+**The signed verdict** is CI#929's, over the JCS bytes of exactly these six
+members:
+
+| Member | Value |
+|---|---|
+| `voteId` | `acsVote.voteId`, echoed |
+| `instanceUuid` | the instance's `INSTANCE_UUID` |
+| `corpusDigest` | the policy's digest: lowercase hex SHA-256 of its JCS bytes. The vote's "corpus" is the table it decided by |
+| `contextDigest` | lowercase hex SHA-256 of `JCS({"hook", "request", "metadata", "caller"})`, as the engine received them after defaulting |
+| `verdict` | `"allow"` or `"deny"` |
+| `chainHash` | lowercase hex SHA-256 of `JCS({"voteId", "hook", "disposition", "ruleId"})`, where `disposition` is the table's (`allow`, `deny` or `ask`) and `ruleId` is the deciding rule's `id`, or `""` when `default` decided |
+
+`signature` is `hmac_sha256(key, JCS(those six))` as lowercase hex.
+
+**Response** (200):
+
+```json
+{ "result": { "acsVerdict": {
+    "voteId": "vote-17", "instanceUuid": "…", "corpusDigest": "…", "contextDigest": "…",
+    "verdict": "allow", "chainHash": "…", "signature": "…",
+    "disposition": "allow", "ruleId": "mcp-read-tools", "reason": "read-only tool" } } }
+```
+
+**Failures** never produce a verdict:
+
+- 400 `{"error": …}`: `acsVote` is not an object, `voteId` or `hook` is not a
+  non-empty string, or the body also carries a vector.
+- 503 `{"error": …}`: the instance has no policy or no key (`RE_ACS_POLICY_PATH`
+  or `INSTANCE_ACS_KEY_FILE` unset, unreadable or invalid). An instance that
+  cannot vote says so instead of voting.
+
+A missing or 503 vote is a missing instance to the quorum, which denies
+(`instance_unverified`).
+
+**Manager verifies** each verdict before counting it:
+
+- the signature, with that instance's key, which Manager reads from
+  `RE_ACS_INSTANCE_KEYS_FILE`: a JSON object mapping `instance_uuid` to the hex key;
+- `voteId` and `contextDigest`, against its own;
+- `corpusDigest`, against the digest of the policy it loaded.
+
+Any mismatch is `instance_unverified`; two verified verdicts that differ are
+`engine_disagreement`.
+
+**Keys** belong to an instance, like its UUID, and are kept with it. CI
+allocates them and writes, for each instance:
+
+- `INSTANCE_ACS_KEY_FILE` for that instance alone;
+- the `RE_ACS_INSTANCE_KEYS_FILE` map for Manager.
+
+The release install generates them in re-init beside the instance UUIDs.
 
 #### `GET /api/engine/history` — the `/api/engine/process` audit trail
 
@@ -3686,6 +3777,12 @@ queues steps while it follows open frames or has steps queued. A malformed `fram
 so it writes the address there with the keys; `stopUniverse.sh` removes the
 address and keeps the keys.
 
+**Lifecycle call timeout** (`RealityEngine_LSP#275`): the starter's HTTP calls
+to the lifecycle service use a dedicated **120 s** request timeout (overrideable
+via `PE_FRAME_STARTER_TIMEOUT_SECONDS`, positive integer seconds), separate from
+each runtime's global outbound HTTP timeout so all five voters wait the same
+duration when the lifecycle is under load.
+
 **The shared key**, `re-frame-key/1`: the lower-case hex SHA-256 of these
 UTF-8 lines, each followed by `\n`:
 1. `re-frame-key/1`
@@ -4010,6 +4107,9 @@ is designed to.
   its latched cells hold, and its other presented cells go on being `-1`.
   Before 1.6.5 a restore cleared them, so a restored engine dropped every
   latched value and diverged on the next step.
+- **K-lines** *(owner, 2026-12-21; RealityEngine_CI#1134; 1.6.6)*: a K-line
+  records the held cells it opened over (`heldBefore`, `re-kline/4`), so a
+  restore built from the K-line holds them too and commits its `-1` cells again.
 - **The corpus (2026-12-20).** 9 machines declare `latchedOutput: true` (the
   RS flip-flops, the RS ring latch stages and the data-center flip-flops);
   every other output is single-shot. Before 1.6.3 every engine held every
@@ -4193,7 +4293,7 @@ K-lines together:
   - the fold placed it: `ISRE_k[c] = v`.
 - **One splice per pair.** A pair `(K_i, K_j)` splices once, at the first step
   that qualifies. Its `cells` are that step's qualifying `[c, v]` pairs.
-- **The splice record** is a `re-kline/3` record with `kind: "splice"`, written
+- **The splice record** is a `re-kline/3` (from 1.6.6, `re-kline/4`) record with `kind: "splice"`, written
   right after `K_j`'s close record, whatever `K_j`'s outcome, `interrupted`
   included. Several are ordered by `(splice.step, splice.from.kline)`. Its
   fields:
@@ -4411,8 +4511,9 @@ reading of the owner's rules above. The owner may overrule any of them.*
     record format. An export whose range holds `re-kline/1` and `re-kline/2`
     records returns the `/1` records as `re-kline-bundle/1`, and the next
     export, from where that one ended, returns the `/2` records as
-    `re-kline-bundle/2`. The same holds at `/2` → `/3`: `/3` records are
-    exported as `re-kline-bundle/3`.
+    `re-kline-bundle/2`. The same holds at `/2` → `/3` and `/3` → `/4`: `/3`
+    records are exported as `re-kline-bundle/3`, `/4` records as
+    `re-kline-bundle/4`.
 
 #### Readings for flow windows (phase 2) *(2026-11-29)*
 
@@ -4607,7 +4708,8 @@ in "The PE half: ISRE composition" below. The RE's K-line record carries no
   and `episodes` resolved to the named K-lines' `(focal, open.step)`, never
   their ids. Under `re-kline/3` a splice record is compared by `focal`,
   `open.step`, `close.step`, `outcome`, its path event ids and steps, and
-  `splice` with `from.kline` and `into.kline` resolved the same way. `id`, `instance`, `lamport` and
+  `splice` with `from.kline` and `into.kline` resolved the same way. Under
+  `re-kline/4` a K-line also adds `heldBefore`. `id`, `instance`, `lamport` and
   `commit` are excluded, as everywhere else. The PE half is compared on its own
   terms (below).
 
@@ -4861,16 +4963,33 @@ changes, and nothing else:
   "domain", "from": {"kline", "machine", "sequence", "domain"}, "into": {…}}`,
   splice records only.
 
+**`re-kline/4`** (#1134, owner, 2026-12-21; 1.6.6) is `re-kline/3` with these
+changes, and nothing else:
+- `"format": "re-kline/4"`, splice records included;
+- every record except a splice record gains `"heldBefore": [<held>, …]`: the
+  output regions held when the K-line opened ("Latched and single-shot
+  outputs"), that is after step `open.step - 1`, of the machines in its
+  `scope`. Each `<held>` is `{"machine", "region": {"offset", "length"},
+  "latched": [[cell, value], …]}`, in the shape, order and meaning of the
+  snapshot body's `kline.heldAfter` (1.6.5). A region holding no latched cell is
+  listed with `latched: []`, because its cells are committed `-1`. When the step
+  ring did not survive (`feedbackTruncated`), it is the focal machine's alone,
+  as `activeBefore` is.
+
+`heldBefore` is what a restore from a K-line needs to commit its OSREs again: a
+narrowed snapshot built from the record carries it as `heldAfter` ("The
+sandbox"). A `re-kline/3` record has none, and a restore from it holds nothing.
+
 A `re-kline/2` record keeps the meaning it was recorded with, its `chain` and
-`fedBy` included; nothing converts it.
+`fedBy` included; nothing converts it. A `re-kline/3` record likewise.
 
 A `re-kline/1` record reads as `kind: "episode"`, `open.reason: "departure"`,
 `continues: null`, `episodes: []`, `chain` its own id and `fedBy: []`, with
 `interest` and `window` absent. It was recorded before any of these existed,
 and none is reconstructed. A store writes one format, sealing its
 segment when the format changes, as for a fingerprint change. A bundle carries
-one record format, so the bundle becomes `re-kline-bundle/2`, and then
-`re-kline-bundle/3`, with it. The
+one record format, so the bundle becomes `re-kline-bundle/2`, then
+`re-kline-bundle/3`, and then `re-kline-bundle/4`, with it. The
 archive keeps each bundle as exported.
 
 - **`difference`** (an `abandoned` K-line only) names the first comparison that
@@ -5236,7 +5355,9 @@ its own: `scripts/sandbox.py` (`export`, `up`, `replay`, `down`) and
   (no voter is the reference). The sandbox is then built from one of them.
   The replays on its three replicas must agree.
 - **Re-establishing a near-miss** restores a narrowed `re-snapshot/1` built from
-  the record: its `scope`, and its `activeBefore` as `activeAfter`, with a
+  the record: its `scope`, its `activeBefore` as `activeAfter` and its
+  `heldBefore` as `heldAfter` (`re-kline/4`; a record without one holds
+  nothing, and its `-1` cells are left out of the reproduction check), with a
   digest computed by `scripts/lib/jcs.py`. It then presents the record's ISRE
   pairs, faithfully and then varied at the failing step.
 - **`causedBy`.** The engines' K-line records have no `causedBy` field. The link

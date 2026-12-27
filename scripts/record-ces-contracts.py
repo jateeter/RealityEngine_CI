@@ -61,6 +61,7 @@ from urllib import error, request
 SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR / "lib"))
 from voting_set import QUORUM_NAME, VOTING_RUNTIMES  # noqa: E402  (QUORUM_CONTRACT.md section 1)
+import numeric_agreement as NA  # noqa: E402  (#1139)
 import re_tls  # noqa: E402
 re_tls.install_lane_opener()  # the lane CA and harness certificate when RE_TLS=on (#732)
 from registry_url import registry_url  # noqa: E402
@@ -313,6 +314,15 @@ def drive_corpus(instances: list[Json], steps: int | None, window_ms: int) -> Js
 
     report["internedSources"] = {k: len(v) for k, v in populations.items()}
     report["armed"] = {k: sum(1 for s in v if s.get("active")) for k, v in populations.items()}
+    # #1139: the stimulus counts agree across every instance before the
+    # populations themselves are compared. No machine registry value applies.
+    ids = [inst["id"] for inst in instances]
+    for measure in ("internedSources", "armed"):
+        verdict = NA.judge(f"stimulus {measure}", report[measure], ids)
+        if verdict["failure"]:
+            report["failures"].append(verdict["failure"])
+    if report["failures"]:
+        return report
 
     parity = seed.assert_stimulus_parity(populations)
     if parity:
@@ -512,6 +522,17 @@ def main() -> int:
     resident, res_err = seed.machine_registry(get_json, instances[0]["re"])
     if res_err:
         print(f"FAIL could not read the machine registry: {res_err}")
+        return 1
+    # #1139: every instance holds the same number of resident machines before
+    # one instance's set is taken as the run's. The corpus-contract machine
+    # registry is not given here: a scope boots a subset of the corpus.
+    resident_counts: dict[str, Any] = {}
+    for inst in instances:
+        names, err = seed.machine_registry(get_json, inst["re"])
+        resident_counts[inst["id"]] = None if err else len(names)
+    verdict = NA.judge("resident machines", resident_counts, [inst["id"] for inst in instances])
+    if verdict["failure"]:
+        print(f"FAIL {verdict['failure']}")
         return 1
     if args.factory:
         corpus = load_factory(args.factory)

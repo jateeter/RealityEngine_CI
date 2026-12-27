@@ -286,7 +286,7 @@ dispatch".
 
 ```bash
 # Bring the universe up with the local AI support the stage needs
-./startUniverse.sh --engines=cpp:1,lsp:1,scala:1 --warn-only
+./startUniverse.sh --engines=cpp:1,lsp:1,scala:1,rust:1,go:1 --warn-only
 
 # Probe the local AI surfaces
 python3 scripts/regression-local-ai.py

@@ -44,6 +44,7 @@ services:
       - corpus-catalog:/volumes/catalog
       - localai-machines:/volumes/localai-machines
       - review-rules:/volumes/review-rules
+      - agent-corpus:/volumes/agent-corpus
 
   # Makes the engines' shared clock volume and the K-line and ISRE store volumes
   # (#603) writable by every engine's user.
@@ -114,6 +115,10 @@ services:
       QDRANT_HOST: qdrant
       QDRANT_PORT: "6333"
       REDIS_URL: redis://redis:6379
+      LOCALAI_ACS_URL: "${LOCALAI_ACS_URL:-https://visualizer-backend:3001/api/acs}"
+      # The install's ACS master key (re-init, #1175): Manager's Guardian signs
+      # its replies with it and every wrapped caller verifies them (#1169).
+      RE_ACS_MASTER_KEY_FILE: /run/re-acs/master.key
       LLM_MODEL: ${LLM_MODEL:-nemotron-3-nano:4b-mlx}
       # localAIStack's model registry default (config/models.registry.json): it
       # runs on MLX, 768-dim (RealityEngine_CI#593; each role's default must run
@@ -134,6 +139,7 @@ services:
       HEALTHKIT_BRIDGE_TOKEN: ${HEALTHKIT_BRIDGE_TOKEN}
     volumes:
       - localai-state:/app/state
+      - ./state/acs-master.key:/run/re-acs/master.key:ro
     ports:
       - "127.0.0.1:${RE_PORT_LOCALAI:-4000}:8000"
     depends_on:
@@ -147,8 +153,11 @@ services:
     environment:
       OLLAMA_MODEL: ${LLM_MODEL:-nemotron-3-nano:4b-mlx}
       RE_LANGSTACK_STATE_DIR: /data
+      # The corpus a clone's agent is derived against (RealityEngine_CI#841).
+      RE_MACHINES_ROOT: /RealityEngine_Machines
     volumes:
       - langchain-state:/data
+      - agent-corpus:/RealityEngine_Machines:ro
     ports:
       - "127.0.0.1:${RE_PORT_LANGCHAIN:-8095}:8090"
     security_opt: [no-new-privileges:true]
@@ -286,8 +295,14 @@ services:
     image: ${RE_IMAGE_MCP}
     environment:
       RE_REGISTRY_URL: http://registry:8000/re-registry.internal.json
+      RE_MCP_ACS_URL: "${RE_MCP_ACS_URL:-https://visualizer-backend:3001/api/acs}"
+      # The install's ACS master key (re-init, #1175): Manager's Guardian signs
+      # its replies with it and every wrapped caller verifies them (#1169).
+      RE_ACS_MASTER_KEY_FILE: /run/re-acs/master.key
       RE_MCP_HTTP_HOST: 0.0.0.0
       RE_MCP_HTTP_PORT: "7331"
+    volumes:
+      - ./state/acs-master.key:/run/re-acs/master.key:ro
     ports:
       - "127.0.0.1:${RE_PORT_MCP:-7331}:7331"
     depends_on:
@@ -321,8 +336,18 @@ services:
       RE_KLINE_CAPTURE: ${RE_KLINE_CAPTURE:-off}
       RE_KLINE_ARCHIVE_DIR: /var/lib/reality-engine/kline-archive
       KLINE_PANEL_STATE: /var/lib/reality-engine/manager/kline-panel.json
+      # The install's ACS master key (re-init, #1175): Manager's Guardian signs
+      # its replies with it and every wrapped caller verifies them (#1169).
+      RE_ACS_MASTER_KEY_FILE: /run/re-acs/master.key
+      # The Guardian's per-call policy (#1175): MCP hooks are decided by it.
+      RE_ACS_POLICY_PATH: /etc/re-acs/acs-mcp-policy.json
+      # The voters' own keys, for the opt-in vote orchestrator (SURFACE_SPEC 1.7.0, #1175).
+      RE_ACS_INSTANCE_KEYS_FILE: /run/re-acs/instance-keys.json
     volumes:
       - ./certs:/etc/certs:ro
+      - ./config/acs-mcp-policy.json:/etc/re-acs/acs-mcp-policy.json:ro
+      - ./state/acs-master.key:/run/re-acs/master.key:ro
+      - ./state/acs-keys/instance-keys.json:/run/re-acs/instance-keys.json:ro
       - corpus-catalog:/app/corpus:ro
       - localai-machines:/app/catalog-extra:ro
       - ${RE_KLINE_ARCHIVE_HOST:-${HOME}/.reality-engine/kline-archive}:/var/lib/reality-engine/kline-archive
@@ -469,6 +494,7 @@ volumes:
   corpus-catalog:
   localai-machines:
   review-rules:
+  agent-corpus:
   engine-clock:
   engine-klines:
   pe-isre:

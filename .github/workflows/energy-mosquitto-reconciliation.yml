@@ -1,0 +1,26 @@
+name: Energy V0.0.4 Mosquitto historical reconciliation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/energy-mosquitto-reconciliation.yml'
+      - 'scripts/reconcile-mosquitto-findings.py'
+      - 'scripts/tests/test-mosquitto-reconciliation.py'
+      - 'docs/handoffs/energy-infrastructure/mosquitto-*.json'
+      - 'docs/handoffs/energy-infrastructure/mosquitto-reconciliation-evidence/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reconcile:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Refuse tampered or insufficient closure evidence
+        run: python3 scripts/tests/test-mosquitto-reconciliation.py
+      - name: Reproduce exact historical-to-replacement dispositions
+        run: python3 scripts/reconcile-mosquitto-findings.py

@@ -1,0 +1,777 @@
+[
+  {
+    "runtime": "cpp",
+    "case": "NATIVE_TLS13_MTLS_HEALTH",
+    "result": "PASS",
+    "peTLS": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384"
+    },
+    "reTLS": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384"
+    }
+  },
+  {
+    "runtime": "cpp",
+    "case": "PINNED_PARTICIPANT_IDENTITIES",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "EXACT_FIXTURE_MACHINE_MEMBERSHIP",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "FRESH_SOURCE_RE_COMMITTED_EFFECT",
+    "result": "PASS",
+    "input": 0.5,
+    "output": 1,
+    "step": 0
+  },
+  {
+    "runtime": "cpp",
+    "case": "NATIVE_RESET_REARMS_UNEXPIRED_SAMPLE",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "RECEIVER_REOPEN_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "LIVE_NATIVE_LEASE_REFUSES_RECONCILIATION",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "SAME_HOST_CLOCK_BOUND",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "EXPIRED_SOURCE_ZERO_IN_RE",
+    "result": "PASS",
+    "input": 0,
+    "output": 0,
+    "step": 0
+  },
+  {
+    "runtime": "cpp",
+    "case": "RESET_CANNOT_REACTIVATE_EXPIRED_SOURCE",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "RECONCILED_SOURCE_ZERO_IN_RE",
+    "result": "PASS",
+    "input": 0,
+    "output": 0,
+    "step": 0
+  },
+  {
+    "runtime": "cpp",
+    "case": "DURABLE_REPLAY_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "NEW_OBSERVATION_RE_COMMITTED_EFFECT",
+    "result": "PASS",
+    "input": 0.5,
+    "output": 1,
+    "step": 0
+  },
+  {
+    "runtime": "cpp",
+    "case": "NATIVE_INTERRUPTED_WRITE_PENDING",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "NATIVE_AMBIGUOUS_INTENT_QUARANTINED_WITHOUT_REPLAY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "NATIVE_QUARANTINED_SEQUENCE_REPLAY_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "NATIVE_RECOVERY_ZERO_IN_RE",
+    "result": "PASS",
+    "input": 0,
+    "output": 0,
+    "step": 0
+  },
+  {
+    "runtime": "cpp",
+    "case": "POST_RECOVERY_NEW_OBSERVATION_RE_EFFECT",
+    "result": "PASS",
+    "input": 0.5,
+    "output": 1,
+    "step": 0
+  },
+  {
+    "runtime": "cpp",
+    "case": "PE_RESTART_RECEIVER_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "PE_RESTART_PARTICIPANT_IDENTITY_PRESERVED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "PE_RESTART_UNRESOLVED_ENROLLMENT_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "PE_RESTART_NO_RECREATION_OR_SENSOR_REPLAY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "PE_RESTART_EMPTY_MEMBERSHIP",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "OLD_SCOPE_REFUSED_BY_EXPLICIT_NEW_ENROLLMENT",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "EXPLICIT_NEW_ENROLLMENT_RE_COMMITTED_EFFECT",
+    "result": "PASS",
+    "input": 0.5,
+    "output": 1,
+    "step": 0
+  },
+  {
+    "runtime": "lsp",
+    "case": "NATIVE_TLS13_MTLS_HEALTH",
+    "result": "PASS",
+    "peTLS": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384"
+    },
+    "reTLS": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384"
+    }
+  },
+  {
+    "runtime": "lsp",
+    "case": "PINNED_PARTICIPANT_IDENTITIES",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "EXACT_FIXTURE_MACHINE_MEMBERSHIP",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "FRESH_SOURCE_RE_COMMITTED_EFFECT",
+    "result": "PASS",
+    "input": 0.5,
+    "output": 1,
+    "step": 0
+  },
+  {
+    "runtime": "lsp",
+    "case": "NATIVE_RESET_REARMS_UNEXPIRED_SAMPLE",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "RECEIVER_REOPEN_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "LIVE_NATIVE_LEASE_REFUSES_RECONCILIATION",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "SAME_HOST_CLOCK_BOUND",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "EXPIRED_SOURCE_ZERO_IN_RE",
+    "result": "PASS",
+    "input": 0,
+    "output": 0,
+    "step": 0
+  },
+  {
+    "runtime": "lsp",
+    "case": "RESET_CANNOT_REACTIVATE_EXPIRED_SOURCE",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "RECONCILED_SOURCE_ZERO_IN_RE",
+    "result": "PASS",
+    "input": 0,
+    "output": 0,
+    "step": 0
+  },
+  {
+    "runtime": "lsp",
+    "case": "DURABLE_REPLAY_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "NEW_OBSERVATION_RE_COMMITTED_EFFECT",
+    "result": "PASS",
+    "input": 0.5,
+    "output": 1,
+    "step": 0
+  },
+  {
+    "runtime": "lsp",
+    "case": "NATIVE_INTERRUPTED_WRITE_PENDING",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "NATIVE_AMBIGUOUS_INTENT_QUARANTINED_WITHOUT_REPLAY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "NATIVE_QUARANTINED_SEQUENCE_REPLAY_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "NATIVE_RECOVERY_ZERO_IN_RE",
+    "result": "PASS",
+    "input": 0,
+    "output": 0,
+    "step": 0
+  },
+  {
+    "runtime": "lsp",
+    "case": "POST_RECOVERY_NEW_OBSERVATION_RE_EFFECT",
+    "result": "PASS",
+    "input": 0.5,
+    "output": 1,
+    "step": 0
+  },
+  {
+    "runtime": "lsp",
+    "case": "PE_RESTART_RECEIVER_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "PE_RESTART_PARTICIPANT_IDENTITY_PRESERVED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "PE_RESTART_UNRESOLVED_ENROLLMENT_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "PE_RESTART_NO_RECREATION_OR_SENSOR_REPLAY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "PE_RESTART_EMPTY_MEMBERSHIP",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "OLD_SCOPE_REFUSED_BY_EXPLICIT_NEW_ENROLLMENT",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "EXPLICIT_NEW_ENROLLMENT_RE_COMMITTED_EFFECT",
+    "result": "PASS",
+    "input": 0.5,
+    "output": 1,
+    "step": 0
+  },
+  {
+    "runtime": "scala",
+    "case": "NATIVE_TLS13_MTLS_HEALTH",
+    "result": "PASS",
+    "peTLS": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384"
+    },
+    "reTLS": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384"
+    }
+  },
+  {
+    "runtime": "scala",
+    "case": "PINNED_PARTICIPANT_IDENTITIES",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "EXACT_FIXTURE_MACHINE_MEMBERSHIP",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "FRESH_SOURCE_RE_COMMITTED_EFFECT",
+    "result": "PASS",
+    "input": 0.5,
+    "output": 1,
+    "step": 0
+  },
+  {
+    "runtime": "scala",
+    "case": "NATIVE_RESET_REARMS_UNEXPIRED_SAMPLE",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "RECEIVER_REOPEN_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "LIVE_NATIVE_LEASE_REFUSES_RECONCILIATION",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "SAME_HOST_CLOCK_BOUND",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "EXPIRED_SOURCE_ZERO_IN_RE",
+    "result": "PASS",
+    "input": 0,
+    "output": 0,
+    "step": 0
+  },
+  {
+    "runtime": "scala",
+    "case": "RESET_CANNOT_REACTIVATE_EXPIRED_SOURCE",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "RECONCILED_SOURCE_ZERO_IN_RE",
+    "result": "PASS",
+    "input": 0,
+    "output": 0,
+    "step": 0
+  },
+  {
+    "runtime": "scala",
+    "case": "DURABLE_REPLAY_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "NEW_OBSERVATION_RE_COMMITTED_EFFECT",
+    "result": "PASS",
+    "input": 0.5,
+    "output": 1,
+    "step": 0
+  },
+  {
+    "runtime": "scala",
+    "case": "NATIVE_INTERRUPTED_WRITE_PENDING",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "NATIVE_AMBIGUOUS_INTENT_QUARANTINED_WITHOUT_REPLAY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "NATIVE_QUARANTINED_SEQUENCE_REPLAY_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "NATIVE_RECOVERY_ZERO_IN_RE",
+    "result": "PASS",
+    "input": 0,
+    "output": 0,
+    "step": 0
+  },
+  {
+    "runtime": "scala",
+    "case": "POST_RECOVERY_NEW_OBSERVATION_RE_EFFECT",
+    "result": "PASS",
+    "input": 0.5,
+    "output": 1,
+    "step": 0
+  },
+  {
+    "runtime": "scala",
+    "case": "PE_RESTART_RECEIVER_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "PE_RESTART_PARTICIPANT_IDENTITY_PRESERVED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "PE_RESTART_UNRESOLVED_ENROLLMENT_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "PE_RESTART_NO_RECREATION_OR_SENSOR_REPLAY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "PE_RESTART_EMPTY_MEMBERSHIP",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "OLD_SCOPE_REFUSED_BY_EXPLICIT_NEW_ENROLLMENT",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "EXPLICIT_NEW_ENROLLMENT_RE_COMMITTED_EFFECT",
+    "result": "PASS",
+    "input": 0.5,
+    "output": 1,
+    "step": 0
+  },
+  {
+    "runtime": "rust",
+    "case": "NATIVE_TLS13_MTLS_HEALTH",
+    "result": "PASS",
+    "peTLS": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384"
+    },
+    "reTLS": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384"
+    }
+  },
+  {
+    "runtime": "rust",
+    "case": "PINNED_PARTICIPANT_IDENTITIES",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "EXACT_FIXTURE_MACHINE_MEMBERSHIP",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "FRESH_SOURCE_RE_COMMITTED_EFFECT",
+    "result": "PASS",
+    "input": 0.5,
+    "output": 1,
+    "step": 0
+  },
+  {
+    "runtime": "rust",
+    "case": "NATIVE_RESET_REARMS_UNEXPIRED_SAMPLE",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "RECEIVER_REOPEN_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "LIVE_NATIVE_LEASE_REFUSES_RECONCILIATION",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "SAME_HOST_CLOCK_BOUND",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "EXPIRED_SOURCE_ZERO_IN_RE",
+    "result": "PASS",
+    "input": 0,
+    "output": 0,
+    "step": 0
+  },
+  {
+    "runtime": "rust",
+    "case": "RESET_CANNOT_REACTIVATE_EXPIRED_SOURCE",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "RECONCILED_SOURCE_ZERO_IN_RE",
+    "result": "PASS",
+    "input": 0,
+    "output": 0,
+    "step": 0
+  },
+  {
+    "runtime": "rust",
+    "case": "DURABLE_REPLAY_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "NEW_OBSERVATION_RE_COMMITTED_EFFECT",
+    "result": "PASS",
+    "input": 0.5,
+    "output": 1,
+    "step": 0
+  },
+  {
+    "runtime": "rust",
+    "case": "NATIVE_INTERRUPTED_WRITE_PENDING",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "NATIVE_AMBIGUOUS_INTENT_QUARANTINED_WITHOUT_REPLAY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "NATIVE_QUARANTINED_SEQUENCE_REPLAY_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "NATIVE_RECOVERY_ZERO_IN_RE",
+    "result": "PASS",
+    "input": 0,
+    "output": 0,
+    "step": 0
+  },
+  {
+    "runtime": "rust",
+    "case": "POST_RECOVERY_NEW_OBSERVATION_RE_EFFECT",
+    "result": "PASS",
+    "input": 0.5,
+    "output": 1,
+    "step": 0
+  },
+  {
+    "runtime": "rust",
+    "case": "PE_RESTART_RECEIVER_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "PE_RESTART_PARTICIPANT_IDENTITY_PRESERVED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "PE_RESTART_UNRESOLVED_ENROLLMENT_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "PE_RESTART_NO_RECREATION_OR_SENSOR_REPLAY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "PE_RESTART_EMPTY_MEMBERSHIP",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "OLD_SCOPE_REFUSED_BY_EXPLICIT_NEW_ENROLLMENT",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "EXPLICIT_NEW_ENROLLMENT_RE_COMMITTED_EFFECT",
+    "result": "PASS",
+    "input": 0.5,
+    "output": 1,
+    "step": 0
+  },
+  {
+    "runtime": "go",
+    "case": "NATIVE_TLS13_MTLS_HEALTH",
+    "result": "PASS",
+    "peTLS": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384"
+    },
+    "reTLS": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384"
+    }
+  },
+  {
+    "runtime": "go",
+    "case": "PINNED_PARTICIPANT_IDENTITIES",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "EXACT_FIXTURE_MACHINE_MEMBERSHIP",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "FRESH_SOURCE_RE_COMMITTED_EFFECT",
+    "result": "PASS",
+    "input": 0.5,
+    "output": 1,
+    "step": 0
+  },
+  {
+    "runtime": "go",
+    "case": "NATIVE_RESET_REARMS_UNEXPIRED_SAMPLE",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "RECEIVER_REOPEN_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "LIVE_NATIVE_LEASE_REFUSES_RECONCILIATION",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "SAME_HOST_CLOCK_BOUND",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "EXPIRED_SOURCE_ZERO_IN_RE",
+    "result": "PASS",
+    "input": 0,
+    "output": 0,
+    "step": 0
+  },
+  {
+    "runtime": "go",
+    "case": "RESET_CANNOT_REACTIVATE_EXPIRED_SOURCE",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "RECONCILED_SOURCE_ZERO_IN_RE",
+    "result": "PASS",
+    "input": 0,
+    "output": 0,
+    "step": 0
+  },
+  {
+    "runtime": "go",
+    "case": "DURABLE_REPLAY_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "NEW_OBSERVATION_RE_COMMITTED_EFFECT",
+    "result": "PASS",
+    "input": 0.5,
+    "output": 1,
+    "step": 0
+  },
+  {
+    "runtime": "go",
+    "case": "NATIVE_INTERRUPTED_WRITE_PENDING",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "NATIVE_AMBIGUOUS_INTENT_QUARANTINED_WITHOUT_REPLAY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "NATIVE_QUARANTINED_SEQUENCE_REPLAY_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "NATIVE_RECOVERY_ZERO_IN_RE",
+    "result": "PASS",
+    "input": 0,
+    "output": 0,
+    "step": 0
+  },
+  {
+    "runtime": "go",
+    "case": "POST_RECOVERY_NEW_OBSERVATION_RE_EFFECT",
+    "result": "PASS",
+    "input": 0.5,
+    "output": 1,
+    "step": 0
+  },
+  {
+    "runtime": "go",
+    "case": "PE_RESTART_RECEIVER_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "PE_RESTART_PARTICIPANT_IDENTITY_PRESERVED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "PE_RESTART_UNRESOLVED_ENROLLMENT_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "PE_RESTART_NO_RECREATION_OR_SENSOR_REPLAY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "PE_RESTART_EMPTY_MEMBERSHIP",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "OLD_SCOPE_REFUSED_BY_EXPLICIT_NEW_ENROLLMENT",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "EXPLICIT_NEW_ENROLLMENT_RE_COMMITTED_EFFECT",
+    "result": "PASS",
+    "input": 0.5,
+    "output": 1,
+    "step": 0
+  },
+  {
+    "runtime": "go",
+    "case": "ALL_FIVE_VOTERS_EXECUTED",
+    "result": "PASS"
+  }
+]

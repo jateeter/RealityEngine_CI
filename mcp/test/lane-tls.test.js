@@ -19,6 +19,10 @@ import * as tls from 'node:tls';
 import { fileURLToPath } from 'node:url';
 
 import { isInternalHost, PROFILE_SIGALGS, serverOptions } from '../src/lane-tls.js';
+import { deriveAcsSessionKey, signAcsEnvelope } from '../src/admission-proxy.js';
+
+const TEST_ACS_KEY_HEX = '7a'.repeat(32);
+const TEST_ACS_KEY = Buffer.from(TEST_ACS_KEY_HEX, 'hex');
 
 const here = dirname(fileURLToPath(import.meta.url));
 const gatewayEntry = resolve(here, '../src/http-server.js');
@@ -115,7 +119,8 @@ async function startGateway(env) {
   const child = spawn(process.execPath, [gatewayEntry], {
     env: {
       ...process.env, RE_REGISTRY_URL: '', RE_MCP_UNIVERSE_FILE: 'off', RE_MCP_HTTP_PORT: '0', RE_MCP_HTTP_HOST: '127.0.0.1',
-      RE_MCP_TIMEOUT_MS: '5000', RE_TLS_CERT: file('gateway.chain'), RE_TLS_KEY: file('gateway.key'), RE_TLS_CA: file('ca.crt'), ...env,
+      RE_MCP_TIMEOUT_MS: '5000', RE_TLS_CERT: file('gateway.chain'), RE_TLS_KEY: file('gateway.key'), RE_TLS_CA: file('ca.crt'),
+      RE_MCP_ACS_URL: `https://127.0.0.1:${guardianPort}/api/acs`, RE_ACS_MASTER_KEY: TEST_ACS_KEY_HEX, ...env,
     },
     stdio: ['ignore', 'ignore', 'pipe'],
   });
@@ -131,9 +136,40 @@ const text = (res) => (res.result?.content ?? []).map((c) => c.text).join('');
 
 let engine;
 let other;
+let guardian;
 let enginePort;
 let otherPort;
+let guardianPort;
 const gateways = [];
+
+function stubGuardian() {
+  const server = https.createServer(
+    {
+      cert: readFileSync(file('engine.chain')),
+      key: readFileSync(file('engine.key')),
+      ca: readFileSync(file('ca.crt')),
+      minVersion: 'TLSv1.3',
+      requestCert: true,
+      rejectUnauthorized: true,
+    },
+    (req, res) => {
+      let raw = '';
+      req.on('data', (c) => { raw += c; });
+      req.on('end', () => {
+        const body = JSON.parse(raw || '{}');
+        const params = body.params || {};
+        const sid = params.session_id || params.metadata?.session_id || 'mcp-http';
+        const sk = deriveAcsSessionKey(TEST_ACS_KEY, sid);
+        const result = body.method === 'handshake/hello'
+          ? { server_hello: { acs_version: '0.1.5', session_id: sid } }
+          : { disposition: 'allow', reason_code: 'allow', reason: 'ok' };
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify(signAcsEnvelope(sk, { jsonrpc: '2.0', id: body.id ?? null, result })));
+      });
+    },
+  );
+  return server;
+}
 
 before(async () => {
   makeCa('ca');
@@ -143,10 +179,13 @@ before(async () => {
   enginePort = await listenOn(engine.server);
   other = stubEngine('impostor', 'ca'); // a server whose certificate the lane CA did not issue
   otherPort = await listenOn(other.server);
+  guardian = stubGuardian();
+  guardianPort = await listenOn(guardian);
 });
 
 after(() => {
   for (const g of gateways) g.child.kill();
+  guardian?.close();
   engine.server.close();
   other.server.close();
   rmSync(dir, { recursive: true, force: true });

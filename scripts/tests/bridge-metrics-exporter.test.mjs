@@ -190,4 +190,28 @@ test('bridge metrics exporter', async (t) => {
       child.kill();
     }
   });
+
+  await t.test('OPENCLAW_ENABLED=false skips OpenClaw probes (#847)', async () => {
+    let hits = 0;
+    const guard = await listen((_req, res) => {
+      hits += 1;
+      json(res, 200, { ok: true });
+    });
+    try {
+      const text = await scrape({
+        ...base,
+        OPENCLAW_ENABLED: 'false',
+        OPENCLAW_GATEWAY_URL: url(guard),
+      });
+      assert.equal(hits, 0, 'must not probe OpenClaw when disabled');
+      assert.equal(sample(text, 're_openclaw_gateway_enabled{provider="openclaw"}'), 0);
+      assert.equal(sample(text, 're_openclaw_gateway_up{provider="openclaw"}'), 0);
+      assert.equal(sample(text, 're_openclaw_models_total{provider="openclaw"}'), 0);
+      assert.ok(!text.includes(`re_ai_bridge_target_info{endpoint="${url(guard)}",provider="openclaw"}`),
+        'openclaw target info omitted when disabled');
+      assert.equal(sample(text, 're_localaistack_api_up{service="api"}'), 1);
+    } finally {
+      guard.close();
+    }
+  });
 });

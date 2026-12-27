@@ -552,18 +552,34 @@ stop_ai_stack() {
 # instance registry on 5999, ...) and outlived every teardown, because nothing
 # here knew it. It is stopped with its containers removed and its volumes kept,
 # as `realityengine down` would; the lane installs it again on its next run.
-# The asset storage stack, when this universe started it (--assets left its
-# directory in .universe-assets). Its containers stop; its volumes stay, so a
-# pod's documents, accounts and the lifecycle's frames survive to the next
-# universe, at the same addresses. A stack started by hand is not touched.
+# The asset storage stack. --assets leaves its directory in .universe-assets,
+# but in the CI checkout that started the universe: a regression run's is its
+# run worktree, so a stop from the operator checkout finds no stamp (#1170).
+# A running stack is found by its compose project then, and stopped too
+# (owner, 2026-12-25), as stop_langchain_stack does. Its containers stop; its
+# volumes stay, so a pod's documents, accounts and the lifecycle's frames
+# survive to the next universe, at the same addresses.
+ASSETS_PROJECT="${ASSETS_PROJECT:-localassetstoragestack}"
 stop_asset_stack() {
-  local stamp="$CI_DIR/.universe-assets" dir
-  [ -f "$stamp" ] || return 0
-  dir="$(cat "$stamp")"
-  if [ -d "$dir" ] && [ -f "$dir/docker-compose.yml" ]; then
+  local stamp="$CI_DIR/.universe-assets" dir="" ids
+  if [ -f "$stamp" ]; then
+    dir="$(cat "$stamp")"
+  else
+    ids="$(docker ps -q --filter "label=com.docker.compose.project=$ASSETS_PROJECT" 2>/dev/null || true)"
+    [ -n "$ids" ] || return 0
+    dir="$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project.working_dir"}}' \
+      "$(printf '%s\n' "$ids" | head -1)" 2>/dev/null || true)"
+    info "Asset storage stack running with no stamp here (started from ${dir:-another checkout})"
+  fi
+  if [ -n "$dir" ] && [ -d "$dir" ] && [ -f "$dir/docker-compose.yml" ]; then
     info "Stopping the asset storage stack ($dir)..."
     # Its own compose project, whatever COMPOSE_PROJECT_NAME this run has.
     if (cd "$dir" && env -u COMPOSE_PROJECT_NAME -u COMPOSE_FILE docker compose down 2>&1); then ok "Asset storage stopped (volumes kept)"
+    else fail "asset storage compose down failed — containers may still be running"; fi
+  elif [ ! -f "$stamp" ]; then
+    # Its checkout is gone (a pruned run worktree): down by project name.
+    info "Stopping the asset storage stack (project $ASSETS_PROJECT)..."
+    if env -u COMPOSE_PROJECT_NAME -u COMPOSE_FILE docker compose -p "$ASSETS_PROJECT" down 2>&1; then ok "Asset storage stopped (volumes kept)"
     else fail "asset storage compose down failed — containers may still be running"; fi
   fi
   rm -f "$stamp"

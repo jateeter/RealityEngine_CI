@@ -1,0 +1,50 @@
+name: Energy V0.0.4 Mosquitto persistence recovery
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/energy-mosquitto-recovery.yml'
+      - 'scripts/test-energy-mosquitto-recovery.py'
+      - 'scripts/tests/test-mosquitto-recovery.py'
+      - 'scripts/test-energy-mqtt-tls.py'
+      - 'config/energy-mosquitto-image.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  persistence-recovery:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    env:
+      ENERGY_MQTT_IMAGE: ghcr.io/jateeter/ei-mosquitto@sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: actions/checkout@v7
+        with:
+          repository: jateeter/RealityEngine_Machines
+          ref: 3225bea86f93de7b06b77cf52604f844c3bdec93
+          path: machines
+      - name: Check ownership and evidence guards
+        run: |
+          python3 scripts/tests/test-mosquitto-recovery.py
+          python3 scripts/tests/test-energy-runtime-guards.py
+      - name: Pull exact approved component images
+        run: |
+          set -euo pipefail
+          docker pull --platform linux/arm64 "$ENERGY_MQTT_IMAGE"
+          docker pull --platform linux/arm64 alpine/openssl@sha256:5a8034c63380257ea9aa9b7e3f34a0c3a454103cadc1ac5f401a11ead041736c
+      - name: Qualify owned persistent broker process recovery
+        run: python3 scripts/test-energy-mosquitto-recovery.py --run-dir "$RUNNER_TEMP/mosquitto-recovery" --machines "$GITHUB_WORKSPACE/machines"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mosquitto-process-recovery-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/mosquitto-recovery/summary.json
+            ${{ runner.temp }}/mosquitto-recovery/broker.log
+            ${{ runner.temp }}/mosquitto-recovery/*.stdout
+            ${{ runner.temp }}/mosquitto-recovery/*.stderr
+            ${{ runner.temp }}/mosquitto-recovery/executed-*.py

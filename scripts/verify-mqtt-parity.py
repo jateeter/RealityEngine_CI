@@ -32,6 +32,7 @@ CI_DIR = pathlib.Path(__file__).resolve().parents[1]
 LIB_DIR = CI_DIR / "scripts" / "lib"
 if str(LIB_DIR) not in sys.path:
     sys.path.insert(0, str(LIB_DIR))
+import numeric_agreement as NA  # noqa: E402  (#1139)
 
 
 def _fetch_json(url: str, timeout: float = 10.0) -> dict[str, Any]:
@@ -93,6 +94,22 @@ def _extract_mqtt_sources(payload: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return out
 
 
+def numeric_comparison(values, expected, instance_ids):
+    """The #1139 rule (lib/numeric_agreement.py): every instance reports the same
+    accepted mapping count, or the stage fails. A disagreement is never passed on
+    the declarations: each instance's declared count is added to the failure line
+    as annotation, and the machine registry holds no value for MQTT mappings."""
+    if len(instance_ids) < 2:
+        return {"source": "instance-consensus", "passed": False,
+                "failures": [f"accepted MQTT mappings: {len(instance_ids)} instance(s), nothing to agree"]}
+    verdict = NA.judge("accepted MQTT mappings", values, instance_ids)
+    if not verdict["failure"]:
+        return {"source": "instance-consensus", "passed": True, "failures": []}
+    declared = ", ".join(f"{inst}={expected.get(inst)}" for inst in sorted(instance_ids))
+    return {"source": "instance-consensus", "passed": False,
+            "failures": [verdict["failure"] + f"; declared mappings: {declared}"]}
+
+
 def evaluate(
     reports: dict[str, dict[str, Any]],
     live_status: dict[str, dict[str, Any]] | None = None,
@@ -134,10 +151,6 @@ def evaluate(
             disagreements.append(f"{inst}: MQTT bridge did not connect")
         if declared_count is None or declared_count <= 0:
             disagreements.append(f"{inst}: no MQTT mappings resolved (count={declared_count})")
-        elif accepted != declared_count:
-            disagreements.append(
-                f"{inst}: accepted {accepted} mapping(s), expected {declared_count}"
-            )
         if mapped is not None:
             if mapped <= 0 and obs_sources <= 0:
                 disagreements.append(f"{inst}: observed 0 mapped messages and 0 MQTT sources")
@@ -154,10 +167,12 @@ def evaluate(
         elif obs_sources <= 0:
             disagreements.append(f"{inst}: observed 0 MQTT sources")
 
-    distinct_accepted = {v for v in accepted_counts.values() if v is not None}
-    if len(distinct_accepted) > 1:
-        detail = ", ".join(f"{k}={v}" for k, v in sorted(accepted_counts.items()))
-        disagreements.append(f"mapping count disagreement across PEs: {detail}")
+    comparison = numeric_comparison(
+        accepted_counts,
+        {inst: summary["mappingCount"] for inst, summary in summaries.items()},
+        list(reports),
+    )
+    disagreements.extend(comparison["failures"])
 
     if live_status:
         for inst in sorted(live_status):
@@ -196,6 +211,7 @@ def evaluate(
     return {
         "status": "passed" if not disagreements else "failed",
         "instances": summaries,
+        "numericComparisons": {"acceptedMappings": comparison},
         "disagreements": disagreements,
     }
 
@@ -216,6 +232,12 @@ def main(argv: list[str] | None = None) -> int:
             continue
         reports[inst] = json.loads(path.read_text(encoding="utf-8"))
 
+    if args.registry:
+        registry = json.loads(pathlib.Path(args.registry).read_text(encoding="utf-8"))
+        for entry in registry.get("instances", []):
+            if entry.get("id") and entry.get("pe_url"):
+                reports.setdefault(entry["id"], {})
+
     live_status: dict[str, dict[str, Any]] | None = None
     live_sources: dict[str, dict[str, Any]] | None = None
     if args.check_live and args.registry:
@@ -235,6 +257,10 @@ def main(argv: list[str] | None = None) -> int:
         out_path = pathlib.Path(args.out)
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+    for name, comparison in result["numericComparisons"].items():
+        print(f"mqtt-parity: {name} source={comparison['source']} "
+              f"{'PASS' if comparison['passed'] else 'FAIL'}")
 
     if result["status"] == "passed":
         print(f"mqtt-parity: PASS ({len(result['instances'])} instance(s) verified)")

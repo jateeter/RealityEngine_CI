@@ -113,7 +113,10 @@ case "$FOLLOWER" in
         PORT="${PORT:-free}"; PE_PORT="${PE_PORT:-free}"
         # Fronted on the lane by lib/tls_front.py (lib/follower-instance.sh).
         SERVES_TLS=true ;;
-  *) echo "follower-conformance.sh: --follower takes rust or go (got '$FOLLOWER')" >&2; exit 2 ;;
+  ts)   RUNTIME=ts; ID=ts-1
+        PORT="${PORT:-free}"; PE_PORT="${PE_PORT:-free}"
+        SERVES_TLS=true ;;
+  *) echo "follower-conformance.sh: --follower takes rust, go, or ts (got '$FOLLOWER')" >&2; exit 2 ;;
 esac
 # The build and launch are lib/follower-instance.sh's, shared with
 # startUniverse.sh --engines=…,rust:N,go:N and scripts/engine-instance.sh (#963).
@@ -122,6 +125,15 @@ source "$CI_DIR/scripts/lib/follower-instance.sh"
 follower_spec "$RUNTIME"
 REPO_NAME="$FOLLOWER_REPO_NAME"; FRONTED="$FOLLOWER_FRONTED"
 F_REPO="${F_REPO:-$CI_DIR/../$REPO_NAME}"
+WS_ROOT="$CI_DIR/.."
+[ -d "$WS_ROOT/RealityEngine_Machines" ] || WS_ROOT="$(dirname "$F_REPO")"
+if [ ! -d "$WS_ROOT/RealityEngine_Machines" ]; then
+  _common_dir="$(git -C "$CI_DIR" rev-parse --git-common-dir 2>/dev/null || true)"
+  case "$_common_dir" in
+    /*) WS_ROOT="$(cd "$_common_dir/../.." 2>/dev/null && pwd || true)" ;;
+    ?*) WS_ROOT="$(cd "$CI_DIR/$_common_dir/../.." 2>/dev/null && pwd || true)" ;;
+  esac
+fi
 [ "$PORT" != free ] || PORT="$(_follower_free_port)"
 [ "$PE_PORT" != free ] || PE_PORT="$(_follower_free_port)"
 
@@ -229,15 +241,20 @@ grep -m2 'perception-engine:' "$OUT/$ID-pe.log" || true
 # On the lane, probe the follower's listeners against the transport profile
 # while they are up (<runtime>-re-pe; recorded with transport-probe.py --apply).
 if lane_tls_enabled; then
-  # A fronted follower's own listeners are probed too, as the hop behind the
-  # fronts (<runtime>-front-to-<runtime>): their findings are the deficiency's.
-  inner=""
-  if [ "$FRONTED" = true ]; then
-    inner="$(printf ', "%s-front-to-%s": [{"url": "https://127.0.0.1:%s", "path": "/api/health"}, {"url": "https://127.0.0.1:%s", "path": "/api/state"}]' \
-      "$RUNTIME" "$RUNTIME" "$RE_LISTEN" "$PE_LISTEN")"
+  if [ "$RUNTIME" = ts ]; then
+    printf '{"manager-ts-pe": [{"url": "%s", "path": "/api/state"}]}\n' \
+      "$F_PE_URL" > "$OUT/transport-probe-endpoints.json"
+  else
+    # A fronted follower's own listeners are probed too, as the hop behind the
+    # fronts (<runtime>-front-to-<runtime>): their findings are the deficiency's.
+    inner=""
+    if [ "$FRONTED" = true ]; then
+      inner="$(printf ', "%s-front-to-%s": [{"url": "https://127.0.0.1:%s", "path": "/api/health"}, {"url": "https://127.0.0.1:%s", "path": "/api/state"}]' \
+        "$RUNTIME" "$RUNTIME" "$RE_LISTEN" "$PE_LISTEN")"
+    fi
+    printf '{"%s-re-pe": [{"url": "%s", "path": "/api/health"}, {"url": "%s", "path": "/api/state"}]%s}\n' \
+      "$RUNTIME" "$F_URL" "$F_PE_URL" "$inner" > "$OUT/transport-probe-endpoints.json"
   fi
-  printf '{"%s-re-pe": [{"url": "%s", "path": "/api/health"}, {"url": "%s", "path": "/api/state"}]%s}\n' \
-    "$RUNTIME" "$F_URL" "$F_PE_URL" "$inner" > "$OUT/transport-probe-endpoints.json"
   if ! python3 "$CI_DIR/scripts/transport-probe.py" --lane native --only-endpoints \
       --endpoints "$OUT/transport-probe-endpoints.json" --report "$OUT/transport-probe-$RUNTIME.json" \
       > "$OUT/transport-probe.log" 2>&1; then
@@ -308,6 +325,11 @@ STAGES=(machine-set engine-process machine-output export engine-config arbitrati
         trajectory pe-step-contract reset-contract
         escalation-dispatch arbiter metrics-parity snapshots kline-boundaries
         redeploy frame-starter acs-a2a mqtt-yuma)
+# Manager's TypeScript PE is PE-only (QUORUM_CONTRACT.md section 1): run the PE
+# parity stages against it rather than re-testing its companion RE alone.
+if [ "$RUNTIME" = ts ] && [ -z "$STAGES_CSV" ]; then
+  STAGES=(trajectory pe-step-contract reset-contract escalation-dispatch arbiter metrics-parity acs-a2a mqtt-yuma)
+fi
 
 if [ -n "$STAGES_CSV" ]; then
   IFS=',' read -r -a _REQ_STAGES <<< "$STAGES_CSV"
@@ -375,10 +397,14 @@ fi
 # bridges the same way). Fails if any PE fails.
 mqtt_yuma() {
   local registry="$1" report="$2" failed=0 id url
+  local mappings_args=()
+  if [ -f "$WS_ROOT/RealityEngine_CPP/config/mqtt-mappings.yuma-agriculture.json" ]; then
+    mappings_args=(--mappings "$WS_ROOT/RealityEngine_CPP/config/mqtt-mappings.yuma-agriculture.json")
+  fi
   python3 "$LIB/mqtt_sensors.py" snapshot "$registry" "${report%.json}.before.json"
   while IFS='|' read -r id url; do
     if ! bash "$CI_DIR/scripts/test-mqtt-yuma.sh" --pe-url "$url" \
-        --broker-url "$MQTT_BROKER_URL" --report-json "${report%.json}.$id.json"; then
+        --broker-url "$MQTT_BROKER_URL" "${mappings_args[@]}" --report-json "${report%.json}.$id.json"; then
       echo "FAIL mqtt-yuma: $id"; failed=1
     fi
   done < <(python3 -c 'import json,sys
@@ -417,7 +443,7 @@ run_stage() {  # run_stage <stage> <registry> <report>
       --registry "$registry" --out "$report" "${EXPECT_ESCALATION[@]}" ;;
     arbiter) python3 "$CI_DIR/scripts/regression-arbiter.py" \
       --registry "$registry" --contributions "$CI_DIR/config/arbiter-contributions.json" \
-      --machines "$CI_DIR/../RealityEngine_Machines" --lane local --out "$report" ;;
+      --machines "$WS_ROOT/RealityEngine_Machines" --lane local --out "$report" ;;
     metrics-parity) RE_REGISTRY_URL="file://$registry" \
       bash "$CI_DIR/scripts/verify-metrics-parity.sh" ;;
     # The two below as regression-test.sh runs them, with the follower's own
@@ -459,6 +485,11 @@ for stage in "${STAGES[@]}"; do
     base="$F_URL" layer=re
     case "$route" in pe:*) base="$F_PE_URL" layer=pe; route="${route#pe:}" ;; esac
     read -r method path <<< "$route"
+    # Manager's TypeScript PE has no conformance/surface-status.json; probe its
+    # GET routes live and let the joint stage check non-GET endpoints.
+    if [ "$RUNTIME" = ts ] && [ "$method" != GET ]; then
+      continue
+    fi
     said="$(python3 "$LIB/followers.py" probe "$base" "$method" "$path" "$F_REPO" "$layer")" \
       || unavailable "the essential-route probe failed on $method $path"
     case "$said" in

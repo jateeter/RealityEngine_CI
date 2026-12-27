@@ -108,5 +108,26 @@ RE_PKI_DIR="$A/other" python3 "$PKI" init >/dev/null
 if RE_PKI_DIR="$A/inst" python3 "$PKI" adopt "$A/other" >/dev/null 2>&1; then bad "adopt replaced a different CA"; else ok "adopt refuses to replace a different CA"; fi
 rm -rf "$A"
 
+# A CRL near its nextUpdate is renewed by init and adopt; a fresh one is kept
+# (the release lane's lapsed CRL, E1 e1go-20261224).
+C="$(mktemp -d)"
+RE_PKI_DIR="$C/pki" python3 "$PKI" init >/dev/null
+n_before="$(cat "$C/pki/ca/crlnumber")"
+RE_PKI_DIR="$C/pki" python3 "$PKI" init >/dev/null
+[[ "$(cat "$C/pki/ca/crlnumber")" == "$n_before" ]] && ok "init keeps a fresh CRL" || bad "init rewrote a fresh CRL"
+for cmd in init "adopt $C/pki"; do
+  dir="$C/pki"; [[ $cmd == adopt* ]] && { RE_PKI_DIR="$C/ad" python3 "$PKI" adopt "$C/pki" >/dev/null; dir="$C/ad"; }
+  (cd "$dir/ca" && openssl ca -config openssl-ca.cnf -gencrl -crldays 1 -out ca.crl >/dev/null 2>&1)
+  # shellcheck disable=SC2086
+  RE_PKI_DIR="$dir" python3 "$PKI" $cmd >/dev/null
+  if openssl crl -in "$dir/ca/ca.crl" -noout -nextupdate >/dev/null 2>&1 \
+     && [[ "$(openssl crl -in "$dir/ca/ca.crl" -noout -nextupdate | cut -d= -f2)" != *"$(date -u -v+1d '+%b %e' 2>/dev/null || date -u -d '+1 day' '+%b %e')"* ]]; then
+    ok "${cmd%% *} renews a CRL one day from its nextUpdate"
+  else
+    bad "${cmd%% *} left a CRL one day from its nextUpdate"
+  fi
+done
+rm -rf "$C"
+
 echo "re_pki: $PASS passed, $FAIL failed"
 [[ $FAIL -eq 0 ]]

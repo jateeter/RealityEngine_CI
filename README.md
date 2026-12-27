@@ -63,7 +63,7 @@ Clone these twelve repositories side by side in one workspace directory:
 Then, from `RealityEngine_CI`:
 
 ```bash
-./startUniverse.sh --engines=cpp:1,lsp:1,scala:1
+./startUniverse.sh --engines=cpp:1,lsp:1,scala:1,rust:1,go:1
 ```
 
 ## Release: release-v0.0.2 (closed)

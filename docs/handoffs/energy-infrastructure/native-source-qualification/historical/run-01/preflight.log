@@ -1,0 +1,4 @@
+usage: test-energy-native-source.py [-h] --output OUTPUT --machines MACHINES
+                                    --cpp CPP --lsp LSP --scala SCALA
+                                    --rust RUST --go GO
+test-energy-native-source.py: error: New task directory and 4 GiB free required

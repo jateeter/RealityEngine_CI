@@ -1,0 +1,589 @@
+1798004821: mosquitto version 2.1.4 starting
+1798004821: Config loaded from /config/mosquitto.conf.
+1798004821: Bridge support available.
+1798004821: Persistence support available.
+1798004821: TLS support available.
+1798004821: TLS-PSK support available.
+1798004821: Websockets support available.
+1798004821: Plugin builtin-security has registered to receive 'acl-check' events.
+1798004821: Opening ipv4 listen socket on port 8883.
+1798004821: mosquitto version 2.1.4 running
+1798004821: New connection from 172.21.0.3:37588 on port 8883.
+1798004821: Client 172.21.0.3 [172.21.0.3:37588] disconnected: connection closed by client.
+1798004822: New connection from 172.21.0.3:37594 on port 8883.
+1798004822: New client connected from 172.21.0.3:37594 as positive-sub (p5, c1, k60, u'consumer').
+1798004822: No will message specified.
+1798004822: Client positive-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004822: Sending CONNACK to positive-sub (0, 0)
+1798004822: Received SUBSCRIBE from positive-sub
+1798004822: 	re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798004822: positive-sub 1 re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798004822: Sending SUBACK to positive-sub
+1798004822: New connection from 172.21.0.4:53646 on port 8883.
+1798004822: New client connected from 172.21.0.4:53646 as positive-pub (p5, c1, k60, u'producer').
+1798004822: No will message specified.
+1798004822: Client positive-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004822: Sending CONNACK to positive-pub (0, 0)
+1798004822: Received PUBLISH from positive-pub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (681 bytes))
+1798004822: Sending PUBLISH to positive-sub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (681 bytes))
+1798004822: Sending PUBACK to positive-pub (m1, rc0)
+1798004822: Received PUBACK from positive-sub (Mid: 1, RC:0)
+1798004822: Received DISCONNECT from positive-sub
+1798004822: Client positive-sub [172.21.0.3:37594] disconnected.
+1798004822: Client positive-pub [172.21.0.4:53646] disconnected: connection closed by client.
+1798004823: New connection from 172.21.0.3:37608 on port 8883.
+1798004823: New client connected from 172.21.0.3:37608 as consumer-cannot-publish (p5, c1, k60, u'consumer').
+1798004823: No will message specified.
+1798004823: Client consumer-cannot-publish negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004823: Sending CONNACK to consumer-cannot-publish (0, 0)
+1798004823: Denied PUBLISH from consumer-cannot-publish (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (2 bytes))
+1798004823: Sending PUBACK to consumer-cannot-publish (m1, rc135)
+1798004823: Client consumer-cannot-publish [172.21.0.3:37608] disconnected: connection closed by client.
+1798004823: New connection from 172.21.0.3:37620 on port 8883.
+1798004823: New client connected from 172.21.0.3:37620 as intruder-denied (p5, c1, k60, u'intruder').
+1798004823: No will message specified.
+1798004823: Client intruder-denied negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004823: Sending CONNACK to intruder-denied (0, 0)
+1798004823: Denied PUBLISH from intruder-denied (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (2 bytes))
+1798004823: Sending PUBACK to intruder-denied (m1, rc135)
+1798004823: Client intruder-denied [172.21.0.3:37620] disconnected: connection closed by client.
+1798004824: New connection from 172.21.0.3:37630 on port 8883.
+1798004824: New client connected from 172.21.0.3:37630 as foreign-session-denied (p5, c1, k60, u'producer').
+1798004824: No will message specified.
+1798004824: Client foreign-session-denied negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004824: Sending CONNACK to foreign-session-denied (0, 0)
+1798004824: Denied PUBLISH from foreign-session-denied (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-2/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (2 bytes))
+1798004824: Sending PUBACK to foreign-session-denied (m1, rc135)
+1798004824: Client foreign-session-denied [172.21.0.3:37630] disconnected: connection closed by client.
+1798004824: New connection from 172.21.0.3:37640 on port 8883.
+1798004824: New client connected from 172.21.0.3:37640 as commands-denied (p5, c1, k60, u'producer').
+1798004824: No will message specified.
+1798004824: Client commands-denied negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004824: Sending CONNACK to commands-denied (0, 0)
+1798004824: Denied PUBLISH from commands-denied (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/commands/synthetic.bacnet.allassets.pcc.net_import_kw', ... (2 bytes))
+1798004824: Sending PUBACK to commands-denied (m1, rc135)
+1798004824: Client commands-denied [172.21.0.3:37640] disconnected: connection closed by client.
+1798004825: New connection from 172.21.0.3:37650 on port 8883.
+1798004825: OpenSSL Error while trying to get the error[0]: error:0A000086:SSL routines::certificate verify failed
+1798004825: Client 172.21.0.3 [172.21.0.3:37650] disconnected: Protocol error.
+1798004825: New connection from 172.21.0.3:37656 on port 8883.
+1798004825: OpenSSL Error while trying to get the error[0]: error:0A000086:SSL routines::certificate verify failed
+1798004825: Client 172.21.0.3 [172.21.0.3:37656] disconnected: Protocol error.
+1798004826: New connection from 172.21.0.3:37670 on port 8883.
+1798004826: OpenSSL Error while trying to get the error[0]: error:0A000418:SSL routines::tlsv1 alert unknown ca
+1798004826: Client 172.21.0.3 [172.21.0.3:37670] disconnected: Protocol error.
+1798004826: New connection from 172.21.0.3:53396 on port 8883.
+1798004826: OpenSSL Error while trying to get the error[0]: error:0A000102:SSL routines::unsupported protocol
+1798004826: Client 172.21.0.3 [172.21.0.3:53396] disconnected: Protocol error.
+1798004827: New connection from 172.21.0.3:53412 on port 8883.
+1798004827: New client connected from 172.21.0.3:53412 as duplicate-sub (p5, c1, k60, u'consumer').
+1798004827: No will message specified.
+1798004827: Client duplicate-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004827: Sending CONNACK to duplicate-sub (0, 0)
+1798004827: Received SUBSCRIBE from duplicate-sub
+1798004827: 	re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798004827: duplicate-sub 1 re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798004827: Sending SUBACK to duplicate-sub
+1798004827: New connection from 172.21.0.4:52776 on port 8883.
+1798004827: New client connected from 172.21.0.4:52776 as duplicate-pub (p5, c1, k60, u'producer').
+1798004827: No will message specified.
+1798004827: Client duplicate-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004827: Sending CONNACK to duplicate-pub (0, 0)
+1798004827: Received PUBLISH from duplicate-pub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (681 bytes))
+1798004827: Sending PUBLISH to duplicate-sub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (681 bytes))
+1798004827: Sending PUBACK to duplicate-pub (m1, rc0)
+1798004827: Received PUBLISH from duplicate-pub (d0, q1, r0, m2, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (681 bytes))
+1798004827: Sending PUBLISH to duplicate-sub (d0, q1, r0, m2, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (681 bytes))
+1798004827: Sending PUBACK to duplicate-pub (m2, rc0)
+1798004827: Received PUBACK from duplicate-sub (Mid: 1, RC:0)
+1798004827: Client duplicate-pub [172.21.0.4:52776] disconnected: connection closed by client.
+1798004827: Received PUBACK from duplicate-sub (Mid: 2, RC:0)
+1798004827: Received DISCONNECT from duplicate-sub
+1798004827: Client duplicate-sub [172.21.0.3:53412] disconnected.
+1798004828: New connection from 172.21.0.3:53420 on port 8883.
+1798004828: New client connected from 172.21.0.3:53420 as retained-pub (p5, c1, k60, u'producer').
+1798004828: No will message specified.
+1798004828: Client retained-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004828: Sending CONNACK to retained-pub (0, 0)
+1798004828: Received PUBLISH from retained-pub (d0, q1, r1, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (681 bytes))
+1798004828: Sending PUBACK to retained-pub (m1, rc16)
+1798004828: Client retained-pub [172.21.0.3:53420] disconnected: connection closed by client.
+1798004829: New connection from 172.21.0.3:53422 on port 8883.
+1798004829: New client connected from 172.21.0.3:53422 as retained-sub (p5, c1, k60, u'consumer').
+1798004829: No will message specified.
+1798004829: Client retained-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004829: Sending CONNACK to retained-sub (0, 0)
+1798004829: Received SUBSCRIBE from retained-sub
+1798004829: 	re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798004829: retained-sub 1 re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798004829: Sending SUBACK to retained-sub
+1798004829: Sending PUBLISH to retained-sub (d0, q1, r1, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (681 bytes))
+1798004829: Received PUBACK from retained-sub (Mid: 1, RC:0)
+1798004829: Received DISCONNECT from retained-sub
+1798004829: Client retained-sub [172.21.0.3:53422] disconnected.
+1798004829: New connection from 172.21.0.3:53428 on port 8883.
+1798004829: New client connected from 172.21.0.3:53428 as clear-retained (p5, c1, k60, u'producer').
+1798004829: No will message specified.
+1798004829: Client clear-retained negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004829: Sending CONNACK to clear-retained (0, 0)
+1798004829: Received PUBLISH from clear-retained (d0, q1, r1, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (0 bytes))
+1798004829: Sending PUBACK to clear-retained (m1, rc16)
+1798004829: Client clear-retained [172.21.0.3:53428] disconnected: connection closed by client.
+1798004830: New connection from 172.21.0.3:53434 on port 8883.
+1798004830: New client connected from 172.21.0.3:53434 as retained-absence (p5, c1, k60, u'consumer').
+1798004830: No will message specified.
+1798004830: Client retained-absence negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004830: Sending CONNACK to retained-absence (0, 0)
+1798004830: Received SUBSCRIBE from retained-absence
+1798004830: 	re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 0)
+1798004830: retained-absence 0 re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798004830: Sending SUBACK to retained-absence
+1798004832: Received DISCONNECT from retained-absence
+1798004832: Client retained-absence [172.21.0.3:53434] disconnected.
+1798004833: New connection from 172.21.0.3:53446 on port 8883.
+1798004833: New client connected from 172.21.0.3:53446 as expired-sub (p5, c1, k60, u'consumer').
+1798004833: No will message specified.
+1798004833: Client expired-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004833: Sending CONNACK to expired-sub (0, 0)
+1798004833: Received SUBSCRIBE from expired-sub
+1798004833: 	re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798004833: expired-sub 1 re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798004833: Sending SUBACK to expired-sub
+1798004833: New connection from 172.21.0.4:52788 on port 8883.
+1798004833: New client connected from 172.21.0.4:52788 as expired-pub (p5, c1, k60, u'producer').
+1798004833: No will message specified.
+1798004833: Client expired-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004833: Sending CONNACK to expired-pub (0, 0)
+1798004833: Received PUBLISH from expired-pub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (681 bytes))
+1798004833: Sending PUBLISH to expired-sub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (681 bytes))
+1798004833: Sending PUBACK to expired-pub (m1, rc0)
+1798004833: Received PUBACK from expired-sub (Mid: 1, RC:0)
+1798004833: Received DISCONNECT from expired-sub
+1798004833: Client expired-sub [172.21.0.3:53446] disconnected.
+1798004833: Client expired-pub [172.21.0.4:52788] disconnected: connection closed by client.
+1798004834: New connection from 172.21.0.3:53456 on port 8883.
+1798004834: New client connected from 172.21.0.3:53456 as bad-quality-sub (p5, c1, k60, u'consumer').
+1798004834: No will message specified.
+1798004834: Client bad-quality-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004834: Sending CONNACK to bad-quality-sub (0, 0)
+1798004834: Received SUBSCRIBE from bad-quality-sub
+1798004834: 	re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798004834: bad-quality-sub 1 re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798004834: Sending SUBACK to bad-quality-sub
+1798004834: New connection from 172.21.0.4:52804 on port 8883.
+1798004834: New client connected from 172.21.0.4:52804 as bad-quality-pub (p5, c1, k60, u'producer').
+1798004834: No will message specified.
+1798004834: Client bad-quality-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004834: Sending CONNACK to bad-quality-pub (0, 0)
+1798004834: Received PUBLISH from bad-quality-pub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (672 bytes))
+1798004834: Sending PUBLISH to bad-quality-sub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (672 bytes))
+1798004834: Sending PUBACK to bad-quality-pub (m1, rc0)
+1798004834: Received PUBACK from bad-quality-sub (Mid: 1, RC:0)
+1798004834: Client bad-quality-pub [172.21.0.4:52804] disconnected: connection closed by client.
+1798004834: Received DISCONNECT from bad-quality-sub
+1798004834: Client bad-quality-sub [172.21.0.3:53456] disconnected.
+1798004835: New connection from 172.21.0.3:53458 on port 8883.
+1798004835: New client connected from 172.21.0.3:53458 as unit-drift-sub (p5, c1, k60, u'consumer').
+1798004835: No will message specified.
+1798004835: Client unit-drift-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004835: Sending CONNACK to unit-drift-sub (0, 0)
+1798004835: Received SUBSCRIBE from unit-drift-sub
+1798004835: 	re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798004835: unit-drift-sub 1 re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798004835: Sending SUBACK to unit-drift-sub
+1798004836: New connection from 172.21.0.4:52808 on port 8883.
+1798004836: New client connected from 172.21.0.4:52808 as unit-drift-pub (p5, c1, k60, u'producer').
+1798004836: No will message specified.
+1798004836: Client unit-drift-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004836: Sending CONNACK to unit-drift-pub (0, 0)
+1798004836: Received PUBLISH from unit-drift-pub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (681 bytes))
+1798004836: Sending PUBLISH to unit-drift-sub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (681 bytes))
+1798004836: Sending PUBACK to unit-drift-pub (m1, rc0)
+1798004836: Received PUBACK from unit-drift-sub (Mid: 1, RC:0)
+1798004836: Received DISCONNECT from unit-drift-sub
+1798004836: Client unit-drift-sub [172.21.0.3:53458] disconnected.
+1798004836: Client unit-drift-pub [172.21.0.4:52808] disconnected: connection closed by client.
+1798004837: New connection from 172.21.0.3:59954 on port 8883.
+1798004837: New client connected from 172.21.0.3:59954 as wrong-owner-sub (p5, c1, k60, u'consumer').
+1798004837: No will message specified.
+1798004837: Client wrong-owner-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004837: Sending CONNACK to wrong-owner-sub (0, 0)
+1798004837: Received SUBSCRIBE from wrong-owner-sub
+1798004837: 	re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798004837: wrong-owner-sub 1 re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798004837: Sending SUBACK to wrong-owner-sub
+1798004837: New connection from 172.21.0.4:35592 on port 8883.
+1798004837: New client connected from 172.21.0.4:35592 as wrong-owner-pub (p5, c1, k60, u'producer').
+1798004837: No will message specified.
+1798004837: Client wrong-owner-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004837: Sending CONNACK to wrong-owner-pub (0, 0)
+1798004837: Received PUBLISH from wrong-owner-pub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (674 bytes))
+1798004837: Sending PUBLISH to wrong-owner-sub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (674 bytes))
+1798004837: Sending PUBACK to wrong-owner-pub (m1, rc0)
+1798004837: Client wrong-owner-pub [172.21.0.4:35592] disconnected: connection closed by client.
+1798004837: Received PUBACK from wrong-owner-sub (Mid: 1, RC:0)
+1798004837: Received DISCONNECT from wrong-owner-sub
+1798004837: Client wrong-owner-sub [172.21.0.3:59954] disconnected.
+1798004838: New connection from 172.21.0.3:59968 on port 8883.
+1798004838: New client connected from 172.21.0.3:59968 as wrong-epoch-sub (p5, c1, k60, u'consumer').
+1798004838: No will message specified.
+1798004838: Client wrong-epoch-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004838: Sending CONNACK to wrong-epoch-sub (0, 0)
+1798004838: Received SUBSCRIBE from wrong-epoch-sub
+1798004838: 	re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798004838: wrong-epoch-sub 1 re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798004838: Sending SUBACK to wrong-epoch-sub
+1798004838: New connection from 172.21.0.4:35600 on port 8883.
+1798004838: New client connected from 172.21.0.4:35600 as wrong-epoch-pub (p5, c1, k60, u'producer').
+1798004838: No will message specified.
+1798004838: Client wrong-epoch-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004838: Sending CONNACK to wrong-epoch-pub (0, 0)
+1798004838: Received PUBLISH from wrong-epoch-pub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (681 bytes))
+1798004838: Sending PUBLISH to wrong-epoch-sub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (681 bytes))
+1798004838: Sending PUBACK to wrong-epoch-pub (m1, rc0)
+1798004838: Received PUBACK from wrong-epoch-sub (Mid: 1, RC:0)
+1798004838: Client wrong-epoch-pub [172.21.0.4:35600] disconnected: connection closed by client.
+1798004838: Received DISCONNECT from wrong-epoch-sub
+1798004838: Client wrong-epoch-sub [172.21.0.3:59968] disconnected.
+1798004838: mosquitto version 2.1.4 terminating
+1798004838: Saving in-memory database to /state//mosquitto.db.
+1798004839: mosquitto version 2.1.4 starting
+1798004839: Config loaded from /config/mosquitto.conf.
+1798004839: Bridge support available.
+1798004839: Persistence support available.
+1798004839: TLS support available.
+1798004839: TLS-PSK support available.
+1798004839: Websockets support available.
+1798004839: Plugin builtin-security has registered to receive 'acl-check' events.
+1798004839: Opening ipv4 listen socket on port 8883.
+1798004839: mosquitto version 2.1.4 running
+1798004839: New connection from 172.21.0.3:59972 on port 8883.
+1798004839: New client connected from 172.21.0.3:59972 as restart-replay-sub (p5, c1, k60, u'consumer').
+1798004839: No will message specified.
+1798004839: Client restart-replay-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004839: Sending CONNACK to restart-replay-sub (0, 0)
+1798004839: Received SUBSCRIBE from restart-replay-sub
+1798004839: 	re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798004839: restart-replay-sub 1 re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798004839: Sending SUBACK to restart-replay-sub
+1798004839: New connection from 172.21.0.4:35602 on port 8883.
+1798004839: New client connected from 172.21.0.4:35602 as restart-replay-pub (p5, c1, k60, u'producer').
+1798004839: No will message specified.
+1798004839: Client restart-replay-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004839: Sending CONNACK to restart-replay-pub (0, 0)
+1798004839: Received PUBLISH from restart-replay-pub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (681 bytes))
+1798004839: Sending PUBLISH to restart-replay-sub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (681 bytes))
+1798004839: Sending PUBACK to restart-replay-pub (m1, rc0)
+1798004839: Received PUBACK from restart-replay-sub (Mid: 1, RC:0)
+1798004839: Received DISCONNECT from restart-replay-sub
+1798004839: Client restart-replay-sub [172.21.0.3:59972] disconnected.
+1798004839: Client restart-replay-pub [172.21.0.4:35602] disconnected: connection closed by client.
+1798004840: New connection from 172.21.0.3:59982 on port 8883.
+1798004840: New client connected from 172.21.0.3:59982 as fresh-after-refusals-sub (p5, c1, k60, u'consumer').
+1798004840: No will message specified.
+1798004840: Client fresh-after-refusals-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004840: Sending CONNACK to fresh-after-refusals-sub (0, 0)
+1798004840: Received SUBSCRIBE from fresh-after-refusals-sub
+1798004840: 	re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798004840: fresh-after-refusals-sub 1 re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798004840: Sending SUBACK to fresh-after-refusals-sub
+1798004841: New connection from 172.21.0.4:35616 on port 8883.
+1798004841: New client connected from 172.21.0.4:35616 as fresh-after-refusals-pub (p5, c1, k60, u'producer').
+1798004841: No will message specified.
+1798004841: Client fresh-after-refusals-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004841: Sending CONNACK to fresh-after-refusals-pub (0, 0)
+1798004841: Received PUBLISH from fresh-after-refusals-pub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (681 bytes))
+1798004841: Sending PUBLISH to fresh-after-refusals-sub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (681 bytes))
+1798004841: Sending PUBACK to fresh-after-refusals-pub (m1, rc0)
+1798004841: Client fresh-after-refusals-pub [172.21.0.4:35616] disconnected: connection closed by client.
+1798004841: Received PUBACK from fresh-after-refusals-sub (Mid: 1, RC:0)
+1798004841: Received DISCONNECT from fresh-after-refusals-sub
+1798004841: Client fresh-after-refusals-sub [172.21.0.3:59982] disconnected.
+1798004841: New connection from 172.21.0.3:59984 on port 8883.
+1798004841: New client connected from 172.21.0.3:59984 as retained-A (p5, c1, k60, u'producer').
+1798004841: No will message specified.
+1798004841: Client retained-A negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004841: Sending CONNACK to retained-A (0, 0)
+1798004841: Received PUBLISH from retained-A (d0, q1, r1, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (67 bytes))
+1798004841: Sending PUBACK to retained-A (m1, rc16)
+1798004841: Client retained-A [172.21.0.3:59984] disconnected: connection closed by client.
+1798004842: Saving in-memory database to /state//mosquitto.db.
+1798004842: mosquitto version 2.1.4 starting
+1798004842: Config loaded from /config/mosquitto.conf.
+1798004842: Bridge support available.
+1798004842: Persistence support available.
+1798004842: TLS support available.
+1798004842: TLS-PSK support available.
+1798004842: Websockets support available.
+1798004842: Plugin builtin-security has registered to receive 'acl-check' events.
+1798004842: Opening ipv4 listen socket on port 8883.
+1798004842: mosquitto version 2.1.4 running
+1798004843: New connection from 172.21.0.3:59988 on port 8883.
+1798004843: New client connected from 172.21.0.3:59988 as retained-after-crash (p5, c1, k60, u'consumer').
+1798004843: No will message specified.
+1798004843: Client retained-after-crash negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004843: Sending CONNACK to retained-after-crash (0, 0)
+1798004843: Received SUBSCRIBE from retained-after-crash
+1798004843: 	re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798004843: retained-after-crash 1 re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798004843: Sending SUBACK to retained-after-crash
+1798004843: Sending PUBLISH to retained-after-crash (d0, q1, r1, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (67 bytes))
+1798004843: Received PUBACK from retained-after-crash (Mid: 1, RC:0)
+1798004843: Received DISCONNECT from retained-after-crash
+1798004843: Client retained-after-crash [172.21.0.3:59988] disconnected.
+1798004843: New connection from 172.21.0.3:59994 on port 8883.
+1798004843: New client connected from 172.21.0.3:59994 as retained-uncheckpointed-B (p5, c1, k60, u'producer').
+1798004843: No will message specified.
+1798004843: Client retained-uncheckpointed-B negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004843: Sending CONNACK to retained-uncheckpointed-B (0, 0)
+1798004843: Received PUBLISH from retained-uncheckpointed-B (d0, q1, r1, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (67 bytes))
+1798004843: Sending PUBACK to retained-uncheckpointed-B (m1, rc16)
+1798004843: Client retained-uncheckpointed-B [172.21.0.3:59994] disconnected: connection closed by client.
+1798004844: mosquitto version 2.1.4 starting
+1798004844: Config loaded from /config/mosquitto.conf.
+1798004844: Bridge support available.
+1798004844: Persistence support available.
+1798004844: TLS support available.
+1798004844: TLS-PSK support available.
+1798004844: Websockets support available.
+1798004844: Plugin builtin-security has registered to receive 'acl-check' events.
+1798004844: Opening ipv4 listen socket on port 8883.
+1798004844: mosquitto version 2.1.4 running
+1798004844: New connection from 172.21.0.3:59998 on port 8883.
+1798004844: New client connected from 172.21.0.3:59998 as retained-after-uncheckpointed-crash (p5, c1, k60, u'consumer').
+1798004844: No will message specified.
+1798004844: Client retained-after-uncheckpointed-crash negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004844: Sending CONNACK to retained-after-uncheckpointed-crash (0, 0)
+1798004844: Received SUBSCRIBE from retained-after-uncheckpointed-crash
+1798004844: 	re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798004844: retained-after-uncheckpointed-crash 1 re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798004844: Sending SUBACK to retained-after-uncheckpointed-crash
+1798004844: Sending PUBLISH to retained-after-uncheckpointed-crash (d0, q1, r1, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (67 bytes))
+1798004845: Received PUBACK from retained-after-uncheckpointed-crash (Mid: 1, RC:0)
+1798004845: Received DISCONNECT from retained-after-uncheckpointed-crash
+1798004845: Client retained-after-uncheckpointed-crash [172.21.0.3:59998] disconnected.
+1798004845: New connection from 172.21.0.3:60002 on port 8883.
+1798004845: New client connected from 172.21.0.3:60002 as retained-graceful-C (p5, c1, k60, u'producer').
+1798004845: No will message specified.
+1798004845: Client retained-graceful-C negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004845: Sending CONNACK to retained-graceful-C (0, 0)
+1798004845: Received PUBLISH from retained-graceful-C (d0, q1, r1, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (67 bytes))
+1798004845: Sending PUBACK to retained-graceful-C (m1, rc16)
+1798004845: Client retained-graceful-C [172.21.0.3:60002] disconnected: connection closed by client.
+1798004845: mosquitto version 2.1.4 terminating
+1798004845: Saving in-memory database to /state//mosquitto.db.
+1798004846: mosquitto version 2.1.4 starting
+1798004846: Config loaded from /config/mosquitto.conf.
+1798004846: Bridge support available.
+1798004846: Persistence support available.
+1798004846: TLS support available.
+1798004846: TLS-PSK support available.
+1798004846: Websockets support available.
+1798004846: Plugin builtin-security has registered to receive 'acl-check' events.
+1798004846: Opening ipv4 listen socket on port 8883.
+1798004846: mosquitto version 2.1.4 running
+1798004846: New connection from 172.21.0.3:60012 on port 8883.
+1798004846: New client connected from 172.21.0.3:60012 as retained-after-graceful (p5, c1, k60, u'consumer').
+1798004846: No will message specified.
+1798004846: Client retained-after-graceful negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004846: Sending CONNACK to retained-after-graceful (0, 0)
+1798004846: Received SUBSCRIBE from retained-after-graceful
+1798004846: 	re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798004846: retained-after-graceful 1 re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798004846: Sending SUBACK to retained-after-graceful
+1798004846: Sending PUBLISH to retained-after-graceful (d0, q1, r1, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (67 bytes))
+1798004846: Received PUBACK from retained-after-graceful (Mid: 1, RC:0)
+1798004846: Received DISCONNECT from retained-after-graceful
+1798004846: Client retained-after-graceful [172.21.0.3:60012] disconnected.
+1798004847: New connection from 172.21.0.3:59474 on port 8883.
+1798004847: New client connected from 172.21.0.3:59474 as clear-persistent (p5, c1, k60, u'producer').
+1798004847: No will message specified.
+1798004847: Client clear-persistent negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004847: Sending CONNACK to clear-persistent (0, 0)
+1798004847: Received PUBLISH from clear-persistent (d0, q1, r1, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (0 bytes))
+1798004847: Sending PUBACK to clear-persistent (m1, rc16)
+1798004847: Client clear-persistent [172.21.0.3:59474] disconnected: connection closed by client.
+1798004847: Saving in-memory database to /state//mosquitto.db.
+1798004847: mosquitto version 2.1.4 starting
+1798004847: Config loaded from /config/mosquitto.conf.
+1798004847: Bridge support available.
+1798004847: Persistence support available.
+1798004847: TLS support available.
+1798004847: TLS-PSK support available.
+1798004847: Websockets support available.
+1798004847: Plugin builtin-security has registered to receive 'acl-check' events.
+1798004847: Opening ipv4 listen socket on port 8883.
+1798004847: mosquitto version 2.1.4 running
+1798004848: New connection from 172.21.0.3:59484 on port 8883.
+1798004848: New client connected from 172.21.0.3:59484 as retained-deletion-survives-crash (p5, c1, k60, u'consumer').
+1798004848: No will message specified.
+1798004848: Client retained-deletion-survives-crash negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004848: Sending CONNACK to retained-deletion-survives-crash (0, 0)
+1798004848: Received SUBSCRIBE from retained-deletion-survives-crash
+1798004848: 	re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798004848: retained-deletion-survives-crash 1 re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798004848: Sending SUBACK to retained-deletion-survives-crash
+1798004850: Received DISCONNECT from retained-deletion-survives-crash
+1798004850: Client retained-deletion-survives-crash [172.21.0.3:59484] disconnected.
+1798004850: New connection from 172.21.0.3:59500 on port 8883.
+1798004850: New client connected from 172.21.0.3:59500 as durable-session (p5, c0, k60, u'consumer').
+1798004850: No will message specified.
+1798004850: Client durable-session negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004850: Sending CONNACK to durable-session (0, 0)
+1798004850: Received SUBSCRIBE from durable-session
+1798004850: 	re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798004850: durable-session 1 re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798004850: Sending SUBACK to durable-session
+1798004850: Received DISCONNECT from durable-session
+1798004850: Client durable-session [172.21.0.3:59500] disconnected.
+1798004851: New connection from 172.21.0.3:59510 on port 8883.
+1798004851: New client connected from 172.21.0.3:59510 as offline-queued (p5, c1, k60, u'producer').
+1798004851: No will message specified.
+1798004851: Client offline-queued negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004851: Sending CONNACK to offline-queued (0, 0)
+1798004851: Received PUBLISH from offline-queued (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (55 bytes))
+1798004851: Sending PUBACK to offline-queued (m1, rc0)
+1798004851: Client offline-queued [172.21.0.3:59510] disconnected: connection closed by client.
+1798004851: Saving in-memory database to /state//mosquitto.db.
+1798004852: mosquitto version 2.1.4 starting
+1798004852: Config loaded from /config/mosquitto.conf.
+1798004852: Bridge support available.
+1798004852: Persistence support available.
+1798004852: TLS support available.
+1798004852: TLS-PSK support available.
+1798004852: Websockets support available.
+1798004852: Plugin builtin-security has registered to receive 'acl-check' events.
+1798004852: Opening ipv4 listen socket on port 8883.
+1798004852: mosquitto version 2.1.4 running
+1798004852: New connection from 172.21.0.3:59516 on port 8883.
+1798004852: Client durable-session [(null):0] disconnected: session taken over.
+1798004852: New client connected from 172.21.0.3:59516 as durable-session (p5, c0, k60, u'consumer').
+1798004852: No will message specified.
+1798004852: Client durable-session negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004852: Sending CONNACK to durable-session (1, 0)
+1798004852: Sending PUBLISH to durable-session (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (55 bytes))
+1798004852: Received SUBSCRIBE from durable-session
+1798004852: 	re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798004852: durable-session 1 re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798004852: Sending SUBACK to durable-session
+1798004852: Received PUBACK from durable-session (Mid: 1, RC:0)
+1798004852: Received DISCONNECT from durable-session
+1798004852: Client durable-session [172.21.0.3:59516] disconnected.
+1798004853: New connection from 172.21.0.3:59524 on port 8883.
+1798004853: Client durable-session [172.21.0.3:59516] disconnected: session taken over.
+1798004853: New client connected from 172.21.0.3:59524 as durable-session (p5, c0, k60, u'consumer').
+1798004853: No will message specified.
+1798004853: Client durable-session negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004853: Sending CONNACK to durable-session (1, 0)
+1798004853: Received SUBSCRIBE from durable-session
+1798004853: 	re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798004853: durable-session 1 re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798004853: Sending SUBACK to durable-session
+1798004855: Received DISCONNECT from durable-session
+1798004855: Client durable-session [172.21.0.3:59524] disconnected.
+1798004855: New connection from 172.21.0.3:59538 on port 8883.
+1798004855: New client connected from 172.21.0.3:59538 as offline-expiring (p5, c1, k60, u'producer').
+1798004855: No will message specified.
+1798004855: Client offline-expiring negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004855: Sending CONNACK to offline-expiring (0, 0)
+1798004855: Received PUBLISH from offline-expiring (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (40 bytes))
+1798004855: Sending PUBACK to offline-expiring (m1, rc0)
+1798004855: Client offline-expiring [172.21.0.3:59538] disconnected: connection closed by client.
+1798004855: Saving in-memory database to /state//mosquitto.db.
+1798004858: mosquitto version 2.1.4 starting
+1798004858: Config loaded from /config/mosquitto.conf.
+1798004858: Bridge support available.
+1798004858: Persistence support available.
+1798004858: TLS support available.
+1798004858: TLS-PSK support available.
+1798004858: Websockets support available.
+1798004858: Plugin builtin-security has registered to receive 'acl-check' events.
+1798004858: Opening ipv4 listen socket on port 8883.
+1798004858: mosquitto version 2.1.4 running
+1798004858: New connection from 172.21.0.3:40652 on port 8883.
+1798004858: Client durable-session [(null):0] disconnected: session taken over.
+1798004858: New client connected from 172.21.0.3:40652 as durable-session (p5, c0, k60, u'consumer').
+1798004858: No will message specified.
+1798004858: Client durable-session negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004858: Sending CONNACK to durable-session (1, 0)
+1798004858: Received SUBSCRIBE from durable-session
+1798004858: 	re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798004858: durable-session 1 re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798004858: Sending SUBACK to durable-session
+1798004860: Received DISCONNECT from durable-session
+1798004860: Client durable-session [172.21.0.3:40652] disconnected.
+1798004861: New connection from 172.21.0.3:40662 on port 8883.
+1798004861: New client connected from 172.21.0.3:40662 as commands-denied-after-recovery (p5, c1, k60, u'producer').
+1798004861: No will message specified.
+1798004861: Client commands-denied-after-recovery negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004861: Sending CONNACK to commands-denied-after-recovery (0, 0)
+1798004861: Denied PUBLISH from commands-denied-after-recovery (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/commands/synthetic.bacnet.allassets.pcc.net_import_kw', ... (2 bytes))
+1798004861: Sending PUBACK to commands-denied-after-recovery (m1, rc135)
+1798004861: Client commands-denied-after-recovery [172.21.0.3:40662] disconnected: connection closed by client.
+1798004862: New connection from 172.21.0.3:40668 on port 8883.
+1798004862: OpenSSL Error while trying to get the error[0]: error:0A000086:SSL routines::certificate verify failed
+1798004862: Client 172.21.0.3 [172.21.0.3:40668] disconnected: Protocol error.
+1798004862: New connection from 172.21.0.3:40684 on port 8883.
+1798004862: New client connected from 172.21.0.3:40684 as fresh-after-durable-recovery-sub (p5, c1, k60, u'consumer').
+1798004862: No will message specified.
+1798004862: Client fresh-after-durable-recovery-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004862: Sending CONNACK to fresh-after-durable-recovery-sub (0, 0)
+1798004862: Received SUBSCRIBE from fresh-after-durable-recovery-sub
+1798004862: 	re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798004862: fresh-after-durable-recovery-sub 1 re/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798004862: Sending SUBACK to fresh-after-durable-recovery-sub
+1798004863: New connection from 172.21.0.4:36300 on port 8883.
+1798004863: New client connected from 172.21.0.4:36300 as fresh-after-durable-recovery-pub (p5, c1, k60, u'producer').
+1798004863: No will message specified.
+1798004863: Client fresh-after-durable-recovery-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798004863: Sending CONNACK to fresh-after-durable-recovery-pub (0, 0)
+1798004863: Received PUBLISH from fresh-after-durable-recovery-pub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (683 bytes))
+1798004863: Sending PUBLISH to fresh-after-durable-recovery-sub (d0, q1, r0, m1, 're/energy/v004/ei-mqtt-fbec42e71335/session-1/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (683 bytes))
+1798004863: Sending PUBACK to fresh-after-durable-recovery-pub (m1, rc0)
+1798004863: Client fresh-after-durable-recovery-pub [172.21.0.4:36300] disconnected: connection closed by client.
+1798004863: Received PUBACK from fresh-after-durable-recovery-sub (Mid: 1, RC:0)
+1798004863: Received DISCONNECT from fresh-after-durable-recovery-sub
+1798004863: Client fresh-after-durable-recovery-sub [172.21.0.3:40684] disconnected.
+1798004821: Info: running mosquitto as user id: 501.
+1798004839: Info: running mosquitto as user id: 501.
+1798004839: Restored 0 base messages
+1798004839: Restored 0 retained messages
+1798004839: Restored 0 clients
+1798004839: Restored 0 subscriptions
+1798004839: Restored 0 client messages
+1798004842: Info: running mosquitto as user id: 501.
+1798004842: Restored 1 base messages
+1798004842: Restored 1 retained messages
+1798004842: Restored 0 clients
+1798004842: Restored 0 subscriptions
+1798004842: Restored 0 client messages
+1798004844: Info: running mosquitto as user id: 501.
+1798004844: Restored 1 base messages
+1798004844: Restored 1 retained messages
+1798004844: Restored 0 clients
+1798004844: Restored 0 subscriptions
+1798004844: Restored 0 client messages
+1798004846: Info: running mosquitto as user id: 501.
+1798004846: Restored 1 base messages
+1798004846: Restored 1 retained messages
+1798004846: Restored 0 clients
+1798004846: Restored 0 subscriptions
+1798004846: Restored 0 client messages
+1798004847: Info: running mosquitto as user id: 501.
+1798004847: Restored 0 base messages
+1798004847: Restored 0 retained messages
+1798004847: Restored 0 clients
+1798004847: Restored 0 subscriptions
+1798004847: Restored 0 client messages
+1798004852: Info: running mosquitto as user id: 501.
+1798004852: Restored 1 base messages
+1798004852: Restored 0 retained messages
+1798004852: Restored 1 clients
+1798004852: Restored 1 subscriptions
+1798004852: Restored 1 client messages
+1798004858: Info: running mosquitto as user id: 501.
+1798004858: Restored 0 base messages
+1798004858: Restored 0 retained messages
+1798004858: Restored 1 clients
+1798004858: Restored 1 subscriptions
+1798004858: Restored 1 client messages

@@ -29,6 +29,25 @@ If you are adding a stage and reach for "compare everything against
 `instance_order[0]`", that is the defect in #138 and the reason this rule is
 written down.
 
+**A number compared across instances goes through `lib/numeric_agreement.py`**
+(#1139; owner, 2026-12-21/22). `judge()` passes only when every instance
+reports the same value, and that value is the result, with no pinned constant.
+Otherwise the stage fails. The failure line adds the **machine registry**'s
+value: the corpus inventory that `RealityEngine_Machines/scripts/corpus_contract.py`
+computes over the booted corpus (`MachineRegistry`, `--machines-repo` and
+`--registry-corpus`). The line also names the instances that match it. The
+registry annotates only and never decides. For a measure it holds no value
+for, the line says so. Using it today: reset-contract (machine count, with
+the registry), the corpus loop, frame-starter's counters, sandbox's affected
+machines, MQTT parity, kline-boundaries' per-runtime counts (all instances at
+once, before the pairwise record diff), the CES recorder's resident machines
+and stimulus counts, and `regression-report.py`'s per-instance measures (stated
+in the summary, with the registry reset-contract recorded for `machines`).
+localAssetStorageStack's `chain-voters.js` applies the same rule to the chain's
+numeric outcome fields. A booted universe holds
+localAI's runtime-registered topology machines as well, so on agreement its
+count can exceed the registry's (48 against 46 on cold1134).
+
 **Rust and Go vote** (owner, 2026-12-09, #839). `startUniverse.sh
 --engines=…,rust:N,go:N` and the launch hook `engine-instance.sh add rust|go` /
 `remove <id>` (what Manager's Visualizer Settings call) start them through
@@ -151,6 +170,14 @@ notes are in `docs/CES_CONTRACT_RETIRED_RECORDER.md`.
   `inputSequences` as a test source over its region, so iteration n has machines
   1..n interned and activating all of them applies the merged set: one push
   advances every machine's sequence a step at once. There is no synthetic seed.
+
+  A machine declaring `bitsPerElement > 1` is set aside (`non-binary`, `MVAL`)
+  by its declaration, never by its values. The reason in
+  `non-binary-machines.json` says what the declared values show: values above
+  1, fractional values in (0,1) (a scalar or ternary alphabet), or all 0/1 —
+  only that last class is wide on paper alone. On the 2026-12-26 corpus it is
+  empty: 294 of the 296 wide machines are fractional (all of IFRS's ternary
+  `{0, 0.5, 1}` among them) and 2 exceed 1 (RealityEngine_Machines#603).
 
   Each iteration records wall-clock per phase under `timings` and prints it
   beneath the verdict line, because a 1328-iteration sweep is long enough that
@@ -293,12 +320,12 @@ arbiter) is the acceptance stage: the declared controls, the legacy body byte fo
 byte against `config/arbitration-legacy-baseline.json` (`registrySource` and
 `shards` masked), the reset fix, n = 0/1/2, every `?step=N` status, both toggle
 directions without a restart, and the instance clock (`lamport` never resets,
-`step` does) — then 3-of-3 byte equality of the retained bodies with the instance
+`step` does) — then 5-of-5 byte equality of the retained bodies with the instance
 facts (`clock.instance`, `clock.lamport`) and deployment facts removed.
 `--record-legacy-baseline` re-records the baseline from a conforming universe.
 
 `regression-clock-causality.py` (stage `clock-causality`, after retention) checks
-the full Lamport clock of #600 on every voter RE and PE, 3-of-3.
+the full Lamport clock of #600 on every voter RE and PE, 5-of-5.
 - **The clock routes** (`GET /api/engine/clock`, `GET /api/clock`) report the
   clock at the participant's last committed step. Its current lamport is the
   response's `RE-Clock`.
@@ -323,7 +350,7 @@ the full Lamport clock of #600 on every voter RE and PE, 3-of-3.
 - **Not in the follower lane yet.**
 
 `regression-kline-boundaries.py` (stage `kline-boundaries`, after clock-causality)
-checks both halves of a K-line on every voter, 3-of-3 (#603):
+checks both halves of a K-line on every voter, 5-of-5 (#603):
 - **Capture** (`klineCapture` on the RE, `isreCapture` on the PE) is turned on
   for the stage's own drive and restored after it. Both default to `false`.
 - **Stimulus:** after the reset it waits (at most `--sensor-quiesce-s`, 120 s)
@@ -384,7 +411,7 @@ historical archive"; owner, 2026-11-27):
   in-process, so no plaintext listener is needed.
 
 `regression-snapshots.py` (stage `snapshots`, beside arbitration-retention)
-checks runtime snapshots on every voter, 3-of-3 (#287, phase 2):
+checks runtime snapshots on every voter, 5-of-5 (#287, phase 2):
 - **The drive:** each RE is reset and driven with the same explicit vectors
   through `POST /api/perceive`, each step read at its completion point.
 - **Digest:** the same state has the same digest on every runtime, for one step,
@@ -420,7 +447,7 @@ checks runtime snapshots on every voter, 3-of-3 (#287, phase 2):
 - Measured on the snapshot branches, 2026-11-27: PASS in 7 s. With the Qdrant
   leg, on a TLS Qdrant v1.20.0 verifying client certificates: PASS in 23 s.
 `regression-sandbox.py` (stage `sandbox`, after kline-boundaries) checks the
-sandboxed learning deployment, 3-of-3 (#605; scoped corpus #935, #943). How to
+sandboxed learning deployment, 5-of-5 (#605; scoped corpus #935, #943). How to
 run an experiment by hand: `docs/SANDBOX_EXPERIMENTS.md`.
 - **Every voter exports** its near-misses (`sandbox.py export`). The three must
   agree on what the sandbox replays:
@@ -456,10 +483,10 @@ run an experiment by hand: `docs/SANDBOX_EXPERIMENTS.md`.
   taken a machine at a time (`sandbox.sample_near_misses`), each faithfully
   and then with the failing cell flipped. Then `down`.
 - **Pass needs:**
-  - every faithful replay reproduces its OSREs and is abandoned again. A `-1`
-    cell is left out on both sides: it is the don't-care of a region held
-    before the K-line opened, which the K-line does not record, so a restore
-    from it holds nothing (#1108);
+  - every faithful replay reproduces its OSREs, `-1` cells included, and is
+    abandoned again. The restore body carries the K-line's `heldBefore` as
+    `heldAfter` (`re-kline/4`, #1134). A record from before `/4` has none, so
+    its `-1` cells are left out on both sides (#1108);
   - every replica recorded K-lines of its own;
   - no voter's K-line store or the instance registry changes;
   - the three replicas agree on every outcome.

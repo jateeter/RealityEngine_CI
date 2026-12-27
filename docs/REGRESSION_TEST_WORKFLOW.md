@@ -14,7 +14,7 @@ contracts.
 - Build every development asset from a reproducible `Regression-Test` branch
   cut from current `main` in each participating repository.
 - Cold-start the standard multi-engine universe:
-  `cpp:1,lsp:1,scala:1` with PE source bootstrap, MCP HTTP, OpenAPI Swagger,
+  `cpp:1,lsp:1,scala:1,rust:1,go:1` with PE source bootstrap, MCP HTTP, OpenAPI Swagger,
   localAIStack, and OpenClaw where configured.
 - Exercise live PE universal input event vectors and verify parity of their
   downstream effect across CPP, LSP, and Scala.
@@ -305,7 +305,7 @@ Best practices:
 ### Phase 3 - Standard Multi-Engine Deploy
 
 - Start from the CI worktree:
-  `./startUniverse.sh --fresh --engines=cpp:1,lsp:1,scala:1 --openclaw --machine-load=runtime --pe-source-bootstrap=auto --warn-only`
+  `./startUniverse.sh --fresh --engines=cpp:1,lsp:1,scala:1,rust:1,go:1 --openclaw --machine-load=runtime --pe-source-bootstrap=auto --warn-only`
 - Verify registry has exactly one CPP, one LSP, and one Scala RE/PE pair.
 - Verify observability, Swagger proxy, MCP HTTP, localAIStack, OpenClaw, and
   bridge metrics.
@@ -405,7 +405,7 @@ certifications and the artifact should say which one it is.
 Manual `workflow_dispatch` inputs:
 
 - `run_mode`: `plan`, `build-only`, or `full`.
-- `engine_spec`: default `cpp:1,lsp:1,scala:1`.
+- `engine_spec`: default `cpp:1,lsp:1,scala:1,rust:1,go:1`.
 - `openclaw`: explicit opt-in for OpenClaw async integration checks. Setting it
   on a hosted runner fails the run — see Two Lanes above.
 - `mqtt_broker_url` and `mqtt_mappings`: Yuma MQTT stream configuration.
@@ -432,7 +432,7 @@ schedule uses these optional repository variables:
   `["ubuntu-latest"]`. Setting it to a self-hosted label array also switches
   the run to the local lane, since the lane follows `runner.environment`.
 - `REGRESSION_SCHEDULE_RUN_MODE`: defaults to `full`.
-- `REGRESSION_ENGINE_SPEC`: defaults to `cpp:1,lsp:1,scala:1`.
+- `REGRESSION_ENGINE_SPEC`: defaults to `cpp:1,lsp:1,scala:1,rust:1,go:1`.
 - `REGRESSION_OPENCLAW`: defaults to `false`.
 - `REGRESSION_MQTT_BROKER_URL`
 - `REGRESSION_MQTT_MAPPINGS`

@@ -1,0 +1,26 @@
+{
+  "kind": "EXACT_HISTORICAL_REPLACEMENT_EVIDENCE",
+  "imageID": "sha256:cae1fd5469edb7eba955f571d6237000a83d169f70d2f8f32a567b989b213001",
+  "run": "https://github.com/jateeter/RealityEngine_CI/actions/runs/50693519407",
+  "executedCommit": "ea0c55400ece71774d24b0ab816fefa0432a543f",
+  "artifactId": 17393705334,
+  "artifactArchiveSHA256": "14f1529756d4eed6c941d9fb1b2d87395678b37d5846337b821866fe814742a4",
+  "evidenceFilesSHA256": {
+    "scan.json": "9cf093f6b09d313dbd958cb8856c31014dcbf292adc74a623619da8c31961826",
+    "scan-summary.json": "3ca5b776e24cb69bf7c0fda3a25cf3d5343d2623ac40c8d7eca257e90d6281f0",
+    "scanner.log": "04a943753682fc82d43e803dc0e8e6c991e4aa3e6b8fca5592cc9eb0083dfa9b",
+    "image-inspect.json": "0b9efa0160a934d5dcd3e6d8d6ee510ade1fe9767e67bf47c079701b7fb6dab6",
+    "apk-inventory.txt": "b3d345456b6cebc0b8e8e0ce9e9c041df008354b2e2fc9e56a370cc56b58dcdf",
+    "default-identity.json": "ff7cee53bc557de4e3c4d4c01acec9fb25ad41ea02c35edf05701291a9616cbc",
+    "mqtt-summary.json": "cf9d69ddc2fdc472eb54b011a5ddc4a658176a26df50689cec00817514d18716",
+    "chirpstack-summary.json": "245b459d095a89cbc898fb554b70216294f79e1e87fb0660e3ca699730707b06"
+  },
+  "historicalFilesSHA256": {
+    "mosquitto-hosted-scan-findings.json": "bdc01b9750e7e2b41613b0c49c2ce64b0872fc5d5bd9959816d66b2aa4d1fa84",
+    "mosquitto-patched-review.json": "957ee2a9ef8a8f718b71d032e08f42a9bb423a37a213be8d54d85f44b529cfcc",
+    "mosquitto-ds0002-resolution.json": "3fa312ba4d4905e9666e8c5c2329a3c6bce9c8bd5938ef9909425ea926e7d38e",
+    "mqtt-v004-component-evidence.json": "3ff6409a9e4cf468b01cd23f57b7485b5668fa59d6386c9cc30afffbabb49b6c",
+    "mqtt-v004-chirpstack-evidence.json": "47d3012ac6dd0dcb9d4c18a84efd9391b54a7dc3c18a57e670c63c4ab005d90a"
+  },
+  "interpretation": "Original artifact bytes; not a rebuild or fresh scan. Closure is limited to remediation in this tested candidate; old images are not declared retired."
+}
