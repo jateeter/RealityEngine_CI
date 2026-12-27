@@ -41,6 +41,8 @@ python3 scripts/sandbox.py export --registry "$(cat .universe-registry-url)" --f
 
 ## Runtime Contract
 
+- Local certification keeps engine-signed vote evidence inside the `acs-a2a` receipt (`scripts/lib/acs_vote_probe.py`): the deployment policy/key map is required, all five voter runtimes must answer, and committing counters must stay unchanged. `docs/V0_0_3_CERTIFICATION_PLAN.md` records the coordinated native/release run plan and its remaining acceptance gates.
+
 - V0.0.4 native energy Source reconciliation: `scripts/test-energy-native-source.py` qualifies synthetic, exclusively owned PE/RE pairs across the canonical five voters; policy and evidence are in [NATIVE_SOURCE_QUALIFICATION.md](docs/handoffs/energy-infrastructure/NATIVE_SOURCE_QUALIFICATION.md). It does not authorize shared-PE reset, production recovery or domain admission.
 
 - Energy Infrastructure candidate verification is `scripts/energy-acceptance.py`: source-pinned package/completion, inventory/BOM, bounded advisory, actual isolated provider transport and simulated accounting execution. It preserves all 43 dispositions and cannot grant admission; see `docs/ENERGY_ACCEPTANCE_LANE.md`.

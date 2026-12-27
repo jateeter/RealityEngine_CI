@@ -485,6 +485,22 @@ assert_eq "$(json "$VK" "sorted(d)")" "['cpp-1', 'go-1', 'lsp-1', 'rust-1', 'sca
 assert_eq "$(json "$VK" "all(len(bytes.fromhex(v)) == 32 for v in d.values())")" True "each voter key is 32 bytes"
 assert_eq "$(json "$VK" "len(set(d.values()))")" 5 "no two voters share a key"
 assert_eq "$(stat -c %a "$VK" 2>/dev/null || stat -f %Lp "$VK")" 600 "and only the owner reads them"
+TRUST_RESULT="$(node --input-type=module - "$ACSI" "$LASS" <<'JS'
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+const [install, assets] = process.argv.slice(2);
+const { loadVoterKeys, createSignedEntryVote, evaluateFrameEntryPolicy } =
+  await import(pathToFileURL(path.join(assets, 'lifecycle/src/frame-policy.js')).href);
+const voterKeys = loadVoterKeys(path.join(install, 'assets/.secrets/acs-voter-keys.json'));
+const entryVote = createSignedEntryVote({ voterKeys, voteId: 'release-generated-trust' });
+const accepted = evaluateFrameEntryPolicy({ voterKeys, entryVote }).allow;
+const badVote = structuredClone(entryVote);
+badVote.votes[0].signature = '0'.repeat(64);
+const refused = !evaluateFrameEntryPolicy({ voterKeys, entryVote: badVote }).allow;
+console.log(accepted, refused, entryVote.votes.length);
+JS
+)"
+assert_eq "$TRUST_RESULT" "true true 5" "generated lifecycle trust accepts five matching signatures and refuses a bad signature"
 MK1="$(cat "$MK")"; VK1="$(cat "$VK")"
 reinit configure --install "$ACSI" --engines cpp:1,lsp:1,scala:1,rust:1,go:1 --version dev --skip-openclaw
 assert_eq "$(cat "$MK")" "$MK1" "a re-run keeps the master key"
@@ -561,6 +577,11 @@ if command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; 
     *browser*) FAIL=$((FAIL+1)); echo "  FAIL: browser sidecar should not be in default services when --openclaw off" ;;
     *) PASS=$((PASS+1)); echo "  PASS: browser sidecar excluded from default services when --openclaw off" ;;
   esac
+  for vote_mode in off on; do
+    RENDERED_VOTE_MODE="$(cd "$NOOC" && RE_ACS_VOTE_ORCHESTRATOR="$vote_mode" docker compose config --format json |
+      python3 -c 'import json,sys; print(json.load(sys.stdin)["services"]["visualizer-backend"]["environment"]["RE_ACS_VOTE_ORCHESTRATOR"])')"
+    assert_eq "$RENDERED_VOTE_MODE" "$vote_mode" "release Manager receives the selected ACS orchestrator mode: $vote_mode"
+  done
 fi
 reinit configure --install "$NOOC" --engines cpp:1 --version dev --skip-openclaw --tls on --openclaw on
 [ ! -f "$NOOC/compose.no-openclaw.yml" ]; assert_eq "$?" 0 "turning --openclaw back on removes compose.no-openclaw.yml"
