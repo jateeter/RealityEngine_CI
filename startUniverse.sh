@@ -1784,6 +1784,9 @@ spawn_scala_instance() {
     # UUID under <lane>/<id>/pe, recorded as pe_uuid, and its own lock.
     local pe_uuid
     pe_uuid=$(instance_uuid_allocate native "$id/pe") || die "$id: PE UUID allocation failed"
+    # Its ACS signing key (SURFACE_SPEC 1.7.0, #1175): its own, kept with its UUID.
+    local acs_key_file
+    acs_key_file=$(python3 "$CI_DIR/scripts/lib/acs_keys.py" ensure "$instance_uuid") || die "$id: ACS key failed"
     # Its certificate (#732): issued always, handed over only with RE_TLS=on.
     lane_tls_issue_instance "$id" "$instance_uuid" "$HOST_IP" || die "$id: certificate issue failed (RE_TLS=on)"
     # localAI, Qdrant and Ollama follow the lane (localAIStack#172): each spawn
@@ -1800,6 +1803,8 @@ spawn_scala_instance() {
     INSTANCE_ID="$id" \
     INSTANCE_UUID="$instance_uuid" \
     PE_INSTANCE_UUID="$pe_uuid" \
+    INSTANCE_ACS_KEY_FILE="$acs_key_file" \
+    RE_ACS_POLICY_PATH="${RE_ACS_POLICY_PATH:-$CI_DIR/config/acs-mcp-policy.json}" \
     MQTT_CLIENT_ID="$(mqtt_client_id "$id" "$instance_uuid")" \
     INSTANCE_CLOCK_DIR="$INSTANCE_CLOCK_DIR" \
     INSTANCE_KLINE_DIR="$INSTANCE_KLINE_DIR" \
@@ -1856,6 +1861,9 @@ spawn_cpp_instance() {
     # UUID under <lane>/<id>/pe, recorded as pe_uuid, and its own lock.
     local pe_uuid
     pe_uuid=$(instance_uuid_allocate native "$id/pe") || die "$id: PE UUID allocation failed"
+    # Its ACS signing key (SURFACE_SPEC 1.7.0, #1175): its own, kept with its UUID.
+    local acs_key_file
+    acs_key_file=$(python3 "$CI_DIR/scripts/lib/acs_keys.py" ensure "$instance_uuid") || die "$id: ACS key failed"
     # Its certificate (#732): issued always, handed over only with RE_TLS=on.
     lane_tls_issue_instance "$id" "$instance_uuid" "$HOST_IP" || die "$id: certificate issue failed (RE_TLS=on)"
     local scheme; scheme=$(lane_tls_scheme)
@@ -1868,6 +1876,8 @@ spawn_cpp_instance() {
     INSTANCE_ID="$id" \
     INSTANCE_UUID="$instance_uuid" \
     PE_INSTANCE_UUID="$pe_uuid" \
+    INSTANCE_ACS_KEY_FILE="$acs_key_file" \
+    RE_ACS_POLICY_PATH="${RE_ACS_POLICY_PATH:-$CI_DIR/config/acs-mcp-policy.json}" \
     MQTT_CLIENT_ID="$(mqtt_client_id "$id" "$instance_uuid")" \
     INSTANCE_CLOCK_DIR="$INSTANCE_CLOCK_DIR" \
     INSTANCE_KLINE_DIR="$INSTANCE_KLINE_DIR" \
@@ -1922,6 +1932,9 @@ spawn_lsp_instance() {
     # UUID under <lane>/<id>/pe, recorded as pe_uuid, and its own lock.
     local pe_uuid
     pe_uuid=$(instance_uuid_allocate native "$id/pe") || die "$id: PE UUID allocation failed"
+    # Its ACS signing key (SURFACE_SPEC 1.7.0, #1175): its own, kept with its UUID.
+    local acs_key_file
+    acs_key_file=$(python3 "$CI_DIR/scripts/lib/acs_keys.py" ensure "$instance_uuid") || die "$id: ACS key failed"
     # Its certificate (#732): issued always, handed over only with RE_TLS=on.
     lane_tls_issue_instance "$id" "$instance_uuid" "$HOST_IP" || die "$id: certificate issue failed (RE_TLS=on)"
     local scheme; scheme=$(lane_tls_scheme)
@@ -1934,6 +1947,8 @@ spawn_lsp_instance() {
     INSTANCE_ID="$id" \
     INSTANCE_UUID="$instance_uuid" \
     PE_INSTANCE_UUID="$pe_uuid" \
+    INSTANCE_ACS_KEY_FILE="$acs_key_file" \
+    RE_ACS_POLICY_PATH="${RE_ACS_POLICY_PATH:-$CI_DIR/config/acs-mcp-policy.json}" \
     MQTT_CLIENT_ID="$(mqtt_client_id "$id" "$instance_uuid")" \
     INSTANCE_CLOCK_DIR="$INSTANCE_CLOCK_DIR" \
     INSTANCE_KLINE_DIR="$INSTANCE_KLINE_DIR" \
@@ -3282,6 +3297,7 @@ except Exception:
             RE_REGISTRY_URL="$(lane_tls_scheme)://$HOST_IP:${REGISTRY_PORT}/re-registry.json" \
             RE_ACS_MASTER_KEY_FILE="$_acs_key_file" \
             RE_ACS_POLICY_PATH="${RE_ACS_POLICY_PATH:-$CI_DIR/config/acs-mcp-policy.json}" \
+            RE_ACS_INSTANCE_KEYS_FILE="${RE_ACS_INSTANCE_KEYS_FILE:-$(python3 "$CI_DIR/scripts/lib/acs_keys.py" map)}" \
             MACHINES_CATALOG_DIR="$FULL_MACHINES_DIR" \
             MACHINES_CATALOG_EXTRA_DIRS="$LAS_DIR/data/machines" \
             VIZ_RATE_LIMIT_MAX="${VIZ_RATE_LIMIT_MAX:-5000}" \

@@ -436,6 +436,10 @@ hosted as a separate orchestrator or Manager endpoint:
 | `steps/agentResponse` | `allow`, `deny` | Validates response before commit gate |
 | `steps/memoryStore` | `allow`, `deny` | Commit gate: `modify` is unsupported and resolves to `deny` (`reason: "modify_unsupported"`) |
 | `steps/turnEnd`, `steps/sessionEnd` | `allow` (audit only) | Seals audit chain on `sessionEnd` |
+| `protocols/MCP/initialize`, `protocols/MCP/notifications/initialized`, `protocols/MCP/ping` | `allow`, `deny`, `ask` | MCP session and liveness (the last two from 1.7.0, RealityEngine_CI#1175) |
+| `protocols/MCP/tools/list`, `protocols/MCP/resources/list`, `protocols/MCP/prompts/list` | `allow`, `deny`, `ask` | MCP discovery (`tools/list` from 1.7.0, #1175) |
+| `protocols/MCP/tools/call`, `protocols/MCP/resources/read`, `protocols/MCP/prompts/get` | `allow`, `deny`, `ask` | MCP use; the per-call policy (`config/acs-mcp-policy.json`) decides by `request.name` / `request.uri` (`tools/call` from 1.7.0, #1175) |
+| `protocols/MCP/notifications/resources/updated`, `protocols/MCP/notifications/progress` | `allow`, `deny`, `ask` | MCP notifications |
 
 - **Fail closed (`on_decision_failure: deny`, startup refuse):** no answer, a
   timeout (`RE_A2A_DEFAULT_TIMEOUT_MS`), an invalid `requestId`, or an internal
