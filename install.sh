@@ -316,7 +316,10 @@ done
 # ── 4. Node ───────────────────────────────────────────────────────────────────
 step "Node $NODE_VERSION"
 NODE_BIN=""
-for cand in "$(command -v node 2>/dev/null || true)" /usr/local/bin/node /opt/homebrew/bin/node; do
+# An nvm-managed Node at the pinned version counts (INSTALL.md, #1203), even
+# when the official .pkg's /usr/local/bin, put first on PATH above, hides it.
+for cand in "$(command -v node 2>/dev/null || true)" "${NVM_DIR:-$HOME/.nvm}/versions/node/v$NODE_VERSION/bin/node" \
+    /usr/local/bin/node /opt/homebrew/bin/node; do
   [ -n "$cand" ] && [ -x "$cand" ] && [ "$("$cand" --version 2>/dev/null)" = "v$NODE_VERSION" ] && { NODE_BIN="$cand"; break; }
 done
 if [ -n "$NODE_BIN" ]; then
@@ -348,10 +351,25 @@ NPM="$NODE_DIR/npm"
 openclaw_version() {  # "2026.10.8"; "" when it does not run
   "$1" --version 2>/dev/null | awk '/^OpenClaw/ {print $2}' | sed -n 1p
 }
+# An OpenClaw installed into another Node's prefix (npm -g puts it beside that
+# node: ~/.nvm/versions/node/v26.12.1/bin) runs on that Node. It is neither kept
+# nor updated there; it is passed over, and OpenClaw is installed on the pinned
+# Node instead (#1203), so the install records no node mismatch.
+oc_on_pinned_node() {  # openclaw-path
+  local beside; beside="$(dirname "$1")/node"
+  [ ! -x "$beside" ] || [ "$("$beside" --version 2>/dev/null)" = "v$NODE_VERSION" ]
+}
 OC_BIN=""; oc_have=""
-for cand in "$(command -v openclaw 2>/dev/null || true)" "$HOME/.npm-global/bin/openclaw" \
+# The pinned Node's own prefix first: nvm's v$NODE_VERSION may already hold an
+# OpenClaw while another nvm Node is the default on PATH.
+for cand in "$NODE_DIR/openclaw" "$(command -v openclaw 2>/dev/null || true)" "$HOME/.npm-global/bin/openclaw" \
     /opt/homebrew/bin/openclaw /usr/local/bin/openclaw; do
   [ -n "$cand" ] && [ -x "$cand" ] || continue
+  if ! oc_on_pinned_node "$cand"; then
+    printf '  %s!%s %s runs on Node %s, not %s; OpenClaw is installed on Node %s instead.\n' \
+      "$Y" "$N" "$cand" "$("$(dirname "$cand")/node" --version 2>/dev/null)" "$NODE_VERSION" "$NODE_VERSION"
+    continue
+  fi
   v="$(PATH="$NODE_DIR:$PATH" openclaw_version "$cand")"
   [ -n "$v" ] && { OC_BIN="$cand"; oc_have="$v"; break; }
 done

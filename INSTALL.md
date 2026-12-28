@@ -159,8 +159,10 @@ ollama list | grep -E 'nemotron-3-nano:4b-mlx|embeddinggemma-2:270m'
 ```
 
 On a Mac that already has older copies, the same commands upgrade them in
-place. If Node is managed by nvm, `nvm install 26.15.0` is also fine, as long as
-`openclaw` runs on that Node.
+place. If Node is managed by nvm, `nvm install 26.15.0` is also fine: `install.sh`
+uses it even when another Node comes first on `PATH`. An OpenClaw installed on
+another Node (in that Node's nvm prefix) is not kept or updated there;
+`install.sh` installs OpenClaw on Node 26.15.0 instead (#1203).
 
 ## Install
 
