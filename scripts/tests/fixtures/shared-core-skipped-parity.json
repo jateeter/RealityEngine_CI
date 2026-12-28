@@ -1,0 +1,92 @@
+{
+  "sourceJob": "https://github.com/jateeter/RealityEngine_CI/actions/runs/52131281701/job/161199911554",
+  "originalReportSHA256": "31697c62903fa9dc38e8aba6b48506a0e8686cc578504df5980c6b065747ff50",
+  "stats": {
+    "startTime": "2026-12-27T15:48:02.340Z",
+    "duration": 645.689,
+    "expected": 0,
+    "skipped": 1,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "suites": [
+    {
+      "title": "tests/tree-to-pe-manager-equivalence.spec.ts",
+      "file": "tests/tree-to-pe-manager-equivalence.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "tree view to PE Manager verifies all sources on and compares captured API response bytes across all engines",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/home/runner/work/RealityEngine_CI/RealityEngine_CI/RealityEngine_CI/e2e/tests/tree-to-pe-manager-equivalence.spec.ts",
+                    "line": 0,
+                    "column": 0
+                  }
+                },
+                {
+                  "type": "skip",
+                  "description": "the instance registry is missing rust-1, go-1 \u2014 byte equivalence needs every voter (--engines=cpp:1,lsp:1,scala:1,rust:1,go:1)",
+                  "location": {
+                    "file": "/home/runner/work/RealityEngine_CI/RealityEngine_CI/RealityEngine_CI/e2e/tests/tree-to-pe-manager-equivalence.spec.ts",
+                    "line": 731,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "skipped",
+                  "duration": 121,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-27T15:48:02.778Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/home/runner/work/RealityEngine_CI/RealityEngine_CI/RealityEngine_CI/e2e/tests/tree-to-pe-manager-equivalence.spec.ts",
+                        "line": 0,
+                        "column": 0
+                      }
+                    },
+                    {
+                      "type": "skip",
+                      "description": "the instance registry is missing rust-1, go-1 \u2014 byte equivalence needs every voter (--engines=cpp:1,lsp:1,scala:1,rust:1,go:1)",
+                      "location": {
+                        "file": "/home/runner/work/RealityEngine_CI/RealityEngine_CI/RealityEngine_CI/e2e/tests/tree-to-pe-manager-equivalence.spec.ts",
+                        "line": 731,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "5e4184f3a89f44a31eac-70b7f0300338b1d08b16",
+          "file": "tests/tree-to-pe-manager-equivalence.spec.ts",
+          "line": 722,
+          "column": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-shared-ci-source/scripts/test-energy-shared-source.py", line 307, in run
+    try:self.pair(runtime)
+        ~~~~~~~~~^^^^^^^^^
+  File "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-shared-ci-source/scripts/test-energy-shared-source.py", line 238, in pair
+    self.record(label,ok and state()==before)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-shared-ci-source/scripts/test-energy-native-source.py", line 146, in record
+    raise AssertionError(f'{self.runtime}: {name}: {details}')
+AssertionError: scala: SENSOR_ALIAS_REFUSED: {}

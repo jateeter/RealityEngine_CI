@@ -1,0 +1,16 @@
+{
+  "instances": [
+    {
+      "id": "energy-rust",
+      "runtime": "rust",
+      "re_url": "https://127.0.0.1:56878",
+      "pe_url": "https://127.0.0.1:56879",
+      "rePID": 97547,
+      "pePID": 97548,
+      "reUUID": "67441569-f09f-4490-9b33-78731a5d6679",
+      "peUUID": "c8b95bb0-a31f-40f0-aec5-bcf2496d3ffa",
+      "peerSHA256": "98c93b245d1e9a930307e9ff1aecd1fcf1ab87bce9dd01eb7f04bdfc423fba59"
+    }
+  ],
+  "scope": "V0.0.4_TEST_ONLY"
+}

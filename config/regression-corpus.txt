@@ -159,3 +159,9 @@ session_agent_context.json
 # ── The workflow: a two-step IFRS document workflow (cloning) ───────────────
 domains/ifrs-accounting/IFRS_Sec01_GeneralPurposeFS_Verifier.json
 domains/ifrs-accounting/IFRS_Sec03_Compliance_Assertion_Arbiter.json
+
+# ── Energy: accepted-domain nested addressing ───────────────────────────────
+# A real accepted corpus entry, not admission of the energyInfrastructure
+# factory candidate. Shared-core requires its load/identity test to execute on
+# every voter; an absent fixture or skipped test must fail qualification.
+domains/energy/ENX001_rooftop-solar-fleet-availability-monitor.json

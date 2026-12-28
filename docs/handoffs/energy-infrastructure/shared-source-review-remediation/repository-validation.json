@@ -1,0 +1,48 @@
+{
+  "milestone": "V0.0.4",
+  "v003Closed": true,
+  "remainingMosquittoWorkOpen": true,
+  "cpp": {
+    "build": "make all",
+    "tests": "make test",
+    "passed": true
+  },
+  "lsp": {
+    "build": "make build (existing Quicklisp)",
+    "coreTests": "PASS",
+    "oracleParity": "SKIP_NO_ORACLE_SET_NOT_A_PASS"
+  },
+  "scala": {
+    "peTests": 257,
+    "passed": true,
+    "assembly": "PASS"
+  },
+  "rust": {
+    "R0": "PASS",
+    "unitTests": 125,
+    "R1": "PASS",
+    "declaredOraclePasses": 65,
+    "notComparedWithoutOracle": 30,
+    "unexpectedFailures": 0
+  },
+  "go": {
+    "vet": "PASS",
+    "raceTests": "PASS",
+    "bothBuilds": "PASS"
+  },
+  "ci": {
+    "sharedReceiverTests": 11,
+    "sharedMatrixTests": 3,
+    "legacyReceiverTests": 20,
+    "exclusiveMatrixTests": 2,
+    "transportInventoryTests": 36
+  },
+  "initialSandboxAttempts": "RETAINED: cache locks and loopback fixture permission denials; reruns passed with access; no installation or global configuration changes",
+  "notQualified": [
+    "organizational certification",
+    "domain admission",
+    "production authorization",
+    "physical devices",
+    "remaining Mosquitto work"
+  ]
+}

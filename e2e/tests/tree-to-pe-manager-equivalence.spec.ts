@@ -646,7 +646,8 @@ function compareRuns(runs: EngineRun[], removedOnSchedule: ReadonlySet<string> =
         compare: rule.compare,
         declared: isDeclared(signature),
         why: rule.why,
-        allowances: [...(rule.boundaryFiltered ?? []), ...(rule.historyDependent ?? [])],
+        allowances: [...(rule.boundaryFiltered ?? []), ...(rule.historyDependent ?? []),
+          ...(rule.unorderedArrays ?? []).map(key => `${key} (multiset order)`)],
       };
     }),
     findings,
@@ -726,7 +727,7 @@ test('tree view to PE Manager verifies all sources on and compares captured API 
   // Skip rather than 404 on a universe that never spawned these runtimes.
   // Needs one instance of each voter,
   // `startUniverse.sh --engines=cpp:1,lsp:1,scala:1,rust:1,go:1`; no hosted job
-  // provides that universe today (see #79).
+  // originally provided that universe (see #79); the shared-core job now does.
   const absent = await missingEngines(request);
   test.skip(
     absent.length > 0,

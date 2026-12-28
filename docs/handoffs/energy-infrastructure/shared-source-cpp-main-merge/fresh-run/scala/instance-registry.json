@@ -1,0 +1,16 @@
+{
+  "instances": [
+    {
+      "id": "energy-scala",
+      "runtime": "scala",
+      "re_url": "https://127.0.0.1:55853",
+      "pe_url": "https://127.0.0.1:55854",
+      "rePID": 97518,
+      "pePID": 97519,
+      "reUUID": "5419bfa6-9c92-4c4e-b086-60000cd125cf",
+      "peUUID": "3f43e155-cabb-4049-9c3e-4af52e48eb0e",
+      "peerSHA256": "d77916e11a7c69bc15268c484fe9bfc9a8629934c0ce1b72681abf2b5d0c5b5f"
+    }
+  ],
+  "scope": "V0.0.4_TEST_ONLY"
+}

@@ -76,7 +76,7 @@ export type Runtime = (typeof RUNTIMES)[number];
  *   the API, so whitespace and key order count.
  * - `projection` — identical after the rule's declared allowances are removed.
  *   Serialization whitespace normalizes away; key order and array order do
- *   not, because ordering is evidence (`SURFACE_SPEC.md`, "Order is not part
+ *   not, except for explicitly named unordered arrays, because ordering is evidence (`SURFACE_SPEC.md`, "Order is not part
  *   of the evidence unless a field declares one").
  * - `observed` — captured and reported, never compared.
  */
@@ -99,6 +99,8 @@ export interface SurfaceRule {
    * histories disagree here while agreeing on the state itself.
    */
   historyDependent?: readonly string[];
+  /** Top-level arrays whose contract explicitly declares multiset order. */
+  unorderedArrays?: readonly string[];
 }
 
 /**
@@ -128,11 +130,12 @@ const EXACT: Readonly<Record<string, SurfaceRule>> = {
     why: 'as `GET /api/health`, on the PE half of the pair (RealityEngine_CI#610)',
   },
   'GET /api/engine/active': {
-    compare: 'bytes',
+    compare: 'projection',
+    unorderedArrays: ['activeEvents'],
     why:
-      'the active CES events after an identical reset and import. Ids here are ' +
-      'corpus-declared (`arb-c-event-zero`), so identity filtering would remove ' +
-      'the handle that says which event fired',
+      'SURFACE_SPEC.md "Active events" explicitly declares activeEvents an ' +
+      'unordered multiset. Compare every complete entry, retaining duplicates, ' +
+      'corpus identity, vector values and nested array order',
   },
   'GET /api/machine-graph': {
     compare: 'bytes',
@@ -256,7 +259,19 @@ export function project(body: Buffer, rule: SurfaceRule): { text: string; parsed
   }
 
   const drop = new Set([...(rule.boundaryFiltered ?? []), ...(rule.historyDependent ?? [])]);
-  return { text: JSON.stringify(dropKeys(value, drop)), parsed: true };
+  const projected = dropKeys(value, drop);
+  if (projected !== null && typeof projected === 'object' && !Array.isArray(projected)) {
+    for (const key of rule.unorderedArrays ?? []) {
+      const entries = projected[key];
+      if (Array.isArray(entries)) {
+        projected[key] = [...entries].sort((a, b) => {
+          const left = JSON.stringify(a), right = JSON.stringify(b);
+          return left < right ? -1 : left > right ? 1 : 0;
+        });
+      }
+    }
+  }
+  return { text: JSON.stringify(projected), parsed: true };
 }
 
 /**
@@ -358,7 +373,8 @@ export function compareSurface(
 
   if (sameStatus && sameContent) return null;
 
-  const allowances = [...(rule.boundaryFiltered ?? []), ...(rule.historyDependent ?? [])];
+  const allowances = [...(rule.boundaryFiltered ?? []), ...(rule.historyDependent ?? []),
+    ...(rule.unorderedArrays ?? []).map(key => `${key} (multiset order)`)];
   return {
     signature,
     compare: rule.compare,

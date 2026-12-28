@@ -1,0 +1,12 @@
+{
+  "scope": "isolated P-384 Loki process and application readiness, no shared services changed",
+  "image": "sha256:38f083d60b5fe84d79af9521ff5ee6ef0ab7bba429faddf6ad13bafd01fb43b8",
+  "architecture": "arm64",
+  "originalWgetError": "not RSA or ECDSA cert",
+  "originalHealth": "unhealthy",
+  "correctedHealth": "healthy",
+  "httpsReady": "ready",
+  "trustedFixtureCertificateVerified": true,
+  "untrustedCertificateRefused": true,
+  "closedTcpPortRefused": true
+}

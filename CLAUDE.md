@@ -41,6 +41,12 @@ python3 scripts/sandbox.py export --registry "$(cat .universe-registry-url)" --f
 
 ## Runtime Contract
 
+- Hosted shared-core requires real observability application readiness (Loki HTTPS with CA verification) and zero-skip execution of the accepted energy addressing case in both contract invocations. See [readiness and energy correction](docs/handoffs/energy-infrastructure/SHARED_CORE_READINESS_ENERGY.md).
+
+- Hosted shared-core derives all voters from `scripts/lib/voting_set.sh`, retains cpp-2 for same-runtime tests, and requires actual successful parity records through `scripts/verify-parity-execution.py`. See [shared-core correction](docs/handoffs/energy-infrastructure/SHARED_CORE_FIVE_VOTERS.md).
+
+- V0.0.4 shared-PE energy Source retirement uses `scripts/test-energy-shared-source.py` and the opt-in [shared-PE contract](docs/contracts/SHARED_PE_SOURCE_RETIREMENT_V1.md); [source-pinned handoff](docs/handoffs/energy-infrastructure/SHARED_PE_SOURCE_QUALIFICATION.md). Shared bindings cannot invoke global reset; production principal/region authorization and domain admission remain separate.
+
 - Local certification keeps engine-signed vote evidence inside the `acs-a2a` receipt (`scripts/lib/acs_vote_probe.py`): the deployment policy/key map is required, all five voter runtimes must answer, and committing counters must stay unchanged. `docs/V0_0_3_CERTIFICATION_PLAN.md` records the coordinated native/release run plan and its remaining acceptance gates.
 
 - V0.0.4 native energy Source reconciliation: `scripts/test-energy-native-source.py` qualifies synthetic, exclusively owned PE/RE pairs across the canonical five voters; policy and evidence are in [NATIVE_SOURCE_QUALIFICATION.md](docs/handoffs/energy-infrastructure/NATIVE_SOURCE_QUALIFICATION.md). It does not authorize shared-PE reset, production recovery or domain admission.

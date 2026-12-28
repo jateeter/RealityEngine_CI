@@ -44,12 +44,12 @@ class DurableReceiver:
         validator = receiver_class(manifest, owner=owner, session=session, collector_epoch=collector_epoch)
         self.binding = {'schema': 1, 'mappingSHA256': validator.mapping.mapping_digest,
             'owner': owner, 'session': session, 'collectorEpoch': collector_epoch, 'peerSHA256': self.peer}
-        if reconciliation_policy not in ('fixture-invalidation', 'native-ttl-drain'):
+        if reconciliation_policy not in ('fixture-invalidation', 'native-ttl-drain', 'native-shared-source-retirement'):
             raise ValueError('Unknown Source reconciliation policy')
         self.reconciliation_policy = reconciliation_policy
         # Preserve old fixture bindings byte-for-byte; native databases cannot
         # be reopened under the weaker fixture policy (or implicitly upgraded).
-        if reconciliation_policy == 'native-ttl-drain':
+        if reconciliation_policy != 'fixture-invalidation':
             self.binding['reconciliationPolicy'] = reconciliation_policy
         if (not isinstance(self.peer, str) or len(self.peer) != 64
                 or any(c not in '0123456789abcdef' for c in self.peer)):
@@ -168,7 +168,7 @@ class DurableReceiver:
                 db.execute("UPDATE sources SET stage='CONFIRMED' WHERE id=?", (ident,))
 
     def reconcile(self, checkpoint=lambda _: None):
-        if self.reconciliation_policy == 'native-ttl-drain':
+        if self.reconciliation_policy != 'fixture-invalidation':
             self.ready = False
             with self.db() as db:
                 self.check(db)
@@ -189,6 +189,8 @@ class DurableReceiver:
         operating-authority regrant occurs.
         """
         def drained(rows, configs):
+            if self.reconciliation_policy == 'native-shared-source-retirement':
+                raise ValueError('Shared-PE binding cannot reset PE run state; HOLD')
             if exclusive_pe is not True or set(rows) != set(configs):
                 raise ValueError('Exclusive owned PE and exact Source inventory required; HOLD')
             if producer_quiesced is not True or not callable(now_ms):
@@ -233,7 +235,90 @@ class DurableReceiver:
         return self._reconcile(checkpoint=checkpoint, native_guard=drained,
                                native_reset=reset_owned)
 
-    def _reconcile(self, checkpoint=lambda _: None, native_guard=None, native_reset=None):
+    def reconcile_shared(self, *, producer_quiesced, now_ms, clock_uncertainty_ms,
+                         checkpoint=lambda _: None):
+        """Scoped native CAS retirement; never reset, push, or adopt a shared PE.
+
+        The PE must implement reconcileExpired v1 under its ingress/state lock.
+        Native clocks enforce expiry again; source-write/receipt uncertainty
+        remains a separate transaction and cannot authorize replay or actuation.
+        """
+        acknowledgements = {}
+
+        def drained(rows, configs):
+            if self.reconciliation_policy != 'native-shared-source-retirement':
+                raise ValueError('Original shared-PE policy binding required; HOLD')
+            if producer_quiesced is not True or not callable(now_ms):
+                raise ValueError('Quiesced owned producer and clock required; HOLD')
+            if type(clock_uncertainty_ms) is not int or clock_uncertainty_ms < 0:
+                raise ValueError('Nonnegative clock uncertainty required; HOLD')
+            now = now_ms()
+            if type(now) is not int or now < 0:
+                raise ValueError('Invalid wall clock; HOLD')
+            for ident, (cfg, _) in configs.items():
+                row = rows.get(ident)
+                if not self.same(row, cfg):
+                    raise ValueError('Original owned Source missing or replaced; HOLD')
+                stamp, value, ttl = row.get('lastUpdated'), row.get('lastValue'), cfg['ttlMs']
+                if not (stamp is None and (value is None or value == [])):
+                    if (type(stamp) not in (int, float) or not math.isfinite(stamp) or stamp < 0
+                            or not isinstance(value, list) or type(ttl) is not int or ttl <= 0
+                            or not now-clock_uncertainty_ms > stamp+ttl):
+                        raise ValueError('Owned Source lease not provably expired; HOLD')
+                offset, length = cfg['region']['offset'], cfg['region']['length']
+                for other_id, other in rows.items():
+                    if other_id == ident:
+                        continue
+                    region = other['region']
+                    if (other.get('sensorId') == cfg['sensorId']
+                            or region['length'] > 0 and region['offset'] < offset+length and offset < region['offset']+region['length']):
+                        raise ValueError('Shared sensor identity or Source region conflict; HOLD')
+            return {'wallClockMs': now, 'clockUncertaintyMs': clock_uncertainty_ms,
+                    'strictlyExpiredAtLowerClockBound': True,
+                    'scope': 'SOURCE_REGION', 'foreignSourceCount': len(set(rows)-set(configs))}
+
+        def retire(ident, cfg, fresh):
+            keys = STATIC + ('lastUpdated', 'lastValue')
+            if any(key not in fresh[ident] for key in keys):
+                raise ValueError('Native observation snapshot incomplete; HOLD')
+            expected = {key: fresh[ident][key] for key in keys}
+            reply = self.pe('PATCH', '/api/sources/'+ident, {'reconcileExpired': expected})
+            if reply.get('reconciliation') != {'version': 1, 'scope': 'SOURCE_REGION',
+                                               'cacheFence': True, 'sensorWritesReplayed': 0}:
+                raise ValueError('Native scoped retirement unsupported or unconfirmed; HOLD')
+            acknowledgements[ident] = digest(reply)
+            checkpoint('after-scoped-retirement')
+            return reply['source']
+
+        def verify_owned_cells(configs):
+            state = self.pe('GET', '/api/state')
+            rows = state.get('sources')
+            if (not isinstance(rows, list) or any(not isinstance(r, dict) or not isinstance(r.get('id'), str) for r in rows)
+                    or len({r['id'] for r in rows}) != len(rows)):
+                raise ValueError('Native state Source inventory unavailable or ambiguous; HOLD')
+            observed = {r['id']: r for r in rows}
+            lease_proof = drained(observed, configs)
+            if any(not self.same(observed.get(i), cfg) or observed[i].get('active') is not False
+                   for i, (cfg, _) in configs.items()):
+                raise ValueError('Native state original Source readback differs; HOLD')
+            vector = state.get('assembledVector')
+            if not isinstance(vector, list):
+                raise ValueError('Native owned-cell readback unavailable; HOLD')
+            for cfg, _ in configs.values():
+                region = cfg['region']
+                for cell in range(region['offset'], region['offset']+region['length']):
+                    if cell >= len(vector) or type(vector[cell]) not in (int, float) or vector[cell] != 0:
+                        raise ValueError('Native owned-cell readback not zero; HOLD')
+            return {'stateReadbackSHA256': digest(state), 'ownedCellsZero': True,
+                    'ownedSourcesInactive': True, 'sameSnapshotSourcesAndCells': True,
+                    'nativeLeaseProof': lease_proof}
+
+        retire.acknowledgements = acknowledgements
+        return self._reconcile(checkpoint=checkpoint, native_guard=drained, native_retire=retire,
+                               native_verify=verify_owned_cells)
+
+    def _reconcile(self, checkpoint=lambda _: None, native_guard=None, native_reset=None, native_retire=None,
+                   native_verify=None):
         """Accountable caller invokes explicitly after quiescing its producer.
 
         No old sensor write is repeated. Missing/unconfirmed/replaced Sources keep
@@ -258,7 +343,8 @@ class DurableReceiver:
                     native_guard(fresh, configs)
                 if not self.same(fresh.get(ident), cfg):
                     raise ValueError('Source changed during reconciliation; HOLD')
-                actual = self.pe('PATCH', '/api/sources/'+ident, {'active': False})['source']
+                actual = (native_retire(ident, cfg, fresh) if native_retire else
+                          self.pe('PATCH', '/api/sources/'+ident, {'active': False})['source'])
                 if not self.same(actual, cfg) or actual.get('active') is not False:
                     raise ValueError('Source invalidation ACK differs; HOLD')
             reset_proof = None
@@ -273,6 +359,7 @@ class DurableReceiver:
                 native_proof = native_guard(observed, configs)
             if any(not self.same(observed.get(i), cfg) or observed[i].get('active') is not False for i, (cfg, _) in configs.items()):
                 raise ValueError('Source invalidation readback differs; HOLD')
+            scoped_readback = native_verify(configs) if native_verify else None
             with self.db() as db:
                 self.check(db)
                 pending = [r[0] for r in db.execute("SELECT id FROM inbox WHERE status='PREPARED' ORDER BY id")]
@@ -288,8 +375,13 @@ class DurableReceiver:
                                    clockBasis='BOUNDED_SAME_HOST_PE_WALL_CLOCK',
                                    nativeLeaseProof=native_proof,
                                    nativeResetProof=reset_proof,
-                                   ownedPECompositionReset=True,
-                                   resetScope='EXCLUSIVE_OWNED_PE_RUN_STATE')
+                                   ownedPECompositionReset=bool(native_reset),
+                                   resetScope='EXCLUSIVE_OWNED_PE_RUN_STATE' if native_reset else 'SOURCE_REGION')
+                if native_retire:
+                    receipt.update(sharedPEScopedRetirement=True, cacheFenceVerified=True,
+                                   globalResetIssued=False, rePushIssued=False,
+                                   scopedRetirementAckSHA256=digest(native_retire.acknowledgements),
+                                   scopedReadback=scoped_readback)
                 db.execute("UPDATE inbox SET status='QUARANTINED' WHERE status='PREPARED'")
                 db.execute('INSERT INTO reconciliations VALUES(?,?)', (receipt['reconciliationId'], canonical(receipt)))
                 db.execute("UPDATE meta SET phase='READY'")

@@ -1,0 +1,202 @@
+[
+  {
+    "runtime": "cpp",
+    "case": "FRESH_OWNED_AND_FOREIGN_COMMITTED",
+    "input": 0.5,
+    "expectedOutput": 1,
+    "actualOutput": 1,
+    "matches": true
+  },
+  {
+    "runtime": "cpp",
+    "case": "RETIRED_CELLS_ZERO_IN_COMMITTED_RE",
+    "input": 0,
+    "expectedOutput": 0,
+    "actualOutput": 0,
+    "matches": true
+  },
+  {
+    "runtime": "cpp",
+    "case": "FRESH_OWNED_OBSERVATION_AFTER_RETIREMENT",
+    "input": 0.5,
+    "expectedOutput": 1,
+    "actualOutput": 1,
+    "matches": true
+  },
+  {
+    "runtime": "cpp",
+    "case": "POST_RECOVERY_RE_COMMITTED",
+    "input": 0,
+    "expectedOutput": 0,
+    "actualOutput": 0,
+    "matches": true
+  },
+  {
+    "runtime": "cpp",
+    "case": "SUCCESSOR_AND_FOREIGN_RE_COMMITTED",
+    "input": 0.5,
+    "expectedOutput": 1,
+    "actualOutput": 1,
+    "matches": true
+  },
+  {
+    "runtime": "lsp",
+    "case": "FRESH_OWNED_AND_FOREIGN_COMMITTED",
+    "input": 0.5,
+    "expectedOutput": 1,
+    "actualOutput": 1,
+    "matches": true
+  },
+  {
+    "runtime": "lsp",
+    "case": "RETIRED_CELLS_ZERO_IN_COMMITTED_RE",
+    "input": 0,
+    "expectedOutput": 0,
+    "actualOutput": 0,
+    "matches": true
+  },
+  {
+    "runtime": "lsp",
+    "case": "FRESH_OWNED_OBSERVATION_AFTER_RETIREMENT",
+    "input": 0.5,
+    "expectedOutput": 1,
+    "actualOutput": 1,
+    "matches": true
+  },
+  {
+    "runtime": "lsp",
+    "case": "POST_RECOVERY_RE_COMMITTED",
+    "input": 0,
+    "expectedOutput": 0,
+    "actualOutput": 0,
+    "matches": true
+  },
+  {
+    "runtime": "lsp",
+    "case": "SUCCESSOR_AND_FOREIGN_RE_COMMITTED",
+    "input": 0.5,
+    "expectedOutput": 1,
+    "actualOutput": 1,
+    "matches": true
+  },
+  {
+    "runtime": "scala",
+    "case": "FRESH_OWNED_AND_FOREIGN_COMMITTED",
+    "input": 0.5,
+    "expectedOutput": 1,
+    "actualOutput": 1,
+    "matches": true
+  },
+  {
+    "runtime": "scala",
+    "case": "RETIRED_CELLS_ZERO_IN_COMMITTED_RE",
+    "input": 0,
+    "expectedOutput": 0,
+    "actualOutput": 0,
+    "matches": true
+  },
+  {
+    "runtime": "scala",
+    "case": "FRESH_OWNED_OBSERVATION_AFTER_RETIREMENT",
+    "input": 0.5,
+    "expectedOutput": 1,
+    "actualOutput": 1,
+    "matches": true
+  },
+  {
+    "runtime": "scala",
+    "case": "POST_RECOVERY_RE_COMMITTED",
+    "input": 0,
+    "expectedOutput": 0,
+    "actualOutput": 0,
+    "matches": true
+  },
+  {
+    "runtime": "scala",
+    "case": "SUCCESSOR_AND_FOREIGN_RE_COMMITTED",
+    "input": 0.5,
+    "expectedOutput": 1,
+    "actualOutput": 1,
+    "matches": true
+  },
+  {
+    "runtime": "rust",
+    "case": "FRESH_OWNED_AND_FOREIGN_COMMITTED",
+    "input": 0.5,
+    "expectedOutput": 1,
+    "actualOutput": 1,
+    "matches": true
+  },
+  {
+    "runtime": "rust",
+    "case": "RETIRED_CELLS_ZERO_IN_COMMITTED_RE",
+    "input": 0,
+    "expectedOutput": 0,
+    "actualOutput": 0,
+    "matches": true
+  },
+  {
+    "runtime": "rust",
+    "case": "FRESH_OWNED_OBSERVATION_AFTER_RETIREMENT",
+    "input": 0.5,
+    "expectedOutput": 1,
+    "actualOutput": 1,
+    "matches": true
+  },
+  {
+    "runtime": "rust",
+    "case": "POST_RECOVERY_RE_COMMITTED",
+    "input": 0,
+    "expectedOutput": 0,
+    "actualOutput": 0,
+    "matches": true
+  },
+  {
+    "runtime": "rust",
+    "case": "SUCCESSOR_AND_FOREIGN_RE_COMMITTED",
+    "input": 0.5,
+    "expectedOutput": 1,
+    "actualOutput": 1,
+    "matches": true
+  },
+  {
+    "runtime": "go",
+    "case": "FRESH_OWNED_AND_FOREIGN_COMMITTED",
+    "input": 0.5,
+    "expectedOutput": 1,
+    "actualOutput": 1,
+    "matches": true
+  },
+  {
+    "runtime": "go",
+    "case": "RETIRED_CELLS_ZERO_IN_COMMITTED_RE",
+    "input": 0,
+    "expectedOutput": 0,
+    "actualOutput": 0,
+    "matches": true
+  },
+  {
+    "runtime": "go",
+    "case": "FRESH_OWNED_OBSERVATION_AFTER_RETIREMENT",
+    "input": 0.5,
+    "expectedOutput": 1,
+    "actualOutput": 1,
+    "matches": true
+  },
+  {
+    "runtime": "go",
+    "case": "POST_RECOVERY_RE_COMMITTED",
+    "input": 0,
+    "expectedOutput": 0,
+    "actualOutput": 0,
+    "matches": true
+  },
+  {
+    "runtime": "go",
+    "case": "SUCCESSOR_AND_FOREIGN_RE_COMMITTED",
+    "input": 0.5,
+    "expectedOutput": 1,
+    "actualOutput": 1,
+    "matches": true
+  }
+]

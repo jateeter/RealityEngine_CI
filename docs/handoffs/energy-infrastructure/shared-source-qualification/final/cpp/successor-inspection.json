@@ -1,0 +1,62 @@
+{
+  "phase": "READY",
+  "cursors": {
+    "synthetic.bacnet.allassets.pcc.net_import_kw": {
+      "sequence": 1,
+      "stamp": 1798332269281
+    }
+  },
+  "intents": [
+    {
+      "id": "891b4c4463600ca2de9ad8e74e35e830448e1b95d5d1d63c97c7c6b298d8f2f3",
+      "status": "COMMITTED",
+      "receipt": {
+        "actuationAuthorized": false,
+        "bindingSHA256": "4c5f5a6b268015fa3b13145e4cea688386aa92883b4103b544c0afd0defb0472",
+        "domainAdmission": false,
+        "intentId": "891b4c4463600ca2de9ad8e74e35e830448e1b95d5d1d63c97c7c6b298d8f2f3",
+        "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+        "normalizedValue": "0.5",
+        "payloadSHA256": "ccd7fb1b0b4768d675717f076ff296c99c7017d539a9f7e23fb800568edc3d73",
+        "sequence": 1,
+        "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw"
+      }
+    }
+  ],
+  "reconciliations": [
+    {
+      "actuationAuthorized": false,
+      "bindingSHA256": "4c5f5a6b268015fa3b13145e4cea688386aa92883b4103b544c0afd0defb0472",
+      "cacheFenceVerified": true,
+      "clockBasis": "BOUNDED_SAME_HOST_PE_WALL_CLOCK",
+      "domainAdmission": false,
+      "globalResetIssued": false,
+      "kind": "SYNTHETIC_MQTT_RECEIVER_RECONCILIATION",
+      "nativeLeaseDrainVerified": true,
+      "nativeLeaseProof": {
+        "clockUncertaintyMs": 100,
+        "foreignSourceCount": 3,
+        "scope": "SOURCE_REGION",
+        "strictlyExpiredAtLowerClockBound": true,
+        "wallClockMs": 1798332269274
+      },
+      "nativeResetProof": null,
+      "ownedPECompositionReset": false,
+      "ownedSourcesInactive": true,
+      "producerQuiescedRequired": true,
+      "quarantinedIntentIds": [],
+      "quarantinedIntents": 0,
+      "rePushIssued": false,
+      "reconciliationId": "fe12f32ca7c54f6aa4515ff5d08c55ac",
+      "resetScope": "SOURCE_REGION",
+      "scopedReadback": {
+        "ownedCellsZero": true,
+        "stateReadbackSHA256": "60f10ac1e1f817ec2c42458ffac6c3c290bf07cc610c9c1c4718a784eeb470f1"
+      },
+      "scopedRetirementAckSHA256": "5ee434fa6ec8fb57b8ce6c33642361bf06df4a4adb04499a67e05fbafa592037",
+      "sensorWritesReplayed": 0,
+      "sharedPEScopedRetirement": true,
+      "sourceReadbackSHA256": "254a28a14b3d64462e292839a1dfae1f08bb833fdee75176630ae8ec2ea2cf08"
+    }
+  ]
+}

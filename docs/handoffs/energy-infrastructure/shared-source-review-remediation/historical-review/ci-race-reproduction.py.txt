@@ -1,0 +1,46 @@
+import argparse,hashlib,importlib.util,json,os,ssl,sys,time,uuid
+from pathlib import Path
+CI=Path('/Users/johnt/workspace/GitHub/.ei-task-runs/energy-shared-ci-source')
+sys.path.insert(0,str(CI/'scripts/lib'))
+spec=importlib.util.spec_from_file_location('shared_review_race',CI/'scripts/test-energy-shared-source.py')
+shared=importlib.util.module_from_spec(spec);spec.loader.exec_module(shared)
+text=(CI/'scripts/test-energy-shared-source.py').read_text();start=text.index('    def pair(self, runtime):');end=text.index('        foreign_role =',start);boot=text[start:end]
+body=r'''
+        class RestartingPE:
+            expected_peer_sha256=pin
+            armed=True
+            event=None
+            def __call__(wrapper,method,path,body=None):
+                nonlocal pe_process
+                if method=='GET' and path=='/api/state' and wrapper.armed:
+                    wrapper.armed=False
+                    old=pe_process.pid
+                    pe_process.kill();pe_process.wait(timeout=5)
+                    pe_process=self.start(commands['pe'],pe_env,directory,'pe-review-restart')
+                    self.healthy(pe,pe_process)
+                    wrapper.event={'oldPID':old,'newPID':pe_process.pid,'sourcesAfterRestart':pe('GET','/api/sources')['sources']}
+                return pe(method,path,body)
+        wrapper=RestartingPE()
+        receiver=shared.DurableReceiver(directory/'receiver',self.manifest,self.validator,wrapper,
+            owner='review',session='review',collector_epoch='review-epoch',expected_peer_sha256=pin,
+            create=True,reconciliation_policy='native-shared-source-retirement')
+        try:
+            receiver.provision();before=len(pe('GET','/api/sources')['sources'])
+            receipt=receiver.reconcile_shared(producer_quiesced=True,now_ms=lambda:time.time_ns()//1000000,clock_uncertainty_ms=100)
+            outcome={'expected':'HOLD without reconciliation receipt when the original Source inventory disappears',
+                'actualPhase':receiver.inspect()['phase'],'ready':receiver.ready,'cacheFenceVerified':receipt['cacheFenceVerified'],
+                'sourcesBefore':before,'sourcesAfter':len(pe('GET','/api/sources')['sources']),
+                'restart':wrapper.event,'receipt':receipt}
+            shared.write(directory/'restart-between-readbacks.json',outcome)
+            print(json.dumps(outcome),flush=True)
+        finally:receiver.close()
+'''
+ns=vars(shared).copy();ns['shared']=shared
+exec('class RaceProbe(SharedLane):\n'+boot+body,ns)
+base=CI.parent
+args=argparse.Namespace(output=base/'energy-shared-review-ci-restart-race',machines=Path('/Users/johnt/workspace/GitHub/RealityEngine_Machines'),**{r:base/f'energy-shared-{r}-source' for r in shared.VOTERS})
+lane=ns['RaceProbe'](args)
+try:lane.provenance();lane.pair('cpp')
+finally:
+    for process in reversed(lane.children):lane.stop(process)
+    shared.write(lane.root/'process-closeout.json',{'taskChildrenStopped':all(p.poll() is not None for p in lane.children),'sourceChanged':False,'PRHeadsChanged':False})

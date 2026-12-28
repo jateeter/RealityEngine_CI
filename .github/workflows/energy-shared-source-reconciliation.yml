@@ -1,0 +1,34 @@
+name: Energy V0.0.4 shared-PE reconciliation guards
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/energy-shared-source-reconciliation.yml'
+      - 'scripts/lib/energy_mqtt_receiver.py'
+      - 'scripts/test-energy-shared-source.py'
+      - 'scripts/tests/test-energy-shared-reconciliation.py'
+      - 'scripts/tests/test-energy-shared-lane.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  shared-reconciliation-guards:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.15'
+      - uses: actions/checkout@v7
+        with:
+          repository: jateeter/RealityEngine_Machines
+          ref: 3225bea86f93de7b06b77cf52604f844c3bdec93
+          path: machines
+      - name: Check shared Source policy and matrix completeness
+        run: |
+          python3 scripts/tests/test-energy-shared-reconciliation.py --machines "$GITHUB_WORKSPACE/machines"
+          python3 scripts/tests/test-energy-shared-lane.py
+          python3 scripts/tests/test-mqtt-receiver-reconciliation.py --machines "$GITHUB_WORKSPACE/machines"
+      # Five native binary executions are separately pinned in the shared-PE
+      # qualification packet. These hosted guards do not claim that execution.

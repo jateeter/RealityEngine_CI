@@ -1,0 +1,19 @@
+{
+  "milestone": "V0.0.4",
+  "v003Closed": true,
+  "remainingMosquittoWorkOpen": true,
+  "nonAuthorReview": "PENDING_MONTHLY_COPILOT_QUOTA",
+  "commits": {
+    "previousCandidate": "aa2ebe897bead15eac7f95c8f3d7bf219d9567af",
+    "mainParent": "497839d28bc100741b6566bc575cf63a316dcf22",
+    "resolvedCandidate": "e6fa646eba78231d5c15f3bf20286c2d0cd471e2"
+  },
+  "conflictFile": "Makefile",
+  "resolution": "Retain shared_source_reconciliation_tests and acs_vote_tests in TEST_NAMES, test prerequisites and recipes; preserve upstream ACS sources unchanged",
+  "mergeParents": [
+    "aa2ebe897bead15eac7f95c8f3d7bf219d9567af",
+    "497839d28bc100741b6566bc575cf63a316dcf22"
+  ],
+  "initialBuildAttempt": "FAIL: automatic Homebrew prefix lookup produced an empty OpenSSL prefix for one linker command; retry uses explicit existing prefixes",
+  "installationChanges": false
+}

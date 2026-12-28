@@ -2896,10 +2896,12 @@ if [ "$MULTI_ENGINE_MODE" = true ]; then
     # launch hook, the same code Manager's settings call (lib/follower-instance.sh
     # starts the pair). Every comparison counts them: the quorum is N-of-N over
     # all of them (docs/QUORUM_CONTRACT.md section 1).
+    # Use the common PE launch seed, not a resident RE's grown output extent.
+    # Otherwise Rust/Go start wider than the other PEs on the same corpus.
     for _f_runtime in ${_HOOK_SPAWNS[@]+"${_HOOK_SPAWNS[@]}"}; do
         info "Spawning $_f_runtime (scripts/engine-instance.sh)"
         RE_TLS="${RE_TLS:-off}" RE_FREE_PORTS="$RE_FREE_PORTS" \
-            "$CI_DIR/scripts/engine-instance.sh" add "$_f_runtime" --corpus "$MACHINES_DIR/machines" \
+            "$CI_DIR/scripts/engine-instance.sh" add "$_f_runtime" --corpus "$MACHINES_DIR/machines" --width "$VECTOR_DIMENSION" \
             > "/tmp/engine-instance-${_f_runtime}.out" 2> "/tmp/engine-instance-${_f_runtime}.log" \
             || die "$_f_runtime did not start — log: /tmp/engine-instance-${_f_runtime}.log"
         ok "$(cat "/tmp/engine-instance-${_f_runtime}.out")"
@@ -4325,7 +4327,7 @@ manifest = {
     # The OpenClaw browser sidecar's CDP proxy, and Loki: probed by
     # scripts/transport-probe.py (#729).
     "openclaw_browser_cdp_url": "$(lane_tls_scheme)://127.0.0.1:${RE_PORT_BROWSER_CDP:-9222}" if "$OCS_STARTED" == "true" else "",
-    "loki_url":                "$(lane_tls_scheme)://localhost:3100",
+    "loki_url":                "https://localhost:3100",
     # localAIStack's Qdrant and Redis (its compose publishes 4333 and 4379) and
     # the host's Ollama behind its TLS front.
     "qdrant_url":              "$(lane_tls_scheme)://127.0.0.1:4333",

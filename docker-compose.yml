@@ -83,7 +83,9 @@ services:
     networks:
       - reality-network
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "--no-check-certificate", "https://localhost:3100/ready"]
+      # BusyBox wget cannot parse the suite P-384 certificate. This is a
+      # process check; the startup/qualification caller must also verify HTTPS /ready.
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 3100"]
       interval: 10s
       timeout: 5s
       retries: 5

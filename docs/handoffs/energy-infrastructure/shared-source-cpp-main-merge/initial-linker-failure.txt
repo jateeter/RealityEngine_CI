@@ -1,0 +1,6 @@
+c++ -std=c++20 -O2 -Wall -Wextra -pedantic -Iinclude -I/opt/homebrew/opt/boost/include -I/opt/homebrew/opt/openssl@3/include -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk -isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1 build/src/reality.o build/src/kline.o build/src/isre.o build/src/snapshot.o build/src/clone_space.o build/src/instance_clock.o build/src/arbiter.o build/src/http.o build/src/sta_checker.o build/src/mqtt_client.o build/src/mqtt_mapping.o build/src/mqtt_bridge.o build/src/a2a_framework.o build/src/acs_vote.o build/tests/isre_tests.o -o bin/isre_tests -pthread -L/lib -lssl -lcrypto
+ld: warning: search path '/lib' not found
+ld: library 'ssl' not found
+clang++: error: linker command failed with exit code 1 (use -v to see invocation)
+make: *** [bin/isre_tests] Error 1
+make: *** Waiting for unfinished jobs....
