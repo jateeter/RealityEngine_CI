@@ -170,7 +170,7 @@ jobs:
         working-directory: RealityEngine_CI
         env:
           TAG: ${{ inputs.tag }}
-        run: python3 release/build-images.py --tag "$TAG" --push --out "$RUNNER_TEMP/images.json"
+        run: python3 release/build-images.py --tag "$TAG" --candidate-only-tags --push --out "$RUNNER_TEMP/images.json"
 
       - name: Promote the candidate images
         if: github.event_name == 'workflow_dispatch' && inputs.promote_from != ''
