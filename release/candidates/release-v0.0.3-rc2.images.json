@@ -1,0 +1,232 @@
+{
+  "tag": "release-v0.0.3-rc2",
+  "platform": "linux/arm64",
+  "registry": "ghcr.io/jateeter",
+  "pushed": true,
+  "built_at": "2026-12-28T16:41:40Z",
+  "images": [
+    {
+      "name": "re-cpp",
+      "repo": "RealityEngine_CPP",
+      "revision": "b1c3fda2a95ac3e351b605fd8c15a65df1b6d106",
+      "ref": "ghcr.io/jateeter/re-cpp",
+      "tags": [
+        "ghcr.io/jateeter/re-cpp:release-v0.0.3-rc2"
+      ],
+      "digest": "sha256:ac75bd5ff4f17452dd1b847c3418db0585e680e224e542b8162514d7527b4757",
+      "image_id": null,
+      "also_from": {}
+    },
+    {
+      "name": "re-lsp",
+      "repo": "RealityEngine_LSP",
+      "revision": "37e7414b5ae2c54141c75fb3bee5e74d354ad87a",
+      "ref": "ghcr.io/jateeter/re-lsp",
+      "tags": [
+        "ghcr.io/jateeter/re-lsp:release-v0.0.3-rc2"
+      ],
+      "digest": "sha256:e7b7843e0a25b7ed16c98f0a51b04ad74a6f2cdd85d6cdc4846641d4ec011279",
+      "image_id": null,
+      "also_from": {}
+    },
+    {
+      "name": "re-scala",
+      "repo": "RealityEngine_Scala",
+      "revision": "7a65e1e8f42645c83a8203637af57ec16bb364f1",
+      "ref": "ghcr.io/jateeter/re-scala",
+      "tags": [
+        "ghcr.io/jateeter/re-scala:release-v0.0.3-rc2"
+      ],
+      "digest": "sha256:96c31376e3af84088c28c73adfdd3833535a72c8ea664caa239f062b47088a99",
+      "image_id": null,
+      "also_from": {}
+    },
+    {
+      "name": "re-scala-pe",
+      "repo": "RealityEngine_Scala",
+      "revision": "7a65e1e8f42645c83a8203637af57ec16bb364f1",
+      "ref": "ghcr.io/jateeter/re-scala-pe",
+      "tags": [
+        "ghcr.io/jateeter/re-scala-pe:release-v0.0.3-rc2"
+      ],
+      "digest": "sha256:1f3769f215720ef105865624ed64ebb1ac31c12e9b3b09d0451ba3408d8739c4",
+      "image_id": null,
+      "also_from": {}
+    },
+    {
+      "name": "re-visualizer-backend",
+      "repo": "RealityEngine_Manager",
+      "revision": "0295e9fc326e3b98539eefa2ecc4e2337c3f1981",
+      "ref": "ghcr.io/jateeter/re-visualizer-backend",
+      "tags": [
+        "ghcr.io/jateeter/re-visualizer-backend:release-v0.0.3-rc2"
+      ],
+      "digest": "sha256:e07c1e36228226aba89e82ff4b101b572d29385f8dad53f642d0f239cfb36f7f",
+      "image_id": null,
+      "also_from": {}
+    },
+    {
+      "name": "re-visualizer-frontend",
+      "repo": "RealityEngine_Manager",
+      "revision": "0295e9fc326e3b98539eefa2ecc4e2337c3f1981",
+      "ref": "ghcr.io/jateeter/re-visualizer-frontend",
+      "tags": [
+        "ghcr.io/jateeter/re-visualizer-frontend:release-v0.0.3-rc2"
+      ],
+      "digest": "sha256:01fa6478f76964381a0572cfa3ef47dbf5c5dff6ceee118904af1d9dd1d19800",
+      "image_id": null,
+      "also_from": {}
+    },
+    {
+      "name": "re-ts-pe",
+      "repo": "RealityEngine_Manager",
+      "revision": "0295e9fc326e3b98539eefa2ecc4e2337c3f1981",
+      "ref": "ghcr.io/jateeter/re-ts-pe",
+      "tags": [
+        "ghcr.io/jateeter/re-ts-pe:release-v0.0.3-rc2"
+      ],
+      "digest": "sha256:a0e9730414aa38d98440c2a6ec404ce5fed41f8e72dc2b85a2eb59136732bbac",
+      "image_id": null,
+      "also_from": {}
+    },
+    {
+      "name": "re-localai-api",
+      "repo": "localAIStack",
+      "revision": "38bd5aedae21d5660954f8c874d0fd90c7993a0d",
+      "ref": "ghcr.io/jateeter/re-localai-api",
+      "tags": [
+        "ghcr.io/jateeter/re-localai-api:release-v0.0.3-rc2"
+      ],
+      "digest": "sha256:dc078675e499c61bc92795693d34ebd85f25a16185bd1a137f332e905cb0d354",
+      "image_id": null,
+      "also_from": {}
+    },
+    {
+      "name": "re-mcp",
+      "repo": "RealityEngine_CI",
+      "revision": "c1a242503a4e61e2714b32b125fb1866b1471fba",
+      "ref": "ghcr.io/jateeter/re-mcp",
+      "tags": [
+        "ghcr.io/jateeter/re-mcp:release-v0.0.3-rc2"
+      ],
+      "digest": "sha256:16294eb93047de7c1ae1a8d23310e7fac4aac0c7157cded9173e8488b6f54eb8",
+      "image_id": null,
+      "also_from": {}
+    },
+    {
+      "name": "re-pim",
+      "repo": "OpenCommons-Health---Personal-Information-Management",
+      "revision": "1c214a3034348151e2efc8f17187f5e652ef439d",
+      "ref": "ghcr.io/jateeter/re-pim",
+      "tags": [
+        "ghcr.io/jateeter/re-pim:release-v0.0.3-rc2"
+      ],
+      "digest": "sha256:b4c3cd82a5d05818c5e60350b491b80c58231ddf736a79cfe41fd1395c0633a1",
+      "image_id": null,
+      "also_from": {}
+    },
+    {
+      "name": "re-css",
+      "repo": "OpenCommons-Health---Personal-Information-Management",
+      "revision": "1c214a3034348151e2efc8f17187f5e652ef439d",
+      "ref": "ghcr.io/jateeter/re-css",
+      "tags": [
+        "ghcr.io/jateeter/re-css:release-v0.0.3-rc2"
+      ],
+      "digest": "sha256:74e4dfa5075f3d9a36d58d4b57c3c7bef94e12ca38f74ee0cc369b7f0a47b650",
+      "image_id": null,
+      "also_from": {}
+    },
+    {
+      "name": "re-rust",
+      "repo": "RealityEngine_Rust",
+      "revision": "eb82d8224553bc034d245ba17fdfd022f4966853",
+      "ref": "ghcr.io/jateeter/re-rust",
+      "tags": [
+        "ghcr.io/jateeter/re-rust:release-v0.0.3-rc2"
+      ],
+      "digest": "sha256:121b40b7547146b7fc9ba306f515de15419b74a24a35a824e0b839d3026f69b2",
+      "image_id": null,
+      "also_from": {}
+    },
+    {
+      "name": "re-go",
+      "repo": "RealityEngine_GO",
+      "revision": "97ffb5056a305706f5da64f44c2fec47c7097efe",
+      "ref": "ghcr.io/jateeter/re-go",
+      "tags": [
+        "ghcr.io/jateeter/re-go:release-v0.0.3-rc2"
+      ],
+      "digest": "sha256:2d0c45139fc712e030449d7e487ad76d5d5791f3e559013f34698d38973a0f37",
+      "image_id": null,
+      "also_from": {
+        "RealityEngine_CI": "c1a242503a4e61e2714b32b125fb1866b1471fba"
+      }
+    },
+    {
+      "name": "re-dokieli",
+      "repo": "localAssetStorageStack",
+      "revision": "d59bb145ec0930ec9a43210d8b338f89784ac677",
+      "ref": "ghcr.io/jateeter/re-dokieli",
+      "tags": [
+        "ghcr.io/jateeter/re-dokieli:release-v0.0.3-rc2"
+      ],
+      "digest": "sha256:069fdd4eb1c761b712e91e21e6f0e2857e1046144c1764d1867b2bc94b00b59f",
+      "image_id": null,
+      "also_from": {}
+    },
+    {
+      "name": "re-lifecycle",
+      "repo": "localAssetStorageStack",
+      "revision": "d59bb145ec0930ec9a43210d8b338f89784ac677",
+      "ref": "ghcr.io/jateeter/re-lifecycle",
+      "tags": [
+        "ghcr.io/jateeter/re-lifecycle:release-v0.0.3-rc2"
+      ],
+      "digest": "sha256:2d550bbb700f06fa02bd02abca14ca70b3eccdf6d185302b3904bb9d31261d4c",
+      "image_id": null,
+      "also_from": {}
+    },
+    {
+      "name": "re-langchain",
+      "repo": "localLangChainStack",
+      "revision": "e634e7af30fc878d53805c46387fb687b17d94fa",
+      "ref": "ghcr.io/jateeter/re-langchain",
+      "tags": [
+        "ghcr.io/jateeter/re-langchain:release-v0.0.3-rc2"
+      ],
+      "digest": "sha256:7a795683499066f7a234a9922f9d6bc6bb4cb62a257f42098d8f28ba8ed123e4",
+      "image_id": null,
+      "also_from": {}
+    },
+    {
+      "name": "re-init",
+      "repo": "RealityEngine_CI",
+      "revision": "c1a242503a4e61e2714b32b125fb1866b1471fba",
+      "ref": "ghcr.io/jateeter/re-init",
+      "tags": [
+        "ghcr.io/jateeter/re-init:release-v0.0.3-rc2"
+      ],
+      "digest": "sha256:0391b713df63eac139d200b343a30c21646b4f57f10ba5c71e08c2a1921e365d",
+      "image_id": null,
+      "also_from": {
+        "localOpenClawStack": "4e83e805572701a06670a57c0684a28fab3e1aed"
+      }
+    },
+    {
+      "name": "re-corpus",
+      "repo": "RealityEngine_Machines",
+      "revision": "ec1c89de8f525d55c83b59be72d5de90960d6e53",
+      "ref": "ghcr.io/jateeter/re-corpus",
+      "tags": [
+        "ghcr.io/jateeter/re-corpus:release-v0.0.3-rc2"
+      ],
+      "digest": "sha256:73697954821c83302794008bc929720489494ca0ee4b3cc7999d5fdb8ad5fd9e",
+      "image_id": null,
+      "also_from": {
+        "localAIStack": "38bd5aedae21d5660954f8c874d0fd90c7993a0d",
+        "RealityEngine_CI": "c1a242503a4e61e2714b32b125fb1866b1471fba"
+      }
+    }
+  ]
+}
