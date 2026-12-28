@@ -1,12 +1,13 @@
 #!/bin/bash
-# install.sh — install RealityEngine on a Mac, start to finish.
+# install-rc2.sh — install the V0.0.3 RC2 candidate on a Mac.
+# Candidate qualification is pending; this is not the published GA bootstrap.
 #
 #   curl -fsSL -o install.sh https://raw.githubusercontent.com/jateeter/RealityEngine_CI/main/install.sh
 #   bash install.sh
 #
 # One command for a fresh Mac. It does what INSTALL.md describes step by step:
 # Docker Desktop, Ollama and its two models, Node, OpenClaw, then the release
-# itself, checked against the digests it was certified with. Each step is
+# itself, checked against the digests it was pinned with. Each step is
 # skipped when the Mac already satisfies it, so running it again is safe: it
 # brings an existing install up, or upgrades it to this release. Ollama, its
 # models and OpenClaw are looked for first, wherever they were installed (the
@@ -29,7 +30,7 @@ set -euo pipefail
 
 # ── The release this script installs ──────────────────────────────────────────
 # Moving to the next candidate changes these five lines and nothing else
-# (RELEASE.md §2). Each value is the certified one: the installer at the commit
+# (RELEASE.md §2). Each value is the pinned one: the installer at the commit
 # the images were built from, and the images file committed under
 # release/candidates/, both checked by sha256 before they are used.
 RELEASE_TAG="release-v0.0.3-rc2"
@@ -391,7 +392,7 @@ export OPENCLAW_BIN="${OC_BIN:-}" OPENCLAW_NODE="$NODE_DIR/node"
 step "Release $RELEASE_TAG"
 if $CHECK; then
   # Fetched to a scratch directory and checked, so --check proves both are
-  # reachable and certified without touching the install.
+  # reachable and pinned without touching the install.
   tmp="$(mktemp -d)"
   if curl -fsSL -o "$tmp/re" "$REPO_RAW/$INSTALLER_COMMIT/release/realityengine" 2>>"$LOG" \
       && sha256_is "$tmp/re" "$INSTALLER_SHA256"; then ok "installer reachable, sha256 matches"
@@ -404,14 +405,14 @@ else
   quiet curl -fsSL -o "$WORK/realityengine.new" \
     "$REPO_RAW/$INSTALLER_COMMIT/release/realityengine" || fail "The release installer could not be downloaded."
   sha256_is "$WORK/realityengine.new" "$INSTALLER_SHA256" \
-    || fail "The release installer does not match its certified sha256; it was not used."
+    || fail "The release installer does not match its pinned sha256; it was not used."
   mv "$WORK/realityengine.new" "$WORK/realityengine" && chmod +x "$WORK/realityengine"
   quiet curl -fsSL -o "$WORK/images.json.new" \
     "$REPO_RAW/$IMAGES_COMMIT/release/candidates/$RELEASE_TAG.images.json" || fail "The images file could not be downloaded."
   sha256_is "$WORK/images.json.new" "$IMAGES_SHA256" \
-    || fail "The images file does not match its certified sha256; it was not used."
+    || fail "The images file does not match its pinned sha256; it was not used."
   mv "$WORK/images.json.new" "$WORK/images.json"
-  ok "installer and images file match their certified sha256"
+  ok "installer and images file match their pinned sha256"
 fi
 
 # ── 7. Install, start or upgrade ──────────────────────────────────────────────
