@@ -107,23 +107,37 @@ while [ $# -gt 0 ]; do
   esac
 done
 
+# Resolve new relative paths before compose changes the working directory (#1207).
+case "$DIR" in /*) ;; *) DIR="$PWD/$DIR" ;; esac
+EXPLICIT_IMAGES=false
+if [ -n "$IMAGES" ]; then
+  EXPLICIT_IMAGES=true
+  case "$IMAGES" in /*) ;; *) IMAGES="$PWD/$IMAGES" ;; esac
+fi
+REQUESTED_ENGINES="$ENGINES"
 CONF="$DIR/cli.conf"
 # What the install was made with; flags override it.
 if [ -f "$CONF" ]; then
   # shellcheck disable=SC1090
   . "$CONF"
   VERSION="${VERSION:-${CONF_VERSION:-}}"
-  ENGINES="${ENGINES:-${CONF_ENGINES:-}}"
+  ENGINES="${ENGINES:-${CONF_REQUESTED_ENGINES:-${CONF_ENGINES:-}}}"
   IMAGES="${IMAGES:-${CONF_IMAGES:-}}"
   [ "$LOCAL" = true ] || LOCAL="${CONF_LOCAL:-false}"
   REGISTRY="${CONF_REGISTRY:-$REGISTRY}"
   FREE_PORTS="${FREE_PORTS:-${CONF_FREE_PORTS:-}}"
+fi
+# Recover old relative paths against the install, never the caller's directory.
+if [ "$EXPLICIT_IMAGES" = false ] && [ -n "$IMAGES" ]; then
+  case "$IMAGES" in /*) ;; *) IMAGES="$DIR/$IMAGES" ;; esac
 fi
 FREE_PORTS="${FREE_PORTS:-false}"
 # Go is in the default install from release-v0.0.3, a follower like Rust
 # (owner, 2026-12-03; #968). An existing install keeps the spec it was made
 # with (CONF_ENGINES above); `--engines` changes it.
 ENGINES="${ENGINES:-cpp:1,lsp:1,scala:1,rust:1,go:1}"
+REQUESTED_ENGINES="${REQUESTED_ENGINES:-$ENGINES}"
+DROPPED_ENGINES=""
 
 # From the install directory: COMPOSE_FILE in its .env is relative, and compose
 # resolves it against the working directory.
@@ -133,8 +147,10 @@ save_conf() {
   mkdir -p "$DIR"
   {
     echo "CONF_VERSION=$VERSION"
-    echo "CONF_ENGINES=$ENGINES"
-    echo "CONF_IMAGES=$IMAGES"
+    printf 'CONF_ENGINES=%q\n' "$ENGINES"
+    printf 'CONF_REQUESTED_ENGINES=%q\n' "$REQUESTED_ENGINES"
+    printf 'CONF_ENGINES_DROPPED=%q\n' "$DROPPED_ENGINES"
+    printf 'CONF_IMAGES=%q\n' "$IMAGES"
     echo "CONF_LOCAL=$LOCAL"
     echo "CONF_REGISTRY=$REGISTRY"
     echo "CONF_FREE_PORTS=$FREE_PORTS"
@@ -792,6 +808,9 @@ gateway_env() {
 }
 gateway_up() {
   if ! openclaw_usable; then
+    if ! grep -q '^RE_IMAGE_LANGCHAIN=' "$DIR/.env"; then
+      die "Target release $VERSION requires OpenClaw; no usable gateway is available. Enable/install the required gateway before starting this release."
+    fi
     say "Not starting the OpenClaw gateway: OpenClaw is optional and $( [ "${RE_OPENCLAW:-auto}" = off ] && echo "RE_OPENCLAW=off" || echo "none usable is on this Mac") (#847). The A2A agent (langchain-agent) runs."
     return 0
   fi
@@ -882,7 +901,7 @@ if not names:
     names = set(d.keys())
 runtimes = []
 for rt in ("cpp", "lsp", "scala", "rust", "go"):
-    if any(rt in n for n in names):
+    if "re-" + rt in names:
         runtimes.append(rt)
 print(" ".join(runtimes))
 PY
@@ -918,11 +937,28 @@ configure() {
   fi
   if [ -n "$IMAGES" ]; then
     [ -f "$IMAGES" ] || die "Images file not found: $IMAGES"
-    cp "$IMAGES" "$DIR/images.json"
+    # The install owns its catalog; repeated up must not copy a file onto itself.
+    if [ ! "$IMAGES" -ef "$DIR/images.json" ]; then
+      cp "$IMAGES" "$DIR/images.json" || return $?
+    fi
+    IMAGES="$DIR/images.json"
   fi
   local eff_engines
-  eff_engines="$(filter_engines_for_target "$ENGINES" "$img" "${IMAGES:-$DIR/images.json}")"
+  eff_engines="$(filter_engines_for_target "$ENGINES" "$img" "${IMAGES:-$DIR/images.json}")" || return $?
   ENGINES="$eff_engines"
+  DROPPED_ENGINES=""
+  local part
+  local IFS=','
+  for part in $REQUESTED_ENGINES; do
+    case ",$ENGINES," in *",$part,"*) ;; *) DROPPED_ENGINES="${DROPPED_ENGINES:+$DROPPED_ENGINES,}$part" ;; esac
+  done
+  unset IFS
+  # A deliberately reduced or old configuration must never look quorum-ready.
+  if [ -f "$DIR/images.json" ] && grep -q '"re-go"' "$DIR/images.json"; then
+    for part in cpp lsp scala rust go; do
+      case ",$ENGINES," in *",$part:"*) ;; *) warn "Configured spec lacks voter '$part'; not a 5-of-5 quorum. Restore with: $PROG up --engines cpp:1,lsp:1,scala:1,rust:1,go:1" ;; esac
+    done
+  fi
   say "Configuring $ENGINES ($VERSION) in $DIR"
   # As root: configure writes the install directory and sets ownership the
   # gateway and the engines need. The image itself runs unprivileged.
@@ -954,8 +990,12 @@ configure() {
   local oc_mode="on"
   openclaw_usable || oc_mode="off"
   case "$help_out" in *--openclaw*) set -- "$@" --openclaw "$oc_mode" ;; esac
-  "$@"
-  provision_assets
+  "$@" || return $?
+  provision_assets || return $?
+  # Profile-disabled services are not orphans to Compose (#1208).
+  if [ "$oc_mode" = off ]; then
+    case "$help_out" in *--openclaw*) compose --profile '*' rm -s -f browser || return $? ;; esac
+  fi
   save_conf
 }
 
@@ -1186,7 +1226,6 @@ urls() {
   Manager (Visualizer)   https://localhost:${RE_PORT_MANAGER_UI}
   Instance registry      $s://localhost:${RE_PORT_REGISTRY}/re-registry.json
   localAI API            $s://localhost:${RE_PORT_LOCALAI}
-  A2A agent (LangChain)  $s://localhost:${RE_PORT_LANGCHAIN:-8095}
   Open WebUI             http://localhost:${RE_PORT_WEBUI}   (${WEBUI_ADMIN_EMAIL})
   PIM                    $s://localhost:${RE_PORT_PIM}
   Grafana                $s://localhost:${RE_PORT_GRAFANA}  (admin)
@@ -1197,6 +1236,9 @@ urls() {
   Engines ($RE_ENGINES): see '$PROG status'. Passwords: $DIR/state/secrets.json
   Trust the local CA so browsers accept https://localhost: $PROG trust-ca
 EOF
+  if grep -q '^RE_IMAGE_LANGCHAIN=' "$DIR/.env"; then
+    echo "  A2A agent (LangChain)  $s://localhost:${RE_PORT_LANGCHAIN:-8095}"
+  fi
   if gateway_pid >/dev/null; then echo "  OpenClaw gateway       $s://localhost:${RE_PORT_OPENCLAW}   (optional, #847)"; fi
   # The iPhone HealthKit bridge reaches the PEs and PIM's device listener by
   # the Mac's LAN address, with the install's bridge token (#808, INSTALL.md).
@@ -1252,7 +1294,7 @@ case "$CMD" in
     # The gateway stops first: an OpenClaw update replaces the package it runs.
     HOST_UPDATE=true; gateway_down; host_gate strict; check_ports; configure; pull_images; start; urls ;;
   down)
-    gateway_down; front_down; compose down; ok "Stopped. Data is kept; '$PROG up' starts it again." ;;
+    gateway_down; front_down; compose --profile '*' down --remove-orphans; ok "Stopped. Data is kept; '$PROG up' starts it again." ;;
   status) status ;;
   sandbox) sandbox_cmd ;;
   logs)
@@ -1278,13 +1320,13 @@ case "$CMD" in
     gateway_down; front_down; sandbox_remove_all
     rm -f "$HOME/Library/LaunchAgents/$GATEWAY_LABEL.plist" "$(front_plist)"
     if [ "$PURGE" = true ]; then
-      compose down -v --remove-orphans || true
+      compose --profile '*' down -v --remove-orphans || die "Project teardown failed; install directory retained."
       proj="$PROJECT"
       [ -f "$DIR/.env" ] && proj="$(sed -n 's/^COMPOSE_PROJECT_NAME=//p' "$DIR/.env")"
       docker volume rm -f "${proj}_corpus-catalog" "${proj}_localai-machines" >/dev/null 2>&1 || true
       rm -rf "$DIR"; ok "Removed the install and all its data."
     else
-      compose down --remove-orphans || true
+      compose --profile '*' down --remove-orphans || die "Removing project containers failed."
       ok "Removed the containers. Data and configuration are kept in $DIR and the Docker volumes; '--purge' deletes them."
     fi ;;
   trust-ca)

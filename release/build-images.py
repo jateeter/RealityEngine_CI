@@ -83,7 +83,9 @@ def build_one(img: dict, args, workspace: pathlib.Path, registry: str, platform:
     rev = revision(workspace, img["repo"], args.allow_dirty)
     also = {r: revision(workspace, r, args.allow_dirty) for r in img.get("also_from", [])}
     ref = f"{registry}/{name}"
-    tags = [f"{ref}:{args.tag}", f"{ref}:sha-{rev[:12]}"]
+    tags = [f"{ref}:{args.tag}"]
+    if not args.candidate_only_tags:
+        tags.append(f"{ref}:sha-{rev[:12]}")
     created = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     labels = {
         "org.opencontainers.image.title": name,
@@ -148,6 +150,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--tag", required=True, help="image tag, e.g. dev or release-v0.0.1-rc1")
     ap.add_argument("--only", default="", help="comma-separated image names")
+    ap.add_argument("--candidate-only-tags", action="store_true",
+                    help="write only the candidate tag; preserve existing source-SHA aliases")
     ap.add_argument("--workspace", type=pathlib.Path, default=CI_DIR.parent,
                     help="directory holding the sibling repos (default: this repo's parent)")
     ap.add_argument("--registry", default=None, help="override the catalog's image registry")
