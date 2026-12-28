@@ -1,6 +1,6 @@
 # Releasing RealityEngine
 
-Last reviewed: 2026-10-30
+Last reviewed: 2026-12-27
 
 How a release of the integrated RealityEngine application is defined, built,
 certified, cut, published, installed and rolled back.
@@ -19,10 +19,11 @@ process itself.
 
 ## What a release is
 
-**A release is the set of commits across the application's ten repositories
+**A release is the set of commits across the application's fourteen repositories
 that one certification certified together, plus the Docker images built from
 exactly those commits, each pinned by digest in the release manifest**
-(decision A2, 2026-10-17).
+(decision A2, 2026-10-17; expanded from ten repositories in `release-v0.0.1` to
+twelve in `release-v0.0.2` and fourteen in `release-v0.0.3`).
 
 Until 2026-10-17 a release was commits only: the application was composed at
 run time from sibling checkouts, so there was nothing to ship. The primary
@@ -51,13 +52,14 @@ images, and both are the same release.
 | `RealityEngine_Machines` | machine corpus, schemas, contract tests | image `re-corpus` (the regression corpus, A8) |
 | `RealityEngine_Manager` | Visualizer, and the TypeScript PE (a non-voting conformance follower) | images `re-visualizer-backend`, `re-visualizer-frontend`, `re-ts-pe` |
 | `localAIStack` | local RAG/vector services and the RE bridge | image `re-localai-api` |
-| `localOpenClawStack` | ACP/OpenClaw gateway | no image: its scripts and agents ship in `re-init`, and the gateway is the Mac's own `openclaw` (#592) |
+| `localOpenClawStack` | ACP/OpenClaw gateway (optional from `release-v0.0.3`, `#847`) | no image: its scripts and agents ship in `re-init`, and the gateway is the Mac's own `openclaw` (#592) |
+| `localLangChainStack` | LangGraph A2A 1.0 agent service (default agent path from `release-v0.0.3`, `#847`) | image `re-langchain`, from `release-v0.0.3` |
 | `OpenCommons-Health---Personal-Information-Management` | PIM and the Solid Community Server that holds the authoritative POD | images `re-pim`, `re-css` |
 | `localHealthkitBridge` | iOS HealthKit → PE bridge | **source**, a development deployment built with Xcode (A10) |
 | `localAssetStorageStack` | dokieli asset storage: Solid Community Server, dokieli UI, document lifecycle API | images `re-dokieli`, `re-lifecycle`, from `release-v0.0.2` |
 
 The image catalog (repo, Dockerfile, image name) is
-`release/images.json`: sixteen images. Third-party images (Loki, Prometheus,
+`release/images.json`: eighteen images. Third-party images (Loki, Prometheus,
 Promtail, Grafana, Qdrant, Redis, Open WebUI, nginx, the OpenClaw browser) are
 pinned by digest in the release compose file and are part of the release too
 (B3).
@@ -82,8 +84,9 @@ monitoring stack.
 - **Engine instances are configured at each start (A7).** The operator chooses
   the deployment the way `startUniverse.sh --engines=` does natively, for
   example `cpp:2,lsp:1,scala:1`. Each instance gets its own UUID, kept across
-  restarts (#296), and its own entry in the instance registry. All three engine
-  types (C++, Common Lisp, Scala) ship in every release (A9).
+  restarts (#296), and its own entry in the instance registry. All five voting
+  engine types (C++, Common Lisp, Scala, Rust, Go) ship in every release
+  (`docs/QUORUM_CONTRACT.md`, `#839`).
 - **The shipped corpus is the regression corpus** (`config/regression-corpus.txt`,
   A8). After deployment, machines can be loaded dynamically from
   `RealityEngine_Machines`, which is expected to grow and change between

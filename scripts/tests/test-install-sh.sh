@@ -20,7 +20,8 @@ sha_of() { shasum -a 256 2>/dev/null | awk '{print $1}' || sha256sum | awk '{pri
 # The file at <commit>:<path>, from the clone when it has the commit, else from GitHub.
 at_commit() {
   if git -C "$CI_DIR" cat-file -e "$1^{commit}" 2>/dev/null; then git -C "$CI_DIR" show "$1:$2"
-  else curl -fsSL "https://raw.githubusercontent.com/jateeter/RealityEngine_CI/$1/$2"; fi
+  else curl -fsSL --retry 4 --retry-delay 2 --retry-all-errors --max-time 30 \
+    "https://raw.githubusercontent.com/jateeter/RealityEngine_CI/$1/$2"; fi
 }
 
 echo "install.sh"
