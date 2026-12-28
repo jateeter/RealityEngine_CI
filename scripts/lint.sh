@@ -26,6 +26,7 @@ TARGETS=(
   "$CI_DIR/uninstall.sh"
   "$CI_DIR/scripts/tests/test-install-sh.sh"
   "$CI_DIR/scripts/tests/test-install-closing-check.sh"
+  "$CI_DIR/scripts/tests/test-install-node-search.sh"
   "$CI_DIR/scripts/tests/test-release-init.sh"
   "$CI_DIR/scripts/tests/test-release-images.sh"
   "$CI_DIR/scripts/tests/test-doc-audit.sh"

@@ -550,6 +550,9 @@ jobs:
       - name: Run install.sh closing-check unit tests
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-install-closing-check.sh
+      - name: Run install.sh Node search unit tests
+        working-directory: RealityEngine_CI
+        run: bash scripts/tests/test-install-node-search.sh
 
       - name: Run manifest host-services unit tests
         working-directory: RealityEngine_CI
