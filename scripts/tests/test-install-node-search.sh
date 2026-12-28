@@ -68,6 +68,10 @@ check "$(on "$T/oc-old/bin/openclaw")" no "an OpenClaw beside Node 26.12.1 is pa
 check "$(on "$T/oc-pinned/bin/openclaw")" yes "an OpenClaw beside Node $V is kept"
 check "$(on "$T/oc-bare/bin/openclaw")" yes "an OpenClaw with no node beside it (a user prefix) runs on the pinned Node first on PATH"
 
+# shellcheck disable=SC2016  # a literal $NODE_DIR in install.sh
+check "$(grep -c '^for cand in "\$NODE_DIR/openclaw"' "$S")" 1 \
+  "the pinned Node's own prefix is the first OpenClaw candidate"
+
 echo ""
 echo "install-node-search: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

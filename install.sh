@@ -360,7 +360,9 @@ oc_on_pinned_node() {  # openclaw-path
   [ ! -x "$beside" ] || [ "$("$beside" --version 2>/dev/null)" = "v$NODE_VERSION" ]
 }
 OC_BIN=""; oc_have=""
-for cand in "$(command -v openclaw 2>/dev/null || true)" "$HOME/.npm-global/bin/openclaw" \
+# The pinned Node's own prefix first: nvm's v$NODE_VERSION may already hold an
+# OpenClaw while another nvm Node is the default on PATH.
+for cand in "$NODE_DIR/openclaw" "$(command -v openclaw 2>/dev/null || true)" "$HOME/.npm-global/bin/openclaw" \
     /opt/homebrew/bin/openclaw /usr/local/bin/openclaw; do
   [ -n "$cand" ] && [ -x "$cand" ] || continue
   if ! oc_on_pinned_node "$cand"; then
