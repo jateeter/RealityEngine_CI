@@ -51,12 +51,12 @@ async function runSummary(event, { changes, needs, artifact = true, results,
   };
   const mockFs = {
     existsSync(path) {
-      assert.equal(path, 'RealityEngine_CI/tri-runtime-results.json');
+      assert.equal(path, 'parity-results/tri-runtime-results.json');
       outcome.existsChecks++;
       return artifact;
     },
     readFileSync(path, encoding) {
-      assert.equal(path, 'RealityEngine_CI/tri-runtime-results.json');
+      assert.equal(path, 'parity-results/tri-runtime-results.json');
       assert.equal(encoding, 'utf8');
       outcome.reads++;
       return rawResults ?? JSON.stringify(results ?? {
@@ -89,9 +89,11 @@ test('only explicit dispatch can schedule the runtime parity job', () => {
 test('automatic runs do not download runtime artifacts; manual download matches the producer', () => {
   const summary = jobSource('test-summary');
   assert.match(summary, /name: Download test results\n        if: github\.event_name == 'workflow_dispatch'/);
-  const artifact = jobSource(parityJob).match(/name: Upload multi-engine and parity artifacts[\s\S]*?name: ([^\n]+)/)?.[1];
-  assert.equal(artifact, 'multi-engine-parity-report');
+  const artifact = jobSource(parityJob).match(/name: Upload all-voter parity result[\s\S]*?name: ([^\n]+)/)?.[1];
+  assert.equal(artifact, 'all-voter-parity-result');
   assert.ok(summary.includes(`name: ${artifact}`));
+  assert.match(summary, /name: all-voter-parity-result\n          path: parity-results/);
+  assert.match(jobSource(parityJob), /name: all-voter-parity-result\n          path: RealityEngine_CI\/tri-runtime-results.json\n          if-no-files-found: error/);
   assert.ok(jobSource(parityJob).includes('RealityEngine_CI/tri-runtime-results.json'));
 });
 

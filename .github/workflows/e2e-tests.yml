@@ -1519,6 +1519,15 @@ jobs:
             --required-title 'nested energy machine resolves to the same identity on every engine'
           exit "$pw_exit"
 
+      - name: Upload all-voter parity result
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: all-voter-parity-result
+          path: RealityEngine_CI/tri-runtime-results.json
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Upload multi-engine and parity artifacts
         if: always()
         uses: actions/upload-artifact@v7
@@ -1586,7 +1595,8 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         uses: actions/download-artifact@v8
         with:
-          name: multi-engine-parity-report
+          name: all-voter-parity-result
+          path: parity-results
         continue-on-error: true
 
       # This job reported `pass` on every run, whatever happened upstream, and a
@@ -1623,7 +1633,7 @@ jobs:
               .filter(([name, job]) => job.result !== 'success' && !plannedSkip(name, job))
               .map(([name]) => name);
 
-            const resultsPath = 'RealityEngine_CI/tri-runtime-results.json';
+            const resultsPath = 'parity-results/tri-runtime-results.json';
             let specLine = '';
             let specFailures = 0;
             let missingRequestedResults = false;

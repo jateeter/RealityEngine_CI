@@ -48,8 +48,10 @@ A requested parity job that fails, is cancelled, skips or lacks a conclusion
 also fails it.
 
 For manual runs, the summary downloads the producer's actual
-`multi-engine-parity-report` artifact and reads the existing mandatory
-`RealityEngine_CI/tri-runtime-results.json` report. The table describes that
+`all-voter-parity-result` artifact and reads its existing mandatory
+`tri-runtime-results.json` report in `parity-results/`. The diagnostic bundle
+keeps its original paths; the dedicated single-file artifact avoids depending
+on runner-specific parent directories. The table describes that
 all-voter byte-parity invocation, not every test in the workflow. Missing,
 malformed, zero-execution, failed, skipped or flaky parity results cannot become
 a green summary. The runtime job retains its deeper execution-record checks.
