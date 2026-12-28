@@ -648,14 +648,18 @@ def main() -> int:
         corpus = load_corpus(args.corpus)
         if corpus is None:
             report["notEvaluated"] = NOT_EVALUATED + ["corpus: no --corpus directory"]
+            report["skippedLegs"] = ["corpus: no --corpus directory"]
         restart = None
         if args.repo:
             store = args.kline_store or Path(kline_restart.instance_uuids.clock_dir()).parent / "klines"
             restart = {"repos": {k: Path(v) for k, v in (r.split("=", 1) for r in args.repo)}, "store": store,
                        "machines": str(args.corpus[0]) if args.corpus else "", "logs": args.out.parent}
         report.update(run(vs, args.steps, args.machines, corpus, args.sensor_quiesce_s, restart))
-        report["notEvaluated"] = (report.get("notEvaluated", NOT_EVALUATED) + report.pop("restartNotEvaluated", [])
-                                  + report.pop("windowsNotEvaluated", []))
+        # Legs skipped at run time (restart, windows, corpus) are also listed
+        # in skippedLegs, which the stage outcome reads as partial (#1214).
+        runtime_skips = report.pop("restartNotEvaluated", []) + report.pop("windowsNotEvaluated", [])
+        report["notEvaluated"] = report.get("notEvaluated", NOT_EVALUATED) + runtime_skips
+        report["skippedLegs"] = report.get("skippedLegs", []) + runtime_skips
     finally:
         for v in vs:
             v.restore()

@@ -14,8 +14,11 @@ The outcome, from the exit status and what the stage itself wrote:
   skipped         reports/<name>-skipped.json says so (write_skip_report)
   not-applicable  reports/<name>.json has result not-applicable
   not-evaluable   reports/<name>.json has result not-evaluable
-  partial         reports/<name>.json passed with a non-empty notEvaluated
-                  list: it ran, but some of what it covers was not evaluated
+  partial         reports/<name>.json passed with a non-empty skippedLegs
+                  list: it ran, but a leg it could have tested this run was
+                  skipped (kline-boundaries' restart leg, snapshots' Qdrant
+                  leg). notEvaluated is not read: frame-starter, redeploy and
+                  snapshots list static scope notes there on every clean pass
   passed          otherwise
 
 Usage: stage_outcome.py classify REPORTS_DIR NAME EXIT
@@ -55,9 +58,9 @@ def classify(reports: Path, name: str, exit_code: int) -> tuple[str, str]:
             return str(result), _one_line(report.get("reason"))
         if report.get("status") == "skipped":
             return "skipped", _one_line(report.get("reason"))
-        missing = report.get("notEvaluated")
-        if result == "pass" and isinstance(missing, list) and missing:
-            return "partial", _one_line("not evaluated: " + "; ".join(str(m) for m in missing))
+        skipped = report.get("skippedLegs")
+        if result == "pass" and isinstance(skipped, list) and skipped:
+            return "partial", _one_line("not evaluated: " + "; ".join(str(m) for m in skipped))
     return "passed", ""
 
 

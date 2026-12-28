@@ -58,7 +58,10 @@ RUN_DIR="$TMP/run-outcomes"; mkdir -p "$RUN_DIR/reports"
 STAGE_FAILURES=()
 skips() { echo '{"status":"skipped","reason":"not requested; pass --arbiter-sweep"}' > "$RUN_DIR/reports/arbiter-sweep-skipped.json"; }
 not_applicable() { echo '{"result":"not-applicable","reason":"no lifecycle starter key in the dev secrets home"}' > "$RUN_DIR/reports/frame-starter.json"; }
-hollow_restart() { echo '{"result":"pass","notEvaluated":["restart: cpp-1 store not found","restart: go-1 store not found"]}' > "$RUN_DIR/reports/kline-boundaries.json"; }
+hollow_restart() { echo '{"result":"pass","notEvaluated":["restart: cpp-1 store not found","restart: go-1 store not found"],"skippedLegs":["restart: cpp-1 store not found","restart: go-1 store not found"]}' > "$RUN_DIR/reports/kline-boundaries.json"; }
+# frame-starter, redeploy and snapshots list static scope notes in notEvaluated
+# on every clean pass (v003-native-20261227T170700Z); those are not skipped legs.
+static_notes() { echo '{"result":"pass","notEvaluated":["store off: RE_SNAPSHOT_STORE=off is a boot setting"]}' > "$RUN_DIR/reports/redeploy.json"; }
 not_evaluable() { echo '{"result":"not-evaluable","reason":"RE_TLS off"}' > "$RUN_DIR/reports/sandbox.json"; }
 full_pass() { echo '{"result":"pass","notEvaluated":[]}' > "$RUN_DIR/reports/snapshots.json"; }
 fails_after_skip_report() { echo '{"status":"skipped","reason":"x"}' > "$RUN_DIR/reports/local-ai-skipped.json"; return 4; }
@@ -67,6 +70,7 @@ run_stage "frame-starter" not_applicable
 run_stage "kline-boundaries" hollow_restart
 run_stage "sandbox" not_evaluable
 run_stage "snapshots" full_pass
+run_stage "redeploy" static_notes
 run_stage "local-ai" fails_after_skip_report
 col() { awk -F'\t' -v n="$1" -v c="$2" '$1 == n {print $c}' "$RUN_DIR/reports/stage-results.tsv"; }
 check "$(col arbiter-sweep 2) | $(col arbiter-sweep 4)" "skipped | not requested; pass --arbiter-sweep" "a skipped stage reads skipped, with its reason"
@@ -76,9 +80,10 @@ check "$(col kline-boundaries 2)" "partial" "a pass with parts not evaluated rea
 check "$(col kline-boundaries 4)" "not evaluated: restart: cpp-1 store not found; restart: go-1 store not found" "and names them"
 check "$(col sandbox 2)" "not-evaluable" "a not-evaluable stage reads not-evaluable"
 check "$(col snapshots 2)" "passed" "a full pass still reads passed"
+check "$(col redeploy 2)" "passed" "static scope notes in notEvaluated alone still read passed (review on #1220)"
 check "$(col local-ai 2) | $(col local-ai 3)" "failed | 4" "a non-zero exit is failed, whatever the stage wrote"
 check "${STAGE_FAILURES[*]}" "local-ai" "only the non-zero exit fails the run; the manifest judges the rest"
-check "$(grep -c passed "$RUN_DIR/reports/stage-results.tsv")" 1 "nothing that did not fully run reads passed"
+check "$(grep -c passed "$RUN_DIR/reports/stage-results.tsv")" 2 "only the two full passes read passed"
 
 echo "the report and the manifest carry the outcomes"
 make_run "$TMP/r7"
