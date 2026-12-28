@@ -52,31 +52,23 @@ with no checkout (`docs/ReleaseRoadmap.md`, decisions A1–A11; `RELEASE.md`;
   run `realityengine reembed` when the collections were filled by another model
   (`reembed_if_needed`); it execs `python -m reembed_cli` in the localAI image,
   which keeps the old collection until `reembed drop-old`.
-- **Host services are kept current, never pinned** (#592, #663). `realityengine
-  host-check` (also run by `install`, `up`, `upgrade`, `startUniverse.sh` and
-  every regression run) finds Ollama, OpenClaw and the Node OpenClaw runs on,
-  compares them with `host-requirements.json` and the current public releases,
-  and records `state/host-services.json` (with `updated`, what it changed),
-  which `configure` copies into `release.json` and every regression manifest
-  embeds as `hostServices`: that record, not a pin, is what certification reads.
-  `install`, `up`, `upgrade` and `host-check --update` update a service behind
-  current or below the minimum, the way it was installed (Ollama.app from the
-  signed release zip, checked against GitHub's digest and Ollama's Developer ID
-  team; Homebrew; `npm install -g openclaw@<current> --allow-scripts=openclaw`),
-  with the gateway stopped first. A plain `host-check` never changes the host.
-  A failed update below the minimum fails; above it, the version is kept and
-  one `host-update` issue is filed per service and version (or
-  `state/host-updates.md` written where `gh` cannot file); a failed lookup says
-  so, keeps what is installed, and is never read as current. `RE_HOST_UPDATE=0`
-  turns updating off. `openclaw.required` is `false` (#847, the sunset in
-  favour of localLangChainStack's A2A agent, the `langchain-agent` service): a
-  missing OpenClaw, one below `openclaw.min` (after any update), or one on a
-  Node other than `node.exact` is a warning, and `up` runs without the native
-  gateway (`openclaw_usable`); `RE_OPENCLAW=off` skips it on a Mac that has
-  one. With `required` back at `true` each of those fails install. re-init
-  still generates the gateway's home and certificates, so an OpenClaw installed
-  later is picked up by the next `up`. The probe resolves the `openclaw` the LaunchAgent runs
-  (`RE_OPENCLAW_BIN`/`OPENCLAW_BIN`, Homebrew's prefix, then PATH).
+- **Installer reuse and optional OpenClaw** (owner, 2026-12-28):
+  `realityengine` reuses cached images matching the release's exact digest;
+  missing digests are pulled, and Compose pull/up both use `missing` policy.
+  This includes Open WebUI, Prometheus, Loki and Grafana; foreign service
+  deployments are not adopted. Ollama stays native for MLX. Compatible existing
+  Ollama/OpenClaw versions are kept by default; below-minimum chosen services
+  are repaired. `--update-host-services` or `host-check --update` explicitly
+  requests current host releases; an unavailable version lookup is disclosed.
+  `install.sh --with-openclaw` opts into installing/enabling OpenClaw; fresh
+  installs default off, and an existing install retains its recorded selection.
+  `--without-openclaw` disables its gateway/browser without uninstalling the
+  host package. The choice is saved in `cli.conf`. Explicit enablement must
+  satisfy OpenClaw/Node requirements rather than silently falling back.
+  Node remains needed for the native Ollama TLS front, even with OpenClaw off.
+  The bootstrap reconciles host services once and suppresses duplicate updates
+  in its CLI child. Details and candidate delivery limits:
+  [INSTALLER_REUSE_POLICY.md](../docs/INSTALLER_REUSE_POLICY.md).
 - **The install's PKI and the TLS switch** (#729, #668). `re-init configure`
   issues, on every run, a CA per install under `<install>/pki` with the suite's
   `scripts/lib/re_pki.py` (ECDSA P-384, the transport profile's validities):

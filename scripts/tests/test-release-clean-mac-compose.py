@@ -63,6 +63,8 @@ docker() {
         return subprocess.check_output(command + ['--filter',f'label=com.docker.compose.project={project}'], text=True).strip()
     try:
         dc('up','-d','--pull','never')
+        dc('pull','--policy','missing')
+        print('PASS: actual Compose missing policy reuses cached immutable fixture images')
         overlay = install / 'compose.no-openclaw.yml'
         overlay.write_text(json.dumps({'services':{'browser':{'profiles':['openclaw']}}}))
         compose.write_text(json.dumps({'services': {
