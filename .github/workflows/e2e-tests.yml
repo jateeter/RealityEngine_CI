@@ -1,5 +1,9 @@
 name: E2E Tests
 
+# Owner policy (2026-12-28): automatic PR/push runs keep static, security,
+# corpus, unit and dry-run checks. The shared-core E2E/parity job runs only
+# when this workflow is explicitly dispatched; see docs/HOSTED_CI_POLICY.md.
+
 # This lane runs the engines from CI-built trees and containers, not from the
 # local working copies startUniverse.sh normally launches. The build-provenance
 # gate is about the local lane: here there is no checked-in artifact to be stale
@@ -483,6 +487,10 @@ jobs:
       - name: Run allocate-ports unit tests
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-allocate-ports.sh
+
+      - name: Run hosted on-demand parity policy unit tests
+        working-directory: RealityEngine_CI
+        run: node --test scripts/tests/hosted-ci-policy.test.mjs
 
       - name: Run CI e2e spec-selection unit tests
         working-directory: RealityEngine_CI
@@ -1056,6 +1064,7 @@ jobs:
   # Every parity invocation must run successfully; no continue-on-error waiver
   # can turn a missing voter, skipped test or failed comparison into acceptance.
   multi-engine-and-parity-tests:
+    if: github.event_name == 'workflow_dispatch'
     name: Multi-Engine & Tri-Runtime Parity (shared core)
     runs-on: ubuntu-24.04
     permissions:
@@ -1514,6 +1523,15 @@ jobs:
             --required-title 'nested energy machine resolves to the same identity on every engine'
           exit "$pw_exit"
 
+      - name: Upload all-voter parity result
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: all-voter-parity-result
+          path: RealityEngine_CI/tri-runtime-results.json
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Upload multi-engine and parity artifacts
         if: always()
         uses: actions/upload-artifact@v7
@@ -1578,9 +1596,11 @@ jobs:
 
     steps:
       - name: Download test results
+        if: github.event_name == 'workflow_dispatch'
         uses: actions/download-artifact@v8
         with:
-          name: playwright-report
+          name: all-voter-parity-result
+          path: parity-results
         continue-on-error: true
 
       # This job reported `pass` on every run, whatever happened upstream, and a
@@ -1605,37 +1625,57 @@ jobs:
             // produces no specs at all — the build-provenance gate, corpus
             // gates, shellcheck.
             const upstream = ${{ toJSON(needs) }};
+            const parityJob = 'multi-engine-and-parity-tests';
+            const parityRequested = process.env.GITHUB_EVENT_NAME === 'workflow_dispatch';
+            const plannedSkip = (name, job) => name === parityJob &&
+              !parityRequested && job.result === 'skipped';
             const rows = Object.entries(upstream)
-              .map(([name, job]) => `| ${name} | ${job.result} |`)
+              .map(([name, job]) => `| ${name} | ${plannedSkip(name, job) ?
+                'not requested (on demand)' : job.result} |`)
               .join('\n');
             const failedJobs = Object.entries(upstream)
-              .filter(([, job]) => job.result === 'failure')
+              .filter(([name, job]) => job.result !== 'success' && !plannedSkip(name, job))
               .map(([name]) => name);
 
-            const resultsPath = 'RealityEngine_Machines/e2e-results.json';
+            const resultsPath = 'parity-results/tri-runtime-results.json';
             let specLine = '';
             let specFailures = 0;
-            if (fs.existsSync(resultsPath)) {
+            let missingRequestedResults = false;
+            if (!parityRequested) {
+              specLine = '\n### E2E/parity\n\n' +
+                         '**Not requested** — automatic PR/push checks do not run ' +
+                         'the shared-core E2E/parity job. Run this workflow manually ' +
+                         'with `workflow_dispatch` when runtime evidence is needed. ' +
+                         'No parity pass or spec count is claimed.\n';
+            } else if (fs.existsSync(resultsPath)) {
               const results = JSON.parse(fs.readFileSync(resultsPath, 'utf8'));
-              const total  = results.suites?.reduce((a, s) => a + s.specs.length, 0) ?? 0;
-              const passed = results.suites?.reduce((a, s) => a + s.specs.filter(sp => sp.ok).length, 0) ?? 0;
-              const dur    = ((results.stats?.duration ?? 0) / 1000).toFixed(2);
-              specFailures = total - passed;
-              specLine = `\n### Playwright specs\n\n| Metric | Value |\n|---|---|\n` +
+              const stats = results.stats;
+              const keys = ['expected', 'unexpected', 'skipped', 'flaky'];
+              if (!stats || keys.some(key => !Number.isInteger(stats[key]) || stats[key] < 0)) {
+                throw new Error('Invalid all-voter parity execution statistics');
+              }
+              const total = keys.reduce((sum, key) => sum + stats[key], 0);
+              const passed = stats.expected;
+              const dur = ((stats.duration ?? 0) / 1000).toFixed(2);
+              specFailures = stats.unexpected + stats.skipped + stats.flaky + (passed === 0 ? 1 : 0);
+              specLine = `\n### All-voter byte parity\n\n| Metric | Value |\n|---|---|\n` +
                          `| Total | ${total} |\n| Passed | ${passed} |\n` +
-                         `| Failed | ${total - passed} |\n| Duration | ${dur}s |\n`;
+                         `| Unexpected | ${stats.unexpected} |\n| Skipped | ${stats.skipped} |\n` +
+                         `| Flaky | ${stats.flaky} |\n| Duration | ${dur}s |\n`;
             } else {
               // Stated, never silent. An absent artifact means the specs did not
               // run or did not upload, and that is a fact about this run rather
               // than an absence of news.
+              missingRequestedResults = true;
               specLine = '\n### Playwright specs\n\n' +
-                         '**No `e2e-results.json` artifact** — the spec job did not ' +
+                         '**No `tri-runtime-results.json` artifact** — the spec job did not ' +
                          'run to completion or did not upload results. The spec ' +
                          'counts below are therefore absent, not zero.\n';
             }
 
-            core.summary.addRaw(
-              `## E2E Test Results (RealityEngine Universe)\n\n` +
+            await core.summary.addRaw(
+              `## ${parityRequested ? 'E2E Test Results (RealityEngine Universe)' :
+                'CI Checks (E2E/parity on demand)'}\n\n` +
               `### Jobs\n\n| Job | Result |\n|---|---|\n${rows}\n` +
               specLine
             ).write();
@@ -1644,14 +1684,20 @@ jobs:
             // failure into a green check named after the tests.
             if (failedJobs.length > 0) {
               core.setFailed(
-                `${failedJobs.length} job(s) failed: ${failedJobs.join(', ')}. ` +
+                `${failedJobs.length} job(s) did not succeed: ${failedJobs.join(', ')}. ` +
                 `This summary reports the run, so it fails with it.`);
+            } else if (parityRequested && !upstream[parityJob]) {
+              core.setFailed('Requested E2E/parity job has no reported conclusion.');
+            } else if (missingRequestedResults) {
+              core.setFailed('E2E/parity was requested but its results artifact is missing.');
+            } else if (!parityRequested && upstream[parityJob]?.result !== 'skipped') {
+              core.setFailed('Automatic E2E/parity scheduling did not honor the on-demand policy.');
             } else if (specFailures > 0) {
               // A failed spec with every job green is a contradiction: some job
               // ran the specs and reported success anyway. Failing here surfaces
               // the swallowed result rather than publishing a table that shows
               // failures beside a green check.
               core.setFailed(
-                `${specFailures} spec(s) failed but every job reported success — ` +
-                `a job is swallowing the spec result.`);
+                `${specFailures} parity execution(s) failed, skipped, flaked or were absent ` +
+                `despite successful jobs — inspect the parity result.`);
             }
