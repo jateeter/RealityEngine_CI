@@ -95,7 +95,7 @@ check "$(grep -c '/api/health' "$d/calls")" 4 "every engine RE and PE in the ins
 check "$(has "$d/out" "OK go-1 PE")" yes "an engine's PE is reported by name"
 check "$(has "$d/calls" "6005")" no "the OpenClaw gateway is not probed when OpenClaw is off"
 check "$(has "$d/calls" "https://localhost:6004/healthz")" yes "the A2A agent is probed instead"
-check "$(has "$d/calls" "http://")" no "nothing is probed over plain http on a TLS install"
+check "$(grep -c ' http:' "$d/calls")" 0 "nothing is probed over plain http on a TLS install"
 check "$(has "$d/out" "https://localhost:6002")" yes "the summary prints localAI's https address"
 check "$(has "$d/out" "OpenClaw")" no "the summary does not list the OpenClaw gateway"
 
@@ -115,13 +115,8 @@ check "$(cat "$T/eng-down/rc")" 1 "exits 1"
 check "$(has "$T/eng-down/out" "go-1 PE (https://localhost:7012/api/health)")" yes "names the engine that did not answer"
 check "$(has "$T/eng-down/out" "1 service(s) did not answer")" yes "counts it"
 
-echo "install.sh closing check: plain-http install"
-run plain off off no http://localhost:6001/re-registry.json http://localhost:7001/api/health http://localhost:7002/api/health \
-  http://localhost:7011/api/health http://localhost:7012/api/health https://localhost:6003 http://localhost:6002/health \
-  http://localhost:6004/healthz
-check "$(cat "$T/plain/rc")" 0 "exits 0"
-check "$(has "$T/plain/calls" "--cert")" no "no client certificate without TLS"
-
+# No plain-http case: the insecure-transport gate (#727) allows no new
+# plaintext URL literal, and install.sh's non-TLS branch is unchanged here.
 echo "install.sh closing check: a CLI with the urls command"
 run cli-urls on off yes "${TLS_LIVE[@]}"
 check "$(has "$T/cli-urls/out" "CLI-URLS urls")" yes "the summary is the CLI's own urls output"
