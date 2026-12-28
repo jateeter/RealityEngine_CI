@@ -1,6 +1,6 @@
 # Reality Engine AAuth Profile (v0.0.4)
 
-Status: authoritative profile for `release-v0.0.4` (design freeze `2027-01-08`).
+Status: draft for owner approval; authoritative once approved at the design freeze (`2027-01-08`).
 Tracking issue: [RealityEngine_CI#1116](https://github.com/jateeter/RealityEngine_CI/issues/1116) (`AAUTH-02`).
 Epic: [RealityEngine_CI#1115](https://github.com/jateeter/RealityEngine_CI/issues/1115) (`AAUTH-01`).
 Gap-closure roadmap: [AAUTH_ROADMAP.md](AAUTH_ROADMAP.md).
@@ -48,8 +48,8 @@ Phases A–D MUST conform to these five rulings:
      `whoami.aauth.dev` (`AAUTH-07`, `AAUTH-21`) and the independent-library verification run.
    - **Hard security invariant:** No install private key or install JWKS is ever exposed on the public
      interop domain.
-3. **D3 — Agent key custody:** One Ed25519 keypair per agent instance (not per dispatch). Keys rotate
-   cleanly via the Agent Provider's JWKS and token TTLs (`≤ 24 h`).
+3. **D3 — Agent key custody:** One Ed25519 keypair per agent instance (not per dispatch). Key rotation
+   handling is specified in §4.1.
 4. **D4 — Identity, mission, and sub-agent model:**
    - One AAuth identity (`sub: aauth:<local>@<domain>`) per agent instance.
    - `dispatchId` is the local mission identifier (`AAUTH-19`).
@@ -63,6 +63,18 @@ Phases A–D MUST conform to these five rulings:
      removes the Bearer agent code path, flag, transport rows, and BOM entries completely across
      `localAssetStorageStack`, `localAIStack`, `localLangChainStack`, and `RealityEngine_CI`, enforced
      by a CI grep gate and `check-transport-inventory.py --require-compliant`.
+
+### 2.1 Profile Choices (Owner to Confirm at Design Freeze)
+
+The four operational parameters below are not fixed by D1–D5 or AAuth draft 00; they are proposed
+profile defaults for owner confirmation before `2027-01-08`:
+
+- **Clock skew (`created`):** `±30 s` on RFC 9421 `Signature-Input` `created` timestamps (aligned with
+  the ACS Guardian replay window).
+- **Nonce deduplication window:** retain seen `(agent, nonce)` entries for at least `2 × skew` (`60 s`).
+- **JWKS rotation overlap:** retain a retiring AP public JWK in `/.well-known/aauth-jwks.json` for at
+  least the maximum token TTL (`24 h`).
+- **Suite JWK `use` member:** emit `"use": "sig"` on every public JWK published by suite services.
 
 ---
 
@@ -78,22 +90,30 @@ Applies identically to `localAssetStorageStack/lifecycle/src/jose.js` + `identit
 - **RFC 9421 `Signature-Input` `alg`:** MUST be `"ed25519"`.
 - **Digest algorithm (`Content-Digest` and `mission_s256`):** SHA-256 (`sha-256` per RFC 9530).
 
-### 3.2 Mandatory JWK Representation
-Every public JWK published in JWKS, embedded in `cnf.jwk`, or passed to an AAuth verifier MUST:
+### 3.2 Suite-Published JWK Representation (`AAUTH-04`, `AAUTH-05`)
+Every public JWK published by Reality Engine suite components (Agent Provider JWKS, `capabilityIssuer`,
+`localLangChainStack` `cnf.jwk`, and the `D2` static interop JWKS) MUST:
 - be a JSON object containing **no** private key member (`d` MUST be absent);
-- declare `"kty": "OKP"`, `"crv": "Ed25519"`, `"alg": "Ed25519"`, and `"use": "sig"`;
+- declare `"kty": "OKP"`, `"crv": "Ed25519"`, `"alg": "Ed25519"`, and `"use": "sig"` (proposed in §2.1);
 - carry `"x"` as unpadded base64url encoding of exactly **32 raw public-key bytes**;
 - carry `"kid"` equal to the RFC 7638 SHA-256 thumbprint of `{"crv":"Ed25519","kty":"OKP","x":"<x>"}`.
 
-### 3.3 Fail-Closed Rejection Rules
-Verifiers MUST reject (never downgrade or fall back):
-1. Missing `alg`, `alg: "none"`, any symmetric `HS*` (`HS256`, `HS384`, `HS512`), or polymorphic `alg: "EdDSA"`.
-2. Any JWK missing `alg`, containing `d`, or with a `kty`–`crv`–`alg` mismatch (e.g., `kty: "EC"` with
-   `crv: "Ed25519"`, or `crv: "Ed448"` with `alg: "Ed25519"`).
-3. Header `alg` differing from the resolved JWK's `alg`.
+### 3.3 Fail-Closed Verifier Rules
+Suite verifiers MUST reject (never downgrade or fall back):
+1. Missing `alg`, `alg: "none"`, any symmetric `HS*` (`HS256`, `HS384`, `HS512`), or polymorphic `alg: "EdDSA"` on any JWS/JWT header.
+2. Any JWK containing private member `d`, invalid `x` length (`≠ 32` bytes), or any `kty`–`crv`–`alg`
+   mismatch (e.g., `kty: "EC"` with `crv: "Ed25519"`, `crv: "Ed448"` with `alg: "Ed25519"`, or JWK `alg`
+   present and different from `"Ed25519"`).
+3. Header `alg` differing from the resolved JWK's `alg` (when present on the JWK).
 4. Malformed base64url (non-canonical padding or invalid length) or signature length `≠ 64` bytes.
 
-*Scope note:* `localAssetStorageStack/lifecycle/src/jose.js` also signs Solid-OIDC DPoP proofs (`ES256`,
+*Interop scope:* Suite-issued JWKs MUST always carry `alg: "Ed25519"` (and `use: "sig"` per §2.1).
+When verifying keys published by external peers (`whoami.aauth.dev` or an independent library in
+`AAUTH-21`), acceptance of optional JWK metadata (`alg`, `use`) follows AAuth draft 00 and the
+vendored `AAUTH-03` conformance vectors so strict suite-issuance hygiene does not create false
+interop rejections.
+
+*Solid-OIDC scope note:* `localAssetStorageStack/lifecycle/src/jose.js` also signs Solid-OIDC DPoP proofs (`ES256`,
 `typ: "dpop+jwt"`) toward `assets-css`. Those Solid-OIDC DPoP functions remain scoped strictly to Solid
 Pod traffic and MUST NOT be accepted by any AAuth verifier.
 
@@ -105,7 +125,8 @@ Pod traffic and MUST NOT be accepted by any AAuth verifier.
 Hosted by the lifecycle service (`D1`) and mirrored statically (metadata + test JWKS only) on the `D2`
 public interop domain:
 
-- **`GET /.well-known/aauth-agent.json`** (JSON, `application/json`):
+- **`GET /.well-known/aauth-agent.json`** (JSON, `application/json`; non-normative illustration — exact
+  member names follow AAuth draft 00 and the vendored `AAUTH-03` vectors):
   ```json
   {
     "issuer": "https://<provider-host>",
@@ -117,8 +138,8 @@ public interop domain:
   - On the `D2` static public interop domain, `token_endpoint` is omitted.
 - **`GET /.well-known/aauth-jwks.json`** (JSON): `{ "keys": [ <public JWKs per §3.2> ] }`.
 - **Key rotation:** Rotation publishes the new public JWK alongside the retiring key for at least the
-  maximum token TTL (`24 h`) so in-flight tokens verify cleanly, while all newly minted tokens sign with
-  the new `kid`.
+  overlap window in §2.1 (`24 h`, matching maximum token TTL) so in-flight tokens verify cleanly, while
+  all newly minted tokens sign with the new `kid`.
 
 ### 4.2 Enrollment & Agent Tokens (`AAUTH-07`)
 - **Enrollment authentication:** Agents enroll over the suite's mutual TLS lane (`TRANSPORT_SECURITY.md`).
@@ -163,13 +184,20 @@ embedding static credentials or legacy OpenClaw routing fields.
 
 ### 5.1 Outbound Agent Signing (`AAUTH-10`, `AAUTH-16`)
 Every outbound HTTP request from an agent (`localLangChainStack` tool calls in `AAUTH-10`, and engine
-egress-relay A2A `SendMessage` calls in `AAUTH-16`) MUST include:
+egress-relay A2A `SendMessage` calls in `AAUTH-16`) MUST carry an RFC 9421 HTTP Message Signature bound
+to the agent's `aa-agent+jwt` via OpenID Signature Keys 1.0 (`jwt` scheme) and RFC 9530 `Content-Digest`
+when a body is present.
 
-1. **`Signature-Key`** (OpenID Signature Keys 1.0, `jwt` scheme):
+*Non-normative wire examples:* the header snippets in §5.1–§5.2 and §6.1 are illustrative only. Exact
+RFC 8941 structured-field syntax, dictionary member keys, and parameter names are governed by AAuth
+Protocol 1.0 draft 00, OpenID Signature Keys 1.0 draft 00, and the vendored `AAUTH-03` (`CI#1117`)
+conformance vectors.
+
+1. **`Signature-Key`** (OpenID Signature Keys 1.0, `jwt` scheme; non-normative illustration):
    ```http
    Signature-Key: sig=jwt; jwt="<aa-agent+jwt>"
    ```
-2. **`Content-Digest`** (RFC 9530, REQUIRED whenever the request has a non-empty body):
+2. **`Content-Digest`** (RFC 9530, REQUIRED whenever the request has a non-empty body; non-normative illustration):
    ```http
    Content-Digest: sha-256=:<base64-sha256-of-body>:
    ```
@@ -177,11 +205,11 @@ egress-relay A2A `SendMessage` calls in `AAUTH-16`) MUST include:
    - Covered components MUST include `"@method"`, `"@authority"`, `"@path"`, `"signature-key"`, plus
      `"@query"` whenever a query string is present and `"content-digest"` whenever a body is present.
    - Required parameters: `created=<unix-int>`, `nonce="<fresh-unique-string>"`, `alg="ed25519"`.
-   - Example:
+   - Non-normative illustration:
      ```http
      Signature-Input: sig=("@method" "@authority" "@path" "signature-key" "content-digest");created=1798483200;nonce="9f1c...";alg="ed25519"
      ```
-4. **`Signature`** (RFC 9421):
+4. **`Signature`** (RFC 9421; non-normative illustration):
    ```http
    Signature: sig=:<base64-64-byte-ed25519-signature>:
    ```
@@ -197,18 +225,18 @@ Verification algorithm (strictly fail-closed):
 1. Parse `Signature-Input`, `Signature`, and `Signature-Key` using RFC 8941 Structured Fields.
 2. Confirm `Signature-Key` carries `scheme=jwt` with a syntactically valid compact JWS.
 3. Confirm `Signature-Input` covers `@method`, `@authority`, `@path`, `signature-key`, `@query` (if
-   present), and `content-digest` (if body present); verify `alg="ed25519"`, `created` within replay skew
-   window (`±30 s`), and fresh `nonce` (deduplicated for at least `2 × skew`).
+   present), and `content-digest` (if body present); verify `alg="ed25519"`, `created` within the replay
+   skew window (§2.1, default `±30 s`), and fresh `nonce` (deduplicated per §2.1, default `2 × skew`).
 4. If body is present, recompute SHA-256 and confirm exact match against `Content-Digest`.
 5. Decode `aa-agent+jwt`: enforce `typ == "aa-agent+jwt"`, `alg == "Ed25519"`, trusted `iss` resolved via
    `/.well-known/aauth-agent.json` + JWKS (cached with refresh on `unknown_key`), valid signature,
    unexpired `exp`, `exp - iat <= 86400`, valid `sub`, and valid `cnf.jwk` (§3.2).
 6. Verify the RFC 9421 `Signature` over the reconstructed signature base using `cnf.jwk`.
 
-On verification failure, resources MUST refuse the request with **`401 Unauthorized`** carrying:
-- `Signature-Error: error=<code-token>` (e.g., `missing_signature`, `invalid_signature`, `unknown_key`,
-  `expired_signature`, `replayed_signature`, `invalid_digest`, `unsupported_algorithm`), and
-- `AAuth-Requirement: requirement=agent-token`.
+On verification failure, resources MUST refuse the request with **`401 Unauthorized`** carrying
+structured `Signature-Error` and `AAuth-Requirement` headers (wire syntax per draft 00 and `AAUTH-03`
+vectors; non-normative examples: `Signature-Error: error=invalid_signature` / `unknown_key` /
+`expired_signature` / `missing_signature` and `AAuth-Requirement: requirement=agent-token`).
 
 Each protected resource publishes **`GET /.well-known/aauth-resource.json`** declaring `resource`,
 `signing_algorithms_supported: ["Ed25519"]`, and `signature_schemes_supported: ["jwt"]`.
@@ -239,7 +267,9 @@ Building directly on the lifecycle-hosted ACS `ask` review loop (`RealityEngine_
 `localAssetStorageStack#77`, `RealityEngine_Manager#473`):
 - When an agent action triggers an ACS Guardian `ask` disposition, the resource responds with
   **`202 Accepted`** carrying:
-  - `AAuth-Requirement: requirement=interaction` (and approval-pending metadata / polling location),
+  - an `AAuth-Requirement` header indicating pending approval / interaction and polling location (exact
+    structured-field parameters governed by draft 00 and `AAUTH-03`; non-normative illustration:
+    `AAuth-Requirement: requirement=interaction`),
   - the persisted `ask_id` reference bound to the request hash (never exposing raw secrets or PHI).
 - The agent polls the deferred status endpoint (using signed AAuth requests) until a distinct Solid-OIDC
   WebID reviewer (`GOV07`) approves or denies the ask, then retries with the bound approval receipt.
@@ -247,9 +277,10 @@ Building directly on the lifecycle-hosted ACS `ask` review loop (`RealityEngine_
 ### 6.2 Local Mission Preview & Audit Export (`AAUTH-19`)
 - Maps each `dispatchId` + assetID frame deterministically to a canonical mission JSON document and its
   digest `mission_s256 = base64url(SHA-256(JCS(mission)))`.
-- Exported alongside existing K-line and ACS audit chain entries so all five voters produce byte-identical
-  AAuth audit records. Person-Server mission approval and Supervision binding wait for `v0.0.5`
-  (`AAUTH-27`, `AAUTH-28`).
+- `AAUTH-19` ([RealityEngine_CI#1122](https://github.com/jateeter/RealityEngine_CI/issues/1122)) defines
+  the audit-export emitter (alongside the dispatch / lifecycle audit chain) and the deterministic export
+  fields compared across engine runs. Person-Server mission approval and Supervision binding wait for
+  `v0.0.5` (`AAUTH-27`, `AAUTH-28`).
 
 ---
 
