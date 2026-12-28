@@ -519,6 +519,10 @@ jobs:
       - name: Run host preflight unit tests
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-host-preflight.sh
+      - name: Run conditional image pull and optional OpenClaw regressions
+        working-directory: RealityEngine_CI
+        run: python3 scripts/tests/test-installer-needed.py
+
       - name: Run clean-Mac rollback and upgrade regressions
         working-directory: RealityEngine_CI
         run: python3 scripts/tests/test-release-clean-mac.py

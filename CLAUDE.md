@@ -41,6 +41,10 @@ python3 scripts/sandbox.py export --registry "$(cat .universe-registry-url)" --f
 
 ## Runtime Contract
 
+- Installer follow-up (owner, 2026-12-28): exact cached image reuse, minimum-based
+  default host updates, explicit current-version updates, and sticky opt-in
+  OpenClaw deployment. See [installer policy](docs/INSTALLER_REUSE_POLICY.md).
+
 - Local certification keeps engine-signed vote evidence inside the `acs-a2a` receipt (`scripts/lib/acs_vote_probe.py`): the deployment policy/key map is required, all five voter runtimes must answer, and committing counters must stay unchanged. `docs/V0_0_3_CERTIFICATION_PLAN.md` records the coordinated native/release run plan and its remaining acceptance gates.
 
 - V0.0.4 native energy Source reconciliation: `scripts/test-energy-native-source.py` qualifies synthetic, exclusively owned PE/RE pairs across the canonical five voters; policy and evidence are in [NATIVE_SOURCE_QUALIFICATION.md](docs/handoffs/energy-infrastructure/NATIVE_SOURCE_QUALIFICATION.md). It does not authorize shared-PE reset, production recovery or domain admission.

@@ -5,7 +5,7 @@
 #   bash install.sh
 #
 # One command for a fresh Mac. It does what INSTALL.md describes step by step:
-# Docker Desktop, Ollama and its two models, Node, OpenClaw, then the release
+# Docker Desktop, Ollama and its two models, Node, optional OpenClaw, then the release
 # itself, checked against the digests it was certified with. Each step is
 # skipped when the Mac already satisfies it, so running it again is safe: it
 # brings an existing install up, or upgrades it to this release. Ollama, its
@@ -17,11 +17,14 @@
 # step. macOS asks for your password when something is installed system-wide
 # (Docker Desktop, Node) and when the local certificate is trusted.
 #
-#   bash install.sh [--engines SPEC] [--dir DIR] [--check]
+#   bash install.sh [--engines SPEC] [--dir DIR] [--check] [--with-openclaw]
 #     --engines SPEC  engine instances, default cpp:1,lsp:1,scala:1,rust:1,go:1
 #                     (rust and go: followers)
 #     --dir DIR       install directory, default ~/.realityengine
 #     --check         report what would be done, change nothing
+#     --with-openclaw install/enable the optional OpenClaw deployment
+#     --without-openclaw skip/disable OpenClaw (default)
+#     --update-host-services update compatible host services to current releases
 #
 # Runs on the stock macOS /bin/bash (3.2): a fresh Mac has nothing else.
 
@@ -55,18 +58,38 @@ LOG="$WORK/install.log"
 ENGINES=""
 INSTALL_DIR=""
 CHECK=false
+OPENCLAW_MODE="${RE_OPENCLAW:-}"
+UPDATE_HOST_SERVICES=false
 while [ $# -gt 0 ]; do
   case "$1" in
     --engines) ENGINES="${2:?--engines needs a value}"; shift 2 ;;
     --engines=*) ENGINES="${1#*=}"; shift ;;
     --dir) INSTALL_DIR="${2:?--dir needs a value}"; shift 2 ;;
     --dir=*) INSTALL_DIR="${1#*=}"; shift ;;
+    --with-openclaw) OPENCLAW_MODE=on; shift ;;
+    --without-openclaw) OPENCLAW_MODE=off; shift ;;
+    --update-host-services) UPDATE_HOST_SERVICES=true; shift ;;
     --check) CHECK=true; shift ;;
-    -h|--help) sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Unknown option: $1 (see: bash install.sh --help)" >&2; exit 2 ;;
   esac
 done
 RE_DIR="${INSTALL_DIR:-$HOME/.realityengine}"
+if [ -z "$OPENCLAW_MODE" ] && [ -f "$RE_DIR/cli.conf" ]; then
+  OPENCLAW_MODE="$(sed -n 's/^CONF_OPENCLAW=//p' "$RE_DIR/cli.conf" | tail -1)"
+fi
+if [ -z "$OPENCLAW_MODE" ] && [ -f "$RE_DIR/.env" ]; then
+  OPENCLAW_MODE="$(sed -n 's/^RE_OPENCLAW=//p' "$RE_DIR/.env" | tail -1)"
+fi
+OPENCLAW_MODE="${OPENCLAW_MODE:-off}"
+case "$OPENCLAW_MODE" in on|off) ;; *) echo "RE_OPENCLAW must be on or off" >&2; exit 2 ;; esac
+export RE_OPENCLAW="$OPENCLAW_MODE"
+RE_HOST_UPDATE_POLICY=needed
+$UPDATE_HOST_SERVICES && RE_HOST_UPDATE_POLICY=latest
+export RE_HOST_UPDATE_POLICY
+# The bootstrap has already reconciled the chosen host services. Do not let a
+# CLI pinned to an earlier release repeat updates (including declined OpenClaw).
+export RE_HOST_UPDATE=0
 
 # ── Output ────────────────────────────────────────────────────────────────────
 if [ -t 1 ]; then B=$'\033[1m'; G=$'\033[32m'; Y=$'\033[33m'; R=$'\033[31m'; N=$'\033[0m'
@@ -213,7 +236,7 @@ ollama_behind=false
 [ -n "$ollama_have" ] && [ -n "$ollama_latest" ] && ! version_ge "$ollama_have" "$ollama_latest" && ollama_behind=true
 [ -n "$ollama_latest" ] || [ -z "$ollama_have" ] || \
   printf '  %s!%s The current Ollama release could not be looked up; keeping %s.\n' "$Y" "$N" "$ollama_have"
-if [ -n "$ollama_have" ] && version_ge "$ollama_have" "$OLLAMA_MIN" && ! $ollama_behind; then
+if [ -n "$ollama_have" ] && version_ge "$ollama_have" "$OLLAMA_MIN" && { ! $ollama_behind || ! $UPDATE_HOST_SERVICES; }; then
   ok "Ollama $ollama_have already installed${OLLAMA_CLI:+ ($OLLAMA_CLI)}"
 elif $CHECK; then
   if $ollama_behind && version_ge "$ollama_have" "$OLLAMA_MIN"; then
@@ -319,7 +342,8 @@ export PATH="$NODE_DIR:$PATH"
 # Looked for first, wherever npm put it: one at or above this release's minimum
 # is kept, with a note when a newer release exists; otherwise the current
 # release is installed into a user-owned prefix, without sudo.
-step "OpenClaw"
+if [ "$OPENCLAW_MODE" = on ]; then
+step "OpenClaw (optional deployment enabled)"
 NPM="$NODE_DIR/npm"
 openclaw_version() {  # "2026.10.8"; "" when it does not run
   "$1" --version 2>/dev/null | awk '/^OpenClaw/ {print $2}' | sed -n 1p
@@ -338,7 +362,7 @@ oc_behind=false
 [ -n "$oc_have" ] && [ -n "$oc_latest" ] && ! version_ge "$oc_have" "$oc_latest" && oc_behind=true
 [ -n "$oc_latest" ] || [ -z "$oc_have" ] || \
   printf '  %s!%s The current OpenClaw release could not be looked up; keeping %s.\n' "$Y" "$N" "$oc_have"
-if [ -n "$oc_have" ] && version_ge "$oc_have" "$OPENCLAW_MIN" && ! $oc_behind; then
+if [ -n "$oc_have" ] && version_ge "$oc_have" "$OPENCLAW_MIN" && { ! $oc_behind || ! $UPDATE_HOST_SERVICES; }; then
   ok "OpenClaw $oc_have already installed ($OC_BIN)"
   PATH="$(dirname "$OC_BIN"):$PATH"; export PATH
 elif $oc_behind && version_ge "$oc_have" "$OPENCLAW_MIN" && $CHECK; then
@@ -386,6 +410,10 @@ else
   fi
 fi
 export OPENCLAW_BIN="${OC_BIN:-}" OPENCLAW_NODE="$NODE_DIR/node"
+else
+  step "OpenClaw (optional)"
+  ok "Skipped; enable with --with-openclaw (the A2A agent remains available)"
+fi
 
 # ── 6. The release files ──────────────────────────────────────────────────────
 step "Release $RELEASE_TAG"
@@ -417,6 +445,8 @@ fi
 # ── 7. Install, start or upgrade ──────────────────────────────────────────────
 RE="$WORK/realityengine"
 args=(--images "$WORK/images.json")
+# RE_OPENCLAW and RE_HOST_UPDATE_POLICY carry the selection to the CLI.
+# Candidate pin refresh is required for the new CLI pull/update behavior.
 [ -n "$INSTALL_DIR" ] && args+=(--dir "$INSTALL_DIR")
 [ -n "$ENGINES" ] && args+=(--engines "$ENGINES")
 installed=""
