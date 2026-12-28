@@ -43,6 +43,9 @@
 #                    kept in state/free-ports.env and reused by up and upgrade
 #                    (the asset pods' 13443/13444 stay fixed). Sticky:
 #                    --fixed-ports goes back to the fixed ports
+#   --with-openclaw  enable the optional installed OpenClaw gateway
+#   --without-openclaw disable the gateway and browser (sticky)
+#   --update-host-services update compatible host services to current releases
 #
 # Runs on the stock macOS /bin/bash (3.2): a clean Mac has nothing else. All the
 # configuration is made by the re-init image (ReleaseRoadmap C2, C3); this script
@@ -65,6 +68,8 @@ REF="main"
 ALL=false
 LOAD_ARGS=""
 FREE_PORTS=""
+OPENCLAW_CHOICE=""
+HOST_UPDATE_POLICY="${RE_HOST_UPDATE_POLICY:-needed}"
 MIN_MACOS=26
 MIN_DOCKER_MEM_GB=8
 
@@ -73,7 +78,7 @@ ok()   { printf '\033[0;32m[ok]\033[0m   %s\n' "$*"; }
 warn() { printf '\033[1;33m[warn]\033[0m %s\n' "$*" >&2; }
 die()  { printf '\033[0;31m[error]\033[0m %s\n' "$*" >&2; exit 1; }
 
-usage() { sed -n '2,34p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+usage() { awk 'NR==1 {next} /^#/ {sub(/^# ?/, ""); print; next} {exit}' "$0"; exit "${1:-0}"; }
 
 # ── arguments ────────────────────────────────────────────────────────────────
 CMD="${1:-}"; [ -n "$CMD" ] || usage 1; shift
@@ -91,6 +96,9 @@ while [ $# -gt 0 ]; do
     --registry=*) REGISTRY="${1#*=}"; shift ;;
     --to) TO="$2"; shift 2 ;;
     --to=*) TO="${1#*=}"; shift ;;
+    --with-openclaw) OPENCLAW_CHOICE=on; shift ;;
+    --without-openclaw) OPENCLAW_CHOICE=off; shift ;;
+    --update-host-services) HOST_UPDATE_POLICY=latest; shift ;;
     --local) LOCAL=true; shift ;;
     --free-ports) FREE_PORTS=true; shift ;;
     --fixed-ports) FREE_PORTS=false; shift ;;
@@ -107,23 +115,47 @@ while [ $# -gt 0 ]; do
   esac
 done
 
+# Resolve new relative paths before compose changes the working directory (#1207).
+case "$DIR" in /*) ;; *) DIR="$PWD/$DIR" ;; esac
+EXPLICIT_IMAGES=false
+if [ -n "$IMAGES" ]; then
+  EXPLICIT_IMAGES=true
+  case "$IMAGES" in /*) ;; *) IMAGES="$PWD/$IMAGES" ;; esac
+fi
+REQUESTED_ENGINES="$ENGINES"
 CONF="$DIR/cli.conf"
 # What the install was made with; flags override it.
 if [ -f "$CONF" ]; then
   # shellcheck disable=SC1090
   . "$CONF"
   VERSION="${VERSION:-${CONF_VERSION:-}}"
-  ENGINES="${ENGINES:-${CONF_ENGINES:-}}"
+  ENGINES="${ENGINES:-${CONF_REQUESTED_ENGINES:-${CONF_ENGINES:-}}}"
   IMAGES="${IMAGES:-${CONF_IMAGES:-}}"
   [ "$LOCAL" = true ] || LOCAL="${CONF_LOCAL:-false}"
   REGISTRY="${CONF_REGISTRY:-$REGISTRY}"
   FREE_PORTS="${FREE_PORTS:-${CONF_FREE_PORTS:-}}"
 fi
+# Recover old relative paths against the install, never the caller's directory.
+if [ "$EXPLICIT_IMAGES" = false ] && [ -n "$IMAGES" ]; then
+  case "$IMAGES" in /*) ;; *) IMAGES="$DIR/$IMAGES" ;; esac
+fi
+OPENCLAW_CHOICE="${OPENCLAW_CHOICE:-${RE_OPENCLAW:-${CONF_OPENCLAW:-}}}"
+if [ -z "$OPENCLAW_CHOICE" ] && [ -f "$DIR/.env" ]; then
+  OPENCLAW_CHOICE="$(sed -n 's/^RE_OPENCLAW=//p' "$DIR/.env" | tail -1)"
+fi
+if [ -z "$OPENCLAW_CHOICE" ]; then
+  case "$CMD" in install|up|upgrade) OPENCLAW_CHOICE=off ;; *) OPENCLAW_CHOICE=auto ;; esac
+fi
+case "$OPENCLAW_CHOICE" in on|off|auto) ;; *) die "OpenClaw mode must be on, off or auto." ;; esac
+case "$HOST_UPDATE_POLICY" in needed|latest) ;; *) die "Host update policy must be needed or latest." ;; esac
+export RE_OPENCLAW="$OPENCLAW_CHOICE"
 FREE_PORTS="${FREE_PORTS:-false}"
 # Go is in the default install from release-v0.0.3, a follower like Rust
 # (owner, 2026-12-03; #968). An existing install keeps the spec it was made
 # with (CONF_ENGINES above); `--engines` changes it.
 ENGINES="${ENGINES:-cpp:1,lsp:1,scala:1,rust:1,go:1}"
+REQUESTED_ENGINES="${REQUESTED_ENGINES:-$ENGINES}"
+DROPPED_ENGINES=""
 
 # From the install directory: COMPOSE_FILE in its .env is relative, and compose
 # resolves it against the working directory.
@@ -133,11 +165,14 @@ save_conf() {
   mkdir -p "$DIR"
   {
     echo "CONF_VERSION=$VERSION"
-    echo "CONF_ENGINES=$ENGINES"
-    echo "CONF_IMAGES=$IMAGES"
+    printf 'CONF_ENGINES=%q\n' "$ENGINES"
+    printf 'CONF_REQUESTED_ENGINES=%q\n' "$REQUESTED_ENGINES"
+    printf 'CONF_ENGINES_DROPPED=%q\n' "$DROPPED_ENGINES"
+    printf 'CONF_IMAGES=%q\n' "$IMAGES"
     echo "CONF_LOCAL=$LOCAL"
     echo "CONF_REGISTRY=$REGISTRY"
     echo "CONF_FREE_PORTS=$FREE_PORTS"
+    echo "CONF_OPENCLAW=$OPENCLAW_CHOICE"
   } > "$CONF"
 }
 
@@ -299,11 +334,17 @@ NODE_FIX="Install Node $HOST_REQ_NODE (the .pkg from https://nodejs.org/dist/v$H
 # Probe, compare, record. Sets HOST_FINDINGS and writes $DIR/state/host-services.json.
 host_check() {
   HOST_FINDINGS=""; HOST_LOOKUPS_SKIPPED=""
-  probe_ollama; probe_openclaw
-  local lo lc
-  lo="$(latest_ollama || true)"; lc="$(latest_openclaw || true)"
+  probe_ollama
+  local lo lc=""
+  lo="$(latest_ollama || true)"
+  if [ "${RE_OPENCLAW:-auto}" = off ]; then
+    OPENCLAW_BIN=""; OPENCLAW_VER=""; OPENCLAW_NODE=""; OPENCLAW_NODE_VER=""; OPENCLAW_NOTE="disabled by operator"
+  else
+    probe_openclaw
+    lc="$(latest_openclaw || true)"
+  fi
   [ -n "$lo" ] || HOST_LOOKUPS_SKIPPED="${HOST_LOOKUPS_SKIPPED}ollama "
-  [ -n "$lc" ] || HOST_LOOKUPS_SKIPPED="${HOST_LOOKUPS_SKIPPED}openclaw "
+  [ -n "$lc" ] || [ "${RE_OPENCLAW:-auto}" = off ] || HOST_LOOKUPS_SKIPPED="${HOST_LOOKUPS_SKIPPED}openclaw "
   OLLAMA_LATEST="$lo"; OPENCLAW_LATEST="$lc"
 
   OLLAMA_STATUS=ok
@@ -319,7 +360,9 @@ host_check() {
   fi
 
   OPENCLAW_STATUS=ok
-  if [ -z "$OPENCLAW_BIN" ]; then
+  if [ "${RE_OPENCLAW:-auto}" = off ]; then
+    OPENCLAW_STATUS=disabled
+  elif [ -z "$OPENCLAW_BIN" ]; then
     OPENCLAW_STATUS=missing
     openclaw_unmet OpenClaw "" ">= $HOST_REQ_OPENCLAW_MIN" "$OPENCLAW_FIX"
   elif [ -z "$OPENCLAW_VER" ]; then
@@ -349,7 +392,7 @@ host_check() {
 # An unmet OpenClaw (or Node-under-OpenClaw) requirement: a failure while the
 # release requires OpenClaw, otherwise a warning, and the gateway is skipped (#847).
 openclaw_unmet() { # service installed wanted fix
-  if [ "$HOST_REQ_OPENCLAW_REQUIRED" = true ]; then
+  if [ "$HOST_REQ_OPENCLAW_REQUIRED" = true ] || [ "${RE_OPENCLAW:-auto}" = on ]; then
     finding "$1" fail "$2" "$3" "$4"
   else
     warn "$1 ${2:-not found} does not meet the OpenClaw gateway's needs ($3); OpenClaw is optional in this release, so the gateway will not run. $4"
@@ -554,11 +597,12 @@ host_update() {
   fi
   local again=false
   case "$OLLAMA_STATUS" in
-    behind) update_ollama "$OLLAMA_LATEST" && again=true ;;
+    behind) [ "$HOST_UPDATE_POLICY" = latest ] && update_ollama "$OLLAMA_LATEST" && again=true ;;
     below-min) [ -n "$OLLAMA_LATEST" ] && update_ollama "$OLLAMA_LATEST" && again=true ;;
   esac
   case "$OPENCLAW_STATUS" in
-    behind|below-min) [ -n "$OPENCLAW_LATEST" ] && update_openclaw "$OPENCLAW_LATEST" && again=true ;;
+    behind) [ "$HOST_UPDATE_POLICY" = latest ] && [ -n "$OPENCLAW_LATEST" ] && update_openclaw "$OPENCLAW_LATEST" && again=true ;;
+    below-min) [ -n "$OPENCLAW_LATEST" ] && update_openclaw "$OPENCLAW_LATEST" && again=true ;;
   esac
   if [ "$again" = true ]; then
     host_check
@@ -792,6 +836,10 @@ gateway_env() {
 }
 gateway_up() {
   if ! openclaw_usable; then
+    [ "${RE_OPENCLAW:-auto}" != on ] || die "OpenClaw was explicitly enabled but its gateway is not usable."
+    if ! grep -q '^RE_IMAGE_LANGCHAIN=' "$DIR/.env"; then
+      die "Target release $VERSION requires OpenClaw; no usable gateway is available. Enable/install the required gateway before starting this release."
+    fi
     say "Not starting the OpenClaw gateway: OpenClaw is optional and $( [ "${RE_OPENCLAW:-auto}" = off ] && echo "RE_OPENCLAW=off" || echo "none usable is on this Mac") (#847). The A2A agent (langchain-agent) runs."
     return 0
   fi
@@ -882,7 +930,7 @@ if not names:
     names = set(d.keys())
 runtimes = []
 for rt in ("cpp", "lsp", "scala", "rust", "go"):
-    if any(rt in n for n in names):
+    if "re-" + rt in names:
         runtimes.append(rt)
 print(" ".join(runtimes))
 PY
@@ -908,21 +956,45 @@ PY
   printf '%s' "$out"
 }
 
+ensure_image() {
+  [ "$LOCAL" != true ] || return 0
+  if docker image inspect "$1" >/dev/null 2>&1; then
+    say "Using cached image $1"
+  else
+    say "Pulling missing image $1"
+    docker pull -q "$1" >/dev/null || die "Cannot pull $1. Check the version and your network."
+  fi
+}
+
 configure() {
   [ -n "$VERSION" ] || die "No version. Pass --version (for example --version release-v0.0.1)."
   mkdir -p "$DIR"
   img="$(init_image)"
-  if [ "$LOCAL" != true ]; then
-    say "Pulling $img"
-    docker pull -q "$img" >/dev/null || die "Cannot pull $img. Check the version and your network."
-  fi
+  ensure_image "$img"
   if [ -n "$IMAGES" ]; then
     [ -f "$IMAGES" ] || die "Images file not found: $IMAGES"
-    cp "$IMAGES" "$DIR/images.json"
+    # The install owns its catalog; repeated up must not copy a file onto itself.
+    if [ ! "$IMAGES" -ef "$DIR/images.json" ]; then
+      cp "$IMAGES" "$DIR/images.json" || return $?
+    fi
+    IMAGES="$DIR/images.json"
   fi
   local eff_engines
-  eff_engines="$(filter_engines_for_target "$ENGINES" "$img" "${IMAGES:-$DIR/images.json}")"
+  eff_engines="$(filter_engines_for_target "$ENGINES" "$img" "${IMAGES:-$DIR/images.json}")" || return $?
   ENGINES="$eff_engines"
+  DROPPED_ENGINES=""
+  local part
+  local IFS=','
+  for part in $REQUESTED_ENGINES; do
+    case ",$ENGINES," in *",$part,"*) ;; *) DROPPED_ENGINES="${DROPPED_ENGINES:+$DROPPED_ENGINES,}$part" ;; esac
+  done
+  unset IFS
+  # A deliberately reduced or old configuration must never look quorum-ready.
+  if [ -f "$DIR/images.json" ] && grep -q '"re-go"' "$DIR/images.json"; then
+    for part in cpp lsp scala rust go; do
+      case ",$ENGINES," in *",$part:"*) ;; *) warn "Configured spec lacks voter '$part'; not a 5-of-5 quorum. Restore with: $PROG up --engines cpp:1,lsp:1,scala:1,rust:1,go:1" ;; esac
+    done
+  fi
   say "Configuring $ENGINES ($VERSION) in $DIR"
   # As root: configure writes the install directory and sets ownership the
   # gateway and the engines need. The image itself runs unprivileged.
@@ -952,10 +1024,17 @@ configure() {
   case "$help_out" in *--kline-capture*) set -- "$@" --kline-capture "${kcap:-off}" ;; esac
   # OpenClaw dependents (#847): disable when OpenClaw is off or absent on the Mac.
   local oc_mode="on"
-  openclaw_usable || oc_mode="off"
+  if ! openclaw_usable; then
+    [ "$OPENCLAW_CHOICE" != on ] || die "OpenClaw was explicitly enabled but is not usable; configure was refused."
+    oc_mode="off"
+  fi
   case "$help_out" in *--openclaw*) set -- "$@" --openclaw "$oc_mode" ;; esac
-  "$@"
-  provision_assets
+  "$@" || return $?
+  provision_assets || return $?
+  # Profile-disabled services are not orphans to Compose (#1208).
+  if [ "$oc_mode" = off ]; then
+    case "$help_out" in *--openclaw*) compose --profile '*' rm -s -f browser || return $? ;; esac
+  fi
   save_conf
 }
 
@@ -978,25 +1057,25 @@ provision_assets() {
 
 pull_images() {
   if [ "$LOCAL" = true ]; then return 0; fi
-  say "Pulling the release images (about 4.5 GB download, ~15 GB on disk)"
+  say "Checking the release images; pulling only missing pinned images"
   local svcs total idx=0 s
   svcs="$(compose config --services 2>/dev/null || true)"
   if [ -z "$svcs" ]; then
-    compose pull || die "Pulling the images failed."
+    compose pull --policy missing || die "Pulling the images failed."
     return 0
   fi
   total="$(printf '%s\n' "$svcs" | grep -c . || true)"
   for s in $svcs; do
     idx=$((idx + 1))
-    say "  [$idx/$total] Pulling $s..."
-    compose pull --quiet "$s" || die "Pulling image for $s failed."
+    say "  [$idx/$total] Ensuring image for $s (reuse cached)..."
+    compose pull --policy missing --quiet "$s" || die "Pulling image for $s failed."
   done
 }
 
 start() {
   say "Starting"
   front_up
-  compose up -d --remove-orphans
+  compose up -d --pull missing --remove-orphans
   wait_healthy
   # Engines boot the shipped corpus; machines loaded since are reloaded.
   machines_run machines-load --replay || warn "Reloading the machines loaded earlier reported failures."
@@ -1186,7 +1265,6 @@ urls() {
   Manager (Visualizer)   https://localhost:${RE_PORT_MANAGER_UI}
   Instance registry      $s://localhost:${RE_PORT_REGISTRY}/re-registry.json
   localAI API            $s://localhost:${RE_PORT_LOCALAI}
-  A2A agent (LangChain)  $s://localhost:${RE_PORT_LANGCHAIN:-8095}
   Open WebUI             http://localhost:${RE_PORT_WEBUI}   (${WEBUI_ADMIN_EMAIL})
   PIM                    $s://localhost:${RE_PORT_PIM}
   Grafana                $s://localhost:${RE_PORT_GRAFANA}  (admin)
@@ -1197,6 +1275,9 @@ urls() {
   Engines ($RE_ENGINES): see '$PROG status'. Passwords: $DIR/state/secrets.json
   Trust the local CA so browsers accept https://localhost: $PROG trust-ca
 EOF
+  if grep -q '^RE_IMAGE_LANGCHAIN=' "$DIR/.env"; then
+    echo "  A2A agent (LangChain)  $s://localhost:${RE_PORT_LANGCHAIN:-8095}"
+  fi
   if gateway_pid >/dev/null; then echo "  OpenClaw gateway       $s://localhost:${RE_PORT_OPENCLAW}   (optional, #847)"; fi
   # The iPhone HealthKit bridge reaches the PEs and PIM's device listener by
   # the Mac's LAN address, with the install's bridge token (#808, INSTALL.md).
@@ -1252,7 +1333,7 @@ case "$CMD" in
     # The gateway stops first: an OpenClaw update replaces the package it runs.
     HOST_UPDATE=true; gateway_down; host_gate strict; check_ports; configure; pull_images; start; urls ;;
   down)
-    gateway_down; front_down; compose down; ok "Stopped. Data is kept; '$PROG up' starts it again." ;;
+    gateway_down; front_down; compose --profile '*' down --remove-orphans; ok "Stopped. Data is kept; '$PROG up' starts it again." ;;
   status) status ;;
   sandbox) sandbox_cmd ;;
   logs)
@@ -1264,10 +1345,7 @@ case "$CMD" in
     host_gate strict; check_ollama
     # Preflight target re-init image & CLI compatibility before stopping the running gateway (#830).
     up_img="$(init_image)"
-    if [ "$LOCAL" != true ]; then
-      say "Pulling $up_img"
-      docker pull -q "$up_img" >/dev/null || die "Cannot pull $up_img. Check the version and your network."
-    fi
+    ensure_image "$up_img"
     gateway_down
     if ! (check_ports && configure && pull_images && start && urls); then
       warn "Upgrade failed; restarting previous gateway..."
@@ -1278,13 +1356,13 @@ case "$CMD" in
     gateway_down; front_down; sandbox_remove_all
     rm -f "$HOME/Library/LaunchAgents/$GATEWAY_LABEL.plist" "$(front_plist)"
     if [ "$PURGE" = true ]; then
-      compose down -v --remove-orphans || true
+      compose --profile '*' down -v --remove-orphans || die "Project teardown failed; install directory retained."
       proj="$PROJECT"
       [ -f "$DIR/.env" ] && proj="$(sed -n 's/^COMPOSE_PROJECT_NAME=//p' "$DIR/.env")"
       docker volume rm -f "${proj}_corpus-catalog" "${proj}_localai-machines" >/dev/null 2>&1 || true
       rm -rf "$DIR"; ok "Removed the install and all its data."
     else
-      compose down --remove-orphans || true
+      compose --profile '*' down --remove-orphans || die "Removing project containers failed."
       ok "Removed the containers. Data and configuration are kept in $DIR and the Docker volumes; '--purge' deletes them."
     fi ;;
   trust-ca)
@@ -1305,7 +1383,7 @@ case "$CMD" in
       *--json*) host_check >/dev/null 2>&1 || true; host_services_json ;;
       # Updating is asked for; a plain check never changes the host (the
       # regression lane and startUniverse.sh call it).
-      *--update*) HOST_UPDATE=true; host_gate strict ;;
+      *--update*) HOST_UPDATE=true; HOST_UPDATE_POLICY=latest; host_gate strict ;;
       *--warn-only*) host_gate warn ;;
       *) host_gate strict ;;
     esac ;;

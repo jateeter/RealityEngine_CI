@@ -23,7 +23,7 @@ One command starts the whole suite. Most of it runs in Docker:
 - **Manager:** the Visualizer.
 - **The instance registry:** which engines are running and where.
 - **localAIStack:** local AI and RAG, with Qdrant and Redis.
-- **Open WebUI**, and OpenClaw's browser sidecar.
+- **Open WebUI**; the browser sidecar is included when OpenClaw is enabled.
 - **PIM and a Solid server:** the authoritative store of your health data.
 - **Asset storage:** dokieli for authoring and annotating documents
   (https://assets-dokieli.localhost:13444/), their Solid pods
@@ -38,11 +38,29 @@ One command starts the whole suite. Most of it runs in Docker:
 The engines boot with the regression corpus, and you can load further machines
 from `RealityEngine_Machines` at any time.
 
-**Ollama and the OpenClaw gateway run natively on your Mac**, outside Docker,
-from your own installation of each, so that models run on Apple Silicon's MLX
-runtime. Ollama has used MLX by default since v0.40.0. Each `realityengine up`
-starts both services and loads the suite's configuration and agents into them
-(#592).
+**Ollama runs natively on your Mac**, outside Docker, for Apple Silicon MLX.
+The optional OpenClaw gateway also runs natively when explicitly enabled.
+The default agent path is the containerized LangChain A2A agent.
+
+The updated installer reuses cached images matching the release's exact pinned
+versions/digests for Open WebUI, Prometheus, Loki, Grafana and the other services.
+Only missing images are pulled. Existing compatible Ollama and its models are
+kept; a new upstream release alone does not force installation. A changed
+release digest is downloaded when needed. These rules reuse image content;
+they do not take over an unrelated running service or relax TLS/pinning.
+
+```bash
+bash install.sh                         # fresh install: OpenClaw off
+bash install.sh --with-openclaw         # install and enable optional deployment
+bash install.sh --without-openclaw      # explicitly disable it
+bash install.sh --update-host-services  # request current host versions
+```
+
+An existing install retains its OpenClaw choice unless overridden. The CLI also
+accepts `up --with-openclaw` / `up --without-openclaw` for an installed gateway.
+See [the installer policy and delivery status](docs/INSTALLER_REUSE_POLICY.md):
+these source changes need a new candidate pin/build; published V0.0.3 and the
+already-built RC2 artifacts remain immutable.
 
 ## Requirements
 
@@ -53,29 +71,21 @@ starts both services and loads the suite's configuration and agents into them
 | Memory | 16 GB. Give Docker Desktop at least **8 GB** (Settings → Resources). The default `cpp:1,lsp:1,scala:1` uses about 4 GB when idle, and more under load. Ollama needs about 4 GB of its own for `nemotron-3-nano:4b-mlx` (2.9 GB) |
 | Disk | 30 GB free: the images (about 15 GB), the models (about 4 GB), and the data |
 | Docker | [Docker Desktop](https://www.docker.com/products/docker-desktop/), current release, running. Other container runtimes are not tested |
-| Ollama | The **current public release**, v0.40.13 or later (the minimum the stack needs), installed on the Mac and running, with both models pulled: `nemotron-3-nano:4b-mlx`, and localAI's embedding model `embeddinggemma-2:270m`. Both run on MLX |
-| Node | **Exactly 26.15.0**, the version this release pins for OpenClaw (`release/host-requirements.json`) |
-| OpenClaw | The **current public release**, npm `latest`, installed globally for your user |
+| Ollama | A compatible installed release, v0.40.13 or later (the minimum the stack needs), installed on the Mac and running, with both models pulled: `nemotron-3-nano:4b-mlx`, and localAI's embedding model `embeddinggemma-2:270m`. Both run on MLX |
+| Node | **Exactly 26.15.0**, for the native Ollama TLS front and optional OpenClaw (`release/host-requirements.json`) |
+| OpenClaw | Optional from V0.0.3; selected installations require 2026.10.5 or later and compatible Node |
 
-Nothing else is needed: no Homebrew, no Xcode, no source checkout. **Ollama and
-OpenClaw are kept current; the release requires at least Ollama 0.40.13 and
-OpenClaw 2026.10.5.** When either is behind its current public release (or below
-that minimum), `install.sh`, `realityengine install`, `up` and `upgrade` update
-it the way it was installed: Ollama.app from its signed GitHub release, a
-Homebrew Ollama with Homebrew, OpenClaw with `npm install -g openclaw@latest`.
-They say in one line what changed. If the current release can't be looked up,
-the installed version is kept and that is said; if an update fails above the
-minimum, the version is kept, noted, and on a Mac where the GitHub CLI is signed
-in to this repository an issue is opened. Below the minimum, a failed update is
-an error. `realityengine host-check` only reports; `host-check --update` updates.
-A Node version other than the pinned one is an error (Node stays exact).
+No Homebrew, Xcode or source checkout is needed. The installer repairs missing
+or below-minimum chosen host services; compatible installations are kept.
+`--update-host-services` explicitly requests current upstream host releases.
+`realityengine host-check` reports only; `host-check --update` requests updates.
+A failed lookup is disclosed, and an incompatible required service still fails.
 
-**From `release-v0.0.3`, OpenClaw is optional** (RealityEngine_CI#847): its
-agents move to the A2A agent (`langchain-agent`, a container in the
-install). Without a usable OpenClaw, or with `RE_OPENCLAW=off`, `host-check`
-warns and `realityengine up` runs without the gateway; Node is then checked
-only as OpenClaw's. `install.sh` still installs OpenClaw until it moves to
-that release.
+OpenClaw is optional from V0.0.3. With it disabled, the installer skips its npm
+lookup/installation, the gateway and browser, and its compatibility probes.
+Open WebUI uses Ollama directly; the A2A agent remains available. Node is still
+needed for Ollama's native TLS front. Older V0.0.2 examples below describe a
+legacy release that requires its OpenClaw gateway.
 
 ## Preparing a clean Mac
 
@@ -121,7 +131,8 @@ sudo installer -pkg ~/Downloads/node-v26.15.0.pkg -target /
 node --version          # v26.15.0
 ```
 
-**4. OpenClaw**, the latest release, installed into a user-owned npm prefix so
+**4. Optional OpenClaw** (required only for the legacy V0.0.2 path below).
+Skip this step unless selecting OpenClaw. Install into a user-owned npm prefix so
 that it needs no `sudo`:
 
 ```bash

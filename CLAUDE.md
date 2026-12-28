@@ -41,6 +41,10 @@ python3 scripts/sandbox.py export --registry "$(cat .universe-registry-url)" --f
 
 ## Runtime Contract
 
+- Installer follow-up (owner, 2026-12-28): exact cached image reuse, minimum-based
+  default host updates, explicit current-version updates, and sticky opt-in
+  OpenClaw deployment. See [installer policy](docs/INSTALLER_REUSE_POLICY.md).
+
 - Hosted shared-core requires real observability application readiness (Loki HTTPS with CA verification) and zero-skip execution of the accepted energy addressing case in both contract invocations. See [readiness and energy correction](docs/handoffs/energy-infrastructure/SHARED_CORE_READINESS_ENERGY.md).
 
 - Hosted shared-core derives all voters from `scripts/lib/voting_set.sh`, retains cpp-2 for same-runtime tests, and requires actual successful parity records through `scripts/verify-parity-execution.py`. See [shared-core correction](docs/handoffs/energy-infrastructure/SHARED_CORE_FIVE_VOTERS.md).
