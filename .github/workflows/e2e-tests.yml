@@ -618,6 +618,9 @@ jobs:
       - name: Lane TLS tests (lane-tls.sh, #732)
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-lane-tls.sh
+      - name: AAuth mission preview & audit export tests (#1122)
+        working-directory: RealityEngine_CI
+        run: bash scripts/tests/test-aauth-mission-export.sh
       - name: tls-proxy lane config tests (#732, #729)
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-tls-proxy-lane-conf.sh
