@@ -49,6 +49,11 @@ OPENCLAW_MIN="2026.10.5"
 MODELS="nemotron-3-nano:4b-mlx embeddinggemma-2:270m"
 MACOS_MIN=26
 DISK_MIN_GB=30
+# What this release takes, measured on the release-v0.0.3 clean install
+# (2026-12-28, #1204/#1205): about 40 images, 17.2 GB unpacked in Docker's disk
+# image plus 4.4 GB of volumes. DISK_MIN_GB covers them with headroom.
+IMAGES_COUNT_ABOUT=40
+IMAGES_GB_ABOUT=17
 DOCKER_MEM_MIN_GB=8
 
 REPO_RAW="https://raw.githubusercontent.com/jateeter/RealityEngine_CI"
@@ -164,7 +169,14 @@ step "Checking this Mac"
 macos="$(sw_vers -productVersion)"
 [ "${macos%%.*}" -ge "$MACOS_MIN" ] || require "macOS $MACOS_MIN or later is required; this Mac runs $macos."
 free_gb="$(df -g "$HOME" | awk 'NR==2 {print $4}')"
-[ "${free_gb:-0}" -ge "$DISK_MIN_GB" ] || require "At least $DISK_MIN_GB GB of free disk is needed; $free_gb GB is free."
+disk_hint() {  # where the space usually went, when the floor is not met
+  printf '  The images and volumes (about %s GB) go into Docker Desktop'"'"'s disk image.\n' "$IMAGES_GB_ABOUT"
+  printf '  To find space: docker system df; a staged macOS update holds local snapshots (tmutil listlocalsnapshots /).\n'
+}
+if [ "${free_gb:-0}" -lt "$DISK_MIN_GB" ]; then
+  disk_hint
+  require "At least $DISK_MIN_GB GB of free disk is needed; $free_gb GB is free."
+fi
 mem_gb=$(( $(sysctl -n hw.memsize) / 1073741824 ))
 [ "$mem_gb" -ge 16 ] || printf '  %s!%s %s GB of memory; 16 GB is recommended.\n' "$Y" "$N" "$mem_gb"
 ok "macOS $macos, Apple Silicon, $mem_gb GB memory, $free_gb GB free"
@@ -468,7 +480,18 @@ if $CHECK; then
   printf '\nCheck complete. Run without --check to install.\n'
   exit 0
 fi
-[ "$action" = install ] && printf '  The first install downloads about 4.5 GB of images and takes 10–20 minutes.\n'
+# Free space can drop between the first check and here (a staged macOS update
+# took 7 GB in 20 minutes on the v0.0.3 clean install, #1205): check again
+# before anything is pulled.
+if [ "$action" != start ]; then
+  free_gb="$(df -g "$HOME" | awk 'NR==2 {print $4}')"
+  if [ "${free_gb:-0}" -lt "$DISK_MIN_GB" ]; then
+    disk_hint
+    fail "At least $DISK_MIN_GB GB of free disk is needed before the images are pulled; $free_gb GB is free."
+  fi
+fi
+[ "$action" = install ] && printf '  The first install pulls about %s images (about %s GB once unpacked). How long it takes\n  depends on your connection: about 100 minutes at a few hundred KB/s. Progress: %s\n' \
+  "$IMAGES_COUNT_ABOUT" "$IMAGES_GB_ABOUT" "$LOG"
 long "$action" "$RE" "${cmd[@]}" || fail "realityengine ${cmd[0]} did not finish."
 ok "RealityEngine $RELEASE_TAG is running"
 
@@ -482,18 +505,33 @@ fi
 
 # ── 8. Check it ───────────────────────────────────────────────────────────────
 step "Checking the services"
-# The instance registry's port is the one this install configured
-# (RE_PORT_REGISTRY in its .env), with the release's own default.
-reg_port="$(sed -n 's/^RE_PORT_REGISTRY=//p' "$RE_DIR/.env" 2>/dev/null || true)"
-REGISTRY_URL="http://localhost:${reg_port:-${RE_PORT_REGISTRY:-5999}}/re-registry.json"
+# Follows the install's own settings (#1201): its ports and RE_TLS from its
+# .env and, with TLS on, its CA and the harness client certificate, since the
+# instance registry, localAI, the A2A agent and the engines require mTLS.
+env_get() { sed -n "s/^$1=//p" "$RE_DIR/.env" 2>/dev/null | tail -1; }
+s=http; tls=()
+if [ "$(env_get RE_TLS)" = on ]; then
+  s=https
+  tls=(--cacert "$RE_DIR/pki/ca/ca.crt" --cert "$RE_DIR/pki/issued/harness/cert.pem"
+       --key "$RE_DIR/pki/issued/harness/key.pem")
+fi
+p_registry="$(env_get RE_PORT_REGISTRY)"; p_localai="$(env_get RE_PORT_LOCALAI)"
+p_manager="$(env_get RE_PORT_MANAGER_UI)"; p_langchain="$(env_get RE_PORT_LANGCHAIN)"
+p_openclaw="$(env_get RE_PORT_OPENCLAW)"
+REGISTRY_URL="$s://localhost:${p_registry:-${RE_PORT_REGISTRY:-5999}}/re-registry.json"
 bad=0
-check() {  # name url [-k]
-  if curl -fsS ${3:-} -o /dev/null --max-time 10 "$2" 2>/dev/null; then ok "$1"
-  else printf '  %s✗%s %s (%s)\n' "$R" "$N" "$1" "$2"; bad=$((bad + 1)); fi
+fetch() {  # url [curl args]; the stock bash 3.2 cannot expand an empty array under set -u
+  local url="$1"; shift
+  curl -fsS --max-time 10 ${tls[@]+"${tls[@]}"} "$@" "$url" 2>>"$LOG"
 }
-check "instance registry" "$REGISTRY_URL"
+check() {  # name url [curl args]
+  local name="$1" url="$2"; shift 2
+  if fetch "$url" -o /dev/null ${1+"$@"}; then ok "$name"
+  else printf '  %s✗%s %s (%s)\n' "$R" "$N" "$name" "$url"; bad=$((bad + 1)); fi
+}
 reg="$WORK/re-registry.json"
-if curl -fsS --max-time 10 -o "$reg" "$REGISTRY_URL" 2>/dev/null; then
+if fetch "$REGISTRY_URL" -o "$reg"; then
+  ok "instance registry"
   i=0
   while id="$(json_get "$reg" "instances.$i.id")" && [ -n "$id" ]; do
     for kind in re pe; do
@@ -502,22 +540,38 @@ if curl -fsS --max-time 10 -o "$reg" "$REGISTRY_URL" 2>/dev/null; then
     done
     i=$((i + 1))
   done
+  [ "$i" -gt 0 ] || { printf '  %s✗%s the instance registry lists no engine\n' "$R" "$N"; bad=$((bad + 1)); }
+else
+  # Without the instance registry no engine can be checked: say so, rather
+  # than report the services around them and nothing about the engines.
+  printf '  %s✗%s instance registry (%s); the engines were not checked\n' "$R" "$N" "$REGISTRY_URL"
+  bad=$((bad + 1))
 fi
-check "Manager" https://localhost:5173 -k
-check "localAI" http://localhost:4000/health
-check "OpenClaw gateway" http://localhost:18789/healthz
+check "Manager" "https://localhost:${p_manager:-5173}" -k
+check "localAI" "$s://localhost:${p_localai:-4000}/health"
+check "A2A agent (LangChain)" "$s://localhost:${p_langchain:-8095}/healthz"
+# OpenClaw is optional (#847): the gateway is checked only where it was asked for.
+if [ "$OPENCLAW_MODE" = on ]; then
+  check "OpenClaw gateway" "$s://localhost:${p_openclaw:-18789}/healthz"
+fi
 
-cat <<EOF
+printf '\n%sRealityEngine %s is installed.%s\n' "$B" "$RELEASE_TAG" "$N"
+# The addresses come from the CLI, which reads the install's ports and TLS
+# setting. A CLI without the urls command (release-v0.0.3) printed them at the
+# end of its install, start or upgrade, which went to the log.
+if grep -q '^  urls)' "$RE" 2>/dev/null; then
+  "$RE" urls ${INSTALL_DIR:+--dir "$INSTALL_DIR"} || true
+else
+  cat <<EOF
 
-${B}RealityEngine $RELEASE_TAG is installed.${N}
-
-  Manager (Visualizer)   https://localhost:5173
+  Manager (Visualizer)   https://localhost:${p_manager:-5173}
   Instance registry      $REGISTRY_URL
-  localAI API            http://localhost:4000
-  Open WebUI             http://localhost:8080
-  OpenClaw gateway       http://localhost:18789
-  PIM                    http://localhost:8090
-  Grafana                http://localhost:3002   (user admin)
+  localAI API            $s://localhost:${p_localai:-4000}
+  A2A agent (LangChain)  $s://localhost:${p_langchain:-8095}
+  Every address:         the end of $LOG
+EOF
+fi
+cat <<EOF
 
   Passwords and tokens:  $RE_DIR/state/secrets.json
   Day to day:            $RE status | logs | down | up | uninstall

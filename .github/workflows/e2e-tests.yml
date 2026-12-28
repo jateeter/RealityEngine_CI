@@ -547,6 +547,10 @@ jobs:
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-install-sh.sh
 
+      - name: Run install.sh closing-check unit tests
+        working-directory: RealityEngine_CI
+        run: bash scripts/tests/test-install-closing-check.sh
+
       - name: Run manifest host-services unit tests
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-manifest-host-services.sh
