@@ -68,8 +68,8 @@ already-built RC2 artifacts remain immutable.
 |---|---|
 | Mac | Apple Silicon (M1 or later). Intel Macs are not supported |
 | macOS | 26 or later |
-| Memory | 16 GB. Give Docker Desktop at least **8 GB** (Settings → Resources). The default `cpp:1,lsp:1,scala:1` uses about 4 GB when idle, and more under load. Ollama needs about 4 GB of its own for `nemotron-3-nano:4b-mlx` (2.9 GB) |
-| Disk | 30 GB free: the images (about 15 GB), the models (about 4 GB), and the data |
+| Memory | 16 GB. Give Docker Desktop at least **8 GB** (Settings → Resources). The default five voters, `cpp:1,lsp:1,scala:1,rust:1,go:1`, use more than the three engines of release-v0.0.2 (about 4 GB idle), and more again under load. Ollama needs about 4 GB of its own for `nemotron-3-nano:4b-mlx` (2.9 GB) |
+| Disk | 30 GB free: the images (17.2 GB unpacked on the release-v0.0.3 clean install) and volumes (4.4 GB), both in Docker Desktop's disk image, the models (about 4 GB), and the data |
 | Docker | [Docker Desktop](https://www.docker.com/products/docker-desktop/), current release, running. Other container runtimes are not tested |
 | Ollama | A compatible installed release, v0.40.13 or later (the minimum the stack needs), installed on the Mac and running, with both models pulled: `nemotron-3-nano:4b-mlx`, and localAI's embedding model `embeddinggemma-2:270m`. Both run on MLX |
 | Node | **Exactly 26.15.0**, for the native Ollama TLS front and optional OpenClaw (`release/host-requirements.json`) |
@@ -84,8 +84,7 @@ A failed lookup is disclosed, and an incompatible required service still fails.
 OpenClaw is optional from V0.0.3. With it disabled, the installer skips its npm
 lookup/installation, the gateway and browser, and its compatibility probes.
 Open WebUI uses Ollama directly; the A2A agent remains available. Node is still
-needed for Ollama's native TLS front. Older V0.0.2 examples below describe a
-legacy release that requires its OpenClaw gateway.
+needed for Ollama's native TLS front. `--with-openclaw` selects it again.
 
 ## Preparing a clean Mac
 
@@ -131,7 +130,7 @@ sudo installer -pkg ~/Downloads/node-v26.15.0.pkg -target /
 node --version          # v26.15.0
 ```
 
-**4. Optional OpenClaw** (required only for the legacy V0.0.2 path below).
+**4. Optional OpenClaw** (needed only with `--with-openclaw`).
 Skip this step unless selecting OpenClaw. Install into a user-owned npm prefix so
 that it needs no `sudo`:
 
@@ -166,18 +165,18 @@ place. If Node is managed by nvm, `nvm install 26.15.0` is also fine, as long as
 ## Install
 
 ```bash
-curl -fsSL -O https://github.com/jateeter/RealityEngine_CI/releases/download/release-v0.0.2/realityengine
-curl -fsSL -O https://github.com/jateeter/RealityEngine_CI/releases/download/release-v0.0.2/release-v0.0.2.images.json
+curl -fsSL -O https://github.com/jateeter/RealityEngine_CI/releases/download/release-v0.0.3/realityengine
+curl -fsSL -O https://github.com/jateeter/RealityEngine_CI/releases/download/release-v0.0.3/release-v0.0.3.images.json
 shasum -a 256 -c - <<'SUMS'
-e0963eace3e9c710e366a0a90d80de6676f10da805b963af92b0f5f17108ddb4  realityengine
-11623b7ecee1f6c262d4c6ed08d521285d2a13a739712d9116ed1171d7840712  release-v0.0.2.images.json
+3cf18e48f0c6320bacc6b794cac1efaf7b0a21085c04585c518e36a554b376ca  realityengine
+02f8b9248da387a5d6aecda5b06acf2f5bf3d4ea8da0fbd507d6032d5daafb0a  release-v0.0.3.images.json
 SUMS
 chmod +x realityengine
-./realityengine install --version release-v0.0.2 --images release-v0.0.2.images.json
+./realityengine install --version release-v0.0.3 --images release-v0.0.3.images.json
 ```
 
 The two hashes are the ones the release was certified with, and the ones
-`install.sh` checks. `release-v0.0.2.images.json` pins every image of the
+`install.sh` checks. `release-v0.0.3.images.json` pins every image of the
 release by digest, so what you run is exactly what was certified.
 
 `install` does the following:
@@ -188,16 +187,16 @@ release by digest, so what you run is exactly what was certified.
    - the instance registry;
    - a local certificate authority and server certificate;
    - generated passwords and tokens;
-   - OpenClaw's configuration and agents.
-3. Pulls the images (about 4.5 GB to download the first time, about 15 GB on
-   disk) and starts everything.
+   - OpenClaw's configuration and agents, only when OpenClaw is selected.
+3. Pulls the images (about 40, 17.2 GB once unpacked in Docker) and starts
+   everything.
 4. Waits until every service is ready, then prints the addresses.
 
-A first install takes about 15 minutes plus the image download. The
-download is most of it: release-v0.0.2's clean install took 78 minutes in all,
-64 of them pulling over Wi-Fi at about 1.2 MB/s
-([`releases/release-v0.0.2.md`](releases/release-v0.0.2.md), "Clean
-install"). The pull prints nothing until each image finishes. The install
+A first install takes about 15 minutes plus the image download, and the
+download is most of it. How long depends on your connection: release-v0.0.3's
+clean install took about 100 minutes, nearly all of it pulling at 150–280 KB/s
+(#1204); release-v0.0.2's took 78 minutes at about 1.2 MB/s. The pull prints
+nothing until each image finishes. The install
 directory holds generated configuration only. Your data lives in Docker
 volumes and survives restarts, upgrades and `uninstall` without `--purge`.
 
@@ -269,8 +268,9 @@ tokens are in `~/.realityengine/state/secrets.json`.
 
 **Every service talks over TLS 1.3**, with each service presenting a
 certificate to the others (mutual TLS), under the suite's transport profile
-(`config/transport-profile.json`, recorded in `release.json`). Two exceptions,
-accepted for release-v0.0.2:
+(`config/transport-profile.json`, recorded in `release.json`). Two exceptions
+you will see, accepted for release-v0.0.3 (the rest, all on internal hops, are
+in the release notes' "Transport profile"):
 - Open WebUI serves plain HTTP on `127.0.0.1:8080`, behind its own login;
 - Ollama is reached over plain HTTP on the Mac (it serves no TLS).
 
@@ -376,8 +376,8 @@ How to read the results: `docs/SANDBOX_EXPERIMENTS.md`.
 ## Upgrading and rolling back
 
 ```bash
-./realityengine upgrade --to release-v0.0.2 --images release-v0.0.2.images.json
-./realityengine upgrade --to release-v0.0.1 --images release-v0.0.1.images.json   # roll back
+./realityengine upgrade --to release-v0.0.3 --images release-v0.0.3.images.json
+./realityengine upgrade --to release-v0.0.2 --images release-v0.0.2.images.json   # roll back
 ```
 
 An upgrade changes the images and keeps everything else: the instance UUIDs and
@@ -470,32 +470,37 @@ Ollama app) and check `curl http://127.0.0.1:11434/api/version` answers.
 **The browser warns about the certificate.** Run `./realityengine trust-ca`
 and restart the browser.
 
-## Known limitations of release-v0.0.2
+## Known limitations of release-v0.0.3
 
 - Apple Silicon Macs on macOS 26 or later only; no Intel or Linux images.
 - Docker Desktop is the only tested container runtime.
-- Ollama runs natively on the Mac and must be installed first. Ollama and
-  OpenClaw are updated to their current releases (#663).
+- Ollama runs natively on the Mac and must be installed first.
+- OpenClaw is optional and off by default (#847, #1181); the A2A agent
+  (localLangChainStack) replaces it. `--with-openclaw` selects it.
 - The HealthKit bridge is built and installed with Xcode (no App Store or
-  TestFlight build). Its POD defaults still name `http://css.localhost`
-  (localHealthkitBridge#61), and its CA profiles are not named by lane and
-  fingerprint (localHealthkitBridge#62).
-- MQTT ingest from the Yuma broker depends on that external broker. This
-  release makes no MQTT-parity claim.
+  TestFlight build). Its certification drove one PE per lane, not all five at
+  once.
+- MQTT ingest from the Yuma broker depends on that external broker. Scala
+  counts 13 observed MQTT sources where the other voters count 9 (#1199); the
+  count does not gate the release.
 - LLM drift between engines is recorded but not evaluated.
-- The TypeScript PE is the one follower: its results are shown and never
-  count toward parity. Rust and Go vote from release-v0.0.3.
-- Ollama and Open WebUI are plain HTTP, accepted transport deficiencies of
-  this release; the others are listed in the release notes.
-- OpenClaw sandbox workspace containers accumulate across runs
-  (localOpenClawStack#104).
-- A run trace printed the HealthKit bridge token (#810); rotate it on any
-  install that ran that trace.
+- The TypeScript PE is the one follower: its results are shown and never count
+  toward parity. All five engines vote (5-of-5).
+- Ollama and Open WebUI are plain HTTP, accepted transport deficiencies of this
+  release; the others are listed in the release notes.
+- The containerized certification lane did not cover `frame-starter` or the
+  `kline-boundaries` restart leg (#1198); both were certified on the native
+  lane.
+- `install.sh`'s closing check could report the instance registry, localAI and
+  the OpenClaw gateway as not answering on a working install, and checked no
+  engine (#1201). `./realityengine status` shows the real state.
+- `realityengine status` reports a Node mismatch when OpenClaw runs on an nvm
+  Node other than 26.15.0 (#1203).
 
-The release notes, [`releases/release-v0.0.2.md`](releases/release-v0.0.2.md),
-list every limitation and what the release's certification does not cover.
+The release notes, [`releases/release-v0.0.3.md`](releases/release-v0.0.3.md),
+list every limitation, the recorded omissions and what the release's
+certification does not cover.
 
-release-v0.0.2 is closed and supported for bug collection and avoidance
-directives only; `release-v0.0.3` is the next release. Defects found since it
-shipped, among them a Scala engine memory leak under autopush, are in the release
-notes under "Deficiencies found after release", each with how to avoid it.
+release-v0.0.3 is the current release; `release-v0.0.4` is next. release-v0.0.2
+is closed: its notes, [`releases/release-v0.0.2.md`](releases/release-v0.0.2.md),
+keep the deficiencies found after it shipped and how to avoid them.

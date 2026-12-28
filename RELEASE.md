@@ -386,7 +386,11 @@ Commit with them the promotion run's images file, unchanged, as
 In a second PR, after the first has merged, set `install.sh`'s five release
 constants (step 2) to the release: `IMAGES_COMMIT` is the commit that added
 the release's images file. Set `release` in `release/host-requirements.json`
-too, and run `bash install.sh --check` before merging.
+too, and move `INSTALL.md` to the release in the same PR: its "Install" block
+(tag, both sha256 values, `install --version`), the upgrade and rollback
+example, the clean-install timing and "Known limitations" (#1202;
+`scripts/tests/test-install-sh.sh` fails while the Install block names another
+release). Run `bash install.sh --check` before merging.
 
 Then create the GitHub release on `RealityEngine_CI`'s tag, with the notes as
 its body and three assets: the installer CLI at the pinned commit, the
@@ -544,4 +548,4 @@ tag makes the manifest and the tag disagree, and the manifest is the record.
 - [ ] Manifest committed under `releases/` through a documentation PR
 - [ ] `docs/ReleaseRoadmap.md` task status updated in the same change, naming the runs
 - [ ] Release notes name every stage the certifying runs skipped, with its reason, and the known limitations
-- [ ] `install.sh` points at the release, and the GitHub release carries the installer, manifest and images file
+- [ ] `install.sh` and `INSTALL.md` point at the release, and the GitHub release carries the installer, manifest and images file
