@@ -49,9 +49,57 @@ log() { :; }
 STAGE_FAILURES=()
 run_stage "export-parity" false
 run_stage "trajectory-parity" true
-check "$(cat "$RUN_DIR/reports/stage-results.tsv")" "$(printf 'export-parity\tfailed\t1\ntrajectory-parity\tpassed\t0')" \
-  "one line per stage: name, status, exit"
+check "$(cat "$RUN_DIR/reports/stage-results.tsv")" "$(printf 'export-parity\tfailed\t1\texit 1\ntrajectory-parity\tpassed\t0\t')" \
+  "one line per stage: name, outcome, exit, reason"
 check "${STAGE_FAILURES[*]}" "export-parity" "STAGE_FAILURES still collects the failure"
+
+echo "run_stage records what a stage that exited 0 actually did (#1214)"
+RUN_DIR="$TMP/run-outcomes"; mkdir -p "$RUN_DIR/reports"
+STAGE_FAILURES=()
+skips() { echo '{"status":"skipped","reason":"not requested; pass --arbiter-sweep"}' > "$RUN_DIR/reports/arbiter-sweep-skipped.json"; }
+not_applicable() { echo '{"result":"not-applicable","reason":"no lifecycle starter key in the dev secrets home"}' > "$RUN_DIR/reports/frame-starter.json"; }
+hollow_restart() { echo '{"result":"pass","notEvaluated":["restart: cpp-1 store not found","restart: go-1 store not found"]}' > "$RUN_DIR/reports/kline-boundaries.json"; }
+not_evaluable() { echo '{"result":"not-evaluable","reason":"RE_TLS off"}' > "$RUN_DIR/reports/sandbox.json"; }
+full_pass() { echo '{"result":"pass","notEvaluated":[]}' > "$RUN_DIR/reports/snapshots.json"; }
+fails_after_skip_report() { echo '{"status":"skipped","reason":"x"}' > "$RUN_DIR/reports/local-ai-skipped.json"; return 4; }
+run_stage "arbiter-sweep" skips
+run_stage "frame-starter" not_applicable
+run_stage "kline-boundaries" hollow_restart
+run_stage "sandbox" not_evaluable
+run_stage "snapshots" full_pass
+run_stage "local-ai" fails_after_skip_report
+col() { awk -F'\t' -v n="$1" -v c="$2" '$1 == n {print $c}' "$RUN_DIR/reports/stage-results.tsv"; }
+check "$(col arbiter-sweep 2) | $(col arbiter-sweep 4)" "skipped | not requested; pass --arbiter-sweep" "a skipped stage reads skipped, with its reason"
+check "$(col frame-starter 2) | $(col frame-starter 4)" "not-applicable | no lifecycle starter key in the dev secrets home" \
+  "a stage whose report says not-applicable reads not-applicable"
+check "$(col kline-boundaries 2)" "partial" "a pass with parts not evaluated reads partial (#1198's restart leg)"
+check "$(col kline-boundaries 4)" "not evaluated: restart: cpp-1 store not found; restart: go-1 store not found" "and names them"
+check "$(col sandbox 2)" "not-evaluable" "a not-evaluable stage reads not-evaluable"
+check "$(col snapshots 2)" "passed" "a full pass still reads passed"
+check "$(col local-ai 2) | $(col local-ai 3)" "failed | 4" "a non-zero exit is failed, whatever the stage wrote"
+check "${STAGE_FAILURES[*]}" "local-ai" "only the non-zero exit fails the run; the manifest judges the rest"
+check "$(grep -c passed "$RUN_DIR/reports/stage-results.tsv")" 1 "nothing that did not fully run reads passed"
+
+echo "the report and the manifest carry the outcomes"
+make_run "$TMP/r7"
+cp "$RUN_DIR/reports/"* "$TMP/r7/reports/"
+report "$TMP/r7"
+check "$(grep -c '^- kline-boundaries: `partial` (not evaluated: restart: cpp-1' "$TMP/r7/summary.md")" 1 "summary.md shows partial with its reason"
+check "$(python3 -c 'import json,sys; s=json.load(open(sys.argv[1]))["stages"]; print(s["frame-starter"]["status"], s["kline-boundaries"]["status"])' "$TMP/r7/reports/regression-status.json")" \
+  "not-applicable partial" "regression-status.json records them as such"
+MAN=$(python3 - "$CI_DIR/scripts/release-manifest.py" "$TMP/r7/reports/regression-status.json" <<'PY'
+import importlib.util, json, sys
+spec = importlib.util.spec_from_file_location("rm", sys.argv[1])
+m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+stages = json.load(open(sys.argv[2]))["stages"]
+base = {"runId": "r7", "profile": "local", "status": "completed", "stageResults": stages}
+bare = m.lane_problems("E1", dict(base, omissions={}), "local")
+named = m.lane_problems("E1", dict(base, omissions={"frame-starter": "E1 limit", "kline-boundaries": "E1 limit"}), "local")
+hit = lambda ps, n: any(f"stage {n} is" in p for p in ps)
+print(hit(bare, "frame-starter"), hit(bare, "kline-boundaries"), hit(named, "frame-starter"), hit(named, "kline-boundaries"))
+PY
+)
+check "$MAN" "True True False False" "release-manifest refuses an unnamed not-applicable or partial stage, and accepts it named as an omission"
 
 echo "the 2026-10-01 run"
 make_run "$TMP/r1"
@@ -104,7 +152,8 @@ echo '{"status":"passed","failures":[],"lane":"local"}' > "$TMP/r5/reports/arbit
 echo '{"status":"skipped","reason":"not requested; pass --arbiter-sweep"}' > "$TMP/r5/reports/arbiter-sweep-skipped.json"
 report "$TMP/r5"
 check "$(grep -c '^- Arbiter conformance: `passed`$' "$TMP/r5/summary.md")" 1 "Arbiter conformance reads arbiter.json, not not-run"
-check "$(grep -c '^- arbiter-sweep: `skipped`$' "$TMP/r5/summary.md")" 1 "a stage that wrote <name>-skipped.json reads skipped, not passed"
+check "$(grep -c '^- arbiter-sweep: `skipped` (not requested; pass --arbiter-sweep)$' "$TMP/r5/summary.md")" 1 \
+  "a stage that wrote <name>-skipped.json reads skipped, not passed, with its reason"
 check "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["stages"]["arbiter-sweep"]["reason"])' "$TMP/r5/reports/regression-status.json")" \
   "not requested; pass --arbiter-sweep" "and keeps the skip reason"
 check "$(signature "$TMP/r5/summary.md")" "unspecified" "a skip is not a failure to file"

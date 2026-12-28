@@ -62,6 +62,10 @@ def load_stage_results(path: Path) -> dict[str, dict[str, Any]]:
             continue
         exit_code = int(parts[2]) if len(parts) > 2 and parts[2].lstrip("-").isdigit() else None
         stages[parts[0]] = {"status": parts[1], "exit": exit_code}
+        # The fourth column (#1214): why a stage was skipped, not applicable,
+        # not evaluable or partial. Older runs have three.
+        if len(parts) > 3 and parts[3]:
+            stages[parts[0]]["reason"] = parts[3]
     return stages
 
 
@@ -520,8 +524,12 @@ def summary_markdown(run_dir: Path, status: dict[str, Any], comparison: dict[str
         lines.extend(follower_result_lines(followers, key))
     # Same "- <label>: `<status>`" shape, inside ## Results, so the issue filer
     # keys a failure here on the stage's own name rather than "unspecified".
-    for name, stage_status in unsectioned_stages(status.get("stages") or {}):
-        lines.append(f"- {name}: `{stage_status}`")
+    all_stages = status.get("stages") or {}
+    for name, stage_status in unsectioned_stages(all_stages):
+        # Why a stage did not fully run (#1214); the issue filer reads only
+        # `failed` lines, which keep their exact shape.
+        reason = all_stages.get(name, {}).get("reason", "") if stage_status not in ("passed", "failed") else ""
+        lines.append(f"- {name}: `{stage_status}`" + (f" ({reason})" if reason else ""))
         lines.extend(follower_result_lines(followers, name))
     # The gate (#842): one top-level line per follower, in the shape the issue
     # filer reads, so a blocking follower is filed under its own name.
