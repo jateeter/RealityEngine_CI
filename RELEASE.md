@@ -133,7 +133,7 @@ release; the release notes name each explained one.
 | Command | `bash scripts/regression-test.sh --execute --profile local` | `bash scripts/regression-test.sh --execute --profile local-containerized --images release/candidates/<tag>.images.json` |
 | Free ports | `RE_FREE_PORTS=true` when a template port is held (macOS AirPlay holds 5000) | the installer's port check |
 | Success | the run's `summary.md` reads `Status: completed`: no stage failed | same |
-| Engines | `cpp:1,lsp:1,scala:1` by default; any `--engines=` spec | same spec |
+| Engines | the five voters, `cpp:1,lsp:1,scala:1,rust:1,go:1` (`scripts/lib/voting_set.sh`), by default; any `--engines=` spec | same spec |
 | Record | `.regression-tests/runs/<run-id>/`, including `release-manifest.json` | same, plus the image digests it ran |
 
 Only the local lanes run Ollama, OpenClaw and the PIM mirror, so only a local
@@ -161,7 +161,7 @@ precondition (MVP gate G1). It does not certify a release.
 | Mode | `REGRESSION_SCHEDULE_RUN_MODE = full` |
 | Enabled by | `REGRESSION_SCHEDULE_ENABLED = true` |
 | Profile | `hosted` |
-| Engines | `cpp:1,lsp:1,scala:1` |
+| Engines | `cpp:1,lsp:1,scala:1,rust:1,go:1` (the workflow's default `engine_spec`) |
 
 Manual dispatch:
 
@@ -420,10 +420,10 @@ By hand, with the host tools already installed, from the GitHub release's
 assets (`INSTALL.md` §Install also checks their hashes):
 
 ```bash
-curl -fsSL -O https://github.com/jateeter/RealityEngine_CI/releases/download/release-v0.0.1/realityengine
-curl -fsSL -O https://github.com/jateeter/RealityEngine_CI/releases/download/release-v0.0.1/release-v0.0.1.images.json
+curl -fsSL -O https://github.com/jateeter/RealityEngine_CI/releases/download/release-v0.0.3/realityengine
+curl -fsSL -O https://github.com/jateeter/RealityEngine_CI/releases/download/release-v0.0.3/release-v0.0.3.images.json
 chmod +x realityengine
-./realityengine install --version release-v0.0.1 --images release-v0.0.1.images.json --engines cpp:1,lsp:1,scala:1
+./realityengine install --version release-v0.0.3 --images release-v0.0.3.images.json --engines cpp:1,lsp:1,scala:1,rust:1,go:1
 ```
 
 `INSTALL.md` covers the prerequisites, first run, URLs, troubleshooting,
@@ -434,10 +434,10 @@ digests with `realityengine status`.
 
 ```bash
 # Confirm a workspace matches
-scripts/release-manifest.py verify --manifest releases/release-v0.0.1.json
+scripts/release-manifest.py verify --manifest releases/release-v0.0.3.json
 
 # Then bring it up
-./startUniverse.sh --engines=cpp:1,lsp:1,scala:1 \
+./startUniverse.sh --free-ports --engines=cpp:1,lsp:1,scala:1,rust:1,go:1 \
   --machine-load=runtime --pe-source-bootstrap=auto --warn-only
 ```
 
