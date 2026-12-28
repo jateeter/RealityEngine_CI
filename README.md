@@ -44,6 +44,12 @@ The corpus at `release-v0.0.1` (`RealityEngine_Machines` `7d9bf07`,
 - `1427` machine-level interconnections
 - `95` cross-domain interconnections
 
+## Hosted verification
+
+PRs run static, security, corpus, unit and dry-run checks automatically.
+The shared-core E2E/parity lane runs on demand through **Actions → E2E Tests →
+Run workflow**. [Commands, scope and evidence rules](docs/HOSTED_CI_POLICY.md).
+
 ## Running from source
 
 The current development and documentation focus covers 15 repositories: the

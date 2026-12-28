@@ -41,6 +41,10 @@ python3 scripts/sandbox.py export --registry "$(cat .universe-registry-url)" --f
 
 ## Runtime Contract
 
+- Hosted shared-core E2E/parity runs only on explicit `workflow_dispatch` (owner,
+  2026-12-28). Automatic PR/push runs retain static/unit/corpus/security checks
+  and report runtime parity as not requested. See [hosted CI policy](docs/HOSTED_CI_POLICY.md).
+
 - Installer follow-up (owner, 2026-12-28): exact cached image reuse, minimum-based
   default host updates, explicit current-version updates, and sticky opt-in
   OpenClaw deployment. See [installer policy](docs/INSTALLER_REUSE_POLICY.md).

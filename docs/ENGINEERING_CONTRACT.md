@@ -224,6 +224,19 @@ loosen any regression gate.
 
 ---
 
+## Hosted runtime E2E/parity runs on demand
+
+Owner decision, 2026-12-28: the hosted shared-core E2E/parity job runs only when
+`e2e-tests.yml` is explicitly dispatched. Automatic PR/push workflows keep their
+static, unit, corpus, security and dry-run checks; the summary must state that
+runtime parity was not requested rather than imply a pass. Only that planned
+omission is allowed: actual failures/cancellations and unexecuted requested
+parity remain blocking. This changes scheduling, not the canonical voting set,
+parity criteria, local verification or release/corpus admission evidence.
+[Hosted CI policy and dispatch commands](HOSTED_CI_POLICY.md).
+
+---
+
 ## MUST: this repository is the authority — peripheral CI stays minimal
 
 **`RealityEngine_CI` is where verification lives and where guidance is
