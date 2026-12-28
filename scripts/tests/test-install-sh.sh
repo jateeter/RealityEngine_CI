@@ -43,6 +43,22 @@ check "$(at_commit "$(const IMAGES_COMMIT)" "release/candidates/$TAG.images.json
 check "$(at_commit "$(const INSTALLER_COMMIT)" release/realityengine | sha_of)" "$(const INSTALLER_SHA256)" \
   "INSTALLER_SHA256 is release/realityengine at INSTALLER_COMMIT"
 
+# INSTALL.md's manual "Install" block installs the same release (#1202): it
+# stayed on release-v0.0.2 after install.sh moved to release-v0.0.3.
+echo "INSTALL.md"
+M="$CI_DIR/INSTALL.md"
+inmd() { if grep -qF -- "$1" "$M"; then echo yes; else echo no; fi; }
+check "$(inmd "releases/download/$TAG/realityengine")" yes "the Install block downloads $TAG's installer"
+check "$(inmd "releases/download/$TAG/$TAG.images.json")" yes "the Install block downloads $TAG's images file"
+check "$(inmd "$(const INSTALLER_SHA256)  realityengine")" yes "the Install block checks INSTALLER_SHA256"
+check "$(inmd "$(const IMAGES_SHA256)  $TAG.images.json")" yes "the Install block checks IMAGES_SHA256"
+check "$(inmd "install --version $TAG --images $TAG.images.json")" yes "the Install block installs $TAG"
+check "$(inmd "## Known limitations of $TAG")" yes "the known limitations are $TAG's"
+# The commands only: the prose may compare with an earlier release.
+check "$(awk '/^## Install$/ {s=1; next} s && /^```/ {if (c) exit; c=1; next} c' "$M" \
+  | grep -o 'release-v[0-9.]*[0-9]' | sort -u | grep -vxF "$TAG" | tr '\n' ' ')" "" \
+  "the Install commands name no other release"
+
 echo ""
 echo "install-sh: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]
