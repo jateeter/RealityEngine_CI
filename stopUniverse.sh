@@ -12,8 +12,10 @@
 #                     [--engines-only]    stop all native instances; leave Docker up
 #                     [--keep-docker]     leave the Docker stacks running
 #                     [--keep-ollama]     leave the host Ollama running
-#                     [--keep-klines]     leave the instances' K-line stores
-#                     [--keep-isre]       leave the instances' ISRE composition stores
+#                     [--purge-klines]    remove the instances' K-line and ISRE stores
+#                     [--purge-isre]      remove the instances' ISRE composition stores
+#                     [--keep-klines]     the default; accepted for older callers
+#                     [--keep-isre]       the default; accepted for older callers
 #                     [--stop-orphans]    also stop unregistered engines holding native UUID locks (#636)
 #                     [--help]
 #
@@ -71,16 +73,19 @@ ENGINES_ONLY=false
 STOP_DOCKER=true    # --keep-docker leaves the Docker stacks running
 STOP_OLLAMA=true    # --keep-ollama leaves the host Ollama running
 STOP_ORPHANS=false  # --stop-orphans stops unregistered lock-holding engines (#636)
-# Until release-v0.0.3 a stop removes the instances' K-line stores (owner,
-# 2026-12-02): a store kept across universes grew to ~900 MB per voter and its
-# load at boot outran the engines' health waits. --keep-klines (or
-# RE_KEEP_KLINES=1) keeps them. The archive ($RE_KLINE_ARCHIVE_DIR) is never
-# touched; export to it first to keep history.
-PURGE_KLINES=true
-case "${RE_KEEP_KLINES:-}" in 1|true|yes) PURGE_KLINES=false ;; esac
-PURGE_ISRE=true
-case "${RE_KEEP_ISRE:-}" in 1|true|yes) PURGE_ISRE=false ;; esac
-case "${RE_KEEP_KLINES:-}" in 1|true|yes) PURGE_ISRE=false ;; esac
+# A stop keeps the instances' K-line and ISRE stores (owner, 2026-12-29,
+# RealityEngine_CI#1215): the "removed on stop until release-v0.0.3" window
+# (owner, 2026-12-02) closed with that release, and engines read the store on
+# demand after the corpus loads, never at boot, so a large store no longer
+# delays health. --purge-klines (or RE_PURGE_KLINES=1) removes the K-line and
+# ISRE stores, --purge-isre (RE_PURGE_ISRE=1) the ISRE stores only; a store
+# whose instance is still running is always kept. The archive
+# ($RE_KLINE_ARCHIVE_DIR) is never touched; export to it first to keep history.
+PURGE_KLINES=false
+case "${RE_PURGE_KLINES:-}" in 1|true|yes) PURGE_KLINES=true ;; esac
+PURGE_ISRE=false
+case "${RE_PURGE_ISRE:-}" in 1|true|yes) PURGE_ISRE=true ;; esac
+case "${RE_PURGE_KLINES:-}" in 1|true|yes) PURGE_ISRE=true ;; esac
 
 for arg in "$@"; do
   case "$arg" in
@@ -92,6 +97,8 @@ for arg in "$@"; do
     --stop-docker)   STOP_DOCKER=true ;;
     --keep-docker)   STOP_DOCKER=false ;;
     --keep-ollama)   STOP_OLLAMA=false ;;
+    --purge-klines)  PURGE_KLINES=true; PURGE_ISRE=true ;;
+    --purge-isre)    PURGE_ISRE=true ;;
     --keep-klines)   PURGE_KLINES=false; PURGE_ISRE=false ;;
     --keep-isre)     PURGE_ISRE=false ;;
     --stop-orphans)  STOP_ORPHANS=true ;;
@@ -99,8 +106,8 @@ for arg in "$@"; do
       cat <<'USAGE'
 Usage: ./stopUniverse.sh [--re-engine=ai|cpp|lsp] [--pe-engine=ai|cpp|lsp]
                          [--all] [--instance=<id>] [--engines-only]
-                         [--keep-docker] [--keep-ollama] [--keep-klines]
-                         [--keep-isre] [--stop-orphans]
+                         [--keep-docker] [--keep-ollama] [--purge-klines]
+                         [--purge-isre] [--stop-orphans]
 
 Without flags, stops everything the universe uses: the engines recorded in the
 instance registry and .universe-engine-selection, the CI, localAIStack and
@@ -111,13 +118,16 @@ release install (re-regression) and the host Ollama.
 --engines-only   Stop all native engine instances; leave everything else up
 --keep-docker    Leave the Docker stacks, the gateway and re-regression running
 --keep-ollama    Leave the host Ollama running (the app, brew service or serve)
---keep-klines    Keep the instances' K-line stores. Until release-v0.0.3 a stop
-                 removes them by default (owner, 2026-12-02); a store whose
-                 instance is still running elsewhere is always kept, and the
-                 K-line archive is never touched. Also RE_KEEP_KLINES=1.
---keep-isre      Keep the instances' ISRE composition stores. Removed by default
-                 on stop unless still held by a running/leased instance (also
-                 implied by --keep-klines / RE_KEEP_KLINES=1). Also RE_KEEP_ISRE=1.
+--purge-klines   Remove the instances' K-line stores, and their ISRE stores
+                 with them. A stop keeps both by default (owner, 2026-12-29,
+                 #1215); a store whose instance is still running elsewhere is
+                 always kept, and the K-line archive is never touched.
+                 Also RE_PURGE_KLINES=1.
+--purge-isre     Remove only the instances' ISRE composition stores.
+                 Also RE_PURGE_ISRE=1.
+--keep-klines, --keep-isre
+                 The default now; accepted for older callers. Either one also
+                 cancels an earlier --purge-klines / --purge-isre.
 --stop-docker    The default; accepted for older callers
 USAGE
       exit 0 ;;
@@ -765,12 +775,12 @@ if [ "${#REG_IDS[@]}" -gt 0 ]; then
 fi
 echo ""
 
-# ── K-line stores (owner, 2026-12-02: removed on stop until release-v0.0.3) ──
+# ── K-line stores (kept by default, owner 2026-12-29 #1215; --purge-klines) ──
 # After the engines are down, so no store is open. instance_uuids.py keeps any
 # store whose instance lock is held or whose UUID a starting universe leases.
 purge_kline_stores() {
   if [ "$PURGE_KLINES" != true ]; then
-    info "K-line stores: kept (--keep-klines)"
+    info "K-line stores: kept (the default; --purge-klines removes them)"
     return 0
   fi
   local out
@@ -782,15 +792,15 @@ purge_kline_stores() {
   removed=$(printf '%s\n' "$out" | grep -c '^removed ' || true)
   kept=$(printf '%s\n' "$out" | grep -c '^kept ' || true)
   if [ "$kept" -gt 0 ]; then
-    ok "K-line stores: removed $removed, kept $kept still in use (--keep-klines keeps them all)"
+    ok "K-line stores: removed $removed (--purge-klines), kept $kept still in use"
   else
-    ok "K-line stores: removed $removed (--keep-klines keeps them)"
+    ok "K-line stores: removed $removed (--purge-klines)"
   fi
 }
 
 purge_isre_stores() {
   if [ "$PURGE_ISRE" != true ]; then
-    info "ISRE stores: kept (--keep-isre)"
+    info "ISRE stores: kept (the default; --purge-isre removes them)"
     return 0
   fi
   local out
@@ -802,9 +812,9 @@ purge_isre_stores() {
   removed=$(printf '%s\n' "$out" | grep -c '^removed ' || true)
   kept=$(printf '%s\n' "$out" | grep -c '^kept ' || true)
   if [ "$kept" -gt 0 ]; then
-    ok "ISRE stores: removed $removed, kept $kept still in use (--keep-isre keeps them all)"
+    ok "ISRE stores: removed $removed (--purge-isre), kept $kept still in use"
   else
-    ok "ISRE stores: removed $removed (--keep-isre keeps them)"
+    ok "ISRE stores: removed $removed (--purge-isre)"
   fi
 }
 

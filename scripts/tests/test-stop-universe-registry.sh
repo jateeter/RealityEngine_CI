@@ -191,7 +191,7 @@ echo "no stamp: the header says the instance registry decides"
 set +e; out=$(run_stop); rc=$?; set -e
 check "$(grep -c 'no stamp in this checkout' <<<"$out")" 1 "the header says there is no stamp here"
 
-echo "K-line stores are removed on stop, except one in use (owner, 2026-12-02)"
+echo "K-line stores are kept on stop (owner, 2026-12-29, #1215); --purge-klines removes them, except one in use"
 KL="$STATE/klines"
 FREE_U=01a00000-0000-7000-8000-000000000001
 LOCKED_U=01a00000-0000-7000-8000-000000000002
@@ -214,22 +214,30 @@ python3 -c 'import json,sys,time; json.dump({"instances":{},"leases":{sys.argv[2
 printf '{"host":"127.0.0.1","instances":[],"services":{}}' > "$REG"
 set +e; out=$(run_stop_with --engines-only); rc=$?; set -e
 check "$rc" 0 "engines-only stop exits 0"
-check "$([ -d "$KL/$FREE_U" ] && echo kept || echo removed)" removed "an idle instance's store is removed"
+check "$([ -d "$KL/$FREE_U" ] && [ -d "$KL/$LOCKED_U" ] && [ -d "$KL/$LEASED_U" ] && echo kept || echo removed)" kept "a stop keeps every K-line store by default (#1215)"
+check "$(grep -c 'K-line stores: kept (the default; --purge-klines removes them)' <<<"$out")" 1 "the stop says it kept them"
+
+reset_klines
+printf '{"host":"127.0.0.1","instances":[],"services":{}}' > "$REG"
+set +e; out=$(run_stop_with --engines-only --purge-klines); rc=$?; set -e
+check "$rc" 0 "engines-only --purge-klines exits 0"
+check "$([ -d "$KL/$FREE_U" ] && echo kept || echo removed)" removed "--purge-klines removes an idle instance's store"
 check "$([ -d "$KL/$LOCKED_U" ] && echo kept || echo removed)" kept "a store whose instance lock is held is kept"
 check "$([ -d "$KL/$LEASED_U" ] && echo kept || echo removed)" kept "a store whose UUID a starting universe leases is kept"
 check "$([ -d "$KL/not-a-uuid" ] && [ -f "$KL/README" ] && echo kept || echo removed)" kept "anything not a UUID store is left alone"
-check "$(grep -c 'K-line stores: removed 1, kept 2 still in use' <<<"$out")" 1 "the stop says what it removed and kept"
+check "$(grep -c 'K-line stores: removed 1 (--purge-klines), kept 2 still in use' <<<"$out")" 1 "the stop says what it removed and kept"
 
 reset_klines
 printf '{"host":"127.0.0.1","instances":[],"services":{}}' > "$REG"
-set +e; out=$(run_stop_with --engines-only --keep-klines); set -e
-check "$([ -d "$KL/$FREE_U" ] && echo kept || echo removed)" kept "--keep-klines keeps every store"
+set +e; out=$(run_stop_with --engines-only --purge-klines --keep-klines); rc=$?; set -e
+check "$rc" 0 "--keep-klines is still accepted"
+check "$([ -d "$KL/$FREE_U" ] && echo kept || echo removed)" kept "--keep-klines after --purge-klines keeps every store"
 reset_klines
 printf '{"host":"127.0.0.1","instances":[],"services":{}}' > "$REG"
-set +e; out=$(RE_KEEP_KLINES=1 run_stop_with --engines-only); set -e
-check "$([ -d "$KL/$FREE_U" ] && echo kept || echo removed)" kept "RE_KEEP_KLINES=1 keeps every store"
+set +e; out=$(RE_PURGE_KLINES=1 run_stop_with --engines-only); set -e
+check "$([ -d "$KL/$FREE_U" ] && echo kept || echo removed)" removed "RE_PURGE_KLINES=1 removes an idle store"
 
-echo "ISRE composition stores are removed on stop, except one in use"
+echo "ISRE composition stores are kept on stop; --purge-isre removes them, except one in use"
 ISRE="$STATE/isre"
 reset_isre() {
   rm -rf "$ISRE"; mkdir -p "$ISRE/$FREE_U" "$ISRE/$LOCKED_U" "$ISRE/$LEASED_U" "$ISRE/not-a-uuid"
@@ -239,21 +247,31 @@ reset_isre() {
 reset_isre
 printf '{"host":"127.0.0.1","instances":[],"services":{}}' > "$REG"
 set +e; out=$(run_stop_with --engines-only); rc=$?; set -e
-check "$rc" 0 "engines-only stop exits 0 with ISRE cleanup"
-check "$([ -d "$ISRE/$FREE_U" ] && echo kept || echo removed)" removed "an idle instance's ISRE store is removed"
-check "$([ -d "$ISRE/$LOCKED_U" ] && echo kept || echo removed)" kept "an ISRE store whose instance lock is held is kept"
-check "$([ -d "$ISRE/$LEASED_U" ] && echo kept || echo removed)" kept "an ISRE store whose UUID a starting universe leases is kept"
-check "$([ -d "$ISRE/not-a-uuid" ] && [ -f "$ISRE/README" ] && echo kept || echo removed)" kept "anything not a UUID ISRE store is left alone"
-check "$(grep -c 'ISRE stores: removed 1, kept 2 still in use' <<<"$out")" 1 "the stop says what ISRE stores it removed and kept"
+check "$rc" 0 "engines-only stop exits 0"
+check "$([ -d "$ISRE/$FREE_U" ] && echo kept || echo removed)" kept "a stop keeps every ISRE store by default (#1215)"
 
 reset_isre
 printf '{"host":"127.0.0.1","instances":[],"services":{}}' > "$REG"
-set +e; out=$(run_stop_with --engines-only --keep-isre); set -e
-check "$([ -d "$ISRE/$FREE_U" ] && echo kept || echo removed)" kept "--keep-isre keeps every ISRE store"
+set +e; out=$(run_stop_with --engines-only --purge-isre); rc=$?; set -e
+check "$rc" 0 "engines-only --purge-isre exits 0"
+check "$([ -d "$ISRE/$FREE_U" ] && echo kept || echo removed)" removed "--purge-isre removes an idle instance's ISRE store"
+check "$([ -d "$ISRE/$LOCKED_U" ] && echo kept || echo removed)" kept "an ISRE store whose instance lock is held is kept"
+check "$([ -d "$ISRE/$LEASED_U" ] && echo kept || echo removed)" kept "an ISRE store whose UUID a starting universe leases is kept"
+check "$([ -d "$ISRE/not-a-uuid" ] && [ -f "$ISRE/README" ] && echo kept || echo removed)" kept "anything not a UUID ISRE store is left alone"
+check "$(grep -c 'ISRE stores: removed 1 (--purge-isre), kept 2 still in use' <<<"$out")" 1 "the stop says what ISRE stores it removed and kept"
+
 reset_isre
 printf '{"host":"127.0.0.1","instances":[],"services":{}}' > "$REG"
-set +e; out=$(RE_KEEP_ISRE=1 run_stop_with --engines-only); set -e
-check "$([ -d "$ISRE/$FREE_U" ] && echo kept || echo removed)" kept "RE_KEEP_ISRE=1 keeps every ISRE store"
+set +e; out=$(run_stop_with --engines-only --purge-klines); set -e
+check "$([ -d "$ISRE/$FREE_U" ] && echo kept || echo removed)" removed "--purge-klines removes the ISRE stores too"
+reset_isre
+printf '{"host":"127.0.0.1","instances":[],"services":{}}' > "$REG"
+set +e; out=$(run_stop_with --engines-only --purge-klines --keep-isre); set -e
+check "$([ -d "$ISRE/$FREE_U" ] && echo kept || echo removed)" kept "--purge-klines --keep-isre keeps the ISRE stores"
+reset_isre
+printf '{"host":"127.0.0.1","instances":[],"services":{}}' > "$REG"
+set +e; out=$(RE_PURGE_ISRE=1 run_stop_with --engines-only); set -e
+check "$([ -d "$ISRE/$FREE_U" ] && echo kept || echo removed)" removed "RE_PURGE_ISRE=1 removes an idle ISRE store"
 
 echo "launchd defaults and OpenClaw gateway teardown (#817)"
 check "$(grep -c '^OLLAMA_LAUNCHD_LABELS=.*sh\.brew\.ollama' "$CI_DIR/stopUniverse.sh")" 1 "default OLLAMA_LAUNCHD_LABELS includes sh.brew.ollama"

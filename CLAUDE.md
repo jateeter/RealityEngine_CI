@@ -124,11 +124,14 @@ python3 scripts/sandbox.py export --registry "$(cat .universe-registry-url)" --f
     `INSTANCE_KLINE_DIR` (RE, `<state>/klines`) and `INSTANCE_ISRE_DIR` (PE,
     `<state>/isre`), one directory per participant UUID; on the Docker lane
     `<state>/klines-docker` and `<state>/isre-docker`, in a release install the
-    `engine-klines` and `pe-isre` volumes. **Until release-v0.0.3,
-    `stopUniverse.sh` removes the native K-line stores by default** (owner,
-    2026-12-02), except one whose instance is still running; `--keep-klines`
-    keeps them. The ISRE stores, the Docker lane's and a release install's stay
-    until `realityengine uninstall --purge` or `uninstall.sh`. Engines read the
+    `engine-klines` and `pe-isre` volumes. **`stopUniverse.sh` keeps
+    the native K-line and ISRE stores** (owner, 2026-12-29, #1215; until
+    release-v0.0.3 it removed them, owner 2026-12-02). `--purge-klines` removes
+    both and `--purge-isre` the ISRE stores, except one whose instance is still
+    running; `--keep-klines` is still accepted. `regression-test.sh` purges
+    explicitly so each run starts empty. The Docker lane's and a release
+    install's stores stay until `realityengine uninstall --purge` or
+    `uninstall.sh`. Engines read the
     K-line store on demand, after the corpus loads, never at boot.
   - `registry_add` records `instance_uuid` and refuses a UUID another instance
     holds; `instance_uuids.py check-registry` checks a whole instance registry.
