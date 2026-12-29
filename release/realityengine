@@ -5,6 +5,7 @@
 #   realityengine up      [--engines SPEC]     re-configure for a spec and start
 #   realityengine down                         stop (data is kept)
 #   realityengine status                       what is installed and running
+#   realityengine urls                         the addresses of this install's services
 #   realityengine ports                        the host ports this install uses (or would)
 #   realityengine logs    [SERVICE]
 #   realityengine upgrade --to VERSION         move to another release, data kept
@@ -1335,6 +1336,7 @@ case "$CMD" in
   down)
     gateway_down; front_down; compose --profile '*' down --remove-orphans; ok "Stopped. Data is kept; '$PROG up' starts it again." ;;
   status) status ;;
+  urls) [ -f "$DIR/.env" ] || die "Nothing is installed in $DIR."; urls ;;
   sandbox) sandbox_cmd ;;
   logs)
     # shellcheck disable=SC2086  # the service names, split on purpose
