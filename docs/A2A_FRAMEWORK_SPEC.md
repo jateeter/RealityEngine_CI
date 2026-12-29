@@ -564,8 +564,14 @@ other.
 1. **Order.** `steps/sessionStart`, `steps/agentTrigger`,
    `steps/userMessage`, `steps/turnStart`, `steps/toolCallRequest`, each
    decided by § 7.1 against the dispatch's payload.
-   - **The payload** is `request`, `target` (`agentId`, `url`), `prompt`
-     (`text`, the envelope's prompt) and `extension` (§ 6, as it will be sent).
+   - **The payload** has five members:
+     - `request`;
+     - `caller`: the dispatch request's `caller` when it names one, else
+       `{"service": "perception-engine"}`;
+     - `target` (`agentId`, `url`);
+     - `prompt` (`text`: the envelope's prompt, `"Execute RealityEngine step"`
+       when it has none);
+     - `extension` (§ 6, as it will be sent).
    - **`request.requestId`** is `<messageId>:<hook>` for each hook, for
      example `re:<uuid>:<dispatchId>:1:steps/turnStart`, so replay protection
      (`[V-G5]`) sees five distinct requests.

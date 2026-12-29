@@ -153,6 +153,9 @@
           "nonce": "",
           "timestampMs": 1798483200000
         },
+        "caller": {
+          "service": "perception-engine"
+        },
         "target": {
           "agentId": "agent-1",
           "url": "https://agent.localhost/a2a"
@@ -190,6 +193,9 @@
           "sessionId": "dispatch-0001",
           "nonce": "",
           "timestampMs": 1798483200000
+        },
+        "caller": {
+          "service": "perception-engine"
         },
         "target": {
           "agentId": "agent-1",
@@ -229,6 +235,9 @@
           "nonce": "",
           "timestampMs": 1798483200000
         },
+        "caller": {
+          "service": "perception-engine"
+        },
         "target": {
           "agentId": "agent-1",
           "url": "https://agent.localhost/a2a"
@@ -267,6 +276,9 @@
           "sessionId": "dispatch-0001",
           "nonce": "",
           "timestampMs": 1798483200000
+        },
+        "caller": {
+          "service": "perception-engine"
         },
         "target": {
           "agentId": "agent-1",
@@ -308,6 +320,9 @@
           "nonce": "",
           "timestampMs": 1798483200000
         },
+        "caller": {
+          "service": "perception-engine"
+        },
         "target": {
           "agentId": "agent-1",
           "url": "https://agent.localhost/a2a"
@@ -348,6 +363,9 @@
           "sessionId": "dispatch-0001",
           "nonce": "",
           "timestampMs": 1798483200000
+        },
+        "caller": {
+          "service": "perception-engine"
         },
         "target": {
           "agentId": "agent-1",
@@ -391,6 +409,9 @@
           "nonce": "",
           "timestampMs": 1798483200000
         },
+        "caller": {
+          "service": "perception-engine"
+        },
         "target": {
           "agentId": "agent-1",
           "url": "https://agent.localhost/a2a"
@@ -428,6 +449,9 @@
           "sessionId": "dispatch-0001",
           "nonce": "",
           "timestampMs": 1798483200000
+        },
+        "caller": {
+          "service": "perception-engine"
         },
         "target": {
           "agentId": "agent-1",
@@ -468,6 +492,9 @@
           "sessionId": "dispatch-0001",
           "nonce": "",
           "timestampMs": 1798483200000
+        },
+        "caller": {
+          "service": "perception-engine"
         },
         "target": {
           "agentId": "agent-1",
