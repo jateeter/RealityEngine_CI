@@ -9,6 +9,10 @@
 #   3  Enable MQTT bridge via POST /api/mqtt/enable
 #   4  Poll GET /api/mqtt/status until connected (--timeout-connect seconds)
 #   5  Poll GET /api/sources until Yuma sensor IDs appear (--timeout-sources s)
+#   5b Poll GET /api/mqtt/status until the bridge has mapped a message
+#      (--timeout-ingress s): sources are declared at enable (#1199), so their
+#      presence says nothing about ingress, and the snapshot must not be read
+#      before the broker's cadence has had a chance to deliver
 #   6  Report pass/fail with per-sensor detail
 #
 # Usage:
@@ -24,6 +28,8 @@
 #   --password PASS       MQTT password (optional)
 #   --timeout-connect N   Seconds to wait for broker connection (default: 30)
 #   --timeout-sources N   Seconds to wait for Yuma sources to appear (default: 60)
+#   --timeout-ingress N   Seconds to wait for the first mapped message (default: 120;
+#                         Yuma devices published about once per 35 s on 2026-12-29)
 #   --report-json PATH    Write a machine-readable report
 #   --skip-enable         Skip POST /api/mqtt/enable (bridge already configured)
 #   --verbose             Print each HTTP response body
@@ -41,6 +47,7 @@ MQTT_USERNAME="${MQTT_USERNAME:-}"
 MQTT_PASSWORD="${MQTT_PASSWORD:-}"
 TIMEOUT_CONNECT=30
 TIMEOUT_SOURCES=60
+TIMEOUT_INGRESS=120
 REPORT_JSON=""
 SKIP_ENABLE=false
 VERBOSE=false
@@ -61,6 +68,8 @@ while [[ $# -gt 0 ]]; do
     --timeout-connect)    TIMEOUT_CONNECT="$2";        shift 2 ;;
     --timeout-sources=*)  TIMEOUT_SOURCES="${1#*=}";   shift ;;
     --timeout-sources)    TIMEOUT_SOURCES="$2";        shift 2 ;;
+    --timeout-ingress=*)  TIMEOUT_INGRESS="${1#*=}";   shift ;;
+    --timeout-ingress)    TIMEOUT_INGRESS="$2";        shift 2 ;;
     --report-json=*)      REPORT_JSON="${1#*=}";       shift ;;
     --report-json)        REPORT_JSON="$2";            shift 2 ;;
     --skip-enable)        SKIP_ENABLE=true;            shift ;;
@@ -401,6 +410,45 @@ else
   fi
 fi
 rm -f "$_SOURCES_TMP"
+
+# ── 5b · First mapped message ────────────────────────────────────────────────
+# Since declare-at-enable (#1199) every mapped source exists the moment the bridge
+# is enabled, so step 5 returns at once. Reading the snapshot then measured how
+# fast this script ran, not what the bridge received: on 2026-12-29
+# (v004-live-20261229e) cpp-1 caught 9 messages and the four others none, and
+# mqtt-parity's silent-voter rule failed on a window of a few seconds. Wait for
+# ingress, bounded; reaching the bound is a warning here, and whether a silent
+# voter is a disagreement stays verify-mqtt-parity.py's decision.
+hdr "5b · First mapped message  (timeout: ${TIMEOUT_INGRESS}s)"
+mapped_now() {
+  _curl "$PE_URL/api/mqtt/status" 2>/dev/null | python3 -c "
+import json, sys
+try:
+    d = json.load(sys.stdin)
+except Exception:
+    print(0); sys.exit()
+b = d.get('bridge', d.get('stats', d))
+v = b.get('messagesMapped', 0) if isinstance(b, dict) else 0
+print(v if isinstance(v, int) else 0)
+" 2>/dev/null || echo 0
+}
+INGRESS_MAPPED=0
+n=0
+if [ "$CONNECTED" = true ]; then
+  while [ "$n" -lt "$TIMEOUT_INGRESS" ]; do
+    INGRESS_MAPPED=$(mapped_now)
+    [ "$INGRESS_MAPPED" -gt 0 ] && break
+    echo -n "."; sleep 3; n=$((n+3))
+  done
+  echo ""
+  if [ "$INGRESS_MAPPED" -gt 0 ]; then
+    ok "First mapped message after ~${n}s (messagesMapped=$INGRESS_MAPPED)"
+  else
+    warn "No message mapped within ${TIMEOUT_INGRESS}s; the broker may be quiet (mqtt-parity judges a silent voter)"
+  fi
+else
+  warn "Broker not connected; skipping the ingress wait"
+fi
 
 # ── 6 · Final status snapshot ────────────────────────────────────────────────
 hdr "6 · Final MQTT status snapshot"
