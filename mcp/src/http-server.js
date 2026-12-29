@@ -7,30 +7,26 @@
 //   RE_MCP_HTTP_HOST (default 127.0.0.1)
 //   RE_MCP_HTTP_PORT (default 7331)
 //
+// Deferred ACS `ask` responses (AAUTH-18, RealityEngine_CI#1121):
+//   POST /mcp -> 202 Accepted with AAuth-Requirement, Location, Retry-After
+//   GET  /mcp/deferred/:askId -> 202 pending | 200 approved/consumed | 403 denied | 410 expired
+//
 // A plain GET /healthz is provided for liveness checks.
 
 import { randomUUID } from 'node:crypto';
+import { realpathSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { createServer as createMcpServer } from './server.js';
 import { settings } from './config.js';
 import { createListener, insecureTlsAllowed } from './lane-tls.js';
 import { createAdmissionProxy } from './admission-proxy.js';
-
-// Off the lane only: with RE_TLS_CERT set verification is never turned off.
-if (insecureTlsAllowed()) {
-  process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
-}
-
-// Active transports keyed by session id.
-const transports = new Map();
-let admissionProxy;
-try {
-  admissionProxy = createAdmissionProxy();
-} catch (err) {
-  process.stderr.write(`[realityengine-mcp:http] startup refused (fail-closed): ${err.message}\n`);
-  process.exit(1);
-}
+import {
+  ASK_ID_RE,
+  createDeferredAskStore,
+  createLifecycleAskStatusResolver,
+} from './aauth-deferred.js';
 
 async function readBody(req) {
   const chunks = [];
@@ -44,99 +40,298 @@ async function readBody(req) {
   }
 }
 
-function sendJson(res, status, obj) {
+function sendJson(res, status, obj, extraHeaders = {}) {
   const body = JSON.stringify(obj);
-  res.writeHead(status, { 'content-type': 'application/json' });
+  res.writeHead(status, { 'content-type': 'application/json', ...extraHeaders });
   res.end(body);
 }
 
-const { server: httpServer, scheme, note } = createListener(async (req, res) => {
-  const url = new URL(req.url, 'http://mcp.invalid');
-
-  if (url.pathname === '/healthz') {
-    return sendJson(res, 200, { status: 'ok', server: settings.serverName, version: settings.serverVersion });
-  }
-
-  if (url.pathname === '/audit') {
-    return sendJson(res, 200, admissionProxy.auditBundle());
-  }
-
-  if (url.pathname !== '/mcp') {
-    return sendJson(res, 404, { error: 'not found', hint: 'MCP endpoint is /mcp' });
-  }
-
-  const sessionId = req.headers['mcp-session-id'];
-  let transport = sessionId ? transports.get(sessionId) : undefined;
-
+function requestCaller(req) {
+  const headers = req?.headers ?? {};
+  const pick = (name) => {
+    const val = headers[name];
+    if (Array.isArray(val)) return String(val[0] ?? '').trim();
+    return typeof val === 'string' ? val.trim() : '';
+  };
+  const direct = pick('x-acs-agent-id') || pick('x-acs-caller');
+  if (direct) return direct;
   try {
-    if (req.method === 'POST') {
-      const body = await readBody(req);
-      const decision = await admissionProxy.evaluate(req, body);
-      if (!decision.allowed) {
-        return sendJson(res, 200, {
-          jsonrpc: '2.0',
-          id: body && typeof body === 'object' ? (body.id ?? null) : null,
-          error: {
-            code: decision.code,
-            message: decision.reason,
-            data: {
-              disposition: 'deny',
-              reason_code: decision.reasonCode,
-              chain_hash: decision.chainHash,
-              request_hash: decision.requestHash,
-              // An ACS ask (RealityEngine_CI#1187): retry the same call with
-              // this id in x-acs-ask-id once a reviewer has approved it.
-              ...(decision.guardianDisposition ? { guardian_disposition: decision.guardianDisposition } : {}),
-              ...(decision.askId ? { ask_id: decision.askId } : {}),
-            },
-          },
-        });
-      }
-      const isInit =
-        body && typeof body === 'object' && !Array.isArray(body) && body.method === 'initialize';
-
-      if (!transport && isInit) {
-        // New session: spin up a fresh server + transport pair.
-        transport = new StreamableHTTPServerTransport({
-          sessionIdGenerator: () => randomUUID(),
-          onsessioninitialized: (id) => transports.set(id, transport),
-        });
-        transport.onclose = () => {
-          if (transport.sessionId) transports.delete(transport.sessionId);
-        };
-        const mcp = createMcpServer();
-        await mcp.connect(transport);
-      } else if (!transport) {
-        return sendJson(res, 400, {
-          jsonrpc: '2.0',
-          error: { code: -32000, message: 'No valid session. Send an initialize request first.' },
-          id: null,
-        });
-      }
-      return transport.handleRequest(req, res, body);
-    }
-
-    if (req.method === 'GET' || req.method === 'DELETE') {
-      if (!transport) {
-        return sendJson(res, 400, { error: 'Unknown or missing mcp-session-id' });
-      }
-      return transport.handleRequest(req, res);
-    }
-
-    res.writeHead(405, { allow: 'GET, POST, DELETE' });
-    res.end();
-  } catch (err) {
-    process.stderr.write(`[realityengine-mcp:http] error: ${err.stack || err.message}\n`);
-    if (!res.headersSent) sendJson(res, 500, { error: err.message });
+    const cert = req?.socket?.getPeerCertificate?.(false);
+    const cn = cert?.subject?.CN;
+    return typeof cn === 'string' ? cn.trim() : '';
+  } catch {
+    return '';
   }
-});
+}
 
-httpServer.listen(settings.httpPort, settings.httpHost, () => {
-  // The port actually bound: the configured one, or the OS's pick when it is 0.
-  // A caller that wants a free port passes 0 and reads it here, rather than
-  // probing a port, closing it, and racing every other process for it.
-  process.stderr.write(
-    `[realityengine-mcp:http] listening on ${scheme}://${settings.httpHost}:${httpServer.address().port}/mcp ` +
-      `(health: /healthz)${note}\n`
-  );
-});
+function firstHeader(req, name) {
+  const val = req?.headers?.[name];
+  if (Array.isArray(val)) return String(val[0] ?? '').trim();
+  return typeof val === 'string' ? val.trim() : '';
+}
+
+export function createMcpHttpHandler({
+  admissionProxy,
+  deferredStore = createDeferredAskStore(),
+  askStatusResolver = createLifecycleAskStatusResolver(),
+  transports = new Map(),
+  onAdmittedPost = null,
+} = {}) {
+  if (!admissionProxy) {
+    throw new Error('createMcpHttpHandler requires an admissionProxy');
+  }
+
+  return async function handleMcpHttpRequest(req, res) {
+    const url = new URL(req.url, 'https://mcp.invalid');
+
+    if (url.pathname === '/healthz') {
+      return sendJson(res, 200, { status: 'ok', server: settings.serverName, version: settings.serverVersion });
+    }
+
+    if (url.pathname === '/audit') {
+      return sendJson(res, 200, admissionProxy.auditBundle());
+    }
+
+    // AAUTH-18: Deferred ACS ask polling endpoint (`GET /mcp/deferred/:askId`).
+    if (url.pathname.startsWith('/mcp/deferred/')) {
+      if (req.method !== 'GET') {
+        res.writeHead(405, { allow: 'GET' });
+        return res.end();
+      }
+      let askId;
+      try {
+        askId = decodeURIComponent(url.pathname.slice('/mcp/deferred/'.length));
+      } catch {
+        return sendJson(res, 400, { error: 'malformed ask id' });
+      }
+      if (!ASK_ID_RE.test(askId)) {
+        return sendJson(res, 400, { error: 'invalid ask id' });
+      }
+      let entry = deferredStore.get(askId);
+      if (!entry) {
+        return sendJson(res, 404, { error: 'deferred ask not found', ask_id: askId });
+      }
+      const caller = requestCaller(req);
+      if (entry.caller && caller !== entry.caller) {
+        return sendJson(res, 403, { error: 'caller does not own deferred ask', ask_id: askId });
+      }
+      if (entry.status === 'pending' && typeof askStatusResolver === 'function') {
+        try {
+          const live = await askStatusResolver(askId, entry);
+          if (live && live.status && live.status !== 'pending') {
+            entry = deferredStore.updateStatus(askId, live) || entry;
+          }
+        } catch (err) {
+          return sendJson(res, 503, { error: `ask status unavailable: ${err.message}`, ask_id: askId });
+        }
+      }
+      if (entry.status === 'pending') {
+        return sendJson(
+          res,
+          202,
+          {
+            ask_id: entry.askId,
+            status: 'pending',
+            request_hash: entry.requestHash,
+            retry_after: entry.retryAfterSeconds,
+          },
+          deferredStore.buildDeferredHeaders(entry),
+        );
+      }
+      if (entry.status === 'approved') {
+        return sendJson(res, 200, {
+          ask_id: entry.askId,
+          status: 'approved',
+          decision: 'approve',
+          request_hash: entry.requestHash,
+          ...(entry.receiptId ? { receipt_id: entry.receiptId } : {}),
+          retry_header: 'x-acs-ask-id',
+          retry_value: entry.askId,
+        });
+      }
+      if (entry.status === 'consumed') {
+        return sendJson(res, 200, {
+          ask_id: entry.askId,
+          status: 'consumed',
+          request_hash: entry.requestHash,
+        });
+      }
+      if (entry.status === 'expired') {
+        return sendJson(res, 410, {
+          ask_id: entry.askId,
+          status: 'expired',
+          request_hash: entry.requestHash,
+          reason: entry.reason || 'deferred ask expired',
+        });
+      }
+      return sendJson(res, 403, {
+        ask_id: entry.askId,
+        status: 'denied',
+        decision: 'deny',
+        request_hash: entry.requestHash,
+        reason: entry.reason || 'ask denied by reviewer',
+      });
+    }
+
+    if (url.pathname !== '/mcp') {
+      return sendJson(res, 404, { error: 'not found', hint: 'MCP endpoint is /mcp' });
+    }
+
+    const sessionId = req.headers['mcp-session-id'];
+    let transport = sessionId ? transports.get(sessionId) : undefined;
+
+    try {
+      if (req.method === 'POST') {
+        const body = await readBody(req);
+        const decision = await admissionProxy.evaluate(req, body);
+        if (!decision.allowed) {
+          // AAUTH-18 (AAUTH_PROFILE §6.1): an ACS `ask` maps to HTTP 202
+          // Accepted with canonical AAuth-Requirement, Location, and Retry-After.
+          if (decision.guardianDisposition === 'ask' && decision.askId) {
+            const entry = deferredStore.recordAsk({
+              askId: decision.askId,
+              requestHash: decision.requestHash,
+              chainHash: decision.chainHash,
+              caller: requestCaller(req),
+              sessionId: firstHeader(req, 'mcp-session-id') || firstHeader(req, 'x-acs-session-id'),
+              frameId: firstHeader(req, 'x-acs-frame-id'),
+              method: body && typeof body === 'object' ? String(body.method || '') : '',
+              target: decision.audit?.target || '',
+              reasonCode: decision.reasonCode,
+              reason: decision.reason,
+            });
+            const deferredHeaders = deferredStore.buildDeferredHeaders(entry);
+            return sendJson(
+              res,
+              202,
+              {
+                jsonrpc: '2.0',
+                id: body && typeof body === 'object' ? (body.id ?? null) : null,
+                deferred: {
+                  ask_id: entry.askId,
+                  status: 'pending',
+                  location: deferredHeaders.location,
+                  retry_after: entry.retryAfterSeconds,
+                  request_hash: entry.requestHash,
+                  chain_hash: entry.chainHash,
+                },
+                error: {
+                  code: decision.code,
+                  message: decision.reason,
+                  data: {
+                    disposition: 'ask',
+                    guardian_disposition: 'ask',
+                    reason_code: decision.reasonCode,
+                    ask_id: entry.askId,
+                    deferred_location: deferredHeaders.location,
+                    chain_hash: decision.chainHash,
+                    request_hash: decision.requestHash,
+                  },
+                },
+              },
+              deferredHeaders,
+            );
+          }
+          return sendJson(res, 200, {
+            jsonrpc: '2.0',
+            id: body && typeof body === 'object' ? (body.id ?? null) : null,
+            error: {
+              code: decision.code,
+              message: decision.reason,
+              data: {
+                disposition: 'deny',
+                reason_code: decision.reasonCode,
+                chain_hash: decision.chainHash,
+                request_hash: decision.requestHash,
+                ...(decision.guardianDisposition ? { guardian_disposition: decision.guardianDisposition } : {}),
+                ...(decision.askId ? { ask_id: decision.askId } : {}),
+              },
+            },
+          });
+        }
+
+        const retryAskId = firstHeader(req, 'x-acs-ask-id');
+        if (retryAskId) {
+          deferredStore.markConsumed(retryAskId);
+        }
+
+        if (typeof onAdmittedPost === 'function') {
+          return await onAdmittedPost(req, res, body, decision);
+        }
+
+        const isInit =
+          body && typeof body === 'object' && !Array.isArray(body) && body.method === 'initialize';
+
+        if (!transport && isInit) {
+          // New session: spin up a fresh server + transport pair.
+          transport = new StreamableHTTPServerTransport({
+            sessionIdGenerator: () => randomUUID(),
+            onsessioninitialized: (id) => transports.set(id, transport),
+          });
+          transport.onclose = () => {
+            if (transport.sessionId) transports.delete(transport.sessionId);
+          };
+          const mcp = createMcpServer();
+          await mcp.connect(transport);
+        } else if (!transport) {
+          return sendJson(res, 400, {
+            jsonrpc: '2.0',
+            error: { code: -32000, message: 'No valid session. Send an initialize request first.' },
+            id: null,
+          });
+        }
+        return transport.handleRequest(req, res, body);
+      }
+
+      if (req.method === 'GET' || req.method === 'DELETE') {
+        if (!transport) {
+          return sendJson(res, 400, { error: 'Unknown or missing mcp-session-id' });
+        }
+        return transport.handleRequest(req, res);
+      }
+
+      res.writeHead(405, { allow: 'GET, POST, DELETE' });
+      res.end();
+    } catch (err) {
+      process.stderr.write(`[realityengine-mcp:http] error: ${err.stack || err.message}\n`);
+      if (!res.headersSent) sendJson(res, 500, { error: err.message });
+    }
+  };
+}
+
+function isMainModule() {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (isMainModule()) {
+  // Off the lane only: with RE_TLS_CERT set verification is never turned off.
+  if (insecureTlsAllowed()) {
+    process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+  }
+
+  let admissionProxy;
+  try {
+    admissionProxy = createAdmissionProxy();
+  } catch (err) {
+    process.stderr.write(`[realityengine-mcp:http] startup refused (fail-closed): ${err.message}\n`);
+    process.exit(1);
+  }
+
+  const handler = createMcpHttpHandler({ admissionProxy });
+  const { server: httpServer, scheme, note } = createListener(handler);
+
+  httpServer.listen(settings.httpPort, settings.httpHost, () => {
+    // The port actually bound: the configured one, or the OS's pick when it is 0.
+    // A caller that wants a free port passes 0 and reads it here, rather than
+    // probing a port, closing it, and racing every other process for it.
+    process.stderr.write(
+      `[realityengine-mcp:http] listening on ${scheme}://${settings.httpHost}:${httpServer.address().port}/mcp ` +
+        `(health: /healthz)${note}\n`
+    );
+  });
+}

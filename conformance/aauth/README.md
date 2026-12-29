@@ -41,6 +41,7 @@ node conformance/aauth/harness/gen_profile_vectors.mjs              # regenerate
   | `lass-jose` | localAssetStorageStack `lifecycle/src/jose.js` (AAUTH-04) | jws-verify, public-jwk, jwk-thumbprint |
   | `llcs-capability` | localLangChainStack `capability.py` (AAUTH-05); needs `cryptography` (`AAUTH_CRYPTO_PYTHON`) | public-jwk, jwk-thumbprint (OKP only, by scope) |
   | `ci-mission-export` | `mission_export.py` identifier check (AAUTH-19) | agent-identifier |
+  | `ci-mcp-requirement` | `mcp/src/aauth-deferred.js` `AAuth-Requirement` parser/formatter (AAUTH-18) | requirement |
 
   A new verifier joins the gate by adding an adapter, plus a registry entry in `run_vectors.py`.
   The resource and signer roles (`resource.agent-identity`, `agent.signing`, `sigkey.*` in
