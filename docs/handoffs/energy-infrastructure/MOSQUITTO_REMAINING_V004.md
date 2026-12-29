@@ -26,7 +26,7 @@ Each packet retains its own image/source pins, review state, exclusions and scop
 1. **Operationalize the secure MQTT/native Source path.** The
    [bounded wire join](SECURE_MQTT_NATIVE_SHARED.md) now passes 166 native checks,
    20 per-voter wire guards and 22 broker checks, with 25 unanimous measures.
-   This closes the named broker-to-native fixture gap. A supervised production
+   This closes the named broker-to-native fixture gap. The [supervised collector](MQTT_SUPERVISED_COLLECTION.md) additionally passes 145 checks across all five voters, including subscription ownership and explicit restart reconciliation, within isolated fixture scope (review pending). A supervised production
    collector/subscriber, production principal-scoped Source/region authority,
    arbitrary mapping reassignment, remote-clock and deployed recovery coverage
    remain OPEN. Compiled legacy MQTT clients were not retrofitted or used.

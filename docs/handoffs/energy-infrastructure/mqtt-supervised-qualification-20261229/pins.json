@@ -1,0 +1,9 @@
+{
+  "CI": "66a09a4ea689c11f67549af31e3246910658549a",
+  "Machines": "ff42cb0bdbdd1ac51cf866914798c8ad82e4fbf1",
+  "CPP": "57112be4c9571d25f3bf2c244e0e2028c9496125",
+  "LSP": "198eb828516d029f03ca1f8dda68aa3af95df3fd",
+  "Scala": "e0dc171d87f92bd94ffce8b0012650a002d23d4d",
+  "Rust": "91da9881d7d9edadcd31de039d4132bad2a39211",
+  "GO": "8e382a21f278da203d32a7a0376554bebcab6dbd"
+}

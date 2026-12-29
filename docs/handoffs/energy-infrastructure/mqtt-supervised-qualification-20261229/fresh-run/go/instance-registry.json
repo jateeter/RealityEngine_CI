@@ -1,0 +1,8 @@
+{
+  "runtime": "go",
+  "reURL": "https://127.0.0.1:63502",
+  "peURL": "https://127.0.0.1:63503",
+  "rePID": 60625,
+  "pePID": 60626,
+  "peerSHA256": "a4763c91593c817757f03235bb98a3ffab4fa5291697387805f374cfba19dee0"
+}

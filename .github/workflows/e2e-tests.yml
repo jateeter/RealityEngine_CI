@@ -547,6 +547,9 @@ jobs:
         working-directory: RealityEngine_CI
         run: |
           python3 scripts/tests/test-energy-mqtt-native-shared.py
+          python3 scripts/tests/test-energy-mqtt-supervisor.py
+          python3 scripts/tests/test-energy-mqtt-supervised-lane.py
+          python3 docs/handoffs/energy-infrastructure/mqtt-supervised-qualification-20261229/verify.py
           python3 docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/verify.py
 
       - name: Run clean-Mac rollback and upgrade regressions

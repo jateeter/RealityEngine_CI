@@ -1,0 +1,448 @@
+{
+  "image": "ghcr.io/jateeter/ei-mosquitto@sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f",
+  "fixtureId": "ei-mqtt-c0166e437dd6",
+  "results": [
+    {
+      "name": "EXACT_QUALIFIED_IMAGE_ID",
+      "result": "PASS",
+      "details": {
+        "id": "sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f",
+        "repoDigests": [
+          "ghcr.io/jateeter/ei-mosquitto@sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f"
+        ],
+        "architecture": "arm64"
+      }
+    },
+    {
+      "name": "BUSYBOX_FIXED_FLOOR",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "SQLITE_FIXED_FLOOR",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "BROKER_EFFECTIVE_NONROOT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "TLS13_AES256",
+      "result": "PASS",
+      "details": {
+        "offeredProtocol": "TLSv1.3",
+        "onlyOfferedSuite": "TLS_AES_256_GCM_SHA384",
+        "onlyOfferedGroup": null,
+        "mqttPubackObserved": true
+      }
+    },
+    {
+      "name": "TLS13_CHACHA",
+      "result": "PASS",
+      "details": {
+        "offeredProtocol": "TLSv1.3",
+        "onlyOfferedSuite": "TLS_CHACHA20_POLY1305_SHA256",
+        "onlyOfferedGroup": null,
+        "mqttPubackObserved": true
+      }
+    },
+    {
+      "name": "GROUP_X25519",
+      "result": "PASS",
+      "details": {
+        "offeredProtocol": "TLSv1.3",
+        "onlyOfferedSuite": null,
+        "onlyOfferedGroup": "X25519",
+        "mqttPubackObserved": true
+      }
+    },
+    {
+      "name": "GROUP_P384",
+      "result": "PASS",
+      "details": {
+        "offeredProtocol": "TLSv1.3",
+        "onlyOfferedSuite": null,
+        "onlyOfferedGroup": "secp384r1",
+        "mqttPubackObserved": true
+      }
+    },
+    {
+      "name": "TLS12_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "AES128_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GROUP_P521_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "WRONG_HOSTNAME_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "CONSUMER_CANNOT_WRITE",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "INTRUDER_DENIED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "FOREIGN_SESSION_DENIED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "COMMANDS_DENIED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "WRONG_CA_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "REVOKED_CLIENT_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "NO_CLIENT_CERT_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PLAINTEXT_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OWNED_CONTAINERS_ABSENT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OWNED_NETWORK_ABSENT",
+      "result": "PASS",
+      "details": null
+    }
+  ],
+  "deliveries": [],
+  "commands": [
+    {
+      "name": "image-inspect",
+      "exitCode": 0
+    },
+    {
+      "name": "packages",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-init-init",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-mqtt-broker",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-producer",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-consumer",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-intruder",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-revoked",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-revoke-revoked",
+      "exitCode": 0
+    },
+    {
+      "name": "wrong-pki-init-init",
+      "exitCode": 0
+    },
+    {
+      "name": "wrong-pki-issue-wrong-ca",
+      "exitCode": 0
+    },
+    {
+      "name": "network-create",
+      "exitCode": 0
+    },
+    {
+      "name": "broker-start",
+      "exitCode": 0
+    },
+    {
+      "name": "broker-uid",
+      "exitCode": 0
+    },
+    {
+      "name": "TLS13_AES256",
+      "exitCode": 0
+    },
+    {
+      "name": "TLS13_CHACHA",
+      "exitCode": 0
+    },
+    {
+      "name": "GROUP_X25519",
+      "exitCode": 0
+    },
+    {
+      "name": "GROUP_P384",
+      "exitCode": 0
+    },
+    {
+      "name": "TLS12_REFUSED",
+      "exitCode": 14
+    },
+    {
+      "name": "AES128_REFUSED",
+      "exitCode": 14
+    },
+    {
+      "name": "GROUP_P521_REFUSED",
+      "exitCode": 14
+    },
+    {
+      "name": "WRONG_HOSTNAME",
+      "exitCode": 14
+    },
+    {
+      "name": "CONSUMER_CANNOT_WRITE",
+      "exitCode": 0
+    },
+    {
+      "name": "INTRUDER_DENIED",
+      "exitCode": 0
+    },
+    {
+      "name": "FOREIGN_SESSION_DENIED",
+      "exitCode": 0
+    },
+    {
+      "name": "COMMANDS_DENIED",
+      "exitCode": 0
+    },
+    {
+      "name": "WRONG_CA_REFUSED",
+      "exitCode": 7
+    },
+    {
+      "name": "REVOKED_CLIENT_REFUSED",
+      "exitCode": 7
+    },
+    {
+      "name": "NO_CLIENT_CERT",
+      "exitCode": 7
+    },
+    {
+      "name": "PLAINTEXT_REFUSED",
+      "exitCode": 14
+    },
+    {
+      "name": "cpp-publish-13336a",
+      "exitCode": 0
+    },
+    {
+      "name": "cpp-publish-6573ba",
+      "exitCode": 0
+    },
+    {
+      "name": "cpp-publish-418236",
+      "exitCode": 0
+    },
+    {
+      "name": "cpp-publish-27c5ad",
+      "exitCode": 0
+    },
+    {
+      "name": "stop-broker-cpp",
+      "exitCode": 0
+    },
+    {
+      "name": "restart-broker-cpp",
+      "exitCode": 0
+    },
+    {
+      "name": "cpp-publish-dfadd7",
+      "exitCode": 0
+    },
+    {
+      "name": "cpp-publish-d2b32a",
+      "exitCode": 0
+    },
+    {
+      "name": "cpp-publish-aa52ee",
+      "exitCode": 0
+    },
+    {
+      "name": "lsp-publish-25c7f3",
+      "exitCode": 0
+    },
+    {
+      "name": "lsp-publish-7bf0c0",
+      "exitCode": 0
+    },
+    {
+      "name": "lsp-publish-f33e64",
+      "exitCode": 0
+    },
+    {
+      "name": "lsp-publish-670354",
+      "exitCode": 0
+    },
+    {
+      "name": "stop-broker-lsp",
+      "exitCode": 0
+    },
+    {
+      "name": "restart-broker-lsp",
+      "exitCode": 0
+    },
+    {
+      "name": "lsp-publish-ab5a7d",
+      "exitCode": 0
+    },
+    {
+      "name": "lsp-publish-f53525",
+      "exitCode": 0
+    },
+    {
+      "name": "lsp-publish-af0eb3",
+      "exitCode": 0
+    },
+    {
+      "name": "scala-publish-ab0d1c",
+      "exitCode": 0
+    },
+    {
+      "name": "scala-publish-8b40fc",
+      "exitCode": 0
+    },
+    {
+      "name": "scala-publish-a70629",
+      "exitCode": 0
+    },
+    {
+      "name": "scala-publish-e58248",
+      "exitCode": 0
+    },
+    {
+      "name": "stop-broker-scala",
+      "exitCode": 0
+    },
+    {
+      "name": "restart-broker-scala",
+      "exitCode": 0
+    },
+    {
+      "name": "scala-publish-d21cb0",
+      "exitCode": 0
+    },
+    {
+      "name": "scala-publish-7cece0",
+      "exitCode": 0
+    },
+    {
+      "name": "scala-publish-3d6a37",
+      "exitCode": 0
+    },
+    {
+      "name": "rust-publish-aa946d",
+      "exitCode": 0
+    },
+    {
+      "name": "rust-publish-f9fe1d",
+      "exitCode": 0
+    },
+    {
+      "name": "rust-publish-b0af55",
+      "exitCode": 0
+    },
+    {
+      "name": "rust-publish-e2ccc7",
+      "exitCode": 0
+    },
+    {
+      "name": "stop-broker-rust",
+      "exitCode": 0
+    },
+    {
+      "name": "restart-broker-rust",
+      "exitCode": 0
+    },
+    {
+      "name": "rust-publish-4e76fb",
+      "exitCode": 0
+    },
+    {
+      "name": "rust-publish-d85099",
+      "exitCode": 0
+    },
+    {
+      "name": "rust-publish-56c749",
+      "exitCode": 0
+    },
+    {
+      "name": "go-publish-f2685b",
+      "exitCode": 0
+    },
+    {
+      "name": "go-publish-f1cd37",
+      "exitCode": 0
+    },
+    {
+      "name": "go-publish-220f2c",
+      "exitCode": 0
+    },
+    {
+      "name": "go-publish-480aa2",
+      "exitCode": 0
+    },
+    {
+      "name": "stop-broker-go",
+      "exitCode": 0
+    },
+    {
+      "name": "restart-broker-go",
+      "exitCode": 0
+    },
+    {
+      "name": "go-publish-c2c234",
+      "exitCode": 0
+    },
+    {
+      "name": "go-publish-2da8f0",
+      "exitCode": 0
+    },
+    {
+      "name": "go-publish-d8cb4a",
+      "exitCode": 0
+    }
+  ],
+  "error": null,
+  "domainAdmission": false,
+  "productionAuthorization": false
+}
