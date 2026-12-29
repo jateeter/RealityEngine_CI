@@ -2361,6 +2361,16 @@ run_kline_boundaries() {
       log "SKIP kline-boundaries: corpus '$MACHINE_CORPUS'"
       return 0 ;;
   esac
+  # On the local-containerized lane the voters' stores are the install's
+  # engine-klines volume, copied out for the restart leg (#1198); without a
+  # native build of a runtime that leg reports it not evaluable (a skipped leg,
+  # so the stage is partial, #1214), never passed.
+  local volume_args=()
+  if [ "$CONTAINERIZED" = true ]; then
+    local project=""
+    [ -f "$RUN_DIR/install/.env" ] && project="$(sed -n 's/^COMPOSE_PROJECT_NAME=//p' "$RUN_DIR/install/.env" | tail -1)"
+    [ -n "$project" ] && volume_args=(--kline-volume "${project}_engine-klines")
+  fi
   # Schemas from the run's Machines worktree, with its ajv, when it is installed.
   run_cmd "kline-boundaries" python3 "$ci/scripts/regression-kline-boundaries.py" \
     --registry "$REGISTRY_FILE" \
@@ -2372,6 +2382,7 @@ run_kline_boundaries() {
     --repo "scala=$(repo_root RealityEngine_Scala)" \
     --repo "rust=$(repo_root RealityEngine_Rust)" \
     --repo "go=$(repo_root RealityEngine_GO)" \
+    ${volume_args[@]+"${volume_args[@]}"} \
     --out "$REPORT_DIR/kline-boundaries.json"
 }
 
@@ -2729,7 +2740,15 @@ run_frame_starter() {
   # against the lifecycle --assets started (its address and the starter keys
   # are in the secrets home). Not applicable without them. Every starter is
   # set back to off and every voter reset when it ends.
-  run_cmd "frame-starter" python3 "$ci/scripts/regression-frame-starter.py" \
+  # On the local-containerized lane the keys are the install's (re-init's
+  # frame_starter_keys, #1198): its harness copy holds the lifecycle's address
+  # on the Mac and every instance's key. Without it the stage reports
+  # not-applicable, as before.
+  local secrets_env=()
+  if [ "$CONTAINERIZED" = true ]; then
+    secrets_env=(env RE_SECRETS_DIR="$RUN_DIR/install/state/frame-starter/host")
+  fi
+  run_cmd "frame-starter" ${secrets_env[@]+"${secrets_env[@]}"} python3 "$ci/scripts/regression-frame-starter.py" \
     --registry "$REGISTRY_FILE" \
     --out "$REPORT_DIR/frame-starter.json"
 }

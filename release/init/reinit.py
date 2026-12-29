@@ -321,6 +321,8 @@ def engine_services(insts: list[dict], tls: bool = False, openclaw_on: bool = Tr
             # defaults to localhost, which inside a container is the container.
             "OLLAMA_BASE_URL": OLLAMA_FRONT_DOCKER if tls else "http://host.docker.internal:11434",
             "OLLAMA_MODEL": "${OLLAMA_MODEL:-nemotron-3-nano:4b-mlx}",
+            # Where the PE reads its frame-starter keys at use (#1198).
+            "RE_SECRETS_DIR": FRAME_STARTER_DIR,
         }
         pe_svc_def = {
             **common,
@@ -329,7 +331,9 @@ def engine_services(insts: list[dict], tls: bool = False, openclaw_on: bool = Tr
             "env_file": [*common["env_file"], {"path": f"./engines/{iid}.pe.env", "required": True}],
             "volumes": ["corpus-boot:/app/corpus:ro", "localai-machines:/app/localai-machines:ro",
                         f"engine-clock:{CLOCK_DIR}", f"pe-isre:{ISRE_DIR}",
-                        "./config/integrations.json:/app/config/integrations.json:ro"],
+                        "./config/integrations.json:/app/config/integrations.json:ro",
+                        # Its frame-starter keys (#972, #1198; frame_starter_keys).
+                        f"./state/frame-starter/{iid}:{FRAME_STARTER_DIR}:ro"],
             "ports": [f"{inst['pe_port']}:{PE_PORT}"],
             # restart: a PE must restart when its RE is recreated (an image
             # upgrade): it holds sources derived from the RE's machines, and a
@@ -879,6 +883,8 @@ def secrets_env(install: pathlib.Path) -> dict[str, str]:
         "ASSETS_ENGINE_TOKEN": lambda: secrets.token_urlsafe(33),
         # Manager's ACS Guardian registers asks for review (localAssetStorageStack#77, #1187).
         "ASSETS_GUARDIAN_TOKEN": lambda: secrets.token_urlsafe(33),
+        # The PEs' frame starters (#972, #1198): the oracle's shared key.
+        "ASSETS_STARTER_TOKEN": lambda: secrets.token_urlsafe(33),
     }
     changed = False
     for k, make in want.items():
@@ -915,6 +921,58 @@ def acs_keys(install: pathlib.Path) -> None:
         voters_path.parent.mkdir(parents=True, exist_ok=True)
         voters_path.parent.chmod(0o700)
         write_json(voters_path, want, 0o600)
+
+
+FRAME_STARTER_DIR = "/run/re-secrets"   # a PE's RE_SECRETS_DIR in its container
+
+
+def frame_starter_keys(install: pathlib.Path, insts: list[dict], sec: dict[str, str], lifecycle_port: int) -> None:
+    """The PEs' frame-starter material (RealityEngine_CI#972, #1198), as
+    startUniverse.sh --assets writes it on the native lane (write_frame_starter_keys).
+
+    - **The lifecycle's keys:** state/starter-tokens.json, `{<instance UUID>:
+      key}`, 0600, a compose secret (STARTER_TOKENS_FILE). A key once issued is
+      kept, as up.js keeps it.
+    - **Each PE's own directory,** state/frame-starter/<id>/RealityEngine_CI/,
+      mounted read-only as its RE_SECRETS_DIR. It holds the lifecycle's address
+      inside the network, the shared oracle key, and that instance's sole-use
+      key, and nothing of another instance's.
+    - **The harness's copy,** state/frame-starter/host/RealityEngine_CI/. It
+      holds the address on the Mac and every key, as the native secrets home
+      does; the regression's frame-starter stage reads it on the
+      local-containerized lane.
+    - **assets/runtime/instances.json,** `{<id>: <instance UUID>}`: the
+      accounts the CLI provisions (one pod per instance, accounts.js), whose
+      map the lifecycle reads as INSTANCE_PODS_FILE.
+
+    A PE's starter role stays off until it is set; a key starts nothing by
+    itself."""
+    held_path = install / "state" / "starter-tokens.json"
+    held = json.loads(held_path.read_text()) if held_path.exists() else {}
+    want = {**held, **{i["instance_uuid"]: held.get(i["instance_uuid"]) or secrets.token_urlsafe(33) for i in insts}}
+    if want != held or not held_path.exists():
+        write_json(held_path, want, 0o600)
+    shared = sec["ASSETS_STARTER_TOKEN"]
+
+    def keydir(path: pathlib.Path, url: str, own: dict[str, str]) -> None:
+        d = path / "RealityEngine_CI"
+        d.mkdir(parents=True, exist_ok=True)
+        path.chmod(0o700)
+        d.chmod(0o700)
+        write(d / "lifecycle-starter.url", url + "\n", 0o600)
+        write(d / "lifecycle-starter-shared.token", shared, 0o600)
+        for uuid, key in own.items():
+            write(d / f"lifecycle-starter-{uuid}.token", key + "\n", 0o600)
+        for stale in d.glob("lifecycle-starter-*.token"):
+            if stale.name != "lifecycle-starter-shared.token" and stale.name[len("lifecycle-starter-"):-len(".token")] not in own:
+                stale.unlink()
+
+    base = install / "state" / "frame-starter"
+    for i in insts:
+        keydir(base / i["id"], "https://lifecycle:8443/", {i["instance_uuid"]: want[i["instance_uuid"]]})
+    keydir(base / "host", f"https://localhost:{lifecycle_port}/", {i["instance_uuid"]: want[i["instance_uuid"]] for i in insts})
+    (install / "assets" / "runtime").mkdir(parents=True, exist_ok=True)
+    write_json(install / "assets" / "runtime" / "instances.json", {i["id"]: i["instance_uuid"] for i in insts}, 0o644)
 
 
 def image_refs(version: str, images_file: pathlib.Path | None, registry: str) -> dict[str, str]:
@@ -1182,10 +1240,16 @@ def assets_services(ports: dict[str, int], tls: bool = False) -> dict:
                 # The voters' keys, against which POST /frames verifies a signed
                 # 5-of-5 entry vote (localAssetStorageStack#76). Without them
                 # every frame is refused: insufficient_quorum (#1175).
-                "ACS_VOTER_KEYS_FILE": "/run/secrets/assets-acs-voter-keys"},
+                "ACS_VOTER_KEYS_FILE": "/run/secrets/assets-acs-voter-keys",
+                # The PEs' frame starters (#972, #1198; frame_starter_keys): the
+                # oracle's shared key, each instance's sole-use key, and each
+                # instance's pod, where its frames' observation documents go.
+                "STARTER_TOKEN": "${ASSETS_STARTER_TOKEN}",
+                "STARTER_TOKENS_FILE": "/run/secrets/assets-starter-tokens",
+                "INSTANCE_PODS_FILE": "/registry/instance-pods.json"},
             "volumes": ["assets-lifecycle-data:/data", "./assets/runtime:/registry:ro",
                         "review-rules:/review-rules:ro", *pki("lifecycle")],
-            "secrets": ["assets-lifecycle-account", "assets-acs-voter-keys"],
+            "secrets": ["assets-lifecycle-account", "assets-acs-voter-keys", "assets-starter-tokens"],
             "ports": [f"127.0.0.1:{ports['LIFECYCLE']}:8443"],
             "networks": ["realityengine"],
             "depends_on": {"assets-css": {"condition": "service_healthy"},
@@ -1287,7 +1351,8 @@ def cmd_configure(args) -> int:
           + yaml_dump({"services": assets_services(ports, tls),
                        "secrets": {"assets-css-seed": {"file": "./assets/.secrets/css-seed.json"},
                                    "assets-lifecycle-account": {"file": "./assets/.secrets/lifecycle-account.json"},
-                                   "assets-acs-voter-keys": {"file": "./assets/.secrets/acs-voter-keys.json"}},
+                                   "assets-acs-voter-keys": {"file": "./assets/.secrets/acs-voter-keys.json"},
+                                   "assets-starter-tokens": {"file": "./state/starter-tokens.json"}},
                        "volumes": {"assets-css-data": {}, "assets-lifecycle-data": {}}}) + "\n")
     tls_overlay = install / "compose.tls.yml"
     if tls:
@@ -1384,6 +1449,7 @@ def cmd_configure(args) -> int:
     write(install / "state" / "lifecycle-engine-token", sec["ASSETS_ENGINE_TOKEN"], 0o600)
     # And of its guardian token: the ACS Guardian registers asks for review (#1187).
     write(install / "state" / "lifecycle-guardian-token", sec["ASSETS_GUARDIAN_TOKEN"], 0o600)
+    frame_starter_keys(install, insts, sec, ports["LIFECYCLE"])
     if not args.skip_openclaw:
         configure_openclaw(install, sec, tls)
 

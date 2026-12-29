@@ -415,6 +415,10 @@ checks both halves of a K-line on every voter, 5-of-5 (#603):
   stopped and removed afterwards. TLS lane only: with `RE_TLS` off it is "not
   evaluable", never plaintext. Launch follows each repo's `start.sh`; the harness
   passes `--repo cpp=… lsp=… scala=…`.
+  On the local-containerized lane the stores are the install's `engine-klines`
+  volume: `--kline-volume` copies each voter's out with `docker cp` once
+  capture is off (`restartStoreSource` in the report), and a runtime with no
+  native build to restart is "not evaluable", a skipped leg (#1198, #1214).
 - **Not evaluated:** the self-verification replay. No route restores
   `activeBefore` yet; that is the snapshot restore (#287).
 - Measured on main builds, 2026-11-27: 2,935 K-lines and 151 compositions per

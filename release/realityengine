@@ -1041,17 +1041,21 @@ configure() {
 
 provision_assets() {
   # The asset storage stack's accounts (localAssetStorageStack scripts/accounts.js,
-  # as its up.js runs it): the lifecycle service and ASSETS_PEOPLE, each with a
-  # pod, generated once and kept in assets/.secrets (0600). Before `up`, because
-  # compose reads the CSS seed and the service account as secrets.
+  # as its up.js runs it): the lifecycle service, ASSETS_PEOPLE and each engine
+  # instance (re-init's assets/runtime/instances.json; its pod holds the frames
+  # its PE starts, #972, #1198), each with a pod, generated once and kept in
+  # assets/.secrets (0600). Before `up`, because compose reads the CSS seed and
+  # the service account as secrets.
   local img
   img="$(sed -n 's/^RE_IMAGE_LIFECYCLE=//p' "$DIR/.env")"
   [ -n "$img" ] || die "The install names no RE_IMAGE_LIFECYCLE."
   docker run --rm --user "$(id -u):$(id -g)" -v "$DIR/assets:/opt/lass" -e "ASSETS_PEOPLE=${ASSETS_PEOPLE:-}" \
     --entrypoint node "$img" -e "import('/opt/lass/scripts/accounts.js').then((m) => {
+      const fs = require('node:fs'), table = '/opt/lass/runtime/instances.json';
+      const instances = fs.existsSync(table) ? JSON.parse(fs.readFileSync(table, 'utf8')) : {};
       const r = m.provisionAccounts({ secretsDir: '/opt/lass/.secrets', runtimeDir: '/opt/lass/runtime',
-        peopleSpec: process.env.ASSETS_PEOPLE });
-      console.log('asset storage accounts: ' + ['lifecycle', ...Object.keys(r.people)].join(', ')
+        peopleSpec: process.env.ASSETS_PEOPLE, instances });
+      console.log('asset storage accounts: ' + ['lifecycle', ...Object.keys(r.people), ...Object.keys(instances)].join(', ')
         + (r.added.length ? ' (new: ' + r.added.join(', ') + ')' : ''));
     })" || die "Provisioning the asset storage accounts failed."
 }
