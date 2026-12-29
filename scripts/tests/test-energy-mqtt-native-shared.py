@@ -73,5 +73,16 @@ class WireBoundaries(unittest.TestCase):
                 with self.assertRaises(SystemExit) as exc:lane.main()
                 self.assertEqual(exc.exception.code,73)
 
+    def test_exact_image_identity_supports_classic_and_containerd_not_other_images(self):
+        binding=json.loads((ROOT.parent/'config/energy-mosquitto-image.json').read_text())
+        info={'Id':binding['imageID'],'RepoDigests':[binding['image']], 'Architecture':'arm64','Os':'linux',
+              'Config':{'Labels':{'org.opencontainers.image.revision':binding['sourceRevision']}}}
+        self.assertTrue(lane.qualified_image(info,binding))
+        info['Id']=binding['image'].split('@')[1]
+        self.assertTrue(lane.qualified_image(info,binding))
+        for change in ({'Id':'sha256:'+'0'*64},{'RepoDigests':[]},{'Architecture':'amd64'},{'Os':'other'},
+                       {'Config':{'Labels':{'org.opencontainers.image.revision':'other'}}}):
+            wrong=copy.deepcopy(info);wrong.update(change);self.assertFalse(lane.qualified_image(wrong,binding))
+
 
 if __name__=='__main__':unittest.main()

@@ -55,6 +55,14 @@ def wire_complete(rows):
             and all(r['result'] == 'PASS' for r in rows))
 
 
+def qualified_image(info, binding):
+    """Docker classic reports config ID; containerd may report the pinned index ID."""
+    return (binding['image'] in info.get('RepoDigests', [])
+        and info.get('Id') in (binding['imageID'], binding['image'].split('@')[1])
+        and info.get('Architecture') == 'arm64' and info.get('Os') == 'linux'
+        and info.get('Config', {}).get('Labels', {}).get('org.opencontainers.image.revision') == binding['sourceRevision'])
+
+
 class Broker(base.Fixture):
     def __init__(self, directory, machines, manifest):
         super().__init__(directory, machines)
@@ -73,7 +81,8 @@ class Broker(base.Fixture):
         self.directory.mkdir(mode=0o700)
         binding = json.loads((CI/'config/energy-mosquitto-image.json').read_text())
         info = json.loads(self.command('image-inspect', ['docker','image','inspect',base.IMAGE]).stdout)[0]
-        self.check('EXACT_QUALIFIED_IMAGE_ID', info['Id'] == binding['imageID'])
+        self.check('EXACT_QUALIFIED_IMAGE_ID', qualified_image(info, binding),
+            {'id':info['Id'],'repoDigests':info.get('RepoDigests'),'architecture':info.get('Architecture')})
         inventory = self.command('packages', ['docker','run','--rm','--pull=never',
             '--network','none','--read-only','--cap-drop','ALL','--user',self.uid,
             '--entrypoint','/bin/sh',base.IMAGE,'-c','apk info -v | sort']).stdout
