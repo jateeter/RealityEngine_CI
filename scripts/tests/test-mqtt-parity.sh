@@ -106,7 +106,7 @@ res = mod.evaluate(unread)
 assert res["silentVoters"]["passed"] and res["silentVoters"]["unreadable"] == ["scala-1"], res["silentVoters"]
 print("  ok   all-zero is not a silent voter; a missing count is unreadable, not zero")
 PY
-PASS=$((PASS + 5))
+PASS=$((PASS + 8))
 
 if grep -q 'run_stage "mqtt-parity".*run_mqtt_parity' "$CI_DIR/scripts/regression-test.sh"; then
   ok "regression-test.sh registers the mqtt-parity stage"
