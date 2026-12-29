@@ -11,6 +11,11 @@ the exclusive MQTT window (`run_mqtt_yuma` + `mqtt_bridges mute`):
    exact delivery counts: every PE mapped at least one message/source, and when
    `messagesMapped` and `pushesTriggered` are reported, `0 <= pushesTriggered <= messagesMapped`
    (and `pushesTriggered >= 1` once `messagesMapped > 0`).
+2b. Silent voter (#1199 (c); owner, 2026-12-29): message arrival from a live
+   third-party broker is not compared as equality, but a voter that mapped 0
+   messages while another voter mapped more than 0 is a defect signal and fails
+   the stage, whatever sources it declared. Scala's bridge received nothing on
+   the v0.0.3 runs and passed because its declared sources were non-zero.
 3. Source region & value parity (--check-live): for every MQTT source observed
    on two or more voting PEs, every voter agrees on exact `(offset, length)` and
    normalized values lie in `[0.0, 1.0]`.
@@ -114,6 +119,28 @@ def numeric_comparison(values, expected, instance_ids):
             "failures": [verdict["failure"] + f"; declared mappings: {declared}"]}
 
 
+def silent_voters(mapped: dict[str, int | None]) -> dict[str, Any]:
+    """#1199 (c): fail when one voter mapped 0 messages while another mapped
+    more than 0. Counts are not compared for equality (arrival from a live
+    broker depends on timing); only zero against non-zero is a finding. Every
+    voter's count is on the failure line, none as the reference (#138). A voter
+    that reports no count is named as unreadable, never read as zero."""
+    readable = {inst: n for inst, n in mapped.items() if n is not None}
+    unreadable = sorted(inst for inst, n in mapped.items() if n is None)
+    zero = sorted(inst for inst, n in readable.items() if n <= 0)
+    nonzero = sorted(inst for inst, n in readable.items() if n > 0)
+    failures: list[str] = []
+    if zero and nonzero:
+        counts = ", ".join(f"{inst}={mapped[inst]}" for inst in sorted(mapped))
+        failures.append(
+            f"messagesMapped: {', '.join(zero)} mapped 0 messages while "
+            f"{', '.join(nonzero)} mapped some (rule: no voter silent while another "
+            f"receives, #1199); per voter: {counts}"
+        )
+    return {"rule": "zero-vs-nonzero messagesMapped", "zero": zero, "nonzero": nonzero,
+            "unreadable": unreadable, "passed": not failures, "failures": failures}
+
+
 def evaluate(
     reports: dict[str, dict[str, Any]],
     live_status: dict[str, dict[str, Any]] | None = None,
@@ -171,6 +198,9 @@ def evaluate(
         elif obs_sources <= 0:
             disagreements.append(f"{inst}: observed 0 MQTT sources")
 
+    silent = silent_voters({inst: summary["messagesMapped"] for inst, summary in summaries.items()})
+    disagreements.extend(silent["failures"])
+
     comparison = numeric_comparison(
         accepted_counts,
         {inst: summary["mappingCount"] for inst, summary in summaries.items()},
@@ -216,6 +246,7 @@ def evaluate(
         "status": "passed" if not disagreements else "failed",
         "instances": summaries,
         "numericComparisons": {"acceptedMappings": comparison},
+        "silentVoters": silent,
         "disagreements": disagreements,
     }
 

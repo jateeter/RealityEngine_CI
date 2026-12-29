@@ -81,8 +81,32 @@ bad_mute["cpp-1"] = {"enabled": True, "connected": True}
 res = mod.evaluate(reports, live_status=bad_mute, live_sources=live_sources)
 assert res["status"] == "failed" and any("still active after mute" in d for d in res["disagreements"]), res
 print("  ok   unmuted bridge fails exclusivity check")
+
+# 6. #1199 (c): a voter that mapped 0 while others mapped some fails, even when
+#    it declared sources (Scala on the v0.0.3 runs: 0 mapped, 13 sources).
+silent = dict(reports)
+silent["scala-1"] = mk_report(mapped=0, pushed=0, obs=13)
+res = mod.evaluate(silent)
+assert res["status"] == "failed" and any(
+    "messagesMapped: scala-1 mapped 0 messages while cpp-1, lsp-1 mapped some" in d
+    and "cpp-1=2" in d and "lsp-1=7" in d and "scala-1=0" in d
+    for d in res["disagreements"]), res
+assert res["silentVoters"]["zero"] == ["scala-1"], res["silentVoters"]
+print("  ok   one voter mapping 0 while others map some fails, naming every count")
+
+# 7. Every voter mapping 0 is not this rule's finding (the broker may have been
+#    quiet); a voter that reports no count is unreadable, never zero.
+quiet = {k: mk_report(mapped=0, pushed=0, obs=2) for k in reports}
+res = mod.evaluate(quiet)
+assert res["silentVoters"]["passed"], res["silentVoters"]
+unread = dict(reports)
+unread["scala-1"] = mk_report(obs=2)
+unread["scala-1"]["finalStatus"] = {}
+res = mod.evaluate(unread)
+assert res["silentVoters"]["passed"] and res["silentVoters"]["unreadable"] == ["scala-1"], res["silentVoters"]
+print("  ok   all-zero is not a silent voter; a missing count is unreadable, not zero")
 PY
-PASS=$((PASS + 5))
+PASS=$((PASS + 8))
 
 if grep -q 'run_stage "mqtt-parity".*run_mqtt_parity' "$CI_DIR/scripts/regression-test.sh"; then
   ok "regression-test.sh registers the mqtt-parity stage"
