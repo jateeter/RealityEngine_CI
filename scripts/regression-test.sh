@@ -3185,7 +3185,13 @@ run_stage() {
   local status=0
   "$@" || status=$?
   mkdir -p "$RUN_DIR/reports"
-  printf '%s\t%s\t%s\n' "$name" "$([ "$status" -eq 0 ] && echo passed || echo failed)" "$status" \
+  # A stage that skipped, or ran and tested nothing, also exits 0: the outcome
+  # comes from what it wrote, never from the exit alone (#1214). Columns:
+  # name, outcome, exit, reason.
+  local outcome
+  outcome="$(python3 "$CI_DIR/scripts/lib/stage_outcome.py" classify "$RUN_DIR/reports" "$name" "$status" 2>/dev/null)" \
+    || outcome="$([ "$status" -eq 0 ] && echo passed || echo failed)"$'\t'"stage_outcome.py did not run"
+  printf '%s\t%s\t%s\t%s\n' "$name" "${outcome%%$'\t'*}" "$status" "${outcome#*$'\t'}" \
     >> "$RUN_DIR/reports/stage-results.tsv"
   if [ "$status" -ne 0 ]; then
     STAGE_FAILURES+=("$name")

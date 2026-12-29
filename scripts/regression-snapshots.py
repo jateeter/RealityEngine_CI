@@ -366,6 +366,9 @@ def qdrant_leg(vs: list[Voter], args: argparse.Namespace, registry: dict, report
     if why:
         report["qdrant"] = {"result": "not-evaluated", "reason": why}
         report["notEvaluated"] = report["notEvaluated"] + [f"qdrant store: {why}"]
+        # A leg this run could have tested and did not: the stage outcome reads
+        # it as partial (#1214). NOT_EVALUATED's static scope note is not one.
+        report["skippedLegs"] = report.get("skippedLegs", []) + [f"qdrant store: {why}"]
         return
     qurl = qurl.rstrip("/")
     repos = dict(r.split("=", 1) for r in args.repo)
