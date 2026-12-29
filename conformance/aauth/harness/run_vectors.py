@@ -82,6 +82,13 @@ def adapters(root: Path, crypto_python: str) -> dict[str, dict[str, Any]]:
             "needs": AAUTH_DIR / "mission_export.py",
             "kinds": ["agent-identifier"],
         },
+        "ci-mcp-requirement": {
+            "what": "RealityEngine_CI mcp/src/aauth-deferred.js AAuth-Requirement (AAUTH-18)",
+            "cmd": ["node", str(ADAPTER_DIR / "ci_requirement.mjs"),
+                    str(CI_DIR / "mcp" / "src" / "aauth-deferred.js")],
+            "needs": CI_DIR / "mcp" / "src" / "aauth-deferred.js",
+            "kinds": ["requirement"],
+        },
     }
 
 
@@ -121,6 +128,10 @@ def community_cases() -> list[dict[str, Any]]:
             elif kind in ("agent-identifier", "server-identifier"):
                 cases.append({"id": cid, "kind": kind, "input": {"identifier": c["input"]},
                               "expect": {"result": "accept" if c["valid"] else "reject"}})
+            elif kind == "requirement":
+                cases.append({"id": cid, "kind": kind,
+                              "input": {"header": c["header"], "canonical": bool(c.get("canonical"))},
+                              "expect": {"value": c["parsed"]}})
             else:
                 cases.append({"id": cid, "kind": kind, "input": None, "expect": None})
     return cases
