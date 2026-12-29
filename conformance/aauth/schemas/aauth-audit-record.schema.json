@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jateeter/RealityEngine_CI/blob/main/conformance/aauth/schemas/aauth-audit-record.schema.json",
+  "title": "RealityEngine AAuth Audit Export Record (AAUTH-19, re-aauth-audit-v0.1)",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "missionId",
+    "mission_s256",
+    "mission",
+    "contextScope",
+    "contextId",
+    "machineId",
+    "skill",
+    "policyDigest",
+    "chainLength",
+    "headChainHash",
+    "entries"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "re-aauth-audit-v0.1"
+    },
+    "missionId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mission_s256": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{43}$",
+      "description": "Unpadded base64url SHA-256 digest of RFC 8785 JCS(mission)."
+    },
+    "mission": {
+      "$ref": "mission-preview.schema.json"
+    },
+    "agent": {
+      "type": "string",
+      "pattern": "^aauth:[A-Za-z0-9._-]+@[A-Za-z0-9.-]+$"
+    },
+    "parentAgent": {
+      "type": "string",
+      "pattern": "^aauth:[A-Za-z0-9._-]+@[A-Za-z0-9.-]+$"
+    },
+    "contextScope": {
+      "type": "string",
+      "enum": ["frame", "continuation", "span", "dispatch"]
+    },
+    "contextId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "machineId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "skill": {
+      "type": "string",
+      "minLength": 1
+    },
+    "assetId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "policyDigest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "chainLength": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "headChainHash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "seq",
+          "hook",
+          "disposition",
+          "reason",
+          "requestHash",
+          "prevHash",
+          "chainHash",
+          "klineRef",
+          "clock"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "seq": { "type": "integer", "minimum": 0 },
+          "hook": { "type": "string", "minLength": 1 },
+          "disposition": {
+            "type": "string",
+            "enum": ["allow", "deny", "ask", "defer", "modify"]
+          },
+          "reason": { "type": "string" },
+          "requestHash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "prevHash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "chainHash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "klineRef": { "type": ["string", "null"] },
+          "clock": {
+            "type": "object",
+            "required": ["instance", "lamport", "step"],
+            "additionalProperties": false,
+            "properties": {
+              "instance": { "type": "string", "minLength": 1 },
+              "lamport": { "type": "integer", "minimum": 0 },
+              "step": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

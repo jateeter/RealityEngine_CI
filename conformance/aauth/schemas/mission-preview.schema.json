@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jateeter/RealityEngine_CI/blob/main/conformance/aauth/schemas/mission-preview.schema.json",
+  "title": "RealityEngine AAuth Mission Preview (AAUTH-19, re-aauth-mission-v0.1)",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "missionId",
+    "profile",
+    "contextScope",
+    "contextId",
+    "machineId",
+    "sequenceIds",
+    "skill"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "re-aauth-mission-v0.1"
+    },
+    "missionId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Local mission identifier bound to dispatch.dispatchId (owner decision D4)."
+    },
+    "profile": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["dispatch", "frame"]
+      }
+    },
+    "contextScope": {
+      "type": "string",
+      "enum": ["frame", "continuation", "span", "dispatch"]
+    },
+    "contextId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "machineId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sequenceIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "skill": {
+      "type": "string",
+      "minLength": 1
+    },
+    "agent": {
+      "type": "string",
+      "pattern": "^aauth:[A-Za-z0-9._-]+@[A-Za-z0-9.-]+$"
+    },
+    "frame": {
+      "type": "object",
+      "required": [
+        "assetId",
+        "delimiter",
+        "action",
+        "continuationId",
+        "generation",
+        "onStale",
+        "documents"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "assetId": { "type": "string", "minLength": 1 },
+        "delimiter": { "type": "string", "minLength": 1 },
+        "action": { "type": "string", "minLength": 1 },
+        "continuationId": { "type": "string", "minLength": 1 },
+        "generation": { "type": "integer", "minimum": 0 },
+        "onStale": { "type": "string", "minLength": 1 },
+        "documents": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/assetRef" }
+        },
+        "upstreamRefs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/assetRef" }
+        },
+        "scopes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "caseKeys": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "assetRef": {
+      "type": "object",
+      "required": ["uri", "revision", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "uri": { "type": "string", "minLength": 1 },
+        "revision": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    }
+  }
+}
