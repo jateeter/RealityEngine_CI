@@ -50,6 +50,24 @@ class PE:
 
 
 class Reconciliation(unittest.TestCase):
+    def test_supervisor_hold_preserves_source_and_cursor_evidence(self):
+        before=copy.deepcopy(self.pe.rows);prior=self.receiver.inspect()
+        self.receiver.hold()
+        self.assertFalse(self.receiver.ready);self.assertEqual(self.receiver.inspect()['phase'],'HOLD')
+        self.assertEqual(self.pe.rows,before)
+        self.assertEqual(self.receiver.inspect()['cursors'],prior['cursors'])
+        self.assertEqual(self.pe.writes,0)
+
+    def test_final_authorization_fence_precedes_native_write(self):
+        row=self.row();before=copy.deepcopy(self.pe.rows)
+        def fence(point):
+            if point=='before-source-write':raise ValueError('authorization expired')
+        with self.assertRaisesRegex(ValueError,'authorization expired'):
+            self.receiver.accept(row['topic'],row['payload'],now_ms=10000,retained=False,checkpoint=fence)
+        self.assertEqual(self.pe.writes,0);self.assertEqual(self.pe.rows,before)
+        self.assertEqual(self.receiver.inspect()['phase'],'HOLD')
+        self.assertEqual(self.receiver.inspect()['intents'][-1]['status'],'PREPARED')
+
     @classmethod
     def setUpClass(cls):
         cls.manifest, cls.projector, cls.validator = load_machines(MACHINES)
