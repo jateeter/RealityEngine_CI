@@ -61,6 +61,11 @@ def push_matches_oracle(vector, out, owned, foreign_value):
             and out.get(63,0)==(1 if owned==.5 else 0))
 
 class SharedLane(native_lane.Lane):
+    def accept_observation(self, receiver, item, checkpoint=lambda _: None):
+        """Direct fixture boundary; wire qualifiers override before native delivery."""
+        return receiver.accept(item['topic'], item['payload'], now_ms=time.time_ns()//1000000,
+                               retained=False, checkpoint=checkpoint)
+
     def provenance(self):
         super().provenance()
         self.source_provenance['sharedHarness'] = {'scriptSHA256':sha(Path(__file__)),
@@ -162,8 +167,7 @@ class SharedLane(native_lane.Lane):
                 'normalizedValues':{p['sourceId']:p['bias'] for p in projector.points}}
             return projector.project(snapshot,now_ms=stamp)[0]
         def accept(receiver,item,checkpoint=lambda _:None):
-            return receiver.accept(item['topic'],item['payload'],now_ms=time.time_ns()//1000000,
-                                   retained=False,checkpoint=checkpoint)
+            return self.accept_observation(receiver,item,checkpoint)
         def state():return pe('GET','/api/state')
         def push(label,owned,foreign_value):
             before=state(); cursor=before['assembledVector'][51]

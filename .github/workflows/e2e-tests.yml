@@ -543,6 +543,12 @@ jobs:
         working-directory: RealityEngine_CI
         run: python3 scripts/tests/test-installer-needed.py
 
+      - name: Run secure MQTT native-Source wire boundary guards
+        working-directory: RealityEngine_CI
+        run: |
+          python3 scripts/tests/test-energy-mqtt-native-shared.py
+          python3 docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/verify.py
+
       - name: Run clean-Mac rollback and upgrade regressions
         working-directory: RealityEngine_CI
         run: python3 scripts/tests/test-release-clean-mac.py

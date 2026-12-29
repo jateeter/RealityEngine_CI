@@ -1,0 +1,939 @@
+{
+  "image": "ghcr.io/jateeter/ei-mosquitto@sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f",
+  "fixtureId": "ei-mqtt-a11da1623ad4",
+  "results": [
+    {
+      "name": "EXACT_QUALIFIED_IMAGE_ID",
+      "result": "PASS",
+      "details": {
+        "id": "sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f",
+        "repoDigests": [
+          "ghcr.io/jateeter/ei-mosquitto@sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f"
+        ],
+        "architecture": "arm64"
+      }
+    },
+    {
+      "name": "BUSYBOX_FIXED_FLOOR",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "SQLITE_FIXED_FLOOR",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "BROKER_EFFECTIVE_NONROOT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "TLS13_AES256",
+      "result": "PASS",
+      "details": {
+        "offeredProtocol": "TLSv1.3",
+        "onlyOfferedSuite": "TLS_AES_256_GCM_SHA384",
+        "onlyOfferedGroup": null,
+        "mqttPubackObserved": true
+      }
+    },
+    {
+      "name": "TLS13_CHACHA",
+      "result": "PASS",
+      "details": {
+        "offeredProtocol": "TLSv1.3",
+        "onlyOfferedSuite": "TLS_CHACHA20_POLY1305_SHA256",
+        "onlyOfferedGroup": null,
+        "mqttPubackObserved": true
+      }
+    },
+    {
+      "name": "GROUP_X25519",
+      "result": "PASS",
+      "details": {
+        "offeredProtocol": "TLSv1.3",
+        "onlyOfferedSuite": null,
+        "onlyOfferedGroup": "X25519",
+        "mqttPubackObserved": true
+      }
+    },
+    {
+      "name": "GROUP_P384",
+      "result": "PASS",
+      "details": {
+        "offeredProtocol": "TLSv1.3",
+        "onlyOfferedSuite": null,
+        "onlyOfferedGroup": "secp384r1",
+        "mqttPubackObserved": true
+      }
+    },
+    {
+      "name": "TLS12_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "AES128_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GROUP_P521_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "WRONG_HOSTNAME_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "CONSUMER_CANNOT_WRITE",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "INTRUDER_DENIED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "FOREIGN_SESSION_DENIED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "COMMANDS_DENIED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "WRONG_CA_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "REVOKED_CLIENT_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "NO_CLIENT_CERT_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "PLAINTEXT_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OWNED_CONTAINERS_ABSENT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OWNED_NETWORK_ABSENT",
+      "result": "PASS",
+      "details": null
+    }
+  ],
+  "deliveries": [
+    {
+      "name": "wire-1",
+      "topic": "re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "cpp",
+      "sequence": 1,
+      "payloadSHA256": "a36cd034696ab323a2ea4096ef404d07b3393c2ab978fa633dc6fb79781cfb54"
+    },
+    {
+      "name": "wire-2",
+      "topic": "re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "cpp",
+      "sequence": 1,
+      "payloadSHA256": "a36cd034696ab323a2ea4096ef404d07b3393c2ab978fa633dc6fb79781cfb54"
+    },
+    {
+      "name": "wire-3",
+      "topic": "re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": true,
+      "owner": "shared-energy",
+      "session": "cpp",
+      "sequence": 1,
+      "payloadSHA256": "a36cd034696ab323a2ea4096ef404d07b3393c2ab978fa633dc6fb79781cfb54"
+    },
+    {
+      "name": "wire-4",
+      "topic": "re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "unbound-owner",
+      "session": "cpp",
+      "sequence": 1,
+      "payloadSHA256": "4e88e35632e5b261b5ba8b73be72abd33faa46769b981eb15625e3581b2a8b16"
+    },
+    {
+      "name": "wire-5",
+      "topic": "re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "cpp",
+      "sequence": 2,
+      "payloadSHA256": "7c6edc041a375bc92a92e41d755fcce72676c7fd300a8fca6a90b8bf4058faae"
+    },
+    {
+      "name": "wire-6",
+      "topic": "re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "cpp",
+      "sequence": 2,
+      "payloadSHA256": "7c6edc041a375bc92a92e41d755fcce72676c7fd300a8fca6a90b8bf4058faae"
+    },
+    {
+      "name": "wire-7",
+      "topic": "re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "cpp",
+      "sequence": 3,
+      "payloadSHA256": "128d13612d5cedba3869af3d3cdee09d89dde8c1651d4949636c12b09de70e4c"
+    },
+    {
+      "name": "wire-8",
+      "topic": "re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "cpp",
+      "sequence": 4,
+      "payloadSHA256": "f8e8eaf765077ccc35e02dbcbe0ffe848deb122731133516f82ffac57ca21663"
+    },
+    {
+      "name": "wire-9",
+      "topic": "re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "cpp",
+      "sequence": 2,
+      "payloadSHA256": "7c6edc041a375bc92a92e41d755fcce72676c7fd300a8fca6a90b8bf4058faae"
+    },
+    {
+      "name": "wire-10",
+      "topic": "re/energy/v004/shared-energy/cpp-new/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "cpp-new",
+      "sequence": 1,
+      "payloadSHA256": "826dc33fa2f95f4a5b61ab7fdc510b3b94e40ba88f8796699aa3208f8401197f"
+    },
+    {
+      "name": "wire-11",
+      "topic": "re/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "lsp",
+      "sequence": 1,
+      "payloadSHA256": "7bd14fc989bf0112be39421408fba539bce8466f52ea6dda0711cd99c32a965e"
+    },
+    {
+      "name": "wire-12",
+      "topic": "re/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "lsp",
+      "sequence": 1,
+      "payloadSHA256": "7bd14fc989bf0112be39421408fba539bce8466f52ea6dda0711cd99c32a965e"
+    },
+    {
+      "name": "wire-13",
+      "topic": "re/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": true,
+      "owner": "shared-energy",
+      "session": "lsp",
+      "sequence": 1,
+      "payloadSHA256": "7bd14fc989bf0112be39421408fba539bce8466f52ea6dda0711cd99c32a965e"
+    },
+    {
+      "name": "wire-14",
+      "topic": "re/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "unbound-owner",
+      "session": "lsp",
+      "sequence": 1,
+      "payloadSHA256": "264cd6eff47609cbeac1c2e251f54f7e9e97c83ac6b8afc8e1ea8bd250f1fdc3"
+    },
+    {
+      "name": "wire-15",
+      "topic": "re/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "lsp",
+      "sequence": 2,
+      "payloadSHA256": "3d90a2a79d6358e0f3b944c816dc66eedb8d6e191080a539caaf5e38ee1010c1"
+    },
+    {
+      "name": "wire-16",
+      "topic": "re/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "lsp",
+      "sequence": 2,
+      "payloadSHA256": "3d90a2a79d6358e0f3b944c816dc66eedb8d6e191080a539caaf5e38ee1010c1"
+    },
+    {
+      "name": "wire-17",
+      "topic": "re/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "lsp",
+      "sequence": 3,
+      "payloadSHA256": "f3d95959db28ed9403954455af3972a8bcda973f159f3c2d0b8726a4da3bcdf5"
+    },
+    {
+      "name": "wire-18",
+      "topic": "re/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "lsp",
+      "sequence": 4,
+      "payloadSHA256": "d630ba6a31fce2c6e8f4eb7d2e4571e61e5a339f6fb3e0f7533467f9a2b399e0"
+    },
+    {
+      "name": "wire-19",
+      "topic": "re/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "lsp",
+      "sequence": 2,
+      "payloadSHA256": "3d90a2a79d6358e0f3b944c816dc66eedb8d6e191080a539caaf5e38ee1010c1"
+    },
+    {
+      "name": "wire-20",
+      "topic": "re/energy/v004/shared-energy/lsp-new/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "lsp-new",
+      "sequence": 1,
+      "payloadSHA256": "0ce865ae9511f069c8cb9be8578a2cffdf15f2bd08efb519aa52ac497bad9ddc"
+    },
+    {
+      "name": "wire-21",
+      "topic": "re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "scala",
+      "sequence": 1,
+      "payloadSHA256": "fb88a149e152925fb5e0224d9d878ebb16fd16c232a3d55298303fbd8c22165f"
+    },
+    {
+      "name": "wire-22",
+      "topic": "re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "scala",
+      "sequence": 1,
+      "payloadSHA256": "fb88a149e152925fb5e0224d9d878ebb16fd16c232a3d55298303fbd8c22165f"
+    },
+    {
+      "name": "wire-23",
+      "topic": "re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": true,
+      "owner": "shared-energy",
+      "session": "scala",
+      "sequence": 1,
+      "payloadSHA256": "fb88a149e152925fb5e0224d9d878ebb16fd16c232a3d55298303fbd8c22165f"
+    },
+    {
+      "name": "wire-24",
+      "topic": "re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "unbound-owner",
+      "session": "scala",
+      "sequence": 1,
+      "payloadSHA256": "b9575077a9326baa483c2ce7d5e6501ccabe2278f1cc712395ba60338326bc3f"
+    },
+    {
+      "name": "wire-25",
+      "topic": "re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "scala",
+      "sequence": 2,
+      "payloadSHA256": "dd3322e20ff205e8618849e81288ab64b0a7b41f09425b900c9e9bd87335c193"
+    },
+    {
+      "name": "wire-26",
+      "topic": "re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "scala",
+      "sequence": 2,
+      "payloadSHA256": "dd3322e20ff205e8618849e81288ab64b0a7b41f09425b900c9e9bd87335c193"
+    },
+    {
+      "name": "wire-27",
+      "topic": "re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "scala",
+      "sequence": 3,
+      "payloadSHA256": "e9a57e3d3cbbf8934ebe5251dd10c8c697ba15437b3255afe9a0129ae84dbf58"
+    },
+    {
+      "name": "wire-28",
+      "topic": "re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "scala",
+      "sequence": 4,
+      "payloadSHA256": "6a2f3dda70684b752cad943a828142add1468d4e672962c536b2790d1127a0c1"
+    },
+    {
+      "name": "wire-29",
+      "topic": "re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "scala",
+      "sequence": 2,
+      "payloadSHA256": "dd3322e20ff205e8618849e81288ab64b0a7b41f09425b900c9e9bd87335c193"
+    },
+    {
+      "name": "wire-30",
+      "topic": "re/energy/v004/shared-energy/scala-new/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "scala-new",
+      "sequence": 1,
+      "payloadSHA256": "146b3e94152c828038330a6ae37fa28863c45c502030f1bb6c82f163d5c4f9a3"
+    },
+    {
+      "name": "wire-31",
+      "topic": "re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "rust",
+      "sequence": 1,
+      "payloadSHA256": "958fa007988d124f7fe4fba9664a774734af26301d74b5083a5f58ecbc6f83a0"
+    },
+    {
+      "name": "wire-32",
+      "topic": "re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "rust",
+      "sequence": 1,
+      "payloadSHA256": "958fa007988d124f7fe4fba9664a774734af26301d74b5083a5f58ecbc6f83a0"
+    },
+    {
+      "name": "wire-33",
+      "topic": "re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": true,
+      "owner": "shared-energy",
+      "session": "rust",
+      "sequence": 1,
+      "payloadSHA256": "958fa007988d124f7fe4fba9664a774734af26301d74b5083a5f58ecbc6f83a0"
+    },
+    {
+      "name": "wire-34",
+      "topic": "re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "unbound-owner",
+      "session": "rust",
+      "sequence": 1,
+      "payloadSHA256": "8ef2049bf4c6918afb2b3a88a009b5f6b576d10d370c0ad1f1687711440ddfa6"
+    },
+    {
+      "name": "wire-35",
+      "topic": "re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "rust",
+      "sequence": 2,
+      "payloadSHA256": "0416a07299c8d44739213279a84db07e532baf65b82809ccdc6c009c46cfa7a7"
+    },
+    {
+      "name": "wire-36",
+      "topic": "re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "rust",
+      "sequence": 2,
+      "payloadSHA256": "0416a07299c8d44739213279a84db07e532baf65b82809ccdc6c009c46cfa7a7"
+    },
+    {
+      "name": "wire-37",
+      "topic": "re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "rust",
+      "sequence": 3,
+      "payloadSHA256": "9f2c697379222a24c9e9460e93aa9ec51dfae455c3bff617e46b64236fab39cf"
+    },
+    {
+      "name": "wire-38",
+      "topic": "re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "rust",
+      "sequence": 4,
+      "payloadSHA256": "9a0a11765f2610abe1f3162ddf0aa145bcd95d9cb7ccf468574b25e11f4c19f9"
+    },
+    {
+      "name": "wire-39",
+      "topic": "re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "rust",
+      "sequence": 2,
+      "payloadSHA256": "0416a07299c8d44739213279a84db07e532baf65b82809ccdc6c009c46cfa7a7"
+    },
+    {
+      "name": "wire-40",
+      "topic": "re/energy/v004/shared-energy/rust-new/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "rust-new",
+      "sequence": 1,
+      "payloadSHA256": "88c3a8c350ef7038f0e089826e220bd5073bfc3869da41a6274a1dbea90ecf7d"
+    },
+    {
+      "name": "wire-41",
+      "topic": "re/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "go",
+      "sequence": 1,
+      "payloadSHA256": "1002f86fe6170ceeba5c1efec6681593603eec499e950c1fc0592c8db531f700"
+    },
+    {
+      "name": "wire-42",
+      "topic": "re/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "go",
+      "sequence": 1,
+      "payloadSHA256": "1002f86fe6170ceeba5c1efec6681593603eec499e950c1fc0592c8db531f700"
+    },
+    {
+      "name": "wire-43",
+      "topic": "re/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": true,
+      "owner": "shared-energy",
+      "session": "go",
+      "sequence": 1,
+      "payloadSHA256": "1002f86fe6170ceeba5c1efec6681593603eec499e950c1fc0592c8db531f700"
+    },
+    {
+      "name": "wire-44",
+      "topic": "re/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "unbound-owner",
+      "session": "go",
+      "sequence": 1,
+      "payloadSHA256": "fa1c4c0948d77ea1f093141638bcd502ac8b9cee7c3e192662e5c1e12c16b1e2"
+    },
+    {
+      "name": "wire-45",
+      "topic": "re/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "go",
+      "sequence": 2,
+      "payloadSHA256": "aeded4d927abb382d9f632dd83c08fba346f99b8456368d139205bb7f156d936"
+    },
+    {
+      "name": "wire-46",
+      "topic": "re/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "go",
+      "sequence": 2,
+      "payloadSHA256": "aeded4d927abb382d9f632dd83c08fba346f99b8456368d139205bb7f156d936"
+    },
+    {
+      "name": "wire-47",
+      "topic": "re/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "go",
+      "sequence": 3,
+      "payloadSHA256": "4ea704415b2be28565dce76cd347b238d46c26dfd7275b9a1c444e334447278d"
+    },
+    {
+      "name": "wire-48",
+      "topic": "re/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "go",
+      "sequence": 4,
+      "payloadSHA256": "edf883ff8789df191eb1501e17fc96f35d129b5269567461c87101a96e23df42"
+    },
+    {
+      "name": "wire-49",
+      "topic": "re/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "go",
+      "sequence": 2,
+      "payloadSHA256": "aeded4d927abb382d9f632dd83c08fba346f99b8456368d139205bb7f156d936"
+    },
+    {
+      "name": "wire-50",
+      "topic": "re/energy/v004/shared-energy/go-new/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "go-new",
+      "sequence": 1,
+      "payloadSHA256": "210cfdcaae4909f4eafb9c72d86243b64ec1ff7ea16db7a401bd2910cd193d6d"
+    }
+  ],
+  "commands": [
+    {
+      "name": "image-inspect",
+      "exitCode": 0
+    },
+    {
+      "name": "packages",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-init-init",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-mqtt-broker",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-producer",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-consumer",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-intruder",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-revoked",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-revoke-revoked",
+      "exitCode": 0
+    },
+    {
+      "name": "wrong-pki-init-init",
+      "exitCode": 0
+    },
+    {
+      "name": "wrong-pki-issue-wrong-ca",
+      "exitCode": 0
+    },
+    {
+      "name": "network-create",
+      "exitCode": 0
+    },
+    {
+      "name": "broker-start",
+      "exitCode": 0
+    },
+    {
+      "name": "broker-uid",
+      "exitCode": 0
+    },
+    {
+      "name": "TLS13_AES256",
+      "exitCode": 0
+    },
+    {
+      "name": "TLS13_CHACHA",
+      "exitCode": 0
+    },
+    {
+      "name": "GROUP_X25519",
+      "exitCode": 0
+    },
+    {
+      "name": "GROUP_P384",
+      "exitCode": 0
+    },
+    {
+      "name": "TLS12_REFUSED",
+      "exitCode": 14
+    },
+    {
+      "name": "AES128_REFUSED",
+      "exitCode": 14
+    },
+    {
+      "name": "GROUP_P521_REFUSED",
+      "exitCode": 1
+    },
+    {
+      "name": "WRONG_HOSTNAME",
+      "exitCode": 14
+    },
+    {
+      "name": "CONSUMER_CANNOT_WRITE",
+      "exitCode": 0
+    },
+    {
+      "name": "INTRUDER_DENIED",
+      "exitCode": 0
+    },
+    {
+      "name": "FOREIGN_SESSION_DENIED",
+      "exitCode": 0
+    },
+    {
+      "name": "COMMANDS_DENIED",
+      "exitCode": 0
+    },
+    {
+      "name": "WRONG_CA_REFUSED",
+      "exitCode": 7
+    },
+    {
+      "name": "REVOKED_CLIENT_REFUSED",
+      "exitCode": 7
+    },
+    {
+      "name": "NO_CLIENT_CERT",
+      "exitCode": 7
+    },
+    {
+      "name": "PLAINTEXT_REFUSED",
+      "exitCode": 14
+    },
+    {
+      "name": "wire-1-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-2-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-3-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-3-clear",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-4-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-5-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-6-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-7-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-8-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-9-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-10-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-11-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-12-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-13-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-13-clear",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-14-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-15-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-16-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-17-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-18-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-19-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-20-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-21-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-22-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-23-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-23-clear",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-24-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-25-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-26-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-27-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-28-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-29-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-30-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-31-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-32-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-33-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-33-clear",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-34-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-35-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-36-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-37-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-38-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-39-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-40-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-41-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-42-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-43-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-43-clear",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-44-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-45-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-46-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-47-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-48-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-49-pub",
+      "exitCode": 0
+    },
+    {
+      "name": "wire-50-pub",
+      "exitCode": 0
+    }
+  ],
+  "error": null,
+  "domainAdmission": false,
+  "productionAuthorization": false
+}

@@ -1,0 +1,462 @@
+[
+  {
+    "runtime": "cpp",
+    "delivery": {
+      "name": "wire-1",
+      "topic": "re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "cpp",
+      "sequence": 1,
+      "payloadSHA256": "a36cd034696ab323a2ea4096ef404d07b3393c2ab978fa633dc6fb79781cfb54"
+    },
+    "receipt": {
+      "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+      "intentId": "ccd560d195707b5f92b09bf6c7c52f03d226c18d9cfd4119b0c78200575c3978",
+      "bindingSHA256": "3a46183fcc2eea74316a3905f4eee5105f40bb543113f846e02d2b5ad9b2ad84",
+      "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+      "sequence": 1,
+      "payloadSHA256": "a36cd034696ab323a2ea4096ef404d07b3393c2ab978fa633dc6fb79781cfb54",
+      "normalizedValue": "0.5",
+      "actuationAuthorized": false,
+      "domainAdmission": false
+    }
+  },
+  {
+    "runtime": "cpp",
+    "delivery": {
+      "name": "wire-5",
+      "topic": "re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "cpp",
+      "sequence": 2,
+      "payloadSHA256": "7c6edc041a375bc92a92e41d755fcce72676c7fd300a8fca6a90b8bf4058faae"
+    },
+    "receipt": {
+      "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+      "intentId": "0e56298250c8ce65a2b954cfc3cfc4a4c97b939fefff67c4f6d04dcca79ed429",
+      "bindingSHA256": "3a46183fcc2eea74316a3905f4eee5105f40bb543113f846e02d2b5ad9b2ad84",
+      "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+      "sequence": 2,
+      "payloadSHA256": "7c6edc041a375bc92a92e41d755fcce72676c7fd300a8fca6a90b8bf4058faae",
+      "normalizedValue": "0.5",
+      "actuationAuthorized": false,
+      "domainAdmission": false
+    }
+  },
+  {
+    "runtime": "cpp",
+    "delivery": {
+      "name": "wire-7",
+      "topic": "re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "cpp",
+      "sequence": 3,
+      "payloadSHA256": "128d13612d5cedba3869af3d3cdee09d89dde8c1651d4949636c12b09de70e4c"
+    },
+    "receipt": {
+      "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+      "intentId": "25274a242c700204a81415b2374a85b66d4b9621c851156a21bb8d1e7614c0f2",
+      "bindingSHA256": "3a46183fcc2eea74316a3905f4eee5105f40bb543113f846e02d2b5ad9b2ad84",
+      "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+      "sequence": 3,
+      "payloadSHA256": "128d13612d5cedba3869af3d3cdee09d89dde8c1651d4949636c12b09de70e4c",
+      "normalizedValue": "0.5",
+      "actuationAuthorized": false,
+      "domainAdmission": false
+    }
+  },
+  {
+    "runtime": "cpp",
+    "delivery": {
+      "name": "wire-10",
+      "topic": "re/energy/v004/shared-energy/cpp-new/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "cpp-new",
+      "sequence": 1,
+      "payloadSHA256": "826dc33fa2f95f4a5b61ab7fdc510b3b94e40ba88f8796699aa3208f8401197f"
+    },
+    "receipt": {
+      "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+      "intentId": "77d97a52b678721384361b9293284cf2a2cbb4a6132f209f16383d1c78eb3053",
+      "bindingSHA256": "c564644a748a24eb1a43f14200cd8aeb887983a1a57032d21a91b6bc3275c537",
+      "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+      "sequence": 1,
+      "payloadSHA256": "826dc33fa2f95f4a5b61ab7fdc510b3b94e40ba88f8796699aa3208f8401197f",
+      "normalizedValue": "0.5",
+      "actuationAuthorized": false,
+      "domainAdmission": false
+    }
+  },
+  {
+    "runtime": "lsp",
+    "delivery": {
+      "name": "wire-11",
+      "topic": "re/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "lsp",
+      "sequence": 1,
+      "payloadSHA256": "7bd14fc989bf0112be39421408fba539bce8466f52ea6dda0711cd99c32a965e"
+    },
+    "receipt": {
+      "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+      "intentId": "f3c75af0217668d3bb2ab400f8077c42b797886ca972a4cb9ad16900ed70e058",
+      "bindingSHA256": "2570454bc65852a45fa17784905b67592c5b527c5cc225c0fb42b0e45a6dd128",
+      "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+      "sequence": 1,
+      "payloadSHA256": "7bd14fc989bf0112be39421408fba539bce8466f52ea6dda0711cd99c32a965e",
+      "normalizedValue": "0.5",
+      "actuationAuthorized": false,
+      "domainAdmission": false
+    }
+  },
+  {
+    "runtime": "lsp",
+    "delivery": {
+      "name": "wire-15",
+      "topic": "re/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "lsp",
+      "sequence": 2,
+      "payloadSHA256": "3d90a2a79d6358e0f3b944c816dc66eedb8d6e191080a539caaf5e38ee1010c1"
+    },
+    "receipt": {
+      "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+      "intentId": "a2f8a6ccd61094681f2cb970857d9365b647ee8068e65035e065e1cd1b84cf8e",
+      "bindingSHA256": "2570454bc65852a45fa17784905b67592c5b527c5cc225c0fb42b0e45a6dd128",
+      "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+      "sequence": 2,
+      "payloadSHA256": "3d90a2a79d6358e0f3b944c816dc66eedb8d6e191080a539caaf5e38ee1010c1",
+      "normalizedValue": "0.5",
+      "actuationAuthorized": false,
+      "domainAdmission": false
+    }
+  },
+  {
+    "runtime": "lsp",
+    "delivery": {
+      "name": "wire-17",
+      "topic": "re/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "lsp",
+      "sequence": 3,
+      "payloadSHA256": "f3d95959db28ed9403954455af3972a8bcda973f159f3c2d0b8726a4da3bcdf5"
+    },
+    "receipt": {
+      "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+      "intentId": "4ea4514e07d6c9a7f0696e6d2c98e723247a2e5540a970f6b0502cf0e93d1949",
+      "bindingSHA256": "2570454bc65852a45fa17784905b67592c5b527c5cc225c0fb42b0e45a6dd128",
+      "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+      "sequence": 3,
+      "payloadSHA256": "f3d95959db28ed9403954455af3972a8bcda973f159f3c2d0b8726a4da3bcdf5",
+      "normalizedValue": "0.5",
+      "actuationAuthorized": false,
+      "domainAdmission": false
+    }
+  },
+  {
+    "runtime": "lsp",
+    "delivery": {
+      "name": "wire-20",
+      "topic": "re/energy/v004/shared-energy/lsp-new/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "lsp-new",
+      "sequence": 1,
+      "payloadSHA256": "0ce865ae9511f069c8cb9be8578a2cffdf15f2bd08efb519aa52ac497bad9ddc"
+    },
+    "receipt": {
+      "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+      "intentId": "4e83fbf0751a69819f2dadab901eb50e45dc733be69fb3eb27dc3adb7810aeb2",
+      "bindingSHA256": "3907b585e702663bf32bfe92754ef629810ed8d001590bff3847004a1a2fb35d",
+      "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+      "sequence": 1,
+      "payloadSHA256": "0ce865ae9511f069c8cb9be8578a2cffdf15f2bd08efb519aa52ac497bad9ddc",
+      "normalizedValue": "0.5",
+      "actuationAuthorized": false,
+      "domainAdmission": false
+    }
+  },
+  {
+    "runtime": "scala",
+    "delivery": {
+      "name": "wire-21",
+      "topic": "re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "scala",
+      "sequence": 1,
+      "payloadSHA256": "fb88a149e152925fb5e0224d9d878ebb16fd16c232a3d55298303fbd8c22165f"
+    },
+    "receipt": {
+      "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+      "intentId": "57231ff5dbd64b255abe8375de9fc77d023dadec144f167497eeacf9c8b50c87",
+      "bindingSHA256": "6c38843a999e6b2acbea6ec8ca52d46a50bebdbf94282ebee36e5d7ab6a01119",
+      "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+      "sequence": 1,
+      "payloadSHA256": "fb88a149e152925fb5e0224d9d878ebb16fd16c232a3d55298303fbd8c22165f",
+      "normalizedValue": "0.5",
+      "actuationAuthorized": false,
+      "domainAdmission": false
+    }
+  },
+  {
+    "runtime": "scala",
+    "delivery": {
+      "name": "wire-25",
+      "topic": "re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "scala",
+      "sequence": 2,
+      "payloadSHA256": "dd3322e20ff205e8618849e81288ab64b0a7b41f09425b900c9e9bd87335c193"
+    },
+    "receipt": {
+      "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+      "intentId": "5e4914e1c2df21e28ecb5d151ac16637e0812a0c2bec2f878112cf09dddf0d69",
+      "bindingSHA256": "6c38843a999e6b2acbea6ec8ca52d46a50bebdbf94282ebee36e5d7ab6a01119",
+      "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+      "sequence": 2,
+      "payloadSHA256": "dd3322e20ff205e8618849e81288ab64b0a7b41f09425b900c9e9bd87335c193",
+      "normalizedValue": "0.5",
+      "actuationAuthorized": false,
+      "domainAdmission": false
+    }
+  },
+  {
+    "runtime": "scala",
+    "delivery": {
+      "name": "wire-27",
+      "topic": "re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "scala",
+      "sequence": 3,
+      "payloadSHA256": "e9a57e3d3cbbf8934ebe5251dd10c8c697ba15437b3255afe9a0129ae84dbf58"
+    },
+    "receipt": {
+      "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+      "intentId": "596d9a27157f2f83a94fa81a44cb3c8520f87101e608cccc26650dfd75aabaf5",
+      "bindingSHA256": "6c38843a999e6b2acbea6ec8ca52d46a50bebdbf94282ebee36e5d7ab6a01119",
+      "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+      "sequence": 3,
+      "payloadSHA256": "e9a57e3d3cbbf8934ebe5251dd10c8c697ba15437b3255afe9a0129ae84dbf58",
+      "normalizedValue": "0.5",
+      "actuationAuthorized": false,
+      "domainAdmission": false
+    }
+  },
+  {
+    "runtime": "scala",
+    "delivery": {
+      "name": "wire-30",
+      "topic": "re/energy/v004/shared-energy/scala-new/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "scala-new",
+      "sequence": 1,
+      "payloadSHA256": "146b3e94152c828038330a6ae37fa28863c45c502030f1bb6c82f163d5c4f9a3"
+    },
+    "receipt": {
+      "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+      "intentId": "45d2e866774fb1740aedcd776f3e8e87ab5c2e81bbb536bb63e5f4af0dc99e86",
+      "bindingSHA256": "a90434c54733edff36e1d2fab5702974f7723f46e5c5d8ccf50d0a37f5c763f3",
+      "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+      "sequence": 1,
+      "payloadSHA256": "146b3e94152c828038330a6ae37fa28863c45c502030f1bb6c82f163d5c4f9a3",
+      "normalizedValue": "0.5",
+      "actuationAuthorized": false,
+      "domainAdmission": false
+    }
+  },
+  {
+    "runtime": "rust",
+    "delivery": {
+      "name": "wire-31",
+      "topic": "re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "rust",
+      "sequence": 1,
+      "payloadSHA256": "958fa007988d124f7fe4fba9664a774734af26301d74b5083a5f58ecbc6f83a0"
+    },
+    "receipt": {
+      "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+      "intentId": "3b5bcae96fcd953b1c953781ac728af4c0985d35c5c78805fa9a35b48ad2325f",
+      "bindingSHA256": "22f1d5f192fa07b6a9ef166e9c7c5e50db091190222c9d0707abfd8c3e033832",
+      "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+      "sequence": 1,
+      "payloadSHA256": "958fa007988d124f7fe4fba9664a774734af26301d74b5083a5f58ecbc6f83a0",
+      "normalizedValue": "0.5",
+      "actuationAuthorized": false,
+      "domainAdmission": false
+    }
+  },
+  {
+    "runtime": "rust",
+    "delivery": {
+      "name": "wire-35",
+      "topic": "re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "rust",
+      "sequence": 2,
+      "payloadSHA256": "0416a07299c8d44739213279a84db07e532baf65b82809ccdc6c009c46cfa7a7"
+    },
+    "receipt": {
+      "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+      "intentId": "02a54b4977b5fc0b5fc038ff297f0f2f16ed517f2bafbe1f14570136b6cedcb7",
+      "bindingSHA256": "22f1d5f192fa07b6a9ef166e9c7c5e50db091190222c9d0707abfd8c3e033832",
+      "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+      "sequence": 2,
+      "payloadSHA256": "0416a07299c8d44739213279a84db07e532baf65b82809ccdc6c009c46cfa7a7",
+      "normalizedValue": "0.5",
+      "actuationAuthorized": false,
+      "domainAdmission": false
+    }
+  },
+  {
+    "runtime": "rust",
+    "delivery": {
+      "name": "wire-37",
+      "topic": "re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "rust",
+      "sequence": 3,
+      "payloadSHA256": "9f2c697379222a24c9e9460e93aa9ec51dfae455c3bff617e46b64236fab39cf"
+    },
+    "receipt": {
+      "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+      "intentId": "ef45d98929b1652e67765257bdcbea621b9ca1b7efeacb38d0ae50cb78d37f56",
+      "bindingSHA256": "22f1d5f192fa07b6a9ef166e9c7c5e50db091190222c9d0707abfd8c3e033832",
+      "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+      "sequence": 3,
+      "payloadSHA256": "9f2c697379222a24c9e9460e93aa9ec51dfae455c3bff617e46b64236fab39cf",
+      "normalizedValue": "0.5",
+      "actuationAuthorized": false,
+      "domainAdmission": false
+    }
+  },
+  {
+    "runtime": "rust",
+    "delivery": {
+      "name": "wire-40",
+      "topic": "re/energy/v004/shared-energy/rust-new/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "rust-new",
+      "sequence": 1,
+      "payloadSHA256": "88c3a8c350ef7038f0e089826e220bd5073bfc3869da41a6274a1dbea90ecf7d"
+    },
+    "receipt": {
+      "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+      "intentId": "077b533e2e8ce13c58761b899d7ddb71d696427f673184b37577080fa22c2ada",
+      "bindingSHA256": "bbe56573bd943e083f0ca3d51ddb44a7eeb4b28a8063457cf051455301670b42",
+      "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+      "sequence": 1,
+      "payloadSHA256": "88c3a8c350ef7038f0e089826e220bd5073bfc3869da41a6274a1dbea90ecf7d",
+      "normalizedValue": "0.5",
+      "actuationAuthorized": false,
+      "domainAdmission": false
+    }
+  },
+  {
+    "runtime": "go",
+    "delivery": {
+      "name": "wire-41",
+      "topic": "re/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "go",
+      "sequence": 1,
+      "payloadSHA256": "1002f86fe6170ceeba5c1efec6681593603eec499e950c1fc0592c8db531f700"
+    },
+    "receipt": {
+      "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+      "intentId": "f615900690b3015cc1d0fcf4a8668cd969d97d423629c98c9f79235c94b4b90a",
+      "bindingSHA256": "1f99472f9de7fde0b6b1283a07fb70f865c5e83298cb03c6d07dc3d6d0a944a1",
+      "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+      "sequence": 1,
+      "payloadSHA256": "1002f86fe6170ceeba5c1efec6681593603eec499e950c1fc0592c8db531f700",
+      "normalizedValue": "0.5",
+      "actuationAuthorized": false,
+      "domainAdmission": false
+    }
+  },
+  {
+    "runtime": "go",
+    "delivery": {
+      "name": "wire-45",
+      "topic": "re/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "go",
+      "sequence": 2,
+      "payloadSHA256": "aeded4d927abb382d9f632dd83c08fba346f99b8456368d139205bb7f156d936"
+    },
+    "receipt": {
+      "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+      "intentId": "04c3b27fe54d621f981e32705899f32da17e56e7a12871bcd300eb179c7c2824",
+      "bindingSHA256": "1f99472f9de7fde0b6b1283a07fb70f865c5e83298cb03c6d07dc3d6d0a944a1",
+      "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+      "sequence": 2,
+      "payloadSHA256": "aeded4d927abb382d9f632dd83c08fba346f99b8456368d139205bb7f156d936",
+      "normalizedValue": "0.5",
+      "actuationAuthorized": false,
+      "domainAdmission": false
+    }
+  },
+  {
+    "runtime": "go",
+    "delivery": {
+      "name": "wire-47",
+      "topic": "re/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "go",
+      "sequence": 3,
+      "payloadSHA256": "4ea704415b2be28565dce76cd347b238d46c26dfd7275b9a1c444e334447278d"
+    },
+    "receipt": {
+      "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+      "intentId": "9d044bd399966f79f21b87d50b3d17c9ef62233f26fdb3fcb794cbd6a75d454c",
+      "bindingSHA256": "1f99472f9de7fde0b6b1283a07fb70f865c5e83298cb03c6d07dc3d6d0a944a1",
+      "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+      "sequence": 3,
+      "payloadSHA256": "4ea704415b2be28565dce76cd347b238d46c26dfd7275b9a1c444e334447278d",
+      "normalizedValue": "0.5",
+      "actuationAuthorized": false,
+      "domainAdmission": false
+    }
+  },
+  {
+    "runtime": "go",
+    "delivery": {
+      "name": "wire-50",
+      "topic": "re/energy/v004/shared-energy/go-new/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "retained": false,
+      "owner": "shared-energy",
+      "session": "go-new",
+      "sequence": 1,
+      "payloadSHA256": "210cfdcaae4909f4eafb9c72d86243b64ec1ff7ea16db7a401bd2910cd193d6d"
+    },
+    "receipt": {
+      "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+      "intentId": "91d2a3a63806dd38ba4a9147bc56544f5f81df9261589c12fa530fecd99e6455",
+      "bindingSHA256": "b20a819b35f0a9c0347a62d10df9ffa6b25a7b946cb97d424f4d7b8e387c9b36",
+      "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+      "sequence": 1,
+      "payloadSHA256": "210cfdcaae4909f4eafb9c72d86243b64ec1ff7ea16db7a401bd2910cd193d6d",
+      "normalizedValue": "0.5",
+      "actuationAuthorized": false,
+      "domainAdmission": false
+    }
+  }
+]

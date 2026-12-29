@@ -1,0 +1,5 @@
+Client GROUP_X25519 sending CONNECT
+Client GROUP_X25519 received CONNACK (0)
+Client GROUP_X25519 sending PUBLISH (d0, q1, r0, m1, 're/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (2 bytes))
+Client GROUP_X25519 received PUBACK (Mid: 1, RC:16)
+Client GROUP_X25519 sending DISCONNECT

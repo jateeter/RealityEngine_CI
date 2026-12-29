@@ -14,15 +14,22 @@ non-root Dockerfile correction, BusyBox and SQLite remediations remain recorded;
 this inventory does not reopen verified dispositions or claim a new scan.
 MQTT/TLS, synthetic ChirpStack, 59-check broker process-crash recovery and durable
 receiver/Source-fixture recovery have published evidence. Native all-five
-Source/TTL/restart and shared-PE retirement also have bounded candidate evidence.
+Source/TTL/restart and shared-PE retirement are merged and have fresh exact-merge
+qualification: [PR #1241](https://github.com/jateeter/RealityEngine_CI/pull/1241)
+records 166 PASS checks, 25 unanimous numeric measures and 55 expected refusals.
+The five engine implementations and Machines #605 are merged. This closes the
+review/merge prerequisite, not production ownership or complete domain acceptance.
 Each packet retains its own image/source pins, review state, exclusions and scope.
 
 ## Still open
 
-1. **Integrate and accept the native shared-PE candidate.** Complete the six-PR
-   review/merge sequence and truthful downstream parity execution. Candidate
-   tests do not establish production principal-scoped Source/region authority,
-   arbitrary mapping reassignment, remote-clock or deployed recovery coverage.
+1. **Operationalize the secure MQTT/native Source path.** The
+   [bounded wire join](SECURE_MQTT_NATIVE_SHARED.md) now passes 166 native checks,
+   20 per-voter wire guards and 22 broker checks, with 25 unanimous measures.
+   This closes the named broker-to-native fixture gap. A supervised production
+   collector/subscriber, production principal-scoped Source/region authority,
+   arbitrary mapping reassignment, remote-clock and deployed recovery coverage
+   remain OPEN. Compiled legacy MQTT clients were not retrofitted or used.
 2. **Production identity and operating configuration.** Provision accountable
    broker/client identities, reviewed TLS/mTLS and topic ACLs, revocation and
    rotation, supervisor/subscription ownership, health/monitoring and operating
@@ -51,9 +58,11 @@ Each packet retains its own image/source pins, review state, exclusions and scop
    decisions. Bounded component results do not close every energy acceptance
    case, production qualification or the full V0.0.4 backlog.
 
-The old shared-core run also exposed observability startup warnings and skipped
-nested-energy corpus coverage. Those remain open CI integration findings, rather
-than newly discovered Mosquitto package vulnerabilities.
+The earlier observability startup warnings and skipped nested-energy addressing
+were corrected and verified in merged [PR #1185](https://github.com/jateeter/RealityEngine_CI/pull/1185).
+They are resolved within that run's readiness/addressing scope and are not open
+Mosquitto vulnerabilities. Later hosted PR runtime parity runs only on demand;
+a planned skip is not new parity execution or a regression of that evidence.
 
 References: [broker recovery](MOSQUITTO_RECOVERY_QUALIFICATION.md),
 [local publication/retirement successor](MOSQUITTO_LOCAL_RESUME.md),

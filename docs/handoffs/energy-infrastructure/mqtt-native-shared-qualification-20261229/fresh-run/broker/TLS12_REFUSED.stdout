@@ -1,0 +1,2 @@
+Client TLS12_REFUSED sending CONNECT
+OpenSSL Error while trying to get the error[0]: error:0A00042E:SSL routines::tlsv1 alert protocol version

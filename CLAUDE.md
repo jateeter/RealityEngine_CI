@@ -41,6 +41,13 @@ python3 scripts/sandbox.py export --registry "$(cat .universe-registry-url)" --f
 
 ## Runtime Contract
 
+- Opt-in secure MQTT/native shared-PE qualification uses
+  `scripts/test-energy-mqtt-native-shared.py`: MQTT5/mTLS subscription, durable
+  Source delivery/readback and committed RE effects across all five voters.
+  The isolated broker has no host-published port. Production services, compiled
+  legacy MQTT clients and domain admission remain separate; see
+  [wire scope and reproduction](docs/handoffs/energy-infrastructure/SECURE_MQTT_NATIVE_SHARED.md).
+
 - Hosted shared-core E2E/parity runs only on explicit `workflow_dispatch` (owner,
   2026-12-28). Automatic PR/push runs retain static/unit/corpus/security checks
   and report runtime parity as not requested. See [hosted CI policy](docs/HOSTED_CI_POLICY.md).

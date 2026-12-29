@@ -1,0 +1,18 @@
+[
+  {
+    "case": "missing-native-voter",
+    "result": "PASS_REJECTED_AFTER_REHASH"
+  },
+  {
+    "case": "missing-wire-guard",
+    "result": "PASS_REJECTED_AFTER_REHASH"
+  },
+  {
+    "case": "receipt-digest-mismatch",
+    "result": "PASS_REJECTED_AFTER_REHASH"
+  },
+  {
+    "case": "false-admission-claim",
+    "result": "PASS_REJECTED_AFTER_REHASH"
+  }
+]
