@@ -278,10 +278,11 @@ export function project(body: Buffer, rule: SurfaceRule): { text: string; parsed
   const drop = new Set([...(rule.boundaryFiltered ?? []), ...(rule.historyDependent ?? [])]);
   const projected = dropKeys(value, drop);
   if (projected !== null && typeof projected === 'object' && !Array.isArray(projected)) {
+    const record = projected as Record<string, unknown>;
     for (const key of rule.unorderedArrays ?? []) {
-      const entries = projected[key];
+      const entries = record[key];
       if (Array.isArray(entries)) {
-        projected[key] = [...entries].sort((a, b) => {
+        record[key] = [...entries].sort((a, b) => {
           const left = JSON.stringify(a), right = JSON.stringify(b);
           return left < right ? -1 : left > right ? 1 : 0;
         });
