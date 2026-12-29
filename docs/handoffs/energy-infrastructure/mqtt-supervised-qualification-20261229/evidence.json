@@ -74,6 +74,7 @@
     "fresh-run/source-provenance.json": "99cc7fcfad92ea435ad26a7f880ebc9a2570797a10560b2e6d3c9a995542ae80",
     "fresh-run/summary.json": "5a9e04d7c9d899331233065a7d02c2a63fe918a9d45406fa46ef484c79444558",
     "pins.json": "1a90a39de66594d90b5e008c54f9517e50b0a8c22f65b6e7fc070d3c5e6ac3a6",
-    "verify.py": "82f9dfdd6b195bf7e8ad4f05ede5faaad87d5110595eee7fc1f752cfc51f1beb"
+    "verify.py": "623458c8f10e51cec0274de77df893d102e00245232fa7e85ede2cbb5cfa80d3",
+    "failed-attempt/hosted-voting-set-failure.txt": "49aafdd2e206e83cc1f30e2c14245686796d23cb85cb87e096d76bd2d14066be"
   }
 }

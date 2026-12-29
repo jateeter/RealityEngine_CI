@@ -1,0 +1,16 @@
+Scripts Unit Tests	Run voting set unit tests (QUORUM_CONTRACT section 1)	﻿2026-12-29T22:20:11.1306958Z ##[group]Run bash scripts/tests/test-voting-set.sh
+Scripts Unit Tests	Run voting set unit tests (QUORUM_CONTRACT section 1)	2026-12-29T22:20:11.1307257Z ^[[36;1mbash scripts/tests/test-voting-set.sh^[[0m
+Scripts Unit Tests	Run voting set unit tests (QUORUM_CONTRACT section 1)	2026-12-29T22:20:11.1343542Z shell: /usr/bin/bash -e {0}
+Scripts Unit Tests	Run voting set unit tests (QUORUM_CONTRACT section 1)	2026-12-29T22:20:11.1343746Z env:
+Scripts Unit Tests	Run voting set unit tests (QUORUM_CONTRACT section 1)	2026-12-29T22:20:11.1343928Z   RE_PROVENANCE_LANE: hosted
+Scripts Unit Tests	Run voting set unit tests (QUORUM_CONTRACT section 1)	2026-12-29T22:20:11.1344121Z ##[endgroup]
+Scripts Unit Tests	Run voting set unit tests (QUORUM_CONTRACT section 1)	2026-12-29T22:20:11.1421842Z voting set
+Scripts Unit Tests	Run voting set unit tests (QUORUM_CONTRACT section 1)	2026-12-29T22:20:11.1585163Z   ok   voting_set.sh carries voting_set.py's values
+Scripts Unit Tests	Run voting set unit tests (QUORUM_CONTRACT section 1)	2026-12-29T22:20:11.1585686Z   ok   rust votes
+Scripts Unit Tests	Run voting set unit tests (QUORUM_CONTRACT section 1)	2026-12-29T22:20:11.1585948Z   ok   go votes
+Scripts Unit Tests	Run voting set unit tests (QUORUM_CONTRACT section 1)	2026-12-29T22:20:11.1586451Z   ok   ts is not a runtime in the voting set
+Scripts Unit Tests	Run voting set unit tests (QUORUM_CONTRACT section 1)	2026-12-29T22:20:11.1660211Z   ok   e2e/lib/parity-surface.ts RUNTIMES is the voting set
+Scripts Unit Tests	Run voting set unit tests (QUORUM_CONTRACT section 1)	2026-12-29T22:20:11.1708525Z   FAIL no stage defines its own VOTERS or NATIVE_QUORUM tuple
+Scripts Unit Tests	Run voting set unit tests (QUORUM_CONTRACT section 1)	2026-12-29T22:20:11.1709539Z        docs/handoffs/energy-infrastructure/mqtt-supervised-qualification-20261229/verify.py:8:VOTERS=('cpp','lsp','scala','rust','go')
+Scripts Unit Tests	Run voting set unit tests (QUORUM_CONTRACT section 1)	2026-12-29T22:20:11.1710306Z 1 failure(s)
+Scripts Unit Tests	Run voting set unit tests (QUORUM_CONTRACT section 1)	2026-12-29T22:20:11.1725518Z ##[error]Process completed with exit code 1.

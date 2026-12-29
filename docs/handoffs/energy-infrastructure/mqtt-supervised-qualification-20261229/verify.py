@@ -3,9 +3,11 @@ import ast
 from collections import Counter
 import hashlib
 import json
+import sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
-VOTERS=('cpp','lsp','scala','rust','go')
+sys.path.insert(0,str(ROOT.parents[3]/'scripts/lib'))
+from voting_set import VOTING_RUNTIMES as VOTERS
 def read(n):return json.loads((ROOT/n).read_text())
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
