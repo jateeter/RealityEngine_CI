@@ -3550,12 +3550,12 @@ Frozen per `docs/A2A_FRAMEWORK_SPEC.md` `re-a2a-v0.1` (`CI#841`, `#928` folded i
 
   The field set is the union of what the voters emitted before the ruling: cpp and lsp had the commit and decision counters, and scala, rust and go had the dispatch and ingress ones. The parity rule (`e2e/lib/parity-surface.ts`) allows only `instanceUuid` to differ.
 - **`GET /api/integrations/status`** *(byte-compared; owner ruling #1226)*: the summary of the loaded `INTEGRATIONS_CONFIG`, keys lexicographic:
-  - `acp`, `carekit`, `healthkit`, `ollama`, `openai`: each integration's own status object;
+  - `acp`, `carekit`, `healthkit`, `ollama`, `openai`: each integration's configuration summary, as C++ serves it, with no probe results. Members a runtime's own `/api/integrations/<kind>/status` adds (reachability, model lists, `contract`, `scope` and so on) stay on that route;
   - `completionEndpoint`, `error`, `loaded`, `path`;
   - `integrationCount`: the number of entries in `integrations`;
-  - `integrations`: `[{ enabled, id, kind }]`, one per configured integration, in file order;
+  - `integrations`: `[{ enabled, id, kind }]`, one per configured integration, in file order (`enabled` defaults to `false`);
   - `sourceMappingCount`: the number of entries in `sourceMappings`;
-  - `sourceMappings`: `[{ id, region, sensorId, sensorIdTemplate, ttlMs }]`, in file order.
+  - `sourceMappings`: `[{ id, region, sensorId, sensorIdTemplate, ttlMs }]`, ascending by `id`. `sensorId` and `sensorIdTemplate` default to `""`; `region` and `ttlMs` default to `null`.
 
   Before the ruling, cpp, rust and go served exactly this. lsp echoed the full integration and mapping objects. Scala listed mapping ids as `integrations`, and neither had `sourceMappingCount`.
 - **`GET /api/integrations/a2a/asks`**: `{ asks: [{ askId, dispatchId, sessionId, hook, reason, requestHash, policyDigest, preparer, createdAt, status }] }` — lists dispatches currently held by K7 `ask` disposition (read by Manager K14 without hosting any ACS orchestrator/endpoint in Manager).
