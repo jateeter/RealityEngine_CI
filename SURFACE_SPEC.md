@@ -3541,7 +3541,12 @@ Frozen per `docs/A2A_FRAMEWORK_SPEC.md` `re-a2a-v0.1` (`CI#841`, `#928` folded i
   - `policyError`: present **only** when a configured policy failed to load, its reason as a string; never `null`;
   - `directory`: `{ agentCount, agents, path }`;
   - `agbom`: `{ a2aVersion, acsVersion, boundaryTlsProfile, directoryAgents, mcpWrapped, policyDigest, reA2aVersion, tlsProfile }`. `tlsProfile` is the negotiated protocol (`TLSv1.3`); `boundaryTlsProfile` is the transport profile id (`re-transport-2026.11`). Both are kept because Manager reads `tlsProfile`;
-  - `telemetry`: `{ commitsAllowed, commitsDenied, decisionsAllow, decisionsAsk, decisionsDeny, dispatchesDelivered, dispatchesFailed, dispatchesParked, dispatchesTotal, ingressCommitted, ingressTotal, mcpCallsTotal }`, integers counting since boot.
+  - `telemetry`: `{ commitsAllowed, commitsDenied, decisionsAllow, decisionsAsk, decisionsDeny, dispatchesDelivered, dispatchesFailed, dispatchesParked, dispatchesTotal, ingressCommitted, ingressTotal, mcpCallsTotal }`, integers counting since boot. Each counter is defined independently of any engine's code paths:
+    - `decisionsAllow` / `decisionsAsk` / `decisionsDeny`: one per policy evaluation at any hook (egress, ingress, commit gate, MCP), by its disposition. `defer` and `modify` count in none of the three.
+    - `commitsAllowed` / `commitsDenied`: one per `steps/memoryStore` commit-gate evaluation on ingress, `allow` versus any other disposition. `ingressCommitted` counts the same event as `commitsAllowed`.
+    - `ingressTotal`: one per `/a2a` `message/send` that passes request validation and reaches its ingress hook evaluation. A request refused earlier (participation, missing extension, frame or token checks) is not counted.
+    - `dispatchesTotal`: one per call of the egress dispatch operation, a request refused at validation included. Each call also counts in exactly one of `dispatchesDelivered`, `dispatchesParked` or `dispatchesFailed`, by the `status` it returns: `delivered`; `parked` or `pending` (held by `ask`); anything else. So `dispatchesTotal = dispatchesDelivered + dispatchesParked + dispatchesFailed`.
+    - `mcpCallsTotal`: one per MCP tool call the PE wraps.
 
   The field set is the union of what the voters emitted before the ruling: cpp and lsp had the commit and decision counters, and scala, rust and go had the dispatch and ingress ones. The parity rule (`e2e/lib/parity-surface.ts`) allows only `instanceUuid` to differ.
 - **`GET /api/integrations/status`** *(byte-compared; owner ruling #1226)*: the summary of the loaded `INTEGRATIONS_CONFIG`, keys lexicographic:
