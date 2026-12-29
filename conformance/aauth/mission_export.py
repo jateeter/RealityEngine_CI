@@ -43,7 +43,16 @@ from voting_set import VOTING_RUNTIMES  # noqa: E402
 MISSION_SCHEMA_VERSION = "re-aauth-mission-v0.1"
 AUDIT_SCHEMA_VERSION = "re-aauth-audit-v0.1"
 
-AAUTH_ID_RE = re.compile(r"^aauth:[A-Za-z0-9._-]+@[A-Za-z0-9.-]+$")
+# Agent identifier, AAuth draft 00 §5.2 / §11.1.1 (graded by the AAUTH-03
+# community vectors, conformance/aauth/vendor/): `aauth:<local>@<domain>`. The
+# local part is case-sensitive [A-Za-z0-9._-], optionally `+<discriminator>` for
+# a sub-agent (both sides non-empty), 1-255 characters in all. The domain is a
+# server identifier host: lowercase LDH labels of 1-63 characters, no leading or
+# trailing hyphen, no empty label, no scheme, port or path.
+_LOCAL_RE = re.compile(r"[A-Za-z0-9._-]+(?:\+[A-Za-z0-9._-]+)?")
+_LABEL = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+_DOMAIN_RE = re.compile(rf"{_LABEL}(?:\.{_LABEL})*")
+AAUTH_LOCAL_MAX = 255
 HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 BEARER_LEAK_RE = re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/=-]{8,}")
 
@@ -67,8 +76,20 @@ class MissionExportError(ValueError):
     """Fail-closed error raised on invalid extension, broken chain, or secret leak."""
 
 
+def _is_aauth_identifier(value: Any) -> bool:
+    if not isinstance(value, str) or not value.startswith("aauth:"):
+        return False
+    local, sep, domain = value[len("aauth:"):].rpartition("@")
+    return (
+        bool(sep)
+        and 0 < len(local) <= AAUTH_LOCAL_MAX
+        and _LOCAL_RE.fullmatch(local) is not None
+        and _DOMAIN_RE.fullmatch(domain) is not None
+    )
+
+
 def validate_aauth_identifier(value: str, label: str = "agent") -> str:
-    if not isinstance(value, str) or not AAUTH_ID_RE.match(value):
+    if not _is_aauth_identifier(value):
         raise MissionExportError(
             f"{label} must match aauth:<local>@<domain>, got {value!r}"
         )
