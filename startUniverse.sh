@@ -3111,17 +3111,19 @@ PYEOF
     # the lifecycle (RealityEngine_CI#1187). A stack from before #77 has none;
     # Manager then keeps its own approval route (#473) and says so.
     ASSETS_GUARDIAN_TOKEN_FILE="$token_dir/lifecycle-guardian-token"
-    ( umask 077; grep '^GUARDIAN_TOKEN=' "$RE_SECRETS_DIR/localAssetStorageStack/service.env" | cut -d= -f2- | tr -d '\n' > "$ASSETS_GUARDIAN_TOKEN_FILE" )
+    ( umask 077; { grep '^GUARDIAN_TOKEN=' "$RE_SECRETS_DIR/localAssetStorageStack/service.env" || true; } | cut -d= -f2- | tr -d '\n' > "$ASSETS_GUARDIAN_TOKEN_FILE" )
     if [ ! -s "$ASSETS_GUARDIAN_TOKEN_FILE" ]; then
         rm -f "$ASSETS_GUARDIAN_TOKEN_FILE"
         ASSETS_GUARDIAN_TOKEN_FILE=""
         warn "Asset storage: no GUARDIAN_TOKEN in $RE_SECRETS_DIR/localAssetStorageStack/service.env (a stack before localAssetStorageStack#77): ACS asks stay with Manager's own approval route"
     fi
+    # Optional tokens: a missing key is a warning, never an exit; under
+    # errexit + pipefail a bare grep miss would kill the start silently.
     # Manager's aauth-policy token (localAssetStorageStack#82): Settings ›
     # AAuth verification pushes the § 5.5 policy to the lifecycle. A stack
     # without it shows the lifecycle as stale in that panel, and says so here.
     ASSETS_AAUTH_POLICY_TOKEN_FILE="$token_dir/lifecycle-aauth-policy-token"
-    ( umask 077; grep '^AAUTH_POLICY_TOKEN=' "$RE_SECRETS_DIR/localAssetStorageStack/service.env" | cut -d= -f2- | tr -d '\n' > "$ASSETS_AAUTH_POLICY_TOKEN_FILE" )
+    ( umask 077; { grep '^AAUTH_POLICY_TOKEN=' "$RE_SECRETS_DIR/localAssetStorageStack/service.env" || true; } | cut -d= -f2- | tr -d '\n' > "$ASSETS_AAUTH_POLICY_TOKEN_FILE" )
     if [ ! -s "$ASSETS_AAUTH_POLICY_TOKEN_FILE" ]; then
         rm -f "$ASSETS_AAUTH_POLICY_TOKEN_FILE"
         ASSETS_AAUTH_POLICY_TOKEN_FILE=""
