@@ -32,6 +32,7 @@ TARGETS=(
   "$CI_DIR/scripts/tests/test-doc-audit.sh"
   "$CI_DIR/scripts/tests/test-aauth-mission-export.sh"
   "$CI_DIR/scripts/tests/test-aauth-conformance.sh"
+  "$CI_DIR/scripts/tests/test-aauth-front.sh"
   "$CI_DIR/../RealityEngine_CPP/start.sh"
   "$CI_DIR/../RealityEngine_CPP/stop.sh"
   "$CI_DIR/../RealityEngine_LSP/start.sh"

@@ -643,6 +643,9 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/aauth-venv"
           "$RUNNER_TEMP/aauth-venv/bin/pip" install --quiet cryptography
           AAUTH_CRYPTO_PYTHON="$RUNNER_TEMP/aauth-venv/bin/python" bash scripts/tests/test-aauth-conformance.sh
+      - name: AAuth engine ingress verifying front tests (#1118)
+        working-directory: RealityEngine_CI
+        run: bash scripts/tests/test-aauth-front.sh
       - name: tls-proxy lane config tests (#732, #729)
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-tls-proxy-lane-conf.sh

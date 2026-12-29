@@ -36,7 +36,7 @@ import json, sys
 r = json.load(open(sys.argv[1]))
 assert r["claim"] == "conformant to AAuth draft 00 (self-tested)"
 assert r["adapterSelection"] == "all", r["adapterSelection"]
-assert set(r["adapters"]) == {"lass-jose", "llcs-capability", "ci-mission-export", "ci-mcp-requirement"}, r["adapters"]
+assert set(r["adapters"]) == {"lass-jose", "llcs-capability", "ci-mission-export", "ci-mcp-requirement", "ci-front-verifier"}, r["adapters"]
 assert r["vendor"]["commit"] == "5aff16d165c07efd978762e750390ced6b4a9eb7"
 assert all(p["owner"].startswith("AAUTH-") for p in r["pendingProfileVectors"])
 profile = [x for x in r["results"] if x["case"].startswith("profile/")]
@@ -58,6 +58,7 @@ fake_ci="$tmp/ci"
 mkdir -p "$fake_ci"
 cp -R "$CI_DIR/conformance" "$fake_ci/conformance"
 ln -s "$CI_DIR/mcp" "$fake_ci/mcp"
+ln -s "$CI_DIR/scripts" "$fake_ci/scripts"
 fake_gate="$fake_ci/conformance/aauth/harness/run_vectors.py"
 
 ws="$tmp/ws"
