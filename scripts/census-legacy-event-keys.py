@@ -131,6 +131,9 @@ COMPOUND_RE = re.compile(rf"\w{_K}|{_K}\w")
 QUOTED_KEY_RE = re.compile(rf"""["']{_K}["']""")
 
 # Prose that happens to contain the word, inside a string meant for a human.
+# `vectors` as one segment of a filesystem path: Python `Path / "vectors" /`
+# or Node `path.resolve(..., 'vectors', ...)`.
+FS_SEGMENT_RE = re.compile(r"""/\s*["']vectors["']\s*/|["']\.\.["']\s*,\s*["']vectors["']\s*,""")
 PROSE_SINK_RE = re.compile(r"\becho\b|console\.log|print\(|printf|puts\b|format\b")
 
 
@@ -175,6 +178,11 @@ def classify(repo: str, rel: str, line: str) -> str:
         return "NOT-OURS: URL segment"
     if "std::vector" in line or "vector<" in low or "vector[double]" in low:
         return "NOT-OURS: language type"
+    # A conformance suite's directory of test vectors (conformance/a2a/vectors,
+    # conformance/aauth/vectors), joined into a filesystem path: a path
+    # segment, never a Reality Event key (AAUTH-03, #1117).
+    if repo == "RealityEngine_CI" and p.startswith("conformance/") and FS_SEGMENT_RE.search(line):
+        return "NOT-OURS: filesystem path segment"
     # The perceptual-simulation configure/chunk payload used to be exempted
     # here as "numeric vectors". It carries the input sequence's Reality
     # Events, and its field is `events` (owner ruling 2026-10-01, #489), so a
