@@ -591,7 +591,10 @@ other.
    - `defer`: the dispatch stops, `parked`, with the record's `deferMs`. On
      expiry it supersedes to `deny` (§ 7).
 
-   After a stop, no later hook is decided.
+   After a stop, no later hook is decided. The stop's result is
+   `{dispatchId, status, chainHash, decision}`: the last pre-send entry's
+   `chainHash` and the stopping decision. A `deny` adds `error`, and an `ask`
+   adds `askId`.
    - **Each hook takes one tick** of the instance's sequence counter for its
      clock. An `ask` is `ask-<counter at the asking hook>`, naming the hook,
      with `sessionId` the `dispatchId`. The audit session is the `dispatchId`.
