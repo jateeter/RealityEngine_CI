@@ -3539,7 +3539,7 @@ Frozen per `docs/A2A_FRAMEWORK_SPEC.md` `re-a2a-v0.1` (`CI#841`, `#928` folded i
 - **`GET /api/integrations/a2a/status`** *(compared 5-of-5; owner ruling #1226, 2026-12-29)*: one JSON object, keys in lexicographic order at every level, no whitespace:
   - `a2aVersion`, `acsVersion`, `reA2aVersion`, `enabled`, `instanceUuid`, `openSessions`, `participation` (standard states: `active`, `not-active`, `not-configured`, `unsupported`, `unavailable`), `policyDigest` (with no policy loaded, the A2A_FRAMEWORK_SPEC § 7.2 default's digest `f01637e5…d348`);
   - `policyError`: present **only** when a configured policy failed to load, its reason as a string; never `null`;
-  - `directory`: `{ agentCount, agents, path }`;
+  - `directory`: `{ agentCount, agents, path }`. `agents` and `agbom.directoryAgents` list the directory's agent ids in ascending order;
   - `agbom`: `{ a2aVersion, acsVersion, boundaryTlsProfile, directoryAgents, mcpWrapped, policyDigest, reA2aVersion, tlsProfile }`. `tlsProfile` is the negotiated protocol (`TLSv1.3`); `boundaryTlsProfile` is the transport profile id (`re-transport-2026.11`). Both are kept because Manager reads `tlsProfile`;
   - `telemetry`: `{ commitsAllowed, commitsDenied, decisionsAllow, decisionsAsk, decisionsDeny, dispatchesDelivered, dispatchesFailed, dispatchesParked, dispatchesTotal, ingressCommitted, ingressTotal, mcpCallsTotal }`, integers counting since boot. Each counter is defined independently of any engine's code paths:
     - `decisionsAllow` / `decisionsAsk` / `decisionsDeny`: one per policy evaluation at any hook (egress, ingress, commit gate, MCP), by its disposition. `defer` and `modify` count in none of the three.
