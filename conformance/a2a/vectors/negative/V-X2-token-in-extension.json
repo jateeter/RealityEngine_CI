@@ -3,6 +3,7 @@
   "kind": "receiver-check",
   "covers": ["V-X2"],
   "check": "token-in-extension",
+  "description": "AAuth tokens (aa-agent+jwt, aa-access+jwt), HTTP signature headers, private JWK d members, and legacy Bearer/access tokens must never appear in the A2A extension (AAUTH-17, CI#1120).",
   "extension": {
     "profile": ["dispatch", "frame"],
     "frame": {
@@ -15,5 +16,99 @@
       }
     }
   },
+  "cases": [
+    {
+      "name": "legacy token key in capabilityScope",
+      "extension": {
+        "profile": ["dispatch", "frame"],
+        "frame": {
+          "assetId": "asset-ifrs-99",
+          "capabilityScope": {
+            "frameId": "asset-ifrs-99",
+            "continuationId": "k2",
+            "scopes": ["pod:read"],
+            "token": "secret-bearer-leak"
+          }
+        }
+      },
+      "expect": { "outcome": "refused", "error": "capability_leak_in_extension" }
+    },
+    {
+      "name": "legacy bearerToken key in extension",
+      "extension": {
+        "profile": ["dispatch"],
+        "bearerToken": "secret-bearer-leak"
+      },
+      "expect": { "outcome": "refused", "error": "capability_leak_in_extension" }
+    },
+    {
+      "name": "legacy accessToken key in extension",
+      "extension": {
+        "profile": ["dispatch", "frame"],
+        "frame": {
+          "assetId": "asset-ifrs-99",
+          "accessToken": "opaque-access-leak"
+        }
+      },
+      "expect": { "outcome": "refused", "error": "capability_leak_in_extension" }
+    },
+    {
+      "name": "aa-agent+jwt leaked via Signature-Key member",
+      "extension": {
+        "profile": ["dispatch", "frame"],
+        "frame": {
+          "assetId": "asset-ifrs-99",
+          "signature-key": "sig=jwt; jwt=\"eyJhbGciOiJFZDI1NTE5In0.eyJzdWIiOiJhIn0.c2ln\"",
+          "capabilityScope": {
+            "frameId": "asset-ifrs-99",
+            "continuationId": "k2",
+            "scopes": ["pod:read"]
+          }
+        }
+      },
+      "expect": { "outcome": "refused", "error": "capability_leak_in_extension" }
+    },
+    {
+      "name": "aa-access+jwt leaked via aauthAccess in capabilityScope",
+      "extension": {
+        "profile": ["dispatch", "frame"],
+        "frame": {
+          "assetId": "asset-ifrs-99",
+          "capabilityScope": {
+            "frameId": "asset-ifrs-99",
+            "continuationId": "k2",
+            "scopes": ["pod:read"],
+            "aauthAccess": "eyJhbGciOiJFZDI1NTE5In0.eyJzdWIiOiJhIn0.c2ln"
+          }
+        }
+      },
+      "expect": { "outcome": "refused", "error": "capability_leak_in_extension" }
+    },
+    {
+      "name": "private JWK d member leaked in extension",
+      "extension": {
+        "profile": ["dispatch"],
+        "dispatch": {
+          "jwk": {
+            "kty": "OKP",
+            "crv": "Ed25519",
+            "x": "example-public-x",
+            "d": "example-private-d-leak"
+          }
+        }
+      },
+      "expect": { "outcome": "refused", "error": "capability_leak_in_extension" }
+    },
+    {
+      "name": "Authorization header leaked in extension",
+      "extension": {
+        "profile": ["dispatch"],
+        "headers": {
+          "Authorization": "Bearer leaked-header"
+        }
+      },
+      "expect": { "outcome": "refused", "error": "capability_leak_in_extension" }
+    }
+  ],
   "expect": { "outcome": "refused", "error": "capability_leak_in_extension" }
 }
