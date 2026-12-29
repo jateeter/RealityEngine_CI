@@ -565,7 +565,8 @@ other.
    `steps/userMessage`, `steps/turnStart`, `steps/toolCallRequest`, each
    decided by § 7.1 against the dispatch's payload.
    - **The payload** has five members:
-     - `request`;
+     - `request` (`requestId`, `sessionId`: the `dispatchId`, `nonce`: `""`,
+       `timestampMs`);
      - `caller`: the dispatch request's `caller` when it names one, else
        `{"service": "perception-engine"}`;
      - `target` (`agentId`, `url`);
@@ -591,7 +592,10 @@ other.
      expiry it supersedes to `deny` (§ 7).
 
    After a stop, no later hook is decided.
-4. **After the send:** `steps/toolCallResult` on the reply, then
+   - **Each hook takes one tick** of the instance's sequence counter for its
+     clock. An `ask` is `ask-<counter at the asking hook>`, naming the hook,
+     with `sessionId` the `dispatchId`. The audit session is the `dispatchId`.
+4. **After the send:** `steps/toolCallResult` on the reply (§ 7.4), then
    `agentResponse`, `memoryStore` (the commit gate, § 5.3), `turnEnd` and
    `sessionEnd`, as § 7 lists them.
 
@@ -599,6 +603,93 @@ other.
 must stop the dispatch at that hook with exactly the earlier hooks recorded.
 It also covers an `ask`, a `defer` and a `modify` whose redaction a later hook
 reads. It's compared 5-of-5.
+
+### 7.4 The dispatch and its result (`[V-G7]`)
+
+Every voter builds, sends and reports a dispatch the same way, on the model C++
+and LSP already followed (owner ruling 2026-12-29, RealityEngine_CI#1229).
+Before this section, Scala, Rust and Go did differently in six places:
+
+- they minted a missing `dispatchId`;
+- they decided the policy before resolving the target;
+- they sent `message/send` with the request's `parts`;
+- they didn't decide `steps/toolCallResult`;
+- they recorded a synthetic `steps/dispatchDelivery`;
+- they returned the raw reply.
+
+So `a2a/status` and the audit chain split 2-to-3 after every delivered dispatch.
+
+1. **Preconditions**, each refused before any hook is decided, with
+   `status: "failed"`:
+   - a request that isn't an object: `dispatch request must be an object`;
+   - an empty `dispatchId`: `dispatchId is required`. A voter never mints
+     one;
+   - no `targetUrl` and no directory entry for `agentId`:
+     `agent_directory_unresolved`;
+   - a token key in the extension: `token_in_extension_forbidden` (§ 6).
+2. **Defaults.**
+
+   | Field | Default |
+   |---|---|
+   | `attempt` | 1 |
+   | `skill` | `"respond"` |
+   | `preparer` | the instance UUID |
+   | `prompt` | `"Execute RealityEngine step"` |
+   | `contextId` | `re:<uuid>:<dispatchId>` |
+
+   `messageId` is `re:<uuid>:<dispatchId>:<attempt>`.
+3. **The extension** starts as a copy of the request's `extension` (or `{}`)
+   and is filled in four steps:
+   1. `profile` is set to `["dispatch"]` when absent.
+   2. `dispatch` gets `instanceUuid`, `dispatchId`, `skill` and `preparer`
+      over whatever it held. `requiresApproval` is added only when the
+      request carries it.
+   3. `context` is set to `{"scope": "dispatch", "contextId"}` when absent.
+   4. That extension is what § 7.3 decides on, and what's sent.
+4. **The message** is a JSON-RPC request `SendMessage` with `id` equal to
+   `messageId`.
+   - **Params:** `{message: {messageId, role: "ROLE_USER", contextId, parts:
+     [{text: <prompt after § 7.3's modifies>}], metadata: {<extension URI>:
+     extension}}, configuration: {}}`.
+   - **Headers:** `A2A-Version: 1.0` and `A2A-Extensions: <extension URI>`.
+   - **TLS:** under `RE_TLS=on`, a plaintext target fails as
+     `tls_profile_violation: RE_TLS=on refuses plaintext target URL`.
+5. **A transport failure** returns `failed` with
+   `error: "a2a:transport:<message>"` and the last pre-send entry's
+   `chainHash`. No result hook is decided.
+6. **The reply maps to a ledger status.** It's read from `result.task`:
+
+   | `status.state` | Ledger status | `error` |
+   |---|---|---|
+   | `TASK_STATE_COMPLETED` / `completed` | `delivered` | — |
+   | `TASK_STATE_INPUT_REQUIRED` / `input-required` | `parked` | — |
+   | `TASK_STATE_CANCELED` / `canceled` | `failed` | `a2a:canceled` |
+   | `TASK_STATE_REJECTED` / `rejected` | `failed` | `a2a:rejected` |
+   | any other state | `failed` | `a2a:failed:<state>` |
+
+   A reply without a task is `failed`, with `a2a:rpc:<error.message>` when it
+   carries a JSON-RPC error and `a2a:http:<status>` otherwise.
+7. **`steps/toolCallResult` is decided once on every reply**, before the status
+   is reported.
+   - **Payload:** `{request: {requestId: <messageId>:result, sessionId:
+     <dispatchId>, nonce: "", timestampMs}, ledgerStatus}`.
+   - **Clock and record:** it takes one tick, and it's recorded and counted
+     like the pre-send hooks.
+   - **Anything other than `allow`** makes the dispatch `failed`, with
+     `error: "acs:deny:steps/toolCallResult"`.
+8. **The result object:**
+   - `dispatchId`, `status`, `messageId`, `contextId` (the task's when it names
+     one), `taskId`;
+   - `chainHash` of the `toolCallResult` entry;
+   - `providerReceipt` `{externalRunId: taskId, contextId, agentUrl:
+     targetUrl, chainHash}`;
+   - `error` when there is one, and `task` when the reply carried one.
+9. **Telemetry.** Every call counts once in `dispatchesTotal` and once in
+   exactly one of `dispatchesDelivered`, `dispatchesParked` or
+   `dispatchesFailed`, by the status it returns. Early refusals count too.
+
+`V-G7`'s all-allow case therefore records six decisions: five pre-send and one
+`toolCallResult`.
 
 ## 8. Audit, ContextEntry chain and signing (K8)
 
@@ -724,7 +815,7 @@ Every rule in this specification maps to an executable fixture under
 | `V-D4`, `V-X1`, `V-X3`, `V-X7` | `golden/V-X1-X7-frame-continuation.json` | Frame extension copying, Lamport clock only, `context` member & closed-context non-reuse |
 | `V-C1`, `V-C2`, `V-C3` | `golden/V-C1-C3-jcs-canonical.json` | RFC 8785 JCS sorting & numbers, pass-through UTF-8 strings, masked cross-engine equality |
 | `V-G2`, `V-I4` | `golden/V-G2-policy-evaluation.json` | Deterministic K7 rule table evaluation, `allow`/`deny`/`ask`/`defer`, commit-gate allow |
-| `V-G7` | `golden/V-G7-egress-sequence.json` | The § 7.3 pre-send sequence: hooks decided in order, each stop (`deny`/`ask`/`defer`) ends it at that hook, `modify` carries forward, `requestId` per hook |
+| `V-G7` | `golden/V-G7-egress-sequence.json` | The § 7.3 pre-send sequence: hooks decided in order, each stop (`deny`/`ask`/`defer`) ends it at that hook, `modify` carries forward, `requestId` per hook. § 7.4: the reply-state mapping and the single `steps/toolCallResult` decision (`<messageId>:result`) |
 | `V-G6` | `golden/V-G6-default-policy.json` | The § 7.2 built-in default: its digest, `ask` at the three approval hooks, `default-allow` elsewhere |
 | `V-A1`, `V-A3`, `V-A4` | `golden/V-A1-A4-audit-chain-and-verdict-sign.json` | ContextEntry hash chain (`prevHash`/`requestHash`/`chainHash`), masked parity, instance verdict HMAC signature |
 | `V-X5` | `negative/V-X5-stale-generation.json` | Stale continuation generation triggers escape path |

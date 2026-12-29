@@ -146,7 +146,7 @@
   },
   "cases": [
     {
-      "name": "every hook allows: all five decided in order, then sent",
+      "name": "every hook allows: all five decided in order, then sent; the reply decides toolCallResult once (§ 7.4)",
       "payload": {
         "request": {
           "sessionId": "dispatch-0001",
@@ -172,6 +172,10 @@
             "dispatchId": "dispatch-0001",
             "skill": "respond",
             "preparer": "inst-cpp-1-0001"
+          },
+          "context": {
+            "scope": "dispatch",
+            "contextId": "re:inst-cpp-1-0001:dispatch-0001"
           }
         }
       },
@@ -184,7 +188,42 @@
       ],
       "expectOutcome": {
         "status": "sent"
-      }
+      },
+      "replies": [
+        {
+          "state": "TASK_STATE_COMPLETED",
+          "expectResult": {
+            "status": "delivered"
+          }
+        },
+        {
+          "state": "TASK_STATE_INPUT_REQUIRED",
+          "expectResult": {
+            "status": "parked"
+          }
+        },
+        {
+          "state": "TASK_STATE_CANCELED",
+          "expectResult": {
+            "status": "failed",
+            "error": "a2a:canceled"
+          }
+        },
+        {
+          "state": "TASK_STATE_REJECTED",
+          "expectResult": {
+            "status": "failed",
+            "error": "a2a:rejected"
+          }
+        },
+        {
+          "state": "TASK_STATE_WORKING",
+          "expectResult": {
+            "status": "failed",
+            "error": "a2a:failed:TASK_STATE_WORKING"
+          }
+        }
+      ]
     },
     {
       "name": "deny at steps/sessionStart stops there; no later hook is decided",
@@ -213,6 +252,10 @@
             "dispatchId": "dispatch-0001",
             "skill": "deny@sessionStart",
             "preparer": "inst-cpp-1-0001"
+          },
+          "context": {
+            "scope": "dispatch",
+            "contextId": "re:inst-cpp-1-0001:dispatch-0001"
           }
         }
       },
@@ -254,6 +297,10 @@
             "dispatchId": "dispatch-0001",
             "skill": "deny@agentTrigger",
             "preparer": "inst-cpp-1-0001"
+          },
+          "context": {
+            "scope": "dispatch",
+            "contextId": "re:inst-cpp-1-0001:dispatch-0001"
           }
         }
       },
@@ -296,6 +343,10 @@
             "dispatchId": "dispatch-0001",
             "skill": "deny@userMessage",
             "preparer": "inst-cpp-1-0001"
+          },
+          "context": {
+            "scope": "dispatch",
+            "contextId": "re:inst-cpp-1-0001:dispatch-0001"
           }
         }
       },
@@ -339,6 +390,10 @@
             "dispatchId": "dispatch-0001",
             "skill": "deny@turnStart",
             "preparer": "inst-cpp-1-0001"
+          },
+          "context": {
+            "scope": "dispatch",
+            "contextId": "re:inst-cpp-1-0001:dispatch-0001"
           }
         }
       },
@@ -383,6 +438,10 @@
             "dispatchId": "dispatch-0001",
             "skill": "deny@toolCallRequest",
             "preparer": "inst-cpp-1-0001"
+          },
+          "context": {
+            "scope": "dispatch",
+            "contextId": "re:inst-cpp-1-0001:dispatch-0001"
           }
         }
       },
@@ -428,6 +487,10 @@
             "dispatchId": "dispatch-0001",
             "skill": "ask@agentTrigger",
             "preparer": "inst-cpp-1-0001"
+          },
+          "context": {
+            "scope": "dispatch",
+            "contextId": "re:inst-cpp-1-0001:dispatch-0001"
           }
         }
       },
@@ -469,6 +532,10 @@
             "dispatchId": "dispatch-0001",
             "skill": "defer@turnStart",
             "preparer": "inst-cpp-1-0001"
+          },
+          "context": {
+            "scope": "dispatch",
+            "contextId": "re:inst-cpp-1-0001:dispatch-0001"
           }
         }
       },
@@ -512,6 +579,10 @@
             "dispatchId": "dispatch-0001",
             "skill": "modify@userMessage",
             "preparer": "inst-cpp-1-0001"
+          },
+          "context": {
+            "scope": "dispatch",
+            "contextId": "re:inst-cpp-1-0001:dispatch-0001"
           }
         }
       },
