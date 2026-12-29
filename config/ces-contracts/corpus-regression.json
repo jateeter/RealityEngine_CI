@@ -1,8 +1,8 @@
 {
   "corpusFingerprint": {
     "algorithm": "sha256/relfile-sorted-v1",
-    "digest": "sha256:82a0037368141701119abb4f3a0be2dc785bc9f639fb178f555ca0ee20d58330",
-    "machineCount": 28,
+    "digest": "sha256:5c84a05068a949d546527e80bf1d06d58257894127b7e188beeffda52f1c3738",
+    "machineCount": 29,
     "members": {
       "domains/built-space/BSX118_community-and-hr-emergency-preparedness-wellness.json": "b2a8403b2ce7c7b0fbe3e0b2afeb2ffb552134a6baeb094f37d289ff5e384032",
       "domains/community-services/CSX022_behavioral-health-and-crisis-mobile-crisis-co-response.json": "f0a373d118b8e659ed8514db2843a5310a1f9c59f227fca162975d49656b3835",
@@ -24,6 +24,7 @@
       "domains/digital-logic/OpenClawCompletionE2E.json": "96b15255b31864569a3f887c892fd63635c0ff731263f3933228533ac80e6254",
       "domains/digital-logic/RSRingLatchStageA.json": "75f8ff421b3e314d09727a18cf95704bdd8edd380efce3f0ffef8dc55b2ed7df",
       "domains/digital-logic/RSRingLatchStageB.json": "14e0efe24435c61ccca682a2ec5dd6ab6631448c1f8636f8f93734f6b5f31d24",
+      "domains/energy/ENX001_rooftop-solar-fleet-availability-monitor.json": "fd430b7dd7c641cdc84973223e97846af7dccdf83039f0696da6c259f75f6465",
       "domains/health-personal/FallDetection.json": "fb5cf728e2317e42c03ff8f834eb5ee93bf3db9dbd3924ce34e8d1945bc5506d",
       "domains/health-personal/HomeTransportationBarrierMonitor.json": "f95c739bd8ca989243e34847090ecbf8b5e13a24540323529db6d757b4127831",
       "domains/ifrs-accounting/IFRS_Sec01_GeneralPurposeFS_Verifier.json": "b1002a7783d56f2d08416ad015d59186fb9a85ef9f672bca27505c2479cac9d2",
@@ -35,7 +36,7 @@
     }
   },
   "counts": {
-    "agreed": 28
+    "agreed": 29
   },
   "generatedBy": "scripts/record-ces-contracts.py",
   "instances": [
@@ -866,6 +867,197 @@
           1,
           0.0,
           0.0
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1
+        ]
+      ],
+      "verdict": "agreed"
+    },
+    "Community Microgrid Cluster Rooftop Solar Fleet Availability Monitor": {
+      "committed": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          0.0,
+          0.0,
+          1,
+          0.0
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          0.0,
+          1,
+          0.0,
+          0.0
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          0.0,
+          0.0,
+          1,
+          0.0
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1
         ],
         [
           -1,
@@ -4532,23 +4724,23 @@
   "scope": "corpus:regression",
   "stimulus": {
     "armed": {
-      "cpp-1": 28,
-      "go-1": 28,
-      "lsp-1": 28,
-      "rust-1": 28,
-      "scala-1": 28
+      "cpp-1": 29,
+      "go-1": 29,
+      "lsp-1": 29,
+      "rust-1": 29,
+      "scala-1": 29
     },
     "completionPoint": "GET /api/engine/steps/:n/pair (RealityEngine_CI#375)",
     "internedSources": {
-      "cpp-1": 28,
-      "go-1": 28,
-      "lsp-1": 28,
-      "rust-1": 28,
-      "scala-1": 28
+      "cpp-1": 29,
+      "go-1": 29,
+      "lsp-1": 29,
+      "rust-1": 29,
+      "scala-1": 29
     },
     "isolated": true,
     "model": "corpus-interned test sources (composed ISRESeed)",
-    "residentMachines": 28,
+    "residentMachines": 29,
     "seedDepth": 31,
     "stepWindowMs": 5000,
     "steps": 31
