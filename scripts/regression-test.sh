@@ -1026,7 +1026,7 @@ stop_previous_native_universe() {
   [ -n "$live" ] || return 0
   step "Stop the previous universe's engines"
   printf '%s\n' "$live" | while read -r line; do log "  running: $line"; done
-  run_cmd "previous-universe-stop" bash -lc "cd '$CI_DIR' && ./stopUniverse.sh --engines-only" || {
+  run_cmd "previous-universe-stop" bash -lc "cd '$CI_DIR' && ./stopUniverse.sh --engines-only --purge-klines" || {
     log "ERROR: the previous universe's engines did not all stop; see logs/previous-universe-stop.log"
     exit 1
   }
@@ -1080,7 +1080,7 @@ prepare_docker() {
   # including the guards that refuse to kill Docker's own proxy or the macOS
   # AirPlay listener. Non-fatal — there may be nothing to stop.
   run_cmd "docker-preflight-stop" bash -lc \
-    "cd '$CI_DIR' && ./stopUniverse.sh --stop-docker --keep-ollama" || \
+    "cd '$CI_DIR' && ./stopUniverse.sh --stop-docker --keep-ollama --purge-klines" || \
     log "stopUniverse returned non-zero (likely nothing was running) — continuing"
 
   # Drop the images this project built, so the run builds them again rather
@@ -1917,7 +1917,7 @@ run_arbiter_rule_sweep() {
     # the engines read ARBITRATION_REGISTRY from their own environment, so this
     # is the one channel that reaches all three identically.
     export ARBITRATION_REGISTRY="$variant"
-    bash -lc "cd '$CI_DIR' && ./stopUniverse.sh --stop-docker --keep-ollama" >/dev/null 2>&1 || true
+    bash -lc "cd '$CI_DIR' && ./stopUniverse.sh --stop-docker --keep-ollama --purge-klines" >/dev/null 2>&1 || true
     if ! start_universe "arbiter-$rule"; then
       log "  arbiter sweep: universe did not come up under $rule"
       failed_rules+=("$rule(boot)")
@@ -1935,7 +1935,7 @@ run_arbiter_rule_sweep() {
   # Leave the universe on the corpus-declared registry so every later stage sees
   # the configuration it expects rather than whichever rule the sweep ended on.
   unset ARBITRATION_REGISTRY
-  bash -lc "cd '$CI_DIR' && ./stopUniverse.sh --stop-docker --keep-ollama" >/dev/null 2>&1 || true
+  bash -lc "cd '$CI_DIR' && ./stopUniverse.sh --stop-docker --keep-ollama --purge-klines" >/dev/null 2>&1 || true
   start_universe "arbiter-baseline" || log "  arbiter sweep: baseline universe did not come back up"
 
   if [ ${#failed_rules[@]} -gt 0 ]; then

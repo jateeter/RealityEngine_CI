@@ -4936,10 +4936,15 @@ does (RealityEngine_CI#296).
   a budget or control change. Boot reads no segment, so a large population never
   delays `/api/health`. Reading a store of ~900 MB at boot outran the engines'
   health waits, and a regression run could not start.
-- **Removed on stop until release-v0.0.3** (owner ruling, 2026-12-02).
-  `stopUniverse.sh` removes each native instance's store when the universe
-  stops, except a store whose instance lock is held or whose UUID a starting
-  universe leases. `--keep-klines` or `RE_KEEP_KLINES=1` keeps them. The archive
+- **Kept on stop** (owner ruling, 2026-12-29, RealityEngine_CI#1215). From
+  release-v0.0.3 `stopUniverse.sh` keeps each native instance's K-line and ISRE
+  stores, so a stop and a start of the same instance find its store intact.
+  `--purge-klines` (`RE_PURGE_KLINES=1`) removes them, `--purge-isre`
+  (`RE_PURGE_ISRE=1`) the ISRE stores only, always except a store whose
+  instance lock is held or whose UUID a starting universe leases;
+  `--keep-klines` and `--keep-isre` are still accepted. Until release-v0.0.3 a
+  stop removed them (owner ruling, 2026-12-02). The regression harness purges
+  explicitly, so each run starts from empty stores. The archive
   (`$RE_KLINE_ARCHIVE_DIR`) is never touched; export to it to keep history. The
   Docker lane's and a release install's stores are not covered.
 - **Durability.** Records for step `n` are flushed (fsync) before step `n`'s

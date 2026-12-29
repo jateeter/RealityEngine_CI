@@ -38,8 +38,8 @@ from one universe to the next.
     instance_uuids.py purge-klines [<parent>]
                                              remove every instance's K-line store
                                              except those whose lock is held or whose
-                                             UUID is leased (stopUniverse.sh's default
-                                             until release-v0.0.3, owner 2026-12-02)
+                                             UUID is leased (stopUniverse.sh
+                                             --purge-klines; owner 2026-12-29, #1215)
     instance_uuids.py purge-kline <uuid>       the same for one instance's store
     instance_uuids.py purge-isre [<parent>]  the same for ISRE composition stores
     instance_uuids.py purge-isre-one <uuid>    the same for one instance's ISRE store
@@ -369,8 +369,9 @@ def isre_parent() -> Path:
 def purge_klines(parent: Path | None = None, only: str | None = None) -> tuple[list[str], list[str]]:
     """Remove every instance's K-line store under `parent` except those in use.
 
-    Owner ruling 2026-12-02: until release-v0.0.3 the K-line store is removed by
-    default when a universe stops. A store is kept while its instance lock is
+    stopUniverse.sh --purge-klines and the regression harness call it. A stop
+    keeps the stores by default (owner, 2026-12-29, RealityEngine_CI#1215; it
+    removed them until release-v0.0.3, owner 2026-12-02). A store is kept while its instance lock is
     held or its UUID is leased by a starting universe (another universe may be
     running, #637). Only UUID-named directories are touched; the archive
     ($RE_KLINE_ARCHIVE_DIR) and the ISRE stores are not. Returns (removed, kept).

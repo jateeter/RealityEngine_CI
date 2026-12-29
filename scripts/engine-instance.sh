@@ -20,7 +20,7 @@
 # Usage:
 #   scripts/engine-instance.sh add <rust|go> [--id ID] [--corpus DIR]
 #       [--width N] [--no-build] [--json]
-#   scripts/engine-instance.sh remove <id> [--keep-klines] [--json]
+#   scripts/engine-instance.sh remove <id> [--purge-klines] [--json]
 #
 #   add     builds the runtime through CI, checks its provenance, starts it as
 #           an RE+PE pair on the universe's corpus and width, and registers it.
@@ -28,8 +28,9 @@
 #           universe's allocation: free ports under --free-ports, otherwise the
 #           runtime's template (rust 5800/5801, go 5850/5851, +100 per index).
 #   remove  stops a Rust or Go instance this hook or --engines started, removes it from
-#           the instance registry and, until release-v0.0.3, removes its K-line
-#           store (owner, 2026-12-02; --keep-klines keeps it).
+#           the instance registry. Its K-line store is kept (owner, 2026-12-29,
+#           RealityEngine_CI#1215); --purge-klines removes it. --keep-klines,
+#           the default now, is still accepted.
 #   --json  prints one JSON object on stdout, {"ok": true, "instance": {...}} or
 #           {"ok": false, "error": "..."}, for a caller such as Manager. The
 #           progress lines go to stderr either way.
@@ -52,7 +53,7 @@ export PYTHONPATH="$LIB${PYTHONPATH:+:$PYTHONPATH}"
 
 ACTION="${1:-}"; shift || true
 TARGET="${1:-}"; shift || true
-ID="" CORPUS="" WIDTH="" BUILD=true JSON=false KEEP_KLINES=false
+ID="" CORPUS="" WIDTH="" BUILD=true JSON=false KEEP_KLINES=true
 while [ $# -gt 0 ]; do
     case "$1" in
         --id) ID="$2"; shift 2 ;;
@@ -60,6 +61,7 @@ while [ $# -gt 0 ]; do
         --width) WIDTH="$2"; shift 2 ;;
         --no-build) BUILD=false; shift ;;
         --keep-klines) KEEP_KLINES=true; shift ;;
+        --purge-klines) KEEP_KLINES=false; shift ;;
         --json) JSON=true; shift ;;
         -h|--help) sed -n '2,40p' "${BASH_SOURCE[0]}"; exit 0 ;;
         *) echo "engine-instance.sh: unknown argument $1" >&2; exit 2 ;;
@@ -149,7 +151,7 @@ print(e.get("runtime") or "-", e.get("instance_uuid") or "-", ",".join(str(p) fo
     if ! $KEEP_KLINES && [ "$uuid" != - ]; then
         purged="$(python3 "$LIB/instance_uuids.py" purge-kline "$uuid" 2>&1)" || purged="purge failed: $purged"
         case "$purged" in
-            removed*) msg="$msg; its K-line store was removed (--keep-klines keeps it)" ;;
+            removed*) msg="$msg; its K-line store was removed (--purge-klines)" ;;
             kept*)    msg="$msg; its K-line store is still locked and was kept" ;;
             "")       msg="$msg; it had no K-line store" ;;
             *)        msg="$msg; K-line store: $purged" ;;

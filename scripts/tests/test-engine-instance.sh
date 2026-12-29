@@ -67,7 +67,7 @@ registry_set_field go-1 pid_fronts "[${SLEEPERS[2]}, ${SLEEPERS[3]}]"
 check "registry_set_field records pid_fronts" \
   '[ "$(registry_get go-1 | python3 -c "import json,sys; print(len(json.load(sys.stdin)[\"pid_fronts\"]))")" = 2 ]'
 mkdir -p "$INSTANCE_KLINE_DIR/0190c0de-0000-7000-8000-00000000c0de" "$INSTANCE_KLINE_DIR/0190c0de-0000-7000-8000-0000000000aa"
-out="$("$HOOK" remove go-1 --json 2>/dev/null)"
+out="$("$HOOK" remove go-1 --purge-klines --json 2>/dev/null)"
 check "remove answers ok" 'python3 -c "import json,sys; sys.exit(0 if json.loads(sys.argv[1])[\"ok\"] else 1)" "$out"'
 alive=0
 for p in "${SLEEPERS[@]}"; do kill -0 "$p" 2>/dev/null && alive=$((alive + 1)); done
@@ -76,6 +76,16 @@ check "it is no longer in the instance registry" '! registry_get go-1 >/dev/null
 check "its K-line store is removed" '[ ! -d "$INSTANCE_KLINE_DIR/0190c0de-0000-7000-8000-00000000c0de" ]'
 check "  and no other instance's store" '[ -d "$INSTANCE_KLINE_DIR/0190c0de-0000-7000-8000-0000000000aa" ]'
 check "the hook's lock is released" '[ ! -d "$T/.engine-instance.lock" ]'
+
+echo "== remove keeps a follower's K-line store by default (#1215)"
+KEEP_PIDS=()
+for _ in 1 2; do sleep 300 & KEEP_PIDS+=("$!"); SLEEPERS+=("$!"); done
+registry_add go-2 go https://127.0.0.1:5861 https://127.0.0.1:5860 "${KEEP_PIDS[0]}" "${KEEP_PIDS[1]}" \
+  0190c0de-0000-7000-8000-0000000000bb follower >/dev/null
+mkdir -p "$INSTANCE_KLINE_DIR/0190c0de-0000-7000-8000-0000000000bb"
+out="$("$HOOK" remove go-2 --json 2>/dev/null)"
+check "remove without a flag answers ok" 'python3 -c "import json,sys; sys.exit(0 if json.loads(sys.argv[1])[\"ok\"] else 1)" "$out"'
+check "  and keeps its K-line store" '[ -d "$INSTANCE_KLINE_DIR/0190c0de-0000-7000-8000-0000000000bb" ]'
 
 echo "== the followers' port templates"
 # shellcheck source=../allocate-ports.sh
