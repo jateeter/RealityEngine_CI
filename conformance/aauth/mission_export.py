@@ -19,9 +19,15 @@ import sys
 from pathlib import Path
 from typing import Any
 
-# Reuse canonical RFC 8785 JCS and K8 audit-chain verifier from conformance/a2a.
-_CONFORMANCE_ROOT = Path(__file__).resolve().parent.parent
+# Reuse canonical RFC 8785 JCS, K8 audit-chain verifier, and the single-source
+# voting set (QUORUM_CONTRACT.md v2.0). Keep _A2A_HARNESS ahead of _SCRIPTS_LIB
+# so conformance/a2a/harness/jcs.py is resolved rather than scripts/lib/jcs.py.
+_REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+_CONFORMANCE_ROOT = _REPO_ROOT / "conformance"
 _A2A_HARNESS = _CONFORMANCE_ROOT / "a2a" / "harness"
+_SCRIPTS_LIB = _REPO_ROOT / "scripts" / "lib"
+if str(_SCRIPTS_LIB) not in sys.path:
+    sys.path.append(str(_SCRIPTS_LIB))
 if str(_A2A_HARNESS) not in sys.path:
     sys.path.insert(0, str(_A2A_HARNESS))
 
@@ -29,8 +35,10 @@ from jcs import (  # noqa: E402
     PARITY_MASK,
     jcs_bytes,
     jcs_dumps,
+    sha256_jcs,
     verify_audit_chain,
 )
+from voting_set import VOTING_RUNTIMES  # noqa: E402
 
 MISSION_SCHEMA_VERSION = "re-aauth-mission-v0.1"
 AUDIT_SCHEMA_VERSION = "re-aauth-audit-v0.1"
@@ -71,6 +79,13 @@ def _require_nonempty_str(obj: dict[str, Any], key: str, path: str) -> str:
     val = obj.get(key)
     if not isinstance(val, str) or not val.strip():
         raise MissionExportError(f"{path}.{key} must be a non-empty string")
+    return val
+
+
+def _require_nonneg_int(obj: dict[str, Any], key: str, path: str) -> int:
+    val = obj.get(key)
+    if not isinstance(val, int) or isinstance(val, bool) or val < 0:
+        raise MissionExportError(f"{path}.{key} must be a non-negative integer")
     return val
 
 
@@ -178,9 +193,7 @@ def build_mission(
         cont = raw_frame.get("continuation")
         if not isinstance(cont, dict):
             raise MissionExportError("extension.frame.continuation must be an object")
-        generation = cont.get("generation")
-        if not isinstance(generation, int) or isinstance(generation, bool) or generation < 0:
-            raise MissionExportError("extension.frame.continuation.generation must be a non-negative integer")
+        generation = _require_nonneg_int(cont, "generation", "extension.frame.continuation")
 
         frame_obj: dict[str, Any] = {
             "assetId": _require_nonempty_str(raw_frame, "assetId", "extension.frame"),
@@ -256,6 +269,8 @@ def export_aauth_audit_record(
 
     exported_entries: list[dict[str, Any]] = []
     for idx, item in enumerate(audit_chain):
+        if not isinstance(item, dict):
+            raise MissionExportError(f"audit_chain[{idx}] must be an object")
         item_pd = str(item.get("policyDigest") or "").lower()
         if item_pd != policy_digest:
             raise MissionExportError(
@@ -268,7 +283,7 @@ def export_aauth_audit_record(
         if not isinstance(clock, dict):
             raise MissionExportError(f"audit_chain[{idx}].clock must be an object")
         exported_entries.append({
-            "seq": int(item["seq"]),
+            "seq": _require_nonneg_int(item, "seq", f"audit_chain[{idx}]"),
             "hook": _require_nonempty_str(item, "hook", f"audit_chain[{idx}]"),
             "disposition": disp,
             "reason": str(item.get("reason") or ""),
@@ -278,8 +293,8 @@ def export_aauth_audit_record(
             "klineRef": item.get("klineRef"),
             "clock": {
                 "instance": _require_nonempty_str(clock, "instance", f"audit_chain[{idx}].clock"),
-                "lamport": int(clock["lamport"]),
-                "step": int(clock["step"]),
+                "lamport": _require_nonneg_int(clock, "lamport", f"audit_chain[{idx}].clock"),
+                "step": _require_nonneg_int(clock, "step", f"audit_chain[{idx}].clock"),
             },
         })
 
@@ -308,8 +323,13 @@ def export_aauth_audit_record(
 
 def mask_export_for_parity(record: dict[str, Any]) -> dict[str, Any]:
     """Mask per-instance ephemeral fields on an exported AAuth audit record (or
-    mission preview) so exports from independent engine instances can be
+    mission preview) so exports from independent voting instances can be
     compared byte-for-byte in RFC 8785 JCS form.
+
+    Masks instance-local identifiers (`missionId`, dispatch-scoped `contextId`,
+    chain hashes, `clock.instance`, `clock.lamport`, and non-null per-instance
+    `klineRef`) while preserving logical mission structure, `clock.step`,
+    `hook`, `disposition`, `reason`, `requestHash`, and `policyDigest`.
     """
     cloned = copy.deepcopy(record)
 
@@ -339,27 +359,69 @@ def mask_export_for_parity(record: dict[str, Any]) -> dict[str, Any]:
                 entry["prevHash"] = PARITY_MASK
             if "chainHash" in entry:
                 entry["chainHash"] = PARITY_MASK
-            if isinstance(entry.get("clock"), dict) and "instance" in entry["clock"]:
-                entry["clock"]["instance"] = PARITY_MASK
+            if entry.get("klineRef") is not None:
+                entry["klineRef"] = PARITY_MASK
+            if isinstance(entry.get("clock"), dict):
+                if "instance" in entry["clock"]:
+                    entry["clock"]["instance"] = PARITY_MASK
+                if "lamport" in entry["clock"]:
+                    entry["clock"]["lamport"] = PARITY_MASK
 
     return cloned
 
 
+def _runtime_of(instance_id: str) -> str:
+    """Extract the runtime prefix from an instance id (e.g. 'cpp-1' -> 'cpp')."""
+    return instance_id.split("-", 1)[0]
+
+
 def compare_exports_parity(
     exports_by_engine: dict[str, dict[str, Any]],
-) -> tuple[bool, list[str]]:
-    """Verify byte-identical masked JCS exports across engines."""
-    if len(exports_by_engine) < 2:
-        raise MissionExportError("compare_exports_parity requires at least 2 engine exports")
-    ordered = sorted(exports_by_engine.items(), key=lambda kv: kv[0])
-    ref_name, ref_rec = ordered[0]
-    ref_jcs = jcs_dumps(mask_export_for_parity(ref_rec))
-    diffs: list[str] = []
-    for name, rec in ordered[1:]:
-        cur_jcs = jcs_dumps(mask_export_for_parity(rec))
-        if cur_jcs != ref_jcs:
-            diffs.append(f"{name} differs from {ref_name} after parity masking")
-    return (len(diffs) == 0, diffs)
+    *,
+    expected_runtimes: tuple[str, ...] = VOTING_RUNTIMES,
+) -> dict[str, Any]:
+    """Verify N-of-N quorum agreement across the voting set (QUORUM_CONTRACT v2.0).
+
+    - No voter is treated as a reference or baseline (#138 rule).
+    - Every runtime in `expected_runtimes` must be present; any missing voter
+      fails quorum with `missingVoters`.
+    - Exports are partitioned into equivalence groups by masked RFC 8785 JCS.
+      A split carries every group's member list and masked digest (plus masked
+      emission) without singling out any member as ground truth.
+    """
+    if not isinstance(exports_by_engine, dict) or not exports_by_engine:
+        raise MissionExportError("compare_exports_parity requires a non-empty mapping of engine exports")
+
+    present_runtimes = {_runtime_of(name) for name in exports_by_engine}
+    missing = [r for r in expected_runtimes if r not in present_runtimes]
+
+    groups_by_jcs: dict[str, dict[str, Any]] = {}
+    for name in sorted(exports_by_engine):
+        masked = mask_export_for_parity(exports_by_engine[name])
+        canonical = jcs_dumps(masked)
+        group = groups_by_jcs.get(canonical)
+        if group is None:
+            group = {
+                "digest": sha256_jcs(masked),
+                "members": [],
+                "masked": masked,
+            }
+            groups_by_jcs[canonical] = group
+        group["members"].append(name)
+
+    groups = sorted(
+        groups_by_jcs.values(),
+        key=lambda g: (g["digest"], g["members"]),
+    )
+    agreed = (len(missing) == 0) and (len(groups) == 1)
+    return {
+        "agreed": agreed,
+        "expectedRuntimes": list(expected_runtimes),
+        "presentEngines": sorted(exports_by_engine.keys()),
+        "missingVoters": missing,
+        "groupCount": len(groups),
+        "groups": groups,
+    }
 
 
 def _cmd_mission(args: argparse.Namespace) -> int:
@@ -388,14 +450,21 @@ def _cmd_compare(args: argparse.Namespace) -> int:
     for p in args.files:
         path = Path(p)
         exports[path.stem] = json.loads(path.read_text(encoding="utf-8"))
-    ok, diffs = compare_exports_parity(exports)
-    if not ok:
-        for d in diffs:
-            sys.stderr.write(f"PARITY MISMATCH: {d}\n")
+    verdict = compare_exports_parity(exports)
+    summary = {
+        "parity": "ok" if verdict["agreed"] else "disagreement",
+        "expectedRuntimes": verdict["expectedRuntimes"],
+        "presentEngines": verdict["presentEngines"],
+        "missingVoters": verdict["missingVoters"],
+        "groups": [
+            {"digest": g["digest"], "members": g["members"]}
+            for g in verdict["groups"]
+        ],
+    }
+    if not verdict["agreed"]:
+        sys.stderr.write(json.dumps(summary) + "\n")
         return 1
-    sys.stdout.write(
-        json.dumps({"parity": "ok", "engines": sorted(exports.keys())}) + "\n"
-    )
+    sys.stdout.write(json.dumps(summary) + "\n")
     return 0
 
 
@@ -415,8 +484,8 @@ def main(argv: list[str] | None = None) -> int:
     p_a.add_argument("--parent-agent", default=None, help="Optional parent AAuth agent identifier for clones")
     p_a.set_defaults(func=_cmd_audit)
 
-    p_c = sub.add_parser("compare", help="Verify deterministic parity across exported AAuth audit records")
-    p_c.add_argument("files", nargs="+", help="Two or more exported audit JSON files")
+    p_c = sub.add_parser("compare", help="Verify N-of-N voting-set parity across exported AAuth audit records")
+    p_c.add_argument("files", nargs="+", help="Exported audit JSON files (one per voter)")
     p_c.set_defaults(func=_cmd_compare)
 
     args = parser.parse_args(argv)

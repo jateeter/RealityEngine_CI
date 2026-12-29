@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Unit tests for AAUTH-19 (CI#1122): deterministic mission preview, mission_s256,
-# K8 audit-chain -> AAuth audit export, fail-closed checks, and 5-voter parity.
+# K8 audit-chain -> AAuth audit export, fail-closed checks, and N-of-N voter parity.
 set -euo pipefail
 
 CI_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -17,11 +17,13 @@ import tempfile
 from pathlib import Path
 
 CI_DIR = Path(os.environ["CI_DIR"])
-sys.path.insert(0, str(CI_DIR / "conformance" / "aauth"))
+sys.path.append(str(CI_DIR / "scripts" / "lib"))
 sys.path.insert(0, str(CI_DIR / "conformance" / "a2a" / "harness"))
+sys.path.insert(0, str(CI_DIR / "conformance" / "aauth"))
 
 import jcs  # noqa: E402
 import mission_export as me  # noqa: E402
+from voting_set import VOTING_RUNTIMES  # noqa: E402
 
 PASS = 0
 FAIL = 0
@@ -108,15 +110,20 @@ def make_frame_extension(instance_uuid: str, dispatch_id: str, reversed_lists: b
     }
 
 
-def make_chain(instance_uuid: str, session_key: bytes | None = None, disp_step1: str = "allow") -> list[dict]:
+def make_chain(
+    instance_uuid: str,
+    session_key: bytes | None = None,
+    disp_step1: str = "allow",
+    lamport_base: int = 1,
+) -> list[dict]:
     steps = [
         {
             "hook": "steps/sessionStart",
             "disposition": "allow",
             "reason": "session-open",
             "policyDigest": POLICY_DIGEST,
-            "klineRef": "kline:001",
-            "clock": {"instance": instance_uuid, "lamport": 1, "step": 1},
+            "klineRef": f"kline:{instance_uuid}:001",
+            "clock": {"instance": instance_uuid, "lamport": lamport_base, "step": 1},
             "requestPayload": {"event": "start", "machineId": "ai-document-review-workflow"},
             "entry": {"phase": "start"},
         },
@@ -125,8 +132,8 @@ def make_chain(instance_uuid: str, session_key: bytes | None = None, disp_step1:
             "disposition": disp_step1,
             "reason": "rule-match" if disp_step1 == "allow" else "denied-by-policy",
             "policyDigest": POLICY_DIGEST,
-            "klineRef": "kline:002",
-            "clock": {"instance": instance_uuid, "lamport": 2, "step": 2},
+            "klineRef": f"kline:{instance_uuid}:002",
+            "clock": {"instance": instance_uuid, "lamport": lamport_base + 1, "step": 2},
             "requestPayload": {"tool": "read_asset", "assetId": "asset-01"},
             "entry": {"tool": "read_asset"},
         },
@@ -135,8 +142,8 @@ def make_chain(instance_uuid: str, session_key: bytes | None = None, disp_step1:
             "disposition": "allow",
             "reason": "session-close",
             "policyDigest": POLICY_DIGEST,
-            "klineRef": "kline:003",
-            "clock": {"instance": instance_uuid, "lamport": 3, "step": 2},
+            "klineRef": f"kline:{instance_uuid}:003",
+            "clock": {"instance": instance_uuid, "lamport": lamport_base + 2, "step": 2},
             "requestPayload": {"event": "end"},
             "entry": {"phase": "end"},
         },
@@ -145,8 +152,8 @@ def make_chain(instance_uuid: str, session_key: bytes | None = None, disp_step1:
 
 
 # 2. Deterministic mission JSON and mission_s256 regardless of input ordering.
-ext_a = make_frame_extension("inst-cpp-1", "disp-42", reversed_lists=False)
-ext_b = make_frame_extension("inst-lsp-1", "disp-42", reversed_lists=True)
+ext_a = make_frame_extension("inst-a", "disp-42", reversed_lists=False)
+ext_b = make_frame_extension("inst-b", "disp-42", reversed_lists=True)
 agent_id = "aauth:doc-reviewer@agents.realityengine.local"
 parent_id = "aauth:doc-parent@agents.realityengine.local"
 
@@ -169,19 +176,19 @@ check([d["uri"] for d in m_a["frame"]["documents"]] == [
 dispatch_only = {
     "profile": ["dispatch"],
     "dispatch": {
-        "instanceUuid": "inst-go-1",
+        "instanceUuid": "inst-disp",
         "dispatchId": "disp-99",
         "envelopeId": "env-99",
         "correlationId": "corr-99",
         "machineId": "health-dispatcher",
         "sequenceIds": ["seq-1"],
         "skill": "re.notify",
-        "clock": {"instance": "inst-go-1", "lamport": 1, "step": 1},
+        "clock": {"instance": "inst-disp", "lamport": 1, "step": 1},
     },
     "context": {
         "scope": "dispatch",
-        "contextId": "re:inst-go-1:disp-99",
-        "opened": {"instance": "inst-go-1", "lamport": 1, "step": 1},
+        "contextId": "re:inst-disp:disp-99",
+        "opened": {"instance": "inst-disp", "lamport": 1, "step": 1},
     },
 }
 m_disp = me.build_mission(dispatch_only)
@@ -189,7 +196,7 @@ check("frame" not in m_disp and m_disp["contextScope"] == "dispatch", "dispatch-
 
 # 4. K8 audit chain -> AAuth audit export (with HMAC session key verification).
 session_key = jcs.derive_session_key(b"test-master-secret-32-bytes-0000", "sess-1")
-chain_a = make_chain("inst-cpp-1", session_key=session_key)
+chain_a = make_chain("inst-a", session_key=session_key)
 audit_a = me.export_aauth_audit_record(
     ext_a, chain_a, agent=agent_id, parent_agent=parent_id, session_key=session_key
 )
@@ -200,7 +207,7 @@ check(audit_a["headChainHash"] == chain_a[-1]["chainHash"], "headChainHash match
 check(audit_a["assetId"] == "asset-01", "frame assetId surfaced at audit record top level")
 check(audit_a["parentAgent"] == parent_id, "sub-agent parentAgent preserved")
 
-# 5. Fail-closed checks: tampered chain, bad HMAC, invalid agent id, secret leak.
+# 5. Fail-closed checks: tampered chain, bad HMAC, missing clock field, invalid agent id, secret leak.
 tampered_chain = json.loads(json.dumps(chain_a))
 tampered_chain[1]["reason"] = "tampered"
 expect_error(
@@ -214,6 +221,25 @@ expect_error(
     lambda: me.export_aauth_audit_record(ext_a, chain_a, session_key=wrong_key),
     "invalid HMAC signature",
     "refuses invalid session HMAC signature",
+)
+
+bad_clock_steps = [
+    {
+        "hook": "steps/sessionStart",
+        "disposition": "allow",
+        "reason": "session-open",
+        "policyDigest": POLICY_DIGEST,
+        "klineRef": None,
+        "clock": {"instance": "inst-x", "step": 1},  # missing lamport
+        "requestPayload": {"event": "start"},
+        "entry": {},
+    }
+]
+bad_clock_chain = jcs.build_audit_chain(bad_clock_steps)
+expect_error(
+    lambda: me.export_aauth_audit_record(ext_a, bad_clock_chain),
+    "audit_chain[0].clock.lamport must be a non-negative integer",
+    "missing clock.lamport raises MissionExportError (not KeyError)",
 )
 
 expect_error(
@@ -244,24 +270,48 @@ expect_error(
     "refuses private JWK material in audit chain",
 )
 
-# 6. Five-voter deterministic parity across cpp-1, lsp-1, scala-1, rust-1, go-1.
-voters = ("cpp-1", "lsp-1", "scala-1", "rust-1", "go-1")
+# 6. N-of-N voting-set deterministic parity (imported from voting_set.py).
+# Every voter gets a distinct lamport base, per-instance klineRef, instanceUuid,
+# dispatchId, and alternating input list order to prove real per-instance fields
+# mask cleanly while logical semantics remain byte-identical.
+voters = tuple(f"{r}-1" for r in VOTING_RUNTIMES)
 exports = {}
 for idx, voter in enumerate(voters):
     ext_v = make_frame_extension(f"uuid-{voter}", f"disp-{voter}-001", reversed_lists=(idx % 2 == 1))
-    chain_v = make_chain(f"uuid-{voter}")
+    chain_v = make_chain(f"uuid-{voter}", lamport_base=100 * (idx + 1) + 7)
     exports[voter] = me.export_aauth_audit_record(ext_v, chain_v, agent=agent_id)
 
-ok, diffs = me.compare_exports_parity(exports)
-check(ok and not diffs, "5-voter AAuth audit exports are byte-identical after parity masking")
+verdict_ok = me.compare_exports_parity(exports)
+check(
+    verdict_ok["agreed"] and verdict_ok["groupCount"] == 1 and verdict_ok["missingVoters"] == [],
+    f"{len(voters)}-of-{len(voters)} voters agree despite distinct lamport clocks and klineRefs",
+)
 
-# Negative parity check: one voter diverges in disposition.
-diverged = dict(exports)
-div_ext = make_frame_extension("uuid-go-1", "disp-go-1-001", reversed_lists=False)
-div_chain = make_chain("uuid-go-1", disp_step1="deny")
-diverged["go-1"] = me.export_aauth_audit_record(div_ext, div_chain, agent=agent_id)
-ok_div, diffs_div = me.compare_exports_parity(diverged)
-check((not ok_div) and any("go-1" in d for d in diffs_div), "parity comparison catches single-voter divergence")
+# Missing voter fails quorum and names the missing runtime (QUORUM_CONTRACT v2.0).
+partial_exports = {k: v for k, v in exports.items() if k != voters[-1]}
+verdict_missing = me.compare_exports_parity(partial_exports)
+check(
+    (not verdict_missing["agreed"]) and verdict_missing["missingVoters"] == [VOTING_RUNTIMES[-1]],
+    "missing voter fails quorum and reports missing runtime",
+)
+
+# 4-1 split where the first-sorted voter is the odd one out: no reference member
+# is assumed; both equivalence groups and all members are reported neutrally.
+first_voter = sorted(voters)[0]
+split_exports = dict(exports)
+split_ext = make_frame_extension(f"uuid-{first_voter}", f"disp-{first_voter}-001", reversed_lists=False)
+split_chain = make_chain(f"uuid-{first_voter}", disp_step1="deny", lamport_base=999)
+split_exports[first_voter] = me.export_aauth_audit_record(split_ext, split_chain, agent=agent_id)
+verdict_split = me.compare_exports_parity(split_exports)
+group_member_sets = [set(g["members"]) for g in verdict_split["groups"]]
+check(
+    (not verdict_split["agreed"])
+    and verdict_split["groupCount"] == 2
+    and {first_voter} in group_member_sets
+    and (set(voters) - {first_voter}) in group_member_sets
+    and all("digest" in g and "masked" in g for g in verdict_split["groups"]),
+    "4-1 split reports both equivalence groups with digests and no reference voter (#138)",
+)
 
 # 7. CLI smoke tests (mission, audit, compare).
 with tempfile.TemporaryDirectory() as td:
@@ -294,7 +344,16 @@ with tempfile.TemporaryDirectory() as td:
         [sys.executable, str(CI_DIR / "conformance/aauth/mission_export.py"), "compare", *files],
         capture_output=True, text=True, check=False,
     )
-    check(r_c.returncode == 0 and json.loads(r_c.stdout)["parity"] == "ok", "CLI compare subcommand passes for 5 voters")
+    check(r_c.returncode == 0 and json.loads(r_c.stdout)["parity"] == "ok", "CLI compare passes for full voting set")
+
+    r_missing = subprocess.run(
+        [sys.executable, str(CI_DIR / "conformance/aauth/mission_export.py"), "compare", *files[:-1]],
+        capture_output=True, text=True, check=False,
+    )
+    check(
+        r_missing.returncode == 1 and len(json.loads(r_missing.stderr)["missingVoters"]) == 1,
+        "CLI compare fails closed when a voter is missing",
+    )
 
 print(f"\naauth-mission-export: {PASS} passed, {FAIL} failed")
 sys.exit(0 if FAIL == 0 else 1)
