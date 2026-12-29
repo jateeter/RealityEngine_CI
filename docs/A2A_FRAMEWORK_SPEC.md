@@ -652,8 +652,13 @@ So `a2a/status` and the audit chain split 2-to-3 after every delivered dispatch.
      [{text: <prompt after § 7.3's modifies>}], metadata: {<extension URI>:
      extension}}, configuration: {}}`.
    - **Headers:** `A2A-Version: 1.0` and `A2A-Extensions: <extension URI>`.
+   - **Endpoint:** the message is POSTed to `<targetUrl>/a2a`, with one
+     slash between the two parts.
    - **TLS:** under `RE_TLS=on`, a plaintext target fails as
-     `tls_profile_violation: RE_TLS=on refuses plaintext target URL`.
+     `tls_profile_violation: RE_TLS=on refuses plaintext target URL`. A lane
+     without its material fails as `tls_profile_violation: RE_TLS=on requires
+     RE_TLS_CA, RE_TLS_CERT, and RE_TLS_KEY`. Both failures are checked before
+     sending and carry the last pre-send `chainHash`.
 5. **A transport failure** returns `failed` with
    `error: "a2a:transport:<message>"` and the last pre-send entry's
    `chainHash`. No result hook is decided.
