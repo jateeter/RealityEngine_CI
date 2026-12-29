@@ -3014,6 +3014,7 @@ ASSETS_LIFECYCLE_URL=""
 ASSETS_ENGINE_TOKEN_FILE=""
 # Manager's ACS Guardian token: it registers asks for review (RealityEngine_CI#1187).
 ASSETS_GUARDIAN_TOKEN_FILE=""
+ASSETS_AAUTH_POLICY_TOKEN_FILE=""
 ASSETS_STAMP="$CI_DIR/.universe-assets"
 # The PEs' frame-starter material (RealityEngine_CI#972, option A C2;
 # SURFACE_SPEC "Frame starter"): the shared key an oracle holds, each
@@ -3115,6 +3116,16 @@ PYEOF
         rm -f "$ASSETS_GUARDIAN_TOKEN_FILE"
         ASSETS_GUARDIAN_TOKEN_FILE=""
         warn "Asset storage: no GUARDIAN_TOKEN in $RE_SECRETS_DIR/localAssetStorageStack/service.env (a stack before localAssetStorageStack#77): ACS asks stay with Manager's own approval route"
+    fi
+    # Manager's aauth-policy token (localAssetStorageStack#82): Settings ›
+    # AAuth verification pushes the § 5.5 policy to the lifecycle. A stack
+    # without it shows the lifecycle as stale in that panel, and says so here.
+    ASSETS_AAUTH_POLICY_TOKEN_FILE="$token_dir/lifecycle-aauth-policy-token"
+    ( umask 077; grep '^AAUTH_POLICY_TOKEN=' "$RE_SECRETS_DIR/localAssetStorageStack/service.env" | cut -d= -f2- | tr -d '\n' > "$ASSETS_AAUTH_POLICY_TOKEN_FILE" )
+    if [ ! -s "$ASSETS_AAUTH_POLICY_TOKEN_FILE" ]; then
+        rm -f "$ASSETS_AAUTH_POLICY_TOKEN_FILE"
+        ASSETS_AAUTH_POLICY_TOKEN_FILE=""
+        warn "Asset storage: no AAUTH_POLICY_TOKEN in $RE_SECRETS_DIR/localAssetStorageStack/service.env: Manager cannot push the AAuth verification policy to the lifecycle"
     fi
     echo "$LASS_DIR" > "$ASSETS_STAMP"
     write_frame_starter_keys "$token_dir"
@@ -3292,6 +3303,7 @@ except Exception:
             _mgr_tls_env+=(INSTANTIATION_ENABLED=true LIFECYCLE_URL="$ASSETS_LIFECYCLE_URL" LIFECYCLE_ENGINE_TOKEN_FILE="$ASSETS_ENGINE_TOKEN_FILE")
             # ACS asks are reviewed in the lifecycle (RealityEngine_CI#1187).
             [ -n "$ASSETS_GUARDIAN_TOKEN_FILE" ] && _mgr_tls_env+=(LIFECYCLE_GUARDIAN_TOKEN_FILE="$ASSETS_GUARDIAN_TOKEN_FILE")
+            [ -n "$ASSETS_AAUTH_POLICY_TOKEN_FILE" ] && _mgr_tls_env+=(LIFECYCLE_AAUTH_POLICY_TOKEN_FILE="$ASSETS_AAUTH_POLICY_TOKEN_FILE")
             # Each workflow step's agent is dispatched over A2A (RealityEngine_CI#841):
             # a per-clone assistant on localLangChainStack, its behavior derived from
             # the clone's own machine, the frame profile in its message, its return
@@ -3525,6 +3537,10 @@ if [ "$ASSETS" = yes ] && [ "$DRY_RUN" = false ]; then
         if [ -n "$ASSETS_GUARDIAN_TOKEN_FILE" ]; then
             cp "$ASSETS_GUARDIAN_TOKEN_FILE" "$_mgr_assets_dir/guardian-token" && chmod 600 "$_mgr_assets_dir/guardian-token"
             printf 'LIFECYCLE_GUARDIAN_TOKEN_FILE=/run/assets/guardian-token\n' >> "$_mgr_assets_env"
+        fi
+        if [ -n "$ASSETS_AAUTH_POLICY_TOKEN_FILE" ]; then
+            cp "$ASSETS_AAUTH_POLICY_TOKEN_FILE" "$_mgr_assets_dir/aauth-policy-token" && chmod 600 "$_mgr_assets_dir/aauth-policy-token"
+            printf 'LIFECYCLE_AAUTH_POLICY_TOKEN_FILE=/run/assets/aauth-policy-token\n' >> "$_mgr_assets_env"
         fi
     fi
 fi
