@@ -10,8 +10,9 @@ message timestamp rewriting or automatic retry is permitted.
 
 The qualifier uses only the exact locally cached config/energy-mosquitto-image.json
 binding, task-owned non-root containers/internal network/private PKI and dynamic
-loopback ports. It installs/pulls nothing itself. Existing host OpenSSL provides
-profile probes; no separate probe image is needed. Start with RE_FREE_PORTS=true.
+native-loopback ports. The broker has no host-published port. It installs/pulls
+nothing itself. Broker-image MQTT clients use isolated OpenSSL offer profiles
+for real protocol probes; no separate probe image is needed. Start with RE_FREE_PORTS=true.
 The native build/provenance and argument requirements match the
 [shared-PE qualification guide](SHARED_PE_SOURCE_QUALIFICATION.md#reproduce).
 

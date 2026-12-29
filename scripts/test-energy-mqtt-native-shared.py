@@ -126,7 +126,7 @@ connection_messages true
         self.command('network-create',['docker','network','create','--internal','--label',base.LABEL+'='+self.ident,self.network])
         self.resources.append(self.broker)
         args=self.base_container(self.broker,'mqtt-broker')+[
-            '--network-alias','mqtt-fixture','--publish','127.0.0.1::8883',
+            '--network-alias','mqtt-fixture','--network-alias','wrong.invalid',
             '--mount',f'type=bind,src={config},dst=/config,readonly',
             '--env','OPENSSL_CONF=/config/openssl.cnf','-d',base.IMAGE,'mosquitto','-c','/config/mosquitto.conf']
         self.command('broker-start',args)
@@ -138,34 +138,35 @@ connection_messages true
                 raise RuntimeError('Broker exited: '+logs)
             time.sleep(.1)
         else: raise TimeoutError('Broker readiness')
-        info=json.loads(base.run(['docker','inspect',self.broker]).stdout)[0]
-        self.port=int(info['NetworkSettings']['Ports']['8883/tcp'][0]['HostPort'])
         uid=self.command('broker-uid',['docker','exec',self.broker,'/bin/sh','-c',"awk '/^Uid:/ {print $2}' /proc/1/status"]).stdout.strip()
         self.check('BROKER_EFFECTIVE_NONROOT',uid==self.uid.split(':')[0] and int(uid)>0)
 
     def security(self, topic):
-        environment=dict(os.environ,OPENSSL_CONF=os.devnull)
-        def probe(name, extra=(), hostname='mqtt-fixture'):
-            args=['openssl','s_client','-connect',f'127.0.0.1:{self.port}',
-                '-servername','mqtt-fixture','-verify_return_error','-verify_hostname',hostname,
-                '-CAfile',str(self.directory/'pki/ca/ca.crt'),
-                '-cert',str(self.directory/'identities/producer/cert.pem'),
-                '-key',str(self.directory/'identities/producer/key.pem'),'-brief',*extra]
-            return self.command(name,args,input='',check=False,env=environment,timeout=12)
-        for name,extra,expected in [
-            ('TLS13_AES256',['-tls1_3','-ciphersuites','TLS_AES_256_GCM_SHA384'],'TLS_AES_256_GCM_SHA384'),
-            ('TLS13_CHACHA',['-tls1_3','-ciphersuites','TLS_CHACHA20_POLY1305_SHA256'],'TLS_CHACHA20_POLY1305_SHA256'),
-            ('GROUP_X25519',['-tls1_3','-groups','X25519'],'X25519'),
-            ('GROUP_P384',['-tls1_3','-groups','P-384'],'secp384r1')]:
-            result=probe(name,extra);text=result.stdout+result.stderr
-            self.check(name,result.returncode==0 and 'TLSv1.3' in text and 'Verification: OK' in text and expected.lower() in text.lower())
-        for name,extra in [('TLS12_REFUSED',['-tls1_2']),
-                           ('AES128_REFUSED',['-tls1_3','-ciphersuites','TLS_AES_128_GCM_SHA256']),
-                           ('GROUP_P521_REFUSED',['-tls1_3','-groups','P-521'])]:
-            result=probe(name,extra)
-            self.check(name,result.returncode!=0 and 'alert' in (result.stdout+result.stderr).lower())
-        result=probe('WRONG_HOSTNAME',['-tls1_3'],hostname='wrong.invalid')
-        self.check('WRONG_HOSTNAME_REFUSED',result.returncode!=0 and 'hostname mismatch' in result.stderr.lower())
+        def probe(name, suite=None, group=None, tls12=False, hostname=None):
+            conf=openssl_conf_text(True)
+            if suite:conf=re.sub(r'^Ciphersuites = .*$', 'Ciphersuites = '+suite, conf, flags=re.M)
+            if group:conf=re.sub(r'^Groups = .*$', 'Groups = '+group, conf, flags=re.M)
+            if tls12:conf=conf.replace('TLSv1.3','TLSv1.2')
+            config=self.directory/'identities/producer'/(name+'.cnf');config.write_text(conf);config.chmod(0o600)
+            args=self.client('producer','mosquitto_pub',['-t',topic,'-m','{}','-q','1','-d'],name)
+            image=args.index(base.IMAGE);args[image:image]=['--env','OPENSSL_CONF=/identity/'+config.name]
+            if tls12:args[args.index('--tls-version')+1]='tlsv1.2'
+            if hostname:args[args.index('-h')+1]=hostname
+            return self.command(name,args,check=False)
+        for name,suite,group in [
+            ('TLS13_AES256','TLS_AES_256_GCM_SHA384',None),
+            ('TLS13_CHACHA','TLS_CHACHA20_POLY1305_SHA256',None),
+            ('GROUP_X25519',None,'X25519'),('GROUP_P384',None,'secp384r1')]:
+            result=probe(name,suite,group)
+            self.check(name,result.returncode==0 and 'PUBACK' in result.stdout,
+                {'offeredProtocol':'TLSv1.3','onlyOfferedSuite':suite,'onlyOfferedGroup':group,'mqttPubackObserved':True})
+        for name,kwargs in [('TLS12_REFUSED',{'tls12':True}),
+                            ('AES128_REFUSED',{'suite':'TLS_AES_128_GCM_SHA256'}),
+                            ('GROUP_P521_REFUSED',{'group':'P-521'})]:
+            result=probe(name,**kwargs)
+            self.check(name,result.returncode!=0 and 'PUBACK' not in result.stdout)
+        result=probe('WRONG_HOSTNAME',hostname='wrong.invalid')
+        self.check('WRONG_HOSTNAME_REFUSED',result.returncode!=0 and any(t in result.stderr.lower() for t in ('host name','hostname','certificate verify failed')))
         for name,role,target in [('CONSUMER_CANNOT_WRITE','consumer',topic),('INTRUDER_DENIED','intruder',topic),
             ('FOREIGN_SESSION_DENIED','producer',topic.replace('/cpp/','/unbound/')),
             ('COMMANDS_DENIED','producer',topic.replace('/telemetry/','/commands/'))]:
