@@ -48,6 +48,7 @@ import contextlib
 import ipaddress
 import json
 import os
+import re
 import signal
 import ssl
 import sys
@@ -79,9 +80,57 @@ _HTTP_REASON = {
     403: "Forbidden",
     405: "Method Not Allowed",
     413: "Payload Too Large",
+    501: "Not Implemented",
     502: "Bad Gateway",
     503: "Service Unavailable",
 }
+_RFC9110_TOKEN_RE = re.compile(r"^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$")
+_SINGLETON_HEADERS = frozenset({
+    "host",
+    "content-length",
+    "content-type",
+    "content-digest",
+    "signature-key",
+    "signature-input",
+    "signature",
+    "authorization",
+})
+
+
+class _HttpParseError(ValueError):
+    def __init__(self, status_code: int, message: str) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+
+
+def _has_ctl(text: str, *, allow_htab: bool = False) -> bool:
+    for ch in text:
+        o = ord(ch)
+        if o == 0x7F or (o < 0x20 and not (allow_htab and o == 0x09)):
+            return True
+    return False
+
+
+def _validate_canonical_origin_target(target: str) -> str:
+    """Validate that an HTTP request-target is a canonical origin-form path[?query].
+
+    Rejects anything that could cause front/engine routing disagreement:
+    non-origin form, `//`, `.`/`..` dot segments, `%`-encoding in path, `;`
+    path parameters, `\\`, `#`, whitespace, or control characters.
+    Returns the validated path component.
+    """
+    if not target or not target.startswith("/") or target.startswith("//"):
+        raise _HttpParseError(400, "request target must be canonical origin-form")
+    if "#" in target or "\\" in target or _has_ctl(target) or any(c in (" ", "\t") for c in target):
+        raise _HttpParseError(400, "illegal characters in request target")
+    path_part = target.split("?", 1)[0]
+    if "//" in path_part or "%" in path_part or ";" in path_part:
+        raise _HttpParseError(400, "non-canonical path in request target")
+    segments = path_part.split("/")
+    for seg in segments[1:]:
+        if seg in (".", ".."):
+            raise _HttpParseError(400, "dot segment forbidden in request target")
+    return path_part
 
 
 class FrontError(RuntimeError):
@@ -316,33 +365,58 @@ async def _read_http_request(
 ) -> tuple[str, str, list[tuple[str, str]], dict[str, str], bytes]:
     head = await asyncio.wait_for(r.readuntil(b"\r\n\r\n"), 15)
     if len(head) > _MAX_HTTP_HEADER_BYTES:
-        raise ValueError("HTTP header block too large")
+        raise _HttpParseError(400, "HTTP header block too large")
     lines = head[:-4].decode("latin-1").split("\r\n")
-    req_parts = lines[0].split()
-    if len(req_parts) != 3 or not req_parts[2].startswith("HTTP/1."):
-        raise ValueError("malformed HTTP request line")
+    req_line = lines[0]
+    if _has_ctl(req_line):
+        raise _HttpParseError(400, "control character in HTTP request line")
+    req_parts = req_line.split(" ")
+    if len(req_parts) != 3 or not _RFC9110_TOKEN_RE.match(req_parts[0]) or not req_parts[2].startswith("HTTP/1."):
+        raise _HttpParseError(400, "malformed HTTP request line")
     method, target = req_parts[0].upper(), req_parts[1]
+    _validate_canonical_origin_target(target)
+
     raw_headers: list[tuple[str, str]] = []
     hdr_map: dict[str, str] = {}
     for line in lines[1:]:
+        if not line:
+            raise _HttpParseError(400, "empty header line")
+        if line[0] in (" ", "\t"):
+            raise _HttpParseError(400, "obs-fold header continuation forbidden")
+        if _has_ctl(line, allow_htab=True):
+            raise _HttpParseError(400, "control character (including bare LF/CR) in header line")
         if ":" not in line:
-            raise ValueError("malformed HTTP header line")
+            raise _HttpParseError(400, "malformed HTTP header line")
         k, v = line.split(":", 1)
-        k_clean, v_clean = k.strip(), v.strip()
-        if not k_clean:
-            raise ValueError("empty HTTP header name")
-        raw_headers.append((k_clean, v_clean))
-        kl = k_clean.lower()
+        # RFC 9110 §5.1 / RFC 9112 §5.1: no whitespace between field-name and colon.
+        if not k or not _RFC9110_TOKEN_RE.match(k):
+            raise _HttpParseError(400, "invalid HTTP header name")
+        v_clean = v.strip(" \t")
+        if _has_ctl(v_clean, allow_htab=True):
+            raise _HttpParseError(400, "control character in header value")
+        kl = k.lower()
+        if kl in _SINGLETON_HEADERS and kl in hdr_map:
+            raise _HttpParseError(400, f"duplicate singleton header {kl}")
+        raw_headers.append((k, v_clean))
         hdr_map[kl] = f"{hdr_map[kl]}, {v_clean}" if kl in hdr_map else v_clean
 
     body = b""
-    te = hdr_map.get("transfer-encoding", "").lower()
-    if "chunked" in te:
+    has_te = "transfer-encoding" in hdr_map
+    has_cl = "content-length" in hdr_map
+    if has_te and has_cl:
+        raise _HttpParseError(400, "Transfer-Encoding and Content-Length cannot both be present")
+    if has_te:
+        codings = [c.strip().lower() for c in hdr_map["transfer-encoding"].split(",") if c.strip()]
+        if codings != ["chunked"]:
+            raise _HttpParseError(501, f"unsupported Transfer-Encoding: {hdr_map['transfer-encoding']}")
         body = await _read_chunked_body(r)
-    elif "content-length" in hdr_map:
-        cl = int(hdr_map["content-length"])
+    elif has_cl:
+        cl_raw = hdr_map["content-length"]
+        if not cl_raw.isdigit():
+            raise _HttpParseError(400, "invalid Content-Length")
+        cl = int(cl_raw)
         if cl < 0 or cl > _MAX_HTTP_BODY_BYTES:
-            raise ValueError("invalid Content-Length")
+            raise _HttpParseError(400, "Content-Length out of bounds")
         if cl > 0:
             body = await asyncio.wait_for(r.readexactly(cl), 15)
     return method, target, raw_headers, hdr_map, body
@@ -378,16 +452,21 @@ async def _handle_aauth_http(
     """AAuth verifying HTTP/1.1 front handler (AAUTH-15, CI#1118)."""
     try:
         method, target, raw_headers, hdr_map, body = await _read_http_request(client_r)
+    except _HttpParseError as exc:
+        err_code = "not_implemented" if exc.status_code == 501 else "bad_request"
+        await _send_http_json(client_w, exc.status_code, {"error": err_code, "message": str(exc)})
+        return
     except (ValueError, asyncio.LimitOverrunError, asyncio.IncompleteReadError,
             asyncio.TimeoutError, ConnectionError, OSError, ssl.SSLError):
         await _send_http_json(client_w, 400, {"error": "bad_request"})
         return
 
-    path = urllib.parse.urlsplit(target).path or "/"
+    path = target.split("?", 1)[0]
     norm_path = path.rstrip("/") or "/"
+    norm_path_ci = norm_path.lower()
 
     # 1. Local AAuth resource metadata discovery (AAUTH_PROFILE §5.2/§5.4).
-    if norm_path == "/.well-known/aauth-resource.json":
+    if norm_path_ci == "/.well-known/aauth-resource.json":
         if method != "GET":
             await _send_http_json(client_w, 405, {"error": "method_not_allowed"})
             return
@@ -398,7 +477,7 @@ async def _handle_aauth_http(
         return
 
     # 2. Local runtime verification policy (AAUTH_PROFILE §5.5).
-    if norm_path == "/aauth/verification-policy":
+    if norm_path_ci == "/aauth/verification-policy":
         if method not in ("GET", "PUT"):
             await _send_http_json(client_w, 405, {"error": "method_not_allowed"})
             return
@@ -423,10 +502,11 @@ async def _handle_aauth_http(
         await _send_http_json(client_w, 200, updated)
         return
 
-    # 3. Protected routes or any request carrying AAuth signature headers.
+    # 3. Protected routes (matched case-insensitively on canonical path) or any AAuth headers.
     has_aauth_headers = any(k in hdr_map for k in ("signature-key", "signature-input", "signature"))
-    is_protected = norm_path in protected_paths or any(
-        norm_path.startswith(f"{p}/") for p in protected_paths if p != "/"
+    is_protected = any(
+        norm_path_ci == p.lower() or (p != "/" and norm_path_ci.startswith(f"{p.lower()}/"))
+        for p in protected_paths
     )
 
     injected_headers: dict[str, str] = {}

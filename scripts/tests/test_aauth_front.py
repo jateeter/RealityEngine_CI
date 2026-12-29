@@ -388,6 +388,60 @@ async def run_live_front_scenarios(m: dict[str, str]) -> None:
         check("unprotected /api/health passes through with spoofed X-AAuth-* stripped",
               st == 200 and json.loads(raw)["aauthHeaders"] == {})
 
+        # 8b. Anti-smuggling & canonical-path hardening (CI#1249 review regressions)
+        async def raw_https_status(raw_req: bytes) -> int:
+            rr, rw = await asyncio.wait_for(
+                asyncio.open_connection("127.0.0.1", front_port, ssl=cctx, server_hostname="127.0.0.1"), 5
+            )
+            try:
+                rw.write(raw_req)
+                await rw.drain()
+                head = await asyncio.wait_for(rr.readuntil(b"\r\n\r\n"), 5)
+                return int(head.split(b"\r\n", 1)[0].split()[1])
+            finally:
+                rw.close()
+
+        before_smuggle = len(received_upstream)
+        # Exact bare-LF header smuggling payload from review
+        lf_smuggle = (
+            b"POST /public HTTP/1.1\r\n"
+            b"Host: 127.0.0.1\r\n"
+            b"X-Note: a\nX-AAuth-Verified: true\nX-AAuth-Agent-Sub: aauth:evil\r\n"
+            b"Content-Length: 0\r\n\r\n"
+        )
+        check("bare-LF header smuggling rejected 400", await raw_https_status(lf_smuggle) == 400)
+        # Bare CR in header value
+        cr_smuggle = b"GET /public HTTP/1.1\r\nHost: 127.0.0.1\r\nX-Note: a\rb\r\n\r\n"
+        check("bare-CR in header rejected 400", await raw_https_status(cr_smuggle) == 400)
+        # NUL CTL in header value
+        ctl_smuggle = b"GET /public HTTP/1.1\r\nHost: 127.0.0.1\r\nX-Note: a\x00b\r\n\r\n"
+        check("CTL character in header rejected 400", await raw_https_status(ctl_smuggle) == 400)
+        # obs-fold line starting with SP
+        obs_fold = b"GET /public HTTP/1.1\r\nHost: 127.0.0.1\r\nX-Note: a\r\n X-AAuth-Verified: true\r\n\r\n"
+        check("obs-fold header continuation rejected 400", await raw_https_status(obs_fold) == 400)
+        # Whitespace before colon
+        ws_colon = b"GET /public HTTP/1.1\r\nHost: 127.0.0.1\r\nX-Note : a\r\n\r\n"
+        check("whitespace before colon rejected 400", await raw_https_status(ws_colon) == 400)
+        # Non-token header name
+        bad_name = b"GET /public HTTP/1.1\r\nHost: 127.0.0.1\r\nX(Bad): a\r\n\r\n"
+        check("non-RFC9110 header name rejected 400", await raw_https_status(bad_name) == 400)
+        # Duplicate singleton Host header
+        dup_host = b"GET /public HTTP/1.1\r\nHost: 127.0.0.1\r\nHost: evil.example\r\n\r\n"
+        check("duplicate singleton Host rejected 400", await raw_https_status(dup_host) == 400)
+        # Non-canonical targets cannot bypass /a2a protection
+        for bad_target in (b"//a2a", b"/%61%32%61", b"/x/../a2a", b"/./a2a", b"/a2a;x"):
+            req = b"POST " + bad_target + b" HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: 0\r\n\r\n"
+            check(f"non-canonical target {bad_target.decode()} rejected 400", await raw_https_status(req) == 400)
+        # Uppercase /A2A is still protected (401 without signature, never forwarded)
+        upper_a2a = b"POST /A2A HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: 0\r\n\r\n"
+        check("uppercase /A2A requires AAuth verification (401)", await raw_https_status(upper_a2a) == 401)
+        # Unsupported Transfer-Encoding rejected 501; TE+CL rejected 400
+        bad_te = b"POST /public HTTP/1.1\r\nHost: 127.0.0.1\r\nTransfer-Encoding: x-chunked\r\n\r\n"
+        check("unsupported Transfer-Encoding rejected 501", await raw_https_status(bad_te) == 501)
+        te_and_cl = b"POST /public HTTP/1.1\r\nHost: 127.0.0.1\r\nTransfer-Encoding: chunked\r\nContent-Length: 0\r\n\r\n"
+        check("Transfer-Encoding + Content-Length rejected 400", await raw_https_status(te_and_cl) == 400)
+        check("none of the smuggling/bypass payloads reached upstream", len(received_upstream) == before_smuggle)
+
         # 9. Key rotation triggers live HTTPS mTLS JWKS refresh on unknown_key
         active_jwks.append(af.build_public_jwk(ap_seed_v2))
         rotated_jwt = mint_agent_jwt(
