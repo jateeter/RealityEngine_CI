@@ -58,6 +58,7 @@ reaches past it:
 | Standard | Pinned version / binding | Wire / header constants |
 |---|---|---|
 | A2A | `v1.0.1` (A2A v1.0 JSON-RPC 2.0 binding) | `A2A-Version: 1.0`, `A2A-Extensions`, Agent Card at `GET /.well-known/agent-card.json` |
+| AAuth | `1.0 draft 00` + OpenID Signature Keys `1.0 draft 00` + RFC 9421 / RFC 9530 (`docs/AAUTH_PROFILE.md`, self-tested) | `Signature-Key` (`jwt`), `Signature-Input`, `Signature`, `Content-Digest`, `AAuth-Access`, `AAuth-Requirement`, `Signature-Error` |
 | OWASP ACS | `v0.1.5` (ACS-Core + ACS-Audit profiles) | Fail-closed Guardian port; ContextEntry § 8.2 chain |
 | JSON canonical form | RFC 8785, JSON Canonicalization Scheme (JCS) | — |
 
@@ -107,8 +108,15 @@ observes; it does not send the A2A message.
    - the envelope's prompt as a text part;
    - the RealityEngine extension (§ 6), and the frame profile when the
      dispatch carries an assetID;
-   - the step capability, when there is one, in `Authorization: Bearer`, never
-     in the message.
+   - request authentication via AAuth draft 00 HTTP Message Signatures
+     (RFC 9421 `Signature-Input` / `Signature`, RFC 9530 `Content-Digest`,
+     OpenID Signature Keys 1.0 `Signature-Key` carrying the instance's
+     `aa-agent+jwt`, and key-bound `AAuth-Access` when acting on a
+     resource-managed frame per `docs/AAUTH_PROFILE.md` § 5.1–§ 5.4), carried
+     only in HTTP headers and never in the message or extension. (The legacy
+     `Authorization: Bearer` step capability is retired behind an off-by-default
+     Phase C compatibility flag and removed before `release-v0.0.4` per
+     `RealityEngine_CI#1212`.)
 5. The runner sends `SendMessage` (or the streaming form, when the card offers
    it) and follows the task until it reaches a terminal or interrupted state,
    within the record's TTL.
@@ -333,9 +341,21 @@ The field meanings and sources:
   continuation record, as `docs/CONTINUATIONS_APPROVAL_CHAIN.md` and the
   lifecycle API define them. The framework **copies them from the lifecycle's
   frame; it never derives, mints or reorders them** `[V-X1]`.
-- **`capabilityScope`:** describes the capability; it is never the capability
-  itself. The token travels only in `Authorization` and must never appear in
-  the extension, a log, a trace or the audit chain `[V-X2]`.
+- **`capabilityScope`:** describes the frame/continuation scope; it is never
+  a credential itself. AAuth tokens, HTTP signature headers, and keys
+  (`aa-agent+jwt`, `aa-access+jwt`, `Signature-Key`, `Signature-Input`,
+  `AAuth-Access`, private JWK `d` members, compact JWT strings, and any legacy
+  `token` / `bearerToken` / `accessToken` / `Authorization: Bearer` material,
+  including literal `"Bearer "` or `"sig=jwt;"` header snippets in string
+  values) travel only in HTTP headers (or stay inside key custody) and must
+  never appear in the extension, a log, a trace or the audit chain `[V-X2]`.
+  *Implementation status:* all five voters enforce `token`, `bearerToken`,
+  `accessToken`, and `authorization` today; per-engine receiver enforcement
+  for the additional AAuth leak classes (`aauthToken`, `aauthAccess`,
+  `signature-key`, `signature-input`, `privateKey`, JWK `kty`+`d`, and compact
+  JWT / header-snippet substrings) is **pending** (`RealityEngine_CPP#286`,
+  `RealityEngine_LSP#284`, `RealityEngine_Scala#299`,
+  `RealityEngine_Rust#151`, `RealityEngine_GO#100`).
 - **`dispatch`:** copied from the ledger record and the instance clock. It
   never uses a wall-clock time `[V-X3]`.
 - **`context`:** the scope and id of § 4.5, and the instance-clock value at
@@ -404,8 +424,10 @@ Every implementation must produce **the same bytes** for the same inputs:
 - **Byte-exact parts.** The extension object and the return's `echo` are
   compared byte for byte. The rest of an A2A request is compared after the
   K12 kit's masking, which covers fields minted per instance: `instanceUuid`,
-  `dispatchId`, the derived ids of § 4.4 and the step capability. Under that
-  masking, the request must be identical across engines `[V-C3]`.
+  `dispatchId`, the derived ids of § 4.4, and per-request AAuth signature or
+  token fields (`signatureKey`, `signatureInput`, `signature`, `aauthAccess`,
+  `aauthToken`, `token`, `capability`). Under that masking, the request must
+  be identical across engines `[V-C3]`.
 
 ## 7. Governance (the port, ACS Guardian folded into K7)
 
@@ -777,6 +799,12 @@ routes above with `unsupported`, never a success-shaped stub.
   - TLS-only toward external parties (the transport audience rule), with the
     card's declared scheme.
 - **Certificates** are per instance, from the suite PKI.
+- **AAuth request signing (`docs/AAUTH_PROFILE.md` § 5.1–§ 5.4):** outbound A2A
+  `SendMessage` requests are signed with RFC 9421 + RFC 9530 `Content-Digest` +
+  `Signature-Key` (`jwt`, carrying each engine instance's `aa-agent+jwt`) via
+  the egress relay (`AAUTH-16`), and inbound A2A requests are verified fail
+  closed at the OpenSSL ingress front (`AAUTH-15`) across all five voting
+  engines. Claims stay "conformant to AAuth draft 00 (self-tested)".
 - **A language whose TLS can't meet the profile** uses the suite's recorded
   pattern (Go's OpenSSL front, 2026-11-12). That front terminates TLS at the
   boundary. It is not an internal HTTP hop, and the parts behind it are still
@@ -829,7 +857,7 @@ Every rule in this specification maps to an executable fixture under
 | `V-X5` | `negative/V-X5-stale-generation.json` | Stale continuation generation triggers escape path |
 | `V-X6` | `negative/V-X6-changed-pin.json` | Document / upstream sha256 or revision mismatch triggers escape path |
 | `V-X4` | `negative/V-X4-echo-mismatch.json` | Tampered return `echo` triggers escape path |
-| `V-X2` | `negative/V-X2-token-in-extension.json` | Bearer capability leaked in extension/log/audit refused |
+| `V-X2` | `negative/V-X2-token-in-extension.json` | Credential leaked in extension/log/audit refused (5 voters enforce `token`/`bearerToken`/`accessToken`/`authorization`; AAuth classes `aauthToken`/`aauthAccess`/`signature-key`/`signature-input`/JWK `d`/JWT receiver enforcement pending: `CPP#286`, `LSP#284`, `Scala#299`, `Rust#151`, `GO#100`) |
 | `V-I1`, `V-I2` | `negative/V-I2-unauthenticated-caller.json` | Unauthenticated ingress caller refused before parsing; shared/missing `instanceUuid` on card refused |
 | `V-I3` | `negative/V-I3-bad-extension-version.json` | Missing/unknown extension URI or unsupported `A2A-Version` refused |
 | `V-G1` | `negative/V-G1-fail-closed.json` | Timeout, error, missing policy, or missing `default` resolves to `deny` / startup refuse |

@@ -7,9 +7,59 @@ import argparse
 import hashlib
 import http.client
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
+
+_FORBIDDEN_EXTENSION_KEYS = frozenset({
+    "token",
+    "bearertoken",
+    "bearer_token",
+    "bearer-token",
+    "accesstoken",
+    "access_token",
+    "access-token",
+    "authorization",
+    "aauthtoken",
+    "aauth-token",
+    "aauth_token",
+    "aauthaccess",
+    "aauth-access",
+    "aauth_access",
+    "signature-key",
+    "signaturekey",
+    "signature_key",
+    "signature-input",
+    "signatureinput",
+    "signature_input",
+    "privatekey",
+    "private_key",
+})
+_COMPACT_JWT_RE = re.compile(r"\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b")
+
+
+def _extension_leaks_credential(node: Any) -> bool:
+    """Detect leaked AAuth tokens, HTTP signature material, private JWKs, or Bearer tokens (V-X2)."""
+    if isinstance(node, dict):
+        if "kty" in node and "d" in node:
+            return True
+        for k, v in node.items():
+            kl = str(k).lower()
+            if kl in _FORBIDDEN_EXTENSION_KEYS:
+                return True
+            if _extension_leaks_credential(v):
+                return True
+        return False
+    if isinstance(node, list):
+        return any(_extension_leaks_credential(item) for item in node)
+    if isinstance(node, str):
+        if _COMPACT_JWT_RE.search(node):
+            return True
+        low = node.lower()
+        if "bearer " in low or "sig=jwt;" in low:
+            return True
+    return False
 
 HARNESS_DIR = Path(__file__).resolve().parent
 KIT_DIR = HARNESS_DIR.parent
@@ -190,7 +240,15 @@ def _verify_negative_vectors() -> list[str]:
             elif chk == "echo-mismatch":
                 is_bad = jcs_dumps(vec["dispatchedEcho"]) != jcs_dumps(vec["returnedEcho"])
             elif chk == "token-in-extension":
-                is_bad = "token" in json.dumps(vec["extension"]) or "authorization" in json.dumps(vec["extension"]).lower()
+                cases = vec.get("cases") or [{"name": "default", "extension": vec["extension"]}]
+                is_bad = _extension_leaks_credential(vec["extension"]) and all(
+                    _extension_leaks_credential(c["extension"]) for c in cases
+                )
+                # Ensure a clean frame extension never false-positives V-X2.
+                clean_vec = _load_json(KIT_DIR / "vectors/golden/V-X1-X7-frame-continuation.json")
+                if _extension_leaks_credential(clean_vec["extension"]):
+                    errors.append(f"{vid}: clean frame extension falsely triggered V-X2")
+                    continue
             elif chk == "unauthenticated-caller":
                 is_bad = not vec["authenticated"]
             elif chk == "bad-extension-version":
