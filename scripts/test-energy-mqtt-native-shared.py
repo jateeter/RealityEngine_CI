@@ -249,11 +249,14 @@ def main():
     parser.add_argument('--output',required=True,type=Path);parser.add_argument('--machines',required=True,type=Path)
     for voter in VOTERS:parser.add_argument('--'+voter,required=True,type=Path)
     args=parser.parse_args()
+    for key in ('output','machines',*VOTERS):setattr(args,key,getattr(args,key).resolve())
     if os.environ.get('RE_FREE_PORTS')!='true':parser.error('RE_FREE_PORTS=true required')
     if args.output.exists() or shutil.disk_usage(args.output.parent).free<1024**3:parser.error('New task directory and 1 GiB free required')
     if os.environ.get('RE_TLS_SERVER_CONF')!='1':
-        os.environ['RE_TLS_SERVER_CONF_DIR']=str(args.output.parent/'mqtt-native-profile')
-        ensure_profile(__file__,str(args.output.parent/'mqtt-native-profile/fixture-cert.pem'))
+        profile=args.output.parent/'mqtt-native-profile'
+        profile.mkdir(mode=0o700,exist_ok=True)
+        os.environ['RE_TLS_SERVER_CONF_DIR']=str(profile)
+        ensure_profile(__file__,str(profile/'fixture-cert.pem'))
     base.IMAGE=json.loads((CI/'config/energy-mosquitto-image.json').read_text())['image']
     lane=WireLane(args);error=None;native=False
     try:

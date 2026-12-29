@@ -2,8 +2,12 @@
 import copy
 import importlib.util
 import json
+import os
 from pathlib import Path
+import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('native_wire',ROOT/'test-energy-mqtt-native-shared.py')
@@ -55,6 +59,19 @@ class WireBoundaries(unittest.TestCase):
             def accept(self,*_,**__):raise AssertionError('direct fallback')
         instance=lane.WireLane.__new__(lane.WireLane);instance.broker=Broker()
         with self.assertRaises(ConnectionError):instance.accept_observation(Receiver(),self.item)
+
+    def test_profile_parent_exists_before_reexec_and_paths_are_absolute(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output=Path(tmp)/'new-run'
+            argv=['qualifier','--output',os.path.relpath(output),'--machines',tmp]
+            for voter in lane.VOTERS:argv+=['--'+voter,tmp]
+            def stop_before_runtime(script,cert):
+                self.assertTrue(Path(cert).is_absolute())
+                self.assertTrue(Path(cert).parent.is_dir())
+                raise SystemExit(73)
+            with patch.object(sys,'argv',argv),patch.dict(os.environ,{'RE_FREE_PORTS':'true','RE_TLS_SERVER_CONF':''}),patch.object(lane,'ensure_profile',side_effect=stop_before_runtime):
+                with self.assertRaises(SystemExit) as exc:lane.main()
+                self.assertEqual(exc.exception.code,73)
 
 
 if __name__=='__main__':unittest.main()
