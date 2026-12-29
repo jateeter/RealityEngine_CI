@@ -621,6 +621,15 @@ jobs:
       - name: AAuth mission preview & audit export tests (#1122)
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-aauth-mission-export.sh
+      # AAUTH-03 (#1117): community + profile vectors against the lifecycle's
+      # jose.js and localLangChainStack's capability.py, both checked out above;
+      # fails closed (no skip) when an implementation cannot run.
+      - name: AAuth conformance vectors gate (#1117)
+        working-directory: RealityEngine_CI
+        run: |
+          python3 -m venv "$RUNNER_TEMP/aauth-venv"
+          "$RUNNER_TEMP/aauth-venv/bin/pip" install --quiet cryptography
+          AAUTH_CRYPTO_PYTHON="$RUNNER_TEMP/aauth-venv/bin/python" bash scripts/tests/test-aauth-conformance.sh
       - name: tls-proxy lane config tests (#732, #729)
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-tls-proxy-lane-conf.sh
