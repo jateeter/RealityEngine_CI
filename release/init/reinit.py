@@ -883,6 +883,9 @@ def secrets_env(install: pathlib.Path) -> dict[str, str]:
         "ASSETS_ENGINE_TOKEN": lambda: secrets.token_urlsafe(33),
         # Manager's ACS Guardian registers asks for review (localAssetStorageStack#77, #1187).
         "ASSETS_GUARDIAN_TOKEN": lambda: secrets.token_urlsafe(33),
+        # Manager's narrow aauth-policy role: Settings › AAuth verification
+        # pushes the § 5.5 policy to the lifecycle (localAssetStorageStack#82).
+        "ASSETS_AAUTH_POLICY_TOKEN": lambda: secrets.token_urlsafe(33),
         # The PEs' frame starters (#972, #1198): the oracle's shared key.
         "ASSETS_STARTER_TOKEN": lambda: secrets.token_urlsafe(33),
     }
@@ -1222,7 +1225,7 @@ def assets_services(ports: dict[str, int], tls: bool = False) -> dict:
             **hardening, "labels": labels, "image": "${RE_IMAGE_LIFECYCLE}", "read_only": True,
             "environment": {
                 "ADMIN_TOKEN": "${ASSETS_ADMIN_TOKEN}", "REGISTRAR_TOKEN": "${ASSETS_REGISTRAR_TOKEN}",
-                "ENGINE_TOKEN": "${ASSETS_ENGINE_TOKEN}", "GUARDIAN_TOKEN": "${ASSETS_GUARDIAN_TOKEN}",
+                "ENGINE_TOKEN": "${ASSETS_ENGINE_TOKEN}", "GUARDIAN_TOKEN": "${ASSETS_GUARDIAN_TOKEN}", "AAUTH_POLICY_TOKEN": "${ASSETS_AAUTH_POLICY_TOKEN}",
                 "CSS_ORIGIN": "https://assets-css.localhost:13443",
                 "REGISTRY_FILE": "/registry/registry.json", "ROLES_FILE": "/registry/roles.json",
                 # The install's instance registry, for continuation rule 7; the
@@ -1278,10 +1281,13 @@ def assets_services(ports: dict[str, int], tls: bool = False) -> dict:
                             "LIFECYCLE_ENGINE_TOKEN_FILE": "/run/assets/engine-token",
                             # ACS asks are reviewed in the lifecycle (#1187).
                             "LIFECYCLE_GUARDIAN_TOKEN_FILE": "/run/assets/guardian-token",
+                            # Settings › AAuth verification (AAUTH_PROFILE § 5.5).
+                            "LIFECYCLE_AAUTH_POLICY_TOKEN_FILE": "/run/assets/aauth-policy-token",
                             "INSTANTIATION_AGENT": "a2a",
                             "INSTANTIATION_A2A_URL": f"{'https' if tls else 'http'}://langchain-agent:8090"},
             "volumes": ["./state/lifecycle-engine-token:/run/assets/engine-token:ro",
-                        "./state/lifecycle-guardian-token:/run/assets/guardian-token:ro"],
+                        "./state/lifecycle-guardian-token:/run/assets/guardian-token:ro",
+                        "./state/lifecycle-aauth-policy-token:/run/assets/aauth-policy-token:ro"],
             "depends_on": {"lifecycle": {"condition": "service_healthy"},
                            "langchain-agent": {"condition": "service_started"}}},
     }
@@ -1449,6 +1455,8 @@ def cmd_configure(args) -> int:
     write(install / "state" / "lifecycle-engine-token", sec["ASSETS_ENGINE_TOKEN"], 0o600)
     # And of its guardian token: the ACS Guardian registers asks for review (#1187).
     write(install / "state" / "lifecycle-guardian-token", sec["ASSETS_GUARDIAN_TOKEN"], 0o600)
+    # And of its aauth-policy token (AAUTH_PROFILE § 5.5; Manager#492).
+    write(install / "state" / "lifecycle-aauth-policy-token", sec["ASSETS_AAUTH_POLICY_TOKEN"], 0o600)
     frame_starter_keys(install, insts, sec, ports["LIFECYCLE"])
     if not args.skip_openclaw:
         configure_openclaw(install, sec, tls)

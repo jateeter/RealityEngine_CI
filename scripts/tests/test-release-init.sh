@@ -541,6 +541,23 @@ lc, mgr = c["lifecycle"], c["visualizer-backend"]
 print(lc["environment"].get("GUARDIAN_TOKEN"), mgr["environment"].get("LIFECYCLE_GUARDIAN_TOKEN_FILE"),
       "./state/lifecycle-guardian-token:/run/assets/guardian-token:ro" in mgr["volumes"])' "$ACSI/compose.assets.yml")" \
   '${ASSETS_GUARDIAN_TOKEN} /run/assets/guardian-token True' "the lifecycle takes the guardian token and Manager's Guardian holds it"
+# Settings › AAuth verification (AAUTH_PROFILE § 5.5, lass#82): Manager holds
+# the lifecycle's narrow aauth-policy token, not its admin token.
+PT="$ACSI/state/lifecycle-aauth-policy-token"
+assert_eq "$(python3 -c 'import json, sys
+s = json.load(open(sys.argv[1]))
+t = s.get("ASSETS_AAUTH_POLICY_TOKEN", "")
+others = [v for k, v in s.items() if k.endswith("_TOKEN") and k != "ASSETS_AAUTH_POLICY_TOKEN"]
+print(len(t.encode()) >= 32, open(sys.argv[2]).read() == t, t not in others)' "$ACSI/state/secrets.json" "$PT" 2>/dev/null)" \
+  "True True True" "the install has an aauth-policy token of its own, and Manager's copy is it"
+assert_eq "$(stat -c %a "$PT" 2>/dev/null || stat -f %Lp "$PT")" 600 "and only the owner reads it"
+assert_eq "$(python3 -c 'import sys, yaml
+c = yaml.safe_load(open(sys.argv[1]))["services"]
+lc, mgr = c["lifecycle"], c["visualizer-backend"]
+print(lc["environment"].get("AAUTH_POLICY_TOKEN"), mgr["environment"].get("LIFECYCLE_AAUTH_POLICY_TOKEN_FILE"),
+      "./state/lifecycle-aauth-policy-token:/run/assets/aauth-policy-token:ro" in mgr["volumes"],
+      "ADMIN_TOKEN" not in " ".join(map(str, mgr["environment"].values())))' "$ACSI/compose.assets.yml")" \
+  '${ASSETS_AAUTH_POLICY_TOKEN} /run/assets/aauth-policy-token True True' "the lifecycle takes the aauth-policy token and Manager holds it, never the admin token"
 # The PEs' frame starters (#972, #1198): the lifecycle's keys, each PE's own
 # directory (its address, the shared key and its own key only), the harness's
 # copy and the instance accounts the CLI provisions.
