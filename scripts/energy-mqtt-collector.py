@@ -16,6 +16,7 @@ CI=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(CI/'scripts/lib'))
 from bacnet_topology import atomic,private_json
 from energy_mqtt_supervisor import Supervisor,load_config
+from energy_mqtt_subscription import retire_subscription
 from energy_mqtt_receiver import digest
 from re_tls_server import ensure_profile
 
@@ -104,12 +105,17 @@ def run(path,create):
 def main():
     parser=argparse.ArgumentParser(description=__doc__);sub=parser.add_subparsers(dest='operation',required=True)
     p=sub.add_parser('run');p.add_argument('--config',required=True,type=Path);p.add_argument('--create',action='store_true')
+    p=sub.add_parser('retire-subscription');p.add_argument('--ownership-store',required=True,type=Path)
+    p.add_argument('--binding',required=True);p.add_argument('--owner',required=True)
+    p.add_argument('--retirement-policy',required=True,type=Path)
     for name in ('status','stop','resume'):
         p=sub.add_parser(name);p.add_argument('--state',required=True,type=Path);p.add_argument('--owner',required=True)
         if name=='resume':p.add_argument('--producer-quiesced',action='store_true')
     args=parser.parse_args()
     try:
         if args.operation=='run':return run(args.config,args.create)
+        if args.operation=='retire-subscription':
+            print(json.dumps(retire_subscription(args.ownership_store,args.binding,args.owner,args.retirement_policy)));return 0
         print(json.dumps(request(args.state,args.owner,args.operation,getattr(args,'producer_quiesced',False))));return 0
     except Exception as exc:print(json.dumps({'ok':False,'phase':'HOLD','error':type(exc).__name__+': '+str(exc)}));return 2
 

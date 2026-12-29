@@ -48,6 +48,8 @@ EXPECTED_CASES=(
  'POLICY_DRIFT_HOLD','OLD_CONTROL_GENERATION_REFUSED','POLICY_RESTORE_NO_AUTO_REGRANT',
  'POLICY_EXPLICIT_RECOVERY_RE','NATIVE_PE_ACTUAL_SIGKILL_RESTART','MISSING_NATIVE_SOURCE_HOLD',
  'NO_SOURCE_RECREATION_OR_REPLAY','NATIVE_RESTART_ZERO_RE','OWNED_SUPERVISOR_STOP',
+ 'TELEMETRY_CODE_DRIFT_HOLD','TELEMETRY_RESTORE_NO_AUTO_REGRANT',
+ 'ACTIVE_SUBSCRIPTION_RETIREMENT_REFUSED','STOPPED_SUBSCRIPTION_RETIREMENT_RECEIPT',
 )
 
 
@@ -226,6 +228,21 @@ class Lane(native.Lane):
         policy.write_bytes(original);time.sleep(.3);status=self.command_control(state,'status')['status']
         self.record('POLICY_RESTORE_NO_AUTO_REGRANT',status['phase']=='HOLD')
         drain();self.command_control(state,'resume',quiesced=True);receipt(5);push('POLICY_EXPLICIT_RECOVERY_RE',.5)
+        telemetry=self.args.machines/'scripts/energy_v004/mqtt_telemetry.py';original_code=telemetry.read_bytes()
+        try:
+            telemetry.write_bytes(original_code+b'\n# qualification drift negative control\n')
+            status=self.wait_status(state,'HOLD')
+            self.record('TELEMETRY_CODE_DRIFT_HOLD','implementation drift' in status['error'] and not status['ready'])
+        finally:telemetry.write_bytes(original_code)
+        time.sleep(.3);status=self.command_control(state,'status')['status']
+        self.record('TELEMETRY_RESTORE_NO_AUTO_REGRANT',status['phase']=='HOLD' and not status['workerAlive'])
+        drain();self.command_control(state,'resume',quiesced=True)
+        _,binding=load_config(path);retirement=directory/'retirement-policy.json'
+        write(retirement,{'kind':'MQTT_SUBSCRIPTION_RETIREMENT_V1','owner':cfg['owner'],'bindingSHA256':digest(binding),
+            'authorizedBy':'FIXTURE_OWNER_RETIREMENT_NOT_CERTIFICATION','expiresAtMs':time.time_ns()//1000000+60000,
+            'producerQuiesced':True,'sourcesRetired':True});retirement.chmod(0o600)
+        from energy_mqtt_subscription import retire_subscription
+        self.record('ACTIVE_SUBSCRIPTION_RETIREMENT_REFUSED',refused(lambda:retire_subscription(cfg['registry'],digest(binding),cfg['owner'],retirement)))
         pe_child.kill();pe_child.wait(timeout=10);pe_child=self.start(pe_command,pe_env,directory,'pe-restarted');self.healthy(pe,pe_child)
         self.record('NATIVE_PE_ACTUAL_SIGKILL_RESTART',pe('GET','/api/sources')['sources']==[])
         self.publish(6);status=self.wait_status(state,'HOLD')
@@ -235,6 +252,10 @@ class Lane(native.Lane):
         response=self.command_control(state,'stop');service.wait(timeout=15)
         self.record('OWNED_SUPERVISOR_STOP',service.returncode==0 and response['status']['ready'] is False)
         write(directory/'final-status.json',json.loads((state/'status.json').read_text()))
+        receipt=retire_subscription(cfg['registry'],digest(binding),cfg['owner'],retirement)
+        write(directory/'subscription-retirement-receipt.json',receipt)
+        self.record('STOPPED_SUBSCRIPTION_RETIREMENT_RECEIPT',len(receipt['resources'])==2+2*len(binding['nativeSources'])
+            and receipt['sourceWritesIssued']==0 and not receipt['nativeSourceRetirementVerified'])
 
     def run(self):
         error=None;qualified=False

@@ -12,6 +12,7 @@ import socket
 import sqlite3
 import ssl
 import stat
+import secrets
 import struct
 import time
 from urllib.parse import urlsplit
@@ -37,7 +38,7 @@ class SubscriptionLease:
     A different registry, alias broker ID or malicious unmanaged MQTT client is
     outside this cooperative ownership boundary. Broker ACLs remain required.
     """
-    def __init__(self, directory, binding):
+    def __init__(self, directory, binding, *, existing_only=False):
         self.root=private_directory(directory);self.binding=binding;self.ident=digest(binding);self.files=[]
         resources=[('broker:'+binding['brokerId'],'client:'+binding['clientId']),
                    *[('broker:'+binding['brokerId'],'topic:'+t) for t in binding['topics']]]
@@ -65,10 +66,12 @@ class SubscriptionLease:
                 db.execute('CREATE TABLE IF NOT EXISTS reservations(broker TEXT, resource TEXT, owner TEXT, binding TEXT, PRIMARY KEY(broker,resource))')
                 broker=canonical(binding['broker'])
                 old=db.execute('SELECT binding FROM brokers WHERE id=?',(binding['brokerId'],)).fetchone()
+                if existing_only and old is None:raise ValueError('Existing broker reservation required')
                 if old is not None and old[0]!=broker:raise ValueError('Broker identity drift; no implicit rebind')
                 db.execute('INSERT OR IGNORE INTO brokers VALUES(?,?)',(binding['brokerId'],broker))
                 for authority,resource in resources:
                     old=db.execute('SELECT owner,binding FROM reservations WHERE broker=? AND resource=?',(authority,resource)).fetchone()
+                    if existing_only and old is None:raise ValueError('Complete existing reservation required')
                     if old is not None and old!=(self.ident,canonical(binding)):
                         raise ValueError('Subscription remains reserved to another binding')
                 for authority,resource in resources:
@@ -79,6 +82,55 @@ class SubscriptionLease:
     def close(self):
         for f in reversed(self.files):f.close()
         self.files=[]
+
+
+def retire_subscription(directory, binding_sha, owner, policy_path):
+    """Release only cooperative reservations; source retirement is an owner attestation.
+
+    The protected retirement policy explicitly authorizes this binding and operation.
+    Receipt and deletion commit in one FULL-synchronous transaction, with every
+    resource lock held. Broker identity tombstones remain to prevent silent rebind.
+    """
+    from bacnet_topology import private_json
+    root=private_directory(directory)
+    policy=private_json(policy_path)
+    required={'kind','owner','bindingSHA256','authorizedBy','expiresAtMs','producerQuiesced','sourcesRetired'}
+    def authorize():
+        if (set(policy)!=required or policy['kind']!='MQTT_SUBSCRIPTION_RETIREMENT_V1'
+            or private_json(policy_path)!=policy or policy['owner']!=owner or policy['bindingSHA256']!=binding_sha
+            or not isinstance(policy['authorizedBy'],str) or not policy['authorizedBy'].strip()
+            or type(policy['expiresAtMs']) is not int or time.time_ns()//1000000>=policy['expiresAtMs']
+            or policy['producerQuiesced'] is not True or policy['sourcesRetired'] is not True):
+            raise ValueError('Explicit unexpired owner retirement policy required')
+    authorize()
+    path=root/'subscriptions.sqlite'
+    if not path.is_file() or path.is_symlink():raise ValueError('Existing subscription ownership store required')
+    info=path.stat()
+    if info.st_uid!=os.getuid() or info.st_nlink!=1 or info.st_mode&0o077:raise ValueError('Private ownership store required')
+    with closing(sqlite3.connect(path,timeout=5)) as db:
+        rows=db.execute('SELECT DISTINCT binding FROM reservations WHERE owner=?',(binding_sha,)).fetchall()
+    if len(rows)!=1:raise ValueError('Existing unique retired binding required')
+    binding=json.loads(rows[0][0])
+    if digest(binding)!=binding_sha or binding['owner']!=owner:raise ValueError('Retirement owner/binding differs')
+    lease=SubscriptionLease(root,binding,existing_only=True)
+    try:
+        authorize()
+        receipt={'kind':'MQTT_SUBSCRIPTION_RETIREMENT_RECEIPT_V1','receiptId':secrets.token_hex(24),
+            'bindingSHA256':binding_sha,'owner':owner,'authorizedBy':policy['authorizedBy'],
+            'policySHA256':digest(policy),'retiredAtMs':time.time_ns()//1000000,
+            'producerQuiescenceAttested':True,'sourceRetirementAttested':True,
+            'nativeSourceRetirementVerified':False,'sourceWritesIssued':0,'domainAdmission':False}
+        with closing(sqlite3.connect(path,timeout=5)) as db,db:
+            db.execute('PRAGMA synchronous=FULL');db.execute('BEGIN IMMEDIATE')
+            rows=db.execute('SELECT broker,resource,binding FROM reservations WHERE owner=? ORDER BY broker,resource',(binding_sha,)).fetchall()
+            if not rows or any(row[2]!=canonical(binding) for row in rows):raise ValueError('Retirement reservation drift')
+            receipt['resources']=[{'authority':row[0],'resource':row[1]} for row in rows]
+            db.execute('CREATE TABLE IF NOT EXISTS retirement_receipts(id TEXT PRIMARY KEY, receipt TEXT NOT NULL)')
+            db.execute('INSERT INTO retirement_receipts VALUES(?,?)',(receipt['receiptId'],canonical(receipt)))
+            authorize()
+            db.execute('DELETE FROM reservations WHERE owner=?',(binding_sha,))
+        return receipt
+    finally:lease.close()
 
 
 def varint(value):

@@ -12,6 +12,7 @@ import socket
 import ssl
 import threading
 import time
+import types
 from bacnet_topology import atomic, private_json
 from bacnet_source_client import PEClient
 from energy_mqtt_receiver import DurableReceiver, digest
@@ -19,9 +20,22 @@ from energy_mqtt_subscription import MQTTSubscriber, SubscriptionLease, private_
 from tls_front import upstream_context
 
 
+DRAIN_TIMEOUT=12
+
 def fingerprint(path):
     return hashlib.sha256(ssl.PEM_cert_to_DER_cert(Path(path).read_text())).hexdigest()
 
+
+def telemetry_source(cfg):
+    # mqtt_telemetry imports only the Python standard library. No local helper closure.
+    return Path(cfg['machines'])/'scripts/energy_v004/mqtt_telemetry.py'
+
+def load_telemetry(cfg,binding):
+    raw=telemetry_source(cfg).read_bytes()
+    if hashlib.sha256(raw).hexdigest()!=binding['telemetrySHA256']:raise ValueError('Telemetry implementation drift')
+    module=types.ModuleType('bound_energy_telemetry')
+    exec(compile(raw,str(telemetry_source(cfg)),'exec'),module.__dict__)
+    return module.TelemetryReceiver
 
 def load_config(path):
     cfg=private_json(path)
@@ -59,6 +73,7 @@ def load_config(path):
         'clientId':mqtt['clientId'],'topics':sorted(topics),'mqttClientSHA256':fingerprint(mqtt['cert']),
         'nativeUrl':native['url'],'nativePeerSHA256':native['peerSHA256'],'nativeClientSHA256':fingerprint(native['cert']),
         'manifestSHA256':digest(cfg['manifest']),
+        'telemetrySHA256':hashlib.sha256(telemetry_source(cfg).read_bytes()).hexdigest(),
         'nativeSources':sorted([{'sourceId':p['sourceId'],'offset':p['offset']} for p in points],key=lambda p:p['sourceId'])}
     return cfg,binding
 
@@ -67,7 +82,7 @@ class Supervisor:
     def __init__(self,path,create=False):
         self.cfg,self.binding=load_config(path);self.config_path=Path(path);self.config_sha=hashlib.sha256(self.config_path.read_bytes()).hexdigest()
         self.policy_sha=hashlib.sha256(Path(self.cfg['policy']).read_bytes()).hexdigest()
-        self.lock=threading.RLock();self.halt=threading.Event();self.worker_stop=threading.Event()
+        self.lock=threading.RLock();self.status_lock=threading.RLock();self.halt=threading.Event();self.worker_stop=threading.Event()
         self.worker=None;self.client=None;self.receiver=None;self.lease=None;self.phase='HOLD';self.error=None
         self.generation=secrets.token_hex(16);self.worker_generation=0;self.last_receipt=None;self.mqtt_tls=None
         self.root=private_directory(self.cfg['state'],create=create)
@@ -77,9 +92,7 @@ class Supervisor:
             if create:atomic(bound,json.dumps({'bindingSHA256':digest(self.binding)}).encode())
             elif private_json(bound)!= {'bindingSHA256':digest(self.binding)}:raise ValueError('Original collector binding differs; no registry/identity adoption')
             self.lease=SubscriptionLease(self.cfg['registry'],self.binding)
-            import sys
-            sys.path.insert(0,str(Path(self.cfg['machines'])/'scripts/energy_v004'))
-            from mqtt_telemetry import TelemetryReceiver
+            TelemetryReceiver=load_telemetry(self.cfg,self.binding)
             self.pe=PEClient(self.cfg['native']['url'],upstream_context(self.cfg['native']),self.cfg['native']['peerSHA256'])
             self.receiver=DurableReceiver(self.root/'receiver',self.cfg['manifest'],TelemetryReceiver,self.pe,
                 owner=self.cfg['owner'],session=self.cfg['session'],collector_epoch=self.cfg['collectorEpoch'],
@@ -92,6 +105,8 @@ class Supervisor:
             raise
 
     def authorize(self):
+        if hashlib.sha256(telemetry_source(self.cfg).read_bytes()).hexdigest()!=self.binding['telemetrySHA256']:
+            raise ValueError('Telemetry implementation drift; HOLD')
         if hashlib.sha256(self.config_path.read_bytes()).hexdigest()!=self.config_sha:raise ValueError('Collector config drift; HOLD')
         if hashlib.sha256(Path(self.cfg['policy']).read_bytes()).hexdigest()!=self.policy_sha:raise ValueError('Authorization policy drift; HOLD')
         policy=private_json(self.cfg['policy'])
@@ -104,29 +119,37 @@ class Supervisor:
             raise ValueError('Client identity drift')
 
     def status(self):
-        with self.lock:
+        with self.status_lock:
             return {'kind':'SUPERVISED_MQTT_OBSERVATION_ONLY','owner':self.cfg['owner'],'generation':self.generation,
-                'workerGeneration':self.worker_generation,'phase':self.phase,'ready':self.phase=='COLLECTING',
+                'workerGeneration':self.worker_generation,'phase':self.phase,'ready':self.phase=='COLLECTING' and not self.worker_stop.is_set(),
                 'workerAlive':bool(self.worker and self.worker.is_alive()),'bindingSHA256':digest(self.binding),
                 'clientId':self.cfg['mqtt']['clientId'],'topics':self.cfg['mqtt']['topics'],'mqttTLS':self.mqtt_tls,
                 'lastReceipt':self.last_receipt,'error':self.error,'domainAdmission':False,'actuationAuthorized':False}
 
     def publish(self):atomic(self.root/'status.json',json.dumps(self.status()).encode())
 
-    def hold(self,reason):
-        with self.lock:
+    def mark_hold(self,reason):
+        # Status never waits for native I/O or the receiver's delivery lock.
+        with self.status_lock:
             self.phase='HOLD';self.error=reason
-            if self.receiver:self.receiver.hold()
             self.publish()
+
+    def hold(self,reason):
+        self.mark_hold(reason)
+        with self.lock:
+            if self.receiver:self.receiver.hold()
 
     def pause(self):
         self.worker_stop.set()
+        self.mark_hold('EXPLICIT_RECONCILIATION_REQUIRED')
         client=self.client
         if client:client.close()
         worker=self.worker
         if worker and worker is not threading.current_thread():
-            worker.join(timeout=12)
-            if worker.is_alive():raise ValueError('Collector worker did not drain; HOLD')
+            worker.join(timeout=DRAIN_TIMEOUT)
+            if worker.is_alive():
+                self.mark_hold('WORKER_DID_NOT_DRAIN')
+                raise ValueError('Collector worker did not drain; HOLD')
         self.hold('EXPLICIT_RECONCILIATION_REQUIRED')
 
     def resume(self,producer_quiesced):
@@ -169,8 +192,8 @@ class Supervisor:
             if not self.worker_stop.is_set():self.hold(self.error or 'COLLECTOR_WORKER_ENDED')
 
     def close(self):
-        try:self.pause()
-        finally:
-            if self.receiver:self.receiver.close()
-            if self.lease:self.lease.close()
-            self.phase='STOPPED';self.publish()
+        # A failed drain retains both receiver and subscription ownership locks.
+        self.pause()
+        if self.receiver:self.receiver.close()
+        if self.lease:self.lease.close()
+        self.phase='STOPPED';self.publish()
