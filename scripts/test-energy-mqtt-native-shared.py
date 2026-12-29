@@ -55,6 +55,11 @@ def wire_complete(rows):
             and all(r['result'] == 'PASS' for r in rows))
 
 
+def hostname_refused(result):
+    text=(result.stdout+result.stderr).lower()
+    return result.returncode!=0 and any(t in text for t in ('host name','hostname','certificate verify failed'))
+
+
 def qualified_image(info, binding):
     """Docker classic reports config ID; containerd may report the pinned index ID."""
     return (binding['image'] in info.get('RepoDigests', [])
@@ -166,7 +171,7 @@ connection_messages true
             result=probe(name,**kwargs)
             self.check(name,result.returncode!=0 and 'PUBACK' not in result.stdout)
         result=probe('WRONG_HOSTNAME',hostname='wrong.invalid')
-        self.check('WRONG_HOSTNAME_REFUSED',result.returncode!=0 and any(t in result.stderr.lower() for t in ('host name','hostname','certificate verify failed')))
+        self.check('WRONG_HOSTNAME_REFUSED',hostname_refused(result))
         for name,role,target in [('CONSUMER_CANNOT_WRITE','consumer',topic),('INTRUDER_DENIED','intruder',topic),
             ('FOREIGN_SESSION_DENIED','producer',topic.replace('/cpp/','/unbound/')),
             ('COMMANDS_DENIED','producer',topic.replace('/telemetry/','/commands/'))]:

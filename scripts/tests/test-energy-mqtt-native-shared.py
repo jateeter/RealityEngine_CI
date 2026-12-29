@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -83,6 +84,12 @@ class WireBoundaries(unittest.TestCase):
         for change in ({'Id':'sha256:'+'0'*64},{'RepoDigests':[]},{'Architecture':'amd64'},{'Os':'other'},
                        {'Config':{'Labels':{'org.opencontainers.image.revision':'other'}}}):
             wrong=copy.deepcopy(info);wrong.update(change);self.assertFalse(lane.qualified_image(wrong,binding))
+
+    def test_hostname_failure_may_be_reported_on_either_stream(self):
+        for stdout,stderr in [('certificate verify failed','Error: Protocol error'),('', 'hostname mismatch')]:
+            self.assertTrue(lane.hostname_refused(SimpleNamespace(returncode=14,stdout=stdout,stderr=stderr)))
+        for code,text in [(0,'hostname mismatch'),(1,'connection refused')]:
+            self.assertFalse(lane.hostname_refused(SimpleNamespace(returncode=code,stdout=text,stderr='')))
 
 
 if __name__=='__main__':unittest.main()
