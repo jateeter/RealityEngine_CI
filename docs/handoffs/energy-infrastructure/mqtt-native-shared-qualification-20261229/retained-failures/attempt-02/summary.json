@@ -1,0 +1,31 @@
+{
+  "image": "ghcr.io/jateeter/ei-mosquitto@sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f",
+  "fixtureId": "ei-mqtt-8c2b421e0d79",
+  "results": [
+    {
+      "name": "EXACT_QUALIFIED_IMAGE_ID",
+      "result": "FAIL",
+      "details": null
+    },
+    {
+      "name": "OWNED_CONTAINERS_ABSENT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OWNED_NETWORK_ABSENT",
+      "result": "PASS",
+      "details": null
+    }
+  ],
+  "deliveries": [],
+  "commands": [
+    {
+      "name": "image-inspect",
+      "exitCode": 0
+    }
+  ],
+  "error": "AssertionError: EXACT_QUALIFIED_IMAGE_ID",
+  "domainAdmission": false,
+  "productionAuthorization": false
+}

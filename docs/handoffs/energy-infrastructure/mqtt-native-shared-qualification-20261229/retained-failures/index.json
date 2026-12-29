@@ -1,0 +1,26 @@
+[
+  {
+    "attempt": "01",
+    "sourceCommit": "43cefb7b023494cfa382a89ca234aa450f3f75f8",
+    "reason": "Missing TLS profile parent before reexec; no runtime started",
+    "success": false
+  },
+  {
+    "attempt": "02",
+    "sourceCommit": "d008f957948a3504361fe2d0a57af05c894479a2",
+    "reason": "Docker containerd index ID differs from historical classic config ID; exact manifest/config relationship confirmed",
+    "success": false
+  },
+  {
+    "attempt": "03",
+    "sourceCommit": "884726bbab43ecd76fca9e6cb9a216e706c6173e",
+    "reason": "Internal Docker network did not publish a host port; switched probes to internal clients with no host exposure",
+    "success": false
+  },
+  {
+    "attempt": "04",
+    "sourceCommit": "f6bc331aca7559a2d91b93385057166486aa3ba9",
+    "reason": "Hostname refusal diagnostic was on stdout rather than stderr; actual refusal retained",
+    "success": false
+  }
+]

@@ -1,0 +1,35 @@
+{
+  "qualified": false,
+  "error": "AssertionError: EXACT_QUALIFIED_IMAGE_ID",
+  "milestone": "V0.0.4",
+  "v003Closed": true,
+  "remainingMosquittoWorkOpen": true,
+  "image": "ghcr.io/jateeter/ei-mosquitto@sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f",
+  "nativeQualified": false,
+  "wireChecks": [],
+  "brokerChecks": [
+    {
+      "name": "EXACT_QUALIFIED_IMAGE_ID",
+      "result": "FAIL",
+      "details": null
+    },
+    {
+      "name": "OWNED_CONTAINERS_ABSENT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OWNED_NETWORK_ABSENT",
+      "result": "PASS",
+      "details": null
+    }
+  ],
+  "brokerDeliveries": 0,
+  "committedReadbacks": 0,
+  "sourceSHA256": "a5a8500362be16d469f76ea0d6e2748eb882348faf990dca954581777643c78a",
+  "sharedHarnessSHA256": "c8923440ab01a36342bf3a33051d8d42f960232efde6465b9895765e9f16c460",
+  "transportProfileSHA256": "b65ade1b27d0c0314d16387e61cfb539562d12b7a8fb2a58e6e43c6f4f142384",
+  "domainAdmission": false,
+  "productionAuthorization": false,
+  "fullCorpusQualified": false
+}

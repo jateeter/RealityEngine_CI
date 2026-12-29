@@ -1,0 +1,2 @@
+Client WRONG_HOSTNAME sending CONNECT
+OpenSSL Error while trying to get the error[0]: error:0A000086:SSL routines::certificate verify failed

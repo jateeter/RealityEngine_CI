@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-mqtt-native-20261229T164138Z/RealityEngine_CI/scripts/test-energy-mqtt-native-shared.py", line 263, in main
+    lane.broker.setup()
+    ~~~~~~~~~~~~~~~~~^^
+  File "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-mqtt-native-20261229T164138Z/RealityEngine_CI/scripts/test-energy-mqtt-native-shared.py", line 76, in setup
+    self.check('EXACT_QUALIFIED_IMAGE_ID', info['Id'] == binding['imageID'])
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-mqtt-native-20261229T164138Z/RealityEngine_CI/scripts/test-energy-mqtt-tls.py", line 121, in check
+    if not predicate: raise AssertionError(name)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: EXACT_QUALIFIED_IMAGE_ID

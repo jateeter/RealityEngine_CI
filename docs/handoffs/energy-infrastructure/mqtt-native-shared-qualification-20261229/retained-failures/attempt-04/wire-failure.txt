@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-mqtt-native-20261229T164138Z/RealityEngine_CI/scripts/test-energy-mqtt-native-shared.py", line 275, in main
+    lane.broker.security('re/energy/v004/shared-energy/cpp/telemetry/'+point)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-mqtt-native-20261229T164138Z/RealityEngine_CI/scripts/test-energy-mqtt-native-shared.py", line 169, in security
+    self.check('WRONG_HOSTNAME_REFUSED',result.returncode!=0 and any(t in result.stderr.lower() for t in ('host name','hostname','certificate verify failed')))
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-mqtt-native-20261229T164138Z/RealityEngine_CI/scripts/test-energy-mqtt-tls.py", line 121, in check
+    if not predicate: raise AssertionError(name)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: WRONG_HOSTNAME_REFUSED

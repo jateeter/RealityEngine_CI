@@ -1,0 +1,15 @@
+import subprocess,os,json,time,datetime,hashlib
+from pathlib import Path
+root=Path(__file__).resolve().parent
+ci=root/'RealityEngine_CI'
+env=os.environ.copy();env.update(RE_FREE_PORTS='true',JAVA_HOME='/Users/johnt/.sdkman/candidates/java/25.0.4-tem',CARGO_BUILD_JOBS='2')
+env['PATH']=env['JAVA_HOME']+'/bin:/opt/homebrew/opt/openssl@3.5/bin:'+env['PATH']
+stages=[('cpp','RealityEngine_CPP',['make','-j2','all','OPENSSL_PREFIX=/opt/homebrew/opt/openssl@3.5']),('rust','RealityEngine_Rust',['cargo','build','--release','--offline','--jobs','2']),('go','RealityEngine_GO',['/opt/homebrew/bin/bash','-c','source "$1/scripts/lib/go-toolchain.sh" && go_build_engines "$2"','build-go',str(ci),str(root/'RealityEngine_GO')]),('lsp','RealityEngine_LSP',['make','build']),('scala-re','RealityEngine_Scala',['sbt','-Dsbt.offline=true','-J-Xmx1536m','-J-XX:ActiveProcessorCount=2','clean','assembly']),('scala-pe','RealityEngine_Scala/perception-engine',['sbt','-Dsbt.offline=true','-J-Xmx1536m','-J-XX:ActiveProcessorCount=2','clean','assembly'])]
+results=[]
+for label,folder,cmd in stages:
+ start=time.time();print('START',label,datetime.datetime.now(datetime.timezone.utc).isoformat(),flush=True)
+ log=root/(label+'-build.log')
+ with log.open('wb') as f:code=subprocess.run(cmd,cwd=root/folder,env=env,stdout=f,stderr=subprocess.STDOUT).returncode
+ results.append(dict(stage=label,command=cmd,folder=folder,exitCode=code,seconds=round(time.time()-start,2),logSHA256=hashlib.sha256(log.read_bytes()).hexdigest()))
+ (root/'build-results.json').write_text(json.dumps(results,indent=2)+'\n');print('END',label,code,results[-1]['seconds'],flush=True)
+ if code:raise SystemExit(code)

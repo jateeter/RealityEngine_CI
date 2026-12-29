@@ -1,0 +1,196 @@
+{
+  "image": "ghcr.io/jateeter/ei-mosquitto@sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f",
+  "fixtureId": "ei-mqtt-4c5858c856ed",
+  "results": [
+    {
+      "name": "EXACT_QUALIFIED_IMAGE_ID",
+      "result": "PASS",
+      "details": {
+        "id": "sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f",
+        "repoDigests": [
+          "ghcr.io/jateeter/ei-mosquitto@sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f"
+        ],
+        "architecture": "arm64"
+      }
+    },
+    {
+      "name": "BUSYBOX_FIXED_FLOOR",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "SQLITE_FIXED_FLOOR",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "BROKER_EFFECTIVE_NONROOT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "TLS13_AES256",
+      "result": "PASS",
+      "details": {
+        "offeredProtocol": "TLSv1.3",
+        "onlyOfferedSuite": "TLS_AES_256_GCM_SHA384",
+        "onlyOfferedGroup": null,
+        "mqttPubackObserved": true
+      }
+    },
+    {
+      "name": "TLS13_CHACHA",
+      "result": "PASS",
+      "details": {
+        "offeredProtocol": "TLSv1.3",
+        "onlyOfferedSuite": "TLS_CHACHA20_POLY1305_SHA256",
+        "onlyOfferedGroup": null,
+        "mqttPubackObserved": true
+      }
+    },
+    {
+      "name": "GROUP_X25519",
+      "result": "PASS",
+      "details": {
+        "offeredProtocol": "TLSv1.3",
+        "onlyOfferedSuite": null,
+        "onlyOfferedGroup": "X25519",
+        "mqttPubackObserved": true
+      }
+    },
+    {
+      "name": "GROUP_P384",
+      "result": "PASS",
+      "details": {
+        "offeredProtocol": "TLSv1.3",
+        "onlyOfferedSuite": null,
+        "onlyOfferedGroup": "secp384r1",
+        "mqttPubackObserved": true
+      }
+    },
+    {
+      "name": "TLS12_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "AES128_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GROUP_P521_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "WRONG_HOSTNAME_REFUSED",
+      "result": "FAIL",
+      "details": null
+    },
+    {
+      "name": "OWNED_CONTAINERS_ABSENT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OWNED_NETWORK_ABSENT",
+      "result": "PASS",
+      "details": null
+    }
+  ],
+  "deliveries": [],
+  "commands": [
+    {
+      "name": "image-inspect",
+      "exitCode": 0
+    },
+    {
+      "name": "packages",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-init-init",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-mqtt-broker",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-producer",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-consumer",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-intruder",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-issue-revoked",
+      "exitCode": 0
+    },
+    {
+      "name": "pki-revoke-revoked",
+      "exitCode": 0
+    },
+    {
+      "name": "wrong-pki-init-init",
+      "exitCode": 0
+    },
+    {
+      "name": "wrong-pki-issue-wrong-ca",
+      "exitCode": 0
+    },
+    {
+      "name": "network-create",
+      "exitCode": 0
+    },
+    {
+      "name": "broker-start",
+      "exitCode": 0
+    },
+    {
+      "name": "broker-uid",
+      "exitCode": 0
+    },
+    {
+      "name": "TLS13_AES256",
+      "exitCode": 0
+    },
+    {
+      "name": "TLS13_CHACHA",
+      "exitCode": 0
+    },
+    {
+      "name": "GROUP_X25519",
+      "exitCode": 0
+    },
+    {
+      "name": "GROUP_P384",
+      "exitCode": 0
+    },
+    {
+      "name": "TLS12_REFUSED",
+      "exitCode": 14
+    },
+    {
+      "name": "AES128_REFUSED",
+      "exitCode": 14
+    },
+    {
+      "name": "GROUP_P521_REFUSED",
+      "exitCode": 14
+    },
+    {
+      "name": "WRONG_HOSTNAME",
+      "exitCode": 14
+    }
+  ],
+  "error": "AssertionError: WRONG_HOSTNAME_REFUSED",
+  "domainAdmission": false,
+  "productionAuthorization": false
+}

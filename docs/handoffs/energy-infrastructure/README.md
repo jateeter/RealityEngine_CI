@@ -1,3 +1,5 @@
+Latest V0.0.4 wire result: [secure MQTT5/mTLS delivery into native shared PEs](SECURE_MQTT_NATIVE_SHARED.md) passes 166 native, 20 wire and 22 broker checks, with 25 unanimous measures and 20 committed readbacks. [Remaining Mosquitto work](MOSQUITTO_REMAINING_V004.md) is reconciled: the bounded broker/native join is qualified; production and broader work remain OPEN. Earlier packets are unchanged; V0.0.3 stays CLOSED. New evidence/code review remains pending.
+
 Latest V0.0.4 merged-head result: [fresh shared-PE Source/TTL/restart qualification](shared-source-merged-heads-20261229/README.md) passes 166 checks, 25 unanimous measures and 55 expected refusal probes on the five exact merge commits. All task children stopped; earlier packets remain historical. V0.0.3 stays CLOSED and remaining Mosquitto work stays OPEN. This supersedes older pending implementation-review/merge status below; review of this new evidence packet remains separate.
 
 Current V0.0.4 follow-up: [Loki readiness and mandatory energy addressing](SHARED_CORE_READINESS_ENERGY.md).

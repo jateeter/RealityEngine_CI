@@ -4063,7 +4063,7 @@
       "issue": "OpenCommons-Health---Personal-Information-Management#86",
       "status": "compliant",
       "mtls": false,
-      "note": "The HealthKit → PIM → POD mirror leg (scripts/pim-mirror-leg.sh). With RE_TLS_CERT PIM serves https only, TLS 1.3 at the profile (src/laneTls.ts). It is a user-facing port (browser UI and the bridge), so it uses server TLS and the bridge authenticates with PIM_HEALTHKIT_BRIDGE_TOKEN. The bridge's PIMClient holds its session to TLS 1.3 and the phone trusts the install CA through its profile (localHealthkitBridge#52). Server TLS only by design (mtls false). Not `compliant` until the probe (#728) records it. A release install carries it too: PIM's HealthKit mirror routes (127.0.0.1:8090) (2026-11-12).",
+      "note": "The HealthKit \u2192 PIM \u2192 POD mirror leg (scripts/pim-mirror-leg.sh). With RE_TLS_CERT PIM serves https only, TLS 1.3 at the profile (src/laneTls.ts). It is a user-facing port (browser UI and the bridge), so it uses server TLS and the bridge authenticates with PIM_HEALTHKIT_BRIDGE_TOKEN. The bridge's PIMClient holds its session to TLS 1.3 and the phone trusts the install CA through its profile (localHealthkitBridge#52). Server TLS only by design (mtls false). Not `compliant` until the probe (#728) records it. A release install carries it too: PIM's HealthKit mirror routes (127.0.0.1:8090) (2026-11-12).",
       "probe": {
         "native": {
           "profileId": "re-transport-2026.11",
@@ -5250,6 +5250,121 @@
             }
           ],
           "evidence": "docs/handoffs/energy-infrastructure/MQTT_SOURCE_TRANSPORT_CORRECTION.md"
+        }
+      }
+    },
+    {
+      "id": "energy-test-only-mqtt-native-broker",
+      "from": "Owned synthetic MQTT5 producer/subscriber",
+      "to": "Task-owned pinned Mosquitto broker",
+      "protocol": "MQTT5 over TLS 1.3",
+      "lanes": [
+        "native"
+      ],
+      "owner": "RealityEngine_CI",
+      "issue": "RealityEngine_CI#1066",
+      "status": "compliant",
+      "mtls": true,
+      "note": "TEST_ONLY owned internal network, no published host port. Exact cached GHCR digest and revision checked. MQTT clients use task-local OpenSSL offer profiles; real PUBACKs demonstrate allowed suites/groups. Broker requires CA client certificates and CRL checks; explicit client ACLs deny unauthorized publishing. No broker durability, production role, binary-advisory or radio claim.",
+      "probe": {
+        "native": {
+          "profileId": "re-transport-2026.11",
+          "at": "2026-12-29T16:58:00.019343+00:00",
+          "run": "energy-mqtt-native-live-05",
+          "verdict": "compliant",
+          "mtls": true,
+          "scope": "TEST_ONLY_SECURE_MQTT_NATIVE_SHARED_SOURCE_CHAIN",
+          "endpoints": [
+            {
+              "version": "TLSv1.3",
+              "allowedSuites": [
+                "TLS_AES_256_GCM_SHA384",
+                "TLS_CHACHA20_POLY1305_SHA256"
+              ],
+              "allowedGroups": [
+                "X25519",
+                "secp384r1"
+              ],
+              "mtls": true,
+              "tls12": "refused",
+              "nonProfileSuite": "refused",
+              "nonProfileGroup": "refused",
+              "plaintext": "refused",
+              "wrongClientCA": "refused",
+              "revokedClient": "refused",
+              "noClientCertificate": "refused",
+              "wrongHostname": "refused",
+              "topicAcl": "write/read/session/command refusal probes passed"
+            }
+          ],
+          "evidence": "docs/handoffs/energy-infrastructure/SECURE_MQTT_NATIVE_SHARED.md"
+        }
+      }
+    },
+    {
+      "id": "energy-test-only-mqtt-native-source",
+      "from": "Owned durable MQTT Source receiver",
+      "to": "Five isolated native shared PE Source APIs",
+      "protocol": "HTTPS native Source API",
+      "lanes": [
+        "native"
+      ],
+      "owner": "RealityEngine_CI",
+      "issue": "RealityEngine_CI#1066",
+      "status": "compliant",
+      "mtls": true,
+      "note": "TEST_ONLY synthetic same-host Source adapter, distinct from the old independent Source fixture and from compiled legacy MQTT clients. Source delivery/readback uses the existing native TLS profile, task CA client identity, CRL-checked receiver context, verified hostname and exact peer leaf pin. Native TLS health and all five committed application paths passed with the pinned builds. This is bounded link evidence, not production principal/region authorization or an independent new full native cipher/revocation matrix.",
+      "probe": {
+        "native": {
+          "profileId": "re-transport-2026.11",
+          "at": "2026-12-29T16:58:00.019343+00:00",
+          "run": "energy-mqtt-native-live-05",
+          "verdict": "compliant",
+          "mtls": true,
+          "scope": "TEST_ONLY_SECURE_MQTT_NATIVE_SHARED_SOURCE_CHAIN",
+          "endpoints": [
+            {
+              "runtime": "cpp",
+              "version": "TLSv1.3",
+              "cipher": "TLS_AES_256_GCM_SHA384",
+              "mtls": true,
+              "serverLeafPinVerified": true,
+              "hostnameVerified": true
+            },
+            {
+              "runtime": "lsp",
+              "version": "TLSv1.3",
+              "cipher": "TLS_AES_256_GCM_SHA384",
+              "mtls": true,
+              "serverLeafPinVerified": true,
+              "hostnameVerified": true
+            },
+            {
+              "runtime": "scala",
+              "version": "TLSv1.3",
+              "cipher": "TLS_AES_256_GCM_SHA384",
+              "mtls": true,
+              "serverLeafPinVerified": true,
+              "hostnameVerified": true
+            },
+            {
+              "runtime": "rust",
+              "version": "TLSv1.3",
+              "cipher": "TLS_AES_256_GCM_SHA384",
+              "mtls": true,
+              "serverLeafPinVerified": true,
+              "hostnameVerified": true
+            },
+            {
+              "runtime": "go",
+              "version": "TLSv1.3",
+              "cipher": "TLS_AES_256_GCM_SHA384",
+              "mtls": true,
+              "serverLeafPinVerified": true,
+              "hostnameVerified": true
+            }
+          ],
+          "evidence": "docs/handoffs/energy-infrastructure/SECURE_MQTT_NATIVE_SHARED.md"
         }
       }
     }

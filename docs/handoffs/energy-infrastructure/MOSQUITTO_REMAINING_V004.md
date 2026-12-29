@@ -23,13 +23,13 @@ Each packet retains its own image/source pins, review state, exclusions and scop
 
 ## Still open
 
-1. **Secure MQTT into native shared PEs.** Join the qualified broker transport
-   to the merged native Source API and scoped recovery path on all five voters.
-   The [opt-in wire qualifier](SECURE_MQTT_NATIVE_SHARED.md) is the current work.
-   The older native packets used direct validated fixture input; they do not
-   qualify this broker-to-native join. Production principal-scoped Source/region
-   authority, arbitrary mapping reassignment, remote clocks and deployed recovery
-   remain separate.
+1. **Operationalize the secure MQTT/native Source path.** The
+   [bounded wire join](SECURE_MQTT_NATIVE_SHARED.md) now passes 166 native checks,
+   20 per-voter wire guards and 22 broker checks, with 25 unanimous measures.
+   This closes the named broker-to-native fixture gap. A supervised production
+   collector/subscriber, production principal-scoped Source/region authority,
+   arbitrary mapping reassignment, remote-clock and deployed recovery coverage
+   remain OPEN. Compiled legacy MQTT clients were not retrofitted or used.
 2. **Production identity and operating configuration.** Provision accountable
    broker/client identities, reviewed TLS/mTLS and topic ACLs, revocation and
    rotation, supervisor/subscription ownership, health/monitoring and operating

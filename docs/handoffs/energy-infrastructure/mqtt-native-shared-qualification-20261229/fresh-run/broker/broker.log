@@ -1,0 +1,1189 @@
+1798563216: mosquitto version 2.1.4 starting
+1798563216: Config loaded from /config/mosquitto.conf.
+1798563216: Bridge support available.
+1798563216: Persistence support available.
+1798563216: TLS support available.
+1798563216: TLS-PSK support available.
+1798563216: Websockets support available.
+1798563216: Plugin builtin-security has registered to receive 'acl-check' events.
+1798563216: Opening ipv4 listen socket on port 8883.
+1798563216: mosquitto version 2.1.4 running
+1798563217: New connection from 172.18.0.3:48880 on port 8883.
+1798563217: New client connected from 172.18.0.3:48880 as TLS13_AES256 (p5, c1, k60, u'producer').
+1798563217: No will message specified.
+1798563217: Client TLS13_AES256 negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563217: Sending CONNACK to TLS13_AES256 (0, 0)
+1798563217: Received PUBLISH from TLS13_AES256 (d0, q1, r0, m1, 're/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (2 bytes))
+1798563217: Sending PUBACK to TLS13_AES256 (m1, rc16)
+1798563217: Client TLS13_AES256 [172.18.0.3:48880] disconnected: connection closed by client.
+1798563217: New connection from 172.18.0.3:48892 on port 8883.
+1798563217: New client connected from 172.18.0.3:48892 as TLS13_CHACHA (p5, c1, k60, u'producer').
+1798563217: No will message specified.
+1798563217: Client TLS13_CHACHA negotiated TLSv1.3 cipher TLS_CHACHA20_POLY1305_SHA256
+1798563217: Sending CONNACK to TLS13_CHACHA (0, 0)
+1798563217: Received PUBLISH from TLS13_CHACHA (d0, q1, r0, m1, 're/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (2 bytes))
+1798563217: Sending PUBACK to TLS13_CHACHA (m1, rc16)
+1798563217: Client TLS13_CHACHA [172.18.0.3:48892] disconnected: connection closed by client.
+1798563217: New connection from 172.18.0.3:48906 on port 8883.
+1798563217: New client connected from 172.18.0.3:48906 as GROUP_X25519 (p5, c1, k60, u'producer').
+1798563217: No will message specified.
+1798563217: Client GROUP_X25519 negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563217: Sending CONNACK to GROUP_X25519 (0, 0)
+1798563217: Received PUBLISH from GROUP_X25519 (d0, q1, r0, m1, 're/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (2 bytes))
+1798563217: Sending PUBACK to GROUP_X25519 (m1, rc16)
+1798563217: Client GROUP_X25519 [172.18.0.3:48906] disconnected: connection closed by client.
+1798563218: New connection from 172.18.0.3:48916 on port 8883.
+1798563218: New client connected from 172.18.0.3:48916 as GROUP_P384 (p5, c1, k60, u'producer').
+1798563218: No will message specified.
+1798563218: Client GROUP_P384 negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563218: Sending CONNACK to GROUP_P384 (0, 0)
+1798563218: Received PUBLISH from GROUP_P384 (d0, q1, r0, m1, 're/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (2 bytes))
+1798563218: Sending PUBACK to GROUP_P384 (m1, rc16)
+1798563218: Client GROUP_P384 [172.18.0.3:48916] disconnected: connection closed by client.
+1798563218: New connection from 172.18.0.3:48918 on port 8883.
+1798563218: OpenSSL Error while trying to get the error[0]: error:0A000102:SSL routines::unsupported protocol
+1798563218: Client 172.18.0.3 [172.18.0.3:48918] disconnected: Protocol error.
+1798563218: New connection from 172.18.0.3:48934 on port 8883.
+1798563218: OpenSSL Error while trying to get the error[0]: error:0A0000C1:SSL routines::no shared cipher
+1798563218: Client 172.18.0.3 [172.18.0.3:48934] disconnected: Protocol error.
+1798563218: New connection from 172.18.0.3:48936 on port 8883.
+1798563218: OpenSSL Error while trying to get the error[0]: error:0A000065:SSL routines::no suitable key share
+1798563218: Client 172.18.0.3 [172.18.0.3:48936] disconnected: Protocol error.
+1798563219: New connection from 172.18.0.3:48944 on port 8883.
+1798563219: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+1798563219: Client 172.18.0.3 [172.18.0.3:48944] disconnected: Protocol error.
+1798563219: New connection from 172.18.0.3:48956 on port 8883.
+1798563219: New client connected from 172.18.0.3:48956 as CONSUMER_CANNOT_WRITE (p5, c1, k60, u'consumer').
+1798563219: No will message specified.
+1798563219: Client CONSUMER_CANNOT_WRITE negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563219: Sending CONNACK to CONSUMER_CANNOT_WRITE (0, 0)
+1798563219: Denied PUBLISH from CONSUMER_CANNOT_WRITE (d0, q1, r0, m1, 're/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (2 bytes))
+1798563219: Sending PUBACK to CONSUMER_CANNOT_WRITE (m1, rc135)
+1798563219: Client CONSUMER_CANNOT_WRITE [172.18.0.3:48956] disconnected: connection closed by client.
+1798563219: New connection from 172.18.0.3:48958 on port 8883.
+1798563219: New client connected from 172.18.0.3:48958 as INTRUDER_DENIED (p5, c1, k60, u'intruder').
+1798563219: No will message specified.
+1798563219: Client INTRUDER_DENIED negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563219: Sending CONNACK to INTRUDER_DENIED (0, 0)
+1798563219: Denied PUBLISH from INTRUDER_DENIED (d0, q1, r0, m1, 're/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (2 bytes))
+1798563219: Sending PUBACK to INTRUDER_DENIED (m1, rc135)
+1798563219: Client INTRUDER_DENIED [172.18.0.3:48958] disconnected: connection closed by client.
+1798563219: New connection from 172.18.0.3:48966 on port 8883.
+1798563219: New client connected from 172.18.0.3:48966 as FOREIGN_SESSION_DENIED (p5, c1, k60, u'producer').
+1798563219: No will message specified.
+1798563219: Client FOREIGN_SESSION_DENIED negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563219: Sending CONNACK to FOREIGN_SESSION_DENIED (0, 0)
+1798563219: Denied PUBLISH from FOREIGN_SESSION_DENIED (d0, q1, r0, m1, 're/energy/v004/shared-energy/unbound/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (2 bytes))
+1798563219: Sending PUBACK to FOREIGN_SESSION_DENIED (m1, rc135)
+1798563219: Client FOREIGN_SESSION_DENIED [172.18.0.3:48966] disconnected: connection closed by client.
+1798563220: New connection from 172.18.0.3:48982 on port 8883.
+1798563220: New client connected from 172.18.0.3:48982 as COMMANDS_DENIED (p5, c1, k60, u'producer').
+1798563220: No will message specified.
+1798563220: Client COMMANDS_DENIED negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563220: Sending CONNACK to COMMANDS_DENIED (0, 0)
+1798563220: Denied PUBLISH from COMMANDS_DENIED (d0, q1, r0, m1, 're/energy/v004/shared-energy/cpp/commands/synthetic.bacnet.allassets.pcc.net_import_kw', ... (2 bytes))
+1798563220: Sending PUBACK to COMMANDS_DENIED (m1, rc135)
+1798563220: Client COMMANDS_DENIED [172.18.0.3:48982] disconnected: connection closed by client.
+1798563220: New connection from 172.18.0.3:48986 on port 8883.
+1798563220: OpenSSL Error while trying to get the error[0]: error:0A000086:SSL routines::certificate verify failed
+1798563220: Client 172.18.0.3 [172.18.0.3:48986] disconnected: Protocol error.
+1798563220: New connection from 172.18.0.3:49002 on port 8883.
+1798563220: OpenSSL Error while trying to get the error[0]: error:0A000086:SSL routines::certificate verify failed
+1798563220: Client 172.18.0.3 [172.18.0.3:49002] disconnected: Protocol error.
+1798563221: New connection from 172.18.0.3:49006 on port 8883.
+1798563221: OpenSSL Error while trying to get the error[0]: error:0A0000C7:SSL routines::peer did not return a certificate
+1798563221: Client 172.18.0.3 [172.18.0.3:49006] disconnected: Protocol error.
+1798563221: New connection from 172.18.0.3:49022 on port 8883.
+1798563221: OpenSSL Error while trying to get the error[0]: error:0A000418:SSL routines::tlsv1 alert unknown ca
+1798563221: Client 172.18.0.3 [172.18.0.3:49022] disconnected: Protocol error.
+1798563226: New connection from 172.18.0.3:50796 on port 8883.
+1798563226: New client connected from 172.18.0.3:50796 as wire-1-sub (p5, c1, k60, u'consumer').
+1798563226: No will message specified.
+1798563226: Client wire-1-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563226: Sending CONNACK to wire-1-sub (0, 0)
+1798563226: Received SUBSCRIBE from wire-1-sub
+1798563226: 	re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563226: wire-1-sub 1 re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563226: Sending SUBACK to wire-1-sub
+1798563226: New connection from 172.18.0.4:53762 on port 8883.
+1798563226: New client connected from 172.18.0.4:53762 as wire-1-pub (p5, c1, k60, u'producer').
+1798563226: No will message specified.
+1798563226: Client wire-1-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563226: Sending CONNACK to wire-1-pub (0, 0)
+1798563226: Received PUBLISH from wire-1-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563226: Sending PUBLISH to wire-1-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563226: Sending PUBACK to wire-1-pub (m1, rc0)
+1798563226: Received PUBACK from wire-1-sub (Mid: 1, RC:0)
+1798563226: Received DISCONNECT from wire-1-sub
+1798563226: Client wire-1-sub [172.18.0.3:50796] disconnected.
+1798563226: Client wire-1-pub [172.18.0.4:53762] disconnected: connection closed by client.
+1798563226: New connection from 172.18.0.3:50800 on port 8883.
+1798563226: New client connected from 172.18.0.3:50800 as wire-2-sub (p5, c1, k60, u'consumer').
+1798563226: No will message specified.
+1798563226: Client wire-2-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563226: Sending CONNACK to wire-2-sub (0, 0)
+1798563226: Received SUBSCRIBE from wire-2-sub
+1798563226: 	re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563226: wire-2-sub 1 re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563226: Sending SUBACK to wire-2-sub
+1798563227: New connection from 172.18.0.4:53772 on port 8883.
+1798563227: New client connected from 172.18.0.4:53772 as wire-2-pub (p5, c1, k60, u'producer').
+1798563227: No will message specified.
+1798563227: Client wire-2-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563227: Sending CONNACK to wire-2-pub (0, 0)
+1798563227: Received PUBLISH from wire-2-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563227: Sending PUBLISH to wire-2-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563227: Sending PUBACK to wire-2-pub (m1, rc0)
+1798563227: Received PUBACK from wire-2-sub (Mid: 1, RC:0)
+1798563227: Received DISCONNECT from wire-2-sub
+1798563227: Client wire-2-sub [172.18.0.3:50800] disconnected.
+1798563227: Client wire-2-pub [172.18.0.4:53772] disconnected: connection closed by client.
+1798563227: New connection from 172.18.0.3:50802 on port 8883.
+1798563227: New client connected from 172.18.0.3:50802 as wire-3-pub (p5, c1, k60, u'producer').
+1798563227: No will message specified.
+1798563227: Client wire-3-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563227: Sending CONNACK to wire-3-pub (0, 0)
+1798563227: Received PUBLISH from wire-3-pub (d0, q1, r1, m1, 're/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563227: Sending PUBACK to wire-3-pub (m1, rc16)
+1798563227: Client wire-3-pub [172.18.0.3:50802] disconnected: connection closed by client.
+1798563227: New connection from 172.18.0.3:50804 on port 8883.
+1798563227: New client connected from 172.18.0.3:50804 as wire-3-sub (p5, c1, k60, u'consumer').
+1798563227: No will message specified.
+1798563227: Client wire-3-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563227: Sending CONNACK to wire-3-sub (0, 0)
+1798563227: Received SUBSCRIBE from wire-3-sub
+1798563227: 	re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563227: wire-3-sub 1 re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563227: Sending SUBACK to wire-3-sub
+1798563227: Sending PUBLISH to wire-3-sub (d0, q1, r1, m1, 're/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563227: Received PUBACK from wire-3-sub (Mid: 1, RC:0)
+1798563227: Received DISCONNECT from wire-3-sub
+1798563227: Client wire-3-sub [172.18.0.3:50804] disconnected.
+1798563228: New connection from 172.18.0.3:50818 on port 8883.
+1798563228: New client connected from 172.18.0.3:50818 as wire-3-clear (p5, c1, k60, u'producer').
+1798563228: No will message specified.
+1798563228: Client wire-3-clear negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563228: Sending CONNACK to wire-3-clear (0, 0)
+1798563228: Received PUBLISH from wire-3-clear (d0, q1, r1, m1, 're/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (0 bytes))
+1798563228: Sending PUBACK to wire-3-clear (m1, rc16)
+1798563228: Client wire-3-clear [172.18.0.3:50818] disconnected: connection closed by client.
+1798563228: New connection from 172.18.0.3:50830 on port 8883.
+1798563228: New client connected from 172.18.0.3:50830 as wire-4-sub (p5, c1, k60, u'consumer').
+1798563228: No will message specified.
+1798563228: Client wire-4-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563228: Sending CONNACK to wire-4-sub (0, 0)
+1798563228: Received SUBSCRIBE from wire-4-sub
+1798563228: 	re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563228: wire-4-sub 1 re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563228: Sending SUBACK to wire-4-sub
+1798563228: New connection from 172.18.0.4:53780 on port 8883.
+1798563228: New client connected from 172.18.0.4:53780 as wire-4-pub (p5, c1, k60, u'producer').
+1798563228: No will message specified.
+1798563228: Client wire-4-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563228: Sending CONNACK to wire-4-pub (0, 0)
+1798563228: Received PUBLISH from wire-4-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563228: Sending PUBLISH to wire-4-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563228: Sending PUBACK to wire-4-pub (m1, rc0)
+1798563228: Received PUBACK from wire-4-sub (Mid: 1, RC:0)
+1798563228: Received DISCONNECT from wire-4-sub
+1798563228: Client wire-4-sub [172.18.0.3:50830] disconnected.
+1798563228: Client wire-4-pub [172.18.0.4:53780] disconnected: connection closed by client.
+1798563234: New connection from 172.18.0.3:50842 on port 8883.
+1798563234: New client connected from 172.18.0.3:50842 as wire-5-sub (p5, c1, k60, u'consumer').
+1798563234: No will message specified.
+1798563234: Client wire-5-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563234: Sending CONNACK to wire-5-sub (0, 0)
+1798563234: Received SUBSCRIBE from wire-5-sub
+1798563234: 	re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563234: wire-5-sub 1 re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563234: Sending SUBACK to wire-5-sub
+1798563234: New connection from 172.18.0.4:53794 on port 8883.
+1798563234: New client connected from 172.18.0.4:53794 as wire-5-pub (p5, c1, k60, u'producer').
+1798563234: No will message specified.
+1798563234: Client wire-5-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563234: Sending CONNACK to wire-5-pub (0, 0)
+1798563234: Received PUBLISH from wire-5-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563234: Sending PUBLISH to wire-5-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563234: Sending PUBACK to wire-5-pub (m1, rc0)
+1798563234: Received PUBACK from wire-5-sub (Mid: 1, RC:0)
+1798563234: Received DISCONNECT from wire-5-sub
+1798563234: Client wire-5-sub [172.18.0.3:50842] disconnected.
+1798563234: Client wire-5-pub [172.18.0.4:53794] disconnected: connection closed by client.
+1798563241: New connection from 172.18.0.3:44860 on port 8883.
+1798563241: New client connected from 172.18.0.3:44860 as wire-6-sub (p5, c1, k60, u'consumer').
+1798563241: No will message specified.
+1798563241: Client wire-6-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563241: Sending CONNACK to wire-6-sub (0, 0)
+1798563241: Received SUBSCRIBE from wire-6-sub
+1798563241: 	re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563241: wire-6-sub 1 re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563241: Sending SUBACK to wire-6-sub
+1798563241: New connection from 172.18.0.4:46270 on port 8883.
+1798563241: New client connected from 172.18.0.4:46270 as wire-6-pub (p5, c1, k60, u'producer').
+1798563241: No will message specified.
+1798563241: Client wire-6-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563241: Sending CONNACK to wire-6-pub (0, 0)
+1798563241: Received PUBLISH from wire-6-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563241: Sending PUBLISH to wire-6-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563241: Sending PUBACK to wire-6-pub (m1, rc0)
+1798563241: Received PUBACK from wire-6-sub (Mid: 1, RC:0)
+1798563241: Received DISCONNECT from wire-6-sub
+1798563241: Client wire-6-sub [172.18.0.3:44860] disconnected.
+1798563241: Client wire-6-pub [172.18.0.4:46270] disconnected: connection closed by client.
+1798563241: New connection from 172.18.0.3:44864 on port 8883.
+1798563241: New client connected from 172.18.0.3:44864 as wire-7-sub (p5, c1, k60, u'consumer').
+1798563241: No will message specified.
+1798563241: Client wire-7-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563241: Sending CONNACK to wire-7-sub (0, 0)
+1798563241: Received SUBSCRIBE from wire-7-sub
+1798563241: 	re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563241: wire-7-sub 1 re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563241: Sending SUBACK to wire-7-sub
+1798563241: New connection from 172.18.0.4:46286 on port 8883.
+1798563241: New client connected from 172.18.0.4:46286 as wire-7-pub (p5, c1, k60, u'producer').
+1798563241: No will message specified.
+1798563241: Client wire-7-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563241: Sending CONNACK to wire-7-pub (0, 0)
+1798563242: Received PUBLISH from wire-7-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563242: Sending PUBLISH to wire-7-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563242: Sending PUBACK to wire-7-pub (m1, rc0)
+1798563242: Received PUBACK from wire-7-sub (Mid: 1, RC:0)
+1798563242: Received DISCONNECT from wire-7-sub
+1798563242: Client wire-7-sub [172.18.0.3:44864] disconnected.
+1798563242: Client wire-7-pub [172.18.0.4:46286] disconnected: connection closed by client.
+1798563242: New connection from 172.18.0.3:44872 on port 8883.
+1798563242: New client connected from 172.18.0.3:44872 as wire-8-sub (p5, c1, k60, u'consumer').
+1798563242: No will message specified.
+1798563242: Client wire-8-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563242: Sending CONNACK to wire-8-sub (0, 0)
+1798563242: Received SUBSCRIBE from wire-8-sub
+1798563242: 	re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563242: wire-8-sub 1 re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563242: Sending SUBACK to wire-8-sub
+1798563242: New connection from 172.18.0.4:46288 on port 8883.
+1798563242: New client connected from 172.18.0.4:46288 as wire-8-pub (p5, c1, k60, u'producer').
+1798563242: No will message specified.
+1798563242: Client wire-8-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563242: Sending CONNACK to wire-8-pub (0, 0)
+1798563242: Received PUBLISH from wire-8-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563242: Sending PUBLISH to wire-8-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563242: Sending PUBACK to wire-8-pub (m1, rc0)
+1798563242: Received PUBACK from wire-8-sub (Mid: 1, RC:0)
+1798563242: Received DISCONNECT from wire-8-sub
+1798563242: Client wire-8-sub [172.18.0.3:44872] disconnected.
+1798563242: Client wire-8-pub [172.18.0.4:46288] disconnected: connection closed by client.
+1798563256: New connection from 172.18.0.3:55030 on port 8883.
+1798563256: New client connected from 172.18.0.3:55030 as wire-9-sub (p5, c1, k60, u'consumer').
+1798563256: No will message specified.
+1798563256: Client wire-9-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563256: Sending CONNACK to wire-9-sub (0, 0)
+1798563256: Received SUBSCRIBE from wire-9-sub
+1798563256: 	re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563256: wire-9-sub 1 re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563256: Sending SUBACK to wire-9-sub
+1798563256: New connection from 172.18.0.4:43892 on port 8883.
+1798563256: New client connected from 172.18.0.4:43892 as wire-9-pub (p5, c1, k60, u'producer').
+1798563256: No will message specified.
+1798563256: Client wire-9-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563256: Sending CONNACK to wire-9-pub (0, 0)
+1798563256: Received PUBLISH from wire-9-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563256: Sending PUBLISH to wire-9-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563256: Sending PUBACK to wire-9-pub (m1, rc0)
+1798563256: Received PUBACK from wire-9-sub (Mid: 1, RC:0)
+1798563256: Received DISCONNECT from wire-9-sub
+1798563256: Client wire-9-sub [172.18.0.3:55030] disconnected.
+1798563256: Client wire-9-pub [172.18.0.4:43892] disconnected: connection closed by client.
+1798563256: New connection from 172.18.0.3:55046 on port 8883.
+1798563256: New client connected from 172.18.0.3:55046 as wire-10-sub (p5, c1, k60, u'consumer').
+1798563256: No will message specified.
+1798563256: Client wire-10-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563256: Sending CONNACK to wire-10-sub (0, 0)
+1798563256: Received SUBSCRIBE from wire-10-sub
+1798563256: 	re/energy/v004/shared-energy/cpp-new/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563256: wire-10-sub 1 re/energy/v004/shared-energy/cpp-new/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563256: Sending SUBACK to wire-10-sub
+1798563256: New connection from 172.18.0.4:43900 on port 8883.
+1798563256: New client connected from 172.18.0.4:43900 as wire-10-pub (p5, c1, k60, u'producer').
+1798563256: No will message specified.
+1798563256: Client wire-10-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563256: Sending CONNACK to wire-10-pub (0, 0)
+1798563256: Received PUBLISH from wire-10-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/cpp-new/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (672 bytes))
+1798563256: Sending PUBLISH to wire-10-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/cpp-new/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (672 bytes))
+1798563256: Sending PUBACK to wire-10-pub (m1, rc0)
+1798563256: Received PUBACK from wire-10-sub (Mid: 1, RC:0)
+1798563256: Received DISCONNECT from wire-10-sub
+1798563256: Client wire-10-sub [172.18.0.3:55046] disconnected.
+1798563256: Client wire-10-pub [172.18.0.4:43900] disconnected: connection closed by client.
+1798563259: New connection from 172.18.0.3:55056 on port 8883.
+1798563259: New client connected from 172.18.0.3:55056 as wire-11-sub (p5, c1, k60, u'consumer').
+1798563259: No will message specified.
+1798563259: Client wire-11-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563259: Sending CONNACK to wire-11-sub (0, 0)
+1798563259: Received SUBSCRIBE from wire-11-sub
+1798563259: 	re/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563259: wire-11-sub 1 re/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563259: Sending SUBACK to wire-11-sub
+1798563260: New connection from 172.18.0.4:43904 on port 8883.
+1798563260: New client connected from 172.18.0.4:43904 as wire-11-pub (p5, c1, k60, u'producer').
+1798563260: No will message specified.
+1798563260: Client wire-11-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563260: Sending CONNACK to wire-11-pub (0, 0)
+1798563260: Received PUBLISH from wire-11-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563260: Sending PUBLISH to wire-11-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563260: Sending PUBACK to wire-11-pub (m1, rc0)
+1798563260: Received PUBACK from wire-11-sub (Mid: 1, RC:0)
+1798563260: Received DISCONNECT from wire-11-sub
+1798563260: Client wire-11-sub [172.18.0.3:55056] disconnected.
+1798563260: Client wire-11-pub [172.18.0.4:43904] disconnected: connection closed by client.
+1798563260: New connection from 172.18.0.3:55072 on port 8883.
+1798563260: New client connected from 172.18.0.3:55072 as wire-12-sub (p5, c1, k60, u'consumer').
+1798563260: No will message specified.
+1798563260: Client wire-12-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563260: Sending CONNACK to wire-12-sub (0, 0)
+1798563260: Received SUBSCRIBE from wire-12-sub
+1798563260: 	re/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563260: wire-12-sub 1 re/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563260: Sending SUBACK to wire-12-sub
+1798563260: New connection from 172.18.0.4:43912 on port 8883.
+1798563260: New client connected from 172.18.0.4:43912 as wire-12-pub (p5, c1, k60, u'producer').
+1798563260: No will message specified.
+1798563260: Client wire-12-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563260: Sending CONNACK to wire-12-pub (0, 0)
+1798563260: Received PUBLISH from wire-12-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563260: Sending PUBLISH to wire-12-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563260: Sending PUBACK to wire-12-pub (m1, rc0)
+1798563260: Received PUBACK from wire-12-sub (Mid: 1, RC:0)
+1798563260: Received DISCONNECT from wire-12-sub
+1798563260: Client wire-12-sub [172.18.0.3:55072] disconnected.
+1798563260: Client wire-12-pub [172.18.0.4:43912] disconnected: connection closed by client.
+1798563260: New connection from 172.18.0.3:55088 on port 8883.
+1798563260: New client connected from 172.18.0.3:55088 as wire-13-pub (p5, c1, k60, u'producer').
+1798563260: No will message specified.
+1798563260: Client wire-13-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563260: Sending CONNACK to wire-13-pub (0, 0)
+1798563261: Received PUBLISH from wire-13-pub (d0, q1, r1, m1, 're/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563261: Sending PUBACK to wire-13-pub (m1, rc16)
+1798563261: Client wire-13-pub [172.18.0.3:55088] disconnected: connection closed by client.
+1798563261: New connection from 172.18.0.3:55100 on port 8883.
+1798563261: New client connected from 172.18.0.3:55100 as wire-13-sub (p5, c1, k60, u'consumer').
+1798563261: No will message specified.
+1798563261: Client wire-13-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563261: Sending CONNACK to wire-13-sub (0, 0)
+1798563261: Received SUBSCRIBE from wire-13-sub
+1798563261: 	re/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563261: wire-13-sub 1 re/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563261: Sending SUBACK to wire-13-sub
+1798563261: Sending PUBLISH to wire-13-sub (d0, q1, r1, m1, 're/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563261: Received PUBACK from wire-13-sub (Mid: 1, RC:0)
+1798563261: Received DISCONNECT from wire-13-sub
+1798563261: Client wire-13-sub [172.18.0.3:55100] disconnected.
+1798563261: New connection from 172.18.0.3:55104 on port 8883.
+1798563261: New client connected from 172.18.0.3:55104 as wire-13-clear (p5, c1, k60, u'producer').
+1798563261: No will message specified.
+1798563261: Client wire-13-clear negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563261: Sending CONNACK to wire-13-clear (0, 0)
+1798563261: Received PUBLISH from wire-13-clear (d0, q1, r1, m1, 're/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (0 bytes))
+1798563261: Sending PUBACK to wire-13-clear (m1, rc16)
+1798563261: Client wire-13-clear [172.18.0.3:55104] disconnected: connection closed by client.
+1798563261: New connection from 172.18.0.3:55118 on port 8883.
+1798563261: New client connected from 172.18.0.3:55118 as wire-14-sub (p5, c1, k60, u'consumer').
+1798563261: No will message specified.
+1798563261: Client wire-14-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563261: Sending CONNACK to wire-14-sub (0, 0)
+1798563261: Received SUBSCRIBE from wire-14-sub
+1798563261: 	re/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563261: wire-14-sub 1 re/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563261: Sending SUBACK to wire-14-sub
+1798563262: New connection from 172.18.0.4:43916 on port 8883.
+1798563262: New client connected from 172.18.0.4:43916 as wire-14-pub (p5, c1, k60, u'producer').
+1798563262: No will message specified.
+1798563262: Client wire-14-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563262: Sending CONNACK to wire-14-pub (0, 0)
+1798563262: Received PUBLISH from wire-14-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563262: Sending PUBLISH to wire-14-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563262: Sending PUBACK to wire-14-pub (m1, rc0)
+1798563262: Received PUBACK from wire-14-sub (Mid: 1, RC:0)
+1798563262: Received DISCONNECT from wire-14-sub
+1798563262: Client wire-14-sub [172.18.0.3:55118] disconnected.
+1798563262: Client wire-14-pub [172.18.0.4:43916] disconnected: connection closed by client.
+1798563268: New connection from 172.18.0.3:37484 on port 8883.
+1798563268: New client connected from 172.18.0.3:37484 as wire-15-sub (p5, c1, k60, u'consumer').
+1798563268: No will message specified.
+1798563268: Client wire-15-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563268: Sending CONNACK to wire-15-sub (0, 0)
+1798563268: Received SUBSCRIBE from wire-15-sub
+1798563268: 	re/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563268: wire-15-sub 1 re/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563268: Sending SUBACK to wire-15-sub
+1798563268: New connection from 172.18.0.4:34356 on port 8883.
+1798563268: New client connected from 172.18.0.4:34356 as wire-15-pub (p5, c1, k60, u'producer').
+1798563268: No will message specified.
+1798563268: Client wire-15-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563268: Sending CONNACK to wire-15-pub (0, 0)
+1798563268: Received PUBLISH from wire-15-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563268: Sending PUBLISH to wire-15-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563268: Sending PUBACK to wire-15-pub (m1, rc0)
+1798563268: Received PUBACK from wire-15-sub (Mid: 1, RC:0)
+1798563268: Received DISCONNECT from wire-15-sub
+1798563268: Client wire-15-sub [172.18.0.3:37484] disconnected.
+1798563268: Client wire-15-pub [172.18.0.4:34356] disconnected: connection closed by client.
+1798563274: New connection from 172.18.0.3:37498 on port 8883.
+1798563274: New client connected from 172.18.0.3:37498 as wire-16-sub (p5, c1, k60, u'consumer').
+1798563274: No will message specified.
+1798563274: Client wire-16-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563274: Sending CONNACK to wire-16-sub (0, 0)
+1798563274: Received SUBSCRIBE from wire-16-sub
+1798563274: 	re/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563274: wire-16-sub 1 re/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563274: Sending SUBACK to wire-16-sub
+1798563274: New connection from 172.18.0.4:34372 on port 8883.
+1798563275: New client connected from 172.18.0.4:34372 as wire-16-pub (p5, c1, k60, u'producer').
+1798563275: No will message specified.
+1798563275: Client wire-16-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563275: Sending CONNACK to wire-16-pub (0, 0)
+1798563275: Received PUBLISH from wire-16-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563275: Sending PUBLISH to wire-16-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563275: Sending PUBACK to wire-16-pub (m1, rc0)
+1798563275: Received PUBACK from wire-16-sub (Mid: 1, RC:0)
+1798563275: Received DISCONNECT from wire-16-sub
+1798563275: Client wire-16-sub [172.18.0.3:37498] disconnected.
+1798563275: Client wire-16-pub [172.18.0.4:34372] disconnected: connection closed by client.
+1798563275: New connection from 172.18.0.3:37508 on port 8883.
+1798563275: New client connected from 172.18.0.3:37508 as wire-17-sub (p5, c1, k60, u'consumer').
+1798563275: No will message specified.
+1798563275: Client wire-17-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563275: Sending CONNACK to wire-17-sub (0, 0)
+1798563275: Received SUBSCRIBE from wire-17-sub
+1798563275: 	re/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563275: wire-17-sub 1 re/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563275: Sending SUBACK to wire-17-sub
+1798563275: New connection from 172.18.0.4:34374 on port 8883.
+1798563275: New client connected from 172.18.0.4:34374 as wire-17-pub (p5, c1, k60, u'producer').
+1798563275: No will message specified.
+1798563275: Client wire-17-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563275: Sending CONNACK to wire-17-pub (0, 0)
+1798563275: Received PUBLISH from wire-17-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563275: Sending PUBLISH to wire-17-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563275: Sending PUBACK to wire-17-pub (m1, rc0)
+1798563275: Received PUBACK from wire-17-sub (Mid: 1, RC:0)
+1798563275: Received DISCONNECT from wire-17-sub
+1798563275: Client wire-17-sub [172.18.0.3:37508] disconnected.
+1798563275: Client wire-17-pub [172.18.0.4:34374] disconnected: connection closed by client.
+1798563275: New connection from 172.18.0.3:45226 on port 8883.
+1798563275: New client connected from 172.18.0.3:45226 as wire-18-sub (p5, c1, k60, u'consumer').
+1798563275: No will message specified.
+1798563275: Client wire-18-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563275: Sending CONNACK to wire-18-sub (0, 0)
+1798563275: Received SUBSCRIBE from wire-18-sub
+1798563275: 	re/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563275: wire-18-sub 1 re/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563275: Sending SUBACK to wire-18-sub
+1798563276: New connection from 172.18.0.4:36644 on port 8883.
+1798563276: New client connected from 172.18.0.4:36644 as wire-18-pub (p5, c1, k60, u'producer').
+1798563276: No will message specified.
+1798563276: Client wire-18-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563276: Sending CONNACK to wire-18-pub (0, 0)
+1798563276: Received PUBLISH from wire-18-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563276: Sending PUBLISH to wire-18-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563276: Sending PUBACK to wire-18-pub (m1, rc0)
+1798563276: Received PUBACK from wire-18-sub (Mid: 1, RC:0)
+1798563276: Received DISCONNECT from wire-18-sub
+1798563276: Client wire-18-sub [172.18.0.3:45226] disconnected.
+1798563276: Client wire-18-pub [172.18.0.4:36644] disconnected: connection closed by client.
+1798563289: New connection from 172.18.0.3:37912 on port 8883.
+1798563289: New client connected from 172.18.0.3:37912 as wire-19-sub (p5, c1, k60, u'consumer').
+1798563289: No will message specified.
+1798563289: Client wire-19-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563289: Sending CONNACK to wire-19-sub (0, 0)
+1798563289: Received SUBSCRIBE from wire-19-sub
+1798563289: 	re/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563289: wire-19-sub 1 re/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563289: Sending SUBACK to wire-19-sub
+1798563290: New connection from 172.18.0.4:50450 on port 8883.
+1798563290: New client connected from 172.18.0.4:50450 as wire-19-pub (p5, c1, k60, u'producer').
+1798563290: No will message specified.
+1798563290: Client wire-19-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563290: Sending CONNACK to wire-19-pub (0, 0)
+1798563290: Received PUBLISH from wire-19-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563290: Sending PUBLISH to wire-19-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (668 bytes))
+1798563290: Sending PUBACK to wire-19-pub (m1, rc0)
+1798563290: Received PUBACK from wire-19-sub (Mid: 1, RC:0)
+1798563290: Received DISCONNECT from wire-19-sub
+1798563290: Client wire-19-sub [172.18.0.3:37912] disconnected.
+1798563290: Client wire-19-pub [172.18.0.4:50450] disconnected: connection closed by client.
+1798563290: New connection from 172.18.0.3:37924 on port 8883.
+1798563290: New client connected from 172.18.0.3:37924 as wire-20-sub (p5, c1, k60, u'consumer').
+1798563290: No will message specified.
+1798563290: Client wire-20-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563290: Sending CONNACK to wire-20-sub (0, 0)
+1798563290: Received SUBSCRIBE from wire-20-sub
+1798563290: 	re/energy/v004/shared-energy/lsp-new/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563290: wire-20-sub 1 re/energy/v004/shared-energy/lsp-new/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563290: Sending SUBACK to wire-20-sub
+1798563290: New connection from 172.18.0.4:50466 on port 8883.
+1798563290: New client connected from 172.18.0.4:50466 as wire-20-pub (p5, c1, k60, u'producer').
+1798563290: No will message specified.
+1798563290: Client wire-20-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563290: Sending CONNACK to wire-20-pub (0, 0)
+1798563290: Received PUBLISH from wire-20-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/lsp-new/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (672 bytes))
+1798563290: Sending PUBLISH to wire-20-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/lsp-new/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (672 bytes))
+1798563290: Sending PUBACK to wire-20-pub (m1, rc0)
+1798563290: Received PUBACK from wire-20-sub (Mid: 1, RC:0)
+1798563290: Received DISCONNECT from wire-20-sub
+1798563290: Client wire-20-sub [172.18.0.3:37924] disconnected.
+1798563290: Client wire-20-pub [172.18.0.4:50466] disconnected: connection closed by client.
+1798563296: New connection from 172.18.0.3:33516 on port 8883.
+1798563296: New client connected from 172.18.0.3:33516 as wire-21-sub (p5, c1, k60, u'consumer').
+1798563296: No will message specified.
+1798563296: Client wire-21-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563296: Sending CONNACK to wire-21-sub (0, 0)
+1798563296: Received SUBSCRIBE from wire-21-sub
+1798563296: 	re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563296: wire-21-sub 1 re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563296: Sending SUBACK to wire-21-sub
+1798563296: New connection from 172.18.0.4:51366 on port 8883.
+1798563296: New client connected from 172.18.0.4:51366 as wire-21-pub (p5, c1, k60, u'producer').
+1798563296: No will message specified.
+1798563296: Client wire-21-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563296: Sending CONNACK to wire-21-pub (0, 0)
+1798563296: Received PUBLISH from wire-21-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (670 bytes))
+1798563296: Sending PUBLISH to wire-21-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (670 bytes))
+1798563296: Sending PUBACK to wire-21-pub (m1, rc0)
+1798563296: Received PUBACK from wire-21-sub (Mid: 1, RC:0)
+1798563296: Received DISCONNECT from wire-21-sub
+1798563296: Client wire-21-sub [172.18.0.3:33516] disconnected.
+1798563296: Client wire-21-pub [172.18.0.4:51366] disconnected: connection closed by client.
+1798563296: New connection from 172.18.0.3:33532 on port 8883.
+1798563296: New client connected from 172.18.0.3:33532 as wire-22-sub (p5, c1, k60, u'consumer').
+1798563296: No will message specified.
+1798563296: Client wire-22-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563296: Sending CONNACK to wire-22-sub (0, 0)
+1798563297: Received SUBSCRIBE from wire-22-sub
+1798563297: 	re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563297: wire-22-sub 1 re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563297: Sending SUBACK to wire-22-sub
+1798563297: New connection from 172.18.0.4:51376 on port 8883.
+1798563297: New client connected from 172.18.0.4:51376 as wire-22-pub (p5, c1, k60, u'producer').
+1798563297: No will message specified.
+1798563297: Client wire-22-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563297: Sending CONNACK to wire-22-pub (0, 0)
+1798563297: Received PUBLISH from wire-22-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (670 bytes))
+1798563297: Sending PUBLISH to wire-22-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (670 bytes))
+1798563297: Sending PUBACK to wire-22-pub (m1, rc0)
+1798563297: Received PUBACK from wire-22-sub (Mid: 1, RC:0)
+1798563297: Received DISCONNECT from wire-22-sub
+1798563297: Client wire-22-sub [172.18.0.3:33532] disconnected.
+1798563297: Client wire-22-pub [172.18.0.4:51376] disconnected: connection closed by client.
+1798563297: New connection from 172.18.0.3:33542 on port 8883.
+1798563297: New client connected from 172.18.0.3:33542 as wire-23-pub (p5, c1, k60, u'producer').
+1798563297: No will message specified.
+1798563297: Client wire-23-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563297: Sending CONNACK to wire-23-pub (0, 0)
+1798563297: Received PUBLISH from wire-23-pub (d0, q1, r1, m1, 're/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (670 bytes))
+1798563297: Sending PUBACK to wire-23-pub (m1, rc16)
+1798563297: Client wire-23-pub [172.18.0.3:33542] disconnected: connection closed by client.
+1798563297: New connection from 172.18.0.3:33554 on port 8883.
+1798563297: New client connected from 172.18.0.3:33554 as wire-23-sub (p5, c1, k60, u'consumer').
+1798563297: No will message specified.
+1798563297: Client wire-23-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563297: Sending CONNACK to wire-23-sub (0, 0)
+1798563297: Received SUBSCRIBE from wire-23-sub
+1798563297: 	re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563297: wire-23-sub 1 re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563297: Sending SUBACK to wire-23-sub
+1798563297: Sending PUBLISH to wire-23-sub (d0, q1, r1, m1, 're/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (670 bytes))
+1798563297: Received PUBACK from wire-23-sub (Mid: 1, RC:0)
+1798563297: Received DISCONNECT from wire-23-sub
+1798563297: Client wire-23-sub [172.18.0.3:33554] disconnected.
+1798563298: New connection from 172.18.0.3:33560 on port 8883.
+1798563298: New client connected from 172.18.0.3:33560 as wire-23-clear (p5, c1, k60, u'producer').
+1798563298: No will message specified.
+1798563298: Client wire-23-clear negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563298: Sending CONNACK to wire-23-clear (0, 0)
+1798563298: Received PUBLISH from wire-23-clear (d0, q1, r1, m1, 're/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (0 bytes))
+1798563298: Sending PUBACK to wire-23-clear (m1, rc16)
+1798563298: Client wire-23-clear [172.18.0.3:33560] disconnected: connection closed by client.
+1798563298: New connection from 172.18.0.3:33566 on port 8883.
+1798563298: New client connected from 172.18.0.3:33566 as wire-24-sub (p5, c1, k60, u'consumer').
+1798563298: No will message specified.
+1798563298: Client wire-24-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563298: Sending CONNACK to wire-24-sub (0, 0)
+1798563298: Received SUBSCRIBE from wire-24-sub
+1798563298: 	re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563298: wire-24-sub 1 re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563298: Sending SUBACK to wire-24-sub
+1798563298: New connection from 172.18.0.4:51392 on port 8883.
+1798563298: New client connected from 172.18.0.4:51392 as wire-24-pub (p5, c1, k60, u'producer').
+1798563298: No will message specified.
+1798563298: Client wire-24-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563298: Sending CONNACK to wire-24-pub (0, 0)
+1798563298: Received PUBLISH from wire-24-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (670 bytes))
+1798563298: Sending PUBLISH to wire-24-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (670 bytes))
+1798563298: Sending PUBACK to wire-24-pub (m1, rc0)
+1798563298: Received PUBACK from wire-24-sub (Mid: 1, RC:0)
+1798563298: Received DISCONNECT from wire-24-sub
+1798563298: Client wire-24-sub [172.18.0.3:33566] disconnected.
+1798563298: Client wire-24-pub [172.18.0.4:51392] disconnected: connection closed by client.
+1798563305: New connection from 172.18.0.3:33576 on port 8883.
+1798563305: New client connected from 172.18.0.3:33576 as wire-25-sub (p5, c1, k60, u'consumer').
+1798563305: No will message specified.
+1798563305: Client wire-25-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563305: Sending CONNACK to wire-25-sub (0, 0)
+1798563305: Received SUBSCRIBE from wire-25-sub
+1798563305: 	re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563305: wire-25-sub 1 re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563305: Sending SUBACK to wire-25-sub
+1798563305: New connection from 172.18.0.4:51402 on port 8883.
+1798563305: New client connected from 172.18.0.4:51402 as wire-25-pub (p5, c1, k60, u'producer').
+1798563305: No will message specified.
+1798563305: Client wire-25-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563305: Sending CONNACK to wire-25-pub (0, 0)
+1798563305: Received PUBLISH from wire-25-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (670 bytes))
+1798563305: Sending PUBLISH to wire-25-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (670 bytes))
+1798563305: Sending PUBACK to wire-25-pub (m1, rc0)
+1798563305: Received PUBACK from wire-25-sub (Mid: 1, RC:0)
+1798563305: Received DISCONNECT from wire-25-sub
+1798563305: Client wire-25-sub [172.18.0.3:33576] disconnected.
+1798563305: Client wire-25-pub [172.18.0.4:51402] disconnected: connection closed by client.
+1798563312: New connection from 172.18.0.3:35156 on port 8883.
+1798563312: New client connected from 172.18.0.3:35156 as wire-26-sub (p5, c1, k60, u'consumer').
+1798563312: No will message specified.
+1798563312: Client wire-26-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563312: Sending CONNACK to wire-26-sub (0, 0)
+1798563312: Received SUBSCRIBE from wire-26-sub
+1798563312: 	re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563312: wire-26-sub 1 re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563312: Sending SUBACK to wire-26-sub
+1798563312: New connection from 172.18.0.4:52860 on port 8883.
+1798563312: New client connected from 172.18.0.4:52860 as wire-26-pub (p5, c1, k60, u'producer').
+1798563312: No will message specified.
+1798563312: Client wire-26-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563312: Sending CONNACK to wire-26-pub (0, 0)
+1798563312: Received PUBLISH from wire-26-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (670 bytes))
+1798563312: Sending PUBLISH to wire-26-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (670 bytes))
+1798563312: Sending PUBACK to wire-26-pub (m1, rc0)
+1798563312: Received PUBACK from wire-26-sub (Mid: 1, RC:0)
+1798563312: Received DISCONNECT from wire-26-sub
+1798563312: Client wire-26-sub [172.18.0.3:35156] disconnected.
+1798563312: Client wire-26-pub [172.18.0.4:52860] disconnected: connection closed by client.
+1798563312: New connection from 172.18.0.3:35164 on port 8883.
+1798563312: New client connected from 172.18.0.3:35164 as wire-27-sub (p5, c1, k60, u'consumer').
+1798563312: No will message specified.
+1798563312: Client wire-27-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563312: Sending CONNACK to wire-27-sub (0, 0)
+1798563312: Received SUBSCRIBE from wire-27-sub
+1798563312: 	re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563312: wire-27-sub 1 re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563312: Sending SUBACK to wire-27-sub
+1798563313: New connection from 172.18.0.4:52866 on port 8883.
+1798563313: New client connected from 172.18.0.4:52866 as wire-27-pub (p5, c1, k60, u'producer').
+1798563313: No will message specified.
+1798563313: Client wire-27-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563313: Sending CONNACK to wire-27-pub (0, 0)
+1798563313: Received PUBLISH from wire-27-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (670 bytes))
+1798563313: Sending PUBLISH to wire-27-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (670 bytes))
+1798563313: Sending PUBACK to wire-27-pub (m1, rc0)
+1798563313: Received PUBACK from wire-27-sub (Mid: 1, RC:0)
+1798563313: Received DISCONNECT from wire-27-sub
+1798563313: Client wire-27-sub [172.18.0.3:35164] disconnected.
+1798563313: Client wire-27-pub [172.18.0.4:52866] disconnected: connection closed by client.
+1798563313: New connection from 172.18.0.3:35170 on port 8883.
+1798563313: New client connected from 172.18.0.3:35170 as wire-28-sub (p5, c1, k60, u'consumer').
+1798563313: No will message specified.
+1798563313: Client wire-28-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563313: Sending CONNACK to wire-28-sub (0, 0)
+1798563313: Received SUBSCRIBE from wire-28-sub
+1798563313: 	re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563313: wire-28-sub 1 re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563313: Sending SUBACK to wire-28-sub
+1798563313: New connection from 172.18.0.4:52882 on port 8883.
+1798563313: New client connected from 172.18.0.4:52882 as wire-28-pub (p5, c1, k60, u'producer').
+1798563313: No will message specified.
+1798563313: Client wire-28-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563313: Sending CONNACK to wire-28-pub (0, 0)
+1798563313: Received PUBLISH from wire-28-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (670 bytes))
+1798563313: Sending PUBLISH to wire-28-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (670 bytes))
+1798563313: Sending PUBACK to wire-28-pub (m1, rc0)
+1798563313: Received PUBACK from wire-28-sub (Mid: 1, RC:0)
+1798563313: Received DISCONNECT from wire-28-sub
+1798563313: Client wire-28-sub [172.18.0.3:35170] disconnected.
+1798563313: Client wire-28-pub [172.18.0.4:52882] disconnected: connection closed by client.
+1798563331: New connection from 172.18.0.3:43302 on port 8883.
+1798563331: New client connected from 172.18.0.3:43302 as wire-29-sub (p5, c1, k60, u'consumer').
+1798563331: No will message specified.
+1798563331: Client wire-29-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563331: Sending CONNACK to wire-29-sub (0, 0)
+1798563331: Received SUBSCRIBE from wire-29-sub
+1798563331: 	re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563331: wire-29-sub 1 re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563331: Sending SUBACK to wire-29-sub
+1798563331: New connection from 172.18.0.4:34020 on port 8883.
+1798563331: New client connected from 172.18.0.4:34020 as wire-29-pub (p5, c1, k60, u'producer').
+1798563331: No will message specified.
+1798563331: Client wire-29-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563331: Sending CONNACK to wire-29-pub (0, 0)
+1798563331: Received PUBLISH from wire-29-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (670 bytes))
+1798563331: Sending PUBLISH to wire-29-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (670 bytes))
+1798563331: Sending PUBACK to wire-29-pub (m1, rc0)
+1798563331: Received PUBACK from wire-29-sub (Mid: 1, RC:0)
+1798563331: Received DISCONNECT from wire-29-sub
+1798563331: Client wire-29-sub [172.18.0.3:43302] disconnected.
+1798563331: Client wire-29-pub [172.18.0.4:34020] disconnected: connection closed by client.
+1798563331: New connection from 172.18.0.3:43310 on port 8883.
+1798563331: New client connected from 172.18.0.3:43310 as wire-30-sub (p5, c1, k60, u'consumer').
+1798563331: No will message specified.
+1798563331: Client wire-30-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563331: Sending CONNACK to wire-30-sub (0, 0)
+1798563331: Received SUBSCRIBE from wire-30-sub
+1798563331: 	re/energy/v004/shared-energy/scala-new/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563331: wire-30-sub 1 re/energy/v004/shared-energy/scala-new/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563331: Sending SUBACK to wire-30-sub
+1798563332: New connection from 172.18.0.4:34022 on port 8883.
+1798563332: New client connected from 172.18.0.4:34022 as wire-30-pub (p5, c1, k60, u'producer').
+1798563332: No will message specified.
+1798563332: Client wire-30-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563332: Sending CONNACK to wire-30-pub (0, 0)
+1798563332: Received PUBLISH from wire-30-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/scala-new/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (674 bytes))
+1798563332: Sending PUBLISH to wire-30-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/scala-new/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (674 bytes))
+1798563332: Sending PUBACK to wire-30-pub (m1, rc0)
+1798563332: Received PUBACK from wire-30-sub (Mid: 1, RC:0)
+1798563332: Received DISCONNECT from wire-30-sub
+1798563332: Client wire-30-sub [172.18.0.3:43310] disconnected.
+1798563332: Client wire-30-pub [172.18.0.4:34022] disconnected: connection closed by client.
+1798563334: New connection from 172.18.0.3:43324 on port 8883.
+1798563334: New client connected from 172.18.0.3:43324 as wire-31-sub (p5, c1, k60, u'consumer').
+1798563334: No will message specified.
+1798563334: Client wire-31-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563334: Sending CONNACK to wire-31-sub (0, 0)
+1798563334: Received SUBSCRIBE from wire-31-sub
+1798563334: 	re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563334: wire-31-sub 1 re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563334: Sending SUBACK to wire-31-sub
+1798563335: New connection from 172.18.0.4:34030 on port 8883.
+1798563335: New client connected from 172.18.0.4:34030 as wire-31-pub (p5, c1, k60, u'producer').
+1798563335: No will message specified.
+1798563335: Client wire-31-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563335: Sending CONNACK to wire-31-pub (0, 0)
+1798563335: Received PUBLISH from wire-31-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (669 bytes))
+1798563335: Sending PUBLISH to wire-31-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (669 bytes))
+1798563335: Sending PUBACK to wire-31-pub (m1, rc0)
+1798563335: Received PUBACK from wire-31-sub (Mid: 1, RC:0)
+1798563335: Received DISCONNECT from wire-31-sub
+1798563335: Client wire-31-sub [172.18.0.3:43324] disconnected.
+1798563335: Client wire-31-pub [172.18.0.4:34030] disconnected: connection closed by client.
+1798563335: New connection from 172.18.0.3:43330 on port 8883.
+1798563335: New client connected from 172.18.0.3:43330 as wire-32-sub (p5, c1, k60, u'consumer').
+1798563335: No will message specified.
+1798563335: Client wire-32-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563335: Sending CONNACK to wire-32-sub (0, 0)
+1798563335: Received SUBSCRIBE from wire-32-sub
+1798563335: 	re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563335: wire-32-sub 1 re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563335: Sending SUBACK to wire-32-sub
+1798563335: New connection from 172.18.0.4:34046 on port 8883.
+1798563335: New client connected from 172.18.0.4:34046 as wire-32-pub (p5, c1, k60, u'producer').
+1798563335: No will message specified.
+1798563335: Client wire-32-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563335: Sending CONNACK to wire-32-pub (0, 0)
+1798563335: Received PUBLISH from wire-32-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (669 bytes))
+1798563335: Sending PUBLISH to wire-32-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (669 bytes))
+1798563335: Sending PUBACK to wire-32-pub (m1, rc0)
+1798563335: Received PUBACK from wire-32-sub (Mid: 1, RC:0)
+1798563335: Received DISCONNECT from wire-32-sub
+1798563335: Client wire-32-sub [172.18.0.3:43330] disconnected.
+1798563335: Client wire-32-pub [172.18.0.4:34046] disconnected: connection closed by client.
+1798563335: New connection from 172.18.0.3:38060 on port 8883.
+1798563335: New client connected from 172.18.0.3:38060 as wire-33-pub (p5, c1, k60, u'producer').
+1798563335: No will message specified.
+1798563335: Client wire-33-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563335: Sending CONNACK to wire-33-pub (0, 0)
+1798563336: Received PUBLISH from wire-33-pub (d0, q1, r1, m1, 're/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (669 bytes))
+1798563336: Sending PUBACK to wire-33-pub (m1, rc16)
+1798563336: Client wire-33-pub [172.18.0.3:38060] disconnected: connection closed by client.
+1798563336: New connection from 172.18.0.3:38070 on port 8883.
+1798563336: New client connected from 172.18.0.3:38070 as wire-33-sub (p5, c1, k60, u'consumer').
+1798563336: No will message specified.
+1798563336: Client wire-33-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563336: Sending CONNACK to wire-33-sub (0, 0)
+1798563336: Received SUBSCRIBE from wire-33-sub
+1798563336: 	re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563336: wire-33-sub 1 re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563336: Sending SUBACK to wire-33-sub
+1798563336: Sending PUBLISH to wire-33-sub (d0, q1, r1, m1, 're/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (669 bytes))
+1798563336: Received PUBACK from wire-33-sub (Mid: 1, RC:0)
+1798563336: Received DISCONNECT from wire-33-sub
+1798563336: Client wire-33-sub [172.18.0.3:38070] disconnected.
+1798563336: New connection from 172.18.0.3:38080 on port 8883.
+1798563336: New client connected from 172.18.0.3:38080 as wire-33-clear (p5, c1, k60, u'producer').
+1798563336: No will message specified.
+1798563336: Client wire-33-clear negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563336: Sending CONNACK to wire-33-clear (0, 0)
+1798563336: Received PUBLISH from wire-33-clear (d0, q1, r1, m1, 're/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (0 bytes))
+1798563336: Sending PUBACK to wire-33-clear (m1, rc16)
+1798563336: Client wire-33-clear [172.18.0.3:38080] disconnected: connection closed by client.
+1798563336: New connection from 172.18.0.3:38082 on port 8883.
+1798563336: New client connected from 172.18.0.3:38082 as wire-34-sub (p5, c1, k60, u'consumer').
+1798563336: No will message specified.
+1798563336: Client wire-34-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563336: Sending CONNACK to wire-34-sub (0, 0)
+1798563336: Received SUBSCRIBE from wire-34-sub
+1798563336: 	re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563336: wire-34-sub 1 re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563336: Sending SUBACK to wire-34-sub
+1798563337: New connection from 172.18.0.4:35898 on port 8883.
+1798563337: New client connected from 172.18.0.4:35898 as wire-34-pub (p5, c1, k60, u'producer').
+1798563337: No will message specified.
+1798563337: Client wire-34-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563337: Sending CONNACK to wire-34-pub (0, 0)
+1798563337: Received PUBLISH from wire-34-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (669 bytes))
+1798563337: Sending PUBLISH to wire-34-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (669 bytes))
+1798563337: Sending PUBACK to wire-34-pub (m1, rc0)
+1798563337: Received PUBACK from wire-34-sub (Mid: 1, RC:0)
+1798563337: Received DISCONNECT from wire-34-sub
+1798563337: Client wire-34-sub [172.18.0.3:38082] disconnected.
+1798563337: Client wire-34-pub [172.18.0.4:35898] disconnected: connection closed by client.
+1798563342: New connection from 172.18.0.3:38090 on port 8883.
+1798563342: New client connected from 172.18.0.3:38090 as wire-35-sub (p5, c1, k60, u'consumer').
+1798563342: No will message specified.
+1798563342: Client wire-35-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563342: Sending CONNACK to wire-35-sub (0, 0)
+1798563343: Received SUBSCRIBE from wire-35-sub
+1798563343: 	re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563343: wire-35-sub 1 re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563343: Sending SUBACK to wire-35-sub
+1798563343: New connection from 172.18.0.4:35912 on port 8883.
+1798563343: New client connected from 172.18.0.4:35912 as wire-35-pub (p5, c1, k60, u'producer').
+1798563343: No will message specified.
+1798563343: Client wire-35-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563343: Sending CONNACK to wire-35-pub (0, 0)
+1798563343: Received PUBLISH from wire-35-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (669 bytes))
+1798563343: Sending PUBLISH to wire-35-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (669 bytes))
+1798563343: Sending PUBACK to wire-35-pub (m1, rc0)
+1798563343: Received PUBACK from wire-35-sub (Mid: 1, RC:0)
+1798563343: Received DISCONNECT from wire-35-sub
+1798563343: Client wire-35-sub [172.18.0.3:38090] disconnected.
+1798563343: Client wire-35-pub [172.18.0.4:35912] disconnected: connection closed by client.
+1798563349: New connection from 172.18.0.3:38364 on port 8883.
+1798563349: New client connected from 172.18.0.3:38364 as wire-36-sub (p5, c1, k60, u'consumer').
+1798563349: No will message specified.
+1798563349: Client wire-36-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563349: Sending CONNACK to wire-36-sub (0, 0)
+1798563349: Received SUBSCRIBE from wire-36-sub
+1798563349: 	re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563349: wire-36-sub 1 re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563349: Sending SUBACK to wire-36-sub
+1798563349: New connection from 172.18.0.4:34056 on port 8883.
+1798563349: New client connected from 172.18.0.4:34056 as wire-36-pub (p5, c1, k60, u'producer').
+1798563349: No will message specified.
+1798563349: Client wire-36-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563349: Sending CONNACK to wire-36-pub (0, 0)
+1798563349: Received PUBLISH from wire-36-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (669 bytes))
+1798563349: Sending PUBLISH to wire-36-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (669 bytes))
+1798563349: Sending PUBACK to wire-36-pub (m1, rc0)
+1798563349: Received PUBACK from wire-36-sub (Mid: 1, RC:0)
+1798563349: Received DISCONNECT from wire-36-sub
+1798563349: Client wire-36-sub [172.18.0.3:38364] disconnected.
+1798563349: Client wire-36-pub [172.18.0.4:34056] disconnected: connection closed by client.
+1798563350: New connection from 172.18.0.3:38372 on port 8883.
+1798563350: New client connected from 172.18.0.3:38372 as wire-37-sub (p5, c1, k60, u'consumer').
+1798563350: No will message specified.
+1798563350: Client wire-37-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563350: Sending CONNACK to wire-37-sub (0, 0)
+1798563350: Received SUBSCRIBE from wire-37-sub
+1798563350: 	re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563350: wire-37-sub 1 re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563350: Sending SUBACK to wire-37-sub
+1798563350: New connection from 172.18.0.4:34062 on port 8883.
+1798563350: New client connected from 172.18.0.4:34062 as wire-37-pub (p5, c1, k60, u'producer').
+1798563350: No will message specified.
+1798563350: Client wire-37-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563350: Sending CONNACK to wire-37-pub (0, 0)
+1798563350: Received PUBLISH from wire-37-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (669 bytes))
+1798563350: Sending PUBLISH to wire-37-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (669 bytes))
+1798563350: Sending PUBACK to wire-37-pub (m1, rc0)
+1798563350: Received PUBACK from wire-37-sub (Mid: 1, RC:0)
+1798563350: Received DISCONNECT from wire-37-sub
+1798563350: Client wire-37-sub [172.18.0.3:38372] disconnected.
+1798563350: Client wire-37-pub [172.18.0.4:34062] disconnected: connection closed by client.
+1798563350: New connection from 172.18.0.3:38376 on port 8883.
+1798563350: New client connected from 172.18.0.3:38376 as wire-38-sub (p5, c1, k60, u'consumer').
+1798563350: No will message specified.
+1798563350: Client wire-38-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563350: Sending CONNACK to wire-38-sub (0, 0)
+1798563350: Received SUBSCRIBE from wire-38-sub
+1798563350: 	re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563350: wire-38-sub 1 re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563350: Sending SUBACK to wire-38-sub
+1798563350: New connection from 172.18.0.4:34070 on port 8883.
+1798563350: New client connected from 172.18.0.4:34070 as wire-38-pub (p5, c1, k60, u'producer').
+1798563350: No will message specified.
+1798563350: Client wire-38-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563350: Sending CONNACK to wire-38-pub (0, 0)
+1798563351: Received PUBLISH from wire-38-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (669 bytes))
+1798563351: Sending PUBLISH to wire-38-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (669 bytes))
+1798563351: Sending PUBACK to wire-38-pub (m1, rc0)
+1798563351: Received PUBACK from wire-38-sub (Mid: 1, RC:0)
+1798563351: Received DISCONNECT from wire-38-sub
+1798563351: Client wire-38-sub [172.18.0.3:38376] disconnected.
+1798563351: Client wire-38-pub [172.18.0.4:34070] disconnected: connection closed by client.
+1798563363: New connection from 172.18.0.3:46574 on port 8883.
+1798563363: New client connected from 172.18.0.3:46574 as wire-39-sub (p5, c1, k60, u'consumer').
+1798563363: No will message specified.
+1798563363: Client wire-39-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563363: Sending CONNACK to wire-39-sub (0, 0)
+1798563363: Received SUBSCRIBE from wire-39-sub
+1798563363: 	re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563363: wire-39-sub 1 re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563363: Sending SUBACK to wire-39-sub
+1798563364: New connection from 172.18.0.4:51238 on port 8883.
+1798563364: New client connected from 172.18.0.4:51238 as wire-39-pub (p5, c1, k60, u'producer').
+1798563364: No will message specified.
+1798563364: Client wire-39-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563364: Sending CONNACK to wire-39-pub (0, 0)
+1798563364: Received PUBLISH from wire-39-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (669 bytes))
+1798563364: Sending PUBLISH to wire-39-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (669 bytes))
+1798563364: Sending PUBACK to wire-39-pub (m1, rc0)
+1798563364: Received PUBACK from wire-39-sub (Mid: 1, RC:0)
+1798563364: Received DISCONNECT from wire-39-sub
+1798563364: Client wire-39-sub [172.18.0.3:46574] disconnected.
+1798563364: Client wire-39-pub [172.18.0.4:51238] disconnected: connection closed by client.
+1798563364: New connection from 172.18.0.3:46586 on port 8883.
+1798563364: New client connected from 172.18.0.3:46586 as wire-40-sub (p5, c1, k60, u'consumer').
+1798563364: No will message specified.
+1798563364: Client wire-40-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563364: Sending CONNACK to wire-40-sub (0, 0)
+1798563364: Received SUBSCRIBE from wire-40-sub
+1798563364: 	re/energy/v004/shared-energy/rust-new/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563364: wire-40-sub 1 re/energy/v004/shared-energy/rust-new/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563364: Sending SUBACK to wire-40-sub
+1798563364: New connection from 172.18.0.4:51248 on port 8883.
+1798563364: New client connected from 172.18.0.4:51248 as wire-40-pub (p5, c1, k60, u'producer').
+1798563364: No will message specified.
+1798563364: Client wire-40-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563364: Sending CONNACK to wire-40-pub (0, 0)
+1798563364: Received PUBLISH from wire-40-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/rust-new/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (673 bytes))
+1798563364: Sending PUBLISH to wire-40-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/rust-new/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (673 bytes))
+1798563364: Sending PUBACK to wire-40-pub (m1, rc0)
+1798563364: Received PUBACK from wire-40-sub (Mid: 1, RC:0)
+1798563364: Received DISCONNECT from wire-40-sub
+1798563364: Client wire-40-sub [172.18.0.3:46586] disconnected.
+1798563364: Client wire-40-pub [172.18.0.4:51248] disconnected: connection closed by client.
+1798563368: New connection from 172.18.0.3:58150 on port 8883.
+1798563368: New client connected from 172.18.0.3:58150 as wire-41-sub (p5, c1, k60, u'consumer').
+1798563368: No will message specified.
+1798563368: Client wire-41-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563368: Sending CONNACK to wire-41-sub (0, 0)
+1798563368: Received SUBSCRIBE from wire-41-sub
+1798563368: 	re/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563368: wire-41-sub 1 re/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563368: Sending SUBACK to wire-41-sub
+1798563368: New connection from 172.18.0.4:59744 on port 8883.
+1798563368: New client connected from 172.18.0.4:59744 as wire-41-pub (p5, c1, k60, u'producer').
+1798563368: No will message specified.
+1798563368: Client wire-41-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563368: Sending CONNACK to wire-41-pub (0, 0)
+1798563368: Received PUBLISH from wire-41-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (667 bytes))
+1798563368: Sending PUBLISH to wire-41-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (667 bytes))
+1798563368: Sending PUBACK to wire-41-pub (m1, rc0)
+1798563368: Received PUBACK from wire-41-sub (Mid: 1, RC:0)
+1798563368: Received DISCONNECT from wire-41-sub
+1798563368: Client wire-41-sub [172.18.0.3:58150] disconnected.
+1798563368: Client wire-41-pub [172.18.0.4:59744] disconnected: connection closed by client.
+1798563369: New connection from 172.18.0.3:58158 on port 8883.
+1798563369: New client connected from 172.18.0.3:58158 as wire-42-sub (p5, c1, k60, u'consumer').
+1798563369: No will message specified.
+1798563369: Client wire-42-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563369: Sending CONNACK to wire-42-sub (0, 0)
+1798563369: Received SUBSCRIBE from wire-42-sub
+1798563369: 	re/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563369: wire-42-sub 1 re/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563369: Sending SUBACK to wire-42-sub
+1798563369: New connection from 172.18.0.4:59746 on port 8883.
+1798563369: New client connected from 172.18.0.4:59746 as wire-42-pub (p5, c1, k60, u'producer').
+1798563369: No will message specified.
+1798563369: Client wire-42-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563369: Sending CONNACK to wire-42-pub (0, 0)
+1798563369: Received PUBLISH from wire-42-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (667 bytes))
+1798563369: Sending PUBLISH to wire-42-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (667 bytes))
+1798563369: Sending PUBACK to wire-42-pub (m1, rc0)
+1798563369: Received PUBACK from wire-42-sub (Mid: 1, RC:0)
+1798563369: Received DISCONNECT from wire-42-sub
+1798563369: Client wire-42-sub [172.18.0.3:58158] disconnected.
+1798563369: Client wire-42-pub [172.18.0.4:59746] disconnected: connection closed by client.
+1798563369: New connection from 172.18.0.3:58170 on port 8883.
+1798563369: New client connected from 172.18.0.3:58170 as wire-43-pub (p5, c1, k60, u'producer').
+1798563369: No will message specified.
+1798563369: Client wire-43-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563369: Sending CONNACK to wire-43-pub (0, 0)
+1798563369: Received PUBLISH from wire-43-pub (d0, q1, r1, m1, 're/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (667 bytes))
+1798563369: Sending PUBACK to wire-43-pub (m1, rc16)
+1798563369: Client wire-43-pub [172.18.0.3:58170] disconnected: connection closed by client.
+1798563370: New connection from 172.18.0.3:58176 on port 8883.
+1798563370: New client connected from 172.18.0.3:58176 as wire-43-sub (p5, c1, k60, u'consumer').
+1798563370: No will message specified.
+1798563370: Client wire-43-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563370: Sending CONNACK to wire-43-sub (0, 0)
+1798563370: Received SUBSCRIBE from wire-43-sub
+1798563370: 	re/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563370: wire-43-sub 1 re/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563370: Sending SUBACK to wire-43-sub
+1798563370: Sending PUBLISH to wire-43-sub (d0, q1, r1, m1, 're/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (667 bytes))
+1798563370: Received PUBACK from wire-43-sub (Mid: 1, RC:0)
+1798563370: Received DISCONNECT from wire-43-sub
+1798563370: Client wire-43-sub [172.18.0.3:58176] disconnected.
+1798563370: New connection from 172.18.0.3:58182 on port 8883.
+1798563370: New client connected from 172.18.0.3:58182 as wire-43-clear (p5, c1, k60, u'producer').
+1798563370: No will message specified.
+1798563370: Client wire-43-clear negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563370: Sending CONNACK to wire-43-clear (0, 0)
+1798563370: Received PUBLISH from wire-43-clear (d0, q1, r1, m1, 're/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (0 bytes))
+1798563370: Sending PUBACK to wire-43-clear (m1, rc16)
+1798563370: Client wire-43-clear [172.18.0.3:58182] disconnected: connection closed by client.
+1798563370: New connection from 172.18.0.3:58194 on port 8883.
+1798563370: New client connected from 172.18.0.3:58194 as wire-44-sub (p5, c1, k60, u'consumer').
+1798563370: No will message specified.
+1798563370: Client wire-44-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563370: Sending CONNACK to wire-44-sub (0, 0)
+1798563370: Received SUBSCRIBE from wire-44-sub
+1798563370: 	re/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563370: wire-44-sub 1 re/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563370: Sending SUBACK to wire-44-sub
+1798563371: New connection from 172.18.0.4:59760 on port 8883.
+1798563371: New client connected from 172.18.0.4:59760 as wire-44-pub (p5, c1, k60, u'producer').
+1798563371: No will message specified.
+1798563371: Client wire-44-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563371: Sending CONNACK to wire-44-pub (0, 0)
+1798563371: Received PUBLISH from wire-44-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (667 bytes))
+1798563371: Sending PUBLISH to wire-44-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (667 bytes))
+1798563371: Sending PUBACK to wire-44-pub (m1, rc0)
+1798563371: Received PUBACK from wire-44-sub (Mid: 1, RC:0)
+1798563371: Received DISCONNECT from wire-44-sub
+1798563371: Client wire-44-sub [172.18.0.3:58194] disconnected.
+1798563371: Client wire-44-pub [172.18.0.4:59760] disconnected: connection closed by client.
+1798563377: New connection from 172.18.0.3:39992 on port 8883.
+1798563377: New client connected from 172.18.0.3:39992 as wire-45-sub (p5, c1, k60, u'consumer').
+1798563377: No will message specified.
+1798563377: Client wire-45-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563377: Sending CONNACK to wire-45-sub (0, 0)
+1798563377: Received SUBSCRIBE from wire-45-sub
+1798563377: 	re/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563377: wire-45-sub 1 re/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563377: Sending SUBACK to wire-45-sub
+1798563377: New connection from 172.18.0.4:37016 on port 8883.
+1798563377: New client connected from 172.18.0.4:37016 as wire-45-pub (p5, c1, k60, u'producer').
+1798563377: No will message specified.
+1798563377: Client wire-45-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563377: Sending CONNACK to wire-45-pub (0, 0)
+1798563377: Received PUBLISH from wire-45-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (667 bytes))
+1798563377: Sending PUBLISH to wire-45-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (667 bytes))
+1798563377: Sending PUBACK to wire-45-pub (m1, rc0)
+1798563377: Received PUBACK from wire-45-sub (Mid: 1, RC:0)
+1798563377: Received DISCONNECT from wire-45-sub
+1798563377: Client wire-45-sub [172.18.0.3:39992] disconnected.
+1798563377: Client wire-45-pub [172.18.0.4:37016] disconnected: connection closed by client.
+1798563385: New connection from 172.18.0.3:40006 on port 8883.
+1798563385: New client connected from 172.18.0.3:40006 as wire-46-sub (p5, c1, k60, u'consumer').
+1798563385: No will message specified.
+1798563385: Client wire-46-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563385: Sending CONNACK to wire-46-sub (0, 0)
+1798563385: Received SUBSCRIBE from wire-46-sub
+1798563385: 	re/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563385: wire-46-sub 1 re/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563385: Sending SUBACK to wire-46-sub
+1798563385: New connection from 172.18.0.4:37032 on port 8883.
+1798563385: New client connected from 172.18.0.4:37032 as wire-46-pub (p5, c1, k60, u'producer').
+1798563385: No will message specified.
+1798563385: Client wire-46-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563385: Sending CONNACK to wire-46-pub (0, 0)
+1798563385: Received PUBLISH from wire-46-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (667 bytes))
+1798563385: Sending PUBLISH to wire-46-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (667 bytes))
+1798563385: Sending PUBACK to wire-46-pub (m1, rc0)
+1798563385: Received PUBACK from wire-46-sub (Mid: 1, RC:0)
+1798563385: Received DISCONNECT from wire-46-sub
+1798563385: Client wire-46-sub [172.18.0.3:40006] disconnected.
+1798563385: Client wire-46-pub [172.18.0.4:37032] disconnected: connection closed by client.
+1798563385: New connection from 172.18.0.3:40020 on port 8883.
+1798563385: New client connected from 172.18.0.3:40020 as wire-47-sub (p5, c1, k60, u'consumer').
+1798563385: No will message specified.
+1798563385: Client wire-47-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563385: Sending CONNACK to wire-47-sub (0, 0)
+1798563385: Received SUBSCRIBE from wire-47-sub
+1798563385: 	re/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563385: wire-47-sub 1 re/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563385: Sending SUBACK to wire-47-sub
+1798563386: New connection from 172.18.0.4:41498 on port 8883.
+1798563386: New client connected from 172.18.0.4:41498 as wire-47-pub (p5, c1, k60, u'producer').
+1798563386: No will message specified.
+1798563386: Client wire-47-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563386: Sending CONNACK to wire-47-pub (0, 0)
+1798563386: Received PUBLISH from wire-47-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (667 bytes))
+1798563386: Sending PUBLISH to wire-47-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (667 bytes))
+1798563386: Sending PUBACK to wire-47-pub (m1, rc0)
+1798563386: Received PUBACK from wire-47-sub (Mid: 1, RC:0)
+1798563386: Received DISCONNECT from wire-47-sub
+1798563386: Client wire-47-sub [172.18.0.3:40020] disconnected.
+1798563386: Client wire-47-pub [172.18.0.4:41498] disconnected: connection closed by client.
+1798563386: New connection from 172.18.0.3:52394 on port 8883.
+1798563386: New client connected from 172.18.0.3:52394 as wire-48-sub (p5, c1, k60, u'consumer').
+1798563386: No will message specified.
+1798563386: Client wire-48-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563386: Sending CONNACK to wire-48-sub (0, 0)
+1798563386: Received SUBSCRIBE from wire-48-sub
+1798563386: 	re/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563386: wire-48-sub 1 re/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563386: Sending SUBACK to wire-48-sub
+1798563386: New connection from 172.18.0.4:41504 on port 8883.
+1798563386: New client connected from 172.18.0.4:41504 as wire-48-pub (p5, c1, k60, u'producer').
+1798563386: No will message specified.
+1798563386: Client wire-48-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563386: Sending CONNACK to wire-48-pub (0, 0)
+1798563386: Received PUBLISH from wire-48-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (667 bytes))
+1798563386: Sending PUBLISH to wire-48-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (667 bytes))
+1798563386: Sending PUBACK to wire-48-pub (m1, rc0)
+1798563386: Received PUBACK from wire-48-sub (Mid: 1, RC:0)
+1798563386: Received DISCONNECT from wire-48-sub
+1798563386: Client wire-48-sub [172.18.0.3:52394] disconnected.
+1798563386: Client wire-48-pub [172.18.0.4:41504] disconnected: connection closed by client.
+1798563402: New connection from 172.18.0.3:58908 on port 8883.
+1798563402: New client connected from 172.18.0.3:58908 as wire-49-sub (p5, c1, k60, u'consumer').
+1798563402: No will message specified.
+1798563402: Client wire-49-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563402: Sending CONNACK to wire-49-sub (0, 0)
+1798563402: Received SUBSCRIBE from wire-49-sub
+1798563402: 	re/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563402: wire-49-sub 1 re/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563402: Sending SUBACK to wire-49-sub
+1798563402: New connection from 172.18.0.4:40892 on port 8883.
+1798563402: New client connected from 172.18.0.4:40892 as wire-49-pub (p5, c1, k60, u'producer').
+1798563402: No will message specified.
+1798563402: Client wire-49-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563402: Sending CONNACK to wire-49-pub (0, 0)
+1798563402: Received PUBLISH from wire-49-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (667 bytes))
+1798563402: Sending PUBLISH to wire-49-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (667 bytes))
+1798563402: Sending PUBACK to wire-49-pub (m1, rc0)
+1798563402: Received PUBACK from wire-49-sub (Mid: 1, RC:0)
+1798563402: Received DISCONNECT from wire-49-sub
+1798563402: Client wire-49-sub [172.18.0.3:58908] disconnected.
+1798563402: Client wire-49-pub [172.18.0.4:40892] disconnected: connection closed by client.
+1798563403: New connection from 172.18.0.3:58924 on port 8883.
+1798563403: New client connected from 172.18.0.3:58924 as wire-50-sub (p5, c1, k60, u'consumer').
+1798563403: No will message specified.
+1798563403: Client wire-50-sub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563403: Sending CONNACK to wire-50-sub (0, 0)
+1798563403: Received SUBSCRIBE from wire-50-sub
+1798563403: 	re/energy/v004/shared-energy/go-new/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw (QoS 1)
+1798563403: wire-50-sub 1 re/energy/v004/shared-energy/go-new/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw
+1798563403: Sending SUBACK to wire-50-sub
+1798563403: New connection from 172.18.0.4:40904 on port 8883.
+1798563403: New client connected from 172.18.0.4:40904 as wire-50-pub (p5, c1, k60, u'producer').
+1798563403: No will message specified.
+1798563403: Client wire-50-pub negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798563403: Sending CONNACK to wire-50-pub (0, 0)
+1798563403: Received PUBLISH from wire-50-pub (d0, q1, r0, m1, 're/energy/v004/shared-energy/go-new/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (671 bytes))
+1798563403: Sending PUBLISH to wire-50-sub (d0, q1, r0, m1, 're/energy/v004/shared-energy/go-new/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw', ... (671 bytes))
+1798563403: Sending PUBACK to wire-50-pub (m1, rc0)
+1798563403: Received PUBACK from wire-50-sub (Mid: 1, RC:0)
+1798563403: Received DISCONNECT from wire-50-sub
+1798563403: Client wire-50-sub [172.18.0.3:58924] disconnected.
+1798563403: Client wire-50-pub [172.18.0.4:40904] disconnected: connection closed by client.
+1798563216: Info: running mosquitto as user id: 501.

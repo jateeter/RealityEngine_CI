@@ -1,0 +1,102 @@
+[
+  {
+    "runtime": "cpp",
+    "case": "COMMITTED_WIRE_READBACK",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "DUPLICATE_WIRE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "RETAINED_WIRE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "FOREIGN_OWNER_WIRE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "COMMITTED_WIRE_READBACK",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "DUPLICATE_WIRE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "RETAINED_WIRE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "FOREIGN_OWNER_WIRE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "COMMITTED_WIRE_READBACK",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "DUPLICATE_WIRE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "RETAINED_WIRE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "FOREIGN_OWNER_WIRE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "COMMITTED_WIRE_READBACK",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "DUPLICATE_WIRE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "RETAINED_WIRE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "FOREIGN_OWNER_WIRE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "COMMITTED_WIRE_READBACK",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "DUPLICATE_WIRE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "RETAINED_WIRE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "FOREIGN_OWNER_WIRE_REFUSED",
+    "result": "PASS"
+  }
+]
