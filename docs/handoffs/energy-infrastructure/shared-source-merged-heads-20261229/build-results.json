@@ -1,0 +1,86 @@
+[
+  {
+    "stage": "cpp",
+    "command": [
+      "make",
+      "-j2",
+      "all",
+      "OPENSSL_PREFIX=/opt/homebrew/opt/openssl@3.5"
+    ],
+    "folder": "RealityEngine_CPP",
+    "exitCode": 0,
+    "seconds": 89.49,
+    "logSHA256": "6580b8064e542113a1c2bd5659594bc389687914eeefa19d68ffccc27594c374"
+  },
+  {
+    "stage": "rust",
+    "command": [
+      "cargo",
+      "build",
+      "--release",
+      "--offline",
+      "--jobs",
+      "2"
+    ],
+    "folder": "RealityEngine_Rust",
+    "exitCode": 0,
+    "seconds": 107.42,
+    "logSHA256": "0998b8580318dba57de0462fb4bf2f43329d35a0223d1c4bb8f71184c9fae51c"
+  },
+  {
+    "stage": "go",
+    "command": [
+      "/opt/homebrew/bin/bash",
+      "-c",
+      "source \"$1/scripts/lib/go-toolchain.sh\" && go_build_engines \"$2\"",
+      "build-go",
+      "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-shared-merged-20261229T155021Z/RealityEngine_CI",
+      "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-shared-merged-20261229T155021Z/RealityEngine_GO"
+    ],
+    "folder": "RealityEngine_GO",
+    "exitCode": 0,
+    "seconds": 1.9,
+    "logSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "stage": "lsp",
+    "command": [
+      "make",
+      "build"
+    ],
+    "folder": "RealityEngine_LSP",
+    "exitCode": 0,
+    "seconds": 3.59,
+    "logSHA256": "115c5ea8d8a3dc24c90b729768d69ede8800c427b171e4c19fa1807fe5859dfa"
+  },
+  {
+    "stage": "scala-re",
+    "command": [
+      "sbt",
+      "-Dsbt.offline=true",
+      "-J-Xmx1536m",
+      "-J-XX:ActiveProcessorCount=2",
+      "clean",
+      "assembly"
+    ],
+    "folder": "RealityEngine_Scala",
+    "exitCode": 0,
+    "seconds": 62.2,
+    "logSHA256": "8b6292513e9d66eea2c47a1452e02717ded2334a05ff1a3d03a67e94c57418b5"
+  },
+  {
+    "stage": "scala-pe",
+    "command": [
+      "sbt",
+      "-Dsbt.offline=true",
+      "-J-Xmx1536m",
+      "-J-XX:ActiveProcessorCount=2",
+      "clean",
+      "assembly"
+    ],
+    "folder": "RealityEngine_Scala/perception-engine",
+    "exitCode": 0,
+    "seconds": 19.1,
+    "logSHA256": "4a4d58d16d669347c79cda1c10d5bb36114910c24f212a3b4a5bc6a70a735c5c"
+  }
+]

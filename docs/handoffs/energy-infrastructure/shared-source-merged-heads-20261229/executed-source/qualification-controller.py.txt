@@ -1,0 +1,23 @@
+import subprocess,os,json,time,importlib.util
+from pathlib import Path
+root=Path(__file__).resolve().parent;ci=root/'RealityEngine_CI'
+pins=json.loads((root/'pins.json').read_text())['sourceHeads']
+for repo,want in pins.items():
+ actual=subprocess.check_output(['git','-c','core.fsmonitor=false','rev-parse','HEAD'],cwd=root/('RealityEngine_'+repo),text=True).strip()
+ assert actual==want,(repo,actual,want)
+assert all(r['exitCode']==0 for r in json.loads((root/'build-results.json').read_text()))
+env=os.environ.copy();env.pop('RE_SKIP_PROVENANCE',None);env.update(RE_FREE_PORTS='true',JAVA_HOME='/Users/johnt/.sdkman/candidates/java/25.0.4-tem')
+env['PATH']=env['JAVA_HOME']+'/bin:/opt/homebrew/opt/openssl@3.5/bin:'+env['PATH']
+cmd=['python3',str(ci/'scripts/test-energy-shared-source.py'),'--output',str(root/'fresh-run'),'--machines',str(root/'RealityEngine_Machines')]
+for flag,repo in [('cpp','CPP'),('lsp','LSP'),('scala','Scala'),('rust','Rust'),('go','GO')]:cmd+=['--'+flag,str(root/('RealityEngine_'+repo))]
+(root/'qualification-command.json').write_text(json.dumps(dict(command=cmd,RE_FREE_PORTS='true',provenanceOverride=False),indent=2)+'\n')
+start=time.time()
+with (root/'qualification.log').open('wb') as log:code=subprocess.run(cmd,cwd=ci,env=env,stdout=log,stderr=subprocess.STDOUT).returncode
+print('Harness exit',code,'seconds',round(time.time()-start,2),flush=True)
+summary=json.loads((root/'fresh-run/summary.json').read_text());agreement=json.loads((root/'fresh-run/numeric-agreement.json').read_text())
+assert code==0 and summary['qualified'] and summary['taskChildrenStopped'],summary
+assert summary['v003Closed'] and summary['milestone']=='V0.0.4' and not summary['domainAdmission'] and not summary['productionOwnershipQualification']
+assert len(summary['results'])==166 and all(r['result']=='PASS' for r in summary['results'])
+assert len(agreement)==25 and all(r['ok'] for r in agreement)
+for flag,repo in [('cpp','CPP'),('lsp','LSP'),('scala','Scala'),('rust','Rust'),('go','GO')]:assert summary['sourceProvenance'][flag]['sourceCommit']==pins[repo]
+print('PASS: 166 checks, 25 unanimous numeric comparisons; all five exact merge heads; all children stopped.',flush=True)

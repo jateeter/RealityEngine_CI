@@ -1,0 +1,16 @@
+{
+  "instances": [
+    {
+      "id": "energy-lsp",
+      "runtime": "lsp",
+      "re_url": "https://127.0.0.1:56663",
+      "pe_url": "https://127.0.0.1:56664",
+      "rePID": 25119,
+      "pePID": 25127,
+      "reUUID": "edd82088-3abb-426b-b4f8-4458bebb8009",
+      "peUUID": "6ab500a8-79dc-4264-9dfc-09359eb2408f",
+      "peerSHA256": "873e40b707ea1a77e2fbb03a100cce8cdbb23a7b6f9f9a96500bb89bcd2687d2"
+    }
+  ],
+  "scope": "V0.0.4_TEST_ONLY"
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "case": "missing-voter",
+    "result": "PASS_REJECTED_AFTER_REHASH"
+  },
+  {
+    "case": "skipped-case",
+    "result": "PASS_REJECTED_AFTER_REHASH"
+  },
+  {
+    "case": "false-admission-claim",
+    "result": "PASS_REJECTED_AFTER_REHASH"
+  }
+]
