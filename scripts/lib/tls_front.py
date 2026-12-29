@@ -59,6 +59,7 @@ LIB_DIR = Path(__file__).resolve().parent
 if str(LIB_DIR) not in sys.path:
     sys.path.insert(0, str(LIB_DIR))
 
+import aauth_egress  # noqa: E402
 import aauth_front  # noqa: E402
 
 PROFILE = Path(__file__).resolve().parents[2] / "config" / "transport-profile.json"
@@ -362,6 +363,8 @@ async def _read_chunked_body(r: asyncio.StreamReader) -> bytes:
 
 async def _read_http_request(
     r: asyncio.StreamReader,
+    *,
+    allow_absolute_https: bool = False,
 ) -> tuple[str, str, list[tuple[str, str]], dict[str, str], bytes]:
     head = await asyncio.wait_for(r.readuntil(b"\r\n\r\n"), 15)
     if len(head) > _MAX_HTTP_HEADER_BYTES:
@@ -374,7 +377,16 @@ async def _read_http_request(
     if len(req_parts) != 3 or not _RFC9110_TOKEN_RE.match(req_parts[0]) or not req_parts[2].startswith("HTTP/1."):
         raise _HttpParseError(400, "malformed HTTP request line")
     method, target = req_parts[0].upper(), req_parts[1]
-    _validate_canonical_origin_target(target)
+    if allow_absolute_https and target.startswith("https://"):
+        if "#" in target or "\\" in target or _has_ctl(target) or any(c in (" ", "\t") for c in target):
+            raise _HttpParseError(400, "illegal characters in absolute target URL")
+        parsed_abs = urllib.parse.urlsplit(target)
+        if not parsed_abs.hostname:
+            raise _HttpParseError(400, "missing host in absolute target URL")
+        abs_origin = (parsed_abs.path or "/") + (f"?{parsed_abs.query}" if parsed_abs.query else "")
+        _validate_canonical_origin_target(abs_origin)
+    else:
+        _validate_canonical_origin_target(target)
 
     raw_headers: list[tuple[str, str]] = []
     hdr_map: dict[str, str] = {}
@@ -570,6 +582,161 @@ async def _handle_aauth_http(
         up_w.close()
 
 
+async def _handle_aauth_egress(
+    client_r: asyncio.StreamReader,
+    client_w: asyncio.StreamWriter,
+    up_ctx: ssl.SSLContext,
+    identity: aauth_egress.AAuthEgressIdentity,
+) -> None:
+    """AAuth signing egress HTTP/1.1 forward relay (AAUTH-16, CI#1119).
+
+    Accepts loopback mTLS HTTP/1.1 requests with either an absolute `https://`
+    request-target or an origin-form path paired with `X-AAuth-Target-Url: https://...`,
+    signs them with the engine instance's `aa-agent+jwt` + Ed25519 keypair under
+    RFC 9421 + RFC 9530 + Signature-Key, and forwards over TLS 1.3 + mTLS at the
+    transport profile to the remote A2A peer. Fails closed (`503`) if enrollment
+    or signing fails — never forwards an unsigned request.
+    """
+    try:
+        method, target, raw_headers, hdr_map, body = await _read_http_request(
+            client_r, allow_absolute_https=True
+        )
+    except _HttpParseError as exc:
+        err_code = "not_implemented" if exc.status_code == 501 else "bad_request"
+        await _send_http_json(client_w, exc.status_code, {"error": err_code, "message": str(exc)})
+        return
+    except (ValueError, asyncio.LimitOverrunError, asyncio.IncompleteReadError,
+            asyncio.TimeoutError, ConnectionError, OSError, ssl.SSLError):
+        await _send_http_json(client_w, 400, {"error": "bad_request"})
+        return
+
+    if method == "CONNECT":
+        await _send_http_json(client_w, 405, {"error": "method_not_allowed", "message": "use HTTP request form with --aauth-egress"})
+        return
+
+    if target.startswith("https://"):
+        full_url = target
+    else:
+        hdr_target = hdr_map.get("x-aauth-target-url", "").strip()
+        if not hdr_target or not hdr_target.startswith("https://"):
+            await _send_http_json(
+                client_w,
+                400,
+                {"error": "bad_request", "message": "aauth-egress requires https:// target URL"},
+            )
+            return
+        if "#" in hdr_target or "\\" in hdr_target or _has_ctl(hdr_target) or any(c in (" ", "\t") for c in hdr_target):
+            await _send_http_json(client_w, 400, {"error": "bad_request", "message": "illegal target URL"})
+            return
+        parsed_hdr = urllib.parse.urlsplit(hdr_target)
+        hdr_origin = (parsed_hdr.path or "/") + (f"?{parsed_hdr.query}" if parsed_hdr.query else "")
+        try:
+            _validate_canonical_origin_target(hdr_origin)
+        except _HttpParseError as exc:
+            await _send_http_json(client_w, 400, {"error": "bad_request", "message": str(exc)})
+            return
+        full_url = hdr_target
+
+    parsed = urllib.parse.urlsplit(full_url)
+    peer_host = parsed.hostname
+    peer_port = parsed.port or 443
+    if not peer_host or not 0 < peer_port < 65536:
+        await _send_http_json(client_w, 400, {"error": "bad_request", "message": "invalid target host/port"})
+        return
+    origin_target = (parsed.path or "/") + (f"?{parsed.query}" if parsed.query else "")
+    peer_authority = aauth_front.derive_authority(full_url)
+
+    # Filter hop-by-hop and internal routing headers before signing.
+    base_headers: dict[str, str] = {}
+    for k, v in raw_headers:
+        kl = k.lower()
+        if kl in (
+            "connection",
+            "proxy-connection",
+            "transfer-encoding",
+            "content-length",
+            "host",
+            "x-aauth-target-url",
+        ):
+            continue
+        base_headers[k] = v
+    base_headers["Host"] = peer_authority
+
+    try:
+        signed_headers = await asyncio.to_thread(
+            identity.sign_outbound_request,
+            method=method,
+            url=full_url,
+            headers=base_headers,
+            body=body,
+        )
+    except aauth_egress.AAuthEgressError as exc:
+        await _send_http_json(client_w, 503, {"error": exc.code, "message": exc.message})
+        return
+
+    fwd_headers: list[tuple[str, str]] = [
+        (k, v)
+        for k, v in signed_headers.items()
+        if k.lower() not in ("connection", "transfer-encoding", "content-length")
+    ]
+    fwd_headers.append(("Content-Length", str(len(body))))
+    fwd_headers.append(("Connection", "close"))
+
+    try:
+        up_r, up_w = await asyncio.wait_for(
+            asyncio.open_connection(peer_host, peer_port, ssl=up_ctx, server_hostname=peer_host),
+            15,
+        )
+    except (OSError, ssl.SSLError, asyncio.TimeoutError) as exc:
+        print(f"tls_front: aauth-egress to {peer_host}:{peer_port} refused: {exc}", file=sys.stderr)
+        await _send_http_json(client_w, 502, {"error": "bad_gateway"})
+        return
+
+    req_head = (
+        f"{method} {origin_target} HTTP/1.1\r\n"
+        + "\r\n".join(f"{k}: {v}" for k, v in fwd_headers)
+        + "\r\n\r\n"
+    ).encode("latin-1")
+    try:
+        up_w.write(req_head + body)
+        await up_w.drain()
+    except (ConnectionError, OSError, ssl.SSLError):
+        with contextlib.suppress(OSError, RuntimeError, ssl.SSLError):
+            up_w.close()
+        await _send_http_json(client_w, 502, {"error": "bad_gateway"})
+        return
+
+    await _pipe(up_r, client_w)
+    with contextlib.suppress(OSError, RuntimeError, ssl.SSLError):
+        up_w.close()
+
+
+async def serve_aauth_egress(
+    listen: tuple[str, int],
+    identity: aauth_egress.AAuthEgressIdentity,
+    pid_file: str | None = None,
+) -> None:
+    m = material()
+    srv_ctx, up_ctx = server_context(m), upstream_context(m)
+    server = await asyncio.start_server(
+        lambda r, w: _handle_aauth_egress(r, w, up_ctx, identity),
+        *listen,
+        ssl=srv_ctx,
+    )
+    if pid_file:
+        Path(pid_file).write_text(f"{os.getpid()}\n")
+    print(
+        f"tls_front: aauth-egress on https://{listen[0]}:{listen[1]} as {identity.agent_id}",
+        flush=True,
+    )
+    stop = asyncio.Event()
+    loop = asyncio.get_running_loop()
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        loop.add_signal_handler(sig, stop.set)
+    async with server:
+        await stop.wait()
+
+
 async def serve_aauth_verify(
     listen: tuple[str, int],
     upstream: tuple[str, int],
@@ -604,6 +771,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--upstream", help="the Go listener's host:port (loopback); not with --egress")
     ap.add_argument("--egress", action="store_true",
                     help="relay a Go process's outbound CONNECTs at the profile; --listen must be loopback")
+    ap.add_argument("--aauth-egress", action="store_true",
+                    help="AAUTH-16: sign outbound engine A2A requests with aa-agent+jwt; --listen must be loopback")
+    ap.add_argument("--aauth-agent-id", help="engine instance AAuth identifier (aauth:<local>@<domain>)")
+    ap.add_argument("--aauth-agent-key-file", help="path to engine instance PKCS#8 Ed25519 private key (0600)")
+    ap.add_argument("--aauth-token-endpoint", help="Agent Provider https://.../aauth/token enrollment endpoint")
+    ap.add_argument("--aauth-agent-token-file", help="optional pre-enrolled aa-agent+jwt file")
+    ap.add_argument("--aauth-keep-bearer", action="store_true",
+                    help="keep legacy Authorization: Bearer header when signing outbound requests (default strips it)")
     ap.add_argument("--aauth-verify", action="store_true",
                     help="AAUTH-15: verify inbound AAuth HTTP signatures and serve AAuth metadata/policy at the front")
     ap.add_argument("--aauth-resource-issuer", help="https:// issuer URL published at /.well-known/aauth-resource.json")
@@ -616,13 +791,28 @@ def main(argv: list[str] | None = None) -> int:
                     help="path prefix requiring AAuth verification (repeatable; default /a2a)")
     ap.add_argument("--pid-file")
     args = ap.parse_args(argv)
-    if args.egress == bool(args.upstream):
-        ap.error("give --upstream for a front, or --egress for a relay, not both")
-    if args.aauth_verify and args.egress:
-        ap.error("--aauth-verify cannot be combined with --egress")
+    egress_mode = bool(args.egress or args.aauth_egress)
+    if args.egress and args.aauth_egress:
+        ap.error("choose either --egress or --aauth-egress, not both")
+    if egress_mode == bool(args.upstream):
+        ap.error("give --upstream for a front, or --egress/--aauth-egress for a relay, not both")
+    if args.aauth_verify and egress_mode:
+        ap.error("--aauth-verify cannot be combined with --egress/--aauth-egress")
     try:
         if args.egress:
             asyncio.run(serve_egress(loopback(args.listen), args.pid_file))
+        elif args.aauth_egress:
+            listen_addr = loopback(args.listen)
+            m = material()
+            identity = aauth_egress.AAuthEgressIdentity.from_env(
+                agent_id=args.aauth_agent_id,
+                key_file=args.aauth_agent_key_file,
+                token_endpoint=args.aauth_token_endpoint,
+                agent_token_file=args.aauth_agent_token_file,
+                ssl_context=upstream_context(m),
+                strip_bearer=not args.aauth_keep_bearer,
+            )
+            asyncio.run(serve_aauth_egress(listen_addr, identity, args.pid_file))
         elif args.aauth_verify:
             m = material()
             verifier = aauth_front.AAuthFrontVerifier.from_env(
@@ -637,7 +827,7 @@ def main(argv: list[str] | None = None) -> int:
             asyncio.run(serve_aauth_verify(address(args.listen), loopback(args.upstream), verifier, protected, args.pid_file))
         else:
             asyncio.run(serve(address(args.listen), loopback(args.upstream), args.pid_file))
-    except (FrontError, ValueError) as exc:
+    except (FrontError, ValueError, aauth_egress.AAuthEgressError) as exc:
         print(f"tls_front: {exc}", file=sys.stderr)
         return 1
     return 0
