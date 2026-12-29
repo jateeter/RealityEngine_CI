@@ -29,6 +29,12 @@ def mk_report(count=4, accepted=4, connected=True, mapped=3, pushed=2, obs=2):
         "finalStatus": {"stats": {"messagesMapped": mapped, "pushesTriggered": pushed}},
     }
 
+# 0. The shape every PE reports today: counters under finalStatus.bridge (#1199).
+bridge_shape = mk_report()
+bridge_shape["finalStatus"] = {"bridge": {"messagesMapped": 9, "pushesTriggered": 1}, "connected": True}
+assert mod._extract_counters(bridge_shape) == (9, 1), mod._extract_counters(bridge_shape)
+print("  ok   counters are read from finalStatus.bridge")
+
 # 1. Live on-change traffic varies in delivery counts across engines (#317 table):
 #    cpp-1 (2/2), lsp-1 (7/7), scala-1 (3/2) -> PASS with matching mappings, regions, muted state.
 reports = {

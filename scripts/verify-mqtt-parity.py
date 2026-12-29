@@ -64,7 +64,11 @@ def _extract_counters(report: dict[str, Any]) -> tuple[int | None, int | None]:
             blob = blob.get("status")
         if not isinstance(blob, dict):
             continue
-        stats = blob.get("stats") if isinstance(blob.get("stats"), dict) else blob
+        # Every PE reports its counters under `bridge` (the v003 runs, all five
+        # voters); `stats` and the top level are older shapes. Reading only
+        # those left messagesMapped null on every run, which hid a voter that
+        # mapped nothing (#1199).
+        stats = next((blob[k] for k in ("bridge", "stats") if isinstance(blob.get(k), dict)), blob)
         mapped = _int_or_none(stats.get("messagesMapped"))
         pushed = _int_or_none(stats.get("pushesTriggered"))
         if mapped is not None or pushed is not None:
