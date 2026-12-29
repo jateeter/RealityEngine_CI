@@ -1,0 +1,507 @@
+{
+  "id": "V-G7-egress-sequence",
+  "kind": "egress-sequence",
+  "covers": [
+    "V-G7"
+  ],
+  "description": "The egress pre-send sequence (A2A_FRAMEWORK_SPEC.md § 7.3; RealityEngine_CI#1229): sessionStart, agentTrigger, userMessage, turnStart and toolCallRequest decided in that order on every voter; deny, ask and defer stop the dispatch at that hook and no later hook is decided; modify continues with the redacted payload. Each hook's requestId is <messageId>:<hook>.",
+  "clock": {
+    "instance": "inst-cpp-1-0001",
+    "lamport": 400,
+    "step": 1
+  },
+  "messageId": "re:inst-cpp-1-0001:dispatch-0001:1",
+  "policy": {
+    "policyVersion": "re-a2a-policy-v0.1",
+    "default": {
+      "disposition": "allow",
+      "reason": "default-allow"
+    },
+    "rules": [
+      {
+        "id": "deny-sessionStart",
+        "hook": "steps/sessionStart",
+        "when": {
+          "field": "extension.dispatch.skill",
+          "op": "eq",
+          "value": "deny@sessionStart"
+        },
+        "then": {
+          "disposition": "deny",
+          "reason": "deny-at-sessionStart"
+        }
+      },
+      {
+        "id": "deny-agentTrigger",
+        "hook": "steps/agentTrigger",
+        "when": {
+          "field": "extension.dispatch.skill",
+          "op": "eq",
+          "value": "deny@agentTrigger"
+        },
+        "then": {
+          "disposition": "deny",
+          "reason": "deny-at-agentTrigger"
+        }
+      },
+      {
+        "id": "deny-userMessage",
+        "hook": "steps/userMessage",
+        "when": {
+          "field": "extension.dispatch.skill",
+          "op": "eq",
+          "value": "deny@userMessage"
+        },
+        "then": {
+          "disposition": "deny",
+          "reason": "deny-at-userMessage"
+        }
+      },
+      {
+        "id": "deny-turnStart",
+        "hook": "steps/turnStart",
+        "when": {
+          "field": "extension.dispatch.skill",
+          "op": "eq",
+          "value": "deny@turnStart"
+        },
+        "then": {
+          "disposition": "deny",
+          "reason": "deny-at-turnStart"
+        }
+      },
+      {
+        "id": "deny-toolCallRequest",
+        "hook": "steps/toolCallRequest",
+        "when": {
+          "field": "extension.dispatch.skill",
+          "op": "eq",
+          "value": "deny@toolCallRequest"
+        },
+        "then": {
+          "disposition": "deny",
+          "reason": "deny-at-toolCallRequest"
+        }
+      },
+      {
+        "id": "ask-agentTrigger",
+        "hook": "steps/agentTrigger",
+        "when": {
+          "field": "extension.dispatch.skill",
+          "op": "eq",
+          "value": "ask@agentTrigger"
+        },
+        "then": {
+          "disposition": "ask",
+          "reason": "ask-at-agentTrigger"
+        }
+      },
+      {
+        "id": "defer-turnStart",
+        "hook": "steps/turnStart",
+        "when": {
+          "field": "extension.dispatch.skill",
+          "op": "eq",
+          "value": "defer@turnStart"
+        },
+        "then": {
+          "disposition": "defer",
+          "reason": "defer-at-turnStart",
+          "deferMs": 5000
+        }
+      },
+      {
+        "id": "modify-userMessage",
+        "hook": "steps/userMessage",
+        "when": {
+          "field": "extension.dispatch.skill",
+          "op": "eq",
+          "value": "modify@userMessage"
+        },
+        "then": {
+          "disposition": "modify",
+          "reason": "modify-at-userMessage",
+          "redact": [
+            "prompt.text"
+          ]
+        }
+      },
+      {
+        "id": "deny-redacted-prompt",
+        "hook": "steps/toolCallRequest",
+        "when": {
+          "field": "prompt.text",
+          "op": "eq",
+          "value": "[REDACTED]"
+        },
+        "then": {
+          "disposition": "deny",
+          "reason": "saw-redacted-prompt"
+        }
+      }
+    ]
+  },
+  "expect": {
+    "policyDigest": "f9e51d27c0d3859f2049a94da3c1d4bdbbb7f0ea4aee2f96ba42e00f73146bb6"
+  },
+  "cases": [
+    {
+      "name": "every hook allows: all five decided in order, then sent",
+      "payload": {
+        "request": {
+          "sessionId": "dispatch-0001",
+          "nonce": "",
+          "timestampMs": 1798483200000
+        },
+        "target": {
+          "agentId": "agent-1",
+          "url": "https://agent.localhost/a2a"
+        },
+        "prompt": {
+          "text": "Execute RealityEngine step"
+        },
+        "extension": {
+          "profile": [
+            "dispatch"
+          ],
+          "dispatch": {
+            "instanceUuid": "inst-cpp-1-0001",
+            "dispatchId": "dispatch-0001",
+            "skill": "respond",
+            "preparer": "inst-cpp-1-0001"
+          }
+        }
+      },
+      "expectHooks": [
+        "steps/sessionStart",
+        "steps/agentTrigger",
+        "steps/userMessage",
+        "steps/turnStart",
+        "steps/toolCallRequest"
+      ],
+      "expectOutcome": {
+        "status": "sent"
+      }
+    },
+    {
+      "name": "deny at steps/sessionStart stops there; no later hook is decided",
+      "payload": {
+        "request": {
+          "sessionId": "dispatch-0001",
+          "nonce": "",
+          "timestampMs": 1798483200000
+        },
+        "target": {
+          "agentId": "agent-1",
+          "url": "https://agent.localhost/a2a"
+        },
+        "prompt": {
+          "text": "Execute RealityEngine step"
+        },
+        "extension": {
+          "profile": [
+            "dispatch"
+          ],
+          "dispatch": {
+            "instanceUuid": "inst-cpp-1-0001",
+            "dispatchId": "dispatch-0001",
+            "skill": "deny@sessionStart",
+            "preparer": "inst-cpp-1-0001"
+          }
+        }
+      },
+      "expectHooks": [
+        "steps/sessionStart"
+      ],
+      "expectOutcome": {
+        "status": "failed",
+        "hook": "steps/sessionStart",
+        "disposition": "deny",
+        "reason": "deny-at-sessionStart",
+        "error": "acs:deny:steps/sessionStart:deny-at-sessionStart"
+      }
+    },
+    {
+      "name": "deny at steps/agentTrigger stops there; no later hook is decided",
+      "payload": {
+        "request": {
+          "sessionId": "dispatch-0001",
+          "nonce": "",
+          "timestampMs": 1798483200000
+        },
+        "target": {
+          "agentId": "agent-1",
+          "url": "https://agent.localhost/a2a"
+        },
+        "prompt": {
+          "text": "Execute RealityEngine step"
+        },
+        "extension": {
+          "profile": [
+            "dispatch"
+          ],
+          "dispatch": {
+            "instanceUuid": "inst-cpp-1-0001",
+            "dispatchId": "dispatch-0001",
+            "skill": "deny@agentTrigger",
+            "preparer": "inst-cpp-1-0001"
+          }
+        }
+      },
+      "expectHooks": [
+        "steps/sessionStart",
+        "steps/agentTrigger"
+      ],
+      "expectOutcome": {
+        "status": "failed",
+        "hook": "steps/agentTrigger",
+        "disposition": "deny",
+        "reason": "deny-at-agentTrigger",
+        "error": "acs:deny:steps/agentTrigger:deny-at-agentTrigger"
+      }
+    },
+    {
+      "name": "deny at steps/userMessage stops there; no later hook is decided",
+      "payload": {
+        "request": {
+          "sessionId": "dispatch-0001",
+          "nonce": "",
+          "timestampMs": 1798483200000
+        },
+        "target": {
+          "agentId": "agent-1",
+          "url": "https://agent.localhost/a2a"
+        },
+        "prompt": {
+          "text": "Execute RealityEngine step"
+        },
+        "extension": {
+          "profile": [
+            "dispatch"
+          ],
+          "dispatch": {
+            "instanceUuid": "inst-cpp-1-0001",
+            "dispatchId": "dispatch-0001",
+            "skill": "deny@userMessage",
+            "preparer": "inst-cpp-1-0001"
+          }
+        }
+      },
+      "expectHooks": [
+        "steps/sessionStart",
+        "steps/agentTrigger",
+        "steps/userMessage"
+      ],
+      "expectOutcome": {
+        "status": "failed",
+        "hook": "steps/userMessage",
+        "disposition": "deny",
+        "reason": "deny-at-userMessage",
+        "error": "acs:deny:steps/userMessage:deny-at-userMessage"
+      }
+    },
+    {
+      "name": "deny at steps/turnStart stops there; no later hook is decided",
+      "payload": {
+        "request": {
+          "sessionId": "dispatch-0001",
+          "nonce": "",
+          "timestampMs": 1798483200000
+        },
+        "target": {
+          "agentId": "agent-1",
+          "url": "https://agent.localhost/a2a"
+        },
+        "prompt": {
+          "text": "Execute RealityEngine step"
+        },
+        "extension": {
+          "profile": [
+            "dispatch"
+          ],
+          "dispatch": {
+            "instanceUuid": "inst-cpp-1-0001",
+            "dispatchId": "dispatch-0001",
+            "skill": "deny@turnStart",
+            "preparer": "inst-cpp-1-0001"
+          }
+        }
+      },
+      "expectHooks": [
+        "steps/sessionStart",
+        "steps/agentTrigger",
+        "steps/userMessage",
+        "steps/turnStart"
+      ],
+      "expectOutcome": {
+        "status": "failed",
+        "hook": "steps/turnStart",
+        "disposition": "deny",
+        "reason": "deny-at-turnStart",
+        "error": "acs:deny:steps/turnStart:deny-at-turnStart"
+      }
+    },
+    {
+      "name": "deny at steps/toolCallRequest stops there; no later hook is decided",
+      "payload": {
+        "request": {
+          "sessionId": "dispatch-0001",
+          "nonce": "",
+          "timestampMs": 1798483200000
+        },
+        "target": {
+          "agentId": "agent-1",
+          "url": "https://agent.localhost/a2a"
+        },
+        "prompt": {
+          "text": "Execute RealityEngine step"
+        },
+        "extension": {
+          "profile": [
+            "dispatch"
+          ],
+          "dispatch": {
+            "instanceUuid": "inst-cpp-1-0001",
+            "dispatchId": "dispatch-0001",
+            "skill": "deny@toolCallRequest",
+            "preparer": "inst-cpp-1-0001"
+          }
+        }
+      },
+      "expectHooks": [
+        "steps/sessionStart",
+        "steps/agentTrigger",
+        "steps/userMessage",
+        "steps/turnStart",
+        "steps/toolCallRequest"
+      ],
+      "expectOutcome": {
+        "status": "failed",
+        "hook": "steps/toolCallRequest",
+        "disposition": "deny",
+        "reason": "deny-at-toolCallRequest",
+        "error": "acs:deny:steps/toolCallRequest:deny-at-toolCallRequest"
+      }
+    },
+    {
+      "name": "ask at steps/agentTrigger parks the dispatch before userMessage",
+      "payload": {
+        "request": {
+          "sessionId": "dispatch-0001",
+          "nonce": "",
+          "timestampMs": 1798483200000
+        },
+        "target": {
+          "agentId": "agent-1",
+          "url": "https://agent.localhost/a2a"
+        },
+        "prompt": {
+          "text": "Execute RealityEngine step"
+        },
+        "extension": {
+          "profile": [
+            "dispatch"
+          ],
+          "dispatch": {
+            "instanceUuid": "inst-cpp-1-0001",
+            "dispatchId": "dispatch-0001",
+            "skill": "ask@agentTrigger",
+            "preparer": "inst-cpp-1-0001"
+          }
+        }
+      },
+      "expectHooks": [
+        "steps/sessionStart",
+        "steps/agentTrigger"
+      ],
+      "expectOutcome": {
+        "status": "parked",
+        "hook": "steps/agentTrigger",
+        "disposition": "ask",
+        "reason": "ask-at-agentTrigger"
+      }
+    },
+    {
+      "name": "defer at steps/turnStart parks the dispatch before toolCallRequest",
+      "payload": {
+        "request": {
+          "sessionId": "dispatch-0001",
+          "nonce": "",
+          "timestampMs": 1798483200000
+        },
+        "target": {
+          "agentId": "agent-1",
+          "url": "https://agent.localhost/a2a"
+        },
+        "prompt": {
+          "text": "Execute RealityEngine step"
+        },
+        "extension": {
+          "profile": [
+            "dispatch"
+          ],
+          "dispatch": {
+            "instanceUuid": "inst-cpp-1-0001",
+            "dispatchId": "dispatch-0001",
+            "skill": "defer@turnStart",
+            "preparer": "inst-cpp-1-0001"
+          }
+        }
+      },
+      "expectHooks": [
+        "steps/sessionStart",
+        "steps/agentTrigger",
+        "steps/userMessage",
+        "steps/turnStart"
+      ],
+      "expectOutcome": {
+        "status": "parked",
+        "hook": "steps/turnStart",
+        "disposition": "defer",
+        "reason": "defer-at-turnStart"
+      }
+    },
+    {
+      "name": "modify at steps/userMessage continues; toolCallRequest sees the redacted prompt",
+      "payload": {
+        "request": {
+          "sessionId": "dispatch-0001",
+          "nonce": "",
+          "timestampMs": 1798483200000
+        },
+        "target": {
+          "agentId": "agent-1",
+          "url": "https://agent.localhost/a2a"
+        },
+        "prompt": {
+          "text": "Execute RealityEngine step"
+        },
+        "extension": {
+          "profile": [
+            "dispatch"
+          ],
+          "dispatch": {
+            "instanceUuid": "inst-cpp-1-0001",
+            "dispatchId": "dispatch-0001",
+            "skill": "modify@userMessage",
+            "preparer": "inst-cpp-1-0001"
+          }
+        }
+      },
+      "expectHooks": [
+        "steps/sessionStart",
+        "steps/agentTrigger",
+        "steps/userMessage",
+        "steps/turnStart",
+        "steps/toolCallRequest"
+      ],
+      "expectOutcome": {
+        "status": "failed",
+        "hook": "steps/toolCallRequest",
+        "disposition": "deny",
+        "reason": "saw-redacted-prompt",
+        "error": "acs:deny:steps/toolCallRequest:saw-redacted-prompt"
+      }
+    }
+  ]
+}

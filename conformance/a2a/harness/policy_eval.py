@@ -387,3 +387,52 @@ def evaluate_policy(
         raw_defer = int(decision_src.get("deferMs") or defer_max_ms)
         record["deferMs"] = min(raw_defer, defer_max_ms)
     return record, effective_payload
+
+
+# The egress pre-send hooks, in the normative order of § 7.3 (RealityEngine_CI#1229).
+EGRESS_PRE_SEND_HOOKS = (
+    "steps/sessionStart",
+    "steps/agentTrigger",
+    "steps/userMessage",
+    "steps/turnStart",
+    "steps/toolCallRequest",
+)
+
+# What the dispatch becomes when a pre-send hook stops it (§ 4.3, § 7.3).
+_STOP_STATUS = {"deny": "failed", "ask": "parked", "defer": "parked"}
+
+
+def evaluate_egress_sequence(
+    policy: dict[str, Any] | None,
+    payload: dict[str, Any],
+    *,
+    message_id: str,
+    clock: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """§ 7.3: decide the five pre-send hooks in order against one dispatch payload.
+
+    Each hook's requestId is `<messageId>:<hook>`. `allow` goes on to the next
+    hook; `modify` redacts and goes on, and later hooks see the redacted
+    payload; `deny`, `ask` and `defer` stop the dispatch at that hook, and no
+    later hook is decided. Returns the decision records in order, the outcome
+    (`sent`, or the stop's status, hook and reason), and the payload as sent.
+    """
+    current = copy.deepcopy(payload)
+    records: list[dict[str, Any]] = []
+    for hook in EGRESS_PRE_SEND_HOOKS:
+        hook_payload = copy.deepcopy(current)
+        req = dict(hook_payload.get("request") or {})
+        req["requestId"] = f"{message_id}:{hook}"
+        hook_payload["request"] = req
+        rec, eff = evaluate_policy(policy, hook, hook_payload, clock=clock)
+        records.append(rec)
+        disposition = rec["disposition"]
+        if disposition in _STOP_STATUS:
+            outcome: dict[str, Any] = {"status": _STOP_STATUS[disposition], "hook": hook,
+                                       "disposition": disposition, "reason": rec["reason"]}
+            if disposition == "deny":
+                outcome["error"] = f"acs:deny:{hook}:{rec['reason']}"
+            return {"records": records, "outcome": outcome, "payload": current}
+        if disposition == "modify":
+            current = eff
+    return {"records": records, "outcome": {"status": "sent"}, "payload": current}

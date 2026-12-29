@@ -102,7 +102,7 @@ observes; it does not send the A2A message.
 2. The runner claims the record, idempotently by `dispatchId` `[V-D1]`.
 3. Governance: `sessionStart`, `agentTrigger`, `userMessage`, `turnStart` and
    `toolCallRequest` are decided in that order, before anything is sent
-   (§ 7). A `deny` ends the dispatch (§ 4.3).
+   (§ 7.3). A `deny` ends the dispatch (§ 4.3); an `ask` or `defer` parks it.
 4. The runner resolves the bound agent (§ 4.2) and builds the A2A message:
    - the envelope's prompt as a text part;
    - the RealityEngine extension (§ 6), and the frame profile when the
@@ -553,6 +553,47 @@ RealityEngine_CI#1226, 2026-12-29). Its rules are in hook order, and its
 - **Removed in `release-v0.0.5`** (RealityEngine_CI#1227): there will be no built-in
   default, and an unconfigured PE refuses the A2A hooks (fail closed).
 
+### 7.3 The egress pre-send sequence (`[V-G7]`)
+
+Every voter decides a dispatch's five pre-send hooks the same way
+(RealityEngine_CI#1229). Before this section, C++ and LSP decided only
+`steps/toolCallRequest`, and Scala, Rust and Go only `steps/agentTrigger`. So a
+deployment rule on a hook one group never decides changed the outcome on the
+other.
+
+1. **Order.** `steps/sessionStart`, `steps/agentTrigger`,
+   `steps/userMessage`, `steps/turnStart`, `steps/toolCallRequest`, each
+   decided by § 7.1 against the dispatch's payload.
+   - **The payload** is `request`, `target` (`agentId`, `url`), `prompt`
+     (`text`, the envelope's prompt) and `extension` (§ 6, as it will be sent).
+   - **`request.requestId`** is `<messageId>:<hook>` for each hook, for
+     example `re:<uuid>:<dispatchId>:1:steps/turnStart`, so replay protection
+     (`[V-G5]`) sees five distinct requests.
+2. **Each decision is recorded.** It's appended to the dispatch's audit chain
+   (§ 8) and counted in `a2a/status` `decisions*`, whatever it says. A hook
+   that isn't reached isn't recorded.
+3. **What each disposition does:**
+   - `allow`: the next hook is decided.
+   - `modify` (`userMessage`, `toolCallRequest`): the redaction applies (§ 7)
+     and the next hook is decided against the redacted payload. What is sent
+     is the redacted payload.
+   - `deny`: the dispatch stops. The ledger status is `failed`, with
+     `error: "acs:deny:<hook>:<reason>"` (§ 4.3).
+   - `ask`: the dispatch stops, `parked`, with an ask naming the hook
+     (`/api/integrations/a2a/asks`).
+   - `defer`: the dispatch stops, `parked`, with the record's `deferMs`. On
+     expiry it supersedes to `deny` (§ 7).
+
+   After a stop, no later hook is decided.
+4. **After the send:** `steps/toolCallResult` on the reply, then
+   `agentResponse`, `memoryStore` (the commit gate, § 5.3), `turnEnd` and
+   `sessionEnd`, as § 7 lists them.
+
+`V-G7` pins the sequence. A policy that denies at each pre-send hook in turn
+must stop the dispatch at that hook with exactly the earlier hooks recorded.
+It also covers an `ask`, a `defer` and a `modify` whose redaction a later hook
+reads. It's compared 5-of-5.
+
 ## 8. Audit, ContextEntry chain and signing (K8)
 
 - **One ContextEntry chain per session** (a dispatch, or an accepted
@@ -677,6 +718,7 @@ Every rule in this specification maps to an executable fixture under
 | `V-D4`, `V-X1`, `V-X3`, `V-X7` | `golden/V-X1-X7-frame-continuation.json` | Frame extension copying, Lamport clock only, `context` member & closed-context non-reuse |
 | `V-C1`, `V-C2`, `V-C3` | `golden/V-C1-C3-jcs-canonical.json` | RFC 8785 JCS sorting & numbers, pass-through UTF-8 strings, masked cross-engine equality |
 | `V-G2`, `V-I4` | `golden/V-G2-policy-evaluation.json` | Deterministic K7 rule table evaluation, `allow`/`deny`/`ask`/`defer`, commit-gate allow |
+| `V-G7` | `golden/V-G7-egress-sequence.json` | The § 7.3 pre-send sequence: hooks decided in order, each stop (`deny`/`ask`/`defer`) ends it at that hook, `modify` carries forward, `requestId` per hook |
 | `V-G6` | `golden/V-G6-default-policy.json` | The § 7.2 built-in default: its digest, `ask` at the three approval hooks, `default-allow` elsewhere |
 | `V-A1`, `V-A3`, `V-A4` | `golden/V-A1-A4-audit-chain-and-verdict-sign.json` | ContextEntry hash chain (`prevHash`/`requestHash`/`chainHash`), masked parity, instance verdict HMAC signature |
 | `V-X5` | `negative/V-X5-stale-generation.json` | Stale continuation generation triggers escape path |
