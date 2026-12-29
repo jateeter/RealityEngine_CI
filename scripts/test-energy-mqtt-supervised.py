@@ -63,7 +63,9 @@ class HostBroker(wire.Broker):
 
     def base_container(self,name,identity=None):
         args=super().base_container(name,identity)
-        if name==self.broker:args+=['--publish','127.0.0.1::8883']
+        if name==self.broker:
+            self.port=free_port()
+            args+=['--publish',f'127.0.0.1:{self.port}:8883']
         return args
 
     def setup(self):
@@ -71,7 +73,7 @@ class HostBroker(wire.Broker):
         info=json.loads(wire.base.run(['docker','inspect',self.broker]).stdout)[0]
         ports=info['NetworkSettings']['Ports']['8883/tcp']
         if len(ports)!=1 or ports[0]['HostIp']!='127.0.0.1':raise ValueError('Only an owned loopback broker port is allowed')
-        self.port=int(ports[0]['HostPort'])
+        if self.port!=int(ports[0]['HostPort']):raise ValueError('Selected loopback port differs')
 
 
 class Lane(native.Lane):
@@ -211,7 +213,9 @@ class Lane(native.Lane):
         self.broker.command('stop-broker-'+runtime,['docker','stop','--time','1',self.broker.broker]);status=self.wait_status(state,'HOLD')
         self.record('BROKER_TRANSPORT_LOSS_HOLD',not status['workerAlive'])
         self.broker.command('restart-broker-'+runtime,['docker','start',self.broker.broker]);time.sleep(.5)
-        status=self.command_control(state,'status')['status'];self.record('NO_AUTOMATIC_RECONNECT_OR_REGRANT',status['phase']=='HOLD' and not status['workerAlive'])
+        status=self.command_control(state,'status')['status']
+        ports=json.loads(wire.base.run(['docker','inspect',self.broker.broker]).stdout)[0]['NetworkSettings']['Ports']['8883/tcp']
+        self.record('NO_AUTOMATIC_RECONNECT_OR_REGRANT',status['phase']=='HOLD' and not status['workerAlive'] and int(ports[0]['HostPort'])==self.broker.port)
         drain();self.command_control(state,'resume',quiesced=True);receipt(4);push('BROKER_EXPLICIT_RECOVERY_RE',.5)
         policy=Path(cfg['policy']);original=policy.read_bytes();policy.write_bytes(original+b' ');status=self.wait_status(state,'HOLD')
         self.record('POLICY_DRIFT_HOLD',not status['workerAlive'] or not status['ready'])
