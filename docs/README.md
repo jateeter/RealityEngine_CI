@@ -23,6 +23,8 @@ reports and obsolete fixed-vector notes have been removed.
 | [V0_0_3_GAP_REVIEW.md](V0_0_3_GAP_REVIEW.md) | Working review of `release-v0.0.3`: what each scope item still needs, scope drift needing owner decisions, and a phased plan. Not the scope of record. |
 | [OWASP_ACS_ROADMAP.md](OWASP_ACS_ROADMAP.md) | Authoritative plan for OWASP Agentic Control System (ACS) governance and the A2A framework (K1–K14). |
 | [owasp_acs.md](owasp_acs.md) | Concise summary of OWASP ACS v0.1.5 hooks, policies, and RealityEngine mapping. |
+| [AAUTH_ROADMAP.md](AAUTH_ROADMAP.md) | Plan of record for closing AAuth Protocol 1.0 gaps across `release-v0.0.4` and `release-v0.0.5` (`#1115`). |
+| [AAUTH_PROFILE.md](AAUTH_PROFILE.md) | Draft for owner approval (authoritative at `2027-01-08` design freeze): `release-v0.0.4` AAuth draft-00 + Signature Keys 1.0 profile and locked D1–D5 decisions (`#1116`). |
 | [LLM_CHAOS_DYNAMICS.md](LLM_CHAOS_DYNAMICS.md) | Non-authoritative research notes linking LLM activation chaos dynamics, Minsky's K-lines, and Winstonian near-miss governance. |
 | [DOCUMENTATION_SWEEP_PLAN.md](DOCUMENTATION_SWEEP_PLAN.md) | Cross-repository documentation sweep plan (`#1081`, `#611`) with tracked [baseline](audit/DOC_SWEEP_BASELINE.md), [asset index](audit/DOC_ASSET_INDEX.json), [findings register](audit/DOC_SWEEP_FINDINGS.md), and [claim evidence matrix](audit/DOC_CLAIM_EVIDENCE_MATRIX.md). |
 | [../RELEASE.md](../RELEASE.md) | What a release is, how it is cut, certified, verified and rolled back. |
