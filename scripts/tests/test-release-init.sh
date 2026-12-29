@@ -558,6 +558,10 @@ print(lc["environment"].get("AAUTH_POLICY_TOKEN"), mgr["environment"].get("LIFEC
       "./state/lifecycle-aauth-policy-token:/run/assets/aauth-policy-token:ro" in mgr["volumes"],
       "ADMIN_TOKEN" not in " ".join(map(str, mgr["environment"].values())))' "$ACSI/compose.assets.yml")" \
   '${ASSETS_AAUTH_POLICY_TOKEN} /run/assets/aauth-policy-token True True' "the lifecycle takes the aauth-policy token and Manager holds it, never the admin token"
+assert_eq "$(python3 -c 'import sys, yaml
+lc = yaml.safe_load(open(sys.argv[1]))["services"]["lifecycle"]
+print(lc["environment"].get("AAUTH_ALLOW_LEGACY_BEARER_CAPABILITY"))' "$ACSI/compose.assets.yml")" \
+  '${AAUTH_ALLOW_LEGACY_BEARER_CAPABILITY:-true}' "Phase C Bearer opt-in is explicit on lifecycle until CI#1212 removes it"
 # The PEs' frame starters (#972, #1198): the lifecycle's keys, each PE's own
 # directory (its address, the shared key and its own key only), the harness's
 # copy and the instance accounts the CLI provisions.
