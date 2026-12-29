@@ -59,8 +59,18 @@ node conformance/aauth/harness/gen_profile_vectors.mjs              # regenerate
 
 ### Draft 00 versus the profile: findings for the 2027-01-08 design freeze
 
-These come from the community vectors, and the gate doesn't settle them. Each is an owner decision on
+These come from the community vectors, and the gate doesn't settle them. Each was an owner decision on
 `AAUTH_PROFILE.md` before AAUTH-21's interop run.
+
+**Settled (owner, 2026-12-29):**
+1. The window is ±60 s by default and set at runtime from the Manager panel (profile §2.1, §5.5).
+2. Suite signers always send `nonce` and `alg`. Whether a verifier requires them of others is a
+   runtime setting, off by default (§2.1, §5.5).
+3. Agent tokens are Ed25519 only, and the report says so (§3.1).
+4. Metadata uses the draft's names, with ours kept as extra members, and parity is checked 5-of-5
+   (§4.1, §5.2, §5.4).
+
+The findings as first recorded:
 
 1. **Signature window.** The vectors grade `created` 59 s old as valid, 61 s as invalid, and 61 s ahead as
    `clock_skew`. A resource can widen the window with `signature_window` in its metadata. Profile §2.1

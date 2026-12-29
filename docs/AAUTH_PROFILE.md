@@ -64,14 +64,22 @@ Phases A–D MUST conform to these five rulings:
      `localAssetStorageStack`, `localAIStack`, `localLangChainStack`, and `RealityEngine_CI`, enforced
      by a CI grep gate and `check-transport-inventory.py --require-compliant`.
 
-### 2.1 Profile Choices (Owner to Confirm at Design Freeze)
+### 2.1 Profile Choices
 
-The four operational parameters below are not fixed by D1–D5 or AAuth draft 00; they are proposed
-profile defaults for owner confirmation before `2027-01-08`:
+The owner settled the signature window and the `nonce`/`alg` requirement on 2026-12-29
+(the CI#1225 draft-00 findings). Both are runtime settings (§5.5), not constants. The two
+remaining parameters are still proposed defaults for confirmation before `2027-01-08`.
 
-- **Clock skew (`created`):** `±30 s` on RFC 9421 `Signature-Input` `created` timestamps (aligned with
-  the ACS Guardian replay window).
-- **Nonce deduplication window:** retain seen `(agent, nonce)` entries for at least `2 × skew` (`60 s`).
+- **Signature window (`created`):** `±60 s` by default, the draft's value, on RFC 9421
+  `Signature-Input` `created` timestamps. It is set at runtime from the Manager configuration panel
+  (§5.5), and each resource publishes its current value as `signature_window` (§5.2). It is separate
+  from the ACS Guardian replay window, which is unchanged.
+- **Nonce deduplication window:** a seen `(agent, nonce)` entry is retained for at least
+  `2 × signature window` (`120 s` by default). It moves with the window.
+- **`nonce` and `alg` in `Signature-Input`:** the suite's own signers always send both (§5.1).
+  Whether a verifier requires them of other signers is a runtime setting (§5.5). By default it does
+  not, because draft 00's valid requests carry only `created`. A `nonce` that is present is always
+  deduplicated, and an `alg` that is present must be `"ed25519"`.
 - **JWKS rotation overlap:** retain a retiring AP public JWK in `/.well-known/aauth-jwks.json` for at
   least the maximum token TTL (`24 h`).
 - **Suite JWK `use` member:** emit `"use": "sig"` on every public JWK published by suite services.
@@ -87,6 +95,9 @@ Applies identically to `localAssetStorageStack/lifecycle/src/jose.js` + `identit
 ### 3.1 Allowed Algorithms
 - **JWS / JWT `alg`:** MUST be `"Ed25519"` (fully-specified per RFC 9864). Polymorphic `"EdDSA"` MUST
   be rejected on all AAuth tokens and migrated off in `capabilityIssuer` / `capability.py`.
+  - This is a deliberate narrowing of draft 00, which also allows `ES256` agent tokens (owner,
+    2026-12-29). An external peer that signs with `ES256` is refused.
+  - The `AAUTH-21` conformance report states that refusal as a profile limit, not a defect.
 - **RFC 9421 `Signature-Input` `alg`:** MUST be `"ed25519"`.
 - **Digest algorithm (`Content-Digest` and `mission_s256`):** SHA-256 (`sha-256` per RFC 9530).
 
@@ -125,16 +136,23 @@ Pod traffic and MUST NOT be accepted by any AAuth verifier.
 Hosted by the lifecycle service (`D1`) and mirrored statically (metadata + test JWKS only) on the `D2`
 public interop domain:
 
-- **`GET /.well-known/aauth-agent.json`** (JSON, `application/json`; non-normative illustration — exact
-  member names follow AAuth draft 00 and the vendored `AAUTH-03` vectors):
+- **`GET /.well-known/aauth-agent.json`** (JSON, `application/json`):
   ```json
   {
     "issuer": "https://<provider-host>",
     "jwks_uri": "https://<provider-host>/.well-known/aauth-jwks.json",
+    "name": "Reality Engine Agent Provider",
     "token_endpoint": "https://<provider-host>/aauth/token",
     "signing_algorithms_supported": ["Ed25519"]
   }
   ```
+  - **Member names** (owner, 2026-12-29): the draft's members carry the draft's names: `issuer`,
+    `jwks_uri`, and the optional display members (`name`, `description`, `logo_uri`, ...). The
+    vendored `aauth-go` metadata vectors (`conformance/aauth/vendor/aauth-go-v0.3.0/metadata.json`)
+    are the reference for those names.
+  - **Extras:** our own members, `token_endpoint` and `signing_algorithms_supported`, stay as extra
+    members. A draft-00 consumer ignores them, and no suite consumer may need them in place of a
+    draft member.
   - On the `D2` static public interop domain, `token_endpoint` is omitted.
 - **`GET /.well-known/aauth-jwks.json`** (JSON): `{ "keys": [ <public JWKs per §3.2> ] }`.
 - **Key rotation:** Rotation publishes the new public JWK alongside the retiring key for at least the
@@ -204,7 +222,7 @@ conformance vectors.
 3. **`Signature-Input`** (RFC 9421):
    - Covered components MUST include `"@method"`, `"@authority"`, `"@path"`, `"signature-key"`, plus
      `"@query"` whenever a query string is present and `"content-digest"` whenever a body is present.
-   - Required parameters: `created=<unix-int>`, `nonce="<fresh-unique-string>"`, `alg="ed25519"`.
+   - Parameters every suite signer sends: `created=<unix-int>`, `nonce="<fresh-unique-string>"`, `alg="ed25519"`. Whether a verifier requires `nonce` and `alg` of other signers is the runtime policy (§5.5).
    - Non-normative illustration:
      ```http
      Signature-Input: sig=("@method" "@authority" "@path" "signature-key" "content-digest");created=1798483200;nonce="9f1c...";alg="ed25519"
@@ -225,8 +243,9 @@ Verification algorithm (strictly fail-closed):
 1. Parse `Signature-Input`, `Signature`, and `Signature-Key` using RFC 8941 Structured Fields.
 2. Confirm `Signature-Key` carries `scheme=jwt` with a syntactically valid compact JWS.
 3. Confirm `Signature-Input` covers `@method`, `@authority`, `@path`, `signature-key`, `@query` (if
-   present), and `content-digest` (if body present); verify `alg="ed25519"`, `created` within the replay
-   skew window (§2.1, default `±30 s`), and fresh `nonce` (deduplicated per §2.1, default `2 × skew`).
+   present), and `content-digest` (if body present). Verify `created` within the signature window
+   (§2.1, default `±60 s`). Check `alg="ed25519"` and a fresh `nonce` (deduplicated for `2 × window`)
+   when present, and require them only as the runtime policy says (§5.5).
 4. If body is present, recompute SHA-256 and confirm exact match against `Content-Digest`.
 5. Decode `aa-agent+jwt`: enforce `typ == "aa-agent+jwt"`, `alg == "Ed25519"`, trusted `iss` resolved via
    `/.well-known/aauth-agent.json` + JWKS (cached with refresh on `unknown_key`), valid signature,
@@ -238,8 +257,15 @@ structured `Signature-Error` and `AAuth-Requirement` headers (wire syntax per dr
 vectors; non-normative examples: `Signature-Error: error=invalid_signature` / `unknown_key` /
 `expired_signature` / `missing_signature` and `AAuth-Requirement: requirement=agent-token`).
 
-Each protected resource publishes **`GET /.well-known/aauth-resource.json`** declaring `resource`,
-`signing_algorithms_supported: ["Ed25519"]`, and `signature_schemes_supported: ["jwt"]`.
+Each protected resource publishes **`GET /.well-known/aauth-resource.json`**.
+- **Draft members:** `issuer` and `signature_window`, the current runtime value in seconds (§5.5),
+  under the draft's names. `jwks_uri` and `additional_signature_components` are present where the
+  resource has them.
+- **Extras:** our `resource`, `signing_algorithms_supported: ["Ed25519"]` and
+  `signature_schemes_supported: ["jwt"]` stay as extra members.
+
+In step 3 above, the window and the `nonce`/`alg` requirement are the ones in effect when the request
+is verified (§5.5).
 
 ### 5.3 Resource-Managed Mode (`AAUTH-12`)
 For frame-scoped multi-step lifecycle access (`localAssetStorageStack#69`), the lifecycle resource issues
@@ -257,6 +283,39 @@ without duplicating cryptographic parsers five times before the Implementer's Dr
 - **A2A spec update (`AAUTH-17` / `CI#1120`):** [A2A_FRAMEWORK_SPEC.md](A2A_FRAMEWORK_SPEC.md) §4.1 and
   vector `V-X2` replace `Authorization: Bearer <capability>` with AAuth request signatures.
 - Native per-engine signing/verification is tracked for `v0.0.5` (`AAUTH-33`–`37`).
+- **Five-engine metadata parity** (owner, 2026-12-29): every voter's ingress front serves the same
+  `/.well-known/aauth-resource.json` member set under the names in §5.2.
+  - The front is one shared component, so the members agree by construction.
+  - The `AAUTH-15` stage still reads the document from all five fronts and compares it 5-of-5.
+    `signature_window` goes through `scripts/lib/numeric_agreement.py`; the member sets must be equal.
+  - A voter that does not answer is a failure, never agreement.
+
+### 5.5 Runtime Verification Policy (owner, 2026-12-29)
+The signature window and the `nonce`/`alg` requirement are one runtime policy:
+
+```json
+{ "signatureWindowSeconds": 60, "requireNonce": false, "requireAlg": false }
+```
+
+- **Where it is set:** the Manager configuration panel (Settings → AAuth verification). The Manager
+  backend serves it at `GET`/`PUT /api/aauth/verification-policy` and pushes each change to every
+  suite verifier.
+  - **Verifiers:** the lifecycle, localAIStack, localLangChainStack, and the five voters' ingress
+    fronts. Each takes the policy at `PUT /aauth/verification-policy`, over the lane's mTLS, with its
+    operator role.
+  - **Status:** the panel shows each verifier's acknowledgement. A verifier that does not acknowledge
+    is shown as stale, never as applied.
+- **When it applies:** without a restart. Each verifier reads the policy in effect at verification
+  time, and its `aauth-resource.json` reports the same `signature_window`.
+- **Boot value:** `RE_AAUTH_SIGNATURE_WINDOW_SECONDS`, `RE_AAUTH_REQUIRE_NONCE` and
+  `RE_AAUTH_REQUIRE_ALG` give each verifier its value before the first push. The default is the JSON
+  above.
+- **Bounds:**
+  - `signatureWindowSeconds` is an integer in `[1, 3600]`. A value outside it is refused with 400,
+    and the policy in effect stays.
+  - Setting `requireNonce` or `requireAlg` to `true` refuses every peer that omits that parameter,
+    draft-00 conforming peers included. Certification runs with the defaults.
+- **Signers are unaffected.** The suite's own signers always send `nonce` and `alg` (§2.1).
 
 ---
 
@@ -311,6 +370,7 @@ Building directly on the lifecycle-hosted ACS `ask` review loop (`RealityEngine_
 | RFC 9421 + `Signature-Key` (`jwt`) signing & resource roles | In scope (`AAUTH-10`–`14`) | — |
 | Five voting engines | OpenSSL front + egress relay (`AAUTH-15`–`17`) | Native per-engine crypto (`AAUTH-33`–`37`) |
 | Deferred `202` for ACS `ask` | In scope (`AAUTH-18`) | — |
+| Runtime verification policy (window, `nonce`/`alg`) | In scope (§5.5; Manager panel) | — |
 | Missions & audit | Local preview + `mission_s256` (`AAUTH-19`) | PS missions + Supervision (`AAUTH-27`, `28`) |
 | Bearer agent capability | Removed before cut (`CI#1212`) | None |
 | Person Server, 3-party consent, 4-party PS–AS federation | Out of scope | `AAUTH-24`–`26`, `29` |
