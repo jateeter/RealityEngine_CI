@@ -517,6 +517,42 @@ release default, every instance has the same document.
 under them) are never exposed to `field`. A rule naming any forbidden path is
 refused at load `[V-G4]`.
 
+### 7.2 The built-in default policy (`[V-G6]`)
+
+A PE with A2A enabled and **no policy document loaded** (`RE_A2A_POLICY_PATH`
+unset or absent) runs this document, the same on every voter (owner ruling on
+RealityEngine_CI#1226, 2026-12-29). Its rules are in hook order, and its
+`policyDigest` is
+`f01637e5cc69704e65bab224499794708f55abb727ef1cdb955190055963d348`:
+
+```json
+{
+  "policyVersion": "re-a2a-policy-v0.1",
+  "default": { "disposition": "allow", "reason": "default-allow" },
+  "rules": [
+    { "id": "ask-trigger-approval", "hook": "steps/agentTrigger",
+      "when": { "field": "extension.dispatch.requiresApproval", "op": "eq", "value": true },
+      "then": { "disposition": "ask", "reason": "requires-distinct-approver" } },
+    { "id": "ask-explicit-approval", "hook": "steps/userMessage",
+      "when": { "field": "extension.dispatch.requiresApproval", "op": "eq", "value": true },
+      "then": { "disposition": "ask", "reason": "requires-distinct-approver" } },
+    { "id": "ask-explicit-tool-approval", "hook": "steps/toolCallRequest",
+      "when": { "field": "extension.dispatch.requiresApproval", "op": "eq", "value": true },
+      "then": { "disposition": "ask", "reason": "requires-distinct-approver" } }
+  ]
+}
+```
+
+- **Why it is specified:** before the ruling each engine carried its own
+  default, and they disagreed. cpp and lsp asked at `steps/toolCallRequest`;
+  scala, rust and go asked at `steps/agentTrigger`. So the same
+  `requiresApproval` dispatch was held on one group and allowed on the other,
+  and the decision records split 2–3 on `policyDigest`.
+- **A deployment** loads its own document, and this default never applies to it.
+  The acs-a2a certification receipt requires a deployment policy.
+- **Removed in `release-v0.0.5`** (RealityEngine_CI#1227): there will be no built-in
+  default, and an unconfigured PE refuses the A2A hooks (fail closed).
+
 ## 8. Audit, ContextEntry chain and signing (K8)
 
 - **One ContextEntry chain per session** (a dispatch, or an accepted
@@ -641,6 +677,7 @@ Every rule in this specification maps to an executable fixture under
 | `V-D4`, `V-X1`, `V-X3`, `V-X7` | `golden/V-X1-X7-frame-continuation.json` | Frame extension copying, Lamport clock only, `context` member & closed-context non-reuse |
 | `V-C1`, `V-C2`, `V-C3` | `golden/V-C1-C3-jcs-canonical.json` | RFC 8785 JCS sorting & numbers, pass-through UTF-8 strings, masked cross-engine equality |
 | `V-G2`, `V-I4` | `golden/V-G2-policy-evaluation.json` | Deterministic K7 rule table evaluation, `allow`/`deny`/`ask`/`defer`, commit-gate allow |
+| `V-G6` | `golden/V-G6-default-policy.json` | The § 7.2 built-in default: its digest, `ask` at the three approval hooks, `default-allow` elsewhere |
 | `V-A1`, `V-A3`, `V-A4` | `golden/V-A1-A4-audit-chain-and-verdict-sign.json` | ContextEntry hash chain (`prevHash`/`requestHash`/`chainHash`), masked parity, instance verdict HMAC signature |
 | `V-X5` | `negative/V-X5-stale-generation.json` | Stale continuation generation triggers escape path |
 | `V-X6` | `negative/V-X6-changed-pin.json` | Document / upstream sha256 or revision mismatch triggers escape path |

@@ -174,6 +174,23 @@ const EXACT: Readonly<Record<string, SurfaceRule>> = {
       'consumed by the Scala PE off this exact route (MachineCorpus.scala), so ' +
       'a runtime omitting it hands the PE an empty audit trail and no error',
   },
+  'GET /api/pe/integrations/a2a/status': {
+    compare: 'projection',
+    historyDependent: ['instanceUuid'],
+    why:
+      'A2A participation, versions, the AgBOM, telemetry counters and the ' +
+      'policyDigest (SURFACE_SPEC.md "A2A Framework Surface"; owner ruling ' +
+      'RealityEngine_CI#1226: compared, never observed). `instanceUuid` names the ' +
+      'instance and differs by construction (#296); everything else, the default ' +
+      'policy digest of A2A_FRAMEWORK_SPEC § 7.2 included, stays compared',
+  },
+  'GET /api/pe/integrations/status': {
+    compare: 'bytes',
+    why:
+      'the summary of the one `INTEGRATIONS_CONFIG` every runtime loaded ' +
+      '(SURFACE_SPEC.md "Integrations status"; owner ruling RealityEngine_CI#1226). ' +
+      'Configuration, identical by construction, so held to bytes',
+  },
   'POST /api/pe/sources/bootstrap-from-machines': {
     compare: 'projection',
     historyDependent: ['created', 'skipped'],

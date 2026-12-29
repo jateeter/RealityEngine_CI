@@ -309,8 +309,11 @@ def run_self_test(*, skip_socket: bool = False) -> int:
         for msg in failures:
             print(f"FAIL: {msg}", file=sys.stderr)
         return 1
+    counts = {d: len(list((KIT_DIR / f"vectors/{d}").glob("*.json"))) for d in ("golden", "negative")}
+    schemas = len(list((KIT_DIR / "schemas").glob("*.json")))
     print(
-        "PASS: conformance/a2a self-test verified 6 schemas, 5 golden vectors, 11 negative vectors"
+        f"PASS: conformance/a2a self-test verified {schemas} schemas, {counts['golden']} golden vectors, "
+        f"{counts['negative']} negative vectors"
         + (" (offline)" if skip_socket else " + mock agent roundtrip")
     )
     return 0

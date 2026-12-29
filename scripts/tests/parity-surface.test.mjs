@@ -322,3 +322,74 @@ test('#1185: PE dimensions and trailing zero cells remain strictly compared', ()
   assert.equal(ruleFor('GET /api/pe/state').compare, 'bytes');
   assert.ok(compareSurface('GET /api/pe/state', { ...agreeing(a), rust: capture(b) }));
 });
+
+// #1226: the A2A and integrations status routes are compared (owner ruling,
+// 2026-12-29). Bodies captured by run 52405991237, preserved with hashes.
+const captured52405991237 = (name) => fs.readFileSync(
+  new URL(`./fixtures/shared-core-52405991237/${name}.json`, import.meta.url));
+
+test('#1226: fixture bodies match their recorded provenance', () => {
+  const prov = JSON.parse(captured52405991237('provenance'));
+  for (const f of prov.files) {
+    const body = captured52405991237(f.file.replace(/\.json$/, ''));
+    assert.equal(crypto.createHash('sha256').update(body).digest('hex'), f.sha256, f.file);
+  }
+});
+
+test('#1226: a2a/status is compared, allowing only instanceUuid; integrations/status is bytes', () => {
+  const a2a = ruleFor('GET /api/pe/integrations/a2a/status');
+  assert.equal(a2a.compare, 'projection');
+  assert.deepEqual(a2a.historyDependent, ['instanceUuid']);
+  assert.equal(a2a.boundaryFiltered, undefined);
+  assert.ok(isDeclared('GET /api/pe/integrations/a2a/status'));
+  assert.equal(ruleFor('GET /api/pe/integrations/status').compare, 'bytes');
+  assert.ok(isDeclared('GET /api/pe/integrations/status'));
+});
+
+test('#1226: the captured 2-3 split fails, naming the digest split and the shape gaps', () => {
+  const captures = Object.fromEntries(RUNTIMES.map(r => [r, {
+    status: 200,
+    body: captured52405991237(`a2a-status-${r}`),
+    sha256: '',
+  }]));
+  const finding = compareSurface('GET /api/pe/integrations/a2a/status', captures);
+  assert.ok(finding, 'the captured split must be a finding');
+  assert.deepEqual(finding.allowances, ['instanceUuid']);
+  assert.ok(finding.shapeOnly.rust.includes('policyError'), JSON.stringify(finding.shapeOnly));
+  assert.ok(finding.shapeOnly.cpp.includes('agbom.boundaryTlsProfile'), JSON.stringify(finding.shapeOnly));
+  assert.ok(finding.shapeOnly.scala.includes('telemetry.ingressTotal'), JSON.stringify(finding.shapeOnly));
+});
+
+/** The SURFACE_SPEC shape: the union of today's fields, built from the captures. */
+function conformingA2aStatus(runtime) {
+  const cpp = JSON.parse(captured52405991237('a2a-status-cpp'));
+  const go = JSON.parse(captured52405991237('a2a-status-go'));
+  const own = JSON.parse(captured52405991237(`a2a-status-${runtime}`));
+  const sorted = (o) => Object.fromEntries(Object.keys(o).sort().map(k => [k, o[k]]));
+  return sorted({
+    ...go,
+    instanceUuid: own.instanceUuid,
+    policyDigest: 'f01637e5cc69704e65bab224499794708f55abb727ef1cdb955190055963d348',
+    agbom: sorted({ ...cpp.agbom, ...go.agbom,
+      policyDigest: 'f01637e5cc69704e65bab224499794708f55abb727ef1cdb955190055963d348' }),
+    telemetry: sorted({ ...cpp.telemetry, ...go.telemetry }),
+  });
+}
+
+test('#1226: conforming bodies agree although each instance has its own instanceUuid', () => {
+  const captures = Object.fromEntries(RUNTIMES.map(r => [r, capture(conformingA2aStatus(r))]));
+  for (const r of RUNTIMES) assert.notEqual(JSON.parse(captures[r].body).instanceUuid, undefined, r);
+  assert.equal(new Set(RUNTIMES.map(r => JSON.parse(captures[r].body).instanceUuid)).size, RUNTIMES.length);
+  assert.equal(compareSurface('GET /api/pe/integrations/a2a/status', captures), null);
+});
+
+test('#1226: one voter on another default policy is a finding, and so is a counter', () => {
+  for (const mutate of [
+    (b) => ({ ...b, policyDigest: '280b06ae8cefb1d30603c535b08ce135e167ba7436828ad740e56f1ea21f1cff' }),
+    (b) => ({ ...b, telemetry: { ...b.telemetry, decisionsAsk: 1 } }),
+  ]) {
+    const captures = Object.fromEntries(RUNTIMES.map(r => [r,
+      capture(r === 'go' ? mutate(conformingA2aStatus(r)) : conformingA2aStatus(r))]));
+    assert.ok(compareSurface('GET /api/pe/integrations/a2a/status', captures));
+  }
+});

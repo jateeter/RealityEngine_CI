@@ -1,0 +1,37 @@
+{
+  "run": "https://github.com/jateeter/RealityEngine_CI/actions/runs/52405991237",
+  "head": "6e2f0dbaf7b2415187dad538110b4984a99b2ea6",
+  "artifact": "multi-engine-parity-report (chromium-retry2)",
+  "files": [
+    {
+      "file": "a2a-status-cpp.json",
+      "sha256": "108d000dc7f632a8bd4491fecaa6bd325e865e3d47d45ee269c7c0380ce28b1c",
+      "bytes": 798,
+      "source": "0141-cpp-GET-api_pe_integrations_a2a_status-108d000dc7f6.body"
+    },
+    {
+      "file": "a2a-status-lsp.json",
+      "sha256": "77f24b4b6391827dc1143aa9092b13ecfa1c6e5e7f739a98cf48a1685703daff",
+      "bytes": 798,
+      "source": "0015-lsp-GET-api_pe_integrations_a2a_status-77f24b4b6391.body"
+    },
+    {
+      "file": "a2a-status-scala.json",
+      "sha256": "38797010bba6c8d7ad42ef0e33c0e222deea53e33a19766ecb67eb283fc5e27d",
+      "bytes": 687,
+      "source": "0080-scala-GET-api_pe_integrations_a2a_status-38797010bba6.body"
+    },
+    {
+      "file": "a2a-status-rust.json",
+      "sha256": "0a9494fe2df562eee6534dfecaecceaefb74887cf26868a2aa418ea2eebce0ff",
+      "bytes": 706,
+      "source": "0199-rust-GET-api_pe_integrations_a2a_status-0a9494fe2df5.body"
+    },
+    {
+      "file": "a2a-status-go.json",
+      "sha256": "e589d454cf6c0f80b9486d2c82a31a9740341d4ff4d9adb6d67376b5c1654038",
+      "bytes": 687,
+      "source": "0265-go-GET-api_pe_integrations_a2a_status-e589d454cf6c.body"
+    }
+  ]
+}
