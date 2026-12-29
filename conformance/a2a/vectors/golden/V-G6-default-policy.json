@@ -1,0 +1,213 @@
+{
+  "id": "V-G6-default-policy",
+  "kind": "policy-evaluation",
+  "covers": [
+    "V-G6"
+  ],
+  "description": "The built-in default policy every voter runs when no policy document is loaded (A2A_FRAMEWORK_SPEC.md \u00a7 7.2; owner ruling on RealityEngine_CI#1226, 2026-12-29). Removed in release-v0.0.5, where an unconfigured PE fails closed (#1227).",
+  "clock": {
+    "instance": "inst-cpp-1-0001",
+    "lamport": 300,
+    "step": 1
+  },
+  "policy": {
+    "policyVersion": "re-a2a-policy-v0.1",
+    "default": {
+      "disposition": "allow",
+      "reason": "default-allow"
+    },
+    "rules": [
+      {
+        "id": "ask-trigger-approval",
+        "hook": "steps/agentTrigger",
+        "when": {
+          "field": "extension.dispatch.requiresApproval",
+          "op": "eq",
+          "value": true
+        },
+        "then": {
+          "disposition": "ask",
+          "reason": "requires-distinct-approver"
+        }
+      },
+      {
+        "id": "ask-explicit-approval",
+        "hook": "steps/userMessage",
+        "when": {
+          "field": "extension.dispatch.requiresApproval",
+          "op": "eq",
+          "value": true
+        },
+        "then": {
+          "disposition": "ask",
+          "reason": "requires-distinct-approver"
+        }
+      },
+      {
+        "id": "ask-explicit-tool-approval",
+        "hook": "steps/toolCallRequest",
+        "when": {
+          "field": "extension.dispatch.requiresApproval",
+          "op": "eq",
+          "value": true
+        },
+        "then": {
+          "disposition": "ask",
+          "reason": "requires-distinct-approver"
+        }
+      }
+    ]
+  },
+  "expect": {
+    "policyDigest": "f01637e5cc69704e65bab224499794708f55abb727ef1cdb955190055963d348"
+  },
+  "cases": [
+    {
+      "name": "requiresApproval asks at steps/agentTrigger",
+      "hook": "steps/agentTrigger",
+      "payload": {
+        "request": {
+          "requestId": "req-default",
+          "sessionId": "disp-default"
+        },
+        "caller": {
+          "service": "localLangChainStack"
+        },
+        "extension": {
+          "dispatch": {
+            "dispatchId": "disp-default",
+            "requiresApproval": true
+          }
+        }
+      },
+      "expectDisposition": "ask",
+      "expectReason": "requires-distinct-approver"
+    },
+    {
+      "name": "no approval required allows at steps/agentTrigger",
+      "hook": "steps/agentTrigger",
+      "payload": {
+        "request": {
+          "requestId": "req-default",
+          "sessionId": "disp-default"
+        },
+        "caller": {
+          "service": "localLangChainStack"
+        },
+        "extension": {
+          "dispatch": {
+            "dispatchId": "disp-default",
+            "requiresApproval": false
+          }
+        }
+      },
+      "expectDisposition": "allow",
+      "expectReason": "default-allow"
+    },
+    {
+      "name": "requiresApproval asks at steps/userMessage",
+      "hook": "steps/userMessage",
+      "payload": {
+        "request": {
+          "requestId": "req-default",
+          "sessionId": "disp-default"
+        },
+        "caller": {
+          "service": "localLangChainStack"
+        },
+        "extension": {
+          "dispatch": {
+            "dispatchId": "disp-default",
+            "requiresApproval": true
+          }
+        }
+      },
+      "expectDisposition": "ask",
+      "expectReason": "requires-distinct-approver"
+    },
+    {
+      "name": "no approval required allows at steps/userMessage",
+      "hook": "steps/userMessage",
+      "payload": {
+        "request": {
+          "requestId": "req-default",
+          "sessionId": "disp-default"
+        },
+        "caller": {
+          "service": "localLangChainStack"
+        },
+        "extension": {
+          "dispatch": {
+            "dispatchId": "disp-default",
+            "requiresApproval": false
+          }
+        }
+      },
+      "expectDisposition": "allow",
+      "expectReason": "default-allow"
+    },
+    {
+      "name": "requiresApproval asks at steps/toolCallRequest",
+      "hook": "steps/toolCallRequest",
+      "payload": {
+        "request": {
+          "requestId": "req-default",
+          "sessionId": "disp-default"
+        },
+        "caller": {
+          "service": "localLangChainStack"
+        },
+        "extension": {
+          "dispatch": {
+            "dispatchId": "disp-default",
+            "requiresApproval": true
+          }
+        }
+      },
+      "expectDisposition": "ask",
+      "expectReason": "requires-distinct-approver"
+    },
+    {
+      "name": "no approval required allows at steps/toolCallRequest",
+      "hook": "steps/toolCallRequest",
+      "payload": {
+        "request": {
+          "requestId": "req-default",
+          "sessionId": "disp-default"
+        },
+        "caller": {
+          "service": "localLangChainStack"
+        },
+        "extension": {
+          "dispatch": {
+            "dispatchId": "disp-default",
+            "requiresApproval": false
+          }
+        }
+      },
+      "expectDisposition": "allow",
+      "expectReason": "default-allow"
+    },
+    {
+      "name": "requiresApproval on a hook with no rule falls to the default",
+      "hook": "steps/memoryStore",
+      "payload": {
+        "request": {
+          "requestId": "req-default",
+          "sessionId": "disp-default"
+        },
+        "caller": {
+          "service": "localLangChainStack"
+        },
+        "extension": {
+          "dispatch": {
+            "dispatchId": "disp-default",
+            "requiresApproval": true
+          }
+        }
+      },
+      "expectDisposition": "allow",
+      "expectReason": "default-allow"
+    }
+  ]
+}

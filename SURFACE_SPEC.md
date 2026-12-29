@@ -3536,7 +3536,23 @@ Frozen per `docs/A2A_FRAMEWORK_SPEC.md` `re-a2a-v0.1` (`CI#841`, `#928` folded i
 
 - **`GET /.well-known/agent-card.json`**: serves the engine instance's per-instance A2A v1.0.1 Agent Card (`name`, `url`, `version`, `defaultInputModes`, `defaultOutputModes`, `skills[]`, `capabilities.extensions[]` declaring `https://github.com/jateeter/RealityEngine_CI/blob/re-a2a-v0.1/docs/A2A_FRAMEWORK_SPEC.md` with `required: true`, and `metadata: { instanceUuid, reA2aVersion: "re-a2a-v0.1", a2aVersion: "1.0.1", acsVersion: "0.1.5" }`).
 - **`POST /a2a`**: A2A v1.0.1 JSON-RPC 2.0 ingress endpoint (`A2A-Version: 1.0`, `A2A-Extensions` required under lane mTLS for suite entities / TLS + declared auth scheme for external parties). Runs `steps/userMessage` (reply) or `steps/agentTrigger` (unsolicited `a2a_inbound`), verifies extension/generation/pins/principal/echo, executes K7 commit gate (`steps/memoryStore`), and writes to PE ingress in-process.
-- **`GET /api/integrations/a2a/status`**: `{ participation, enabled, reA2aVersion, a2aVersion, acsVersion, policyDigest, directory, openSessions }`, using standard participation states (`active`, `not-active`, `not-configured`, `unsupported`, `unavailable`).
+- **`GET /api/integrations/a2a/status`** *(compared 5-of-5; owner ruling #1226, 2026-12-29)*: one JSON object, keys in lexicographic order at every level, no whitespace:
+  - `a2aVersion`, `acsVersion`, `reA2aVersion`, `enabled`, `instanceUuid`, `openSessions`, `participation` (standard states: `active`, `not-active`, `not-configured`, `unsupported`, `unavailable`), `policyDigest` (with no policy loaded, the A2A_FRAMEWORK_SPEC § 7.2 default's digest `f01637e5…d348`);
+  - `policyError`: present **only** when a configured policy failed to load, its reason as a string; never `null`;
+  - `directory`: `{ agentCount, agents, path }`;
+  - `agbom`: `{ a2aVersion, acsVersion, boundaryTlsProfile, directoryAgents, mcpWrapped, policyDigest, reA2aVersion, tlsProfile }`. `tlsProfile` is the negotiated protocol (`TLSv1.3`); `boundaryTlsProfile` is the transport profile id (`re-transport-2026.11`). Both are kept because Manager reads `tlsProfile`;
+  - `telemetry`: `{ commitsAllowed, commitsDenied, decisionsAllow, decisionsAsk, decisionsDeny, dispatchesDelivered, dispatchesFailed, dispatchesParked, dispatchesTotal, ingressCommitted, ingressTotal, mcpCallsTotal }`, integers counting since boot.
+
+  The field set is the union of what the voters emitted before the ruling: cpp and lsp had the commit and decision counters, and scala, rust and go had the dispatch and ingress ones. The parity rule (`e2e/lib/parity-surface.ts`) allows only `instanceUuid` to differ.
+- **`GET /api/integrations/status`** *(byte-compared; owner ruling #1226)*: the summary of the loaded `INTEGRATIONS_CONFIG`, keys lexicographic:
+  - `acp`, `carekit`, `healthkit`, `ollama`, `openai`: each integration's own status object;
+  - `completionEndpoint`, `error`, `loaded`, `path`;
+  - `integrationCount`: the number of entries in `integrations`;
+  - `integrations`: `[{ enabled, id, kind }]`, one per configured integration, in file order;
+  - `sourceMappingCount`: the number of entries in `sourceMappings`;
+  - `sourceMappings`: `[{ id, region, sensorId, sensorIdTemplate, ttlMs }]`, in file order.
+
+  Before the ruling, cpp, rust and go served exactly this. lsp echoed the full integration and mapping objects. Scala listed mapping ids as `integrations`, and neither had `sourceMappingCount`.
 - **`GET /api/integrations/a2a/asks`**: `{ asks: [{ askId, dispatchId, sessionId, hook, reason, requestHash, policyDigest, preparer, createdAt, status }] }` — lists dispatches currently held by K7 `ask` disposition (read by Manager K14 without hosting any ACS orchestrator/endpoint in Manager).
 - **`POST /api/integrations/a2a/asks/:id`**: operator resolution body `{ "decision": "approve" | "deny", "approver": "<principal>", "reason"?: "<string>" }`. Enforces distinct authenticated approver (`approver != preparer`; self-approval refused `403`).
 - **Incremental deprecation (`release-v0.0.3`, Q4):** `/api/integrations/acp/status`, `/api/integrations/acp/dispatch`, external `/api/integrations/completions`, and `ACP_*` / `OPENCLAW_GATEWAY_URL` stay served during the transition and are removed when `release-v0.0.3` is achieved in favor of `RE_A2A_*`.
