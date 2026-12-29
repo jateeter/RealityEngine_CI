@@ -1249,7 +1249,11 @@ def assets_services(ports: dict[str, int], tls: bool = False) -> dict:
                 # instance's pod, where its frames' observation documents go.
                 "STARTER_TOKEN": "${ASSETS_STARTER_TOKEN}",
                 "STARTER_TOKENS_FILE": "/run/secrets/assets-starter-tokens",
-                "INSTANCE_PODS_FILE": "/registry/instance-pods.json"},
+                "INSTANCE_PODS_FILE": "/registry/instance-pods.json",
+                # Phase C migration opt-in for localAssetStorageStack#83 (AAUTH-12, D5):
+                # lifecycle defaults to false; keep explicit opt-in until Manager
+                # step runners & llcs migrate, then remove in RealityEngine_CI#1212.
+                "AAUTH_ALLOW_LEGACY_BEARER_CAPABILITY": "${AAUTH_ALLOW_LEGACY_BEARER_CAPABILITY:-true}"},
             "volumes": ["assets-lifecycle-data:/data", "./assets/runtime:/registry:ro",
                         "review-rules:/review-rules:ro", *pki("lifecycle")],
             "secrets": ["assets-lifecycle-account", "assets-acs-voter-keys", "assets-starter-tokens"],

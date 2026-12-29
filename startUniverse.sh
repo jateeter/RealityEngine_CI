@@ -3080,6 +3080,11 @@ with open(tmp, "w") as f:
 os.replace(tmp, out)
 PYEOF
     registry_env+=(ASSETS_INSTANCES="$assets_instances")
+    # Phase C migration opt-in for localAssetStorageStack#83 (AAUTH-12, D5):
+    # lifecycle defaults AAUTH_ALLOW_LEGACY_BEARER_CAPABILITY=false, while
+    # Manager step runners & llcs ifrs_workflow migrate in AAUTH-13+. Overridable
+    # to false for certification runs; removed completely in RealityEngine_CI#1212.
+    registry_env+=(AAUTH_ALLOW_LEGACY_BEARER_CAPABILITY="${AAUTH_ALLOW_LEGACY_BEARER_CAPABILITY:-true}")
     info "Asset storage: starting assets-css, assets-dokieli and the lifecycle API"
     # The stack is its own compose project: a COMPOSE_PROJECT_NAME meant for
     # this repo's stacks would put it in theirs, where the next
