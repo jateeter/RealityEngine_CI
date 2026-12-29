@@ -1,0 +1,10 @@
+Scripts Unit Tests	Transport inventory BOM is current (needs the siblings)	﻿2026-12-29T17:08:08.4766137Z ##[group]Run python3 scripts/transport-bom.py --check
+Scripts Unit Tests	Transport inventory BOM is current (needs the siblings)	2026-12-29T17:08:08.4766558Z ^[[36;1mpython3 scripts/transport-bom.py --check^[[0m
+Scripts Unit Tests	Transport inventory BOM is current (needs the siblings)	2026-12-29T17:08:08.4805971Z shell: /usr/bin/bash -e {0}
+Scripts Unit Tests	Transport inventory BOM is current (needs the siblings)	2026-12-29T17:08:08.4806221Z env:
+Scripts Unit Tests	Transport inventory BOM is current (needs the siblings)	2026-12-29T17:08:08.4806416Z   RE_PROVENANCE_LANE: hosted
+Scripts Unit Tests	Transport inventory BOM is current (needs the siblings)	2026-12-29T17:08:08.4806658Z ##[endgroup]
+Scripts Unit Tests	Transport inventory BOM is current (needs the siblings)	2026-12-29T17:08:08.5341568Z transport-bom: 2 problem(s)
+Scripts Unit Tests	Transport inventory BOM is current (needs the siblings)	2026-12-29T17:08:08.5342581Z   link energy-test-only-mqtt-native-broker: no component serves it
+Scripts Unit Tests	Transport inventory BOM is current (needs the siblings)	2026-12-29T17:08:08.5343777Z   link energy-test-only-mqtt-native-source: no component serves it
+Scripts Unit Tests	Transport inventory BOM is current (needs the siblings)	2026-12-29T17:08:08.5408790Z ##[error]Process completed with exit code 1.

@@ -1,0 +1,15 @@
+{
+  "head": "5b57cc00568b0ba053fb535fa42bba3df3c8e5f2",
+  "run": "https://github.com/jateeter/RealityEngine_CI/actions/runs/52570750364",
+  "failedStep": "Transport inventory BOM is current (needs the siblings)",
+  "finding": "The new broker/native Source links were absent from the component map. The generator correctly refused them; Test Summary failed downstream.",
+  "rawFailedJobsSHA256": "b30ca93ab171503a10982ad0e12205ceb853a9314e7b539b3ea0d7a7d99f04e6",
+  "rawUnitJobSHA256": "78b1fe201e5b0514c8aba067a0c857e6de0986ce577df7f27f028431872429c9",
+  "publicExcerpt": "mqtt-native-bom-hosted-failure.txt",
+  "excerptSHA256": "168a2d0d06bd4515f7a7e22254cdd9b61ae1d3b42f91d133533cc26b70849ebf",
+  "fix": "Map the opt-in fixture and all five native serving engines, then regenerate JSON and Markdown using the existing generator.",
+  "nativeWireEvidenceChanged": false,
+  "milestone": "V0.0.4",
+  "v003Closed": true,
+  "remainingMosquittoWorkOpen": true
+}

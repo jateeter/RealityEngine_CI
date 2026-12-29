@@ -46,7 +46,8 @@
         "to-ollama",
         "release-to-ollama",
         "pe-trigger-dispatch",
-        "re-to-qdrant-snapshots"
+        "re-to-qdrant-snapshots",
+        "energy-test-only-mqtt-native-source"
       ]
     },
     {
@@ -92,7 +93,8 @@
         "to-ollama",
         "release-to-ollama",
         "pe-trigger-dispatch",
-        "re-to-qdrant-snapshots"
+        "re-to-qdrant-snapshots",
+        "energy-test-only-mqtt-native-source"
       ]
     },
     {
@@ -140,7 +142,8 @@
         "to-ollama",
         "release-to-ollama",
         "pe-trigger-dispatch",
-        "re-to-qdrant-snapshots"
+        "re-to-qdrant-snapshots",
+        "energy-test-only-mqtt-native-source"
       ]
     },
     {
@@ -171,7 +174,8 @@
       },
       "links": [
         "rust-re-pe",
-        "pe-to-langchain"
+        "pe-to-langchain",
+        "energy-test-only-mqtt-native-source"
       ]
     },
     {
@@ -204,7 +208,8 @@
         "go-re-pe",
         "go-front-to-go",
         "go-to-egress-relay",
-        "pe-to-langchain"
+        "pe-to-langchain",
+        "energy-test-only-mqtt-native-source"
       ]
     },
     {
@@ -1319,6 +1324,35 @@
         },
         "release": {
           "none": "isolated TEST_ONLY synthetic Source fixture; no released service"
+        }
+      }
+    },
+    {
+      "id": "energy-test-only-mqtt-native-shared",
+      "name": "Energy TEST_ONLY secure MQTT5 broker, durable receiver and native shared Source qualifier",
+      "kind": "source",
+      "repo": "RealityEngine_CI",
+      "links": [
+        "energy-test-only-mqtt-native-broker",
+        "energy-test-only-mqtt-native-source"
+      ],
+      "lanes": {
+        "native": {
+          "source": "RealityEngine_CI",
+          "artifacts": [
+            "scripts/test-energy-mqtt-native-shared.py",
+            "scripts/test-energy-shared-source.py",
+            "scripts/test-energy-native-source.py",
+            "scripts/lib/energy_mqtt_receiver.py",
+            "config/energy-mosquitto-image.json"
+          ],
+          "note": "Opt-in owned broker container plus freshly built native peers; exact broker digest is bound by config/energy-mosquitto-image.json. No production service."
+        },
+        "docker": {
+          "none": "No general Docker deployment; the native test lane owns its isolated broker container."
+        },
+        "release": {
+          "none": "TEST_ONLY V0.0.4 qualification; no release service or V0.0.3 change."
         }
       }
     }
