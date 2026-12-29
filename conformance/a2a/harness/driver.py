@@ -28,7 +28,7 @@ from jcs import (  # noqa: E402
     verify_instance_verdict,
 )
 from mock_agent import RE_EXTENSION_URI, run_mock_agent  # noqa: E402
-from policy_eval import evaluate_policy, policy_digest, validate_policy  # noqa: E402
+from policy_eval import evaluate_egress_sequence, evaluate_egress_result, evaluate_policy, policy_digest, validate_policy  # noqa: E402
 from test_caller import probe_compatible_service, probe_pe_k2  # noqa: E402
 
 
@@ -117,6 +117,36 @@ def _verify_golden_vectors() -> list[str]:
                     errors.append(f"{vid} ({case['name']}): got {rec}, expected {case['expectDisposition']}/{case['expectReason']}")
                 if "expectValues" in case and eff.get("values") != case["expectValues"]:
                     errors.append(f"{vid} ({case['name']}): values modified unexpectedly")
+        elif kind == "egress-sequence":
+            pol = vec["policy"]
+            val_errs = validate_policy(pol, allow_runtime_modify_check=True)
+            if val_errs:
+                errors.append(f"{vid}: policy invalid: {val_errs}")
+                continue
+            if policy_digest(pol) != vec["expect"]["policyDigest"]:
+                errors.append(f"{vid}: policyDigest mismatch")
+            for case in vec["cases"]:
+                got = evaluate_egress_sequence(pol, case["payload"], message_id=vec["messageId"],
+                                               clock=vec["clock"])
+                hooks = [r["hook"] for r in got["records"]]
+                if hooks != case["expectHooks"]:
+                    errors.append(f"{vid} ({case['name']}): decided {hooks}, expected {case['expectHooks']}")
+                if got["outcome"] != case["expectOutcome"]:
+                    errors.append(f"{vid} ({case['name']}): outcome {got['outcome']}, expected {case['expectOutcome']}")
+                ids = [r["requestId"] for r in got["records"]]
+                if ids != [f"{vec['messageId']}:{h}" for h in hooks]:
+                    errors.append(f"{vid} ({case['name']}): requestIds {ids}")
+                for reply in case.get("replies", []):
+                    res = evaluate_egress_result(
+                        pol, reply["state"], message_id=vec["messageId"],
+                        dispatch_id=case["payload"]["request"]["sessionId"],
+                        timestamp_ms=case["payload"]["request"]["timestampMs"], clock=vec["clock"])
+                    if got["outcome"] != {"status": "sent"}:
+                        errors.append(f"{vid} ({case['name']}): a reply on a dispatch that was not sent")
+                    if res["record"]["requestId"] != f"{vec['messageId']}:result":
+                        errors.append(f"{vid} ({case['name']}): toolCallResult requestId {res['record']['requestId']}")
+                    if res["result"] != reply["expectResult"]:
+                        errors.append(f"{vid} ({case['name']}, {reply['state']}): result {res['result']}, expected {reply['expectResult']}")
         elif kind == "audit-and-verdict":
             master_key = _fixture_bytes(vec, "masterKeyHex", "masterSeedLabel")
             instance_key = _fixture_bytes(vec, "instanceKeyHex", "instanceSeedLabel")

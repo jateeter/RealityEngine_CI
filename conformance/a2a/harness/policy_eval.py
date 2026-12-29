@@ -387,3 +387,87 @@ def evaluate_policy(
         raw_defer = int(decision_src.get("deferMs") or defer_max_ms)
         record["deferMs"] = min(raw_defer, defer_max_ms)
     return record, effective_payload
+
+
+# The egress pre-send hooks, in the normative order of § 7.3 (RealityEngine_CI#1229).
+EGRESS_PRE_SEND_HOOKS = (
+    "steps/sessionStart",
+    "steps/agentTrigger",
+    "steps/userMessage",
+    "steps/turnStart",
+    "steps/toolCallRequest",
+)
+
+# What the dispatch becomes when a pre-send hook stops it (§ 4.3, § 7.3).
+_STOP_STATUS = {"deny": "failed", "ask": "parked", "defer": "parked"}
+
+
+def evaluate_egress_sequence(
+    policy: dict[str, Any] | None,
+    payload: dict[str, Any],
+    *,
+    message_id: str,
+    clock: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """§ 7.3: decide the five pre-send hooks in order against one dispatch payload.
+
+    Each hook's requestId is `<messageId>:<hook>`. `allow` goes on to the next
+    hook; `modify` redacts and goes on, and later hooks see the redacted
+    payload; `deny`, `ask` and `defer` stop the dispatch at that hook, and no
+    later hook is decided. Returns the decision records in order, the outcome
+    (`sent`, or the stop's status, hook and reason), and the payload as sent.
+    """
+    current = copy.deepcopy(payload)
+    records: list[dict[str, Any]] = []
+    for hook in EGRESS_PRE_SEND_HOOKS:
+        hook_payload = copy.deepcopy(current)
+        req = dict(hook_payload.get("request") or {})
+        req["requestId"] = f"{message_id}:{hook}"
+        hook_payload["request"] = req
+        rec, eff = evaluate_policy(policy, hook, hook_payload, clock=clock)
+        records.append(rec)
+        disposition = rec["disposition"]
+        if disposition in _STOP_STATUS:
+            outcome: dict[str, Any] = {"status": _STOP_STATUS[disposition], "hook": hook,
+                                       "disposition": disposition, "reason": rec["reason"]}
+            if disposition == "deny":
+                outcome["error"] = f"acs:deny:{hook}:{rec['reason']}"
+            return {"records": records, "outcome": outcome, "payload": current}
+        if disposition == "modify":
+            current = eff
+    return {"records": records, "outcome": {"status": "sent"}, "payload": current}
+
+
+_REPLY_STATUS = {
+    "TASK_STATE_COMPLETED": ("delivered", None), "completed": ("delivered", None),
+    "TASK_STATE_INPUT_REQUIRED": ("parked", None), "input-required": ("parked", None),
+    "TASK_STATE_CANCELED": ("failed", "a2a:canceled"), "canceled": ("failed", "a2a:canceled"),
+    "TASK_STATE_REJECTED": ("failed", "a2a:rejected"), "rejected": ("failed", "a2a:rejected"),
+}
+
+
+def evaluate_egress_result(
+    policy: dict[str, Any] | None,
+    reply_state: str,
+    *,
+    message_id: str,
+    dispatch_id: str,
+    timestamp_ms: int,
+    clock: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """§ 7.4: map a reply's task state to the ledger status, then decide
+    `steps/toolCallResult` once; anything but `allow` makes the dispatch failed.
+    Returns the decision record and the reported status and error.
+    """
+    status, error = _REPLY_STATUS.get(reply_state, ("failed", f"a2a:failed:{reply_state}"))
+    payload = {"request": {"requestId": f"{message_id}:result", "sessionId": dispatch_id,
+                           "nonce": "", "timestampMs": timestamp_ms},
+               "ledgerStatus": status}
+    rec, _ = evaluate_policy(policy, "steps/toolCallResult", payload, clock=clock)
+    if rec["disposition"] != "allow":
+        status, error = "failed", "acs:deny:steps/toolCallResult"
+    out: dict[str, Any] = {"status": status}
+    if error:
+        out["error"] = error
+    return {"record": rec, "result": out}
+
