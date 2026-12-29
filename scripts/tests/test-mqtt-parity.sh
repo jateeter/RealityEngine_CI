@@ -105,8 +105,22 @@ unread["scala-1"]["finalStatus"] = {}
 res = mod.evaluate(unread)
 assert res["silentVoters"]["passed"] and res["silentVoters"]["unreadable"] == ["scala-1"], res["silentVoters"]
 print("  ok   all-zero is not a silent voter; a missing count is unreadable, not zero")
+
+# 8. #1199 (b): declared-at-enable makes observedMqttSourceCount a function of
+#    the mappings, so it goes through the #1139 rule; a split fails naming
+#    every voter's count, and a missing count is not zero.
+split = {k: mk_report(obs=13) for k in reports}
+split["scala-1"] = mk_report(obs=9)
+res = mod.evaluate(split)
+sc = res["numericComparisons"]["observedMqttSources"]
+assert res["status"] == "failed" and not sc["passed"], res
+assert all(f"{k}=" in sc["failures"][0] for k in split), sc
+missing = {k: mk_report(obs=13) for k in reports}
+missing["lsp-1"]["sources"] = {}
+assert not mod.evaluate(missing)["numericComparisons"]["observedMqttSources"]["passed"]
+print("  ok   observedMqttSourceCount must agree on every voter (#1199 b)")
 PY
-PASS=$((PASS + 8))
+PASS=$((PASS + 9))
 
 if grep -q 'run_stage "mqtt-parity".*run_mqtt_parity' "$CI_DIR/scripts/regression-test.sh"; then
   ok "regression-test.sh registers the mqtt-parity stage"

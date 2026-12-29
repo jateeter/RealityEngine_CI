@@ -16,6 +16,11 @@ the exclusive MQTT window (`run_mqtt_yuma` + `mqtt_bridges mute`):
    messages while another voter mapped more than 0 is a defect signal and fails
    the stage, whatever sources it declared. Scala's bridge received nothing on
    the v0.0.3 runs and passed because its declared sources were non-zero.
+2c. Declared source count (#1199 (b); owner, 2026-12-29): every voter declares
+   the sources its rules fix at enable, so `observedMqttSourceCount` is a
+   function of the mappings, not of broker traffic, and goes through the #1139
+   rule: every voter reports the same count or the stage fails, with each
+   voter's count on the line.
 3. Source region & value parity (--check-live): for every MQTT source observed
    on two or more voting PEs, every voter agrees on exact `(offset, length)` and
    normalized values lie in `[0.0, 1.0]`.
@@ -119,6 +124,20 @@ def numeric_comparison(values, expected, instance_ids):
             "failures": [verdict["failure"] + f"; declared mappings: {declared}"]}
 
 
+def source_count_comparison(counts, instance_ids):
+    """#1199 (b): the #1139 rule over `observedMqttSourceCount`. Since every
+    voter declares its fixed-topic sources at enable, the count follows the
+    mappings and must agree. A voter reporting no count is unreadable and
+    fails, never read as zero."""
+    if len(instance_ids) < 2:
+        return {"source": "instance-consensus", "passed": False,
+                "failures": [f"observed MQTT sources: {len(instance_ids)} instance(s), nothing to agree"]}
+    verdict = NA.judge("observed MQTT sources", counts, instance_ids)
+    if not verdict["failure"]:
+        return {"source": "instance-consensus", "passed": True, "failures": []}
+    return {"source": "instance-consensus", "passed": False, "failures": [verdict["failure"]]}
+
+
 def silent_voters(mapped: dict[str, int | None]) -> dict[str, Any]:
     """#1199 (c): fail when one voter mapped 0 messages while another mapped
     more than 0. Counts are not compared for equality (arrival from a live
@@ -155,6 +174,7 @@ def evaluate(
         )
 
     accepted_counts: dict[str, int | None] = {}
+    source_counts: dict[str, int | None] = {}
     for inst in sorted(reports):
         rep = reports[inst]
         mappings = rep.get("mappings") if isinstance(rep.get("mappings"), dict) else {}
@@ -168,6 +188,7 @@ def evaluate(
         mapped, pushed = _extract_counters(rep)
 
         accepted_counts[inst] = accepted
+        source_counts[inst] = _int_or_none(sources.get("observedMqttSourceCount"))
         summaries[inst] = {
             "status": rep.get("status"),
             "connected": connected,
@@ -208,6 +229,9 @@ def evaluate(
     )
     disagreements.extend(comparison["failures"])
 
+    source_comparison = source_count_comparison(source_counts, list(reports))
+    disagreements.extend(source_comparison["failures"])
+
     if live_status:
         for inst in sorted(live_status):
             st = live_status[inst]
@@ -245,7 +269,8 @@ def evaluate(
     return {
         "status": "passed" if not disagreements else "failed",
         "instances": summaries,
-        "numericComparisons": {"acceptedMappings": comparison},
+        "numericComparisons": {"acceptedMappings": comparison,
+                               "observedMqttSources": source_comparison},
         "silentVoters": silent,
         "disagreements": disagreements,
     }
