@@ -1,5 +1,12 @@
 # RealityEngine V0.21 — reference document
 
+**Authoritative rollup of the comprehensive academic view of RealityEngine**
+(owner, 2026-12-29). It is the one place the theory, the architecture, the
+release accounting and the status of every claim are stated together. Contracts
+and code stay authoritative for what is implemented: when the two disagree,
+the repository wins, and the difference is recorded for the next version in
+the open corrections issue (V0.22: #1252), never patched into this PDF.
+
 `RealityEngine_V0.21.pdf` (rev. 2026-12-29, 84 pp.) is the current single statement of RealityEngine: theory, architecture, release v0.0.3 as delivered, and the plan for v0.0.4 and v0.0.5. It supersedes V0.20.
 
 Use it as guidance and as a validation baseline for operational deployments:

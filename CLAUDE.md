@@ -4,6 +4,14 @@ Durable Energy Infrastructure integration handoff: [docs/handoffs/energy-infrast
 
 Last reviewed: 2026-11-22
 
+**The academic view of RealityEngine is [V0.21](docs/manuscript/README.md)**
+(`docs/manuscript/RealityEngine_V0.21.pdf`, owner, 2026-12-29): the
+authoritative rollup of its theory, architecture, release accounting and the
+status and target of every component (Table 16,
+`docs/manuscript/V0.21_mapping_table.md`). Read it for the why. Where it and a
+repository disagree on a fact, the repository wins, and the drift goes to the
+open corrections issue for the next version (#1252).
+
 See `/Users/johnt/workspace/GitHub/CLAUDE.md` for the integrated application map. Update both this file and the root map when orchestration, instance registry, environment, or e2e responsibilities change.
 
 ## Role
