@@ -78,3 +78,65 @@ rotation, distributed ownership, arbitrary reassignment, remote clocks,
 disk-full/corrupt-state/restore/host-loss qualification, broader BACnet/ChirpStack
 integration and independent acceptance remain open in
 [Mosquitto remaining work](MOSQUITTO_REMAINING_V004.md).
+
+## Reviewer corrections and current qualification boundary
+
+The original 145-case run above qualifies the original executed code only. The
+reviewer corrections pass 30 supervisor regressions (including blocked worker
+stop/close, active-owner retirement refusal, receipt/deletion rollback and code
+drift) and three publication regressions. The expanded live matrix has 165 cases;
+its first attempt stopped before setup because Docker image inspection timed out.
+No replacement live PASS is claimed. The failed attempt is retained in
+`review-corrections/blocked-live-run/`. Fresh live qualification and fresh review
+remain prerequisites to merge.
+
+A stop fences readiness and publishes HOLD through a separate status lock before
+waiting for native I/O. If the worker misses the drain deadline, status remains
+readable with `WORKER_DID_NOT_DRAIN`, and receiver/subscription locks remain held.
+No false STOPPED state is published. The telemetry module's SHA-256 is part of
+the enrollment binding and is checked at authorization checkpoints. The loader
+executes those exact verified bytes, bypassing the global import cache. This
+module currently has only Python standard-library dependencies; changing that
+closure requires extending this binding contract. The Python installation itself
+remains part of the trusted runtime. Existing enrollment/policies are not silently
+migrated to the new code-bound identity.
+
+### Explicit cooperative reservation retirement
+
+After stopping the collector, quiescing its producer and completing scoped native
+Source retirement/reconciliation, an accountable owner may run:
+
+```sh
+python3 scripts/energy-mqtt-collector.py retire-subscription \
+  --ownership-store /absolute/private/subscription-store \
+  --binding EXACT_ENROLLED_SHA256 --owner OWNER \
+  --retirement-policy /absolute/private/retirement-policy.json
+```
+
+The policy must be an owner-private file with exactly `kind` equal to
+`MQTT_SUBSCRIPTION_RETIREMENT_V1`, `owner`, `bindingSHA256`, named `authorizedBy`,
+unexpired integer `expiresAtMs`, `producerQuiesced: true` and `sourcesRetired: true`.
+These are accountable owner attestations, not independently measured native
+retirement evidence. The receipt explicitly says `nativeSourceRetirementVerified:
+false`; the operation issues no native Source writes. It is not production role
+certification. A prior collection grant alone does not authorize retirement.
+
+All reservation locks must be free, the entire stored binding must match, and
+policy is rechecked before deletion. Receipt and exact-binding reservation deletion
+commit together under FULL-synchronous SQLite. Failure rolls back both. Other
+bindings are untouched. Retirement receipts/tombstones and broker identity records
+remain; the retired binding cannot reopen, and broker endpoint identity cannot be
+silently changed. Reuse needs a newly reviewed/authorized binding. This operation
+releases local cooperative reservations only; it never grants control authority.
+Host/power-loss and filesystem-failure durability remain unqualified.
+
+### Publication provenance
+
+`scripts/lib/energy_evidence_paths.py` publishes a new derivative directory using
+workspace-relative paths and sanitized home prefixes. It never edits the raw input.
+`path-normalization.json` records original/published file hashes and the original
+index hash. Published derivatives are labeled as such; path-normalized bytes are
+not described as exact raw execution bytes. Original raw evidence remains in the
+protected task archive and original Git commits. The 601 previously indexed files
+in other packets remain unchanged. Older public absolute-path evidence is an
+explicit follow-up and is not rewritten here.

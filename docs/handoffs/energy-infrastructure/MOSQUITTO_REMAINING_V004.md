@@ -68,3 +68,15 @@ References: [broker recovery](MOSQUITTO_RECOVERY_QUALIFICATION.md),
 [local publication/retirement successor](MOSQUITTO_LOCAL_RESUME.md),
 [native shared-PE contract and limits](SHARED_PE_SOURCE_QUALIFICATION.md), and
 [shared-core correction](SHARED_CORE_FIVE_VOTERS.md).
+
+
+Reviewer-correction boundary for #1254: explicit protected-policy cooperative
+reservation retirement is implemented, including active-lock refusal, receipted
+transactional deletion and a retired-binding tombstone. It does not verify native
+Source retirement or grant production authority. The new stop/code-integrity
+corrections and path-normalized publication require fresh non-author review.
+The expanded 165-case live matrix is currently blocked before setup by Docker API
+timeouts; the original 145-case result remains historical evidence for its own
+executed revision. Older published absolute-path evidence remains a separate
+follow-up, with original bytes preserved. None of these corrections closes the
+production or broader recovery items above.

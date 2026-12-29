@@ -1,0 +1,79 @@
+{
+  "milestone": "V0.0.4",
+  "v003Closed": true,
+  "remainingMosquittoWorkOpen": true,
+  "freshLiveQualified": false,
+  "freshReviewPending": true,
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "scripts/tests/test-energy-mqtt-supervisor.py"
+      ],
+      "exitCode": 0
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/tests/test-energy-evidence-paths.py"
+      ],
+      "exitCode": 0
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/tests/test-energy-mqtt-supervised-lane.py"
+      ],
+      "exitCode": 0
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/tests/test-mqtt-receiver-reconciliation.py",
+        "--machines",
+        "../RealityEngine_Machines"
+      ],
+      "exitCode": 0
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/tests/test-energy-shared-reconciliation.py",
+        "--machines",
+        "../RealityEngine_Machines"
+      ],
+      "exitCode": 0
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/tests/test-energy-mqtt-native-shared.py"
+      ],
+      "exitCode": 0
+    },
+    {
+      "command": [
+        "bash",
+        "scripts/tests/test-voting-set.sh"
+      ],
+      "exitCode": 0
+    },
+    {
+      "command": [
+        "actionlint",
+        "-shellcheck=",
+        ".github/workflows/e2e-tests.yml"
+      ],
+      "exitCode": 0
+    }
+  ],
+  "sourceSHA256": {
+    "scripts/energy-mqtt-collector.py.txt": "6ed25f1cc7a6034eed57de527020941593a1364d568ed23f30a9b4b703e2b056",
+    "scripts/test-energy-mqtt-supervised.py.txt": "053332b41aea0547689e17de586cb8bd0451803888b4bb6f45e657987795b0a6",
+    "scripts/tests/test-energy-evidence-paths.py.txt": "72c0bbd77e2d6df8fc5a6554a0b0b1651889c58d43e9486cca27ac4b8cb11ee1",
+    "scripts/tests/test-energy-mqtt-supervisor.py.txt": "dcdeb8bc9419fd06cf6e3905d37f204fe0853162c0048b618c666396f61c2701",
+    "scripts/lib/energy_evidence_paths.py.txt": "a73f406c2de97851ba70534c4fced681473c984bac36ed83514d0c6acabffa8d",
+    "scripts/lib/energy_mqtt_supervisor.py.txt": "fedc6b8ef860d66e8eccfff5aadaff67184ae4c6db96fe2a3eab59c72c45a008",
+    "scripts/lib/energy_mqtt_subscription.py.txt": "3948e8ae8a4aaf8b11eada1664bb5f29eb5786fe05111fd98caf213532ebb31b"
+  }
+}

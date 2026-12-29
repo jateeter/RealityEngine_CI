@@ -13,6 +13,7 @@ import threading
 import time
 import unittest
 import sqlite3
+import subprocess
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -85,6 +86,7 @@ class Ownership(unittest.TestCase):
         with closing(sqlite3.connect(self.root/'subscriptions.sqlite')) as db:
             self.assertEqual(db.execute('SELECT count(*) FROM reservations').fetchone()[0],0)
             self.assertEqual(json.loads(db.execute('SELECT receipt FROM retirement_receipts').fetchone()[0]),receipt)
+        with self.assertRaisesRegex(ValueError,'Retired'):SubscriptionLease(self.root,self.binding)
         changed=copy.deepcopy(self.binding);changed['state']='new-authorized-scope'
         next_lease=SubscriptionLease(self.root,changed);next_lease.close()
         with self.assertRaisesRegex(ValueError,'unique'):retire_subscription(self.root,digest(self.binding),'owner',self.retirement_policy())
@@ -108,6 +110,17 @@ class Ownership(unittest.TestCase):
         with closing(sqlite3.connect(self.root/'subscriptions.sqlite')) as db:
             self.assertEqual(db.execute('SELECT count(*) FROM reservations').fetchone()[0],4)
             self.assertEqual(db.execute("SELECT count(*) FROM sqlite_master WHERE name='retirement_receipts'").fetchone()[0],0)
+
+    def test_retirement_cli_returns_only_receipted_success(self):
+        lease=SubscriptionLease(self.root,self.binding);lease.close();policy=self.retirement_policy()
+        script=Path(__file__).resolve().parents[1]/'energy-mqtt-collector.py'
+        args=[sys.executable,str(script),'retire-subscription','--ownership-store',str(self.root),
+            '--binding',digest(self.binding),'--owner','owner','--retirement-policy',str(policy)]
+        result=subprocess.run(args,capture_output=True,text=True,timeout=10)
+        self.assertEqual(result.returncode,0,result.stderr+result.stdout)
+        self.assertEqual(json.loads(result.stdout)['kind'],'MQTT_SUBSCRIPTION_RETIREMENT_RECEIPT_V1')
+        repeat=subprocess.run(args,capture_output=True,text=True,timeout=10)
+        self.assertEqual(repeat.returncode,2);self.assertFalse(json.loads(repeat.stdout)['ok'])
 
 
 class Protocol(unittest.TestCase):
@@ -185,7 +198,8 @@ class Supervision(unittest.TestCase):
         service.worker_stop=threading.Event();service.phase='COLLECTING';service.error=None
         service.cfg={'owner':'owner','mqtt':{'clientId':'client','topics':['topic']}}
         service.binding={};service.generation='generation';service.worker_generation=1
-        service.last_receipt=None;service.mqtt_tls=None;service.publish=lambda:service.status()
+        service.last_receipt=None;service.mqtt_tls=None
+        temporary=tempfile.TemporaryDirectory();self.addCleanup(temporary.cleanup);service.root=Path(temporary.name)
         events=[];service.client=SimpleNamespace(close=lambda:events.append('mqtt-close'))
         service.receiver=SimpleNamespace(hold=lambda:events.append('receiver-hold'),close=lambda:events.append('receiver-close'))
         service.lease=SimpleNamespace(close=lambda:events.append('lease-close'))
@@ -202,6 +216,8 @@ class Supervision(unittest.TestCase):
                     status=service.status();self.assertFalse(status['ready']);self.assertTrue(status['workerAlive'])
                     self.assertEqual(status['phase'],'HOLD');self.assertEqual(status['error'],'WORKER_DID_NOT_DRAIN')
                     self.assertNotIn('lease-close',events);self.assertNotIn('receiver-close',events)
+                    persisted=json.loads((service.root/'status.json').read_text())
+                    self.assertEqual(persisted['phase'],'HOLD');self.assertFalse(persisted['ready'])
         finally:release.set();service.worker.join(1)
         service.close();self.assertIn('lease-close',events);self.assertEqual(service.status()['phase'],'STOPPED')
 

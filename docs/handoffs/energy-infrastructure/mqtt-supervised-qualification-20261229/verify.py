@@ -13,6 +13,21 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
     index=read('evidence.json')
     for n,h in index['filesSHA256'].items():assert sha(ROOT/n)==h,n
+    normalization=read('path-normalization.json')
+    assert index['pathNormalizedDerivative'] and normalization['originalEvidencePreserved']
+    assert normalization['kind']=='PATH_NORMALIZED_EVIDENCE_DERIVATIVE_V1'
+    for name,record in normalization['files'].items():assert sha(ROOT/name)==record['publishedSHA256'],name
+    for path in ROOT.rglob('*'):
+        if path.is_file():
+            import re
+            assert not re.search(rb'/(?:Users|home)/[^/\s\"\']+',path.read_bytes()),str(path.relative_to(ROOT))
+    review=read('review-corrections/summary.json')
+    assert review['v003Closed'] and review['remainingMosquittoWorkOpen'] and review['milestone']=='V0.0.4'
+    assert review['freshLiveQualified'] is False and all(row['exitCode']==0 for row in review['checks'])
+    for name,original in review['sourceSHA256'].items():
+        assert normalization['files']['review-corrections/source/'+name]['originalSHA256']==original
+    blocked=read('review-corrections/blocked-live-run/summary.json')
+    assert blocked['qualified'] is False and 'timed out' in blocked['error'] and blocked['taskChildrenStopped']
     s=read('fresh-run/summary.json');assert s['qualified'] and s['error'] is None
     assert s['taskChildrenStopped'] and s['v003Closed'] and s['remainingMosquittoWorkOpen']
     assert s['milestone']=='V0.0.4' and not s['productionAuthorization'] and not s['domainAdmission']
@@ -46,5 +61,5 @@ def main():
         for n,h in old.items():assert sha(p/n)==h,(folder,n)
         count+=len(old)
     assert count==index['historicalIndexedFilesVerified']
-    print(json.dumps(dict(result='PASS',nativeCases=145,unanimousMeasures=30,brokerChecks=22,committedReceipts=25,historicalFiles=count)))
+    print(json.dumps(dict(result='PASS',originalRevisionNativeCases=145,unanimousMeasures=30,brokerChecks=22,committedReceipts=25,historicalFiles=count,correctedLiveQualified=False)))
 if __name__=='__main__':main()

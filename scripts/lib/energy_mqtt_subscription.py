@@ -62,6 +62,9 @@ class SubscriptionLease:
             if info.st_uid!=os.getuid() or info.st_nlink!=1 or info.st_mode&0o077:raise ValueError('Private registry required')
             with closing(sqlite3.connect(path,timeout=5)) as db, db:
                 db.execute('PRAGMA synchronous=FULL');db.execute('BEGIN IMMEDIATE')
+                if db.execute("SELECT 1 FROM sqlite_master WHERE name='retirement_receipts'").fetchone():
+                    if db.execute('SELECT 1 FROM retirement_receipts WHERE binding=?',(self.ident,)).fetchone():
+                        raise ValueError('Retired subscription binding cannot be reactivated')
                 db.execute('CREATE TABLE IF NOT EXISTS brokers(id TEXT PRIMARY KEY, binding TEXT NOT NULL)')
                 db.execute('CREATE TABLE IF NOT EXISTS reservations(broker TEXT, resource TEXT, owner TEXT, binding TEXT, PRIMARY KEY(broker,resource))')
                 broker=canonical(binding['broker'])
@@ -125,8 +128,8 @@ def retire_subscription(directory, binding_sha, owner, policy_path):
             rows=db.execute('SELECT broker,resource,binding FROM reservations WHERE owner=? ORDER BY broker,resource',(binding_sha,)).fetchall()
             if not rows or any(row[2]!=canonical(binding) for row in rows):raise ValueError('Retirement reservation drift')
             receipt['resources']=[{'authority':row[0],'resource':row[1]} for row in rows]
-            db.execute('CREATE TABLE IF NOT EXISTS retirement_receipts(id TEXT PRIMARY KEY, receipt TEXT NOT NULL)')
-            db.execute('INSERT INTO retirement_receipts VALUES(?,?)',(receipt['receiptId'],canonical(receipt)))
+            db.execute('CREATE TABLE IF NOT EXISTS retirement_receipts(id TEXT PRIMARY KEY, binding TEXT NOT NULL, receipt TEXT NOT NULL)')
+            db.execute('INSERT INTO retirement_receipts VALUES(?,?,?)',(receipt['receiptId'],binding_sha,canonical(receipt)))
             authorize()
             db.execute('DELETE FROM reservations WHERE owner=?',(binding_sha,))
         return receipt

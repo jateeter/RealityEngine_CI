@@ -121,12 +121,13 @@ class Supervisor:
     def status(self):
         with self.status_lock:
             return {'kind':'SUPERVISED_MQTT_OBSERVATION_ONLY','owner':self.cfg['owner'],'generation':self.generation,
-                'workerGeneration':self.worker_generation,'phase':self.phase,'ready':self.phase=='COLLECTING' and not self.worker_stop.is_set(),
+                'workerGeneration':self.worker_generation,'phase':self.phase,'ready':self.phase=='COLLECTING' and not self.worker_stop.is_set() and bool(self.worker and self.worker.is_alive()),
                 'workerAlive':bool(self.worker and self.worker.is_alive()),'bindingSHA256':digest(self.binding),
                 'clientId':self.cfg['mqtt']['clientId'],'topics':self.cfg['mqtt']['topics'],'mqttTLS':self.mqtt_tls,
                 'lastReceipt':self.last_receipt,'error':self.error,'domainAdmission':False,'actuationAuthorized':False}
 
-    def publish(self):atomic(self.root/'status.json',json.dumps(self.status()).encode())
+    def publish(self):
+        with self.status_lock:atomic(self.root/'status.json',json.dumps(self.status()).encode())
 
     def mark_hold(self,reason):
         # Status never waits for native I/O or the receiver's delivery lock.

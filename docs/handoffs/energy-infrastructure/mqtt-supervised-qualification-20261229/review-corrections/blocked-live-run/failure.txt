@@ -1,0 +1,33 @@
+Traceback (most recent call last):
+  File ".ei-task-runs/energy-mqtt-supervised-20261229T195506Z/RealityEngine_CI/scripts/test-energy-mqtt-supervised.py", line 263, in run
+    self.provenance();self.broker.setup()
+                      ~~~~~~~~~~~~~~~~~^^
+  File ".ei-task-runs/energy-mqtt-supervised-20261229T195506Z/RealityEngine_CI/scripts/test-energy-mqtt-supervised.py", line 74, in setup
+    super().setup()
+    ~~~~~~~~~~~~~^^
+  File ".ei-task-runs/energy-mqtt-supervised-20261229T195506Z/RealityEngine_CI/scripts/test-energy-mqtt-native-shared.py", line 88, in setup
+    info = json.loads(self.command('image-inspect', ['docker','image','inspect',base.IMAGE]).stdout)[0]
+                      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".ei-task-runs/energy-mqtt-supervised-20261229T195506Z/RealityEngine_CI/scripts/test-energy-mqtt-supervised.py", line 64, in command
+    return super().command(name,args,**kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File ".ei-task-runs/energy-mqtt-supervised-20261229T195506Z/RealityEngine_CI/scripts/test-energy-mqtt-tls.py", line 78, in command
+    result = run(args, **kwargs)
+  File ".ei-task-runs/energy-mqtt-supervised-20261229T195506Z/RealityEngine_CI/scripts/test-energy-mqtt-tls.py", line 56, in run
+    result = subprocess.run(args, capture_output=True, text=True, encoding=encoding, timeout=timeout, env=env, input=input)
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 671, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 1395, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 2424, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        skip_check_and_raise=True)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 1434, in _check_timeout
+    raise TimeoutExpired(
+    ...<2 lines>...
+            stderr=b''.join(stderr_seq) if stderr_seq else None)
+subprocess.TimeoutExpired: Command '['docker', 'image', 'inspect', 'ghcr.io/jateeter/ei-mosquitto@sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f']' timed out after 30 seconds
