@@ -1,0 +1,22 @@
+{
+  "command": [
+    "python3",
+    "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-shared-merged-20261229T155021Z/RealityEngine_CI/scripts/test-energy-shared-source.py",
+    "--output",
+    "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-shared-merged-20261229T155021Z/fresh-run",
+    "--machines",
+    "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-shared-merged-20261229T155021Z/RealityEngine_Machines",
+    "--cpp",
+    "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-shared-merged-20261229T155021Z/RealityEngine_CPP",
+    "--lsp",
+    "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-shared-merged-20261229T155021Z/RealityEngine_LSP",
+    "--scala",
+    "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-shared-merged-20261229T155021Z/RealityEngine_Scala",
+    "--rust",
+    "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-shared-merged-20261229T155021Z/RealityEngine_Rust",
+    "--go",
+    "/Users/johnt/workspace/GitHub/.ei-task-runs/energy-shared-merged-20261229T155021Z/RealityEngine_GO"
+  ],
+  "RE_FREE_PORTS": "true",
+  "provenanceOverride": false
+}

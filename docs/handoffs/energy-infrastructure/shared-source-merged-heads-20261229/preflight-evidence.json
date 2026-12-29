@@ -1,0 +1,24 @@
+{
+  "milestone": "V0.0.4",
+  "v003Closed": true,
+  "remainingMosquittoWorkOpen": true,
+  "sharedReceiverTests": {
+    "passed": 11,
+    "failed": 0
+  },
+  "matrixOracleTests": {
+    "passed": 3,
+    "failed": 0
+  },
+  "historicalIndexedFilesVerified": 285,
+  "provenanceOverride": false,
+  "freePorts": true,
+  "sourceSHA256": {
+    "scripts/tests/test-energy-shared-reconciliation.py": "78a524216e83038ff57a8fe300dce2e7a53d40799750cc7d1d476394cad854a5",
+    "scripts/tests/test-energy-shared-lane.py": "87a0adf98d6536365af17b943678f60a30618471fbaa192e19492c78543a710a",
+    "scripts/test-energy-shared-source.py": "b17e90b1f3f9a7e05f6bf632059fe01eff9cf34f8b8de7bd5a4e60ef551d27ff",
+    "scripts/test-energy-native-source.py": "339ac827bb4dcbf828365394896b002d3717bfb3370c281f39ad7ce770ab7532",
+    "scripts/lib/energy_mqtt_receiver.py": "16d14ac1e9b64299c624890d756ac22f64af122bb403f6c0021e7b88d5bd0987",
+    "scripts/verify-build-provenance.py": "11a6625e5e354bb318e15f86ad660c9739754d589da460021201ce82156ddaba"
+  }
+}
