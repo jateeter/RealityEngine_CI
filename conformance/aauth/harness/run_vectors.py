@@ -89,6 +89,13 @@ def adapters(root: Path, crypto_python: str) -> dict[str, dict[str, Any]]:
             "needs": CI_DIR / "mcp" / "src" / "aauth-deferred.js",
             "kinds": ["requirement"],
         },
+        "ci-front-verifier": {
+            "what": "RealityEngine_CI scripts/lib/aauth_front.py engine ingress verifier (AAUTH-15)",
+            "cmd": [sys.executable, str(ADAPTER_DIR / "ci_front_verifier.py")],
+            "needs": CI_DIR / "scripts" / "lib" / "aauth_front.py",
+            "kinds": ["signature-key", "signature-error", "http-signature"],
+            "scope": {"http-signature": "Ed25519 keys only (AAUTH_PROFILE §3.1)"},
+        },
     }
 
 
@@ -132,6 +139,26 @@ def community_cases() -> list[dict[str, Any]]:
                 cases.append({"id": cid, "kind": kind,
                               "input": {"header": c["header"], "canonical": bool(c.get("canonical"))},
                               "expect": {"value": c["parsed"]}})
+            elif kind == "signature-key":
+                expect_val = (
+                    {"error": c["error"]}
+                    if "error" in c
+                    else {"scheme": c["scheme"], "jwt": c["params"].get("jwt")}
+                )
+                cases.append({"id": cid, "kind": kind, "input": {"header": c["header"]},
+                              "expect": {"value": expect_val}})
+            elif kind == "signature-error":
+                expect_val: dict[str, Any] = {"code": c["code"]}
+                if "required_input" in c:
+                    expect_val["required_input"] = c["required_input"]
+                if "params" in c:
+                    expect_val["params"] = c["params"]
+                cases.append({"id": cid, "kind": kind,
+                              "input": {"header": c["header"], "canonical": bool(c.get("canonical"))},
+                              "expect": {"value": expect_val}})
+            elif kind == "http-signature":
+                cases.append({"id": cid, "kind": kind, "input": c,
+                              "expect": {"value": c["expect"]}})
             else:
                 cases.append({"id": cid, "kind": kind, "input": None, "expect": None})
     return cases

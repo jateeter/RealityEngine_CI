@@ -51,7 +51,14 @@ import os
 import signal
 import ssl
 import sys
+import urllib.parse
 from pathlib import Path
+
+LIB_DIR = Path(__file__).resolve().parent
+if str(LIB_DIR) not in sys.path:
+    sys.path.insert(0, str(LIB_DIR))
+
+import aauth_front  # noqa: E402
 
 PROFILE = Path(__file__).resolve().parents[2] / "config" / "transport-profile.json"
 # The profile's TLS 1.3 signature schemes, in OpenSSL's names: the lifecycle
@@ -63,6 +70,18 @@ PROFILE = Path(__file__).resolve().parents[2] / "config" / "transport-profile.js
 # them, on go-1's lane ports (RealityEngine_Scala#272, RealityEngine_GO#76).
 PROFILE_SIGALGS = "ECDSA+SHA256:ECDSA+SHA384:ECDSA+SHA512:ed25519:rsa_pss_rsae_sha256:rsa_pss_rsae_sha384:rsa_pss_rsae_sha512:RSA+SHA256:RSA+SHA384:RSA+SHA512"
 _CHUNK = 64 * 1024
+_MAX_HTTP_HEADER_BYTES = 64 * 1024
+_MAX_HTTP_BODY_BYTES = 16 * 1024 * 1024
+_HTTP_REASON = {
+    200: "OK",
+    400: "Bad Request",
+    401: "Unauthorized",
+    403: "Forbidden",
+    405: "Method Not Allowed",
+    413: "Payload Too Large",
+    502: "Bad Gateway",
+    503: "Service Unavailable",
+}
 
 
 class FrontError(RuntimeError):
@@ -244,22 +263,301 @@ async def serve(listen: tuple[str, int], upstream: tuple[str, int], pid_file: st
         await stop.wait()
 
 
+async def _send_http_json(
+    w: asyncio.StreamWriter,
+    status_code: int,
+    payload: dict,
+    extra_headers: dict[str, str] | None = None,
+) -> None:
+    body = json.dumps(payload, separators=(",", ":")).encode("utf-8")
+    reason = _HTTP_REASON.get(status_code, "Error")
+    lines = [
+        f"HTTP/1.1 {status_code} {reason}",
+        "Content-Type: application/json",
+        f"Content-Length: {len(body)}",
+        "Connection: close",
+    ]
+    for k, v in (extra_headers or {}).items():
+        lines.append(f"{k}: {v}")
+    raw = ("\r\n".join(lines) + "\r\n\r\n").encode("latin-1") + body
+    with contextlib.suppress(OSError, RuntimeError, ssl.SSLError, ConnectionError):
+        w.write(raw)
+        await w.drain()
+        w.close()
+
+
+async def _read_chunked_body(r: asyncio.StreamReader) -> bytes:
+    chunks: list[bytes] = []
+    total = 0
+    while True:
+        size_line = await asyncio.wait_for(r.readuntil(b"\r\n"), 15)
+        size_str = size_line[:-2].split(b";", 1)[0].strip()
+        size = int(size_str, 16)
+        if size < 0 or total + size > _MAX_HTTP_BODY_BYTES:
+            raise ValueError("chunked body exceeds limit")
+        if size == 0:
+            # Consume trailing headers ending with CRLF.
+            while True:
+                trailer = await asyncio.wait_for(r.readuntil(b"\r\n"), 15)
+                if trailer == b"\r\n":
+                    break
+            break
+        data = await asyncio.wait_for(r.readexactly(size), 15)
+        crlf = await asyncio.wait_for(r.readexactly(2), 15)
+        if crlf != b"\r\n":
+            raise ValueError("malformed chunk terminator")
+        chunks.append(data)
+        total += size
+    return b"".join(chunks)
+
+
+async def _read_http_request(
+    r: asyncio.StreamReader,
+) -> tuple[str, str, list[tuple[str, str]], dict[str, str], bytes]:
+    head = await asyncio.wait_for(r.readuntil(b"\r\n\r\n"), 15)
+    if len(head) > _MAX_HTTP_HEADER_BYTES:
+        raise ValueError("HTTP header block too large")
+    lines = head[:-4].decode("latin-1").split("\r\n")
+    req_parts = lines[0].split()
+    if len(req_parts) != 3 or not req_parts[2].startswith("HTTP/1."):
+        raise ValueError("malformed HTTP request line")
+    method, target = req_parts[0].upper(), req_parts[1]
+    raw_headers: list[tuple[str, str]] = []
+    hdr_map: dict[str, str] = {}
+    for line in lines[1:]:
+        if ":" not in line:
+            raise ValueError("malformed HTTP header line")
+        k, v = line.split(":", 1)
+        k_clean, v_clean = k.strip(), v.strip()
+        if not k_clean:
+            raise ValueError("empty HTTP header name")
+        raw_headers.append((k_clean, v_clean))
+        kl = k_clean.lower()
+        hdr_map[kl] = f"{hdr_map[kl]}, {v_clean}" if kl in hdr_map else v_clean
+
+    body = b""
+    te = hdr_map.get("transfer-encoding", "").lower()
+    if "chunked" in te:
+        body = await _read_chunked_body(r)
+    elif "content-length" in hdr_map:
+        cl = int(hdr_map["content-length"])
+        if cl < 0 or cl > _MAX_HTTP_BODY_BYTES:
+            raise ValueError("invalid Content-Length")
+        if cl > 0:
+            body = await asyncio.wait_for(r.readexactly(cl), 15)
+    return method, target, raw_headers, hdr_map, body
+
+
+def _parse_protected_paths(cli_paths: list[str] | None) -> tuple[str, ...]:
+    raw: list[str] = []
+    if cli_paths:
+        raw.extend(cli_paths)
+    else:
+        env_val = os.environ.get("RE_AAUTH_PROTECTED_PATHS", "").strip()
+        if env_val:
+            raw.extend(p.strip() for p in env_val.split(",") if p.strip())
+    if not raw:
+        return ("/a2a",)
+    out: list[str] = []
+    for p in raw:
+        norm = p if p.startswith("/") else f"/{p}"
+        norm = norm.rstrip("/") or "/"
+        if norm not in out:
+            out.append(norm)
+    return tuple(out)
+
+
+async def _handle_aauth_http(
+    client_r: asyncio.StreamReader,
+    client_w: asyncio.StreamWriter,
+    upstream: tuple[str, int],
+    up_ctx: ssl.SSLContext,
+    verifier: aauth_front.AAuthFrontVerifier,
+    protected_paths: tuple[str, ...],
+) -> None:
+    """AAuth verifying HTTP/1.1 front handler (AAUTH-15, CI#1118)."""
+    try:
+        method, target, raw_headers, hdr_map, body = await _read_http_request(client_r)
+    except (ValueError, asyncio.LimitOverrunError, asyncio.IncompleteReadError,
+            asyncio.TimeoutError, ConnectionError, OSError, ssl.SSLError):
+        await _send_http_json(client_w, 400, {"error": "bad_request"})
+        return
+
+    path = urllib.parse.urlsplit(target).path or "/"
+    norm_path = path.rstrip("/") or "/"
+
+    # 1. Local AAuth resource metadata discovery (AAUTH_PROFILE §5.2/§5.4).
+    if norm_path == "/.well-known/aauth-resource.json":
+        if method != "GET":
+            await _send_http_json(client_w, 405, {"error": "method_not_allowed"})
+            return
+        try:
+            await _send_http_json(client_w, 200, verifier.resource_metadata())
+        except aauth_front.AAuthFrontError as exc:
+            await _send_http_json(client_w, exc.status_code, {"error": exc.code, "message": exc.message})
+        return
+
+    # 2. Local runtime verification policy (AAUTH_PROFILE §5.5).
+    if norm_path == "/aauth/verification-policy":
+        if method not in ("GET", "PUT"):
+            await _send_http_json(client_w, 405, {"error": "method_not_allowed"})
+            return
+        try:
+            verifier.authorize_policy_request(hdr_map)
+        except aauth_front.AAuthFrontError as exc:
+            await _send_http_json(client_w, exc.status_code, {"error": exc.code, "message": exc.message})
+            return
+        if method == "GET":
+            await _send_http_json(client_w, 200, verifier.get_policy())
+            return
+        try:
+            patch = json.loads(body.decode("utf-8")) if body else {}
+        except Exception:
+            await _send_http_json(client_w, 400, {"error": "invalid_input", "message": "invalid JSON body"})
+            return
+        try:
+            updated = verifier.set_policy(patch)
+        except aauth_front.AAuthFrontError as exc:
+            await _send_http_json(client_w, exc.status_code, {"error": exc.code, "message": exc.message})
+            return
+        await _send_http_json(client_w, 200, updated)
+        return
+
+    # 3. Protected routes or any request carrying AAuth signature headers.
+    has_aauth_headers = any(k in hdr_map for k in ("signature-key", "signature-input", "signature"))
+    is_protected = norm_path in protected_paths or any(
+        norm_path.startswith(f"{p}/") for p in protected_paths if p != "/"
+    )
+
+    injected_headers: dict[str, str] = {}
+    if is_protected or has_aauth_headers:
+        try:
+            identity = await asyncio.to_thread(
+                verifier.verify_request,
+                method=method,
+                target=target,
+                headers=hdr_map,
+                body=body,
+            )
+        except aauth_front.AAuthFrontError as exc:
+            await _send_http_json(
+                client_w,
+                exc.status_code,
+                {"error": exc.code, "message": exc.message},
+                extra_headers=exc.challenge_headers() if exc.status_code == 401 else None,
+            )
+            return
+        injected_headers = identity.forwarded_headers()
+
+    # Always strip client-supplied X-AAuth-* headers before forwarding upstream.
+    fwd_headers: list[tuple[str, str]] = [
+        (k, v)
+        for k, v in raw_headers
+        if not k.lower().startswith("x-aauth-")
+        and k.lower() not in ("connection", "transfer-encoding", "content-length")
+    ]
+    for k, v in injected_headers.items():
+        fwd_headers.append((k, v))
+    fwd_headers.append(("Content-Length", str(len(body))))
+    fwd_headers.append(("Connection", "close"))
+
+    try:
+        up_r, up_w = await asyncio.wait_for(
+            asyncio.open_connection(*upstream, ssl=up_ctx, server_hostname=upstream[0]),
+            15,
+        )
+    except (OSError, ssl.SSLError, asyncio.TimeoutError) as exc:
+        print(f"tls_front: upstream {upstream[0]}:{upstream[1]} refused: {exc}", file=sys.stderr)
+        await _send_http_json(client_w, 502, {"error": "bad_gateway"})
+        return
+
+    req_head = (
+        f"{method} {target} HTTP/1.1\r\n"
+        + "\r\n".join(f"{k}: {v}" for k, v in fwd_headers)
+        + "\r\n\r\n"
+    ).encode("latin-1")
+    try:
+        up_w.write(req_head + body)
+        await up_w.drain()
+    except (ConnectionError, OSError, ssl.SSLError):
+        with contextlib.suppress(OSError, RuntimeError, ssl.SSLError):
+            up_w.close()
+        await _send_http_json(client_w, 502, {"error": "bad_gateway"})
+        return
+
+    await _pipe(up_r, client_w)
+    with contextlib.suppress(OSError, RuntimeError, ssl.SSLError):
+        up_w.close()
+
+
+async def serve_aauth_verify(
+    listen: tuple[str, int],
+    upstream: tuple[str, int],
+    verifier: aauth_front.AAuthFrontVerifier,
+    protected_paths: tuple[str, ...] = ("/a2a",),
+    pid_file: str | None = None,
+) -> None:
+    m = material()
+    srv_ctx, up_ctx = server_context(m), upstream_context(m)
+    server = await asyncio.start_server(
+        lambda r, w: _handle_aauth_http(r, w, upstream, up_ctx, verifier, protected_paths),
+        *listen,
+        ssl=srv_ctx,
+    )
+    if pid_file:
+        Path(pid_file).write_text(f"{os.getpid()}\n")
+    print(
+        f"tls_front: aauth-verify https://{listen[0]}:{listen[1]} -> https://{upstream[0]}:{upstream[1]}",
+        flush=True,
+    )
+    stop = asyncio.Event()
+    loop = asyncio.get_running_loop()
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        loop.add_signal_handler(sig, stop.set)
+    async with server:
+        await stop.wait()
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=(__doc__ or "tls_front").splitlines()[0])
     ap.add_argument("--listen", required=True, help="host:port to serve the profile on (any address; 0.0.0.0 for every interface)")
     ap.add_argument("--upstream", help="the Go listener's host:port (loopback); not with --egress")
     ap.add_argument("--egress", action="store_true",
                     help="relay a Go process's outbound CONNECTs at the profile; --listen must be loopback")
+    ap.add_argument("--aauth-verify", action="store_true",
+                    help="AAUTH-15: verify inbound AAuth HTTP signatures and serve AAuth metadata/policy at the front")
+    ap.add_argument("--aauth-resource-issuer", help="https:// issuer URL published at /.well-known/aauth-resource.json")
+    ap.add_argument("--aauth-authority", action="append", default=[],
+                    help="additional accepted @authority host[:port] (repeatable)")
+    ap.add_argument("--aauth-provider-issuer", help="trusted Agent Provider https:// issuer URL")
+    ap.add_argument("--aauth-provider-jwks-url", help="override Agent Provider https:// JWKS URL")
+    ap.add_argument("--aauth-policy-token-file", help="operator token file authorizing /aauth/verification-policy")
+    ap.add_argument("--aauth-protect-path", action="append", default=[],
+                    help="path prefix requiring AAuth verification (repeatable; default /a2a)")
     ap.add_argument("--pid-file")
     args = ap.parse_args(argv)
     if args.egress == bool(args.upstream):
         ap.error("give --upstream for a front, or --egress for a relay, not both")
+    if args.aauth_verify and args.egress:
+        ap.error("--aauth-verify cannot be combined with --egress")
     try:
         if args.egress:
             asyncio.run(serve_egress(loopback(args.listen), args.pid_file))
+        elif args.aauth_verify:
+            m = material()
+            verifier = aauth_front.AAuthFrontVerifier.from_env(
+                resource_issuer=args.aauth_resource_issuer,
+                accepted_authorities=args.aauth_authority,
+                provider_issuer=args.aauth_provider_issuer,
+                provider_jwks_url=args.aauth_provider_jwks_url,
+                ssl_context=upstream_context(m),
+                policy_token_file=args.aauth_policy_token_file,
+            )
+            protected = _parse_protected_paths(args.aauth_protect_path)
+            asyncio.run(serve_aauth_verify(address(args.listen), loopback(args.upstream), verifier, protected, args.pid_file))
         else:
             asyncio.run(serve(address(args.listen), loopback(args.upstream), args.pid_file))
-    except FrontError as exc:
+    except (FrontError, ValueError) as exc:
         print(f"tls_front: {exc}", file=sys.stderr)
         return 1
     return 0
