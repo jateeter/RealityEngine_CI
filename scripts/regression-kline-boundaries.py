@@ -93,6 +93,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -425,6 +426,17 @@ def restart_checks(voters_: list[Voter], restart: dict | None, report: dict) -> 
         report["restartNotEvaluated"] = ["restart: no --repo for the runtimes"]
         return
     results = {}
+    if restart.get("volume"):
+        # The containerized lane's stores are in its K-line volume (#1198):
+        # copied out now, while capture is off and every store is quiet.
+        uuids = []
+        for v in voters_:
+            status, clock = http("GET", f"{v.re}/api/engine/clock")
+            if status == 200 and (clock or {}).get("instance"):
+                uuids.append(str(clock["instance"]).lower())
+        missed = kline_restart.stage_from_volume(*restart["volume"], uuids, restart["store"])
+        report["restartStoreSource"] = {"volume": restart["volume"][0], "mount": restart["volume"][1],
+                                        "copied": len(uuids) - len(missed), "missed": missed}
     for v in voters_:
         repo = restart["repos"].get(v.runtime)
         if repo is None:
@@ -617,6 +629,11 @@ def main() -> int:
                              "(cpp=..., lsp=..., scala=...; rust=... or go=... for a follower)")
     parser.add_argument("--kline-store", type=Path,
                         help="the voters' K-line store parent (default: beside the instance clock directory)")
+    parser.add_argument("--kline-volume", metavar="NAME",
+                        help="a containerized lane's K-line volume (a release install's engine-klines); each "
+                             "voter's store is copied out of it with docker cp for the restart check (#1198)")
+    parser.add_argument("--kline-mount", default="/var/lib/reality-engine/klines",
+                        help="where --kline-volume is mounted in the RE containers")
     parser.add_argument("--sensor-quiesce-s", type=float, default=120.0,
                         help="how long to wait for live sensor values to lapse before the drive")
     parser.add_argument("--step-window-ms", type=int, default=DEFAULT_WINDOW_MS)
@@ -644,16 +661,20 @@ def main() -> int:
 
     vs = [Voter(by_runtime[rt], args.step_window_ms) for rt in VOTERS] + \
          [Voter(i, args.step_window_ms) for i in extra]
+    restart = None
     try:
         corpus = load_corpus(args.corpus)
         if corpus is None:
             report["notEvaluated"] = NOT_EVALUATED + ["corpus: no --corpus directory"]
             report["skippedLegs"] = ["corpus: no --corpus directory"]
-        restart = None
         if args.repo:
             store = args.kline_store or Path(kline_restart.instance_uuids.clock_dir()).parent / "klines"
+            if args.kline_volume:
+                # Filled at the restart check, once capture is off (stage_from_volume).
+                store = Path(tempfile.mkdtemp(prefix="kline-volume-"))
             restart = {"repos": {k: Path(v) for k, v in (r.split("=", 1) for r in args.repo)}, "store": store,
-                       "machines": str(args.corpus[0]) if args.corpus else "", "logs": args.out.parent}
+                       "machines": str(args.corpus[0]) if args.corpus else "", "logs": args.out.parent,
+                       "volume": (args.kline_volume, args.kline_mount) if args.kline_volume else None}
         report.update(run(vs, args.steps, args.machines, corpus, args.sensor_quiesce_s, restart))
         # Legs skipped at run time (restart, windows, corpus) are also listed
         # in skippedLegs, which the stage outcome reads as partial (#1214).
@@ -663,6 +684,8 @@ def main() -> int:
     finally:
         for v in vs:
             v.restore()
+        if restart and restart.get("volume"):
+            shutil.rmtree(restart["store"], ignore_errors=True)  # the copies out of the volume
     failures = [f for v in vs for f in v.failures]
     # #1139: each per-runtime count is held to agreement across every
     # instance, all at once rather than against the first voter. The machine

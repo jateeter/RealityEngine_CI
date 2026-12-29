@@ -101,6 +101,28 @@ def launch(runtime: str, repo: Path, port: int, machines: str, dimension: int) -
     raise ValueError(f"no launch for {runtime}")
 
 
+def stage_from_volume(volume: str, mount: str, uuids: list[str], dest: Path) -> dict[str, str]:
+    """Copy each participant's store out of a containerized lane's K-line volume
+    (a release install's `engine-klines`, mounted at MOUNT in every RE container)
+    into DEST/<uuid>, with `docker cp` from a running container that mounts it,
+    as regression-clock-causality.py reads the clock volume (#1198). No image is
+    pulled. Returns {uuid: why} for each store not copied; the restart check then
+    names it not evaluable, never passed."""
+    ps = subprocess.run(["docker", "ps", "--filter", f"volume={volume}", "--format", "{{.Names}}"],
+                        capture_output=True, text=True)
+    names = ps.stdout.split()
+    if ps.returncode != 0 or not names:
+        return {u: f"no running container mounts {volume}" for u in uuids}
+    dest.mkdir(parents=True, exist_ok=True)
+    missed = {}
+    for u in uuids:
+        r = subprocess.run(["docker", "cp", f"{names[0]}:{mount.rstrip('/')}/{u}", str(dest / u)],
+                           capture_output=True, text=True)
+        if r.returncode != 0:
+            missed[u] = f"{names[0]}:{mount}/{u}: {r.stderr.strip() or f'exit {r.returncode}'}"
+    return missed
+
+
 def plant_partial(store: Path) -> str | None:
     """Append a half-written record to the newest segment, as a crash mid-write leaves it."""
     segments = sorted(store.glob("segment-*.jsonl"), key=lambda p: int(p.stem.split("-", 1)[1]))
@@ -123,6 +145,12 @@ def check(runtime: str, repo: Path, voter: dict, store_parent: Path, machines: s
     source = str((clock or {}).get("instance", "")).lower() if status == 200 else ""
     if not source or not (store_parent / source).is_dir():
         return {**result, "notEvaluable": f"the voter's store {store_parent / (source or '?')} is not on this host"}
+    command = launch(runtime, repo, 0, machines, 0)
+    exe = command[0]
+    if not (os.path.isabs(exe) and Path(exe).is_file()) and not (not os.path.isabs(exe) and shutil.which(exe)):
+        # The containerized lane builds images, not each repository's native
+        # artifact: say so rather than fail on a missing binary (#1198).
+        return {**result, "notEvaluable": f"no native {runtime} engine to restart ({exe} is not built)"}
     status, cfg = get(f"{re_url}/api/config")
     dimension = int((cfg or {}).get("eventDimension") or 7680)
     stored = []

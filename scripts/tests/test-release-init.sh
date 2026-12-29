@@ -541,6 +541,44 @@ lc, mgr = c["lifecycle"], c["visualizer-backend"]
 print(lc["environment"].get("GUARDIAN_TOKEN"), mgr["environment"].get("LIFECYCLE_GUARDIAN_TOKEN_FILE"),
       "./state/lifecycle-guardian-token:/run/assets/guardian-token:ro" in mgr["volumes"])' "$ACSI/compose.assets.yml")" \
   '${ASSETS_GUARDIAN_TOKEN} /run/assets/guardian-token True' "the lifecycle takes the guardian token and Manager's Guardian holds it"
+# The PEs' frame starters (#972, #1198): the lifecycle's keys, each PE's own
+# directory (its address, the shared key and its own key only), the harness's
+# copy and the instance accounts the CLI provisions.
+FS="$(python3 -c 'import json, os, sys, yaml
+inst = sys.argv[1]
+sec = json.load(open(os.path.join(inst, "state/secrets.json")))
+held = json.load(open(os.path.join(inst, "state/starter-tokens.json")))
+ids = json.load(open(os.path.join(inst, "assets/runtime/instances.json")))
+shared = sec.get("ASSETS_STARTER_TOKEN", "")
+ok = [len(shared.encode()) >= 32, sorted(held) == sorted(ids.values()), len(set(held.values()) | {shared}) == len(held) + 1]
+eng = yaml.safe_load(open(os.path.join(inst, "compose.engines.yml")))["services"]
+pes = 0
+for iid, uuid in ids.items():
+    d = os.path.join(inst, "state/frame-starter", iid, "RealityEngine_CI")
+    names = sorted(os.listdir(d))
+    ok.append(names == sorted(["lifecycle-starter.url", "lifecycle-starter-shared.token", f"lifecycle-starter-{uuid}.token"]))
+    ok.append(open(os.path.join(d, "lifecycle-starter.url")).read().strip() == "https://lifecycle:8443/")
+    ok.append(open(os.path.join(d, f"lifecycle-starter-{uuid}.token")).read().strip() == held[uuid])
+    ok.append(oct(os.stat(d).st_mode & 0o777) == "0o700")
+    for svc in eng.values():
+        if f"./state/frame-starter/{iid}:/run/re-secrets:ro" in svc.get("volumes", []):
+            pes += 1
+            ok.append(svc["environment"].get("RE_SECRETS_DIR") == "/run/re-secrets")
+host = os.path.join(inst, "state/frame-starter/host/RealityEngine_CI")
+ok.append(len(os.listdir(host)) == len(ids) + 2)
+ok.append(open(os.path.join(host, "lifecycle-starter.url")).read().startswith("https://localhost:"))
+ok.append(pes == len(ids))
+lc = yaml.safe_load(open(os.path.join(inst, "compose.assets.yml")))
+env = lc["services"]["lifecycle"]["environment"]
+ok.append(env.get("STARTER_TOKEN") == "${ASSETS_STARTER_TOKEN}" and env.get("STARTER_TOKENS_FILE") == "/run/secrets/assets-starter-tokens"
+          and env.get("INSTANCE_PODS_FILE") == "/registry/instance-pods.json")
+ok.append(lc["secrets"]["assets-starter-tokens"]["file"] == "./state/starter-tokens.json" and "assets-starter-tokens" in lc["services"]["lifecycle"]["secrets"])
+print(all(ok), len(ids), [i for i, v in enumerate(ok) if not v])' "$ACSI" 2>&1)"
+assert_eq "$FS" "True $(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1]))))' "$ACSI/assets/runtime/instances.json") []" "each PE holds its frame-starter address, the shared key and its own key only; the lifecycle and the harness hold them all"
+KEYS_BEFORE="$(cat "$ACSI/state/starter-tokens.json")"
+REINIT_OPT="$OPT" HOST_IP=192.0.2.10 python3 "$CI_DIR/release/init/reinit.py" configure --install "$ACSI" --engines cpp:1,lsp:1,scala:1,rust:1,go:1 --version dev --skip-openclaw >/dev/null 2>&1
+assert_eq "$(python3 -c 'import json, sys; a, b = json.loads(sys.argv[1]), json.load(open(sys.argv[2])); print(all(b.get(k) == v for k, v in a.items()))' "$KEYS_BEFORE" "$ACSI/state/starter-tokens.json")" True "a reconfigure keeps every issued starter key"
+assert_contains "$(cat "$CI_DIR/release/realityengine")" "instances.json" "the CLI provisions an account and pod per instance"
 assert_eq "$(python3 -c 'import sys, yaml
 svc = yaml.safe_load(open(sys.argv[1]))["services"]["visualizer-backend"]
 print(svc["environment"].get("RE_ACS_ASK_LEDGER"), "manager-state:/var/lib/reality-engine/manager" in svc["volumes"])' "$CI_DIR/release/compose.yml")" \

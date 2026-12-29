@@ -512,6 +512,10 @@ jobs:
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-kline-archive.sh
 
+      - name: Run K-line restart unit tests (containerized lane, #1198)
+        working-directory: RealityEngine_CI
+        run: bash scripts/tests/test-kline-restart.sh
+
       - name: Run OpenClaw e2e engine-selection unit tests
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-openclaw-e2e-fanout.sh
