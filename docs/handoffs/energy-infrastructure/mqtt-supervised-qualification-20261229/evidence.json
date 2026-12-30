@@ -159,7 +159,7 @@
     "review-corrections/tests/06.txt": "316a73a6e5cbcd2660ebbea4c2ead4b0ffb4be698b7a27d033c3554ff06be920",
     "review-corrections/tests/07.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "review-corrections/tests/shared-unit-invocation-error.txt": "629530fb9c8e53800f0d10675f441a305515f9d4720e04e84c301b2668d4209f",
-    "verify.py": "22c7d0bcd1d4525b4228166c1200f60a5faa4016ae59f703cde179c3825fffc4"
+    "verify.py": "2e3cf842984f482b8bd349858b0f971aac807a2963cfe06c75011446e51cc37c"
   },
   "pathNormalizedDerivative": true,
   "correctedCodeHead": "f9eeb9879d0e8a32874747a8faae9d99c8845ab9",

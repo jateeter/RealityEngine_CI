@@ -91,7 +91,7 @@ by Claude. The earlier attempt that stopped before setup remains preserved in
 in `corrected-live-run/`. Its 25 committed delivery receipts and five subscription
 retirement receipts join the observed statuses and actual SQLite readback. No
 binding reservations remain for those retired scopes. The verifier now reports
-`correctedLiveQualified: true`. Seven negative/positive evidence guards reject
+`correctedLiveQualified: true`. Eight negative/positive evidence guards reject
 missing voters, duplicated cases, failed runs, substituted source identities and
 unsupported retirement claims. Final non-author evidence review remains required.
 

@@ -67,10 +67,11 @@ def main():
     assert index['pathNormalizedDerivative'] and normalization['originalEvidencePreserved']
     assert normalization['kind']=='PATH_NORMALIZED_EVIDENCE_DERIVATIVE_V1'
     for name,record in normalization['files'].items():assert sha(ROOT/name)==record['publishedSHA256'],name
-    for path in ROOT.rglob('*'):
-        if path.is_file():
-            import re
-            assert not re.search(rb'/(?:Users|home)/[^/\s\"\']+',path.read_bytes()),str(path.relative_to(ROOT))
+    # Only declared publication artifacts are evidence; Python may create ignored bytecode locally.
+    for name in [*index['filesSHA256'],'evidence.json']:
+        path=ROOT/name
+        import re
+        assert not re.search(rb'/(?:Users|home)/[^/\s\"\']+',path.read_bytes()),name
     review=read('review-corrections/summary.json')
     assert review['v003Closed'] and review['remainingMosquittoWorkOpen'] and review['milestone']=='V0.0.4'
     assert review['freshLiveQualified'] is False and all(row['exitCode']==0 for row in review['checks'])

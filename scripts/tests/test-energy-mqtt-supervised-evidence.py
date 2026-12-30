@@ -10,6 +10,8 @@ spec=importlib.util.spec_from_file_location('supervised_proof',ROOT/'docs/handof
 proof=importlib.util.module_from_spec(spec);spec.loader.exec_module(proof)
 
 class CorrectedProof(unittest.TestCase):
+    def test_full_indexed_packet_after_module_import(self):proof.main()
+
     def test_complete_observed_run(self):self.assertTrue(proof.corrected_run(proof.read('evidence.json')))
 
     def reject(self,target,mutate):
