@@ -2900,10 +2900,16 @@ run_transport_probe() {
       python3 "$ci/scripts/transport-probe.py" --lane "$lane" \
         --integrations "$integrations" --report "$REPORT_DIR/transport-probe.json" || rc=$?
     image="$(docker inspect localai_api --format '{{.Config.Image}}' 2>/dev/null || true)"
+    local ci_proj="${RE_COMPOSE_PREFIX:-}realityengine_ci"
     probe_namespaces "$ci" "$lane" "$pki" "$cert" "$image" \
-      "$(docker ps -q --filter label=com.docker.compose.project=localopenclawstack \
+      "$(docker ps -q --filter "label=com.docker.compose.project=${RE_COMPOSE_PREFIX:-}localopenclawstack" \
            --filter label=com.docker.compose.service=browser 2>/dev/null | head -1)" \
-      reality-engine-loki reality-engine-prometheus reality-engine-grafana \
+      "$(docker ps -q --filter "label=com.docker.compose.project=$ci_proj" \
+           --filter label=com.docker.compose.service=loki-front 2>/dev/null | head -1)" \
+      "$(docker ps -q --filter "label=com.docker.compose.project=$ci_proj" \
+           --filter label=com.docker.compose.service=prometheus-front 2>/dev/null | head -1)" \
+      "$(docker ps -q --filter "label=com.docker.compose.project=$ci_proj" \
+           --filter label=com.docker.compose.service=grafana-front 2>/dev/null | head -1)" \
       "$(docker ps -q --filter name='^localai_qdrant_front$' 2>/dev/null | head -1)" || rc=$?
     return "$rc"
   fi
@@ -2926,7 +2932,7 @@ run_transport_probe() {
     "$image" /ci/scripts/transport-probe.py --lane release --only-endpoints \
       --endpoints /eps/network.json --report /reports/transport-probe-network.json || rc=$?
   local svc ids=()
-  for svc in browser loki prometheus grafana qdrant-front; do
+  for svc in browser loki-front prometheus-front grafana-front qdrant-front; do
     ids+=("$(docker ps -q --filter "label=com.docker.compose.project=$network" \
       --filter "label=com.docker.compose.service=$svc" 2>/dev/null | head -1)")
   done
@@ -2934,14 +2940,15 @@ run_transport_probe() {
   return "$rc"
 }
 
-# probe_namespaces CI LANE PKI CERT IMAGE BROWSER LOKI PROMETHEUS GRAFANA: the
-# hops that live on a container's own loopback, probed from inside that
-# container's network namespace with IMAGE (localAI's, OpenSSL 3.5+): the CDP
-# proxy to Chromium, each Go service behind its OpenSSL front (#729), with
-# Grafana's mTLS port as tls-proxy reaches it, and Qdrant on the loopback of its
-# front's namespace (#1062; the front owns the namespace, so it is probed from
-# the front's container). A container that is not running is skipped; a link
-# the lane does not list is left alone by the probe.
+# probe_namespaces CI LANE PKI CERT IMAGE BROWSER LOKI_FRONT PROMETHEUS_FRONT GRAFANA_FRONT QDRANT_FRONT:
+# the hops that live on a container's own loopback, probed from inside the
+# namespace-owning container with IMAGE (localAI's, OpenSSL 3.5+): the CDP
+# proxy to Chromium, each Go observability service on the loopback of its
+# OpenSSL front's namespace (#729, #1067; the front owns the namespace so the
+# service rejoins on restart), with Grafana's mTLS port as tls-proxy reaches
+# it, and Qdrant on the loopback of its front's namespace (#1062). A container
+# that is not running is skipped; a link the lane does not list is left alone
+# by the probe.
 probe_namespaces() {
   local ci="$1" lane="$2" pki="$3" cert="$4" image="$5"; shift 5
   local -a names=(browser loki prometheus grafana qdrant)
