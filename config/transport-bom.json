@@ -1533,7 +1533,7 @@
           "services": [
             {
               "service": "langgraph-agent",
-              "unresolved": "localLangChainStack/docker-compose.yml is not checked out"
+              "build": "localLangChainStack/"
             }
           ]
         },
@@ -1542,7 +1542,7 @@
           "services": [
             {
               "service": "langgraph-agent",
-              "unresolved": "localLangChainStack/docker-compose.yml is not checked out"
+              "build": "localLangChainStack/"
             }
           ]
         },
@@ -1664,33 +1664,6 @@
         },
         "release": {
           "none": "V0.0.4 only; V0.0.3 remains closed."
-        }
-      }
-    },
-    {
-      "id": "manager-scoped-mcp-fixture",
-      "name": "Opt-in Manager MCP binding and owned live fixture",
-      "kind": "service",
-      "repo": "RealityEngine_CI",
-      "links": [
-        "manager-scoped-mcp"
-      ],
-      "lanes": {
-        "native": {
-          "source": "RealityEngine_CI",
-          "artifacts": [
-            "mcp/src/http-server.js",
-            "mcp/src/manager-binding.js",
-            "scripts/test-manager-window-binding.py"
-          ]
-        },
-        "docker": {
-          "status": "planned",
-          "note": "Dedicated Manager profile not launched by Docker"
-        },
-        "release": {
-          "status": "planned",
-          "note": "V0.0.4 opt-in only; no published release artifact claim"
         }
       }
     }
@@ -2030,9 +2003,6 @@
       "go-engine",
       "energy-test-only-mqtt-native-shared",
       "energy-mqtt-supervised-collector"
-    ],
-    "manager-scoped-mcp": [
-      "manager-scoped-mcp-fixture"
     ]
   },
   "unpinned": [
@@ -2048,8 +2018,5 @@
     "solidproject/community-server:7.3.1"
   ],
   "planned": [],
-  "unresolved": [
-    "langchain-agent (docker): localLangChainStack/docker-compose.yml is not checked out",
-    "langchain-agent (native): localLangChainStack/docker-compose.yml is not checked out"
-  ]
+  "unresolved": []
 }

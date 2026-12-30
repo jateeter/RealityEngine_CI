@@ -15,6 +15,9 @@ Implemented in linked Manager/CI feature branches:
 Offline verification: Manager backend 195 tests, frontend 287 tests and both builds
 passed. MCP suite passes (latest exact count is in the PR validation report).
 Generated manifest/OpenAI profile/ACS policy and insecure-transport gate pass.
+The proposed transport row is retained in `transport-planned.json`, outside the
+active inventory: no mTLS/compliance claim is admitted before an actual probe.
+An initial unprobed inventory attempt failed correctly and its log is preserved.
 
 **Live qualification is pending, not passed.** Claude currently owns this MacBook's
 asset-workflow universe. The coordination request is recorded in
