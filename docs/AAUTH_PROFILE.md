@@ -317,7 +317,10 @@ certificate's `URI` SAN (`urn:uuid:<instance_uuid>`):
      callers (such as the harness or Manager without an instance URN) are refused with `403`.
    - **Chain depth (no re-signing):** a relay never re-signs a request that already carries a signed
      `AAuth-Origin-Instance` header; the original `AAuth-Origin-Instance` and signature headers are
-     preserved intact. An unsigned pre-existing `AAuth-Origin-Instance` header is refused (`403`).
+     preserved intact. Because the inbound RFC 9421 signature covers `@authority` and `@path`,
+     untouched pass-through applies to **same-target** forwarding only; ordinary onward A→B→C
+     dispatch constructs a new request signed by B's relay and attributed to B at C. An unsigned
+     pre-existing `AAuth-Origin-Instance` header is refused (`403`).
 3. **Ingress verification and foreign-origin attribution (`--aauth-verify`):**
    - Any inbound request carrying `AAuth-Origin-Instance` MUST have `"aauth-origin-instance"`
      covered in `Signature-Input` and carry a valid `urn:uuid:<uuid>`; an unsigned or uncovered
