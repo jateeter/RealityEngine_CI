@@ -1400,12 +1400,7 @@
       ],
       "lanes": {
         "native": {
-          "source": "RealityEngine_CI",
-          "artifacts": [
-            "scripts/lib/tls_front.py",
-            "scripts/lib/aauth_front.py",
-            "scripts/lib/aauth_egress.py"
-          ]
+          "planned": "verifier/relay scripts landed in #1118/#1119; native launcher wiring pending before v0.0.4 feature freeze"
         },
         "docker": {
           "planned": "wired into engine launchers before v0.0.4 feature freeze (RealityEngine_CI#1118, #1119)"
