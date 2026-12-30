@@ -748,6 +748,11 @@ models kept) so the regression has the machine to itself.
   run, studio-20261230a). Likewise `DEVELOPER_DIR` is Xcode
   (`RE_NIGHTLY_XCODE`) when `xcode-select` names the Command Line Tools,
   which have no XCTest: the bridge's `swift test` stopped studio-20261230b.
+  And `RE_HOST_VENV` names `~/.reality-engine/venv-py315` when it exists: the
+  harness's `bash -lc` steps get path_helper's PATH, where `python3` was 3.10
+  on the Studio and the Ollama TLS front refused to start (studio-20261230c);
+  that Mac's `~/.bash_profile` puts the venv and Homebrew OpenSSL first when
+  the variable is set. The log records the login shell's `python3`.
 - **Its own compose projects** (owner, 2026-12-30). Every stack's compose
   file names its project `${RE_COMPOSE_PREFIX:-}<name>` (unset: today's name),
   and the wrapper exports `RE_COMPOSE_PREFIX=nightly-`

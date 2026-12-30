@@ -245,6 +245,14 @@ fi
 # devicectl: Xcode, not the Command Line Tools. When xcode-select names the
 # Tools (the Studio's did: changing it needs sudo), DEVELOPER_DIR picks Xcode
 # for this run only.
+# The harness runs its steps in `bash -lc`, where /etc/profile's path_helper
+# floats /usr/local/bin and /Library/Frameworks ahead of Homebrew, so on the
+# Studio `python3` was 3.10 and the Ollama TLS front (Python 3.15 ssl) refused
+# to start (studio-20261230c). That Mac's ~/.bash_profile restores a Python
+# 3.15 venv and Homebrew OpenSSL first when RE_HOST_VENV names one.
+if [ -z "${RE_HOST_VENV:-}" ] && [ -x "$HOME/.reality-engine/venv-py315/bin/python3" ]; then
+  export RE_HOST_VENV="$HOME/.reality-engine/venv-py315"
+fi
 XCODE_DEV="${RE_NIGHTLY_XCODE:-/Applications/Xcode.app}/Contents/Developer"
 if [ -z "${DEVELOPER_DIR:-}" ] && [ -d "$XCODE_DEV" ] \
    && [ "$(xcode-select -p 2>/dev/null)" != "$XCODE_DEV" ]; then
@@ -253,6 +261,12 @@ fi
 log "runtime: bash $BASH_VERSION, node $(node --version 2>/dev/null || echo none), java $("${JAVA_HOME:-/nonexistent}/bin/java" -version 2>&1 | head -1 || echo none), sbt $(command -v sbt || echo none)"
 log "semantics: robot $(command -v robot || echo none), PYSHACL_PYTHON ${PYSHACL_PYTHON:-unset}"
 log "xcode: ${DEVELOPER_DIR:-$(xcode-select -p 2>/dev/null || echo none)}"
+login_py="$(bash -lc 'python3 --version' 2>/dev/null || echo none)"
+log "login-shell python3: $login_py (RE_HOST_VENV ${RE_HOST_VENV:-unset})"
+case "$login_py" in
+  "Python 3.1"[5-9]*) ;;
+  *) log "warning: a login shell's python3 is not 3.15+; lane TLS fronts will refuse to start" ;;
+esac
 
 if [ "$DRY_RUN" = true ]; then
   log "dry run: synced and preflighted, regression not started"; record skipped; exit 0
