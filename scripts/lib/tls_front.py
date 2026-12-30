@@ -95,6 +95,7 @@ _SINGLETON_HEADERS = frozenset({
     "signature-input",
     "signature",
     "authorization",
+    "aauth-origin-instance",
 })
 
 
@@ -514,8 +515,11 @@ async def _handle_aauth_http(
         await _send_http_json(client_w, 200, updated)
         return
 
-    # 3. Protected routes (matched case-insensitively on canonical path) or any AAuth headers.
-    has_aauth_headers = any(k in hdr_map for k in ("signature-key", "signature-input", "signature"))
+    # 3. Protected routes (matched case-insensitively on canonical path) or any AAuth / origin headers.
+    has_aauth_headers = any(
+        k in hdr_map
+        for k in ("signature-key", "signature-input", "signature", aauth_front.ORIGIN_INSTANCE_COMPONENT)
+    )
     is_protected = any(
         norm_path_ci == p.lower() or (p != "/" and norm_path_ci.startswith(f"{p.lower()}/"))
         for p in protected_paths
@@ -593,22 +597,97 @@ def _peer_uri_sans(w: asyncio.StreamWriter) -> list[str]:
     return [val for kind, val in cert.get("subjectAltName", ()) if kind == "URI" and isinstance(val, str)]
 
 
+def _load_registry_instance_urns(registry_path: str | None) -> set[str]:
+    """Extract registered engine instance URI SANs (`urn:uuid:<uuid>`) from an instance registry JSON file."""
+    path_str = (registry_path or os.environ.get("RE_AAUTH_INSTANCE_REGISTRY_FILE", "")).strip()
+    if not path_str:
+        return set()
+    p = Path(path_str)
+    if not p.is_file():
+        raise FrontError(f"instance registry file not found: {path_str}")
+    try:
+        doc = json.loads(p.read_text(encoding="utf-8"))
+    except Exception as exc:
+        raise FrontError(f"invalid instance registry JSON {path_str}: {exc}") from exc
+    items = doc.get("instances") if isinstance(doc, dict) else doc
+    if not isinstance(items, list):
+        raise FrontError(f"instance registry {path_str} must contain a list of instances")
+    urns: set[str] = set()
+    for entry in items:
+        if not isinstance(entry, dict):
+            continue
+        for field in ("instanceUuid", "instance_uuid", "uuid", "peUuid", "pe_uuid"):
+            val = entry.get(field)
+            if isinstance(val, str) and val.strip():
+                cand = val.strip() if val.strip().startswith("urn:uuid:") else f"urn:uuid:{val.strip()}"
+                if aauth_front.is_valid_instance_urn(cand):
+                    urns.add(cand)
+    return urns
+
+
+def _build_allowed_peer_urns(
+    cli_peer_urns: list[str] | tuple[str, ...] | set[str] | None = None,
+    registry_path: str | None = None,
+) -> frozenset[str]:
+    urns: set[str] = set()
+    for raw in cli_peer_urns or ():
+        u = raw.strip()
+        if not aauth_front.is_valid_instance_urn(u):
+            raise FrontError(f"invalid --aauth-allowed-peer-urn {raw!r}; expected urn:uuid:<uuid>")
+        urns.add(u)
+    env_raw = os.environ.get("RE_AAUTH_ALLOWED_PEER_URNS", "").strip()
+    if env_raw:
+        for part in env_raw.split(","):
+            u = part.strip()
+            if not u:
+                continue
+            if not aauth_front.is_valid_instance_urn(u):
+                raise FrontError(f"invalid RE_AAUTH_ALLOWED_PEER_URNS entry {part!r}; expected urn:uuid:<uuid>")
+            urns.add(u)
+    urns.update(_load_registry_instance_urns(registry_path))
+    return frozenset(urns)
+
+
+def _classify_egress_caller(
+    peer_uris: list[str],
+    own_urn: str,
+    allowed_peer_urns: frozenset[str],
+) -> tuple[str, str | None] | None:
+    """Classify loopback mTLS caller into own-instance, cross-instance, or unauthorized.
+
+    Returns:
+      ("own", None) if `own_urn` is in `peer_uris`;
+      ("cross", foreign_urn) if a registered foreign `urn:uuid:...` is in `peer_uris`;
+      None otherwise (caller must be refused with 403).
+    """
+    if own_urn in peer_uris:
+        return ("own", None)
+    for uri in peer_uris:
+        if uri in allowed_peer_urns and aauth_front.is_valid_instance_urn(uri):
+            return ("cross", uri)
+    return None
+
+
 async def _handle_aauth_egress(
     client_r: asyncio.StreamReader,
     client_w: asyncio.StreamWriter,
     up_ctx: ssl.SSLContext,
     identity: aauth_egress.AAuthEgressIdentity,
     caller_urn: str,
+    allowed_peer_urns: frozenset[str] = frozenset(),
 ) -> None:
-    """AAuth signing egress HTTP/1.1 forward relay (AAUTH-16, CI#1119).
+    """AAuth signing egress HTTP/1.1 forward relay (AAUTH-16, CI#1119; AAUTH_PROFILE §5.4.1).
 
-    Requires the loopback mTLS caller's verified client certificate to carry the
-    exact configured instance URI SAN (`caller_urn`, e.g. `urn:uuid:<uuid>`, D3)
-    before reading/signing any request; any other lane-CA certificate is refused
-    with `403 Forbidden`. Accepts absolute `https://` request-targets or
-    origin-form paired with `X-AAuth-Target-Url: https://...`, signs with the
-    engine instance's `aa-agent+jwt` + Ed25519 keypair under RFC 9421 + RFC 9530
-    + Signature-Key, and forwards over TLS 1.3 + mTLS at the transport profile.
+    Supports two connection classes over loopback mTLS:
+    1. Own-instance egress (`caller_urn` matches peer cert URI SAN): signs as self
+       with no `AAuth-Origin-Instance` header.
+    2. Cross-instance egress (peer cert carries a registered foreign engine's
+       `urn:uuid:<uuid>` SAN in `allowed_peer_urns`): attaches the foreign URN in
+       signature-covered `AAuth-Origin-Instance`, passes the frame body byte-identical
+       under `Content-Digest`, and never re-signs a request that already carries a
+       signed `AAuth-Origin-Instance` header (preserving original origin and signature).
+
+    Unregistered or non-instance certificates (e.g. harness, Manager) are refused `403`.
     Fails closed (`503`) if enrollment or signing fails — never forwards unsigned.
     """
     try:
@@ -624,18 +703,20 @@ async def _handle_aauth_egress(
         await _send_http_json(client_w, 400, {"error": "bad_request"})
         return
 
-    # D3 per-instance binding: only the owning engine instance certificate may use this relay.
+    # Classify mTLS caller into own-instance, registered foreign instance, or 403 unauthorized.
     peer_uris = _peer_uri_sans(client_w)
-    if caller_urn not in peer_uris:
+    caller_class = _classify_egress_caller(peer_uris, caller_urn, allowed_peer_urns)
+    if caller_class is None:
         await _send_http_json(
             client_w,
             403,
             {
                 "error": "caller_urn_mismatch",
-                "message": "client certificate URI SAN does not match configured engine instance URN",
+                "message": "client certificate URI SAN is neither this instance nor a registered peer engine instance",
             },
         )
         return
+    conn_kind, foreign_origin_urn = caller_class
 
     if method == "CONNECT":
         await _send_http_json(client_w, 405, {"error": "method_not_allowed", "message": "use HTTP request form with --aauth-egress"})
@@ -688,17 +769,40 @@ async def _handle_aauth_egress(
         base_headers[k] = v
     base_headers["Host"] = peer_authority
 
-    try:
-        signed_headers = await asyncio.to_thread(
-            identity.sign_outbound_request,
-            method=method,
-            url=full_url,
-            headers=base_headers,
-            body=body,
-        )
-    except aauth_egress.AAuthEgressError as exc:
-        await _send_http_json(client_w, 503, {"error": exc.code, "message": exc.message})
-        return
+    # Chain-depth rule (AAUTH_PROFILE §5.4.1): never re-sign a request that already carries
+    # a signed AAuth-Origin-Instance header; preserve the original origin and signature intact.
+    # An unsigned pre-existing AAuth-Origin-Instance header is refused fail-closed (403).
+    existing_origin = hdr_map.get(aauth_front.ORIGIN_INSTANCE_COMPONENT)
+    has_existing_sig = all(k in hdr_map for k in ("signature-key", "signature-input", "signature"))
+    if existing_origin is not None:
+        if not aauth_front.is_valid_instance_urn(existing_origin) or not has_existing_sig:
+            await _send_http_json(
+                client_w,
+                403,
+                {
+                    "error": "unsigned_origin_claim",
+                    "message": "pre-existing AAuth-Origin-Instance header must be valid and already signed",
+                },
+            )
+            return
+        signed_headers = dict(base_headers)
+        if identity.strip_bearer:
+            for k in list(signed_headers):
+                if k.lower() == "authorization" and signed_headers[k].strip().lower().startswith("bearer "):
+                    del signed_headers[k]
+    else:
+        try:
+            signed_headers = await asyncio.to_thread(
+                identity.sign_outbound_request,
+                method=method,
+                url=full_url,
+                headers=base_headers,
+                body=body,
+                origin_instance=foreign_origin_urn if conn_kind == "cross" else None,
+            )
+        except aauth_egress.AAuthEgressError as exc:
+            await _send_http_json(client_w, 503, {"error": exc.code, "message": exc.message})
+            return
 
     fwd_headers: list[tuple[str, str]] = [
         (k, v)
@@ -739,9 +843,9 @@ async def _handle_aauth_egress(
 
 def _validate_caller_urn(raw: str | None) -> str:
     urn = (raw or os.environ.get("RE_AAUTH_CALLER_URN", "")).strip()
-    if not urn or not urn.startswith("urn:") or len(urn) < 8 or any(c.isspace() for c in urn):
+    if not aauth_front.is_valid_instance_urn(urn):
         raise FrontError(
-            "--aauth-egress requires --aauth-caller-urn (or RE_AAUTH_CALLER_URN) set to the instance URI SAN (e.g. urn:uuid:<uuid>)"
+            "--aauth-egress requires --aauth-caller-urn (or RE_AAUTH_CALLER_URN) set to urn:uuid:<instance_uuid>"
         )
     return urn
 
@@ -750,20 +854,22 @@ async def serve_aauth_egress(
     listen: tuple[str, int],
     identity: aauth_egress.AAuthEgressIdentity,
     caller_urn: str,
+    allowed_peer_urns: frozenset[str] = frozenset(),
     pid_file: str | None = None,
 ) -> None:
     urn = _validate_caller_urn(caller_urn)
+    peers = frozenset(allowed_peer_urns)
     m = material()
     srv_ctx, up_ctx = server_context(m), upstream_context(m)
     server = await asyncio.start_server(
-        lambda r, w: _handle_aauth_egress(r, w, up_ctx, identity, urn),
+        lambda r, w: _handle_aauth_egress(r, w, up_ctx, identity, urn, peers),
         *listen,
         ssl=srv_ctx,
     )
     if pid_file:
         Path(pid_file).write_text(f"{os.getpid()}\n")
     print(
-        f"tls_front: aauth-egress on https://{listen[0]}:{listen[1]} as {identity.agent_id} (caller {urn})",
+        f"tls_front: aauth-egress on https://{listen[0]}:{listen[1]} as {identity.agent_id} (caller {urn}, peers {len(peers)})",
         flush=True,
     )
     stop = asyncio.Event()
@@ -811,7 +917,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--aauth-egress", action="store_true",
                     help="AAUTH-16: sign outbound engine A2A requests with aa-agent+jwt; --listen must be loopback")
     ap.add_argument("--aauth-caller-urn",
-                    help="required URI SAN (e.g. urn:uuid:<instance_uuid>) the loopback caller cert must carry (D3)")
+                    help="required own-instance URI SAN (urn:uuid:<instance_uuid>) for --aauth-egress (D3)")
+    ap.add_argument("--aauth-allowed-peer-urn", action="append", default=[],
+                    help="registered foreign engine instance URI SAN allowed for cross-instance egress (repeatable)")
+    ap.add_argument("--aauth-instance-registry-file",
+                    help="path to instance registry JSON listing registered engine instances for cross-instance egress")
     ap.add_argument("--aauth-agent-id", help="engine instance AAuth identifier (aauth:<local>@<domain>)")
     ap.add_argument("--aauth-agent-key-file", help="path to engine instance PKCS#8 Ed25519 private key (0600)")
     ap.add_argument("--aauth-token-endpoint", help="Agent Provider https://.../aauth/token enrollment endpoint")
@@ -843,6 +953,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.aauth_egress:
             listen_addr = loopback(args.listen)
             caller_urn = _validate_caller_urn(args.aauth_caller_urn)
+            allowed_peers = _build_allowed_peer_urns(
+                args.aauth_allowed_peer_urn, args.aauth_instance_registry_file
+            )
             m = material()
             identity = aauth_egress.AAuthEgressIdentity.from_env(
                 agent_id=args.aauth_agent_id,
@@ -852,7 +965,7 @@ def main(argv: list[str] | None = None) -> int:
                 ssl_context=upstream_context(m),
                 strip_bearer=not args.aauth_keep_bearer,
             )
-            asyncio.run(serve_aauth_egress(listen_addr, identity, caller_urn, args.pid_file))
+            asyncio.run(serve_aauth_egress(listen_addr, identity, caller_urn, allowed_peers, args.pid_file))
         elif args.aauth_verify:
             m = material()
             verifier = aauth_front.AAuthFrontVerifier.from_env(

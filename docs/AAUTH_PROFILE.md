@@ -49,7 +49,10 @@ Phases A–D MUST conform to these five rulings:
    - **Hard security invariant:** No install private key or install JWKS is ever exposed on the public
      interop domain.
 3. **D3 — Agent key custody:** One Ed25519 keypair per agent instance (not per dispatch). Key rotation
-   handling is specified in §4.1.
+   handling is specified in §4.1. At an engine's egress relay, callers are separated into own-instance
+   egress (signed as self) and cross-instance egress from a registered foreign engine instance (signed
+   with a signature-covered `AAuth-Origin-Instance` header; §5.4.1). Unregistered or non-instance callers
+   are refused (`403`).
 4. **D4 — Identity, mission, and sub-agent model:**
    - One AAuth identity (`sub: aauth:<local>@<domain>`) per agent instance.
    - `dispatchId` is the local mission identifier (`AAUTH-19`).
@@ -289,6 +292,47 @@ without duplicating cryptographic parsers five times before the Implementer's Dr
   - The `AAUTH-15` stage still reads the document from all five fronts and compares it 5-of-5.
     `signature_window` goes through `scripts/lib/numeric_agreement.py`; the member sets must be equal.
   - A voter that does not answer is a failure, never agreement.
+
+#### 5.4.1 Cross-Instance Egress and Foreign-Instance Attribution (owner, 2026-12-29)
+
+Engine instances dispatch agentic work to each other and pass `re-a2a-v0.1` frames along. The
+egress relay (`scripts/lib/tls_front.py --aauth-egress`) and ingress verifying front
+(`--aauth-verify`) distinguish **two connection classes** using the loopback mTLS client
+certificate's `URI` SAN (`urn:uuid:<instance_uuid>`):
+
+1. **Own-instance egress:** the caller certificate carries the relay's own instance URN
+   (`--aauth-caller-urn` / `RE_AAUTH_CALLER_URN`). The relay signs as self and emits no
+   `AAuth-Origin-Instance` header.
+2. **Cross-instance egress:** the caller certificate carries a different `urn:uuid:<origin_uuid>`
+   listed in the instance registry (`--aauth-instance-registry-file` / `--aauth-allowed-peer-urn` /
+   `RE_AAUTH_ALLOWED_PEER_URNS`):
+   - **Signed origin header:** the relay attaches `AAuth-Origin-Instance: urn:uuid:<origin_uuid>`
+     (derived solely from the verified peer certificate, never from caller headers) and covers
+     `"aauth-origin-instance"` in RFC 9421 `Signature-Input`.
+   - **Byte-identical frame pass-through:** the `re-a2a-v0.1` frame body (frame/continuation IDs,
+     generation, envelope) is forwarded byte-identical and covered by `Content-Digest` (`sha-256`).
+     The relay never rewrites frame instance UUIDs or continuations.
+   - **Allowed callers:** only lane-CA certificates whose `urn:uuid:<uuid>` is this instance or a
+     registered foreign engine instance are accepted; unregistered instances and non-instance
+     callers (such as the harness or Manager without an instance URN) are refused with `403`.
+   - **Chain depth (no re-signing):** a relay never re-signs a request that already carries a signed
+     `AAuth-Origin-Instance` header; the original `AAuth-Origin-Instance` and signature headers are
+     preserved intact. An unsigned pre-existing `AAuth-Origin-Instance` header is refused (`403`).
+3. **Ingress verification and foreign-origin attribution (`--aauth-verify`):**
+   - Any inbound request carrying `AAuth-Origin-Instance` MUST have `"aauth-origin-instance"`
+     covered in `Signature-Input` and carry a valid `urn:uuid:<uuid>`; an unsigned or uncovered
+     origin claim is refused with `401` and never downgraded to own-instance.
+   - All client-supplied `X-AAuth-*` headers (including spoofed `X-AAuth-Origin-Instance`) are
+     stripped at both egress and ingress. After verification succeeds, the ingress front injects
+     `X-AAuth-Origin-Instance: urn:uuid:<origin_uuid>` alongside `X-AAuth-Verified` and
+     `X-AAuth-Agent-*`.
+   - The receiving PE attributes the dispatched work, frame, and any resulting Source to the
+     **foreign instance ID** (`X-AAuth-Origin-Instance`), registering it as foreign-origin and
+     never merging it into or overwriting a locally owned Source or frame.
+   - *Implementation status:* relay and ingress front enforcement land in `RealityEngine_CI#1119`;
+     per-engine PE foreign-origin Source/frame attribution is **pending** (`RealityEngine_CPP#287`,
+     `RealityEngine_LSP#285`, `RealityEngine_Scala#300`, `RealityEngine_Rust#152`,
+     `RealityEngine_GO#101`).
 
 ### 5.5 Runtime Verification Policy (owner, 2026-12-29)
 The signature window and the `nonce`/`alg` requirement are one runtime policy:

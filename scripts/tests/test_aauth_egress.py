@@ -53,7 +53,10 @@ def free_port() -> int:
 
 CPP1_UUID = "11111111-1111-4111-8111-111111111111"
 LSP1_UUID = "22222222-2222-4222-8222-222222222222"
+UNREG_UUID = "33333333-3333-4333-8333-333333333333"
 CPP1_URN = f"urn:uuid:{CPP1_UUID}"
+LSP1_URN = f"urn:uuid:{LSP1_UUID}"
+UNREG_URN = f"urn:uuid:{UNREG_UUID}"
 
 
 def make_pki(root: str) -> dict[str, str]:
@@ -69,6 +72,7 @@ def make_pki(root: str) -> dict[str, str]:
     run("issue", "svc", "--kind", "both", "--dns", "localhost", "--ip", "127.0.0.1")
     run("issue", "cpp1", "--kind", "both", "--dns", "localhost", "--ip", "127.0.0.1", "--instance-uuid", CPP1_UUID)
     run("issue", "lsp1", "--kind", "both", "--dns", "localhost", "--ip", "127.0.0.1", "--instance-uuid", LSP1_UUID)
+    run("issue", "unreg", "--kind", "both", "--dns", "localhost", "--ip", "127.0.0.1", "--instance-uuid", UNREG_UUID)
     run("issue", "harness", "--kind", "client")
     issued, ca = Path(root) / "issued", Path(root) / "ca"
     return {
@@ -80,6 +84,8 @@ def make_pki(root: str) -> dict[str, str]:
         "cpp1_key": str(issued / "cpp1" / "key.pem"),
         "lsp1_cert": str(issued / "lsp1" / "chain.pem"),
         "lsp1_key": str(issued / "lsp1" / "key.pem"),
+        "unreg_cert": str(issued / "unreg" / "chain.pem"),
+        "unreg_key": str(issued / "unreg" / "key.pem"),
         "harness_cert": str(issued / "harness" / "cert.pem"),
         "harness_key": str(issued / "harness" / "key.pem"),
     }
@@ -196,7 +202,12 @@ async def run_live_egress_to_ingress_scenarios(m: dict[str, str], tmp_dir: str) 
                 "task": {"id": "task-1", "status": {"state": "TASK_STATE_COMPLETED"}},
                 "verifiedSub": hdr_map.get("x-aauth-agent-sub"),
                 "verifiedParent": hdr_map.get("x-aauth-parent-agent"),
+                "verifiedOrigin": hdr_map.get("x-aauth-origin-instance"),
+                "wireOriginHeader": hdr_map.get("aauth-origin-instance"),
+                "wireSignature": hdr_map.get("signature"),
+                "wireSignatureInput": hdr_map.get("signature-input"),
                 "sawAuthorization": "authorization" in hdr_map,
+                "bodySha256": hashlib.sha256(body).hexdigest(),
             },
         })
 
@@ -227,12 +238,26 @@ async def run_live_egress_to_ingress_scenarios(m: dict[str, str], tmp_dir: str) 
         ssl_context=tls_front.upstream_context(m_tls),
         strip_bearer=True,
     )
+    # Write a realistic instance registry listing cpp1 and lsp1 (NOT unreg).
+    registry_file = Path(tmp_dir) / "instance-registry.json"
+    registry_file.write_text(
+        json.dumps({
+            "instances": [
+                {"id": "cpp-1", "runtime": "cpp", "instanceUuid": CPP1_UUID},
+                {"id": "lsp-1", "runtime": "lsp", "instanceUuid": LSP1_UUID},
+            ]
+        }),
+        encoding="utf-8",
+    )
+    allowed_peers = tls_front._build_allowed_peer_urns(registry_path=str(registry_file))
+
     egress_task = asyncio.create_task(
-        tls_front.serve_aauth_egress(("127.0.0.1", egress_port), egress_identity, CPP1_URN)
+        tls_front.serve_aauth_egress(("127.0.0.1", egress_port), egress_identity, CPP1_URN, allowed_peers)
     )
     await asyncio.sleep(0.5)
     cctx = make_client_ctx(m, "cpp1")
     lsp_ctx = make_client_ctx(m, "lsp1")
+    unreg_ctx = make_client_ctx(m, "unreg")
     harness_ctx = make_client_ctx(m, "harness")
 
     async def raw_egress_request(raw_req: bytes, ctx: ssl.SSLContext = cctx) -> tuple[int, bytes]:
@@ -250,27 +275,42 @@ async def run_live_egress_to_ingress_scenarios(m: dict[str, str], tmp_dir: str) 
             rw.close()
 
     try:
-        # 0. D3 per-instance binding: another engine's lane cert and a URN-less lane cert both get 403
+        # 0. Unauthorized callers: unregistered instance cert and non-instance harness cert both get 403
         rpc_body = json.dumps({
             "jsonrpc": "2.0",
             "id": "re:cpp-1:disp-1:1",
             "method": "SendMessage",
-            "params": {"message": {"messageId": "re:cpp-1:disp-1:1", "role": "ROLE_USER", "parts": [{"text": "hi"}]}},
+            "params": {
+                "message": {
+                    "messageId": "re:lsp-1:disp-1:1",
+                    "role": "ROLE_USER",
+                    "parts": [{"text": "hi"}],
+                    "metadata": {
+                        "https://github.com/jateeter/RealityEngine_CI/blob/re-a2a-v0.1/docs/A2A_FRAMEWORK_SPEC.md": {
+                            "profile": ["dispatch", "frame"],
+                            "dispatch": {"instanceUuid": LSP1_UUID, "dispatchId": "disp-1"},
+                            "frame": {"assetId": "asset-42", "continuation": {"continuationId": "k2", "generation": 3}},
+                        }
+                    },
+                }
+            },
         }, separators=(",", ":")).encode("utf-8")
+        expected_body_sha = hashlib.sha256(rpc_body).hexdigest()
         abs_req = (
             f"POST {peer_issuer}/a2a HTTP/1.1\r\n"
             f"Host: 127.0.0.1:{peer_front_port}\r\n"
             f"Content-Type: application/json\r\n"
             f"Authorization: Bearer legacy-step-cap-to-strip\r\n"
             f"X-AAuth-Verified: caller-spoof\r\n"
+            f"X-AAuth-Origin-Instance: {UNREG_URN}\r\n"
             f"A2A-Version: 1.0\r\n"
             f"Content-Length: {len(rpc_body)}\r\n\r\n"
         ).encode("latin-1") + rpc_body
 
-        st_lsp, raw_lsp = await raw_egress_request(abs_req, ctx=lsp_ctx)
-        check("other voting engine cert (different instance URN) refused 403 with zero signing/forwarding",
-              st_lsp == 403
-              and json.loads(raw_lsp).get("error") == "caller_urn_mismatch"
+        st_unreg, raw_unreg = await raw_egress_request(abs_req, ctx=unreg_ctx)
+        check("unregistered engine instance cert refused 403 with zero signing/forwarding",
+              st_unreg == 403
+              and json.loads(raw_unreg).get("error") == "caller_urn_mismatch"
               and enroll_state["count"] == 0
               and len(peer_received) == 0)
 
@@ -281,16 +321,124 @@ async def run_live_egress_to_ingress_scenarios(m: dict[str, str], tmp_dir: str) 
               and enroll_state["count"] == 0
               and len(peer_received) == 0)
 
-        # A. Absolute-form POST https://<peer>/a2a from owning cpp-1 cert signed by egress relay, verified by peer front, legacy Bearer & X-AAuth-* stripped
+        # A. Own-instance egress (cpp-1 cert): signs as self, NO origin header, forged X-AAuth-Origin-Instance stripped
         st, resp_raw = await raw_egress_request(abs_req, ctx=cctx)
         resp_doc = json.loads(resp_raw)
-        check("egress signs SendMessage (absolute-form) and peer verifying front accepts 200",
+        check("own-instance egress signs as self with no origin header and strips forged X-AAuth-* & Bearer",
               st == 200
               and resp_doc["result"]["verifiedSub"] == agent_id
-              and resp_doc["result"]["sawAuthorization"] is False)
+              and resp_doc["result"]["verifiedOrigin"] is None
+              and resp_doc["result"]["wireOriginHeader"] is None
+              and resp_doc["result"]["sawAuthorization"] is False
+              and resp_doc["result"]["bodySha256"] == expected_body_sha)
         check("provider enrolled once for first SendMessage", enroll_state["count"] == 1)
 
+        # A2. Cross-instance egress (registered foreign instance lsp-1 cert): signs with covered
+        # AAuth-Origin-Instance, frame body byte-identical, peer front verifies and injects X-AAuth-Origin-Instance
+        st_cross, raw_cross = await raw_egress_request(abs_req, ctx=lsp_ctx)
+        cross_doc = json.loads(raw_cross)
+        check("cross-instance egress signs with covered AAuth-Origin-Instance, byte-identical frame, and peer injects verified X-AAuth-Origin-Instance",
+              st_cross == 200
+              and cross_doc["result"]["verifiedSub"] == agent_id
+              and cross_doc["result"]["verifiedOrigin"] == LSP1_URN
+              and cross_doc["result"]["wireOriginHeader"] == LSP1_URN
+              and '"aauth-origin-instance"' in (cross_doc["result"]["wireSignatureInput"] or "")
+              and cross_doc["result"]["bodySha256"] == expected_body_sha
+              and peer_received[-1]["body"] == rpc_body)
+
+        # A3. Chain-depth rule: a request already carrying a signed AAuth-Origin-Instance is preserved
+        # and NOT re-signed (original origin & signature arrive at peer untouched)
+        orig_lsp_seed = hashlib.sha256(b"lsp-origin-signer").digest()
+        lsp_id = ae.AAuthEgressIdentity(
+            agent_id="aauth:engine-lsp-1@agents.realityengine.local",
+            seed32=orig_lsp_seed,
+            token_endpoint=f"{prov_iss}/aauth/token",
+            ssl_context=tls_front.upstream_context(m_tls),
+        )
+        presigned_hdrs = await asyncio.to_thread(
+            lsp_id.sign_outbound_request,
+            method="POST",
+            url=f"{peer_issuer}/a2a",
+            headers={"Content-Type": "application/json"},
+            body=rpc_body,
+            origin_instance=LSP1_URN,
+        )
+        presigned_wire = (
+            f"POST {peer_issuer}/a2a HTTP/1.1\r\n"
+            + "\r\n".join(f"{k}: {v}" for k, v in presigned_hdrs.items())
+            + f"\r\nContent-Length: {len(rpc_body)}\r\n\r\n"
+        ).encode("latin-1") + rpc_body
+        st_pre, raw_pre = await raw_egress_request(presigned_wire, ctx=cctx)
+        pre_doc = json.loads(raw_pre)
+        check("pre-existing signed AAuth-Origin-Instance preserved untouched without re-signing",
+              st_pre == 200
+              and pre_doc["result"]["verifiedSub"] == "aauth:engine-lsp-1@agents.realityengine.local"
+              and pre_doc["result"]["verifiedOrigin"] == LSP1_URN
+              and pre_doc["result"]["wireSignature"] == presigned_hdrs["Signature"])
+
+        # A4. Unsigned pre-existing AAuth-Origin-Instance at relay refused 403
+        unsigned_origin_relay = (
+            f"POST {peer_issuer}/a2a HTTP/1.1\r\n"
+            f"Host: 127.0.0.1:{peer_front_port}\r\n"
+            f"Content-Type: application/json\r\n"
+            f"AAuth-Origin-Instance: {LSP1_URN}\r\n"
+            f"Content-Length: {len(rpc_body)}\r\n\r\n"
+        ).encode("latin-1") + rpc_body
+        st_uor, _ = await raw_egress_request(unsigned_origin_relay, ctx=cctx)
+        check("unsigned pre-existing AAuth-Origin-Instance at relay refused 403", st_uor == 403)
+
+        # A5. Direct ingress with unsigned or uncovered AAuth-Origin-Instance claim refused 401 (never downgraded)
+        def _post_direct(path: str, headers: dict[str, str], body_b: bytes) -> int:
+            conn = http.client.HTTPSConnection("127.0.0.1", peer_front_port, context=cctx, timeout=10)
+            try:
+                conn.request("POST", path, body=body_b, headers=headers)
+                return conn.getresponse().status
+            finally:
+                conn.close()
+
+        # Case 1: completely unsigned AAuth-Origin-Instance on an unprotected route (/public) -> 401
+        st_unsig_pub = await asyncio.to_thread(
+            _post_direct, "/public", {"Content-Type": "application/json", "AAuth-Origin-Instance": LSP1_URN}, b"{}"
+        )
+        check("unsigned AAuth-Origin-Instance claim on non-protected ingress route refused 401", st_unsig_pub == 401)
+
+        # Case 2: valid AAuth signature whose Signature-Input OMITS aauth-origin-instance -> 401 (never downgraded)
+        signed_without_origin = await asyncio.to_thread(
+            egress_identity.sign_outbound_request,
+            method="POST",
+            url=f"{peer_issuer}/a2a",
+            headers={"Content-Type": "application/json"},
+            body=rpc_body,
+        )
+        signed_without_origin["AAuth-Origin-Instance"] = LSP1_URN
+        st_uncov = await asyncio.to_thread(_post_direct, "/a2a", signed_without_origin, rpc_body)
+        check("uncovered AAuth-Origin-Instance on signed ingress request refused 401 (never downgraded)", st_uncov == 401)
+
+        # Case 3: direct client-forged X-AAuth-Origin-Instance stripped at ingress
+        signed_clean = await asyncio.to_thread(
+            egress_identity.sign_outbound_request,
+            method="POST",
+            url=f"{peer_issuer}/a2a",
+            headers={"Content-Type": "application/json"},
+            body=rpc_body,
+        )
+        signed_clean["X-AAuth-Origin-Instance"] = UNREG_URN
+
+        def _post_direct_json(path: str, headers: dict[str, str], body_b: bytes) -> tuple[int, dict]:
+            conn = http.client.HTTPSConnection("127.0.0.1", peer_front_port, context=cctx, timeout=10)
+            try:
+                conn.request("POST", path, body=body_b, headers=headers)
+                r = conn.getresponse()
+                return r.status, json.loads(r.read())
+            finally:
+                conn.close()
+
+        st_forged, doc_forged = await asyncio.to_thread(_post_direct_json, "/a2a", signed_clean, rpc_body)
+        check("client-forged X-AAuth-Origin-Instance stripped at peer verifying front",
+              st_forged == 200 and doc_forged["result"]["verifiedOrigin"] is None)
+
         # B. Second SendMessage (origin-form + X-AAuth-Target-Url) reuses cached aa-agent+jwt with fresh nonce
+        enroll_before_b = enroll_state["count"]
         hdr_req = (
             f"POST /a2a HTTP/1.1\r\n"
             f"Host: 127.0.0.1:{egress_port}\r\n"
@@ -300,7 +448,7 @@ async def run_live_egress_to_ingress_scenarios(m: dict[str, str], tmp_dir: str) 
         ).encode("latin-1") + rpc_body
         st2, resp_raw2 = await raw_egress_request(hdr_req)
         check("second SendMessage (X-AAuth-Target-Url) reuses cached token with fresh nonce",
-              st2 == 200 and json.loads(resp_raw2)["result"]["verifiedSub"] == agent_id and enroll_state["count"] == 1)
+              st2 == 200 and json.loads(resp_raw2)["result"]["verifiedSub"] == agent_id and enroll_state["count"] == enroll_before_b)
 
         # C. Depth-1 clone sub-agent signs outbound SendMessage with distinct keypair and peer sees X-AAuth-Parent-Agent
         clone_identity = await asyncio.to_thread(egress_identity.spawn_clone, discriminator="step1")

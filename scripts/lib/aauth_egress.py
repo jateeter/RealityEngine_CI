@@ -386,19 +386,35 @@ class AAuthEgressIdentity:
         headers: Mapping[str, str] | None = None,
         body: bytes = b"",
         nonce: str | None = None,
+        origin_instance: str | None = None,
     ) -> dict[str, str]:
-        """Sign an outbound HTTPS request (e.g. A2A SendMessage) under RFC 9421 + Signature-Key."""
+        """Sign an outbound HTTPS request (e.g. A2A SendMessage) under RFC 9421 + Signature-Key.
+
+        When `origin_instance` is provided (cross-instance egress, AAUTH_PROFILE §5.4.1),
+        attaches `AAuth-Origin-Instance` and covers `aauth-origin-instance` in `Signature-Input`.
+        """
         if not isinstance(url, str) or not url.startswith("https://"):
             raise AAuthEgressError("insecure_target", "outbound AAuth target URL must use https://")
+        if origin_instance is not None and not af.is_valid_instance_urn(origin_instance):
+            raise AAuthEgressError("invalid_input", f"invalid origin_instance URN: {origin_instance!r}")
         enrolled = self.ensure_agent_token()
         clean_headers: dict[str, str] = {}
         for k, v in (headers or {}).items():
             kl = k.lower()
-            if kl in ("signature-key", "signature-input", "signature", "content-digest"):
+            if kl in (
+                "signature-key",
+                "signature-input",
+                "signature",
+                "content-digest",
+                af.ORIGIN_INSTANCE_COMPONENT,
+            ):
                 continue
             if self.strip_bearer and kl == "authorization" and v.strip().lower().startswith("bearer "):
                 continue
             clean_headers[k] = v
+
+        if origin_instance is not None:
+            clean_headers[af.ORIGIN_INSTANCE_HEADER] = origin_instance.strip()
 
         fresh_nonce = nonce if nonce is not None else secrets.token_urlsafe(18)
         return af.sign_http_request(
