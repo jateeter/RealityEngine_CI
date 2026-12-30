@@ -172,6 +172,48 @@ def provider_registry(machines_root: Path) -> dict[str, Any]:
     }
 
 
+def extract_unranked_fold_providers(payload: Any) -> list[str]:
+    """Distinct providers on fold records carrying review == 'provider-unranked' (#1248).
+
+    Accepts either a GET /api/sources/contention payload dict (reading its
+    `folds` list) or a fold list directly. Returns a sorted list of distinct
+    non-empty provider names; malformed inputs return an empty list.
+    """
+    folds = payload.get("folds") if isinstance(payload, dict) else payload
+    if not isinstance(folds, list):
+        return []
+    found: set[str] = set()
+    for fold in folds:
+        if not isinstance(fold, dict) or fold.get("review") != "provider-unranked":
+            continue
+        source = fold.get("source")
+        if not isinstance(source, dict):
+            continue
+        provider = str(source.get("provider") or "").strip().lower()
+        if provider:
+            found.add(provider)
+    return sorted(found)
+
+
+def summarize_unranked_live(by_instance: dict[str, set[str] | list[str]]) -> dict[str, Any]:
+    """Aggregate live unranked-provider fold observations across voters (#1248).
+
+    Reports both the union across all voters (`providers`) and per-voter sorted
+    sets (`byInstance`) alongside the static `unranked` list. Informational note
+    only — never a stage failure (#526 decides gating).
+    """
+    union: set[str] = set()
+    per_instance: dict[str, list[str]] = {}
+    for inst in sorted(by_instance):
+        cleaned = sorted({str(p).strip().lower() for p in (by_instance[inst] or []) if str(p).strip()})
+        per_instance[inst] = cleaned
+        union.update(cleaned)
+    return {
+        "providers": sorted(union),
+        "byInstance": per_instance,
+    }
+
+
 def load_instances(registry_path: Path) -> list[dict[str, str]]:
     """RE/PE base URLs per runtime, from the runtime registry."""
     document = json.loads(registry_path.read_text(encoding="utf-8"))
@@ -247,7 +289,8 @@ def observed_counts(instances: list[dict]) -> dict[str, int]:
 
 
 def run_fixtures(instances, retain, driven_records, step_of, drive_9b, fail, report,
-                 resolved_by_runtime, replay, replay_providers, args) -> bool:
+                 resolved_by_runtime, replay, replay_providers, args,
+                 unranked_live_by_instance: dict[str, set[str]] | None = None) -> bool:
     """9a and 9b on every instance, each read from the step it drove. True when
     9b was exercised on at least one runtime."""
     ran_9b = False
@@ -348,6 +391,10 @@ def run_fixtures(instances, retain, driven_records, step_of, drive_9b, fail, rep
                     entry["fixture9b"].append(case_report)
                     continue
                 ran_9b = True
+                if unranked_live_by_instance is not None:
+                    unranked_live_by_instance.setdefault(name, set()).update(
+                        extract_unranked_fold_providers(folds)
+                    )
                 by_cell = {f.get("cell"): f for f in folds if isinstance(f, dict)}
                 for index, cell in enumerate(CELLS_9B):
                     fold = by_cell.get(cell)
@@ -434,6 +481,20 @@ def main() -> int:
     # claims is the failure mode this whole stage exists to remove, and
     # reproducing it here would be worse than not having the stage.
     ran_9b = False
+
+    # Snapshot live `provider-unranked` folds on each voter's PE BEFORE the
+    # stage resets the PEs (#1248): providers that write declared cells without
+    # a service lane (mqtt, BACnet, synthetic seeds, A2A) accumulate folds prior
+    # to this stage and are cleared by reset_pair(). Informational note only.
+    unranked_live_by_instance: dict[str, set[str]] = {}
+    for instance in instances:
+        inst_name = f"{instance['runtime']}:{instance['id']}"
+        found: set[str] = set()
+        if instance.get("pe"):
+            code, contention = http("GET", f"{instance['pe']}/api/sources/contention")
+            if code == 200:
+                found.update(extract_unranked_fold_providers(contention))
+        unranked_live_by_instance[inst_name] = found
 
     # Known starting state before the fixture fires. Without it the stage
     # asserts against whatever touched the engine first, and whether the writer
@@ -571,9 +632,16 @@ def main() -> int:
 
     try:
         ran_9b = run_fixtures(instances, retain, driven_records, step_of, drive_9b, fail, report,
-                              resolved_by_runtime, replay, replay_providers, args)
+                              resolved_by_runtime, replay, replay_providers, args,
+                              unranked_live_by_instance=unranked_live_by_instance)
     finally:
         restore()
+
+    unranked_live = summarize_unranked_live(unranked_live_by_instance)
+    report["providerRegistry"]["unrankedLive"] = unranked_live
+    if unranked_live["providers"]:
+        print(f"  note: live unranked providers seen on declared-cell folds (#1248): "
+              f"{unranked_live['providers']} (by instance: {unranked_live['byInstance']})")
 
     # -- cross-runtime parity -------------------------------------------------
     distinct = {json.dumps(v, sort_keys=True) for v in resolved_by_runtime.values() if v}

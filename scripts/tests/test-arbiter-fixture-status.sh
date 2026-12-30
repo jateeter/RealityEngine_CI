@@ -88,5 +88,56 @@ assert_eq "$(printf '%s' "$POPULATED" | counts)" \
   "one populated case is enough for 9b to count as observed"
 
 echo
+echo "== unrankedLive: live provider-unranked fold inventory (#1248) =="
+
+cat > "$TMP/unranked_live.py" <<'PYEOF'
+import importlib.util, json, sys
+spec = importlib.util.spec_from_file_location("arb", sys.argv[1])
+mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+mode = sys.argv[2]
+data = json.load(sys.stdin)
+if mode == "extract":
+    print(json.dumps(mod.extract_unranked_fold_providers(data)))
+elif mode == "summarize":
+    print(json.dumps(mod.summarize_unranked_live(data), sort_keys=True))
+PYEOF
+
+unranked_extract() { python3 "$TMP/unranked_live.py" "$TOOL" extract; }
+unranked_summarize() { python3 "$TMP/unranked_live.py" "$TOOL" summarize; }
+
+CONTENTION_PAYLOAD='{
+  "folds": [
+    {"cell": 50, "resolution": "declared-rule", "rule": "PRECEDENCE", "source": {"provider": "acp"}},
+    {"cell": 51, "resolution": "osre-fold", "operator": "or", "source": {"provider": "sensor"}},
+    {"cell": 53, "resolution": "osre-fold", "declaredRule": "PRECEDENCE", "review": "provider-unranked", "source": {"provider": "synthetic"}},
+    {"cell": 55, "resolution": "osre-fold", "declaredRule": "PRECEDENCE", "review": "provider-unranked", "source": {"provider": "mqtt"}},
+    {"cell": 56, "resolution": "osre-fold", "declaredRule": "PRECEDENCE", "review": "provider-unranked", "source": {"provider": "MQTT"}},
+    {"cell": 57, "resolution": "osre-fold", "declaredRule": "PRECEDENCE", "review": "provider-unranked", "source": {"provider": "a2a"}}
+  ]
+}'
+assert_eq "$(printf '%s' "$CONTENTION_PAYLOAD" | unranked_extract)" \
+  '["a2a", "mqtt", "synthetic"]' \
+  "extracts distinct lowercased providers only from review=provider-unranked folds"
+
+assert_eq "$(printf '%s' '{"folds": []}' | unranked_extract)" \
+  '[]' \
+  "empty folds yields empty list"
+
+assert_eq "$(printf '%s' '[]' | unranked_extract)" \
+  '[]' \
+  "bare empty list yields empty list"
+
+BY_VOTER='{
+  "cpp:cpp-1": ["synthetic", "mqtt"],
+  "lsp:lsp-1": ["mqtt", "synthetic"],
+  "scala:scala-1": ["synthetic"],
+  "rust:rust-1": ["bacnet", "synthetic"],
+  "go:go-1": []
+}'
+assert_eq "$(printf '%s' "$BY_VOTER" | unranked_summarize)" \
+  '{"byInstance": {"cpp:cpp-1": ["mqtt", "synthetic"], "go:go-1": [], "lsp:lsp-1": ["mqtt", "synthetic"], "rust:rust-1": ["bacnet", "synthetic"], "scala:scala-1": ["synthetic"]}, "providers": ["bacnet", "mqtt", "synthetic"]}' \
+  "summarizes union and per-voter sorted provider sets across all five voters"
+
+echo
 echo "Totals: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]
