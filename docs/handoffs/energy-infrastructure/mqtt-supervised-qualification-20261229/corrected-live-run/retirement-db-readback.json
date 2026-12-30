@@ -1,0 +1,2097 @@
+{
+  "cpp": {
+    "receipt": {
+      "authorizedBy": "FIXTURE_OWNER_RETIREMENT_NOT_CERTIFICATION",
+      "bindingSHA256": "efaf4ea3543386360594d2e06d5212d2d3f408662810b9a49c1d56778fcb1eca",
+      "domainAdmission": false,
+      "kind": "MQTT_SUBSCRIPTION_RETIREMENT_RECEIPT_V1",
+      "nativeSourceRetirementVerified": false,
+      "owner": "shared-energy",
+      "policySHA256": "406a509057ab099b7a6e01d6dcb9b17a729f9493460c484d728bed75d47bd06d",
+      "producerQuiescenceAttested": true,
+      "receiptId": "2669da14bd2de1962ec3ab2f098bb9076f73e7c76d625e67",
+      "resources": [
+        {
+          "authority": "broker:ei-mqtt-06c77eb3046e",
+          "resource": "client:managed-cpp"
+        },
+        {
+          "authority": "broker:ei-mqtt-06c77eb3046e",
+          "resource": "topic:re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:0"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:1"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:10"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:11"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:12"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:13"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:14"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:15"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:16"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:17"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:18"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:19"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:2"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:20"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:21"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:22"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:23"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:24"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:25"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:26"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:27"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:28"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:29"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:3"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:30"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:31"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:32"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:33"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:34"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:35"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:36"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:37"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:38"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:39"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:4"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:40"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:41"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:42"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:43"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:44"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:45"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:46"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:47"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:48"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:5"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:6"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:7"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:8"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "cell:9"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.battery.active_power_kw"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.battery.loss_kw"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.battery.soc_fraction"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.battery.stored_kwh"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.breaker.closed"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.clock.logical_time_s"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.controller.dispatch_sequence"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.controller.schedule_fraction"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.critical.active_power_kw"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.critical.loss_kw"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.ev.active_power_kw"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.ev.connected"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.ev.soc_fraction"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.ev.stored_kwh"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.evse.active_power_kw"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.evse.loss_kw"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.flexible.active_power_kw"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.flexible.loss_kw"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.hvac.active_power_kw"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.hvac.ambient_exchange_kw"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.hvac.loss_kw"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.hvac.temperature_degC"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.hvac.thermal_loss_kw"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.hvac.thermal_power_kw"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.inverter.active_power_kw"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.inverter.enabled"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.inverter.loss_kw"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.meter.export_kwh"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.meter.import_kwh"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.meter.net_import_kw"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.pcc.export_kwh"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.pcc.import_kwh"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.pcc.net_import_kw"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.pcc.unserved_kw"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.protection.tripped"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.pv.active_power_kw"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.pv.available_power_kw"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.pv.curtailed_kw"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.pv.limit_fraction"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.pv.loss_kw"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.thermal.active_power_kw"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.thermal.ambient_exchange_kw"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.thermal.loss_kw"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.thermal.soc_fraction"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.thermal.stored_kwh"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.thermal.thermal_loss_kw"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.thermal.thermal_power_kw"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.transformer.loss_kw"
+        },
+        {
+          "authority": "native:65ffdfd0b265fd3d98fe085e47b8d1a1d6639f9231d7fd074e04475db3a04a30",
+          "resource": "source:synthetic.bacnet.allassets.transformer.net_import_kw"
+        }
+      ],
+      "retiredAtMs": 1798656854465,
+      "sourceRetirementAttested": true,
+      "sourceWritesIssued": 0
+    },
+    "remainingBindingReservations": 0
+  },
+  "lsp": {
+    "receipt": {
+      "authorizedBy": "FIXTURE_OWNER_RETIREMENT_NOT_CERTIFICATION",
+      "bindingSHA256": "45ac9d4a10cf685363123de6304645fdfe25a818b81a4dc83e43126778b17f7f",
+      "domainAdmission": false,
+      "kind": "MQTT_SUBSCRIPTION_RETIREMENT_RECEIPT_V1",
+      "nativeSourceRetirementVerified": false,
+      "owner": "shared-energy",
+      "policySHA256": "d1e79570d552827157a845b640d31c2065fef098bf905532dabd79666ec36c65",
+      "producerQuiescenceAttested": true,
+      "receiptId": "01febee3ad21f5839465ee8fff3112e2c6fe405808238727",
+      "resources": [
+        {
+          "authority": "broker:ei-mqtt-06c77eb3046e",
+          "resource": "client:managed-lsp"
+        },
+        {
+          "authority": "broker:ei-mqtt-06c77eb3046e",
+          "resource": "topic:re/energy/v004/shared-energy/lsp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:0"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:1"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:10"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:11"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:12"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:13"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:14"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:15"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:16"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:17"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:18"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:19"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:2"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:20"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:21"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:22"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:23"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:24"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:25"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:26"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:27"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:28"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:29"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:3"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:30"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:31"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:32"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:33"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:34"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:35"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:36"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:37"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:38"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:39"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:4"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:40"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:41"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:42"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:43"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:44"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:45"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:46"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:47"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:48"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:5"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:6"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:7"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:8"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "cell:9"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.battery.active_power_kw"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.battery.loss_kw"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.battery.soc_fraction"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.battery.stored_kwh"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.breaker.closed"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.clock.logical_time_s"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.controller.dispatch_sequence"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.controller.schedule_fraction"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.critical.active_power_kw"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.critical.loss_kw"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.ev.active_power_kw"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.ev.connected"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.ev.soc_fraction"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.ev.stored_kwh"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.evse.active_power_kw"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.evse.loss_kw"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.flexible.active_power_kw"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.flexible.loss_kw"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.hvac.active_power_kw"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.hvac.ambient_exchange_kw"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.hvac.loss_kw"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.hvac.temperature_degC"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.hvac.thermal_loss_kw"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.hvac.thermal_power_kw"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.inverter.active_power_kw"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.inverter.enabled"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.inverter.loss_kw"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.meter.export_kwh"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.meter.import_kwh"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.meter.net_import_kw"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.pcc.export_kwh"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.pcc.import_kwh"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.pcc.net_import_kw"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.pcc.unserved_kw"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.protection.tripped"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.pv.active_power_kw"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.pv.available_power_kw"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.pv.curtailed_kw"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.pv.limit_fraction"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.pv.loss_kw"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.thermal.active_power_kw"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.thermal.ambient_exchange_kw"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.thermal.loss_kw"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.thermal.soc_fraction"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.thermal.stored_kwh"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.thermal.thermal_loss_kw"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.thermal.thermal_power_kw"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.transformer.loss_kw"
+        },
+        {
+          "authority": "native:a7e0fd0f308c470487eb4512413a00b578c1b33bf5034acce404413b2b69dc23",
+          "resource": "source:synthetic.bacnet.allassets.transformer.net_import_kw"
+        }
+      ],
+      "retiredAtMs": 1798656884299,
+      "sourceRetirementAttested": true,
+      "sourceWritesIssued": 0
+    },
+    "remainingBindingReservations": 0
+  },
+  "scala": {
+    "receipt": {
+      "authorizedBy": "FIXTURE_OWNER_RETIREMENT_NOT_CERTIFICATION",
+      "bindingSHA256": "ffd6a2e992c46d6eebab505c47ef8178beca848ee1dcdaff83077e9662584ca6",
+      "domainAdmission": false,
+      "kind": "MQTT_SUBSCRIPTION_RETIREMENT_RECEIPT_V1",
+      "nativeSourceRetirementVerified": false,
+      "owner": "shared-energy",
+      "policySHA256": "00ecc5db5f5e87824857130495639e905edb083cd654726f8e5fd1c0b08aca06",
+      "producerQuiescenceAttested": true,
+      "receiptId": "71ed1004198e1d5d26806047c70ed7186a6e3513bbe855a9",
+      "resources": [
+        {
+          "authority": "broker:ei-mqtt-06c77eb3046e",
+          "resource": "client:managed-scala"
+        },
+        {
+          "authority": "broker:ei-mqtt-06c77eb3046e",
+          "resource": "topic:re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:0"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:1"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:10"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:11"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:12"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:13"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:14"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:15"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:16"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:17"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:18"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:19"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:2"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:20"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:21"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:22"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:23"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:24"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:25"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:26"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:27"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:28"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:29"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:3"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:30"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:31"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:32"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:33"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:34"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:35"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:36"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:37"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:38"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:39"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:4"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:40"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:41"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:42"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:43"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:44"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:45"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:46"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:47"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:48"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:5"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:6"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:7"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:8"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "cell:9"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.battery.active_power_kw"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.battery.loss_kw"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.battery.soc_fraction"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.battery.stored_kwh"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.breaker.closed"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.clock.logical_time_s"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.controller.dispatch_sequence"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.controller.schedule_fraction"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.critical.active_power_kw"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.critical.loss_kw"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.ev.active_power_kw"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.ev.connected"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.ev.soc_fraction"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.ev.stored_kwh"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.evse.active_power_kw"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.evse.loss_kw"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.flexible.active_power_kw"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.flexible.loss_kw"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.hvac.active_power_kw"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.hvac.ambient_exchange_kw"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.hvac.loss_kw"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.hvac.temperature_degC"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.hvac.thermal_loss_kw"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.hvac.thermal_power_kw"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.inverter.active_power_kw"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.inverter.enabled"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.inverter.loss_kw"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.meter.export_kwh"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.meter.import_kwh"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.meter.net_import_kw"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.pcc.export_kwh"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.pcc.import_kwh"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.pcc.net_import_kw"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.pcc.unserved_kw"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.protection.tripped"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.pv.active_power_kw"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.pv.available_power_kw"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.pv.curtailed_kw"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.pv.limit_fraction"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.pv.loss_kw"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.thermal.active_power_kw"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.thermal.ambient_exchange_kw"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.thermal.loss_kw"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.thermal.soc_fraction"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.thermal.stored_kwh"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.thermal.thermal_loss_kw"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.thermal.thermal_power_kw"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.transformer.loss_kw"
+        },
+        {
+          "authority": "native:2f44401d189a6c7c3cbad6e47dc786c47c0ef06e9badc8c48122f8f36a74b271",
+          "resource": "source:synthetic.bacnet.allassets.transformer.net_import_kw"
+        }
+      ],
+      "retiredAtMs": 1798656920252,
+      "sourceRetirementAttested": true,
+      "sourceWritesIssued": 0
+    },
+    "remainingBindingReservations": 0
+  },
+  "rust": {
+    "receipt": {
+      "authorizedBy": "FIXTURE_OWNER_RETIREMENT_NOT_CERTIFICATION",
+      "bindingSHA256": "8c289326d5751f6e66d26a32044ed4b6a20cc0e031ab58ed10ecbbce579500df",
+      "domainAdmission": false,
+      "kind": "MQTT_SUBSCRIPTION_RETIREMENT_RECEIPT_V1",
+      "nativeSourceRetirementVerified": false,
+      "owner": "shared-energy",
+      "policySHA256": "7bc51d006fe57afcb254cf2fe7605b37797e8c5d46fb54dba660132d15714f77",
+      "producerQuiescenceAttested": true,
+      "receiptId": "3cede8a1cd0e5cd39d6db92d919ae16e47300c1847b70cfd",
+      "resources": [
+        {
+          "authority": "broker:ei-mqtt-06c77eb3046e",
+          "resource": "client:managed-rust"
+        },
+        {
+          "authority": "broker:ei-mqtt-06c77eb3046e",
+          "resource": "topic:re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:0"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:1"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:10"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:11"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:12"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:13"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:14"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:15"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:16"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:17"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:18"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:19"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:2"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:20"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:21"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:22"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:23"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:24"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:25"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:26"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:27"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:28"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:29"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:3"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:30"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:31"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:32"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:33"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:34"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:35"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:36"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:37"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:38"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:39"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:4"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:40"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:41"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:42"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:43"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:44"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:45"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:46"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:47"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:48"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:5"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:6"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:7"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:8"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "cell:9"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.battery.active_power_kw"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.battery.loss_kw"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.battery.soc_fraction"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.battery.stored_kwh"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.breaker.closed"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.clock.logical_time_s"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.controller.dispatch_sequence"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.controller.schedule_fraction"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.critical.active_power_kw"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.critical.loss_kw"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.ev.active_power_kw"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.ev.connected"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.ev.soc_fraction"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.ev.stored_kwh"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.evse.active_power_kw"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.evse.loss_kw"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.flexible.active_power_kw"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.flexible.loss_kw"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.hvac.active_power_kw"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.hvac.ambient_exchange_kw"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.hvac.loss_kw"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.hvac.temperature_degC"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.hvac.thermal_loss_kw"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.hvac.thermal_power_kw"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.inverter.active_power_kw"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.inverter.enabled"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.inverter.loss_kw"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.meter.export_kwh"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.meter.import_kwh"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.meter.net_import_kw"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.pcc.export_kwh"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.pcc.import_kwh"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.pcc.net_import_kw"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.pcc.unserved_kw"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.protection.tripped"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.pv.active_power_kw"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.pv.available_power_kw"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.pv.curtailed_kw"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.pv.limit_fraction"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.pv.loss_kw"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.thermal.active_power_kw"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.thermal.ambient_exchange_kw"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.thermal.loss_kw"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.thermal.soc_fraction"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.thermal.stored_kwh"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.thermal.thermal_loss_kw"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.thermal.thermal_power_kw"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.transformer.loss_kw"
+        },
+        {
+          "authority": "native:2f70b08618aec9c24d5403498e1cb2fe704177ca752eeb959fd1080e7a972cdc",
+          "resource": "source:synthetic.bacnet.allassets.transformer.net_import_kw"
+        }
+      ],
+      "retiredAtMs": 1798656948626,
+      "sourceRetirementAttested": true,
+      "sourceWritesIssued": 0
+    },
+    "remainingBindingReservations": 0
+  },
+  "go": {
+    "receipt": {
+      "authorizedBy": "FIXTURE_OWNER_RETIREMENT_NOT_CERTIFICATION",
+      "bindingSHA256": "056c1bdbdbd149b15b8847a0f33f2e15302b7e34b1b60fbf61a03a62fbcbb47c",
+      "domainAdmission": false,
+      "kind": "MQTT_SUBSCRIPTION_RETIREMENT_RECEIPT_V1",
+      "nativeSourceRetirementVerified": false,
+      "owner": "shared-energy",
+      "policySHA256": "d5c173a1c6a9fd52aa065b0c934502a75d57f4f79400a2a3e5830ebbe6a74879",
+      "producerQuiescenceAttested": true,
+      "receiptId": "08c1b817ec876fb36e9a1de8c480ac5445112d6a14b5decc",
+      "resources": [
+        {
+          "authority": "broker:ei-mqtt-06c77eb3046e",
+          "resource": "client:managed-go"
+        },
+        {
+          "authority": "broker:ei-mqtt-06c77eb3046e",
+          "resource": "topic:re/energy/v004/shared-energy/go/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:0"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:1"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:10"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:11"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:12"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:13"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:14"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:15"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:16"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:17"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:18"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:19"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:2"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:20"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:21"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:22"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:23"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:24"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:25"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:26"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:27"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:28"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:29"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:3"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:30"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:31"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:32"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:33"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:34"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:35"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:36"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:37"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:38"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:39"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:4"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:40"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:41"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:42"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:43"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:44"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:45"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:46"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:47"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:48"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:5"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:6"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:7"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:8"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "cell:9"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.battery.active_power_kw"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.battery.loss_kw"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.battery.soc_fraction"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.battery.stored_kwh"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.breaker.closed"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.clock.logical_time_s"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.controller.dispatch_sequence"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.controller.schedule_fraction"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.critical.active_power_kw"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.critical.loss_kw"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.ev.active_power_kw"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.ev.connected"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.ev.soc_fraction"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.ev.stored_kwh"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.evse.active_power_kw"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.evse.loss_kw"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.flexible.active_power_kw"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.flexible.loss_kw"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.hvac.active_power_kw"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.hvac.ambient_exchange_kw"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.hvac.loss_kw"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.hvac.temperature_degC"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.hvac.thermal_loss_kw"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.hvac.thermal_power_kw"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.inverter.active_power_kw"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.inverter.enabled"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.inverter.loss_kw"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.meter.export_kwh"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.meter.import_kwh"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.meter.net_import_kw"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.pcc.export_kwh"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.pcc.import_kwh"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.pcc.net_import_kw"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.pcc.unserved_kw"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.protection.tripped"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.pv.active_power_kw"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.pv.available_power_kw"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.pv.curtailed_kw"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.pv.limit_fraction"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.pv.loss_kw"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.thermal.active_power_kw"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.thermal.ambient_exchange_kw"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.thermal.loss_kw"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.thermal.soc_fraction"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.thermal.stored_kwh"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.thermal.thermal_loss_kw"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.thermal.thermal_power_kw"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.transformer.loss_kw"
+        },
+        {
+          "authority": "native:b4cc8a608b3e454c8007bac3173ad483ad14fc14b4beacc50b49f2835a878632",
+          "resource": "source:synthetic.bacnet.allassets.transformer.net_import_kw"
+        }
+      ],
+      "retiredAtMs": 1798656980543,
+      "sourceRetirementAttested": true,
+      "sourceWritesIssued": 0
+    },
+    "remainingBindingReservations": 0
+  }
+}

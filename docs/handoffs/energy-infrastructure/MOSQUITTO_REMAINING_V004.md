@@ -26,7 +26,7 @@ Each packet retains its own image/source pins, review state, exclusions and scop
 1. **Operationalize the secure MQTT/native Source path.** The
    [bounded wire join](SECURE_MQTT_NATIVE_SHARED.md) now passes 166 native checks,
    20 per-voter wire guards and 22 broker checks, with 25 unanimous measures.
-   This closes the named broker-to-native fixture gap. A supervised production
+   This closes the named broker-to-native fixture gap. The [supervised collector](MQTT_SUPERVISED_COLLECTION.md) additionally passes 165 checks across all five voters, including subscription ownership and explicit restart reconciliation, within isolated fixture scope (review pending). A supervised production
    collector/subscriber, production principal-scoped Source/region authority,
    arbitrary mapping reassignment, remote-clock and deployed recovery coverage
    remain OPEN. Compiled legacy MQTT clients were not retrofitted or used.
@@ -68,3 +68,17 @@ References: [broker recovery](MOSQUITTO_RECOVERY_QUALIFICATION.md),
 [local publication/retirement successor](MOSQUITTO_LOCAL_RESUME.md),
 [native shared-PE contract and limits](SHARED_PE_SOURCE_QUALIFICATION.md), and
 [shared-core correction](SHARED_CORE_FIVE_VOTERS.md).
+
+
+Reviewer-correction boundary for #1254: explicit protected-policy cooperative
+reservation retirement is implemented, including active-lock refusal, receipted
+transactional deletion and a retired-binding tombstone. It does not verify native
+Source retirement or grant production authority. The new stop/code-integrity
+corrections and path-normalized publication require fresh non-author review.
+After Claude coordinated Docker recovery, the corrected `f9eeb98` code passed
+all 165 live cases, 30 unanimous numerical measures and 22 broker checks, with
+25 committed delivery receipts and five persisted retirement receipts. The
+original 145-case result and blocked attempt remain separate historical evidence
+for their own revisions. Final evidence review is pending; code review is approved. Older published absolute-path evidence remains a separate
+follow-up, with original bytes preserved. None of these corrections closes the
+production or broader recovery items above.

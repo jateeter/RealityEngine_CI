@@ -149,3 +149,5 @@ source pins, actual receipt bytes and explicit scope limits. Four negative
 mutations (source pin, absence, service permission and MQTT wire claim) refuse.
 Raw fixture state/PKI/logs and both earlier build attempts remain protected outside
 source control; published hashes do not make raw evidence independently accessible.
+
+- [Supervised MQTT collection and explicit restart reconciliation](MQTT_SUPERVISED_COLLECTION.md): five-voter evidence, operator contract and remaining production limits (V0.0.4).

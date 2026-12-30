@@ -1,0 +1,15 @@
+{
+  "codeHead": "f9eeb9879d0e8a32874747a8faae9d99c8845ab9",
+  "milestone": "V0.0.4",
+  "v003Closed": true,
+  "remainingMosquittoWorkOpen": true,
+  "sourceSHA256": {
+    "scripts/energy-mqtt-collector.py": "6ed25f1cc7a6034eed57de527020941593a1364d568ed23f30a9b4b703e2b056",
+    "scripts/lib/energy_mqtt_supervisor.py": "fedc6b8ef860d66e8eccfff5aadaff67184ae4c6db96fe2a3eab59c72c45a008",
+    "scripts/lib/energy_mqtt_subscription.py": "3948e8ae8a4aaf8b11eada1664bb5f29eb5786fe05111fd98caf213532ebb31b",
+    "scripts/lib/energy_mqtt_receiver.py": "1c428f2cae31ef693b66d5e74b7c90a63a48ff89c2ee882fb5e60e89725fa39d",
+    "scripts/test-energy-mqtt-supervised.py": "053332b41aea0547689e17de586cb8bd0451803888b4bb6f45e657987795b0a6"
+  },
+  "nativeArtifacts": "Reused unchanged source/artifact-provenance-verified binaries; not rebuilt.",
+  "freshCodeReview": "Claude approved f9eeb98 by PR comment; final evidence review pending."
+}

@@ -1,0 +1,327 @@
+{
+  "kind": "PATH_NORMALIZED_EVIDENCE_DERIVATIVE_V1",
+  "originalEvidencePreserved": true,
+  "originalIndexSHA256": null,
+  "publicationControlFiles": [
+    "evidence.json",
+    "verify.py"
+  ],
+  "method": "Workspace-prefix removal, then home-prefix substitution. Original raw hashes are retained; transformed bytes are not asserted to be original execution bytes.",
+  "files": {
+    "broker/summary.json": {
+      "originalSHA256": "793eb40fad22a76ebf4391adc421b70f983ca98e528ceecb585744163a0ea5f6",
+      "publishedSHA256": "793eb40fad22a76ebf4391adc421b70f983ca98e528ceecb585744163a0ea5f6",
+      "pathNormalized": false
+    },
+    "cpp/BROKER_EXPLICIT_RECOVERY_RE.json": {
+      "originalSHA256": "36055f20790f7c0270780e206036e88f3bec392a8fb5ed1098aa307b3957fe1f",
+      "publishedSHA256": "36055f20790f7c0270780e206036e88f3bec392a8fb5ed1098aa307b3957fe1f",
+      "pathNormalized": false
+    },
+    "cpp/FRESH_BEFORE_CRASH.json": {
+      "originalSHA256": "95c367f8a2e443ddb047709221a47548cf4ad0f5e7293d0163e5c5ca92362d81",
+      "publishedSHA256": "95c367f8a2e443ddb047709221a47548cf4ad0f5e7293d0163e5c5ca92362d81",
+      "pathNormalized": false
+    },
+    "cpp/FRESH_COMMITTED_RE.json": {
+      "originalSHA256": "040b93e9d4e2915bc97ac5df029079d97853a40e1ee486940e9d9995269f9bc6",
+      "publishedSHA256": "040b93e9d4e2915bc97ac5df029079d97853a40e1ee486940e9d9995269f9bc6",
+      "pathNormalized": false
+    },
+    "cpp/NATIVE_RESTART_ZERO_RE.json": {
+      "originalSHA256": "362c60be67d89c033c225d202e7c1b3a5b22d67df97fe68da60eaf695343bc97",
+      "publishedSHA256": "362c60be67d89c033c225d202e7c1b3a5b22d67df97fe68da60eaf695343bc97",
+      "pathNormalized": false
+    },
+    "cpp/POLICY_EXPLICIT_RECOVERY_RE.json": {
+      "originalSHA256": "4034afdb7fb7e119519b01862faab369d4ed2ba31eaa970e40680707e9288472",
+      "publishedSHA256": "4034afdb7fb7e119519b01862faab369d4ed2ba31eaa970e40680707e9288472",
+      "pathNormalized": false
+    },
+    "cpp/RESTART_FRESH_COMMITTED_RE.json": {
+      "originalSHA256": "553a7d7509e06b2f85b2a57f8f03421decf03fe52afb0268e8fa75c99fefbf9e",
+      "publishedSHA256": "553a7d7509e06b2f85b2a57f8f03421decf03fe52afb0268e8fa75c99fefbf9e",
+      "pathNormalized": false
+    },
+    "cpp/delivery-receipts.json": {
+      "originalSHA256": "77ebe2925c8f965830b3927fba2edc1971732bddfc648e83e45f6604ae7185b7",
+      "publishedSHA256": "77ebe2925c8f965830b3927fba2edc1971732bddfc648e83e45f6604ae7185b7",
+      "pathNormalized": false
+    },
+    "cpp/final-status.json": {
+      "originalSHA256": "6651e35fe7a938a84f81b6624eeb8482eacfc20d6e01d1625707dc9466f782b8",
+      "publishedSHA256": "6651e35fe7a938a84f81b6624eeb8482eacfc20d6e01d1625707dc9466f782b8",
+      "pathNormalized": false
+    },
+    "cpp/instance-registry.json": {
+      "originalSHA256": "5b32ba6a14e577f127b0cf0e49c0fdac15818df5c59e0c9eee9298df62706756",
+      "publishedSHA256": "5b32ba6a14e577f127b0cf0e49c0fdac15818df5c59e0c9eee9298df62706756",
+      "pathNormalized": false
+    },
+    "cpp/subscription-retirement-receipt.json": {
+      "originalSHA256": "afc57eb2b3bad93a3d5008276d50f8779d5b6dca4f4ddd2a7388c24242a60b2b",
+      "publishedSHA256": "afc57eb2b3bad93a3d5008276d50f8779d5b6dca4f4ddd2a7388c24242a60b2b",
+      "pathNormalized": false
+    },
+    "executed-source/scripts/energy-mqtt-collector.py.txt": {
+      "originalSHA256": "6ed25f1cc7a6034eed57de527020941593a1364d568ed23f30a9b4b703e2b056",
+      "publishedSHA256": "6ed25f1cc7a6034eed57de527020941593a1364d568ed23f30a9b4b703e2b056",
+      "pathNormalized": false
+    },
+    "executed-source/scripts/lib/energy_mqtt_receiver.py.txt": {
+      "originalSHA256": "1c428f2cae31ef693b66d5e74b7c90a63a48ff89c2ee882fb5e60e89725fa39d",
+      "publishedSHA256": "1c428f2cae31ef693b66d5e74b7c90a63a48ff89c2ee882fb5e60e89725fa39d",
+      "pathNormalized": false
+    },
+    "executed-source/scripts/lib/energy_mqtt_subscription.py.txt": {
+      "originalSHA256": "3948e8ae8a4aaf8b11eada1664bb5f29eb5786fe05111fd98caf213532ebb31b",
+      "publishedSHA256": "3948e8ae8a4aaf8b11eada1664bb5f29eb5786fe05111fd98caf213532ebb31b",
+      "pathNormalized": false
+    },
+    "executed-source/scripts/lib/energy_mqtt_supervisor.py.txt": {
+      "originalSHA256": "fedc6b8ef860d66e8eccfff5aadaff67184ae4c6db96fe2a3eab59c72c45a008",
+      "publishedSHA256": "fedc6b8ef860d66e8eccfff5aadaff67184ae4c6db96fe2a3eab59c72c45a008",
+      "pathNormalized": false
+    },
+    "executed-source/scripts/test-energy-mqtt-supervised.py.txt": {
+      "originalSHA256": "053332b41aea0547689e17de586cb8bd0451803888b4bb6f45e657987795b0a6",
+      "publishedSHA256": "053332b41aea0547689e17de586cb8bd0451803888b4bb6f45e657987795b0a6",
+      "pathNormalized": false
+    },
+    "execution.json": {
+      "originalSHA256": "70f134a2b99ca8b10a0a56d9b13c9c207f1721e31904bf106b9b1335a8ea7ea3",
+      "publishedSHA256": "70f134a2b99ca8b10a0a56d9b13c9c207f1721e31904bf106b9b1335a8ea7ea3",
+      "pathNormalized": false
+    },
+    "go/BROKER_EXPLICIT_RECOVERY_RE.json": {
+      "originalSHA256": "8765d21ff3896fa8d65b6f5595ec3c3cd65992ad97c4ae77531da104b6f5cea1",
+      "publishedSHA256": "8765d21ff3896fa8d65b6f5595ec3c3cd65992ad97c4ae77531da104b6f5cea1",
+      "pathNormalized": false
+    },
+    "go/FRESH_BEFORE_CRASH.json": {
+      "originalSHA256": "3e224392f70bec455f8edd7e0267da9b8dd9c5147762c4f90e5c473d9b3c5204",
+      "publishedSHA256": "3e224392f70bec455f8edd7e0267da9b8dd9c5147762c4f90e5c473d9b3c5204",
+      "pathNormalized": false
+    },
+    "go/FRESH_COMMITTED_RE.json": {
+      "originalSHA256": "bc33d133c3a60356f00e0ae2071fa8fd0696cfc1144a906871da705fd146e44d",
+      "publishedSHA256": "bc33d133c3a60356f00e0ae2071fa8fd0696cfc1144a906871da705fd146e44d",
+      "pathNormalized": false
+    },
+    "go/NATIVE_RESTART_ZERO_RE.json": {
+      "originalSHA256": "75e3193db8d0f3b27b5d27405d3ba282613ad0b0250acc5fb8b11575f732bd49",
+      "publishedSHA256": "75e3193db8d0f3b27b5d27405d3ba282613ad0b0250acc5fb8b11575f732bd49",
+      "pathNormalized": false
+    },
+    "go/POLICY_EXPLICIT_RECOVERY_RE.json": {
+      "originalSHA256": "7989aff01ea1d97859a9c96a317b9bda89a276cea0eba6f199b5ec1dc83d1634",
+      "publishedSHA256": "7989aff01ea1d97859a9c96a317b9bda89a276cea0eba6f199b5ec1dc83d1634",
+      "pathNormalized": false
+    },
+    "go/RESTART_FRESH_COMMITTED_RE.json": {
+      "originalSHA256": "6b98c14b0bed3a232f565582a4d625746d1ebdc5b07b3ce3fa6ab92e5fbd5055",
+      "publishedSHA256": "6b98c14b0bed3a232f565582a4d625746d1ebdc5b07b3ce3fa6ab92e5fbd5055",
+      "pathNormalized": false
+    },
+    "go/delivery-receipts.json": {
+      "originalSHA256": "9761fe897e2548d6ba430daf805205f3c92a869c6a2faf013bb574ab83cfc4b3",
+      "publishedSHA256": "9761fe897e2548d6ba430daf805205f3c92a869c6a2faf013bb574ab83cfc4b3",
+      "pathNormalized": false
+    },
+    "go/final-status.json": {
+      "originalSHA256": "8733c76b7b411b8800280b519172db02c9bcc043dd8d736a9bd751a116788589",
+      "publishedSHA256": "8733c76b7b411b8800280b519172db02c9bcc043dd8d736a9bd751a116788589",
+      "pathNormalized": false
+    },
+    "go/instance-registry.json": {
+      "originalSHA256": "a076b51dfb7f5564704eec9d8cbe08fa8f50f151826d3514f4be205beb7ecaae",
+      "publishedSHA256": "a076b51dfb7f5564704eec9d8cbe08fa8f50f151826d3514f4be205beb7ecaae",
+      "pathNormalized": false
+    },
+    "go/subscription-retirement-receipt.json": {
+      "originalSHA256": "f19cb5577881297f3f56696d4fbdce9f73597adabc96fba0d1b1254b0fc17ffd",
+      "publishedSHA256": "f19cb5577881297f3f56696d4fbdce9f73597adabc96fba0d1b1254b0fc17ffd",
+      "pathNormalized": false
+    },
+    "lsp/BROKER_EXPLICIT_RECOVERY_RE.json": {
+      "originalSHA256": "fbd7c6778d4bf7ed92e0c05852f88ab596a8bb11fa3e32bf8c83efed90f110a2",
+      "publishedSHA256": "fbd7c6778d4bf7ed92e0c05852f88ab596a8bb11fa3e32bf8c83efed90f110a2",
+      "pathNormalized": false
+    },
+    "lsp/FRESH_BEFORE_CRASH.json": {
+      "originalSHA256": "9c434946a6de3d5720a5b7f316f2b5c97a6e44be7e83c51a0603c09a2177cf5f",
+      "publishedSHA256": "9c434946a6de3d5720a5b7f316f2b5c97a6e44be7e83c51a0603c09a2177cf5f",
+      "pathNormalized": false
+    },
+    "lsp/FRESH_COMMITTED_RE.json": {
+      "originalSHA256": "a47b6730116cbd373b9bf07bbc2df2a3685c6ce156ad754883ed31c189e28287",
+      "publishedSHA256": "a47b6730116cbd373b9bf07bbc2df2a3685c6ce156ad754883ed31c189e28287",
+      "pathNormalized": false
+    },
+    "lsp/NATIVE_RESTART_ZERO_RE.json": {
+      "originalSHA256": "f3298625410ab3f8be1589e222b8244d7d63d3c34255d8ca55e1be06c5e6c56d",
+      "publishedSHA256": "f3298625410ab3f8be1589e222b8244d7d63d3c34255d8ca55e1be06c5e6c56d",
+      "pathNormalized": false
+    },
+    "lsp/POLICY_EXPLICIT_RECOVERY_RE.json": {
+      "originalSHA256": "b4430f1f2b8a35d240e04cc875d6e14929da86d86c67515a4bda01ca548ffabf",
+      "publishedSHA256": "b4430f1f2b8a35d240e04cc875d6e14929da86d86c67515a4bda01ca548ffabf",
+      "pathNormalized": false
+    },
+    "lsp/RESTART_FRESH_COMMITTED_RE.json": {
+      "originalSHA256": "57bdd1e1a56901e6dfbe042a872b081b62b6b09b6eaa9658aaf69dd838726cb4",
+      "publishedSHA256": "57bdd1e1a56901e6dfbe042a872b081b62b6b09b6eaa9658aaf69dd838726cb4",
+      "pathNormalized": false
+    },
+    "lsp/delivery-receipts.json": {
+      "originalSHA256": "2cd7f1555ce20b5eccecba731284c0e92d6a919d8306906179ed885f3fcc1391",
+      "publishedSHA256": "2cd7f1555ce20b5eccecba731284c0e92d6a919d8306906179ed885f3fcc1391",
+      "pathNormalized": false
+    },
+    "lsp/final-status.json": {
+      "originalSHA256": "e367562281793e8deb466753becb674db77a73854142d604f149303e32bb8aa5",
+      "publishedSHA256": "e367562281793e8deb466753becb674db77a73854142d604f149303e32bb8aa5",
+      "pathNormalized": false
+    },
+    "lsp/instance-registry.json": {
+      "originalSHA256": "20211e26d499a4ede1011061183f89c60c751d83461bb3a1ca3a1fe2176113d1",
+      "publishedSHA256": "20211e26d499a4ede1011061183f89c60c751d83461bb3a1ca3a1fe2176113d1",
+      "pathNormalized": false
+    },
+    "lsp/subscription-retirement-receipt.json": {
+      "originalSHA256": "898c69e7fb6a82a5f288f6e41aaa00b22bfc8042a53e04ae48689595be25b7a5",
+      "publishedSHA256": "898c69e7fb6a82a5f288f6e41aaa00b22bfc8042a53e04ae48689595be25b7a5",
+      "pathNormalized": false
+    },
+    "numeric-agreement.json": {
+      "originalSHA256": "db1cad8f65cd71b88b408fc703ca119e74597ce41ec1e535562b71b40b2c65de",
+      "publishedSHA256": "db1cad8f65cd71b88b408fc703ca119e74597ce41ec1e535562b71b40b2c65de",
+      "pathNormalized": false
+    },
+    "results.json": {
+      "originalSHA256": "bcae6cd9d41359fb71faa48d93493d30821b03cfde40c84a1c4a4dd54683b292",
+      "publishedSHA256": "bcae6cd9d41359fb71faa48d93493d30821b03cfde40c84a1c4a4dd54683b292",
+      "pathNormalized": false
+    },
+    "retirement-db-readback.json": {
+      "originalSHA256": "92aac4c30c81474b3d93372b359023c584b9abaf64b3703659f4c9e48b66ba80",
+      "publishedSHA256": "92aac4c30c81474b3d93372b359023c584b9abaf64b3703659f4c9e48b66ba80",
+      "pathNormalized": false
+    },
+    "rust/BROKER_EXPLICIT_RECOVERY_RE.json": {
+      "originalSHA256": "107ae3fb2a1cda2a8c9fd287b8b57c1aa0322bc8be35dfe359744954bca8bfee",
+      "publishedSHA256": "107ae3fb2a1cda2a8c9fd287b8b57c1aa0322bc8be35dfe359744954bca8bfee",
+      "pathNormalized": false
+    },
+    "rust/FRESH_BEFORE_CRASH.json": {
+      "originalSHA256": "b067705526aa84bce642ccd5024497a738a24a13d69601aa6396eb6892615d4d",
+      "publishedSHA256": "b067705526aa84bce642ccd5024497a738a24a13d69601aa6396eb6892615d4d",
+      "pathNormalized": false
+    },
+    "rust/FRESH_COMMITTED_RE.json": {
+      "originalSHA256": "1da05d09d6e873f18d7424b910b0530655c9887f9a2414deb12a7d877a361ec8",
+      "publishedSHA256": "1da05d09d6e873f18d7424b910b0530655c9887f9a2414deb12a7d877a361ec8",
+      "pathNormalized": false
+    },
+    "rust/NATIVE_RESTART_ZERO_RE.json": {
+      "originalSHA256": "83312c510b09bd5f87532a6f5f7574599a9410e8533a9cbc995127882cd45138",
+      "publishedSHA256": "83312c510b09bd5f87532a6f5f7574599a9410e8533a9cbc995127882cd45138",
+      "pathNormalized": false
+    },
+    "rust/POLICY_EXPLICIT_RECOVERY_RE.json": {
+      "originalSHA256": "a4113d7fa4c1f978cda7808b48ee286445895aff084facd33c45be724b40454a",
+      "publishedSHA256": "a4113d7fa4c1f978cda7808b48ee286445895aff084facd33c45be724b40454a",
+      "pathNormalized": false
+    },
+    "rust/RESTART_FRESH_COMMITTED_RE.json": {
+      "originalSHA256": "4ec730f062a939a150821c8035734bcc5624927d67b19ce46c7017c3bd6c2a22",
+      "publishedSHA256": "4ec730f062a939a150821c8035734bcc5624927d67b19ce46c7017c3bd6c2a22",
+      "pathNormalized": false
+    },
+    "rust/delivery-receipts.json": {
+      "originalSHA256": "b445540f8cf2793b94fac88b85bf9280d35f93598c1b059e7f12218a0e4a4119",
+      "publishedSHA256": "b445540f8cf2793b94fac88b85bf9280d35f93598c1b059e7f12218a0e4a4119",
+      "pathNormalized": false
+    },
+    "rust/final-status.json": {
+      "originalSHA256": "4a85fd2fad1da45d46c0ca34689a8136958eca2e5d078dd92d88171fc244b890",
+      "publishedSHA256": "4a85fd2fad1da45d46c0ca34689a8136958eca2e5d078dd92d88171fc244b890",
+      "pathNormalized": false
+    },
+    "rust/instance-registry.json": {
+      "originalSHA256": "88d335fb87f8df3e160389387b48c3ec2cfa9482ee793c8a344e52e74a38ac17",
+      "publishedSHA256": "88d335fb87f8df3e160389387b48c3ec2cfa9482ee793c8a344e52e74a38ac17",
+      "pathNormalized": false
+    },
+    "rust/subscription-retirement-receipt.json": {
+      "originalSHA256": "8b9d6d3d521fb2825d4b18c930b1d559a5bc59dc25ffb1fa13fc6714d50fab57",
+      "publishedSHA256": "8b9d6d3d521fb2825d4b18c930b1d559a5bc59dc25ffb1fa13fc6714d50fab57",
+      "pathNormalized": false
+    },
+    "scala/BROKER_EXPLICIT_RECOVERY_RE.json": {
+      "originalSHA256": "f21e5a6ab7375c28ffdc57bae6ab649f25c53a7eef1741bdb00a6862c8bdcbf7",
+      "publishedSHA256": "f21e5a6ab7375c28ffdc57bae6ab649f25c53a7eef1741bdb00a6862c8bdcbf7",
+      "pathNormalized": false
+    },
+    "scala/FRESH_BEFORE_CRASH.json": {
+      "originalSHA256": "742c03f5d808e1662288e210a03b21bbdebed8047fed14c623ac531a7daa73c3",
+      "publishedSHA256": "742c03f5d808e1662288e210a03b21bbdebed8047fed14c623ac531a7daa73c3",
+      "pathNormalized": false
+    },
+    "scala/FRESH_COMMITTED_RE.json": {
+      "originalSHA256": "f4ec58bddf0059f52f244396ab7919c1e6b1ee548cbedd6b8074389ca46aebea",
+      "publishedSHA256": "f4ec58bddf0059f52f244396ab7919c1e6b1ee548cbedd6b8074389ca46aebea",
+      "pathNormalized": false
+    },
+    "scala/NATIVE_RESTART_ZERO_RE.json": {
+      "originalSHA256": "d765791a6e959243724a02600abc500ea9fd2d8189780738f95cce8504b161b3",
+      "publishedSHA256": "d765791a6e959243724a02600abc500ea9fd2d8189780738f95cce8504b161b3",
+      "pathNormalized": false
+    },
+    "scala/POLICY_EXPLICIT_RECOVERY_RE.json": {
+      "originalSHA256": "d9bdb7251d25cf730922c5884547af80ff7d19b1b55085ae4628e46ce2926ecb",
+      "publishedSHA256": "d9bdb7251d25cf730922c5884547af80ff7d19b1b55085ae4628e46ce2926ecb",
+      "pathNormalized": false
+    },
+    "scala/RESTART_FRESH_COMMITTED_RE.json": {
+      "originalSHA256": "a453e1f881c49391d9547d01faec44315b75c1092ea5abdc73d784c6468f4221",
+      "publishedSHA256": "a453e1f881c49391d9547d01faec44315b75c1092ea5abdc73d784c6468f4221",
+      "pathNormalized": false
+    },
+    "scala/delivery-receipts.json": {
+      "originalSHA256": "eb4fff1e65a31abf8de7ceddcc001b2ffbda30d146e3b904094d41fc60ad6951",
+      "publishedSHA256": "eb4fff1e65a31abf8de7ceddcc001b2ffbda30d146e3b904094d41fc60ad6951",
+      "pathNormalized": false
+    },
+    "scala/final-status.json": {
+      "originalSHA256": "8cafd1eee8d327cb8690a9070a1a60a915e0809fe01a82c8aef7bb5ad028a0b6",
+      "publishedSHA256": "8cafd1eee8d327cb8690a9070a1a60a915e0809fe01a82c8aef7bb5ad028a0b6",
+      "pathNormalized": false
+    },
+    "scala/instance-registry.json": {
+      "originalSHA256": "529accca241dec0d78f33648a6e1a216377548ac9106a06db46edc1c3ae69438",
+      "publishedSHA256": "529accca241dec0d78f33648a6e1a216377548ac9106a06db46edc1c3ae69438",
+      "pathNormalized": false
+    },
+    "scala/subscription-retirement-receipt.json": {
+      "originalSHA256": "382edda646c1b39d69510adb7c3a295a560fe4a1d98ed0c6b6f56fcb2c3d02ef",
+      "publishedSHA256": "382edda646c1b39d69510adb7c3a295a560fe4a1d98ed0c6b6f56fcb2c3d02ef",
+      "pathNormalized": false
+    },
+    "source-provenance.json": {
+      "originalSHA256": "e9c381235a14d75c56b7763faf1edcacada5de2ae9faa9ac5b002e8ae0994a2f",
+      "publishedSHA256": "24e2877a468645c74073d805ebe977a2327753a68fedffb622fd732e32e4ac14",
+      "pathNormalized": true
+    },
+    "summary.json": {
+      "originalSHA256": "80095a2c9c1500d4855adfe05fb554314cbd1de365ba4ac60b387a92900fc674",
+      "publishedSHA256": "73f540168e37723160bbf15575aa9a8221db53b7c95726d7f6d9818b5462ce62",
+      "pathNormalized": true
+    },
+    "telemetry-manifest.json": {
+      "originalSHA256": "5596a62c701bf563915aed34e7b330e02e9b4cc7a0a72d341c7808c8e67cf264",
+      "publishedSHA256": "5596a62c701bf563915aed34e7b330e02e9b4cc7a0a72d341c7808c8e67cf264",
+      "pathNormalized": false
+    }
+  }
+}

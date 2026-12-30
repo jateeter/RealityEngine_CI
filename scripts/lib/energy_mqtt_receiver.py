@@ -389,6 +389,14 @@ class DurableReceiver:
             self.ready = True
             return receipt
 
+    def hold(self):
+        """Explicit supervisor fence; never restores authority or mutates a Source."""
+        with self.lock:
+            self.ready = False
+            with self.db() as db:
+                self.check(db)
+                db.execute("UPDATE meta SET phase='HOLD'")
+
     def inspect(self):
         with self.lock, self.db() as db:
             self.check(db)
@@ -423,6 +431,7 @@ class DurableReceiver:
                     raise ValueError('Original Source changed before delivery')
                 if now_ms + int((time.monotonic()-started)*1000) >= row['expiresAtMs']:
                     raise ValueError('Observation expired before Source write; HOLD')
+                checkpoint('before-source-write')
                 value = [float(row['normalizedValue'])]
                 self.pe('POST', '/api/sensors/'+source, {'values': value})
                 checkpoint('after-source-write')

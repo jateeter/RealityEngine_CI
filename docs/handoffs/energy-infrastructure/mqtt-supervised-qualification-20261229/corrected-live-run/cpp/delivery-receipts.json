@@ -1,0 +1,332 @@
+[
+  {
+    "item": {
+      "topic": "re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "qos": 1,
+      "retain": false,
+      "payload": {
+        "kind": "SYNTHETIC_BACNET_OBSERVATION_NOT_ACTUATION",
+        "owner": "shared-energy",
+        "session": "cpp",
+        "collectorEpoch": "epoch-1",
+        "runId": "synthetic.bacnet.allassets",
+        "mappingSHA256": "0f90d5e6263be810435cf78ab0cb08a07c468a5dd6134f23aa253e90288f4c91",
+        "sequence": 1,
+        "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+        "assetId": "pcc",
+        "property": "net_import_kw",
+        "deviceInstance": 3910001,
+        "objectType": "analog-input",
+        "objectInstance": 1,
+        "unit": "kW",
+        "value": "0",
+        "normalizedValue": "0.5",
+        "scale": ".001",
+        "bias": ".5",
+        "offset": 0,
+        "quality": "GOOD_SYNTHETIC",
+        "synthetic": true,
+        "receivedAtMs": 1798656827187,
+        "clockBasis": "COLLECTOR_RECEIPT_NOT_DEVICE_EVENT_TIME",
+        "expiresAtMs": 1798656832187
+      }
+    },
+    "status": {
+      "kind": "SUPERVISED_MQTT_OBSERVATION_ONLY",
+      "owner": "shared-energy",
+      "generation": "d1dc0cfbaf20f0b0ad250f54b6d8d388",
+      "workerGeneration": 1,
+      "phase": "COLLECTING",
+      "ready": true,
+      "workerAlive": true,
+      "bindingSHA256": "efaf4ea3543386360594d2e06d5212d2d3f408662810b9a49c1d56778fcb1eca",
+      "clientId": "managed-cpp",
+      "topics": [
+        "re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw"
+      ],
+      "mqttTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "peerSHA256": "2916108c742649412931f184994655158c1ecf9b445b9b869e3f0789bc5c5ea6"
+      },
+      "lastReceipt": {
+        "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+        "intentId": "b1f1a5ba27d1377f734ce6272cfe33a78ff1dcebf39f227d2c442c4b080cd970",
+        "bindingSHA256": "7c8f5fa6fdab58fd846e30142ec16473e663848fddee14f1602b1f1a1f8c1241",
+        "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+        "sequence": 1,
+        "payloadSHA256": "90e40b963a9dd0e1b573ce9c990fed32e6a31bd533b5c770488a96bb5627c1b7",
+        "normalizedValue": "0.5",
+        "actuationAuthorized": false,
+        "domainAdmission": false
+      },
+      "error": null,
+      "domainAdmission": false,
+      "actuationAuthorized": false
+    }
+  },
+  {
+    "item": {
+      "topic": "re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "qos": 1,
+      "retain": false,
+      "payload": {
+        "kind": "SYNTHETIC_BACNET_OBSERVATION_NOT_ACTUATION",
+        "owner": "shared-energy",
+        "session": "cpp",
+        "collectorEpoch": "epoch-1",
+        "runId": "synthetic.bacnet.allassets",
+        "mappingSHA256": "0f90d5e6263be810435cf78ab0cb08a07c468a5dd6134f23aa253e90288f4c91",
+        "sequence": 2,
+        "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+        "assetId": "pcc",
+        "property": "net_import_kw",
+        "deviceInstance": 3910001,
+        "objectType": "analog-input",
+        "objectInstance": 1,
+        "unit": "kW",
+        "value": "0",
+        "normalizedValue": "0.5",
+        "scale": ".001",
+        "bias": ".5",
+        "offset": 0,
+        "quality": "GOOD_SYNTHETIC",
+        "synthetic": true,
+        "receivedAtMs": 1798656827830,
+        "clockBasis": "COLLECTOR_RECEIPT_NOT_DEVICE_EVENT_TIME",
+        "expiresAtMs": 1798656832830
+      }
+    },
+    "status": {
+      "kind": "SUPERVISED_MQTT_OBSERVATION_ONLY",
+      "owner": "shared-energy",
+      "generation": "d1dc0cfbaf20f0b0ad250f54b6d8d388",
+      "workerGeneration": 1,
+      "phase": "COLLECTING",
+      "ready": true,
+      "workerAlive": true,
+      "bindingSHA256": "efaf4ea3543386360594d2e06d5212d2d3f408662810b9a49c1d56778fcb1eca",
+      "clientId": "managed-cpp",
+      "topics": [
+        "re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw"
+      ],
+      "mqttTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "peerSHA256": "2916108c742649412931f184994655158c1ecf9b445b9b869e3f0789bc5c5ea6"
+      },
+      "lastReceipt": {
+        "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+        "intentId": "ef177405c767551b0acc2b4fd9fe9b30fbb29d006ad468307c912926b5cb123e",
+        "bindingSHA256": "7c8f5fa6fdab58fd846e30142ec16473e663848fddee14f1602b1f1a1f8c1241",
+        "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+        "sequence": 2,
+        "payloadSHA256": "331890f623cb10a556b53d042e592eafe9aabc7f5c8c0e5774ab9dc7e8b71aeb",
+        "normalizedValue": "0.5",
+        "actuationAuthorized": false,
+        "domainAdmission": false
+      },
+      "error": null,
+      "domainAdmission": false,
+      "actuationAuthorized": false
+    }
+  },
+  {
+    "item": {
+      "topic": "re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "qos": 1,
+      "retain": false,
+      "payload": {
+        "kind": "SYNTHETIC_BACNET_OBSERVATION_NOT_ACTUATION",
+        "owner": "shared-energy",
+        "session": "cpp",
+        "collectorEpoch": "epoch-1",
+        "runId": "synthetic.bacnet.allassets",
+        "mappingSHA256": "0f90d5e6263be810435cf78ab0cb08a07c468a5dd6134f23aa253e90288f4c91",
+        "sequence": 3,
+        "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+        "assetId": "pcc",
+        "property": "net_import_kw",
+        "deviceInstance": 3910001,
+        "objectType": "analog-input",
+        "objectInstance": 1,
+        "unit": "kW",
+        "value": "0",
+        "normalizedValue": "0.5",
+        "scale": ".001",
+        "bias": ".5",
+        "offset": 0,
+        "quality": "GOOD_SYNTHETIC",
+        "synthetic": true,
+        "receivedAtMs": 1798656833932,
+        "clockBasis": "COLLECTOR_RECEIPT_NOT_DEVICE_EVENT_TIME",
+        "expiresAtMs": 1798656838932
+      }
+    },
+    "status": {
+      "kind": "SUPERVISED_MQTT_OBSERVATION_ONLY",
+      "owner": "shared-energy",
+      "generation": "c8a5eace1be29d5389977499fea26022",
+      "workerGeneration": 1,
+      "phase": "COLLECTING",
+      "ready": true,
+      "workerAlive": true,
+      "bindingSHA256": "efaf4ea3543386360594d2e06d5212d2d3f408662810b9a49c1d56778fcb1eca",
+      "clientId": "managed-cpp",
+      "topics": [
+        "re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw"
+      ],
+      "mqttTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "peerSHA256": "2916108c742649412931f184994655158c1ecf9b445b9b869e3f0789bc5c5ea6"
+      },
+      "lastReceipt": {
+        "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+        "intentId": "e5305238959a6114aca88373ed146fce60ce60b02ad372ecb9217a4d45e5e97c",
+        "bindingSHA256": "7c8f5fa6fdab58fd846e30142ec16473e663848fddee14f1602b1f1a1f8c1241",
+        "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+        "sequence": 3,
+        "payloadSHA256": "8bec4ddce9bdd516d479e46c54b6be5b659270eba72342911c2e45e12e2d7e88",
+        "normalizedValue": "0.5",
+        "actuationAuthorized": false,
+        "domainAdmission": false
+      },
+      "error": null,
+      "domainAdmission": false,
+      "actuationAuthorized": false
+    }
+  },
+  {
+    "item": {
+      "topic": "re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "qos": 1,
+      "retain": false,
+      "payload": {
+        "kind": "SYNTHETIC_BACNET_OBSERVATION_NOT_ACTUATION",
+        "owner": "shared-energy",
+        "session": "cpp",
+        "collectorEpoch": "epoch-1",
+        "runId": "synthetic.bacnet.allassets",
+        "mappingSHA256": "0f90d5e6263be810435cf78ab0cb08a07c468a5dd6134f23aa253e90288f4c91",
+        "sequence": 4,
+        "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+        "assetId": "pcc",
+        "property": "net_import_kw",
+        "deviceInstance": 3910001,
+        "objectType": "analog-input",
+        "objectInstance": 1,
+        "unit": "kW",
+        "value": "0",
+        "normalizedValue": "0.5",
+        "scale": ".001",
+        "bias": ".5",
+        "offset": 0,
+        "quality": "GOOD_SYNTHETIC",
+        "synthetic": true,
+        "receivedAtMs": 1798656841518,
+        "clockBasis": "COLLECTOR_RECEIPT_NOT_DEVICE_EVENT_TIME",
+        "expiresAtMs": 1798656846518
+      }
+    },
+    "status": {
+      "kind": "SUPERVISED_MQTT_OBSERVATION_ONLY",
+      "owner": "shared-energy",
+      "generation": "c8a5eace1be29d5389977499fea26022",
+      "workerGeneration": 3,
+      "phase": "COLLECTING",
+      "ready": true,
+      "workerAlive": true,
+      "bindingSHA256": "efaf4ea3543386360594d2e06d5212d2d3f408662810b9a49c1d56778fcb1eca",
+      "clientId": "managed-cpp",
+      "topics": [
+        "re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw"
+      ],
+      "mqttTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "peerSHA256": "2916108c742649412931f184994655158c1ecf9b445b9b869e3f0789bc5c5ea6"
+      },
+      "lastReceipt": {
+        "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+        "intentId": "4cea1c98c448c1ff686e7773cad1799e52e1ff8d20f37809b09a8638b1620ccf",
+        "bindingSHA256": "7c8f5fa6fdab58fd846e30142ec16473e663848fddee14f1602b1f1a1f8c1241",
+        "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+        "sequence": 4,
+        "payloadSHA256": "83b836bf8315273f4d3399691327f32304e5f576629bccba5efab62222d22e06",
+        "normalizedValue": "0.5",
+        "actuationAuthorized": false,
+        "domainAdmission": false
+      },
+      "error": null,
+      "domainAdmission": false,
+      "actuationAuthorized": false
+    }
+  },
+  {
+    "item": {
+      "topic": "re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+      "qos": 1,
+      "retain": false,
+      "payload": {
+        "kind": "SYNTHETIC_BACNET_OBSERVATION_NOT_ACTUATION",
+        "owner": "shared-energy",
+        "session": "cpp",
+        "collectorEpoch": "epoch-1",
+        "runId": "synthetic.bacnet.allassets",
+        "mappingSHA256": "0f90d5e6263be810435cf78ab0cb08a07c468a5dd6134f23aa253e90288f4c91",
+        "sequence": 5,
+        "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+        "assetId": "pcc",
+        "property": "net_import_kw",
+        "deviceInstance": 3910001,
+        "objectType": "analog-input",
+        "objectInstance": 1,
+        "unit": "kW",
+        "value": "0",
+        "normalizedValue": "0.5",
+        "scale": ".001",
+        "bias": ".5",
+        "offset": 0,
+        "quality": "GOOD_SYNTHETIC",
+        "synthetic": true,
+        "receivedAtMs": 1798656847659,
+        "clockBasis": "COLLECTOR_RECEIPT_NOT_DEVICE_EVENT_TIME",
+        "expiresAtMs": 1798656852659
+      }
+    },
+    "status": {
+      "kind": "SUPERVISED_MQTT_OBSERVATION_ONLY",
+      "owner": "shared-energy",
+      "generation": "c8a5eace1be29d5389977499fea26022",
+      "workerGeneration": 4,
+      "phase": "COLLECTING",
+      "ready": true,
+      "workerAlive": true,
+      "bindingSHA256": "efaf4ea3543386360594d2e06d5212d2d3f408662810b9a49c1d56778fcb1eca",
+      "clientId": "managed-cpp",
+      "topics": [
+        "re/energy/v004/shared-energy/cpp/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw"
+      ],
+      "mqttTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "peerSHA256": "2916108c742649412931f184994655158c1ecf9b445b9b869e3f0789bc5c5ea6"
+      },
+      "lastReceipt": {
+        "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+        "intentId": "17a4cda938d3c2c824d0dcda2b99d0216fe5c271500790239fbc17401e86d578",
+        "bindingSHA256": "7c8f5fa6fdab58fd846e30142ec16473e663848fddee14f1602b1f1a1f8c1241",
+        "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+        "sequence": 5,
+        "payloadSHA256": "16571c306ff6149eb668e19d3e311fbb2298ac0648c8f5081844056d119d8891",
+        "normalizedValue": "0.5",
+        "actuationAuthorized": false,
+        "domainAdmission": false
+      },
+      "error": null,
+      "domainAdmission": false,
+      "actuationAuthorized": false
+    }
+  }
+]

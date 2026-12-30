@@ -1,0 +1,33 @@
+{
+  "kind": "SUPERVISED_MQTT_OBSERVATION_ONLY",
+  "owner": "shared-energy",
+  "generation": "b1c8eb1a674deb602a7257aaf8578c9a",
+  "workerGeneration": 5,
+  "phase": "STOPPED",
+  "ready": false,
+  "workerAlive": false,
+  "bindingSHA256": "8c289326d5751f6e66d26a32044ed4b6a20cc0e031ab58ed10ecbbce579500df",
+  "clientId": "managed-rust",
+  "topics": [
+    "re/energy/v004/shared-energy/rust/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw"
+  ],
+  "mqttTLS": {
+    "version": "TLSv1.3",
+    "cipher": "TLS_AES_256_GCM_SHA384",
+    "peerSHA256": "2916108c742649412931f184994655158c1ecf9b445b9b869e3f0789bc5c5ea6"
+  },
+  "lastReceipt": {
+    "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+    "intentId": "7ae1175d50a518167d69009f9ccda776cd8b18a78248cefdffc0430cda38c54a",
+    "bindingSHA256": "05619e4d9c876079e10bfd1d9146278d8303ebf5df9805c489f3bae021c750e4",
+    "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+    "sequence": 5,
+    "payloadSHA256": "695e121586ca8ebd7ef2159936367fdb1de82c009f68350f8cad7232e3293c09",
+    "normalizedValue": "0.5",
+    "actuationAuthorized": false,
+    "domainAdmission": false
+  },
+  "error": "EXPLICIT_RECONCILIATION_REQUIRED",
+  "domainAdmission": false,
+  "actuationAuthorized": false
+}

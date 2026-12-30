@@ -1,0 +1,176 @@
+{
+  "push": {
+    "dispatch": {
+      "dispatchRecordsCreated": 0,
+      "droppedNoDispatch": 0,
+      "droppedNoGovernance": 0,
+      "enabled": false,
+      "envelopesCreated": 0,
+      "errors": 0,
+      "mergeOps": 0,
+      "mode": "dry-run"
+    },
+    "error": null,
+    "globalStep": 3,
+    "step": {
+      "activeRegions": [
+        {
+          "length": 1,
+          "machineId": "machine-ei-native-ttl-fixture",
+          "offset": 0,
+          "type": "input"
+        },
+        {
+          "length": 1,
+          "machineId": "machine-ei-native-ttl-fixture",
+          "offset": 63,
+          "type": "output"
+        }
+      ],
+      "clock": {
+        "commit": 3,
+        "instance": "666c4532-dcae-4f9f-a67f-f59c978ea87c",
+        "lamport": 671,
+        "step": 2
+      },
+      "corpus": {
+        "algorithm": "sha256/resident-declared-v1",
+        "fingerprint": "718bb2c6c33eab8d4cb90a3dd16219a53307a63b1a8f08a98915576c61afee03"
+      },
+      "eventBus": [],
+      "klines": null,
+      "mergeBatch": [
+        {
+          "klines": [],
+          "machineId": "machine-ei-native-ttl-fixture",
+          "machineName": "EI Native TTL Fixture",
+          "outputMergeTransformation": "or",
+          "provenance": [
+            "event-live"
+          ],
+          "region": {
+            "length": 1,
+            "offset": 63
+          },
+          "sequenceIds": [
+            "case-live"
+          ],
+          "values": [
+            1
+          ]
+        }
+      ],
+      "perceptualSpace": [
+        0.5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.75,
+        0.375,
+        0,
+        0,
+        0,
+        0.375,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "perceptualSpaceIsDebugProjection": true,
+      "redeployed": [],
+      "stepNumber": 2,
+      "timestamp": 1798582383760
+    },
+    "success": true,
+    "timestamp": 1798582383760
+  },
+  "pair": {
+    "isre": {
+      "length": 64,
+      "nonZero": [
+        {
+          "index": 0,
+          "value": 0.5
+        },
+        {
+          "index": 50,
+          "value": 0.75
+        },
+        {
+          "index": 51,
+          "value": 0.375
+        },
+        {
+          "index": 55,
+          "value": 0.375
+        },
+        {
+          "index": 63,
+          "value": 1
+        }
+      ],
+      "stepNumber": 2
+    },
+    "osre": {
+      "length": 64,
+      "nonZero": [
+        {
+          "index": 63,
+          "value": 1
+        }
+      ],
+      "stepNumber": 2
+    },
+    "stepNumber": 2
+  }
+}

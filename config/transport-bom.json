@@ -1637,6 +1637,35 @@
           "none": "TEST_ONLY V0.0.4 qualification; no release service or V0.0.3 change."
         }
       }
+    },
+    {
+      "id": "energy-mqtt-supervised-collector",
+      "name": "Energy owner-controlled supervised MQTT collector and bounded native qualifier",
+      "kind": "source",
+      "repo": "RealityEngine_CI",
+      "links": [
+        "energy-test-only-mqtt-native-broker",
+        "energy-test-only-mqtt-native-source"
+      ],
+      "lanes": {
+        "native": {
+          "source": "RealityEngine_CI",
+          "artifacts": [
+            "scripts/energy-mqtt-collector.py",
+            "scripts/lib/energy_mqtt_subscription.py",
+            "scripts/lib/energy_mqtt_supervisor.py",
+            "scripts/lib/energy_mqtt_receiver.py",
+            "scripts/test-energy-mqtt-supervised.py"
+          ],
+          "note": "Explicit foreground opt-in; isolated fixture identities and reused source-verified native artifacts. No production authority or installed service."
+        },
+        "docker": {
+          "none": "No deployed collector service; qualifier owns a loopback-only broker container."
+        },
+        "release": {
+          "none": "V0.0.4 only; V0.0.3 remains closed."
+        }
+      }
     }
   ],
   "linksServed": {
@@ -1963,7 +1992,8 @@
       "energy-test-only-mqtt-receiver-source"
     ],
     "energy-test-only-mqtt-native-broker": [
-      "energy-test-only-mqtt-native-shared"
+      "energy-test-only-mqtt-native-shared",
+      "energy-mqtt-supervised-collector"
     ],
     "energy-test-only-mqtt-native-source": [
       "cpp-engine",
@@ -1971,7 +2001,8 @@
       "scala-engine",
       "rust-engine",
       "go-engine",
-      "energy-test-only-mqtt-native-shared"
+      "energy-test-only-mqtt-native-shared",
+      "energy-mqtt-supervised-collector"
     ]
   },
   "unpinned": [

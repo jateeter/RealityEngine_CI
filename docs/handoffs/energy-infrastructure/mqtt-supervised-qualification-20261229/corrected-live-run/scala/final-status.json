@@ -1,0 +1,33 @@
+{
+  "kind": "SUPERVISED_MQTT_OBSERVATION_ONLY",
+  "owner": "shared-energy",
+  "generation": "6c16ef15241e47eb0cfb4515fa34753b",
+  "workerGeneration": 5,
+  "phase": "STOPPED",
+  "ready": false,
+  "workerAlive": false,
+  "bindingSHA256": "ffd6a2e992c46d6eebab505c47ef8178beca848ee1dcdaff83077e9662584ca6",
+  "clientId": "managed-scala",
+  "topics": [
+    "re/energy/v004/shared-energy/scala/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw"
+  ],
+  "mqttTLS": {
+    "version": "TLSv1.3",
+    "cipher": "TLS_AES_256_GCM_SHA384",
+    "peerSHA256": "2916108c742649412931f184994655158c1ecf9b445b9b869e3f0789bc5c5ea6"
+  },
+  "lastReceipt": {
+    "kind": "SYNTHETIC_MQTT_SOURCE_DELIVERY_READBACK",
+    "intentId": "dd0bdb67fc832342ef60c7f8e919dc4869b76bd5a20746498699adfa881418a1",
+    "bindingSHA256": "3bb21ff5e92da68174ee578a18cbde01a8ec73ff052d4c1d5730dec8c4ab3f65",
+    "sourceId": "synthetic.bacnet.allassets.pcc.net_import_kw",
+    "sequence": 5,
+    "payloadSHA256": "ce33965cc73f7626f43f9ea895345f4f065c662ad2afb1fb6c1bcb5777e55d63",
+    "normalizedValue": "0.5",
+    "actuationAuthorized": false,
+    "domainAdmission": false
+  },
+  "error": "EXPLICIT_RECONCILIATION_REQUIRED",
+  "domainAdmission": false,
+  "actuationAuthorized": false
+}

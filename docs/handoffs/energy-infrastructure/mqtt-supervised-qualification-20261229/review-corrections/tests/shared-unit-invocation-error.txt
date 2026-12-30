@@ -1,0 +1,2 @@
+usage: test-energy-shared-reconciliation.py [-h] --machines MACHINES
+test-energy-shared-reconciliation.py: error: the following arguments are required: --machines
