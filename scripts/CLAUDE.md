@@ -711,6 +711,39 @@ alone moves only a Dockerfile, so its node PR fails
 it. Merge the sibling PRs before CI's: the test checks every sibling checked
 out next to CI.
 
+## The nightly regression on the long-run Mac
+
+The long runs go to the more capable Mac (owner, 2026-12-30): the Mac Studio,
+where the test iPhone is attached, so the `healthkit-bridge` device leg runs
+there. Its v0.0.3 release install was retired the same day (volumes backed up
+under `~/.reality-engine/backups/v003-install-20261230/`; images and Ollama
+models kept) so the regression has the machine to itself.
+
+- `nightly-regression.sh` runs the full live regression of origin/main:
+  `RE_FREE_PORTS=true RE_TLS=on RE_ACS_VOTE_ORCHESTRATOR=on regression-test.sh
+  --execute --no-openclaw --keep-runs 2`, from a workspace of its own
+  (`RE_NIGHTLY_WORKSPACE`, default `~/workspace/re-nightly`). It clones and
+  resets every repository in `regression-test.sh`'s `REPOS` (read from the
+  script), so an operator's checkouts are never touched; a non-empty
+  directory without its `.re-nightly-workspace` marker is refused.
+- It skips, and records the skip, while `$RE_NIGHTLY_STATE/PAUSED` exists (the
+  file's text is the reason) or while anything else holds the machine: a
+  regression run, `startUniverse.sh`, or a held engine instance lock. **Pause it
+  for a certification window** (RELEASE.md E3 on that Mac).
+- Results: `~/.reality-engine/nightly/latest.json`, `history.jsonl` (run id,
+  status, every pinned commit, stage counts, failed stages) and
+  `logs/<run-id>.log`; the run directory is the regression's own.
+- `install-nightly-regression-agent.sh` prints, and with `--execute` installs,
+  the LaunchAgent `org.energyos.realityengine.nightly-regression` (01:00 local
+  by default; `--hour`/`--minute`; `--remove --execute`). It runs bash 5
+  directly from the workspace's own clone, so each night runs that night's
+  main. On demand: `launchctl kickstart gui/$(id -u)/org.energyos.realityengine.nightly-regression`,
+  or run the wrapper with `--run-id` and `-- <regression args>`. A sleeping Mac
+  runs it on wake; waking it needs the owner's `sudo pmset repeat wakeorpoweron`,
+  which the installer prints and never runs.
+- `tests/test-nightly-regression.sh` covers the plist, the `REPOS` read, the
+  workspace refusal and the paused run, writing only to a scratch directory.
+
 ## Regression run history is bounded: two runs
 
 `regression-test.sh` keeps the **2** most recent run directories under
