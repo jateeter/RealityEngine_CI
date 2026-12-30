@@ -119,6 +119,9 @@ grep -q '^own_universes_stop$' "$WRAPPER" && [ "$(grep -c '^own_universes_stop$'
 grep -q 'NIGHTLY_ENV="$STATE/nightly.env"' "$WRAPPER" && ! grep -qE 'source "\$NIGHTLY_ENV"|\. "\$NIGHTLY_ENV"' "$WRAPPER" \
   && ok "nightly.env is parsed as KEY=VALUE, never sourced" || bad "nightly.env handling"
 
+grep -q 'RE_CI_SUBNET:=10.211.0.0/16' "$WRAPPER" && grep -q 'export RE_CI_SUBNET LOCALAI_SUBNET' "$WRAPPER" \
+  && ok "the nightly's stacks take their own subnets" || bad "nightly subnets"
+
 echo "compose project prefix"
 grep -q 'export RE_COMPOSE_PREFIX="$COMPOSE_PREFIX"' "$WRAPPER" && grep -q 'RE_NIGHTLY_COMPOSE_PREFIX:-nightly-' "$WRAPPER" \
   && ok "the wrapper exports RE_COMPOSE_PREFIX (default nightly-)" || bad "wrapper does not set the compose prefix"

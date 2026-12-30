@@ -311,6 +311,14 @@ fi
 # the busy check above skips the night instead.
 export RE_COMPOSE_PREFIX="$COMPOSE_PREFIX"
 log "compose projects: prefix '$RE_COMPOSE_PREFIX'"
+# And its own subnets (#984 pins every stack's network in 10.203-10.210): an
+# operator stack left up must not make the nightly's network creation fail on
+# an overlapping pool. localAssetStorageStack's network has the fixed name
+# reality-engine whatever the project, so it keeps its pin.
+: "${RE_CI_SUBNET:=10.211.0.0/16}" "${LOCALAI_SUBNET:=10.212.0.0/16}" \
+  "${LANGCHAIN_SUBNET:=10.213.0.0/16}" "${OPENCLAW_SUBNET:=10.214.0.0/16}" \
+  "${RE_RELEASE_SUBNET:=10.215.0.0/16}"
+export RE_CI_SUBNET LOCALAI_SUBNET LANGCHAIN_SUBNET OPENCLAW_SUBNET RE_RELEASE_SUBNET
 
 # Owner-local settings for this Mac, outside every checkout (the workspace
 # clones carry no .env): e.g. DEVELOPMENT_TEAM, which the healthkit-bridge

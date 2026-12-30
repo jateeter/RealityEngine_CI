@@ -772,6 +772,10 @@ models kept) so the regression has the machine to itself.
   Studio run, before this, removed that workspace's `localaistack-api` and
   `local/openclaw-gateway` images. Fixed `container_name`s (`localai_*`,
   `reality-engine-*`) are still global: the two workspaces never run at once.
+  Its stacks also take their own subnets, 10.211-10.215 (`RE_CI_SUBNET`,
+  `LOCALAI_SUBNET`, `LANGCHAIN_SUBNET`, `OPENCLAW_SUBNET`,
+  `RE_RELEASE_SUBNET`; #984 pins the defaults in 10.203-10.210), except the
+  fixed-name `reality-engine` network.
 - `tests/test-nightly-regression.sh` covers the plist, the `REPOS` read, the
   workspace refusal, the paused run and the recorded status, writing only to
   a scratch directory.
