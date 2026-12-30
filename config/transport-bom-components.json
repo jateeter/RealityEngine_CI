@@ -1384,6 +1384,33 @@
           "none": "V0.0.4 only; V0.0.3 remains closed."
         }
       }
+    },
+    {
+      "id": "manager-scoped-mcp-fixture",
+      "name": "Opt-in Manager MCP binding and owned live fixture",
+      "kind": "service",
+      "repo": "RealityEngine_CI",
+      "lanes": {
+        "native": {
+          "source": "RealityEngine_CI",
+          "artifacts": [
+            "mcp/src/http-server.js",
+            "mcp/src/manager-binding.js",
+            "scripts/test-manager-window-binding.py"
+          ]
+        },
+        "docker": {
+          "status": "planned",
+          "note": "Dedicated Manager profile not launched by Docker"
+        },
+        "release": {
+          "status": "planned",
+          "note": "V0.0.4 opt-in only; no published release artifact claim"
+        }
+      },
+      "links": [
+        "manager-scoped-mcp"
+      ]
     }
   ]
 }

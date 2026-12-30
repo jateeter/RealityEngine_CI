@@ -5367,6 +5367,20 @@
           "evidence": "docs/handoffs/energy-infrastructure/SECURE_MQTT_NATIVE_SHARED.md"
         }
       }
+    },
+    {
+      "id": "manager-scoped-mcp",
+      "from": "Certificate-capability MCP clients via dedicated Manager gateway",
+      "to": "Manager instance-bound REST and ACS Guardian",
+      "protocol": "HTTPS/MCP",
+      "lanes": [
+        "native"
+      ],
+      "owner": "RealityEngine_CI",
+      "issue": "RealityEngine_Manager#494",
+      "status": "tls",
+      "mtls": true,
+      "note": "V0.0.4 opt-in Manager profile; mcp/src/manager-binding.js and http-server.js require verified client-certificate fingerprints, explicit instance/operation capabilities, enforced signed ACS admission and durable audit. Outbound laneFetch uses TLS 1.3 + CA/CRL and gateway certificate. Dedicated profile disables legacy native tools/resources. On-demand scripts/test-manager-window-binding.py owns native fixtures; no default universe/release launcher enables this profile. Production rollout and full profile probe remain unqualified; existing MCP probe history is not inherited."
     }
   ]
 }

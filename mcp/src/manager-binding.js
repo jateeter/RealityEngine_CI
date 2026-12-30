@@ -168,14 +168,17 @@ export async function executeManagerTool(tool, args, mutationAllowed, deps = {})
       return response.json();
     });
     // Resolve no caller-supplied origins/paths; refuse an older global-only Manager.
-    const capabilities = await request('GET', '/api/manager/capabilities');
-    if (capabilities.instanceBinding !== 'window-v1') throw new Error('Manager scoped-routing capability unavailable');
+    const localAudit = args.operation === 'audit' && !control;
+    if (!localAudit) {
+      const capabilities = await request('GET', '/api/manager/capabilities');
+      if (capabilities.instanceBinding !== 'window-v1') throw new Error('Manager scoped-routing capability unavailable');
+    }
     if (!deps.loadPolicy && loadManagerPolicy().sha256 !== grant.sha256) throw new Error('Manager policy changed before dispatch');
     let result;
     if (tool.name === 'manager.instances') {
       const inventory = await request('GET', '/api/engines');
       result = { instances: inventory.instances.filter(i => cap.instances.includes(i.id)) };
-    } else if (args.operation === 'audit' && !control) result = { events: audit.read(principal, args.instance) };
+    } else if (localAudit) result = { events: audit.read(principal, args.instance) };
     else {
       const path = (control ? MANAGER_CONTROLS : MANAGER_OBSERVATIONS)[args.operation];
       if (!path) throw new Error('Unsupported scoped Manager operation');

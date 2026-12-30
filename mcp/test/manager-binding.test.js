@@ -119,3 +119,10 @@ test('replacement of the live audit file blocks subsequent writes', async () => 
   try {renameSync(f.audit.file,f.audit.file+'.preserved');writeFileSync(f.audit.file,'',{mode:0o600});assert.throws(()=>f.audit.append({phase:'MUST_NOT_WRITE'}),/identity changed/);}
   finally {f.done();}
 });
+
+test('authorized own audit remains readable without Manager availability', async () => {
+  const f=fixture();try {
+    const args={instance:'cpp-1',operation:'audit'};const deps=f.deps(args);deps.request=async()=>{throw new Error('Manager is offline');};
+    const result=await executeManagerTool(toolByName('manager.observe'),args,true,deps);assert.ok(result.audit.hash);assert.equal(result.result.events[0].event.principal,'observer');
+  } finally {f.done();}
+});
