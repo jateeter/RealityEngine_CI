@@ -548,6 +548,7 @@ jobs:
         run: |
           python3 scripts/tests/test-energy-mqtt-native-shared.py
           python3 scripts/tests/test-energy-mqtt-supervisor.py
+          python3 scripts/tests/test-energy-mqtt-operations.py
           python3 scripts/tests/test-energy-evidence-paths.py
           python3 scripts/tests/test-energy-mqtt-supervised-lane.py
           python3 scripts/tests/test-energy-mqtt-supervised-evidence.py

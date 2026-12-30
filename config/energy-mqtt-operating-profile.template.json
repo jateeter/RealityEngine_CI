@@ -1,0 +1,52 @@
+{
+  "kind": "ENERGY_MQTT_OPERATING_PROFILE_V1",
+  "deploymentId": "UNASSIGNED",
+  "issuer": {
+    "authorityId": "UNASSIGNED",
+    "caSHA256": "UNASSIGNED",
+    "namePolicy": "UNIQUE_ACTIVE_CN_PER_ROLE"
+  },
+  "appointments": {
+    "identityAuthority": "UNASSIGNED",
+    "securityReviewer": "UNASSIGNED",
+    "operator": "UNASSIGNED",
+    "onCall": "UNASSIGNED"
+  },
+  "broker": {
+    "url": "mqtts://unassigned.invalid:8883",
+    "serverCertificateSHA256": "UNASSIGNED"
+  },
+  "principals": [
+    {
+      "id": "producer",
+      "cn": "UNASSIGNED",
+      "certificateSHA256": "UNASSIGNED",
+      "role": "producer",
+      "owner": "UNASSIGNED",
+      "session": "UNASSIGNED",
+      "sourceIds": [
+        "UNASSIGNED"
+      ]
+    },
+    {
+      "id": "collector",
+      "cn": "UNASSIGNED",
+      "certificateSHA256": "UNASSIGNED",
+      "role": "collector",
+      "owner": "UNASSIGNED",
+      "session": "UNASSIGNED",
+      "sourceIds": [
+        "UNASSIGNED"
+      ]
+    }
+  ],
+  "certificatePolicy": {
+    "renewBeforeSeconds": 604800,
+    "maxLeafLifetimeSeconds": 2592000,
+    "crlMaxAgeSeconds": 86400
+  },
+  "monitoring": {
+    "statusMaxAgeMs": 5000,
+    "futureClockToleranceMs": 100
+  }
+}
