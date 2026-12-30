@@ -350,12 +350,41 @@ import sys, yaml
 svc = yaml.safe_load(open(sys.argv[1]))["services"]["assets-grant"]
 print(next((v.split(":")[1] for v in svc.get("volumes", []) if v.split(":")[0] == "./assets/.secrets"), ""))' "$INSTALL/compose.assets.yml")"
 assert_eq "$GRANT_HOME" "$GRANT_MOUNT" "assets-grant's secrets home is the mount of the install's assets/.secrets"
-# The Go observability services behind OpenSSL fronts (#729).
-TLSY="$(cat "$INSTALL/compose.tls.yml")"
-assert_contains "$TLSY" "service:loki" "Loki's front shares its network namespace"
-assert_contains "$TLSY" "service:grafana" "Grafana's front shares its network namespace"
-assert_contains "$TLSY" "127.0.0.1:9091" "Prometheus listens on its container's loopback"
+# The Go observability services behind OpenSSL fronts (#729, #1067): each
+# service joins its front's network namespace (matching Qdrant's front in #1062)
+# so restarting the service never strands the front in a dead namespace.
+OBS_TLS="$(python3 -c '
+import json, sys, yaml
+class L(yaml.SafeLoader): pass
+L.add_constructor("!reset", lambda l, n: "RESET")
+s = yaml.load(open(sys.argv[1]), Loader=L)["services"]
+print(json.dumps({k: s[k] for k in ("loki", "loki-front", "prometheus", "prometheus-front", "grafana", "grafana-front")}))' "$INSTALL/compose.tls.yml")"
+assert_contains "$OBS_TLS" '"network_mode": "service:loki-front"' "Loki joins its front's network namespace (#1067)"
+assert_contains "$OBS_TLS" '"network_mode": "service:prometheus-front"' "Prometheus joins its front's network namespace (#1067)"
+assert_contains "$OBS_TLS" '"network_mode": "service:grafana-front"' "Grafana joins its front's network namespace (#1067)"
+assert_contains "$OBS_TLS" '"loki-front": {"condition": "service_started", "restart": true}' "Loki restarts when loki-front recreates"
+assert_contains "$OBS_TLS" '"prometheus-front": {"condition": "service_started", "restart": true}' "Prometheus restarts when prometheus-front recreates"
+assert_contains "$OBS_TLS" '"grafana-front": {"condition": "service_started", "restart": true}' "Grafana restarts when grafana-front recreates"
+assert_contains "$OBS_TLS" '"aliases": ["loki"]' "loki-front holds the network name loki"
+assert_contains "$OBS_TLS" '"aliases": ["prometheus"]' "prometheus-front holds the network name prometheus"
+assert_contains "$OBS_TLS" '"aliases": ["grafana"]' "grafana-front holds the network name grafana"
+assert_contains "$OBS_TLS" '"127.0.0.1:${RE_PORT_PROMETHEUS:-9090}:9090"' "prometheus-front publishes Prometheus host port"
+assert_contains "$OBS_TLS" '"127.0.0.1:${RE_PORT_GRAFANA:-3002}:3000"' "grafana-front publishes Grafana host port"
+assert_contains "$OBS_TLS" '127.0.0.1:9091' "Prometheus listens on its container's loopback"
 assert_contains "$(cat "$INSTALL/config/fronts/loki.conf" 2>/dev/null)" "ssl_verify_client      on;" "Loki's front requires the lane certificate"
+# Dev/native lane observability TLS overlay parses cleanly with the same
+# reversed namespace joins (#1067).
+if command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; then
+  DEV_OBS_CFG="$( (cd "$CI_DIR" && COMPOSE_FILE=docker-compose.yml:docker-compose.observability-tls.yml \
+    OBS_TLS_DIR="$TMP/obs-tls" MACHINES_DIR="$CI_DIR/../RealityEngine_Machines" \
+    docker compose config) 2>&1)"
+  assert_eq "$?" 0 "docker compose reads the dev observability TLS overlay (#1067)"
+  assert_contains "$DEV_OBS_CFG" "network_mode: service:loki-front" "dev overlay: loki joins loki-front"
+  assert_contains "$DEV_OBS_CFG" "network_mode: service:prometheus-front" "dev overlay: prometheus joins prometheus-front"
+  assert_contains "$DEV_OBS_CFG" "network_mode: service:grafana-front" "dev overlay: grafana joins grafana-front"
+fi
+assert_contains "$(cat "$CI_DIR/scripts/regression-test.sh")" "for svc in browser loki-front prometheus-front grafana-front qdrant-front;" "release transport-probe joins front namespaces (#1067)"
+assert_contains "$(cat "$CI_DIR/scripts/regression-test.sh")" "com.docker.compose.service=loki-front" "native transport-probe joins loki-front namespace (#1067)"
 assert_contains "$(cat "$INSTALL/compose.tls.yml")" "https://registry:8000/re-registry.internal.json" "Manager reads the registry over https"
 assert_contains "$(cat "$INSTALL/compose.tls.yml")" "./pki/issued/manager:/run/re-tls/instance:ro" "Manager carries its lane certificate"
 assert_contains "$(cat "$INSTALL/compose.tls.yml")" "./pki/issued/langchain-agent:/run/re-tls/instance:ro" "langchain-agent carries its lane certificate"
