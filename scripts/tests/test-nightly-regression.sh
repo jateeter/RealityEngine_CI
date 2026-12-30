@@ -95,6 +95,27 @@ python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["status"]=
 [ ! -e "$SCRATCH/ws2/.re-nightly-workspace" ] && [ -z "$(ls -A "$SCRATCH/ws2/RealityEngine_CI")" ] && ok "the foreign workspace is untouched" || bad "foreign workspace changed"
 if RE_NIGHTLY_STATE="$SCRATCH/state3" RE_NIGHTLY_WORKSPACE="$SCRATCH/ws3" bash "$WRAPPER" --run-id 'bad id' >/dev/null 2>&1; then bad "refuses a bad run id"; else ok "refuses a bad run id"; fi
 
+echo "ownership"
+mkdir -p "$SCRATCH/ows/RealityEngine_CI/.regression-tests/runs/r9"
+printf 'sleep 30\n' > "$SCRATCH/ows/RealityEngine_CI/.regression-tests/runs/r9/engine.sh"
+while IFS= read -r line; do
+  case "$line" in ok:*) ok "${line#ok:}" ;; bad:*) bad "${line#bad:}" ;; esac
+done < <(
+  set --
+  NIGHTLY_SOURCE_ONLY=1 . "$WRAPPER"
+  WORKSPACE="$SCRATCH/ows"
+  sleep 30 & p=$!
+  nightly_owned "$p" && echo "bad:a process outside the run worktrees counted as the nightly's" \
+    || echo "ok:a process outside the nightly's run worktrees is not its own"
+  kill "$p"
+  bash "$WORKSPACE/RealityEngine_CI/.regression-tests/runs/r9/engine.sh" & p=$!
+  nightly_owned "$p" && echo "ok:a process from a nightly run worktree is the nightly's own" \
+    || echo "bad:a run-worktree process was not the nightly's"
+  kill "$p"
+)
+grep -q '^own_universes_stop$' "$WRAPPER" && [ "$(grep -c '^own_universes_stop$' "$WRAPPER")" = 2 ] \
+  && ok "the wrapper stops its own universe before and after the run" || bad "own_universes_stop not called twice"
+
 echo "compose project prefix"
 grep -q 'export RE_COMPOSE_PREFIX="$COMPOSE_PREFIX"' "$WRAPPER" && grep -q 'RE_NIGHTLY_COMPOSE_PREFIX:-nightly-' "$WRAPPER" \
   && ok "the wrapper exports RE_COMPOSE_PREFIX (default nightly-)" || bad "wrapper does not set the compose prefix"

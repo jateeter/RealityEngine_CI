@@ -730,6 +730,12 @@ models kept) so the regression has the machine to itself.
   file's text is the reason) or while anything else holds the machine: a
   regression run, `startUniverse.sh`, or a held engine instance lock. **Pause it
   for a certification window** (RELEASE.md E3 on that Mac).
+- The regression leaves its universe up when it exits, pass or fail. The
+  wrapper stops it afterwards with that run worktree's own `stopUniverse.sh
+  --stop-docker --keep-ollama`, and again before a run for one an interrupted
+  night left behind. An engine running from a nightly run worktree is the
+  nightly's own and never counts as the machine being busy; otherwise one
+  failed start (studio-20261230d) would skip every later night.
 - Results: `~/.reality-engine/nightly/latest.json`, `history.jsonl` (run id,
   status, every pinned commit, stage counts, failed stages) and
   `logs/<run-id>.log`; the run directory is the regression's own.

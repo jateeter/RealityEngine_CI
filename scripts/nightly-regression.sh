@@ -109,13 +109,43 @@ check_workspace() {
 }
 
 # What else holds the machine. Prints one line per holder; empty means free.
+# A process is the nightly's own when it runs from one of its run worktrees.
+# An engine left up by an earlier nightly is stopped by own_universes_stop,
+# never counted as somebody else's use of the machine: the regression leaves
+# its universe up when it exits, so counting it would skip every later night.
+nightly_owned() {  # nightly_owned PID
+  case "$(ps -o command= -p "$1" 2>/dev/null)" in
+    *"$WORKSPACE/RealityEngine_CI/.regression-tests/runs/"*) return 0 ;;
+  esac
+  return 1
+}
+
 machine_holders() {
-  local ci="$1" self="$$"
+  local ci="$1" self="$$" pid rest
   pgrep -fl 'scripts/regression-test\.sh' 2>/dev/null | awk -v s="$self" '$1 != s {print "regression run: " $0}'
   pgrep -fl 'startUniverse\.sh' 2>/dev/null | awk '{print "startUniverse: " $0}'
   if [ -f "$ci/scripts/lib/instance_uuids.py" ]; then
-    python3 "$ci/scripts/lib/instance_uuids.py" live 2>/dev/null | awk 'NF {print "engine instance lock held: " $0}'
+    python3 "$ci/scripts/lib/instance_uuids.py" live 2>/dev/null | while read -r uuid pid rest; do
+      [ -n "$pid" ] || continue
+      nightly_owned "$pid" || echo "engine instance lock held: $uuid $pid $rest"
+    done
   fi
+}
+
+# Stop every universe a nightly run started and left up: the run worktree's own
+# stopUniverse.sh knows its engines, stacks and instance registry. Ollama, a
+# host service, stays; K-line stores stay (the next run purges its own).
+own_universes_stop() {
+  local d stopped=0
+  for d in "$CI"/.regression-tests/runs/*/worktrees/RealityEngine_CI; do
+    [ -x "$d/stopUniverse.sh" ] || continue
+    [ -n "$(pgrep -f "${d%/worktrees/RealityEngine_CI}/" 2>/dev/null)" ] || continue
+    log "stopping the universe of nightly run $(basename "${d%/worktrees/RealityEngine_CI}")"
+    (cd "$d" && bash ./stopUniverse.sh --stop-docker --keep-ollama) >>"$LOG" 2>&1 \
+      || log "warning: stopUniverse.sh in $d returned non-zero"
+    stopped=1
+  done
+  [ "$stopped" = 1 ] || log "no nightly universe left running"
 }
 
 record() {  # record STATUS [RC]
@@ -282,10 +312,15 @@ fi
 export RE_COMPOSE_PREFIX="$COMPOSE_PREFIX"
 log "compose projects: prefix '$RE_COMPOSE_PREFIX'"
 
+# An earlier nightly's universe (the busy check above does not count it).
+own_universes_stop
+
 cd "$CI" || exit 1
 caffeinate -dimsu env RE_FREE_PORTS=true RE_TLS=on RE_ACS_VOTE_ORCHESTRATOR=on \
   bash ./scripts/regression-test.sh --execute --no-openclaw --keep-runs "$KEEP_RUNS" --run-id "$RUN_ID" "${EXTRA[@]}"
 rc=$?
 log "regression-test.sh exited $rc"
+# The regression leaves its universe up; the nightly hands the machine back.
+own_universes_stop
 record completed "$rc"
 exit "$rc"
