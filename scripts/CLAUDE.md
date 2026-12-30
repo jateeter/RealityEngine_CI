@@ -759,6 +759,10 @@ models kept) so the regression has the machine to itself.
   on the Studio and the Ollama TLS front refused to start (studio-20261230c);
   that Mac's `~/.bash_profile` puts the venv and Homebrew OpenSSL first when
   the variable is set. The log records the login shell's `python3`.
+- `~/.reality-engine/nightly/nightly.env` (mode 600, `KEY=VALUE` lines, never
+  executed) holds that Mac's own settings, since the workspace clones carry no
+  `.env`: `DEVELOPMENT_TEAM` for the `healthkit-bridge` device leg (it skipped
+  without one, studio-20261230f). The log names each key it sets, never a value.
 - **Its own compose projects** (owner, 2026-12-30). Every stack's compose
   file names its project `${RE_COMPOSE_PREFIX:-}<name>` (unset: today's name),
   and the wrapper exports `RE_COMPOSE_PREFIX=nightly-`

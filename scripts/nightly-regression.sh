@@ -312,6 +312,27 @@ fi
 export RE_COMPOSE_PREFIX="$COMPOSE_PREFIX"
 log "compose projects: prefix '$RE_COMPOSE_PREFIX'"
 
+# Owner-local settings for this Mac, outside every checkout (the workspace
+# clones carry no .env): e.g. DEVELOPMENT_TEAM, which the healthkit-bridge
+# device leg signs the app with (studio-20261230f skipped it without one).
+# KEY=VALUE lines only; nothing is executed. Must not be group/world readable.
+NIGHTLY_ENV="$STATE/nightly.env"
+if [ -f "$NIGHTLY_ENV" ]; then
+  if [ -n "$(find "$NIGHTLY_ENV" \( -perm -040 -o -perm -004 \) 2>/dev/null)" ]; then
+    log "warning: $NIGHTLY_ENV is readable by others; not loaded (chmod 600 it)"
+  else
+    while IFS= read -r line || [ -n "$line" ]; do
+      case "$line" in ''|'#'*) continue ;; esac
+      if [[ "$line" =~ ^([A-Z_][A-Z0-9_]*)=(.*)$ ]]; then
+        export "${BASH_REMATCH[1]}=${BASH_REMATCH[2]}"
+        log "nightly.env: ${BASH_REMATCH[1]} set"
+      else
+        log "warning: nightly.env line ignored (not KEY=VALUE)"
+      fi
+    done < "$NIGHTLY_ENV"
+  fi
+fi
+
 # An earlier nightly's universe (the busy check above does not count it).
 own_universes_stop
 

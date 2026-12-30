@@ -116,6 +116,9 @@ done < <(
 grep -q '^own_universes_stop$' "$WRAPPER" && [ "$(grep -c '^own_universes_stop$' "$WRAPPER")" = 2 ] \
   && ok "the wrapper stops its own universe before and after the run" || bad "own_universes_stop not called twice"
 
+grep -q 'NIGHTLY_ENV="$STATE/nightly.env"' "$WRAPPER" && ! grep -qE 'source "\$NIGHTLY_ENV"|\. "\$NIGHTLY_ENV"' "$WRAPPER" \
+  && ok "nightly.env is parsed as KEY=VALUE, never sourced" || bad "nightly.env handling"
+
 echo "compose project prefix"
 grep -q 'export RE_COMPOSE_PREFIX="$COMPOSE_PREFIX"' "$WRAPPER" && grep -q 'RE_NIGHTLY_COMPOSE_PREFIX:-nightly-' "$WRAPPER" \
   && ok "the wrapper exports RE_COMPOSE_PREFIX (default nightly-)" || bad "wrapper does not set the compose prefix"
