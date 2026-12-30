@@ -805,6 +805,23 @@ routes above with `unsupported`, never a success-shaped stub.
   the egress relay (`AAUTH-16`), and inbound A2A requests are verified fail
   closed at the OpenSSL ingress front (`AAUTH-15`) across all five voting
   engines. Claims stay "conformant to AAuth draft 00 (self-tested)".
+- **Cross-instance connections (`docs/AAUTH_PROFILE.md` § 5.4.1, owner, 2026-12-29):**
+  the egress relay separates own-instance egress (caller cert matches the
+  relay's `urn:uuid:<instance_uuid>`, signed as self with no origin header)
+  from cross-instance egress (caller cert matches a different registered
+  engine instance's `urn:uuid:<origin_uuid>`). For cross-instance egress, the
+  relay attaches `AAuth-Origin-Instance: urn:uuid:<origin_uuid>` covered by
+  RFC 9421 `Signature-Input`, passes the `re-a2a-v0.1` frame body
+  byte-identical under `Content-Digest`, refuses unregistered/non-instance
+  callers (`403`), and never re-signs a request that already carries a signed
+  `AAuth-Origin-Instance` header. At ingress, any unsigned or uncovered
+  `AAuth-Origin-Instance` claim is refused (`401`, never downgraded to
+  own-instance); verified origin claims are injected as
+  `X-AAuth-Origin-Instance` (after stripping any client-supplied `X-AAuth-*`),
+  and the receiving PE attributes the work, frame, and Source to that foreign
+  instance ID without overwriting locally owned Sources or frames (per-engine
+  PE attribution pending: `RealityEngine_CPP#287`, `RealityEngine_LSP#285`,
+  `RealityEngine_Scala#300`, `RealityEngine_Rust#152`, `RealityEngine_GO#101`).
 - **A language whose TLS can't meet the profile** uses the suite's recorded
   pattern (Go's OpenSSL front, 2026-11-12). That front terminates TLS at the
   boundary. It is not an internal HTTP hop, and the parts behind it are still

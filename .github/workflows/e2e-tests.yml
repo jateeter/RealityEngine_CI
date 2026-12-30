@@ -652,6 +652,9 @@ jobs:
       - name: AAuth engine ingress verifying front tests (#1118)
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-aauth-front.sh
+      - name: AAuth engine egress signing relay tests (#1119)
+        working-directory: RealityEngine_CI
+        run: bash scripts/tests/test-aauth-egress.sh
       - name: tls-proxy lane config tests (#732, #729)
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-tls-proxy-lane-conf.sh
