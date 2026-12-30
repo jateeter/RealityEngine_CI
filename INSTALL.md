@@ -472,6 +472,25 @@ Ollama app) and check `curl http://127.0.0.1:11434/api/version` answers.
 **The browser warns about the certificate.** Run `./realityengine trust-ca`
 and restart the browser.
 
+**Containers time out reaching the host on a `172.16.0.0/12` LAN or phone hotspot.**
+An iPhone hotspot assigns `172.20.10.x`, which overlaps Docker's default
+`172.17–172.31/16` address pools. While the suite's compose networks are pinned
+in the reserved `10.203.0.0/16–10.210.0.0/16` range (overridable via
+`RE_RELEASE_SUBNET`, `RE_CI_SUBNET`, `REALITY_ENGINE_SUBNET`, `LOCALAI_SUBNET`,
+`LANGCHAIN_SUBNET`, and `OPENCLAW_SUBNET`), any unpinned third-party Docker
+network can still claim `172.20.0.0/16` and blackhole host traffic. To prevent
+the whole class on hosts using `172.16.0.0/12` networks, set
+`default-address-pools` in Docker Desktop (**Settings → Docker Engine**) and
+restart Docker:
+
+```json
+{
+  "default-address-pools": [
+    { "base": "10.200.0.0/14", "size": 24 }
+  ]
+}
+```
+
 ## Known limitations of release-v0.0.3
 
 - Apple Silicon Macs on macOS 26 or later only; no Intel or Linux images.

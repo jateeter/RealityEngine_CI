@@ -1054,3 +1054,6 @@ volumes:
 networks:
   reality-network:
     driver: bridge
+    ipam:
+      config:
+        - subnet: ${RE_CI_SUBNET:-10.207.0.0/16}

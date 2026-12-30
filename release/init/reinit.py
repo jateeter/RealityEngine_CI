@@ -1477,6 +1477,7 @@ def cmd_configure(args) -> int:
         f"RE_KLINE_CAPTURE={'on' if KLINE_CAPTURE else 'off'}",
         f"RE_VERSION={args.version}",
         f"RE_ENGINES={args.engines}",
+        f"RE_RELEASE_SUBNET={os.environ.get('RE_RELEASE_SUBNET', '10.208.0.0/16')}",
         f"HOST_IP={ip}",
         f"HEALTHKIT_PE_SCOPE_URLS={pe_urls}",
         *[f"RE_PORT_{k}={v}" for k, v in ports.items()],
