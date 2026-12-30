@@ -95,5 +95,13 @@ python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["status"]=
 [ ! -e "$SCRATCH/ws2/.re-nightly-workspace" ] && [ -z "$(ls -A "$SCRATCH/ws2/RealityEngine_CI")" ] && ok "the foreign workspace is untouched" || bad "foreign workspace changed"
 if RE_NIGHTLY_STATE="$SCRATCH/state3" RE_NIGHTLY_WORKSPACE="$SCRATCH/ws3" bash "$WRAPPER" --run-id 'bad id' >/dev/null 2>&1; then bad "refuses a bad run id"; else ok "refuses a bad run id"; fi
 
+echo "compose project prefix"
+grep -q 'export RE_COMPOSE_PREFIX="$COMPOSE_PREFIX"' "$WRAPPER" && grep -q 'RE_NIGHTLY_COMPOSE_PREFIX:-nightly-' "$WRAPPER" \
+  && ok "the wrapper exports RE_COMPOSE_PREFIX (default nightly-)" || bad "wrapper does not set the compose prefix"
+grep -qx 'name: ${RE_COMPOSE_PREFIX:-}realityengine_ci' "$CI_DIR/docker-compose.yml" \
+  && ok "CI's compose project honours RE_COMPOSE_PREFIX" || bad "docker-compose.yml has no prefix-aware name"
+grep -q 'CI_COMPOSE_PROJECT="${RE_COMPOSE_PREFIX:-}realityengine_ci"' "$CI_DIR/startUniverse.sh" && ! grep -q '"realityengine_ci-${_svc}' "$CI_DIR/startUniverse.sh" \
+  && ok "startUniverse verifies the prefixed image names" || bad "startUniverse still names realityengine_ci images literally"
+
 echo "test-nightly-regression: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

@@ -30,6 +30,10 @@
 #     (instance_uuids.py live). Its Docker preflight would tear the other one
 #     down.
 #
+# Compose projects carry RE_NIGHTLY_COMPOSE_PREFIX (default nightly-) through
+# RE_COMPOSE_PREFIX, so the nightly never tears down or removes the images of
+# an operator workspace's stacks on the same Mac.
+#
 # Results: each run's log is $RE_NIGHTLY_STATE/logs/<run-id>.log; latest.json is
 # the last outcome and history.jsonl has one line per attempt: run id, status
 # (completed, failed, skipped, error), each pinned repository's commit, stage
@@ -60,6 +64,7 @@ fi
 REMOTE_BASE="${RE_NIGHTLY_REMOTE_BASE:-https://github.com/jateeter}"
 KEEP_RUNS="${RE_NIGHTLY_KEEP_RUNS:-2}"
 JVM="${RE_NIGHTLY_JVM:-temurin:25}"
+COMPOSE_PREFIX="${RE_NIGHTLY_COMPOSE_PREFIX:-nightly-}"
 MARKER=".re-nightly-workspace"
 DRY_RUN=false
 RUN_ID=""
@@ -242,6 +247,16 @@ log "semantics: robot $(command -v robot || echo none), PYSHACL_PYTHON ${PYSHACL
 if [ "$DRY_RUN" = true ]; then
   log "dry run: synced and preflighted, regression not started"; record skipped; exit 0
 fi
+
+# Its own compose projects (owner, 2026-12-30). Every stack's compose file names
+# its project ${RE_COMPOSE_PREFIX:-}<name>, so with the prefix the nightly's
+# containers, volumes, networks and built images are nightly-localaistack-...,
+# and the Docker preflight's `down --rmi local` cannot reach an operator
+# workspace's projects on the same Mac. Fixed container_names (localai_*,
+# reality-engine-*) are still global, so the two workspaces never run at once:
+# the busy check above skips the night instead.
+export RE_COMPOSE_PREFIX="$COMPOSE_PREFIX"
+log "compose projects: prefix '$RE_COMPOSE_PREFIX'"
 
 cd "$CI" || exit 1
 caffeinate -dimsu env RE_FREE_PORTS=true RE_TLS=on RE_ACS_VOTE_ORCHESTRATOR=on \

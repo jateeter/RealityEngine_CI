@@ -746,12 +746,15 @@ models kept) so the regression has the machine to itself.
   `PYSHACL_PYTHON`/`QUDT_PYTHON` from `~/.venvs/realityengine-semantics`.
   Without them `validate-machines` stops the run (it did on the Studio's first
   run, studio-20261230a).
-- **Images:** the regression's Docker preflight runs `docker compose down --rmi
-  local` per stack, and compose project names come from directory names, so
-  on a Mac that also has an operator workspace it removes that workspace's
-  locally built images of the same projects (`localaistack-api`, a local
-  `openclaw-gateway`). Pulled images (Open WebUI, Qdrant, ...) and Ollama
-  models are untouched.
+- **Its own compose projects** (owner, 2026-12-30). Every stack's compose
+  file names its project `${RE_COMPOSE_PREFIX:-}<name>` (unset: today's name),
+  and the wrapper exports `RE_COMPOSE_PREFIX=nightly-`
+  (`RE_NIGHTLY_COMPOSE_PREFIX`), so the nightly's containers, volumes,
+  networks and built images are `nightly-…` and the Docker preflight's `down
+  --rmi local` never reaches an operator workspace on the same Mac. The first
+  Studio run, before this, removed that workspace's `localaistack-api` and
+  `local/openclaw-gateway` images. Fixed `container_name`s (`localai_*`,
+  `reality-engine-*`) are still global: the two workspaces never run at once.
 - `tests/test-nightly-regression.sh` covers the plist, the `REPOS` read, the
   workspace refusal, the paused run and the recorded status, writing only to
   a scratch directory.

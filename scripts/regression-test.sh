@@ -2901,7 +2901,7 @@ run_transport_probe() {
         --integrations "$integrations" --report "$REPORT_DIR/transport-probe.json" || rc=$?
     image="$(docker inspect localai_api --format '{{.Config.Image}}' 2>/dev/null || true)"
     probe_namespaces "$ci" "$lane" "$pki" "$cert" "$image" \
-      "$(docker ps -q --filter label=com.docker.compose.project=localopenclawstack \
+      "$(docker ps -q --filter "label=com.docker.compose.project=${RE_COMPOSE_PREFIX:-}localopenclawstack" \
            --filter label=com.docker.compose.service=browser 2>/dev/null | head -1)" \
       reality-engine-loki reality-engine-prometheus reality-engine-grafana \
       "$(docker ps -q --filter name='^localai_qdrant_front$' 2>/dev/null | head -1)" || rc=$?
