@@ -1,0 +1,140 @@
+{
+  "push": {
+    "error": null,
+    "globalStep": 1,
+    "step": {
+      "activeRegions": [
+        {
+          "length": 1,
+          "machineId": "machine-ei-native-ttl-fixture",
+          "offset": 0,
+          "type": "input"
+        },
+        {
+          "length": 1,
+          "machineId": "machine-ei-native-ttl-fixture",
+          "offset": 63,
+          "type": "output"
+        }
+      ],
+      "clock": {
+        "commit": 6,
+        "instance": "1b5df560-7d6f-4b2d-8138-d0a02153eab6",
+        "lamport": 2071,
+        "step": 5
+      },
+      "corpus": {
+        "algorithm": "sha256/resident-declared-v1",
+        "fingerprint": "718bb2c6c33eab8d4cb90a3dd16219a53307a63b1a8f08a98915576c61afee03"
+      },
+      "eventBus": [],
+      "klines": null,
+      "mergeBatch": [
+        {
+          "klines": [],
+          "machineId": "machine-ei-native-ttl-fixture",
+          "machineName": "EI Native TTL Fixture",
+          "outputMergeTransformation": "or",
+          "provenance": [
+            "event-stale"
+          ],
+          "region": {
+            "length": 1,
+            "offset": 63
+          },
+          "sequenceIds": [
+            "case-stale"
+          ],
+          "values": [
+            0
+          ]
+        }
+      ],
+      "perceptualSpace": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "perceptualSpaceIsDebugProjection": true,
+      "redeployed": [],
+      "stepNumber": 5,
+      "timestamp": 1798656948591
+    },
+    "success": true,
+    "timestamp": 1798656948592
+  },
+  "pair": {
+    "isre": {
+      "length": 64,
+      "nonZero": [],
+      "stepNumber": 5
+    },
+    "osre": {
+      "length": 64,
+      "nonZero": [],
+      "stepNumber": 5
+    },
+    "stepNumber": 5
+  }
+}

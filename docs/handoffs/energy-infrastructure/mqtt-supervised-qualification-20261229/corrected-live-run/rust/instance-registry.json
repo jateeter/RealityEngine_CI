@@ -1,0 +1,8 @@
+{
+  "runtime": "rust",
+  "reURL": "https://127.0.0.1:65048",
+  "peURL": "https://127.0.0.1:65049",
+  "rePID": 70005,
+  "pePID": 70006,
+  "peerSHA256": "881ace113bce4c0fa8c14122658b8946a7470311cd2096aa8172bab2f12dca85"
+}

@@ -1,0 +1,8 @@
+{
+  "runtime": "scala",
+  "reURL": "https://127.0.0.1:64246",
+  "peURL": "https://127.0.0.1:64247",
+  "rePID": 69913,
+  "pePID": 69914,
+  "peerSHA256": "85bb8b9f228179f6d66bba743b38bd79a2ec2c9adf0730d29ab2252c7801b5d1"
+}

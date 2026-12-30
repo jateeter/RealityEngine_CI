@@ -1,0 +1,1017 @@
+[
+  {
+    "runtime": "cpp",
+    "case": "NATIVE_TLS13_MTLS_HEALTH",
+    "result": "PASS",
+    "peTLS": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384"
+    },
+    "reTLS": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384"
+    }
+  },
+  {
+    "runtime": "cpp",
+    "case": "INITIAL_HOLD_NO_SUBSCRIPTION",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "WRONG_OWNER_CONTROL_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "MISSING_QUIESCENCE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "EXPLICIT_SUBACK_COLLECTION_READY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "FRESH_COMMITTED_RE",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.125,
+    "outputCell": 1
+  },
+  {
+    "runtime": "cpp",
+    "case": "LIVE_CLIENT_SUBSCRIPTION_TAKEOVER_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "NATIVE_REGION_TAKEOVER_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "ORIGINAL_OWNER_CONTINUES",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "FRESH_BEFORE_CRASH",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.25,
+    "outputCell": 1
+  },
+  {
+    "runtime": "cpp",
+    "case": "COLLECTOR_ACTUAL_SIGKILL",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "STALE_SOCKET_CANNOT_GRANT_READY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "SAME_SCOPE_RESTART_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "LIVE_NATIVE_LEASE_REFUSES_RESUME",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "DRAINED_EXPLICIT_RECONCILIATION",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "RESTART_FRESH_COMMITTED_RE",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.375,
+    "outputCell": 1
+  },
+  {
+    "runtime": "cpp",
+    "case": "REPLAY_PUBLISH_HOLD_WITHOUT_SOURCE_WRITE",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "BROKER_TRANSPORT_LOSS_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "NO_AUTOMATIC_RECONNECT_OR_REGRANT",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "BROKER_EXPLICIT_RECOVERY_RE",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.125,
+    "outputCell": 1
+  },
+  {
+    "runtime": "cpp",
+    "case": "POLICY_DRIFT_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "OLD_CONTROL_GENERATION_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "POLICY_RESTORE_NO_AUTO_REGRANT",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "POLICY_EXPLICIT_RECOVERY_RE",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.25,
+    "outputCell": 1
+  },
+  {
+    "runtime": "cpp",
+    "case": "TELEMETRY_CODE_DRIFT_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "TELEMETRY_RESTORE_NO_AUTO_REGRANT",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "ACTIVE_SUBSCRIPTION_RETIREMENT_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "NATIVE_PE_ACTUAL_SIGKILL_RESTART",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "MISSING_NATIVE_SOURCE_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "NO_SOURCE_RECREATION_OR_REPLAY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "NATIVE_RESTART_ZERO_RE",
+    "result": "PASS",
+    "ownedInput": 0,
+    "foreignInput": 0,
+    "foreignCache": 0,
+    "cursorInput": 0,
+    "outputCell": 0
+  },
+  {
+    "runtime": "cpp",
+    "case": "OWNED_SUPERVISOR_STOP",
+    "result": "PASS"
+  },
+  {
+    "runtime": "cpp",
+    "case": "STOPPED_SUBSCRIPTION_RETIREMENT_RECEIPT",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "NATIVE_TLS13_MTLS_HEALTH",
+    "result": "PASS",
+    "peTLS": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384"
+    },
+    "reTLS": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384"
+    }
+  },
+  {
+    "runtime": "lsp",
+    "case": "INITIAL_HOLD_NO_SUBSCRIPTION",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "WRONG_OWNER_CONTROL_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "MISSING_QUIESCENCE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "EXPLICIT_SUBACK_COLLECTION_READY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "FRESH_COMMITTED_RE",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.125,
+    "outputCell": 1
+  },
+  {
+    "runtime": "lsp",
+    "case": "LIVE_CLIENT_SUBSCRIPTION_TAKEOVER_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "NATIVE_REGION_TAKEOVER_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "ORIGINAL_OWNER_CONTINUES",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "FRESH_BEFORE_CRASH",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.25,
+    "outputCell": 1
+  },
+  {
+    "runtime": "lsp",
+    "case": "COLLECTOR_ACTUAL_SIGKILL",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "STALE_SOCKET_CANNOT_GRANT_READY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "SAME_SCOPE_RESTART_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "LIVE_NATIVE_LEASE_REFUSES_RESUME",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "DRAINED_EXPLICIT_RECONCILIATION",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "RESTART_FRESH_COMMITTED_RE",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.375,
+    "outputCell": 1
+  },
+  {
+    "runtime": "lsp",
+    "case": "REPLAY_PUBLISH_HOLD_WITHOUT_SOURCE_WRITE",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "BROKER_TRANSPORT_LOSS_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "NO_AUTOMATIC_RECONNECT_OR_REGRANT",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "BROKER_EXPLICIT_RECOVERY_RE",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.125,
+    "outputCell": 1
+  },
+  {
+    "runtime": "lsp",
+    "case": "POLICY_DRIFT_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "OLD_CONTROL_GENERATION_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "POLICY_RESTORE_NO_AUTO_REGRANT",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "POLICY_EXPLICIT_RECOVERY_RE",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.25,
+    "outputCell": 1
+  },
+  {
+    "runtime": "lsp",
+    "case": "TELEMETRY_CODE_DRIFT_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "TELEMETRY_RESTORE_NO_AUTO_REGRANT",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "ACTIVE_SUBSCRIPTION_RETIREMENT_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "NATIVE_PE_ACTUAL_SIGKILL_RESTART",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "MISSING_NATIVE_SOURCE_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "NO_SOURCE_RECREATION_OR_REPLAY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "NATIVE_RESTART_ZERO_RE",
+    "result": "PASS",
+    "ownedInput": 0,
+    "foreignInput": 0,
+    "foreignCache": 0,
+    "cursorInput": 0,
+    "outputCell": 0
+  },
+  {
+    "runtime": "lsp",
+    "case": "OWNED_SUPERVISOR_STOP",
+    "result": "PASS"
+  },
+  {
+    "runtime": "lsp",
+    "case": "STOPPED_SUBSCRIPTION_RETIREMENT_RECEIPT",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "NATIVE_TLS13_MTLS_HEALTH",
+    "result": "PASS",
+    "peTLS": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384"
+    },
+    "reTLS": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384"
+    }
+  },
+  {
+    "runtime": "scala",
+    "case": "INITIAL_HOLD_NO_SUBSCRIPTION",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "WRONG_OWNER_CONTROL_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "MISSING_QUIESCENCE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "EXPLICIT_SUBACK_COLLECTION_READY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "FRESH_COMMITTED_RE",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.125,
+    "outputCell": 1
+  },
+  {
+    "runtime": "scala",
+    "case": "LIVE_CLIENT_SUBSCRIPTION_TAKEOVER_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "NATIVE_REGION_TAKEOVER_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "ORIGINAL_OWNER_CONTINUES",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "FRESH_BEFORE_CRASH",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.25,
+    "outputCell": 1
+  },
+  {
+    "runtime": "scala",
+    "case": "COLLECTOR_ACTUAL_SIGKILL",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "STALE_SOCKET_CANNOT_GRANT_READY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "SAME_SCOPE_RESTART_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "LIVE_NATIVE_LEASE_REFUSES_RESUME",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "DRAINED_EXPLICIT_RECONCILIATION",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "RESTART_FRESH_COMMITTED_RE",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.375,
+    "outputCell": 1
+  },
+  {
+    "runtime": "scala",
+    "case": "REPLAY_PUBLISH_HOLD_WITHOUT_SOURCE_WRITE",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "BROKER_TRANSPORT_LOSS_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "NO_AUTOMATIC_RECONNECT_OR_REGRANT",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "BROKER_EXPLICIT_RECOVERY_RE",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.125,
+    "outputCell": 1
+  },
+  {
+    "runtime": "scala",
+    "case": "POLICY_DRIFT_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "OLD_CONTROL_GENERATION_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "POLICY_RESTORE_NO_AUTO_REGRANT",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "POLICY_EXPLICIT_RECOVERY_RE",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.25,
+    "outputCell": 1
+  },
+  {
+    "runtime": "scala",
+    "case": "TELEMETRY_CODE_DRIFT_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "TELEMETRY_RESTORE_NO_AUTO_REGRANT",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "ACTIVE_SUBSCRIPTION_RETIREMENT_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "NATIVE_PE_ACTUAL_SIGKILL_RESTART",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "MISSING_NATIVE_SOURCE_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "NO_SOURCE_RECREATION_OR_REPLAY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "NATIVE_RESTART_ZERO_RE",
+    "result": "PASS",
+    "ownedInput": 0,
+    "foreignInput": 0,
+    "foreignCache": 0,
+    "cursorInput": 0,
+    "outputCell": 0
+  },
+  {
+    "runtime": "scala",
+    "case": "OWNED_SUPERVISOR_STOP",
+    "result": "PASS"
+  },
+  {
+    "runtime": "scala",
+    "case": "STOPPED_SUBSCRIPTION_RETIREMENT_RECEIPT",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "NATIVE_TLS13_MTLS_HEALTH",
+    "result": "PASS",
+    "peTLS": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384"
+    },
+    "reTLS": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384"
+    }
+  },
+  {
+    "runtime": "rust",
+    "case": "INITIAL_HOLD_NO_SUBSCRIPTION",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "WRONG_OWNER_CONTROL_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "MISSING_QUIESCENCE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "EXPLICIT_SUBACK_COLLECTION_READY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "FRESH_COMMITTED_RE",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.125,
+    "outputCell": 1
+  },
+  {
+    "runtime": "rust",
+    "case": "LIVE_CLIENT_SUBSCRIPTION_TAKEOVER_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "NATIVE_REGION_TAKEOVER_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "ORIGINAL_OWNER_CONTINUES",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "FRESH_BEFORE_CRASH",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.25,
+    "outputCell": 1
+  },
+  {
+    "runtime": "rust",
+    "case": "COLLECTOR_ACTUAL_SIGKILL",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "STALE_SOCKET_CANNOT_GRANT_READY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "SAME_SCOPE_RESTART_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "LIVE_NATIVE_LEASE_REFUSES_RESUME",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "DRAINED_EXPLICIT_RECONCILIATION",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "RESTART_FRESH_COMMITTED_RE",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.375,
+    "outputCell": 1
+  },
+  {
+    "runtime": "rust",
+    "case": "REPLAY_PUBLISH_HOLD_WITHOUT_SOURCE_WRITE",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "BROKER_TRANSPORT_LOSS_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "NO_AUTOMATIC_RECONNECT_OR_REGRANT",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "BROKER_EXPLICIT_RECOVERY_RE",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.125,
+    "outputCell": 1
+  },
+  {
+    "runtime": "rust",
+    "case": "POLICY_DRIFT_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "OLD_CONTROL_GENERATION_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "POLICY_RESTORE_NO_AUTO_REGRANT",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "POLICY_EXPLICIT_RECOVERY_RE",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.25,
+    "outputCell": 1
+  },
+  {
+    "runtime": "rust",
+    "case": "TELEMETRY_CODE_DRIFT_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "TELEMETRY_RESTORE_NO_AUTO_REGRANT",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "ACTIVE_SUBSCRIPTION_RETIREMENT_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "NATIVE_PE_ACTUAL_SIGKILL_RESTART",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "MISSING_NATIVE_SOURCE_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "NO_SOURCE_RECREATION_OR_REPLAY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "NATIVE_RESTART_ZERO_RE",
+    "result": "PASS",
+    "ownedInput": 0,
+    "foreignInput": 0,
+    "foreignCache": 0,
+    "cursorInput": 0,
+    "outputCell": 0
+  },
+  {
+    "runtime": "rust",
+    "case": "OWNED_SUPERVISOR_STOP",
+    "result": "PASS"
+  },
+  {
+    "runtime": "rust",
+    "case": "STOPPED_SUBSCRIPTION_RETIREMENT_RECEIPT",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "NATIVE_TLS13_MTLS_HEALTH",
+    "result": "PASS",
+    "peTLS": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384"
+    },
+    "reTLS": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384"
+    }
+  },
+  {
+    "runtime": "go",
+    "case": "INITIAL_HOLD_NO_SUBSCRIPTION",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "WRONG_OWNER_CONTROL_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "MISSING_QUIESCENCE_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "EXPLICIT_SUBACK_COLLECTION_READY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "FRESH_COMMITTED_RE",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.125,
+    "outputCell": 1
+  },
+  {
+    "runtime": "go",
+    "case": "LIVE_CLIENT_SUBSCRIPTION_TAKEOVER_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "NATIVE_REGION_TAKEOVER_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "ORIGINAL_OWNER_CONTINUES",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "FRESH_BEFORE_CRASH",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.25,
+    "outputCell": 1
+  },
+  {
+    "runtime": "go",
+    "case": "COLLECTOR_ACTUAL_SIGKILL",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "STALE_SOCKET_CANNOT_GRANT_READY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "SAME_SCOPE_RESTART_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "LIVE_NATIVE_LEASE_REFUSES_RESUME",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "DRAINED_EXPLICIT_RECONCILIATION",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "RESTART_FRESH_COMMITTED_RE",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.375,
+    "outputCell": 1
+  },
+  {
+    "runtime": "go",
+    "case": "REPLAY_PUBLISH_HOLD_WITHOUT_SOURCE_WRITE",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "BROKER_TRANSPORT_LOSS_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "NO_AUTOMATIC_RECONNECT_OR_REGRANT",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "BROKER_EXPLICIT_RECOVERY_RE",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.125,
+    "outputCell": 1
+  },
+  {
+    "runtime": "go",
+    "case": "POLICY_DRIFT_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "OLD_CONTROL_GENERATION_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "POLICY_RESTORE_NO_AUTO_REGRANT",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "POLICY_EXPLICIT_RECOVERY_RE",
+    "result": "PASS",
+    "ownedInput": 0.5,
+    "foreignInput": 0.75,
+    "foreignCache": 0.375,
+    "cursorInput": 0.25,
+    "outputCell": 1
+  },
+  {
+    "runtime": "go",
+    "case": "TELEMETRY_CODE_DRIFT_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "TELEMETRY_RESTORE_NO_AUTO_REGRANT",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "ACTIVE_SUBSCRIPTION_RETIREMENT_REFUSED",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "NATIVE_PE_ACTUAL_SIGKILL_RESTART",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "MISSING_NATIVE_SOURCE_HOLD",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "NO_SOURCE_RECREATION_OR_REPLAY",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "NATIVE_RESTART_ZERO_RE",
+    "result": "PASS",
+    "ownedInput": 0,
+    "foreignInput": 0,
+    "foreignCache": 0,
+    "cursorInput": 0,
+    "outputCell": 0
+  },
+  {
+    "runtime": "go",
+    "case": "OWNED_SUPERVISOR_STOP",
+    "result": "PASS"
+  },
+  {
+    "runtime": "go",
+    "case": "STOPPED_SUBSCRIPTION_RETIREMENT_RECEIPT",
+    "result": "PASS"
+  }
+]

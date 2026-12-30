@@ -2,8 +2,9 @@
 
 The opt-in foreground collector now joins real MQTT5/mTLS subscriptions to durable
 native shared-PE Source delivery and committed RE observations. The isolated fresh
-run passes **145 cases (29 per voter), 30 unanimous numerical measures and 22 broker
-checks**, with all task children stopped. Review is pending. V0.0.3 remains closed;
+run of corrected code `f9eeb98` passes **165 cases (33 per voter), 30 unanimous
+numerical measures and 22 broker checks**, with all task children stopped. Code
+review is approved by Claude; final evidence review is pending. V0.0.3 remains closed;
 this does not grant production authority, physical-device qualification or domain
 admission. The [portable packet](mqtt-supervised-qualification-20261229/evidence.json)
 preserves exact source snapshots, pins, receipts and the earlier failed attempt.
@@ -66,7 +67,7 @@ MQTT5 clean sessions, exact-topic QoS1, at most 64 topics of 192 bytes each and
 are refused. Clean sessions make no offline backlog promise. The finite message
 budget is explicit. This is observation delivery, not governed actuation.
 
-The five native artifacts were reused after the normal source/artifact provenance
+The five native artifacts in both successful runs were reused after the normal source/artifact provenance
 gate passed without override; they were not rebuilt. `build-reuse-provenance.json`
 and source pins record that choice. Initial attempt `9c57bff` correctly held when
 Docker changed the dynamically published broker port after restart. The qualifier
@@ -84,11 +85,15 @@ integration and independent acceptance remain open in
 The original 145-case run above qualifies the original executed code only. The
 reviewer corrections pass 30 supervisor regressions (including blocked worker
 stop/close, active-owner retirement refusal, receipt/deletion rollback and code
-drift) and three publication regressions. The expanded live matrix has 165 cases;
-its first attempt stopped before setup because Docker image inspection timed out.
-No replacement live PASS is claimed. The failed attempt is retained in
-`review-corrections/blocked-live-run/`. Fresh live qualification and fresh review
-remain prerequisites to merge.
+drift) and three publication regressions. The expanded live matrix passes all 165 cases after Docker recovery coordinated
+by Claude. The earlier attempt that stopped before setup remains preserved in
+`review-corrections/blocked-live-run/`; the successful run is separately recorded
+in `corrected-live-run/`. Its 25 committed delivery receipts and five subscription
+retirement receipts join the observed statuses and actual SQLite readback. No
+binding reservations remain for those retired scopes. The verifier now reports
+`correctedLiveQualified: true`. Seven negative/positive evidence guards reject
+missing voters, duplicated cases, failed runs, substituted source identities and
+unsupported retirement claims. Final non-author evidence review remains required.
 
 A stop fences readiness and publishes HOLD through a separate status lock before
 waiting for native I/O. If the worker misses the drain deadline, status remains

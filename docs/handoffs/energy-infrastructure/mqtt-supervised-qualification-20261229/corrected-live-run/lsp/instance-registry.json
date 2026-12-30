@@ -1,0 +1,8 @@
+{
+  "runtime": "lsp",
+  "reURL": "https://127.0.0.1:63455",
+  "peURL": "https://127.0.0.1:63456",
+  "rePID": 68783,
+  "pePID": 68784,
+  "peerSHA256": "345d12d2ec330a43710c8eff6fea09ef4037e18a2e098fb015a11e218ec64b85"
+}
