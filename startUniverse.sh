@@ -2129,18 +2129,23 @@ fi
 # container: Docker routes that subnet to the network's bridge, so localAI
 # times out calling the engines at HOST_IP (#974; a phone hotspot's
 # 172.20.10.2 inside the reality-engine network's 172.20.0.0/16).
-if [ "$HOST_IP" != "127.0.0.1" ] && docker info > /dev/null 2>&1; then
-    _subnet_rc=0
+# Checked both at preflight and again after every stack creates its networks (#984).
+check_host_ip_docker_subnets() {
+    local phase="${1:-preflight}"
+    [ "$HOST_IP" != "127.0.0.1" ] || return 0
+    docker info > /dev/null 2>&1 || return 0
+    local _subnet_rc=0
+    local _subnet_hits=""
     _subnet_hits=$(python3 -I "$CI_DIR/scripts/lib/host_ip_docker_subnets.py" "$HOST_IP" 2>&1) || _subnet_rc=$?
     case $_subnet_rc in
         0) ;;
         3)
-            _subnet_msg="HOST_IP $HOST_IP is inside a Docker network's subnet, so containers cannot reach the host there:\n$(printf '%s\n' "$_subnet_hits" | sed 's/^/    /')\n  Join another network, set HOST_IP_OVERRIDE to a host address outside these subnets,\n  or recreate the network on a subnet that does not hold $HOST_IP (#974)."
+            local _subnet_msg="HOST_IP $HOST_IP is inside a Docker network's subnet ($phase), so containers cannot reach the host there:\n$(printf '%s\n' "$_subnet_hits" | sed 's/^/    /')\n  Join another network, set HOST_IP_OVERRIDE to a host address outside these subnets,\n  recreate the named network on a subnet outside $HOST_IP, or configure Docker Desktop\n  default-address-pools (see INSTALL.md, #974/#984)."
             if [ "$DRY_RUN" = true ]; then warn "$_subnet_msg"; else die "$_subnet_msg"; fi ;;
-        *) warn "Could not check HOST_IP $HOST_IP against the Docker network subnets: $_subnet_hits" ;;
+        *) warn "Could not check HOST_IP $HOST_IP against the Docker network subnets ($phase): $_subnet_hits" ;;
     esac
-    unset _subnet_rc _subnet_hits _subnet_msg
-fi
+}
+check_host_ip_docker_subnets preflight
 
 [ -f "$CI_DIR/.env" ] || die ".env not found — copy .env.example and configure"
 # shellcheck source=/dev/null
@@ -3851,6 +3856,10 @@ else
     fi
 fi
 
+# Re-check HOST_IP against every Docker network subnet now that all stacks
+# (assets, localAI, LangChain, OpenClaw) have created their networks (#984).
+check_host_ip_docker_subnets post-stack
+
 # Publish the support services this universe deployed, beside the engines, so a
 # live test resolves every endpoint from the instance registry instead of
 # hard-coding Docker-lane ports. Machines specs used https://localhost:5001,
@@ -3859,19 +3868,19 @@ fi
 # actually up is published: a consumer that needs an absent service should find
 # no entry, not a guessed address.
 if [ "$DRY_RUN" = false ] && [ -f "$REGISTRY_FILE" ]; then
+    # shellcheck source=scripts/lib/publish_service.sh
+    source "$CI_DIR/scripts/lib/publish_service.sh"
     _publish_if_up() {  # <name> <url-to-publish> <probe-url>
-        local probe="curl"
-        case "$3" in https://*) lane_tls_enabled && probe="lane_curl_get" ;; esac
-        if [ "$probe" = curl ]; then
-            curl -sf --max-time 3 "$3" >/dev/null 2>&1 && registry_set_service "$1" "$2"
-        else
-            lane_curl_get "$3" -sf --max-time 3 -o /dev/null >/dev/null 2>&1 && registry_set_service "$1" "$2"
-        fi
-        return 0
+        PUBLISH_WARN_ONLY="$VERSION_WARN_ONLY" \
+        _publish_warn_fn=add_warn \
+        _publish_fail_fn=die \
+        publish_service_if_up "$1" "$2" "$3" "${PUBLISH_IF_UP_TIMEOUT_SECONDS:-60}" "${PUBLISH_IF_UP_INTERVAL_SECONDS:-2}"
     }
     _las_scheme=$(lane_tls_scheme)
-    _publish_if_up "localai_api"      "$_las_scheme://localhost:4000"  "$_las_scheme://localhost:4000/health"
-    _publish_if_up "qdrant"           "$_las_scheme://localhost:4333"  "$_las_scheme://localhost:4333/collections"
+    if [ "$LOCAL_AI_ENABLED" = true ]; then
+        _publish_if_up "localai_api"      "$_las_scheme://localhost:4000"  "$_las_scheme://localhost:4000/health"
+        _publish_if_up "qdrant"           "$_las_scheme://localhost:4333"  "$_las_scheme://localhost:4333/collections"
+    fi
     [ "$OPENCLAW" != "no" ] && \
         _publish_if_up "openclaw_gateway" "$_las_scheme://localhost:${_ocs_gw_port:-18789}" "$_las_scheme://localhost:${_ocs_gw_port:-18789}/healthz"
 fi

@@ -493,6 +493,10 @@ services:
 networks:
   realityengine:
     name: ${COMPOSE_PROJECT_NAME:-realityengine}
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${RE_RELEASE_SUBNET:-10.208.0.0/16}
 
 volumes:
   corpus-boot:
