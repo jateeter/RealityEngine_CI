@@ -143,8 +143,10 @@ if os.path.exists(tsv):
     rec["stages"] = counts
     rec["failedStages"] = failed
     rec["runDir"] = run_dir
-    if status == "completed" and failed:
-        rec["status"] = "failed"
+if status == "completed" and (rec.get("failedStages") or rec.get("exit", 0) != 0):
+    # A non-zero exit is a failure even when no stage recorded one: the run
+    # can stop before its first stage (validate-machines, a build).
+    rec["status"] = "failed"
 with open(os.path.join(state, "latest.json"), "w") as f:
     json.dump(rec, f, indent=2)
 with open(os.path.join(state, "history.jsonl"), "a") as f:
@@ -225,7 +227,17 @@ fi
 for d in "$HOME/.sdkman/candidates/sbt/current/bin" "$HOME/Library/Application Support/Coursier/bin"; do
   [ -d "$d" ] && export PATH="$PATH:$d"
 done
+# The Machines semantic gates (reference: ROBOT on PATH, rdflib + pyshacl in a
+# venv named by PYSHACL_PYTHON / QUDT_PYTHON). An operator gets these from
+# ~/.zshenv, which this wrapper does not read; without them validate-machines
+# refuses a corpus validation that skipped its gates, and the run stops there.
+SEM_PY="${RE_NIGHTLY_SEMANTICS_PYTHON:-$HOME/.venvs/realityengine-semantics/bin/python}"
+if [ -x "$SEM_PY" ]; then
+  export PYSHACL_PYTHON="${PYSHACL_PYTHON:-$SEM_PY}" QUDT_PYTHON="${QUDT_PYTHON:-$SEM_PY}"
+fi
+[ -x "$HOME/.local/bin/robot" ] && export PATH="$PATH:$HOME/.local/bin"
 log "runtime: bash $BASH_VERSION, node $(node --version 2>/dev/null || echo none), java $("${JAVA_HOME:-/nonexistent}/bin/java" -version 2>&1 | head -1 || echo none), sbt $(command -v sbt || echo none)"
+log "semantics: robot $(command -v robot || echo none), PYSHACL_PYTHON ${PYSHACL_PYTHON:-unset}"
 
 if [ "$DRY_RUN" = true ]; then
   log "dry run: synced and preflighted, regression not started"; record skipped; exit 0

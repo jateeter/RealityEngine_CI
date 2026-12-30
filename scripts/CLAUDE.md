@@ -741,8 +741,20 @@ models kept) so the regression has the machine to itself.
   or run the wrapper with `--run-id` and `-- <regression args>`. A sleeping Mac
   runs it on wake; waking it needs the owner's `sudo pmset repeat wakeorpoweron`,
   which the installer prints and never runs.
+- The runtime has no login profile, so the wrapper also sets the Machines
+  semantic gates' tools when present: `~/.local/bin/robot` on PATH and
+  `PYSHACL_PYTHON`/`QUDT_PYTHON` from `~/.venvs/realityengine-semantics`.
+  Without them `validate-machines` stops the run (it did on the Studio's first
+  run, studio-20261230a).
+- **Images:** the regression's Docker preflight runs `docker compose down --rmi
+  local` per stack, and compose project names come from directory names, so
+  on a Mac that also has an operator workspace it removes that workspace's
+  locally built images of the same projects (`localaistack-api`, a local
+  `openclaw-gateway`). Pulled images (Open WebUI, Qdrant, ...) and Ollama
+  models are untouched.
 - `tests/test-nightly-regression.sh` covers the plist, the `REPOS` read, the
-  workspace refusal and the paused run, writing only to a scratch directory.
+  workspace refusal, the paused run and the recorded status, writing only to
+  a scratch directory.
 
 ## Regression run history is bounded: two runs
 

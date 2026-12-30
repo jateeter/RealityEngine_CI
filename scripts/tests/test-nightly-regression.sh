@@ -65,6 +65,14 @@ echo "nightly-regression.sh: functions"
   mkdir -p "$w/marked/x" && touch "$w/marked/.re-nightly-workspace" && check_workspace "$w/marked" >/dev/null && echo "ok:a marked workspace is accepted" || echo "bad:marked refused"
   mkdir -p "$w/operator/RealityEngine_CI" && ! check_workspace "$w/operator" >/dev/null && echo "ok:an unmarked, non-empty workspace is refused" || echo "bad:operator workspace accepted"
   touch "$w/file" && ! check_workspace "$w/file" >/dev/null && echo "ok:a file is refused" || echo "bad:file accepted"
+  STATE="$SCRATCH/rec" WORKSPACE="$SCRATCH/recws" RUN_ID=r1 STARTED=t record completed 1 >/dev/null
+  python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["status"]=="failed"' "$SCRATCH/rec/latest.json" 2>/dev/null \
+    && echo "ok:a non-zero exit with no stage results is recorded as failed" || echo "bad:exit 1 recorded as $(cat "$SCRATCH/rec/latest.json")"
+  mkdir -p "$SCRATCH/recws/RealityEngine_CI/.regression-tests/runs/r2/reports"
+  printf 'a\tpassed\t0\nb\tskipped\t0\n' > "$SCRATCH/recws/RealityEngine_CI/.regression-tests/runs/r2/reports/stage-results.tsv"
+  STATE="$SCRATCH/rec" WORKSPACE="$SCRATCH/recws" RUN_ID=r2 STARTED=t record completed 0 >/dev/null
+  python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["status"]=="completed" and d["stages"]=={"passed":1,"skipped":1}, d' "$SCRATCH/rec/latest.json" 2>/dev/null \
+    && echo "ok:a clean run is completed, with its stage counts" || echo "bad:clean run recorded as $(cat "$SCRATCH/rec/latest.json")"
 ) | while IFS= read -r line; do
   case "$line" in ok:*) echo "  ok   ${line#ok:}" ;; bad:*) echo "  FAIL ${line#bad:}" ;; esac
 done > "$SCRATCH/fn.out"
