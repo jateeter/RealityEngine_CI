@@ -12,7 +12,8 @@
 #   5b Poll GET /api/mqtt/status until the bridge has mapped a message
 #      (--timeout-ingress s): sources are declared at enable (#1199), so their
 #      presence says nothing about ingress, and the snapshot must not be read
-#      before the broker's cadence has had a chance to deliver
+#      before the broker's cadence has had a chance to deliver; then, bounded by
+#      --timeout-push, until the pending debounced push has fired
 #   6  Report pass/fail with per-sensor detail
 #
 # Usage:
@@ -30,6 +31,8 @@
 #   --timeout-sources N   Seconds to wait for Yuma sources to appear (default: 60)
 #   --timeout-ingress N   Seconds to wait for the first mapped message (default: 120;
 #                         Yuma devices published about once per 35 s on 2026-12-29)
+#   --timeout-push N      Seconds to wait, after the first mapped message, for the
+#                         debounced push it scheduled (default: 10; debounceMs is 250)
 #   --report-json PATH    Write a machine-readable report
 #   --skip-enable         Skip POST /api/mqtt/enable (bridge already configured)
 #   --verbose             Print each HTTP response body
@@ -48,6 +51,7 @@ MQTT_PASSWORD="${MQTT_PASSWORD:-}"
 TIMEOUT_CONNECT=30
 TIMEOUT_SOURCES=60
 TIMEOUT_INGRESS=120
+TIMEOUT_PUSH=10
 REPORT_JSON=""
 SKIP_ENABLE=false
 VERBOSE=false
@@ -70,6 +74,8 @@ while [[ $# -gt 0 ]]; do
     --timeout-sources)    TIMEOUT_SOURCES="$2";        shift 2 ;;
     --timeout-ingress=*)  TIMEOUT_INGRESS="${1#*=}";   shift ;;
     --timeout-ingress)    TIMEOUT_INGRESS="$2";        shift 2 ;;
+    --timeout-push=*)     TIMEOUT_PUSH="${1#*=}";      shift ;;
+    --timeout-push)       TIMEOUT_PUSH="$2";           shift 2 ;;
     --report-json=*)      REPORT_JSON="${1#*=}";       shift ;;
     --report-json)        REPORT_JSON="$2";            shift 2 ;;
     --skip-enable)        SKIP_ENABLE=true;            shift ;;
@@ -432,6 +438,18 @@ v = b.get('messagesMapped', 0) if isinstance(b, dict) else 0
 print(v if isinstance(v, int) else 0)
 " 2>/dev/null || echo 0
 }
+pushes_now() {
+  _curl "$PE_URL/api/mqtt/status" 2>/dev/null | python3 -c "
+import json, sys
+try:
+    d = json.load(sys.stdin)
+except Exception:
+    print(0); sys.exit()
+b = d.get('bridge', d.get('stats', d))
+v = b.get('pushesTriggered') if isinstance(b, dict) else None
+print('none' if v is None else (v if isinstance(v, int) else 0))
+" 2>/dev/null || echo 0
+}
 INGRESS_MAPPED=0
 n=0
 if [ "$CONNECTED" = true ]; then
@@ -443,6 +461,24 @@ if [ "$CONNECTED" = true ]; then
   echo ""
   if [ "$INGRESS_MAPPED" -gt 0 ]; then
     ok "First mapped message after ~${n}s (messagesMapped=$INGRESS_MAPPED)"
+    # A debounced push fires debounceMs (250 by default) after the last mapped
+    # message. Snapshotting at the first mapped message can land inside that
+    # window: on 2026-12-29 (v004-live-20261229g) lsp-1 mapped at
+    # 16:18:40.894, was read at 16:18:41 with pushesTriggered=0, and failed
+    # mqtt-parity's pushesTriggered >= 1 invariant while the four others,
+    # mapped earlier, had pushed. Let the pending push fire, bounded. A
+    # bridge that does not report pushesTriggered is not waited on.
+    p=0
+    PUSHED=$(pushes_now)
+    while [ "$PUSHED" = 0 ] && [ "$p" -lt "$TIMEOUT_PUSH" ]; do
+      sleep 1; p=$((p+1))
+      PUSHED=$(pushes_now)
+    done
+    case "$PUSHED" in
+      none) ;;
+      0) warn "messagesMapped=$INGRESS_MAPPED but no push within ${TIMEOUT_PUSH}s (mqtt-parity judges the invariant)" ;;
+      *) ok "Push fired ~${p}s after the first mapped message (pushesTriggered=$PUSHED)" ;;
+    esac
   else
     warn "No message mapped within ${TIMEOUT_INGRESS}s; the broker may be quiet (mqtt-parity judges a silent voter)"
   fi
