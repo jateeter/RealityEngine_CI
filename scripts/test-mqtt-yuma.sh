@@ -469,10 +469,10 @@ if [ "$CONNECTED" = true ]; then
     # mapped earlier, had pushed. Let the pending push fire, bounded. A
     # bridge that does not report pushesTriggered is not waited on.
     p=0
-    while [ "$p" -lt "$TIMEOUT_PUSH" ]; do
-      PUSHED=$(pushes_now)
-      [ "$PUSHED" != 0 ] && break
+    PUSHED=$(pushes_now)
+    while [ "$PUSHED" = 0 ] && [ "$p" -lt "$TIMEOUT_PUSH" ]; do
       sleep 1; p=$((p+1))
+      PUSHED=$(pushes_now)
     done
     case "$PUSHED" in
       none) ;;
