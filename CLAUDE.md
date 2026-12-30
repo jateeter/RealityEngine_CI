@@ -340,3 +340,5 @@ falls behind the contract. Read it before changing anything here.
 - MQTT restart connector: `scripts/lib/energy_mqtt_receiver.py` persists synthetic inbox/replay and Source readback/reconciliation receipts. `scripts/test-energy-mqtt-receiver.py` qualifies real broker transport with a separate synthetic Source API, not native PE ingress. See `docs/handoffs/energy-infrastructure/MQTT_RECEIVER_RECONCILIATION.md`.
 
 - Supervised MQTT collector: `scripts/energy-mqtt-collector.py` uses private owner control, cooperative subscription ownership and explicit native Source reconciliation. The isolated five-voter qualification and limits are in CI `docs/handoffs/energy-infrastructure/MQTT_SUPERVISED_COLLECTION.md`; no automatic reconnect/regrant or production authority is implied. V0.0.4 only.
+
+- MQTT operating preparation: CI `scripts/energy-mqtt-operations.py` prepares exact-topic ACLs, offline certificate/issuance-ledger checks, health observations and rotation plans; it grants no production run permission. See CI `docs/handoffs/energy-infrastructure/MQTT_OPERATING_CONTROLS.md` and `MQTT_PRODUCTION_RUN_PLAN.md`.
