@@ -241,8 +241,18 @@ if [ -x "$SEM_PY" ]; then
   export PYSHACL_PYTHON="${PYSHACL_PYTHON:-$SEM_PY}" QUDT_PYTHON="${QUDT_PYTHON:-$SEM_PY}"
 fi
 [ -x "$HOME/.local/bin/robot" ] && export PATH="$PATH:$HOME/.local/bin"
+# The HealthKit bridge's tests need XCTest, and the device leg xcodebuild and
+# devicectl: Xcode, not the Command Line Tools. When xcode-select names the
+# Tools (the Studio's did: changing it needs sudo), DEVELOPER_DIR picks Xcode
+# for this run only.
+XCODE_DEV="${RE_NIGHTLY_XCODE:-/Applications/Xcode.app}/Contents/Developer"
+if [ -z "${DEVELOPER_DIR:-}" ] && [ -d "$XCODE_DEV" ] \
+   && [ "$(xcode-select -p 2>/dev/null)" != "$XCODE_DEV" ]; then
+  export DEVELOPER_DIR="$XCODE_DEV"
+fi
 log "runtime: bash $BASH_VERSION, node $(node --version 2>/dev/null || echo none), java $("${JAVA_HOME:-/nonexistent}/bin/java" -version 2>&1 | head -1 || echo none), sbt $(command -v sbt || echo none)"
 log "semantics: robot $(command -v robot || echo none), PYSHACL_PYTHON ${PYSHACL_PYTHON:-unset}"
+log "xcode: ${DEVELOPER_DIR:-$(xcode-select -p 2>/dev/null || echo none)}"
 
 if [ "$DRY_RUN" = true ]; then
   log "dry run: synced and preflighted, regression not started"; record skipped; exit 0

@@ -745,7 +745,9 @@ models kept) so the regression has the machine to itself.
   semantic gates' tools when present: `~/.local/bin/robot` on PATH and
   `PYSHACL_PYTHON`/`QUDT_PYTHON` from `~/.venvs/realityengine-semantics`.
   Without them `validate-machines` stops the run (it did on the Studio's first
-  run, studio-20261230a).
+  run, studio-20261230a). Likewise `DEVELOPER_DIR` is Xcode
+  (`RE_NIGHTLY_XCODE`) when `xcode-select` names the Command Line Tools,
+  which have no XCTest: the bridge's `swift test` stopped studio-20261230b.
 - **Its own compose projects** (owner, 2026-12-30). Every stack's compose
   file names its project `${RE_COMPOSE_PREFIX:-}<name>` (unset: today's name),
   and the wrapper exports `RE_COMPOSE_PREFIX=nightly-`
