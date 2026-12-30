@@ -582,20 +582,34 @@ async def _handle_aauth_http(
         up_w.close()
 
 
+def _peer_uri_sans(w: asyncio.StreamWriter) -> list[str]:
+    """Return all URI Subject Alternative Names from the peer's verified TLS certificate."""
+    ssl_obj = w.get_extra_info("ssl_object")
+    if ssl_obj is None:
+        return []
+    cert = ssl_obj.getpeercert()
+    if not isinstance(cert, dict):
+        return []
+    return [val for kind, val in cert.get("subjectAltName", ()) if kind == "URI" and isinstance(val, str)]
+
+
 async def _handle_aauth_egress(
     client_r: asyncio.StreamReader,
     client_w: asyncio.StreamWriter,
     up_ctx: ssl.SSLContext,
     identity: aauth_egress.AAuthEgressIdentity,
+    caller_urn: str,
 ) -> None:
     """AAuth signing egress HTTP/1.1 forward relay (AAUTH-16, CI#1119).
 
-    Accepts loopback mTLS HTTP/1.1 requests with either an absolute `https://`
-    request-target or an origin-form path paired with `X-AAuth-Target-Url: https://...`,
-    signs them with the engine instance's `aa-agent+jwt` + Ed25519 keypair under
-    RFC 9421 + RFC 9530 + Signature-Key, and forwards over TLS 1.3 + mTLS at the
-    transport profile to the remote A2A peer. Fails closed (`503`) if enrollment
-    or signing fails — never forwards an unsigned request.
+    Requires the loopback mTLS caller's verified client certificate to carry the
+    exact configured instance URI SAN (`caller_urn`, e.g. `urn:uuid:<uuid>`, D3)
+    before reading/signing any request; any other lane-CA certificate is refused
+    with `403 Forbidden`. Accepts absolute `https://` request-targets or
+    origin-form paired with `X-AAuth-Target-Url: https://...`, signs with the
+    engine instance's `aa-agent+jwt` + Ed25519 keypair under RFC 9421 + RFC 9530
+    + Signature-Key, and forwards over TLS 1.3 + mTLS at the transport profile.
+    Fails closed (`503`) if enrollment or signing fails — never forwards unsigned.
     """
     try:
         method, target, raw_headers, hdr_map, body = await _read_http_request(
@@ -608,6 +622,19 @@ async def _handle_aauth_egress(
     except (ValueError, asyncio.LimitOverrunError, asyncio.IncompleteReadError,
             asyncio.TimeoutError, ConnectionError, OSError, ssl.SSLError):
         await _send_http_json(client_w, 400, {"error": "bad_request"})
+        return
+
+    # D3 per-instance binding: only the owning engine instance certificate may use this relay.
+    peer_uris = _peer_uri_sans(client_w)
+    if caller_urn not in peer_uris:
+        await _send_http_json(
+            client_w,
+            403,
+            {
+                "error": "caller_urn_mismatch",
+                "message": "client certificate URI SAN does not match configured engine instance URN",
+            },
+        )
         return
 
     if method == "CONNECT":
@@ -646,17 +673,16 @@ async def _handle_aauth_egress(
     origin_target = (parsed.path or "/") + (f"?{parsed.query}" if parsed.query else "")
     peer_authority = aauth_front.derive_authority(full_url)
 
-    # Filter hop-by-hop and internal routing headers before signing.
+    # Filter hop-by-hop, internal routing, and spoofable X-AAuth-* headers before signing.
     base_headers: dict[str, str] = {}
     for k, v in raw_headers:
         kl = k.lower()
-        if kl in (
+        if kl.startswith("x-aauth-") or kl in (
             "connection",
             "proxy-connection",
             "transfer-encoding",
             "content-length",
             "host",
-            "x-aauth-target-url",
         ):
             continue
         base_headers[k] = v
@@ -711,22 +737,33 @@ async def _handle_aauth_egress(
         up_w.close()
 
 
+def _validate_caller_urn(raw: str | None) -> str:
+    urn = (raw or os.environ.get("RE_AAUTH_CALLER_URN", "")).strip()
+    if not urn or not urn.startswith("urn:") or len(urn) < 8 or any(c.isspace() for c in urn):
+        raise FrontError(
+            "--aauth-egress requires --aauth-caller-urn (or RE_AAUTH_CALLER_URN) set to the instance URI SAN (e.g. urn:uuid:<uuid>)"
+        )
+    return urn
+
+
 async def serve_aauth_egress(
     listen: tuple[str, int],
     identity: aauth_egress.AAuthEgressIdentity,
+    caller_urn: str,
     pid_file: str | None = None,
 ) -> None:
+    urn = _validate_caller_urn(caller_urn)
     m = material()
     srv_ctx, up_ctx = server_context(m), upstream_context(m)
     server = await asyncio.start_server(
-        lambda r, w: _handle_aauth_egress(r, w, up_ctx, identity),
+        lambda r, w: _handle_aauth_egress(r, w, up_ctx, identity, urn),
         *listen,
         ssl=srv_ctx,
     )
     if pid_file:
         Path(pid_file).write_text(f"{os.getpid()}\n")
     print(
-        f"tls_front: aauth-egress on https://{listen[0]}:{listen[1]} as {identity.agent_id}",
+        f"tls_front: aauth-egress on https://{listen[0]}:{listen[1]} as {identity.agent_id} (caller {urn})",
         flush=True,
     )
     stop = asyncio.Event()
@@ -773,6 +810,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="relay a Go process's outbound CONNECTs at the profile; --listen must be loopback")
     ap.add_argument("--aauth-egress", action="store_true",
                     help="AAUTH-16: sign outbound engine A2A requests with aa-agent+jwt; --listen must be loopback")
+    ap.add_argument("--aauth-caller-urn",
+                    help="required URI SAN (e.g. urn:uuid:<instance_uuid>) the loopback caller cert must carry (D3)")
     ap.add_argument("--aauth-agent-id", help="engine instance AAuth identifier (aauth:<local>@<domain>)")
     ap.add_argument("--aauth-agent-key-file", help="path to engine instance PKCS#8 Ed25519 private key (0600)")
     ap.add_argument("--aauth-token-endpoint", help="Agent Provider https://.../aauth/token enrollment endpoint")
@@ -803,6 +842,7 @@ def main(argv: list[str] | None = None) -> int:
             asyncio.run(serve_egress(loopback(args.listen), args.pid_file))
         elif args.aauth_egress:
             listen_addr = loopback(args.listen)
+            caller_urn = _validate_caller_urn(args.aauth_caller_urn)
             m = material()
             identity = aauth_egress.AAuthEgressIdentity.from_env(
                 agent_id=args.aauth_agent_id,
@@ -812,7 +852,7 @@ def main(argv: list[str] | None = None) -> int:
                 ssl_context=upstream_context(m),
                 strip_bearer=not args.aauth_keep_bearer,
             )
-            asyncio.run(serve_aauth_egress(listen_addr, identity, args.pid_file))
+            asyncio.run(serve_aauth_egress(listen_addr, identity, caller_urn, args.pid_file))
         elif args.aauth_verify:
             m = material()
             verifier = aauth_front.AAuthFrontVerifier.from_env(

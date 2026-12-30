@@ -51,6 +51,11 @@ def free_port() -> int:
     return port
 
 
+CPP1_UUID = "11111111-1111-4111-8111-111111111111"
+LSP1_UUID = "22222222-2222-4222-8222-222222222222"
+CPP1_URN = f"urn:uuid:{CPP1_UUID}"
+
+
 def make_pki(root: str) -> dict[str, str]:
     env = {**os.environ, "RE_PKI_DIR": root}
     run = lambda *a: subprocess.run(  # noqa: E731
@@ -62,22 +67,28 @@ def make_pki(root: str) -> dict[str, str]:
     )
     run("init")
     run("issue", "svc", "--kind", "both", "--dns", "localhost", "--ip", "127.0.0.1")
-    run("issue", "client", "--kind", "client")
+    run("issue", "cpp1", "--kind", "both", "--dns", "localhost", "--ip", "127.0.0.1", "--instance-uuid", CPP1_UUID)
+    run("issue", "lsp1", "--kind", "both", "--dns", "localhost", "--ip", "127.0.0.1", "--instance-uuid", LSP1_UUID)
+    run("issue", "harness", "--kind", "client")
     issued, ca = Path(root) / "issued", Path(root) / "ca"
     return {
         "cert": str(issued / "svc" / "chain.pem"),
         "key": str(issued / "svc" / "key.pem"),
         "ca": str(ca / "ca.crt"),
         "crl": str(ca / "ca.crl"),
-        "client_cert": str(issued / "client" / "cert.pem"),
-        "client_key": str(issued / "client" / "key.pem"),
+        "cpp1_cert": str(issued / "cpp1" / "chain.pem"),
+        "cpp1_key": str(issued / "cpp1" / "key.pem"),
+        "lsp1_cert": str(issued / "lsp1" / "chain.pem"),
+        "lsp1_key": str(issued / "lsp1" / "key.pem"),
+        "harness_cert": str(issued / "harness" / "cert.pem"),
+        "harness_key": str(issued / "harness" / "key.pem"),
     }
 
 
-def make_client_ctx(m: dict[str, str]) -> ssl.SSLContext:
+def make_client_ctx(m: dict[str, str], prefix: str = "cpp1") -> ssl.SSLContext:
     ctx = ssl.create_default_context(cafile=m["ca"])
     ctx.minimum_version = ctx.maximum_version = ssl.TLSVersion.TLSv1_3
-    ctx.load_cert_chain(m["client_cert"], m["client_key"])
+    ctx.load_cert_chain(m[f"{prefix}_cert"], m[f"{prefix}_key"])
     return ctx
 
 
@@ -217,14 +228,16 @@ async def run_live_egress_to_ingress_scenarios(m: dict[str, str], tmp_dir: str) 
         strip_bearer=True,
     )
     egress_task = asyncio.create_task(
-        tls_front.serve_aauth_egress(("127.0.0.1", egress_port), egress_identity)
+        tls_front.serve_aauth_egress(("127.0.0.1", egress_port), egress_identity, CPP1_URN)
     )
     await asyncio.sleep(0.5)
-    cctx = make_client_ctx(m)
+    cctx = make_client_ctx(m, "cpp1")
+    lsp_ctx = make_client_ctx(m, "lsp1")
+    harness_ctx = make_client_ctx(m, "harness")
 
-    async def raw_egress_request(raw_req: bytes) -> tuple[int, bytes]:
+    async def raw_egress_request(raw_req: bytes, ctx: ssl.SSLContext = cctx) -> tuple[int, bytes]:
         rr, rw = await asyncio.wait_for(
-            asyncio.open_connection("127.0.0.1", egress_port, ssl=cctx, server_hostname="127.0.0.1"), 10
+            asyncio.open_connection("127.0.0.1", egress_port, ssl=ctx, server_hostname="127.0.0.1"), 10
         )
         try:
             rw.write(raw_req)
@@ -237,7 +250,7 @@ async def run_live_egress_to_ingress_scenarios(m: dict[str, str], tmp_dir: str) 
             rw.close()
 
     try:
-        # A. Absolute-form POST https://<peer>/a2a signed by egress relay, verified by peer front, legacy Bearer stripped
+        # 0. D3 per-instance binding: another engine's lane cert and a URN-less lane cert both get 403
         rpc_body = json.dumps({
             "jsonrpc": "2.0",
             "id": "re:cpp-1:disp-1:1",
@@ -249,10 +262,27 @@ async def run_live_egress_to_ingress_scenarios(m: dict[str, str], tmp_dir: str) 
             f"Host: 127.0.0.1:{peer_front_port}\r\n"
             f"Content-Type: application/json\r\n"
             f"Authorization: Bearer legacy-step-cap-to-strip\r\n"
+            f"X-AAuth-Verified: caller-spoof\r\n"
             f"A2A-Version: 1.0\r\n"
             f"Content-Length: {len(rpc_body)}\r\n\r\n"
         ).encode("latin-1") + rpc_body
-        st, resp_raw = await raw_egress_request(abs_req)
+
+        st_lsp, raw_lsp = await raw_egress_request(abs_req, ctx=lsp_ctx)
+        check("other voting engine cert (different instance URN) refused 403 with zero signing/forwarding",
+              st_lsp == 403
+              and json.loads(raw_lsp).get("error") == "caller_urn_mismatch"
+              and enroll_state["count"] == 0
+              and len(peer_received) == 0)
+
+        st_harn, raw_harn = await raw_egress_request(abs_req, ctx=harness_ctx)
+        check("lane-CA client cert without URI SAN refused 403 with zero signing/forwarding",
+              st_harn == 403
+              and json.loads(raw_harn).get("error") == "caller_urn_mismatch"
+              and enroll_state["count"] == 0
+              and len(peer_received) == 0)
+
+        # A. Absolute-form POST https://<peer>/a2a from owning cpp-1 cert signed by egress relay, verified by peer front, legacy Bearer & X-AAuth-* stripped
+        st, resp_raw = await raw_egress_request(abs_req, ctx=cctx)
         resp_doc = json.loads(resp_raw)
         check("egress signs SendMessage (absolute-form) and peer verifying front accepts 200",
               st == 200
@@ -340,8 +370,11 @@ async def run_live_egress_to_ingress_scenarios(m: dict[str, str], tmp_dir: str) 
 
 
 def main() -> int:
+    os.environ.pop("RE_AAUTH_CALLER_URN", None)
     check("--aauth-egress refuses non-loopback listen address",
-          tls_front.main(["--aauth-egress", "--listen", "0.0.0.0:1"]) == 1)
+          tls_front.main(["--aauth-egress", "--listen", "0.0.0.0:1", "--aauth-caller-urn", CPP1_URN]) == 1)
+    check("--aauth-egress refuses startup without --aauth-caller-urn",
+          tls_front.main(["--aauth-egress", "--listen", "127.0.0.1:1"]) == 1)
     with tempfile.TemporaryDirectory() as root:
         test_key_custody_and_clone_derivation(root)
         if not hasattr(ssl.SSLContext, "set_ciphersuites"):
