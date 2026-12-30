@@ -112,6 +112,8 @@
         "value": [
           "dispatch.read_ledger",
           "dispatch.read_record",
+          "manager.instances",
+          "manager.observe",
           "pe.integrations_status",
           "pe.list_sources",
           "pe.read_state",
@@ -142,6 +144,7 @@
           "integrations.dispatch_ollama",
           "integrations.dispatch_openai",
           "integrations.dispatch_provider",
+          "manager.control",
           "pe.enqueue_push",
           "pe.push_signal",
           "pe.sensor_push",

@@ -12,6 +12,7 @@
 //   { method, path, body? }.
 
 import { z } from 'zod';
+import { MANAGER_OBSERVATIONS, MANAGER_CONTROLS } from './manager-binding.js';
 
 const instance = z
   .string()
@@ -56,6 +57,20 @@ function assertSafeSegment(value, label) {
 }
 
 export const TOOLS = [
+  { name: 'manager.instances', title: 'Manager: permitted instances',
+    description: 'List only this verified mTLS principal’s permitted Manager instances; requires private capability policy and durable auditing.',
+    target: 'manager', mutating: false, input: {}, build: () => ({ method: 'GET', path: '/api/engines' }) },
+  { name: 'manager.observe', title: 'Manager: observe exact instance',
+    description: 'Observe RE/PE state, graph, health, stream owners or own audit for an explicit instance. No runtime aliases or default substitution.',
+    target: 'manager', mutating: false,
+    input: { instance: z.string().regex(/^[A-Za-z0-9_-]{1,128}$/), operation: z.enum(Object.keys(MANAGER_OBSERVATIONS)) },
+    build: a => ({ method: 'GET', path: MANAGER_OBSERVATIONS[a.operation] }) },
+  { name: 'manager.control', title: 'Manager: governed exact-instance control',
+    description: 'One RE step, PE push or PE auto-stop in an explicit permitted instance, behind mutation policy, ACS admission and durable operation-id reservation. Never changes another browser window or the global default.',
+    target: 'manager', mutating: true,
+    input: { instance: z.string().regex(/^[A-Za-z0-9_-]{1,128}$/), operation: z.enum(Object.keys(MANAGER_CONTROLS)), operationId: z.string().regex(/^[A-Za-z0-9_-]{16,128}$/) },
+    build: a => ({ method: 'POST', path: MANAGER_CONTROLS[a.operation], body: {} }) },
+
   // ---- Reality Engine: read ----
   {
     name: 're.read_state',

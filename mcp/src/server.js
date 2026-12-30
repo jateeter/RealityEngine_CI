@@ -11,6 +11,7 @@ import { McpServer, ResourceTemplate } from '@modelcontextprotocol/sdk/server/mc
 import { settings, mutationPolicy, listInstances, resolveBaseUrl } from './config.js';
 import { httpRequest } from './http-client.js';
 import { TOOLS, toolByName } from './tools.js';
+import { executeManagerTool } from './manager-binding.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OPENAPI_DIR = join(__dirname, '..', '..', 'docs', 'openapi');
@@ -31,7 +32,8 @@ export function createServer() {
   });
 
   // ---- Tools ----
-  for (const tool of TOOLS) {
+  const managerOnly = !!process.env.RE_MCP_MANAGER_POLICY;
+  for (const tool of TOOLS.filter(tool => !managerOnly || tool.target === 'manager')) {
     server.registerTool(
       tool.name,
       {
@@ -42,6 +44,10 @@ export function createServer() {
         inputSchema: tool.input,
       },
       async (args = {}) => {
+        if (tool.target === 'manager') {
+          try { return jsonText(await executeManagerTool(tool, args, policy.isAllowed(tool.name, tool.mutating))); }
+          catch (error) { return errText(error.message); }
+        }
         if (!policy.isAllowed(tool.name, tool.mutating)) {
           return errText(
             `Tool "${tool.name}" is disabled by policy. Enable with RE_MCP_ALLOW_MUTATION=true ` +
@@ -64,6 +70,10 @@ export function createServer() {
       }
     );
   }
+
+  // A Manager capability profile cannot be bypassed through legacy native
+  // tools or global instance/OpenAPI resources in the same gateway process.
+  if (managerOnly) return server;
 
   // ---- Resource: live instance registry ----
   server.registerResource(
