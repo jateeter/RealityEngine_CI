@@ -15,6 +15,7 @@ the profile is [`config/transport-profile.json`](../config/transport-profile.jso
 | No new plaintext or disabled verification | `scripts/check-insecure-transport.py`, baseline `config/insecure-transport-baseline.json`; what each shrink retired is archived in `config/insecure-transport-retired/<date>.json` | #727 |
 | Each link measured live | `scripts/transport-probe.py`, the `transport-probe` stage of `regression-test.sh` (local lane, `RE_TLS=on`); `--write` records `probe.<lane>` in the inventory | #728 |
 | Release gate, `re-init` on the PKI, install docs | `check-transport-inventory.py --require-compliant`, `release/` | #729 |
+| AAuth draft-00 profile, conformance vectors, transport & BOM accounting | `docs/AAUTH_PROFILE.md`, `conformance/aauth/`, `docs/TRANSPORT_BOM.md` | #1116, #1117, #1123 |
 
 ## The PKI
 
@@ -357,11 +358,62 @@ allows.
 | PIM → Epic | **Epic's servers offer TLS 1.2 only.** | Off by default; only Epic's hosts may negotiate TLS 1.2, with ECDHE AEAD suites and system-store verification (PIM#88); SMART on FHIR tokens on top. | Epic offers TLS 1.3. | owner, 2026-11-12 |
 | Ollama's TLS front → Ollama | **Ollama serves no TLS** (0.40.13; its FAQ offers only a reverse proxy), so the front's hop to Ollama is plaintext on the host's loopback. | Ollama binds `127.0.0.1` only; every client reaches it through the front on TLS 1.3 with mTLS. | Native TLS when Ollama offers it. | owner, 2026-11-07 |
 
-**Token authentication in place of mTLS.** A service link whose callers
-authenticate by token over TLS 1.3 carries `clientAuthentication` (method
-`token`, owner-accepted) and needs no client certificate: the lifecycle API's
-callers (Solid-OIDC DPoP tokens, service tokens, per-binding capability tokens;
-owner, 2026-11-12).
+**Token and AAuth authentication in place of mTLS.** A service link whose
+callers authenticate by token or AAuth request signature over TLS 1.3 carries
+`clientAuthentication` (method `token`, owner-accepted) and needs no client
+certificate on that port: the lifecycle API's main port authenticates people
+by Solid-OIDC DPoP tokens, services by service tokens, and agents by AAuth
+draft-00 RFC 9421 signed requests bound to `Ed25519` `aa-agent+jwt` and
+resource-managed `AAuth-Access` session tokens (retiring legacy Bearer `EdDSA`
+step capabilities, off by default pending RealityEngine_CI#1212; owner,
+2026-11-12 / D5 2026-12-28). Agent enrollment (`POST /aauth/token`, port
+`8444`) runs on a separate strict-mTLS listener requiring a lane client
+certificate.
+
+## AAuth agent authentication (v0.0.4)
+
+Agent-to-resource and agent-to-engine authentication in `release-v0.0.4`
+layers **AAuth Protocol 1.0 (draft 00)**, **OpenID Signature Keys 1.0 (draft
+00)**, **RFC 9421** HTTP Message Signatures, **RFC 9530** `Content-Digest`,
+and **RFC 9864** (`Ed25519`) on top of the TLS 1.3 transport profile above
+([`docs/AAUTH_PROFILE.md`](AAUTH_PROFILE.md),
+[`docs/AAUTH_ROADMAP.md`](AAUTH_ROADMAP.md), RealityEngine_CI#1115 / #1123).
+Until OpenID Certification role suites for AAuth exist, the conformance claim
+is **"conformant to AAuth draft 00 (self-tested)"**, never "AAuth certified".
+
+- **Agent Provider (`D1`, `AAUTH-06`/`07`/`08`):** Hosted inside
+  `localAssetStorageStack`'s lifecycle service
+  (`GET /.well-known/aauth-agent.json`, `GET /.well-known/aauth-jwks.json`).
+  Agents enroll on a dedicated strict-mTLS listener (port `8444`,
+  `POST /aauth/token`) presenting a lane client certificate bound to the
+  agent's `sub` (`URI:aauth:<local>@<domain>` SAN or explicit enrollment map)
+  plus an `Ed25519` proof-of-possession JWT (`aauth-pop+jwt`), receiving an
+  `Ed25519` `aa-agent+jwt` (max TTL 24 h) or a depth-1 clone sub-agent token
+  with a distinct keypair (`parent_agent`). Polymorphic `alg: "EdDSA"` is
+  rejected across all AAuth tokens and JWKs (`AAUTH-04`/`05`).
+- **Signed requests and resource roles (`AAUTH-10`–`16`):** Every outbound
+  agent HTTP request carries `Signature-Key` (`scheme=jwt`), `Signature-Input`
+  / `Signature` (`alg="ed25519"`), and `Content-Digest` (`sha-256`) when a
+  body is present. Verifiers enforce fail-closed signature, digest, window,
+  and replay checks and return `401` with `Signature-Error` and
+  `AAuth-Requirement`. Runtime verification parameters (`±60 s` default
+  window, `requireNonce`/`requireAlg` default `false`) are pushed over lane
+  mTLS to `PUT /aauth/verification-policy` from Manager Settings
+  (`docs/AAUTH_PROFILE.md` §5.5).
+
+| Surface | Inventory link(s) | AAuth control (v0.0.4) | Legacy Bearer status |
+|---|---|---|---|
+| Lifecycle API & Agent Provider (`localAssetStorageStack`) | `clients-to-lifecycle`, `openclaw-agents-to-lifecycle` | `aauth-resource.js` RFC 9421 verification + resource-managed `AAuth-Access` session tokens (`AAUTH-11`/`12`); enrollment `POST /aauth/token` on strict-mTLS port `8444` (`AAUTH-06`–`08`) | Retired from default path; `AAUTH_ALLOW_LEGACY_BEARER_CAPABILITY` off by default, removed in RealityEngine_CI#1212 |
+| `localAIStack` RAG & domain evidence | `engines-to-localai` | `services/api/core/aauth_resource.py` RFC 9421 verification (`AAUTH-13`); RAG enforcement via `RE_AAUTH_ENFORCE_RAG` | Retired from default evidence path; `AAUTH_ALLOW_LEGACY_BEARER_EVIDENCE` off by default, removed in RealityEngine_CI#1212 |
+| `localLangChainStack` A2A agent & tools | `pe-to-langchain`, `manager-backend-to-langchain` | Outbound RFC 9421 signer + mTLS enrollment (`aauth_signing.py`, `AAUTH-10`); gate-only AAuth verifier on `POST /tools/execute` (`aauth_resource.py`, `AAUTH-14`; per-frame IFRS handler binding in `localLangChainStack#32`) | Zero Bearer acceptance on `POST /tools/execute` |
+| Five-voter engine boundary (`RealityEngine_CI`) | `clients-to-{cpp,lsp,scala}-pe`, `rust-re-pe`, `go-re-pe`, `pe-to-langchain` | Shared OpenSSL front (`scripts/lib/tls_front.py --aauth-verify` / `--aauth-egress`, `aauth_front.py`, `aauth_egress.py`, `AAUTH-15`/`16`) with own-instance vs. signed cross-instance `AAuth-Origin-Instance` separation (`docs/AAUTH_PROFILE.md` §5.4.1) | A2A `SendMessage` Bearer capability retired in spec & `V-X2` (`AAUTH-17`); launcher wiring and per-engine PE foreign-origin attribution (`CPP#287`, `LSP#285`, `Scala#300`, `Rust#152`, `GO#101`) pending before live 5-voter probes |
+
+- **Non-agent token paths retained by design:** Retiring agent Bearer
+  capabilities does not alter human Solid-OIDC DPoP tokens or service tokens
+  on `clients-to-lifecycle`, the HealthKit iPhone device token on
+  `iphone-to-pe`, Epic SMART on FHIR tokens on `pim-to-epic`, or the optional
+  OpenClaw gateway bearer token on `pe-to-openclaw` and `openclaw-webui`
+  (OpenClaw is optional and superseded by `localLangChainStack` in v0.0.4).
 
 **The BOM.** `docs/TRANSPORT_BOM.md` (and `config/transport-bom.json`) list the
 component behind every link and what each lane runs for it, generated by

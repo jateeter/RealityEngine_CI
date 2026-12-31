@@ -1918,7 +1918,7 @@
       "issue": "localAIStack#172",
       "status": "compliant",
       "mtls": true,
-      "note": "Verified by hand 2026-11-08 under the localAIStack lane overlay (localAIStack#174, throwaway lane CA): localai-api serves TLS 1.3 with mTLS (serve.py): TLS_AES_256_GCM_SHA384, X25519MLKEM768; no client certificate, TLS 1.2, AES-128 and plaintext refused. The engines' localai-graphql baseUrl is https on the lane (startUniverse.sh).",
+      "note": "Verified by hand 2026-11-08 under the localAIStack lane overlay (localAIStack#174, throwaway lane CA): localai-api serves TLS 1.3 with mTLS (serve.py): TLS_AES_256_GCM_SHA384, X25519MLKEM768; no client certificate, TLS 1.2, AES-128 and plaintext refused. The engines' localai-graphql baseUrl is https on the lane (startUniverse.sh). AAuth v0.0.4 (localAIStack#233 / AAUTH-13): agent calls to RAG and domain-evidence endpoints verify RFC 9421 Ed25519 AAuth signed requests (services/api/core/aauth_resource.py); legacy Bearer evidence fallback is off by default behind AAUTH_ALLOW_LEGACY_BEARER_EVIDENCE until removed in RealityEngine_CI#1212, and RAG enforcement is gated by RE_AAUTH_ENFORCE_RAG.",
       "probe": {
         "release": {
           "profileId": "re-transport-2026.11",
@@ -2721,7 +2721,7 @@
       "clientAuthentication": {
         "method": "token",
         "accepted": "owner, 2026-11-12",
-        "detail": "The lifecycle API authenticates every caller by token over TLS 1.3: people by Solid-OIDC DPoP access tokens, services by service tokens of 32 bytes or more, per-clone agents by per-binding EdDSA capability tokens (localAssetStorageStack lifecycle/src/auth). No client certificate is asked for."
+        "detail": "The lifecycle API authenticates every caller over TLS 1.3 without requiring a client certificate on the main API port: people by Solid-OIDC DPoP access tokens, services by service tokens of 32 bytes or more, and per-clone agents by AAuth draft 00 RFC 9421 signed requests bound to Ed25519 aa-agent+jwt and resource-managed AAuth-Access session tokens (localAssetStorageStack lifecycle/src/auth, aauth-resource.js; legacy Bearer EdDSA step capability is off by default behind AAUTH_ALLOW_LEGACY_BEARER_CAPABILITY until removed in RealityEngine_CI#1212; OpenClaw is optional and superseded by localLangChainStack in v0.0.4). Agent enrollment (POST /aauth/token, port 8444) requires a lane client certificate (strict mTLS)."
       },
       "note": "New with localAssetStorageStack#8.sh --assets starts the stack in multi-engine mode only. Every lane listed is in scope (owner, 2026-11-12: nothing is removed from the inventory); a lane without a probe record has the link not yet deployed or not yet probed there.",
       "probe": {
@@ -3121,7 +3121,7 @@
       "clientAuthentication": {
         "method": "token",
         "accepted": "owner, 2026-11-12",
-        "detail": "The lifecycle API authenticates every caller by token over TLS 1.3: people by Solid-OIDC DPoP access tokens, services by service tokens of 32 bytes or more, per-clone agents by per-binding EdDSA capability tokens (localAssetStorageStack lifecycle/src/auth). No client certificate is asked for."
+        "detail": "The lifecycle API authenticates every caller over TLS 1.3 without requiring a client certificate on the main API port: people by Solid-OIDC DPoP access tokens, services by service tokens of 32 bytes or more, and agents by AAuth draft 00 RFC 9421 signed requests bound to Ed25519 aa-agent+jwt and resource-managed AAuth-Access session tokens (localAssetStorageStack lifecycle/src/auth, aauth-resource.js; legacy Bearer EdDSA step capability is off by default behind AAUTH_ALLOW_LEGACY_BEARER_CAPABILITY until removed in RealityEngine_CI#1212). Agent enrollment (POST /aauth/token, port 8444) runs on a dedicated strict-mTLS listener requiring a lane client certificate."
       },
       "note": "Verified by hand 2026-11-07 against the running stack (localAssetStorageStack#16): TLS 1.3, TLS_AES_256_GCM_SHA384, X25519MLKEM768 negotiated, certificate verifies by name; TLS 1.2 refused; plaintext answered with 0 bytes. Not `compliant` until the probe (#728) records it. mTLS is pending: the API also serves reviewers from browsers (Solid-OIDC), so client-certificate enforcement on a separate service listener lands with ROADMAP phase 2.sh --assets starts the stack in multi-engine mode only. Every lane listed is in scope (owner, 2026-11-12: nothing is removed from the inventory); a lane without a probe record has the link not yet deployed or not yet probed there.",
       "probe": {
@@ -5048,7 +5048,7 @@
       "issue": "localLangChainStack#8",
       "status": "compliant",
       "mtls": true,
-      "note": "Verified against python:3.15-slim localLangChainStack container with throwaway lane PKI (scripts/lib/re_pki.py): TLS 1.3 + CERT_REQUIRED mTLS, TLS_AES_256_GCM_SHA384, X25519MLKEM768; plaintext, missing client certificate, TLS 1.2, and TLS_AES_128_GCM_SHA256 refused; driver.py --service-url exited 0.",
+      "note": "Verified against python:3.15-slim localLangChainStack container with throwaway lane PKI (scripts/lib/re_pki.py): TLS 1.3 + CERT_REQUIRED mTLS, TLS_AES_256_GCM_SHA384, X25519MLKEM768; plaintext, missing client certificate, TLS 1.2, and TLS_AES_128_GCM_SHA256 refused; driver.py --service-url exited 0. AAuth v0.0.4 (localLangChainStack#26/#27 / AAUTH-10/14, RealityEngine_CI#1118/#1119 / AAUTH-15/16): outbound agent calls sign with RFC 9421 + RFC 9530 Content-Digest + Signature-Key (Ed25519 aa-agent+jwt, aauth_signing.py); POST /tools/execute enforces gate-only AAuth verification with zero Bearer acceptance (aauth_resource.py; per-frame IFRS handler binding in localLangChainStack#32); engine A2A ingress/egress fronts (tls_front.py --aauth-verify / --aauth-egress) await launcher wiring.",
       "probe": {
         "native": {
           "profileId": "re-transport-2026.11",
@@ -5084,7 +5084,7 @@
       "issue": "RealityEngine_CI#841",
       "status": "compliant",
       "mtls": true,
-      "note": "Manager dispatches each workflow step to a per-clone assistant (RealityEngine_CI#841) with the lane CA and its lane client certificate, the client config of manager-backend-to-engines. Probed by the regression on both lanes it lists (2026-12-24): native run a2a841-20261224c and release run a2a841-rel-20261224, each TLS 1.3, X25519MLKEM768, TLS_AES_256_GCM_SHA384, mTLS at the handshake, TLS 1.2, other suites and plaintext refused. In the same runs the asset chain dispatched every step to it from Manager (25 assistants created, messaged and deleted per lane, none refused), so the Manager client completes that handshake.",
+      "note": "Manager dispatches each workflow step to a per-clone assistant (RealityEngine_CI#841) with the lane CA and its lane client certificate, the client config of manager-backend-to-engines. Probed by the regression on both lanes it lists (2026-12-24): native run a2a841-20261224c and release run a2a841-rel-20261224, each TLS 1.3, X25519MLKEM768, TLS_AES_256_GCM_SHA384, mTLS at the handshake, TLS 1.2, other suites and plaintext refused. In the same runs the asset chain dispatched every step to it from Manager (25 assistants created, messaged and deleted per lane, none refused), so the Manager client completes that handshake. AAuth v0.0.4 (localLangChainStack#26/#27 / AAUTH-10/14): agent tool calls sign outbound requests with RFC 9421 Ed25519 signatures (aauth_signing.py) and POST /tools/execute verifies AAuth signatures gate-only with zero Bearer acceptance (aauth_resource.py).",
       "probe": {
         "native": {
           "profileId": "re-transport-2026.11",

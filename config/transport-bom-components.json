@@ -386,7 +386,7 @@
     },
     {
       "id": "localai-api",
-      "name": "localAI API",
+      "name": "localAI API (AAuth RAG and evidence resource)",
       "kind": "service",
       "repo": "localAIStack",
       "lanes": {
@@ -709,7 +709,7 @@
     },
     {
       "id": "lifecycle",
-      "name": "Asset storage: lifecycle API",
+      "name": "Asset storage: lifecycle API and AAuth Agent Provider",
       "kind": "service",
       "repo": "localAssetStorageStack",
       "lanes": {
@@ -1248,7 +1248,7 @@
     },
     {
       "id": "langchain-agent",
-      "name": "Local LangGraph A2A agent (localLangChainStack)",
+      "name": "Local LangGraph A2A agent (localLangChainStack, AAuth signer and tool resource)",
       "kind": "service",
       "repo": "localLangChainStack",
       "lanes": {
@@ -1382,6 +1382,31 @@
         },
         "release": {
           "none": "V0.0.4 only; V0.0.3 remains closed."
+        }
+      }
+    },
+    {
+      "id": "aauth-engine-front",
+      "name": "Five-voter AAuth ingress front and egress signing relay (tls_front.py --aauth-verify / --aauth-egress)",
+      "kind": "proxy",
+      "repo": "RealityEngine_CI",
+      "links": [
+        "clients-to-cpp-pe",
+        "clients-to-lsp-pe",
+        "clients-to-scala-pe",
+        "rust-re-pe",
+        "go-re-pe",
+        "pe-to-langchain"
+      ],
+      "lanes": {
+        "native": {
+          "planned": "verifier/relay scripts landed in #1118/#1119; native launcher wiring pending before v0.0.4 feature freeze"
+        },
+        "docker": {
+          "planned": "wired into engine launchers before v0.0.4 feature freeze (RealityEngine_CI#1118, #1119)"
+        },
+        "release": {
+          "planned": "wired into release launchers before v0.0.4 cut (RealityEngine_CI#1118, #1119)"
         }
       }
     }
