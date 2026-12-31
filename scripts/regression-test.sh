@@ -1258,7 +1258,7 @@ build_repos() {
   # alone made the 2026-10-03 nightly red with nothing broken (#517).
   run_repo_cmd "RealityEngine_CI" "build" "build-ci-mcp-routes-regen" bash -lc \
     "cd '$(repo_root RealityEngine_CI)/mcp' && REALITY_ENGINE_CPP_DIR='$(repo_root RealityEngine_CPP)' node scripts/gen-engine-routes.mjs --require-source"
-  run_repo_cmd "RealityEngine_CI" "build" "build-ci-mcp-test" bash -lc "cd '$(repo_root RealityEngine_CI)/mcp' && npm install && npm test"
+  run_repo_cmd "RealityEngine_CI" "build" "build-ci-mcp-test" bash -lc "cd '$(repo_root RealityEngine_CI)/mcp' && npm ci && npm test"
   # The repaired table served the e2e above; its log keeps what changed. The
   # worktree goes back to the run's pinned SHA, because the release images are
   # built from committed source and build-release-images refuses a dirty tree:
