@@ -45,6 +45,9 @@ test('control-plane routes are observed, never compared', () => {
     'GET /api/engines',
     'GET /api/engines/lsp-1/health',
     'POST /api/engines/active',
+    // Explicit instance probes (Manager#494): the path names an instance.
+    'GET /api/engine/cpp-1/health',
+    'GET /api/engine/go-1/clock',
   ]) {
     assert.equal(ruleFor(signature).compare, 'observed', signature);
   }
