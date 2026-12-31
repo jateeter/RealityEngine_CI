@@ -25,8 +25,9 @@ and on each PE:
                becomes null (the completion still commits, 200);
   inPeCommit   a completion the PE commits itself, from its own Ollama and
                OpenAI dispatch of a ledger record, has that record's clock as
-               `causedBy` and a later clock of its own (#916). A route whose
-               provider does not answer is "not-evaluable", never a pass.
+               `causedBy` and a later clock of its own (#916). A route is
+               "not-evaluable" only when the PE reports its provider
+               unreachable; any other dispatch refusal fails.
 
 Each runtime's results are reduced to a signature, and the signatures must be
 identical across cpp, lsp and scala and every check must hold
@@ -315,24 +316,31 @@ def check_in_pe_commit(pe: str) -> dict[str, Any]:
     records = (ledger.body or {}).get("records") if isinstance(ledger.body, dict) else None
     record = next((x for x in (records or []) if isinstance(x, dict) and isinstance(x.get("clock"), dict)), None)
     if not record:
-        return {"pass": True, "routes": {r: "not-evaluable" for r in IN_PE_ROUTES},
-                "detail": ["not evaluable: the ledger holds no record with a clock"]}
+        return {"pass": True, "verdict": "not-evaluable", "routes": {r: "not-evaluable" for r in IN_PE_ROUTES},
+                "detail": ["the ledger holds no record with a clock"]}
     rc = {"instance": record["clock"].get("instance"), "lamport": record["clock"].get("lamport")}
     problems: list[str] = []
     notes: list[str] = []
     routes: dict[str, str] = {}
     for route in IN_PE_ROUTES:
+        # Not evaluable only when the PE itself reports its provider unreachable.
+        # Any other refusal (a bad request, a missing route, a refused commit) is
+        # the engine's, and fails the check: five engines refusing alike would
+        # otherwise agree and pass without anything being verified.
+        status = call("GET", f"{pe}/api/integrations/{route}/status")
+        if status.status == 200 and isinstance(status.body, dict) and status.body.get("reachable") is False:
+            routes[route] = "not-evaluable"
+            notes.append(f"{route}: the PE reports its provider unreachable ({str(status.body.get('error'))[:100]})")
+            continue
         r = call("POST", f"{pe}/api/integrations/{route}/dispatch",
                  {"dispatchId": record["id"], "sourceMappingId": "agent-completion-risk",
                   "commitCompletion": True, "values": IN_PE_VALUES, "triggerPush": False,
                   "options": {"num_predict": 16}}, timeout=180)
         body = r.body if isinstance(r.body, dict) else {}
-        if r.status != 200 or body.get("success") is False:
-            # The provider not answering says nothing about the commit.
-            routes[route] = "not-evaluable"
-            notes.append(f"{route}: dispatch HTTP {r.status} {str(body.get('error', r.body))[:100]}")
-            continue
         routes[route] = "evaluated"
+        if r.status != 200 or body.get("success") is False:
+            problems.append(f"{route}: dispatch HTTP {r.status} {str(body.get('error', r.body))[:100]}")
+            continue
         c = find_completion(body.get("completion") if "completion" in body else body.get("record"))
         if c is None:
             problems.append(f"{route}: the dispatch reply carries no committed completion")
@@ -345,7 +353,9 @@ def check_in_pe_commit(pe: str) -> dict[str, Any]:
             sensor = c.get("sensorId")
             if isinstance(sensor, str) and sensor:
                 call("DELETE", f"{pe}/api/sources/{sensor}")
-    return {"pass": not problems, "routes": routes, "detail": problems or notes}
+    evaluated = any(v == "evaluated" for v in routes.values())
+    verdict = "fail" if problems else ("pass" if evaluated else "not-evaluable")
+    return {"pass": not problems, "verdict": verdict, "routes": routes, "detail": problems or notes}
 
 
 def check_localai(base: str, voter_ids: dict[str, str]) -> dict[str, Any]:
@@ -431,8 +441,15 @@ def main() -> int:
             "re": {k: v["pass"] for k, v in result["re"].items()},
             "pe": {k: v["pass"] for k, v in result["pe"].items()},
             "causedBy": [result["causedBy"]["pass"], result["causedBy"]["dispatchPath"]],
-            "inPeCommit": [result["inPeCommit"]["pass"], result["inPeCommit"]["routes"]],
+            "inPeCommit": [result["inPeCommit"]["verdict"], result["inPeCommit"]["routes"]],
         }, sort_keys=True)
+
+    for rid, r in report["runtimes"].items():
+        if r["inPeCommit"]["verdict"] == "not-evaluable":
+            report["notEvaluable"].append(f"{rid} inPeCommit: {'; '.join(r['inPeCommit']['detail'])}")
+        else:
+            report["notEvaluable"] += [f"{rid} inPeCommit {d}" for d in r["inPeCommit"]["detail"]
+                                       if r["inPeCommit"]["pass"] and "unreachable" in d]
 
     if args.localai_url:
         localai = check_localai(args.localai_url.rstrip("/"), {rt: by_runtime[rt]["id"] for rt in VOTERS})
@@ -461,7 +478,8 @@ def main() -> int:
         cells = [f"{half}.{c}={'ok' if v['pass'] else 'FAIL'}" for half in ("re", "pe") for c, v in r[half].items()]
         cells.append(f"causedBy={'ok' if r['causedBy']['pass'] else 'FAIL'} ({r['causedBy']['dispatchPath']} dispatch)")
         routes = ",".join(f"{k}:{v}" for k, v in r["inPeCommit"]["routes"].items())
-        cells.append(f"inPeCommit={'ok' if r['inPeCommit']['pass'] else 'FAIL'} ({routes})")
+        word = {"pass": "ok", "fail": "FAIL"}.get(r["inPeCommit"]["verdict"], "NOT-EVALUABLE")
+        cells.append(f"inPeCommit={word} ({routes})")
         print(f"  {rid:8} " + " ".join(cells))
     if not unanimous:
         print(f"clock-causality: disagreement ({QUORUM_NAME}, no reference member)")

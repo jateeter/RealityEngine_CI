@@ -1,9 +1,10 @@
 """The in-PE commit check of the clock-causality stage (#916).
 
 A stub PE answers the ledger and both provider dispatch routes. The check must
-pass a PE whose own commit is caused by the dispatch, fail one that commits
-with `causedBy: null` (every PE before #916), and call a route whose provider
-refuses not evaluable rather than passing it.
+pass a PE whose own commit is caused by the dispatch; fail one that commits
+with `causedBy: null` (every PE before #916) or refuses the dispatch; and call
+the check not evaluable, never ok, only when the PE reports its provider
+unreachable or holds no record.
 
 The stage's `call` is replaced in-process, as tests/test-kline-archive.sh does,
 so no plaintext listener is needed (#727).
@@ -25,14 +26,18 @@ RECORD_CLOCK = {"instance": INSTANCE, "lamport": 100}
 
 
 def stub(mode):
-    """mode: 'linked' (fixed), 'null' (pre-#916), 'refused' (provider down)."""
+    """mode: 'linked' (fixed), 'null' (pre-#916), 'refused' (the engine refuses),
+    'unreachable' (the PE reports its provider down), 'empty' (no ledger record)."""
     seen = []
 
     def call(method, url, payload=None, clock=None, timeout=30):
         seen.append((method, url))
         path = url[len(PE):]
         if method == "GET" and path == "/api/dispatch/ledger":
-            return CC.Reply(200, {"records": [{"id": "dispatch-1", "clock": RECORD_CLOCK}]}, None)
+            records = [] if mode == "empty" else [{"id": "dispatch-1", "clock": RECORD_CLOCK}]
+            return CC.Reply(200, {"records": records}, None)
+        if method == "GET" and path.endswith("/status"):
+            return CC.Reply(200, {"reachable": mode != "unreachable", "error": None}, None)
         if method == "DELETE":
             return CC.Reply(200, {}, None)
         if method == "POST" and path in ("/api/integrations/ollama/dispatch", "/api/integrations/openai/dispatch"):
@@ -61,6 +66,7 @@ class InPeCommit(unittest.TestCase):
     def test_linked_commit_passes(self):
         r, seen = self.run_mode("linked")
         self.assertTrue(r["pass"], r)
+        self.assertEqual(r["verdict"], "pass")
         self.assertEqual(r["routes"], {"ollama": "evaluated", "openai": "evaluated"})
         self.assertIn(("DELETE", f"{PE}/api/sources/agent.ollama.completion"), seen)
 
@@ -69,9 +75,21 @@ class InPeCommit(unittest.TestCase):
         self.assertFalse(r["pass"])
         self.assertEqual(len([d for d in r["detail"] if "causedBy None" in d]), 2, r)
 
-    def test_refused_provider_is_not_evaluable(self):
+    def test_a_refused_dispatch_fails(self):
         r, _ = self.run_mode("refused")
+        self.assertFalse(r["pass"])
+        self.assertEqual(r["verdict"], "fail")
+        self.assertEqual(r["routes"], {"ollama": "evaluated", "openai": "evaluated"})
+
+    def test_an_unreachable_provider_is_not_evaluable_and_never_ok(self):
+        r, seen = self.run_mode("unreachable")
+        self.assertEqual(r["verdict"], "not-evaluable")
         self.assertEqual(r["routes"], {"ollama": "not-evaluable", "openai": "not-evaluable"})
+        self.assertFalse(any(m == "POST" for m, _ in seen), "nothing is dispatched")
+
+    def test_no_ledger_record_is_not_evaluable(self):
+        r, _ = self.run_mode("empty")
+        self.assertEqual(r["verdict"], "not-evaluable")
 
     def test_find_completion_nesting(self):
         c = {"causedBy": None}

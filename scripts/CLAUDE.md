@@ -369,8 +369,11 @@ the full Lamport clock of #600 on every voter RE and PE, 5-of-5.
   `causedBy` check above posts completions directly, so it never saw that every
   PE's own commit carried `dispatchId` only in `metadata`, or not at all, and
   reported `causedBy: null`. Both routes reach the host Ollama (the OpenAI route
-  defaults to its `/v1`, no key); a route whose provider does not answer is
-  "not evaluable", never a pass. The dispatch moves the record's status to
+  defaults to its `/v1`, no key). A route is "not evaluable" only when the
+  PE's own `/api/integrations/<route>/status` reports `reachable: false`, and a
+  check that evaluated neither route reports "not evaluable", never ok; any
+  other dispatch refusal fails, so five engines refusing alike cannot agree
+  their way to a pass. The dispatch moves the record's status to
   `delivered` and its attempt count up. Test: `tests/test_clock_causality_in_pe.py`.
 - **localAI** (`--localai-url`, given when localAI is on):
   - one `POST /rag/retrieve` broadcast (no LLM) is one origin event of
