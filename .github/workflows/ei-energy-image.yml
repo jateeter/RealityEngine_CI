@@ -53,7 +53,7 @@ jobs:
           rustup toolchain install 1.94.1 --profile minimal
           python3 integrations/chirpstack-secure/apply.py upstream
           npm ci --prefix machines --ignore-scripts --no-audit --no-fund
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         with:
           path: |
             ~/.cargo/registry
@@ -67,7 +67,7 @@ jobs:
           set -euo pipefail
           cargo +1.94.1 build --locked --manifest-path upstream/Cargo.toml -p chirpstack
           python3 docker/ei-energy/prepare.py --machines machines --upstream upstream --native upstream/target/debug/chirpstack --node "$(command -v node)" --out "$RUNNER_TEMP/ei-energy-build"
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         with:
           path: |
             ~/.cargo/registry

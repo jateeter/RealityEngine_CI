@@ -50,7 +50,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends protobuf-compiler libprotobuf-dev libclang-dev libpq-dev
           rustup toolchain install 1.94.1 --profile minimal
           python3 integrations/chirpstack-secure/apply.py upstream
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         with:
           path: |
             ~/.cargo/registry
@@ -103,7 +103,7 @@ jobs:
       - name: Qualify governed identity and accountable audit reconciliation
         shell: bash
         run: python3 scripts/test-energy-chirpstack-governance.py --run-dir "$RUNNER_TEMP/governance-runtime" --machines "$GITHUB_WORKSPACE/machines"
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         if: always()
         with:
           path: |

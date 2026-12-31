@@ -64,6 +64,9 @@ MAX_SIGNATURE_WINDOW_SECONDS = 3600
 _AGENT_ID_RE = re.compile(
     r"^aauth:[A-Za-z0-9._~+-]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}(?::[0-9]{1,5})?$"
 )
+_INSTANCE_URN_RE = re.compile(r"^urn:uuid:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+ORIGIN_INSTANCE_HEADER = "AAuth-Origin-Instance"
+ORIGIN_INSTANCE_COMPONENT = "aauth-origin-instance"
 _B64U_RE = re.compile(r"^[A-Za-z0-9_-]+$")
 _SF_KEY_RE = re.compile(r"^[a-z*][a-z0-9_.*-]*$")
 _SF_TOKEN_RE = re.compile(r"^[A-Za-z*][A-Za-z0-9:!#$%&'*+\-.^_`|~/]*$")
@@ -820,6 +823,7 @@ class VerifiedAgentIdentity:
     cnf_kid: str
     exp: int
     nonce: str | None
+    origin_instance: str | None = None
 
     def forwarded_headers(self) -> dict[str, str]:
         hdrs = {
@@ -831,7 +835,13 @@ class VerifiedAgentIdentity:
         }
         if self.parent_agent:
             hdrs["X-AAuth-Parent-Agent"] = self.parent_agent
+        if self.origin_instance:
+            hdrs["X-AAuth-Origin-Instance"] = self.origin_instance
         return hdrs
+
+
+def is_valid_instance_urn(value: Any) -> bool:
+    return isinstance(value, str) and bool(_INSTANCE_URN_RE.match(value.strip()))
 
 
 # ── Core Verifier & Policy State ──────────────────────────────────────────────
@@ -1253,6 +1263,17 @@ class AAuthFrontVerifier:
                 req_comps.append("content-digest")
             if "content-type" in lower and "content-type" not in req_comps:
                 req_comps.append("content-type")
+        # Cross-instance origin claim MUST be covered by the signature and well-formed;
+        # an unsigned or uncovered origin header is refused 401 and never downgraded.
+        origin_hdr = lower.get(ORIGIN_INSTANCE_COMPONENT)
+        if origin_hdr is not None:
+            if not is_valid_instance_urn(origin_hdr):
+                raise AAuthFrontError(
+                    "invalid_signature",
+                    f"malformed {ORIGIN_INSTANCE_HEADER} value",
+                )
+            if ORIGIN_INSTANCE_COMPONENT not in req_comps:
+                req_comps.append(ORIGIN_INSTANCE_COMPONENT)
         for extra in required_components or ():
             c = str(extra).lower()
             if c not in req_comps:
@@ -1298,7 +1319,12 @@ class AAuthFrontVerifier:
         if nonce is not None and replay_scope is not None:
             self._prune_and_record_nonce(replay_scope, nonce, cur)
 
-        return {"created": created, "nonce": nonce, "components": components}
+        return {
+            "created": created,
+            "nonce": nonce,
+            "components": components,
+            "origin_instance": origin_hdr.strip() if origin_hdr is not None else None,
+        }
 
     def verify_request(
         self,
@@ -1346,6 +1372,7 @@ class AAuthFrontVerifier:
             cnf_kid=cnf_kid,
             exp=int(claims["exp"]),
             nonce=res["nonce"],
+            origin_instance=res.get("origin_instance"),
         )
 
 
@@ -1385,6 +1412,8 @@ def sign_http_request(
         components.append("content-digest")
         if "content-type" in {k.lower() for k in out}:
             components.append("content-type")
+    if ORIGIN_INSTANCE_COMPONENT in {k.lower() for k in out}:
+        components.append(ORIGIN_INSTANCE_COMPONENT)
 
     ts = int(time.time()) if created is None else int(created)
     comp_list = " ".join(f'"{c}"' for c in components)
