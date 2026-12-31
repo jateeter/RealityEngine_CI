@@ -61,3 +61,29 @@ profile hash and public validation results, not secrets, before execution.
 
 V0.0.3 remains closed; all remaining work belongs to V0.0.4. Historical evidence
 and earlier HOLD statements remain unchanged and superseded by the owner disposition.
+
+## Owner decisions relayed by Claude and issuance gate
+
+Claude recorded the owner's choices at 06:08:40 UTC: isolated production-configured
+MacBook simulation, identity authority/on-call `owner`, operator `codex`, security
+reviewer `claude`, and a new MQTT-only CA through `re_pki.py`. The current draft
+now records those labels, dated deployment/session, exact 49-Source nominal
+manifest and deterministic candidate CN/topic bindings. These role labels alone
+are not cryptographic identity evidence. Earlier unresolved-role text records the
+pre-decision preparation; the packet JSON is the current field disposition.
+
+The loopback endpoint `mqtts://localhost:38883` is proposed, not reserved or live.
+Certificate fingerprints remain UNASSIGNED. Automatic approval review rejected
+the attempted persistent CA/three-leaf creation because the owner approval was
+relayed through an assistant record, rather than directly supplied here. The
+command did not execute; no keys/certificates or runtime changes occurred.
+Direct owner approval is needed for the new MQTT lane and three issuances. Do
+not work around the rejection, substitute fixture keys, or change other lanes.
+
+The candidate ACL is for review only and grants producer write/collector read
+on the same 49 exact topics; it has not been generated as an approved validated
+operating bundle or deployed. Profile validation still refuses the missing pins.
+Once direct issuance approval and actual material are available, replace only
+those pins with DER certificate SHA-256 values, then run offline validation and
+fresh CRL/unique-CN inventory checks before exact-run approval. No run begins in
+the reserved window while these requirements remain unresolved.
