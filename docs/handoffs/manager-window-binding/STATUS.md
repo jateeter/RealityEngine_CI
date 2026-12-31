@@ -12,18 +12,27 @@ Implemented in linked Manager/CI feature branches:
   operation reservations, scoped remote inspection and local checkpoint/export CLI.
 - Private on-demand native+Chrome test lane; no install/global trust changes.
 
-Offline verification: Manager backend 195 tests, frontend 287 tests and both builds
-passed. MCP suite passes (latest exact count is in the PR validation report).
-Generated manifest/OpenAI profile/ACS policy and insecure-transport gate pass.
-The proposed transport row is retained in `transport-planned.json`, outside the
-active inventory: no mTLS/compliance claim is admitted before an actual probe.
-An initial unprobed inventory attempt failed correctly and its log is preserved.
+Offline verification: Manager backend **197/197**, frontend **287/287** and
+both builds PASS. MCP **43/43** PASS, including recursive audit canonicalization.
+Generated manifest/OpenAI profile/ACS policy, insecure-transport, signature policy,
+transport inventory (36), BOM (4) and signature regressions (16) PASS.
 
-**Live qualification is pending, not passed.** Claude currently owns this MacBook's
-asset-workflow universe. The coordination request is recorded in
-`/tmp/v004-coordination.md`; wait for release/ACK before starting native test pairs.
-The new live lane has not yet executed; any fixture failures must be retained and
-corrected before claiming Manager #494 acceptance or production readiness.
+**Live qualification PASS, MacBook RELEASED.** Final `live-03` exercised actual
+C++/LSP/Scala RE+PE, Manager, private registry, certificate-authenticated MCP,
+signed ACS with a distinct approver, and Chrome. All 11 MCP wire checks and the
+18.3-second two-context browser case passed. The latter includes a same-instance
+twin, local switching, exact RE/PE headers and streams, persistence, actual native
+stop/removal, legacy unbound routing, last-viewer closure and an observed empty
+registry poll. All task children stopped. [Portable proof](live-proof.json) pins
+the tested sources/artifacts, verifies the audit chain and correlates its one
+control reservation with Manager's successful bound native PE push.
+
+The empty-registry guard from `a00debf` is retained with unit and live regressions;
+a bare empty snapshot preserves known-good inventory. Nonempty removal/stopped
+tombstones still refuse explicit routing. The initial live-01 readiness failure
+and passing live-02 are preserved and committed by hash in the proof.
+The proposed transport row remains in `transport-planned.json`, outside active
+release inventory until a full probe; no inherited mTLS/compliance claim.
 
 Runbook: [Manager MCP](../../MANAGER_MCP.md). Manager counterpart:
 `RealityEngine_Manager/docs/PER_WINDOW_ENGINE_BINDING.md`.
@@ -37,11 +46,10 @@ pending at the final corrected heads.
 
 Remaining acceptance work:
 
-1. Obtain Claude's live slot, run `scripts/test-manager-window-binding.py` with
-   `RE_FREE_PORTS=true` using current committed Manager/CI source and provenance-
-   verified C++/LSP/Scala native artifacts. Keep all state private/task-owned.
-2. Correct any live TLS/ACS, REST/SSE or browser findings with regressions, rerun into
-   a new evidence directory, and publish normalized evidence/source hashes.
-3. Obtain non-author review of both final PR heads and require checks to pass.
-4. Merge only through the approved process, then clean only task-owned resources.
-   Wider rollout, production identities and full transport probes remain distinct.
+1. Claude reviews the corrected heads/delta, including preserved empty-registry
+   semantics, observed-poll fixture and recursive audit canonicalization.
+2. Require hosted checks to pass; merge through the approved process. Any source
+   delta beyond the tested runtime code needs appropriate new validation.
+3. Clean only task-owned resources after merge. Wider rollout, production identities,
+   five-voter parity and full transport probes remain distinct. MQTT production
+   execution remains on owner hold.
