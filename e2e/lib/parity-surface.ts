@@ -212,6 +212,14 @@ const PATTERNS: ReadonlyArray<{ match: RegExp; rule: SurfaceRule }> = [
     rule: { compare: 'observed', why: 'Manager control plane — varies by selected instance by design' },
   },
   {
+    // Explicitly addressed instance probes (the engine switcher's status dots
+    // and clock relay, Manager#494). The path names an instance, not the run
+    // under test, and the addressed engine's own `GET /api/health` is compared
+    // under its rule above.
+    match: /^GET \/api\/engine\/[^/]+\/(health|clock)$/,
+    rule: { compare: 'observed', why: 'Manager control plane — a probe of the instance named in the path' },
+  },
+  {
     match: /^(GET|POST) \/api\/engines\/active$/,
     rule: { compare: 'observed', why: 'Manager control plane — the engine switch itself' },
   },

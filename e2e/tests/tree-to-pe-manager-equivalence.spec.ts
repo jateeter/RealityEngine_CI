@@ -76,6 +76,8 @@ interface EngineRun {
   disableSourceCount: number;
   enableSourceCount: number;
   sourcePresentationOk: boolean;
+  /** Engine-facing browser requests not addressed to this run's instance. */
+  misaddressed: string[];
   errors: string[];
 }
 
@@ -209,8 +211,25 @@ async function installNoCacheFetch(page: Page): Promise<void> {
 // Its title is the stable handle. This spec self-skipped for so long — no hosted
 // job spawned cpp+lsp+scala — that it accumulated the same UI drift already
 // fixed in visualizer-ui.spec.ts (#82).
-async function loadCompleteTree(page: Page): Promise<{ rowCount: number; loadedOk: boolean }> {
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
+/**
+ * Requests the Manager answers for the universe or for an explicitly named
+ * instance, never through the window's binding (the backend's binding
+ * middleware passes the same set through unbound, Manager#494).
+ */
+const UNIVERSE_REQUEST = /^\/api\/(engines(\/active)?|engine-streams|manager\/capabilities|engine\/[^/]+\/(health|clock))$/;
+
+/**
+ * Since Manager#494 a window is bound to one instance through `?instance=<id>`,
+ * mirrored in sessionStorage, and the global `POST /api/engines/active` that
+ * `switchEngine` sends moves only unbound callers. Loading `/` in the same tab
+ * kept the first binding, so every run after the first drove cpp-1 through the
+ * browser while it was labelled lsp, scala, rust or go (hosted run 53001632424:
+ * the rust and go runs' `/api/health` answered cpp's `1.0.0`). The URL binding
+ * wins over sessionStorage, so each run names its instance here, and
+ * `captureEngineFlow` checks every engine-facing request carried it.
+ */
+async function loadCompleteTree(page: Page, engine: EngineTarget): Promise<{ rowCount: number; loadedOk: boolean }> {
+  await page.goto(`/?instance=${encodeURIComponent(engine.id)}`, { waitUntil: 'domcontentloaded' });
   await expect(page.locator('.rep-title')).toContainText(/Reality\s*Engine/, { timeout: 30_000 });
   await expect(page.getByTestId('nav-perception')).toBeVisible({ timeout: 10_000 });
   return waitForTreeRows(page);
@@ -298,8 +317,15 @@ async function returnToTree(page: Page): Promise<{ rowCount: number; loadedOk: b
 async function captureEngineFlow(page: Page, engine: EngineTarget): Promise<EngineRun> {
   const captures: CapturedResponse[] = [];
   const errors: string[] = [];
+  const misaddressed = new Set<string>();
 
   const listener = async (response: any) => {
+    const request = response.request();
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith('/api/') && !UNIVERSE_REQUEST.test(path)) {
+      const addressed = (await request.allHeaders())['x-re-instance'];
+      if (addressed !== engine.id) misaddressed.add(`${request.method()} ${path} -> ${addressed ?? '(unbound)'}`);
+    }
     let body: Buffer;
     try {
       body = await response.body();
@@ -320,7 +346,7 @@ async function captureEngineFlow(page: Page, engine: EngineTarget): Promise<Engi
 
   page.on('response', listener);
   try {
-    const tree = await loadCompleteTree(page);
+    const tree = await loadCompleteTree(page, engine);
     if (!tree.loadedOk) {
       errors.push('tree visualization loaded with zero machine/domain/CES rows');
     }
@@ -365,6 +391,7 @@ async function captureEngineFlow(page: Page, engine: EngineTarget): Promise<Engi
       disableSourceCount,
       enableSourceCount,
       sourcePresentationOk,
+      misaddressed: [...misaddressed].sort(),
       errors,
     };
   } finally {
@@ -764,6 +791,7 @@ test('tree view to PE Manager verifies all sources on and compares captured API 
       enableSourceCount: run.enableSourceCount,
       sourceAccounting: run.accounting,
       sourcePresentationOk: run.sourcePresentationOk,
+      misaddressed: run.misaddressed,
       errors: run.errors,
       capturedApiResponses: run.captures.length,
     })),
@@ -794,6 +822,9 @@ test('tree view to PE Manager verifies all sources on and compares captured API 
   });
 
   for (const run of runs) {
+    // First: a run whose browser talked to another instance proves nothing
+    // about this one, and every comparison below would be over the wrong engine.
+    expect(run.misaddressed, `${run.engine.runtime} browser requests not addressed to ${run.engine.id}`).toEqual([]);
     expect(run.treeLoadedOk, `${run.engine.runtime} tree should contain loaded machine/domain/CES rows: ${run.errors.join('; ')}`).toBe(true);
     expect(run.treeRowCount, `${run.engine.runtime} tree should contain rows`).toBeGreaterThan(0);
     expect(run.sourcePresentationOk, `${run.engine.runtime} should present imported active sources: ${run.errors.join('; ')}`).toBe(true);
