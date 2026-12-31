@@ -1,36 +1,46 @@
 """Reference oracle for the owner's dynamic ISRE/OSRE allocator draft (CI#1267, v3).
 
 NON-NORMATIVE. The spec is the owner's draft (docs/DYNAMIC_ISRE_OSRE_ALLOCATOR_SPEC-v3.md
-on CI#1267) and this module tracks it; where the two disagree, the spec wins and this
-module is wrong. It implements only the parts the draft makes deterministic, so that
-five engines can be checked against values rather than against each other:
+on CI#1267); where the two disagree, the spec wins and this module is wrong. It
+implements only the parts that are deterministic, so five engines can be checked
+against values rather than against each other:
 
   pack()            §4.3 canonical packing order -> contiguous offsets per side
-  serialize()       §3   canonical reservation-table text
+  document()        §3   the layout as a JSON document (reservations + edges)
+  serialize()       §3   RFC 8785 JCS of document()
   layout_checksum() §3   SHA-256 over serialize()
-  migration()       §4.2 Migrate[N -> N+1] (persisting keys copy, new cells zero-fill,
-                         unloaded cells omitted)
+  migration()       §4.2 Migrate[N -> N+1]
   topk()            §6.1 deterministic TopK with sentinel padding
-  from_corpus()     §3   machine reservations and the implicit OSRE->ISRE overlap edges
-                         derived once at corpus-load time
+  from_corpus()     §3   machine and Source reservations, and the OSRE->ISRE and
+                         Source->ISRE edges derived once at load time
 
-Every place the draft does not decide is an ASSUMPTION below, named A-<n>, and raised
-on CI#1267 for the owner. The module refuses to guess where a choice would change the
-bytes: it raises SpecAmbiguity instead.
+Owner rulings, 2026-12-31 (CI#1267, the answers to determinism findings D1-D7):
 
-  A-1  ownerId for a machine is its `name` (the key the engines use today). 10 corpus
-       machines have a distinct `id` and file stem; each choice is a different checksum.
-  A-2  A legacy machine has exactly two ports: `input` (ISRE) and `output` (OSRE),
-       one per perceptualMapping region. The draft's port names (`in_step1`,
-       `trigger`) have no derivation from machine JSON.
-  A-3  The section header lines are the bare words `ISRE` and `OSRE`; lines are joined
-       with LF and there is no LF after the last line.
-  A-4  Offsets start at 0 on each side and are assigned in packing order with no gaps
-       or alignment.
-  A-5  A key whose length changes between epochs is not a persisting cell: it is
-       deallocated and reallocated, so it zero-fills (§4.2 only speaks of cells
-       "owned across both" epochs).
-  A-6  Edges are not part of layoutChecksum (§3 serializes reservations only).
+  D1  Tuple order (ownerKind, ownerId, portId), byte-wise, rules packing, and the
+      checksum's tables are written in that same order, not re-sorted.
+  D2  A machine's ownerId is its `name`.
+  D3  A legacy machine has two ports, `input` (ISRE) and `output` (OSRE), one per
+      perceptualMapping region.
+  D4  The layout is serialized with RFC 8785 JCS (lib/jcs.py) and hashed with
+      SHA-256; the line format is gone.
+  D5  A port whose length changes between epochs copies the overlap (the leading
+      min(old, new) cells); new cells zero-fill.
+  D6  Explicit Source->ISRE scatter edges, derived at load from the legacy overlap
+      the same way OSRE->ISRE edges are; the PE scatters each Source value to every
+      reading window in Stage 4.
+  D7  The edge tables are part of layoutChecksum.
+
+Still undecided (PROPOSALS, raised on CI#1267, not rulings):
+
+  P-1  The document's shape: {"edges": [...], "isre": [...], "osre": [...]}, each
+       reservation {ownerKind, ownerId, portId, offset, length}, each edge
+       {kind, from: {ownerKind, ownerId, portId, offset}, to: {...}, length} with
+       port-relative offsets. JCS orders the keys; this module orders the arrays.
+  P-2  Edges are ordered by (kind, from, to, length), strings byte-wise and offsets
+       numerically, from-tuple before to-tuple.
+  P-3  A Source has one port, `value`; a Source's legacy region is its offset and
+       length in today's ISRE.
+  P-4  Offsets start at 0 on each side, in packing order, with no gaps or alignment.
 """
 
 from __future__ import annotations
@@ -38,17 +48,18 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import jcs  # noqa: E402  (RFC 8785, shared with the snapshot digest)
+
 OWNER_KINDS = ("machine", "clone", "source", "a2a", "topk")  # §3, locked lowercase enum
 SIDES = ("ISRE", "OSRE")
-DONT_CARE = -1
-
-
-class SpecAmbiguity(ValueError):
-    """The draft does not determine the bytes for this input."""
+EDGE_KINDS = ("osre-to-isre", "source-to-isre")
+SOURCE_PORT = "value"  # P-3
 
 
 @dataclass(frozen=True)
@@ -68,13 +79,24 @@ class Reservation:
             raise ValueError(f"side {self.side!r}")
         if self.owner_kind not in OWNER_KINDS:
             raise ValueError(f"ownerKind {self.owner_kind!r} is not in {OWNER_KINDS}")
-        if not isinstance(self.length, int) or self.length <= 0:
+        if not isinstance(self.length, int) or isinstance(self.length, bool) or self.length <= 0:
             raise ValueError(f"length {self.length!r} for {self.key}")
-        for part in self.key:
-            # The line format is `kind|id|port|offset|length`: a `|` or LF in a key
-            # would make two different tables serialize alike.
-            if "|" in part or "\n" in part or part == "":
-                raise SpecAmbiguity(f"key part {part!r} cannot be serialized unambiguously")
+        if any(not isinstance(p, str) or p == "" for p in self.key):
+            raise ValueError(f"empty key part in {self.key}")
+
+
+@dataclass(frozen=True)
+class Edge:
+    kind: str                       # one of EDGE_KINDS
+    src: tuple[str, str, str, int]  # (ownerKind, ownerId, portId, port-relative offset)
+    dst: tuple[str, str, str, int]
+    length: int
+
+    def __post_init__(self) -> None:
+        if self.kind not in EDGE_KINDS:
+            raise ValueError(f"edge kind {self.kind!r}")
+        if self.length <= 0:
+            raise ValueError("edge length must be positive")
 
 
 @dataclass(frozen=True)
@@ -88,16 +110,16 @@ def _b(s: str) -> bytes:
 
 
 def _tuple_key(r: Reservation) -> tuple[bytes, bytes, bytes]:
-    # §4.3: sort by (ownerKind, ownerId, portId), byte-wise lexicographic.
-    return (_b(r.owner_kind), _b(r.owner_id), _b(r.port_id))
+    return (_b(r.owner_kind), _b(r.owner_id), _b(r.port_id))  # D1
 
 
-def _line_prefix(r: Reservation) -> bytes:
-    return _b(f"{r.owner_kind}|{r.owner_id}|{r.port_id}|")
+def _edge_key(e: Edge) -> tuple:
+    end = lambda t: (_b(t[0]), _b(t[1]), _b(t[2]), t[3])
+    return (_b(e.kind), end(e.src), end(e.dst), e.length)  # P-2
 
 
 def pack(reservations: Iterable[Reservation]) -> dict[str, list[Slot]]:
-    """§4.3 canonical order, A-4 contiguous offsets. Returns {side: [Slot, ...]}."""
+    """D1 tuple order, P-4 contiguous offsets. Returns {side: [Slot, ...]}."""
     by_side: dict[str, list[Reservation]] = {s: [] for s in SIDES}
     seen: set[tuple[str, tuple[str, str, str]]] = set()
     for r in reservations:
@@ -107,15 +129,8 @@ def pack(reservations: Iterable[Reservation]) -> dict[str, list[Slot]]:
         by_side[r.side].append(r)
     out: dict[str, list[Slot]] = {}
     for side, rs in by_side.items():
-        ordered = sorted(rs, key=_tuple_key)
-        # §3 sorts the serialized *lines*; §4.3 sorts the *tuple*. They differ when
-        # one id is a prefix of another followed by a byte below `|` (0x7C), e.g.
-        # `a` / `a-b` or port `in` / `in_step1`. Then packing order and checksum line
-        # order disagree and an engine following either reading is "correct".
-        if [_line_prefix(r) for r in ordered] != sorted(_line_prefix(r) for r in rs):
-            raise SpecAmbiguity(f"{side}: tuple order (§4.3) and line order (§3) disagree")
         off, slots = 0, []
-        for r in ordered:
+        for r in sorted(rs, key=_tuple_key):
             slots.append(Slot(r, off))
             off += r.length
         out[side] = slots
@@ -127,33 +142,51 @@ def cell_counts(layout: dict[str, list[Slot]]) -> dict[str, int]:
             "osrePackedCells": sum(s.reservation.length for s in layout["OSRE"])}
 
 
-def serialize(layout: dict[str, list[Slot]]) -> str:
-    """§3 canonical text (A-3 header words, no trailing LF)."""
-    lines: list[str] = []
-    for side in SIDES:
-        lines.append(side)
-        rows = [f"{s.reservation.owner_kind}|{s.reservation.owner_id}|{s.reservation.port_id}|"
-                f"{s.offset}|{s.reservation.length}" for s in layout[side]]
-        lines.extend(sorted(rows, key=_b))
-    return "\n".join(lines)
+def check_edges(layout: dict[str, list[Slot]], edges: Iterable[Edge]) -> None:
+    """Every edge's ends are reserved ports and stay inside them."""
+    ports = {(side, s.reservation.key): s.reservation.length for side in SIDES for s in layout[side]}
+    for e in edges:
+        src_side = "OSRE" if e.kind == "osre-to-isre" else "ISRE"
+        for side, end in ((src_side, e.src), ("ISRE", e.dst)):
+            n = ports.get((side, end[:3]))
+            if n is None:
+                raise ValueError(f"{e.kind} edge names an unreserved {side} port {end[:3]}")
+            if end[3] < 0 or end[3] + e.length > n:
+                raise ValueError(f"{e.kind} edge leaves {side} port {end[:3]} (length {n})")
 
 
-def layout_checksum(layout: dict[str, list[Slot]]) -> str:
-    return hashlib.sha256(_b(serialize(layout))).hexdigest()
+def document(layout: dict[str, list[Slot]], edges: Iterable[Edge] = ()) -> dict[str, Any]:
+    """P-1 shape; tables in D1 order, edges in P-2 order (D7: edges included)."""
+    edges = sorted(edges, key=_edge_key)
+    check_edges(layout, edges)
+    row = lambda s: {"ownerKind": s.reservation.owner_kind, "ownerId": s.reservation.owner_id,
+                     "portId": s.reservation.port_id, "offset": s.offset, "length": s.reservation.length}
+    end = lambda t: {"ownerKind": t[0], "ownerId": t[1], "portId": t[2], "offset": t[3]}
+    return {"isre": [row(s) for s in layout["ISRE"]],
+            "osre": [row(s) for s in layout["OSRE"]],
+            "edges": [{"kind": e.kind, "from": end(e.src), "to": end(e.dst), "length": e.length} for e in edges]}
+
+
+def serialize(layout: dict[str, list[Slot]], edges: Iterable[Edge] = ()) -> str:
+    return jcs.dumps(document(layout, edges))  # D4
+
+
+def layout_checksum(layout: dict[str, list[Slot]], edges: Iterable[Edge] = ()) -> str:
+    return hashlib.sha256(_b(serialize(layout, edges))).hexdigest()
 
 
 def migration(old: dict[str, list[Slot]], new: dict[str, list[Slot]]) -> dict[str, list[tuple[int, int, int]]]:
     """§4.2 Migrate[N -> N+1]: per side, (oldOffset, newOffset, length) for every key
-    owned in both epochs with the same length (A-5). Everything else in `new`
-    zero-fills; everything only in `old` is dropped."""
+    owned in both epochs, copying min(old, new) leading cells (D5). Everything else in
+    `new` zero-fills; everything only in `old` is dropped."""
     out: dict[str, list[tuple[int, int, int]]] = {}
     for side in SIDES:
         before = {s.reservation.key: s for s in old[side]}
         moves = []
         for s in new[side]:
             o = before.get(s.reservation.key)
-            if o is not None and o.reservation.length == s.reservation.length:
-                moves.append((o.offset, s.offset, s.reservation.length))
+            if o is not None:
+                moves.append((o.offset, s.offset, min(o.reservation.length, s.reservation.length)))
         out[side] = moves
     return out
 
@@ -162,6 +195,24 @@ def apply_migration(vector: list[float], moves: list[tuple[int, int, int]], new_
     nxt = [0.0] * new_size  # §4.2 zero-fill invariant
     for src, dst, n in moves:
         nxt[dst:dst + n] = vector[src:src + n]
+    return nxt
+
+
+def scatter(layout: dict[str, list[Slot]], edges: Iterable[Edge], isre: list[float],
+            osre: list[float] | None = None) -> list[float]:
+    """Stage 4 fold of the edges into ISRE(N+1): each edge copies its source cells
+    (a Source lane in ISRE, or an OSRE port) onto its reading window (D6)."""
+    at = {(side, s.reservation.key): s.offset for side in SIDES for s in layout[side]}
+    nxt = list(isre)
+    for e in sorted(edges, key=_edge_key):
+        if e.kind == "source-to-isre":
+            base, buf = at[("ISRE", e.src[:3])], isre
+        else:
+            if osre is None:
+                continue
+            base, buf = at[("OSRE", e.src[:3])], osre
+        dst = at[("ISRE", e.dst[:3])] + e.dst[3]
+        nxt[dst:dst + e.length] = buf[base + e.src[3]:base + e.src[3] + e.length]
     return nxt
 
 
@@ -204,42 +255,48 @@ def read_machine(path: Path) -> dict[str, Any] | None:
     if not isinstance(m, dict) or not isinstance(m.get("perceptualMapping"), dict):
         return None
     pm = m["perceptualMapping"]
-    return {"name": m.get("name") or path.stem,  # A-1
+    return {"name": m.get("name") or path.stem,  # D2
             "input": _region(pm.get("input")), "output": _region(pm.get("output"))}
 
 
-def from_corpus(machines: list[dict[str, Any]]) -> tuple[list[Reservation], list[dict[str, Any]]]:
-    """§3 load rule. Reservations (A-2) plus the implicit OSRE->ISRE edges: wherever a
-    producer's legacy output range overlaps a consumer's legacy input range, one edge
-    per overlapping run, in port-relative coordinates."""
+def _overlaps(a: tuple[int, int], b: tuple[int, int]) -> tuple[int, int, int] | None:
+    lo, hi = max(a[0], b[0]), min(a[0] + a[1], b[0] + b[1])
+    return (lo - a[0], lo - b[0], hi - lo) if lo < hi else None
+
+
+def from_corpus(machines: list[dict[str, Any]], sources: Iterable[dict[str, Any]] = ()) -> tuple[list[Reservation], list[Edge]]:
+    """§3 load rule with D3 ports and D6 Source edges. `sources` are
+    {"id", "offset", "length"} in today's ISRE coordinates (P-3)."""
     res: list[Reservation] = []
     for m in machines:
         if m["input"]:
             res.append(Reservation("ISRE", "machine", m["name"], "input", m["input"][1]))
         if m["output"]:
             res.append(Reservation("OSRE", "machine", m["name"], "output", m["output"][1]))
-    edges = []
+    srcs = [(s["id"], (s["offset"], s["length"])) for s in sources]
+    for sid, (_, n) in srcs:
+        res.append(Reservation("ISRE", "source", sid, SOURCE_PORT, n))
+    edges: list[Edge] = []
+    readers = [m for m in machines if m["input"]]
     for p in machines:
-        if not p["output"]:
-            continue
-        po, pl = p["output"]
-        for c in machines:
-            if not c["input"]:
-                continue
-            co, cl = c["input"]
-            lo, hi = max(po, co), min(po + pl, co + cl)
-            if lo < hi:
-                edges.append({"producer": p["name"], "outPort": "output", "outOffset": lo - po,
-                              "consumer": c["name"], "inPort": "input", "inOffset": lo - co,
-                              "length": hi - lo})
-    edges.sort(key=lambda e: (_b(e["producer"]), _b(e["consumer"]), e["outOffset"]))
-    return res, edges
+        if p["output"]:
+            for c in readers:
+                hit = _overlaps(p["output"], c["input"])
+                if hit:
+                    edges.append(Edge("osre-to-isre", ("machine", p["name"], "output", hit[0]),
+                                      ("machine", c["name"], "input", hit[1]), hit[2]))
+    for sid, region in srcs:
+        for c in readers:
+            hit = _overlaps(region, c["input"])
+            if hit:
+                edges.append(Edge("source-to-isre", ("source", sid, SOURCE_PORT, hit[0]),
+                                  ("machine", c["name"], "input", hit[1]), hit[2]))
+    return res, sorted(edges, key=_edge_key)
 
 
 def shared_input_cells(machines: list[dict[str, Any]]) -> int:
-    """Legacy ISRE cells inside more than one machine's input window. Under packing
-    each machine gets its own copy; the draft defines no ISRE->ISRE (or Source ->
-    machine input) binding that keeps the copies equal (raised on CI#1267)."""
+    """Legacy ISRE cells inside more than one machine's input window: under packing
+    each window has its own copy, kept equal by the D6 Source->ISRE scatter."""
     seen: dict[int, int] = {}
     for m in machines:
         if m["input"]:
@@ -265,7 +322,8 @@ def _manifest_files(machines_dir: Path, manifest: Path | None, extra: list[Path]
     return out
 
 
-def golden(machines_dir: Path, manifest: Path | None, extra: list[Path]) -> dict[str, Any]:
+def golden(machines_dir: Path, manifest: Path | None, extra: list[Path],
+           sources: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     machines, skipped = [], []
     for f in _manifest_files(machines_dir, manifest, extra):
         try:
@@ -277,27 +335,30 @@ def golden(machines_dir: Path, manifest: Path | None, extra: list[Path]) -> dict
             skipped.append(f"{f.name}: no perceptualMapping")
         else:
             machines.append(m)
-    res, edges = from_corpus(machines)
+    res, edges = from_corpus(machines, sources or ())
     layout = pack(res)
-    return {"format": "re-dynamic-layout-oracle/1",
-            "spec": "CI#1267 DYNAMIC_ISRE_OSRE_ALLOCATOR_SPEC-v3 (owner draft; assumptions A-1..A-6)",
+    by_kind = {k: sum(1 for e in edges if e.kind == k) for k in EDGE_KINDS}
+    return {"format": "re-dynamic-layout-oracle/2",
+            "spec": "CI#1267 allocator v3 + owner rulings D1-D7 (2026-12-31); proposals P-1..P-4",
             "corpus": str(manifest.name) if manifest else "full",
-            "machines": len(machines), "skipped": skipped,
+            "machines": len(machines), "sources": len(sources or ()), "skipped": skipped,
             **cell_counts(layout),
-            "layoutChecksum": layout_checksum(layout),
-            "implicitEdges": len(edges),
+            "edges": by_kind,
+            "layoutChecksum": layout_checksum(layout, edges),
             "sharedLegacyInputCells": shared_input_cells(machines)}
 
 
 def main(argv: list[str] | None = None) -> int:
     import argparse
-    ap = argparse.ArgumentParser(description="Golden packed layouts under the CI#1267 draft (non-normative).")
+    ap = argparse.ArgumentParser(description="Golden packed layouts under the CI#1267 draft and rulings (non-normative).")
     ap.add_argument("--machines", required=True, type=Path)
     ap.add_argument("--manifest", action="append", type=Path, default=[])
     ap.add_argument("--extra-dir", action="append", type=Path, default=[])
+    ap.add_argument("--sources", type=Path, help='JSON list of {"id","offset","length"} in today\'s ISRE coordinates')
     a = ap.parse_args(argv)
+    sources = json.loads(a.sources.read_text()) if a.sources else None
     for mf in (a.manifest or [None]):
-        print(json.dumps(golden(a.machines, mf, a.extra_dir), sort_keys=True))
+        print(json.dumps(golden(a.machines, mf, a.extra_dir, sources), sort_keys=True))
     return 0
 
 
