@@ -35,7 +35,10 @@ class Fixture(base.Fixture):
         super().__init__(args.run_dir,args.machines,require_probe_image=False);self.args=args;self.native_report=None;self.transports=[]
     def base_container(self,name,identity=None):
         args=super().base_container(name,identity)
-        if name==self.broker:args+=['-p','127.0.0.1::8883']
+        if name==self.broker:
+            with socket.socket() as reservation:
+                reservation.bind(('127.0.0.1',0));self.requested_port=reservation.getsockname()[1]
+            args+=['-p',f'127.0.0.1:{self.requested_port}:8883']
         return args
     def setup(self):
         super().setup()
