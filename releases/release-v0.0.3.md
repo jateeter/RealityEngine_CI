@@ -152,7 +152,7 @@ No engine parity disagreement occurred between the lanes. Differences in
 
 ## Security gap found after release
 
-*Recorded 2026-12-30; patched in `release-v0.0.4` (`#1271`).*
+*Recorded 2026-12-30; patch targeted for `release-v0.0.4` (`#1271`).*
 
 The `re-lsp` image (`RealityEngine_LSP` at `37e7414`) reads numbers from
 outside the process with the Lisp reader's evaluation switched on, so a
