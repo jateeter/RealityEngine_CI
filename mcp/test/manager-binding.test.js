@@ -126,3 +126,12 @@ test('authorized own audit remains readable without Manager availability', async
     const result=await executeManagerTool(toolByName('manager.observe'),args,true,deps);assert.ok(result.audit.hash);assert.equal(result.result.events[0].event.principal,'observer');
   } finally {f.done();}
 });
+
+
+test('audit canonicalization retains nested objects and array contents', () => {
+  const f=fixture();try {
+    const payload={phase:'FIXTURE',nested:{z:2,a:{retained:true}},items:[{field:'value'}]};
+    f.audit.append(payload);const row=f.audit.db.prepare('SELECT body FROM events').get();
+    assert.deepEqual(JSON.parse(row.body),payload);assert.equal(f.audit.verify().entries,1);
+  } finally {f.done();}
+});

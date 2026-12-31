@@ -17,7 +17,9 @@ export const MANAGER_OBSERVATIONS = {
 };
 export const MANAGER_CONTROLS = { step: '/api/perceptual-simulation/step', push: '/api/pe/push', stop_auto: '/api/pe/auto/stop' };
 export const withManagerContext = (value, fn) => context.run(value, fn);
-const canonical = value => JSON.stringify(value, Object.keys(value).sort());
+// Sort recursively: an array replacer would silently omit nested keys.
+const canonical = value => JSON.stringify(value, (_key, item) => item && typeof item === 'object' && !Array.isArray(item)
+  ? Object.fromEntries(Object.keys(item).sort().map(key => [key, item[key]])) : item);
 const hash = value => createHash('sha256').update(typeof value === 'string' || Buffer.isBuffer(value) ? value : JSON.stringify(value)).digest('hex');
 
 function privateFile(file) {
