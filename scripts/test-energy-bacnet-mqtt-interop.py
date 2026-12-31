@@ -138,7 +138,8 @@ def main():
     a=p.parse_args()
     for field in ('run_dir','machines','bacnet','build','cpp'):setattr(a,field,getattr(a,field).resolve())
     if a.run_dir.exists() or os.environ.get('RE_FREE_PORTS')!='true':p.error('New task directory and RE_FREE_PORTS=true required')
-    os.environ['RE_TLS_SERVER_CONF_DIR']=str(a.run_dir.parent/'interop-tls-profile');ensure_profile(__file__,str(a.run_dir.parent/'interop-tls-profile/cert.pem'))
+    profile=a.run_dir.parent/'interop-tls-profile';profile.mkdir(mode=0o700,exist_ok=True)
+    os.environ['RE_TLS_SERVER_CONF_DIR']=str(profile);ensure_profile(__file__,str(profile/'cert.pem'))
     fixture=Fixture(a);error=None
     try:fixture.setup();fixture.tests()
     except Exception as exc:error=type(exc).__name__+': '+str(exc);raise
