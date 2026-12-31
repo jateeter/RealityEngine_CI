@@ -110,5 +110,40 @@
       "expect": { "outcome": "refused", "error": "capability_leak_in_extension" }
     }
   ],
+  "allowedCases": [
+    {
+      "name": "Kelvin sign in key (to\\u212Aen) not folded under ASCII-only V-X2 matching (CI#1270)",
+      "extension": {
+        "profile": ["dispatch"],
+        "dispatch": {
+          "to\u212Aen": "not-a-credential"
+        }
+      },
+      "expect": { "outcome": "allowed" }
+    },
+    {
+      "name": "Kelvin sign in JWK key (\\u212Aty + d) not folded under ASCII-only V-X2 matching (CI#1270)",
+      "extension": {
+        "profile": ["dispatch"],
+        "dispatch": {
+          "jwk": {
+            "\u212Aty": "OKP",
+            "d": "not-a-jwk"
+          }
+        }
+      },
+      "expect": { "outcome": "allowed" }
+    },
+    {
+      "name": "Turkish dotted-I key (author\\u0130zation) and string (s\\u0130g=jwt;) not folded under ASCII-only V-X2 matching (CI#1270)",
+      "extension": {
+        "profile": ["dispatch"],
+        "dispatch": {
+          "author\u0130zation": "s\u0130g=jwt; note"
+        }
+      },
+      "expect": { "outcome": "allowed" }
+    }
+  ],
   "expect": { "outcome": "refused", "error": "capability_leak_in_extension" }
 }

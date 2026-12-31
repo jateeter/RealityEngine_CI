@@ -39,13 +39,18 @@ _FORBIDDEN_EXTENSION_KEYS = frozenset({
 _COMPACT_JWT_RE = re.compile(r"\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b")
 
 
+def _ascii_lower(text: str) -> str:
+    """Fold ASCII A-Z to a-z only; leave all non-ASCII codepoints untouched (CI#1270)."""
+    return "".join(chr(ord(c) + 32) if "A" <= c <= "Z" else c for c in text)
+
+
 def _extension_leaks_credential(node: Any) -> bool:
     """Detect leaked AAuth tokens, HTTP signature material, private JWKs, or Bearer tokens (V-X2)."""
     if isinstance(node, dict):
         if "kty" in node and "d" in node:
             return True
         for k, v in node.items():
-            kl = str(k).lower()
+            kl = _ascii_lower(str(k))
             if kl in _FORBIDDEN_EXTENSION_KEYS:
                 return True
             if _extension_leaks_credential(v):
@@ -56,7 +61,7 @@ def _extension_leaks_credential(node: Any) -> bool:
     if isinstance(node, str):
         if _COMPACT_JWT_RE.search(node):
             return True
-        low = node.lower()
+        low = _ascii_lower(node)
         if "bearer " in low or "sig=jwt;" in low:
             return True
     return False
@@ -244,6 +249,11 @@ def _verify_negative_vectors() -> list[str]:
                 is_bad = _extension_leaks_credential(vec["extension"]) and all(
                     _extension_leaks_credential(c["extension"]) for c in cases
                 )
+                for allowed in vec.get("allowedCases") or []:
+                    if _extension_leaks_credential(allowed["extension"]):
+                        errors.append(
+                            f"{vid}: allowedCases entry {allowed.get('name', '?')!r} falsely triggered V-X2"
+                        )
                 # Ensure a clean frame extension never false-positives V-X2.
                 clean_vec = _load_json(KIT_DIR / "vectors/golden/V-X1-X7-frame-continuation.json")
                 if _extension_leaks_credential(clean_vec["extension"]):
