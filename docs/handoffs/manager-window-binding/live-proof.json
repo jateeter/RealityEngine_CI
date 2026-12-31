@@ -1,0 +1,173 @@
+{
+  "kind": "MANAGER_WINDOW_MCP_LIVE_PROOF_V1",
+  "release": "V0.0.4",
+  "summary": {
+    "qualified": true,
+    "error": null,
+    "taskChildrenStopped": true,
+    "scope": "Manager#494 synthetic native-instance UI and MCP qualification; no production MQTT or physical actuation",
+    "productionAuthorization": false,
+    "v003Closed": true
+  },
+  "testedSources": {
+    "cpp": {
+      "sourceCommit": "57112be4c9571d25f3bf2c244e0e2028c9496125",
+      "artifacts": {
+        "bin/perception_engine_server": "7075e8a57715107f28de1cd98d7448fb9a8d62643cacd0f0c47c7c7127db70b9",
+        "bin/reality_engine_server": "15d71b7e4b46027c25b545b46bee5c7875714d71f8d1de2946932790a5221224"
+      }
+    },
+    "lsp": {
+      "sourceCommit": "198eb828516d029f03ca1f8dda68aa3af95df3fd",
+      "artifacts": {
+        "bin/reality-engine-lsp": "6ae2d94266c73c234aa19261addbeb96af42d5971853d90be8971d1a308d3bd5"
+      }
+    },
+    "scala": {
+      "sourceCommit": "e0dc171d87f92bd94ffce8b0012650a002d23d4d",
+      "artifacts": {
+        "perception-engine/target/scala-2.13/perception-engine.jar": "98ebc71fa3dd84878d16f245bfb8f7c9564c42741c12d517ebf5354287634b49",
+        "target/scala-2.13/reality-engine.jar": "60634bed7fde3fed69e86ca52952753f9e1849fb591b79e513b57ccf7cb2f409"
+      }
+    },
+    "manager": {
+      "sourceCommit": "75ddede977a4ebfd537ff98e2f9d245fdc329d82"
+    },
+    "ci": {
+      "sourceCommit": "1504518cadc12aa2e79a3bc1fc14ace225a6c2a5"
+    }
+  },
+  "mcpWire": {
+    "qualified": true,
+    "checks": [
+      {
+        "name": "dedicated profile exposes only scoped Manager tools",
+        "result": "PASS"
+      },
+      {
+        "name": "certificate-bound inventory filters hidden instances",
+        "result": "PASS"
+      },
+      {
+        "name": "native PE observation carries exact selected instance and receipt",
+        "result": "PASS"
+      },
+      {
+        "name": "spoofed identity and foreign instance fail before approval",
+        "result": "PASS"
+      },
+      {
+        "name": "read-only principal cannot request control",
+        "result": "PASS"
+      },
+      {
+        "name": "unlisted trusted certificate cannot observe",
+        "result": "PASS"
+      },
+      {
+        "name": "direct native tool and global audit bypasses refused",
+        "result": "PASS"
+      },
+      {
+        "name": "MCP sessions cannot be reused by another certificate",
+        "result": "PASS"
+      },
+      {
+        "name": "strict tool arguments refuse supplied destinations",
+        "result": "PASS"
+      },
+      {
+        "name": "control requires separate certificate approval then returns durable completion",
+        "result": "PASS"
+      },
+      {
+        "name": "own-scope audit readable and durable chain verifies",
+        "result": "PASS"
+      }
+    ],
+    "audit": {
+      "entries": 28,
+      "checkpoint": "656488355c393ce6ff71e43ae4291c47fe0d343f603c31d6768a150abc11ca92"
+    },
+    "scope": "synthetic native workflow; fixture identities; no production authorization"
+  },
+  "browser": {
+    "result": "PASS",
+    "testCount": 1,
+    "contexts": 2,
+    "sameInstanceTwin": true,
+    "emptyRegistryPollObserved": true,
+    "observations": "live-browser-observations.json"
+  },
+  "audit": {
+    "chainVerified": true,
+    "entries": 28,
+    "checkpoint": "656488355c393ce6ff71e43ae4291c47fe0d343f603c31d6768a150abc11ca92",
+    "phaseCounts": {
+      "ADMISSION_ALLOWED": 11,
+      "PREPARED": 4,
+      "COMPLETED": 4,
+      "ADMISSION_DENIED": 9
+    },
+    "controlReservations": [
+      {
+        "principal": "fixture-operator",
+        "operationId": "live-07d4d1ad-ec3c-418d-adc4-69fe5a3cbe5b",
+        "callId": "e71a3df7-a035-4ca9-aad3-d3ed38bef8d3"
+      }
+    ],
+    "managerControlCorrelations": [
+      {
+        "method": "GET",
+        "path": "/api/manager/capabilities",
+        "status": 200,
+        "engine_instance": null,
+        "mcp_call_id": "e71a3df7-a035-4ca9-aad3-d3ed38bef8d3"
+      },
+      {
+        "method": "POST",
+        "path": "/api/pe/push",
+        "status": 200,
+        "engine_instance": "lsp-1",
+        "mcp_call_id": "e71a3df7-a035-4ca9-aad3-d3ed38bef8d3"
+      }
+    ],
+    "externalNotarization": false
+  },
+  "offlineTests": {
+    "managerBackend": 197,
+    "managerFrontend": 287,
+    "mcp": 43
+  },
+  "historicalAttempts": [
+    {
+      "run": "live-01",
+      "result": "FAIL",
+      "cause": "Manager liveness preceded registry synchronization; harness readiness corrected",
+      "childrenStopped": true,
+      "summarySHA256": "434e391a357b1066e1118f22f22e504342abe8735b1948b82ab137133a72f4de"
+    },
+    {
+      "run": "live-02",
+      "result": "PASS",
+      "childrenStopped": true,
+      "summarySHA256": "992cfcc42ba320c33a2d9921e9164d92bb686861136f59c7012ffa336012ebf8"
+    }
+  ],
+  "rawCommitments": {
+    "summary.json": "992cfcc42ba320c33a2d9921e9164d92bb686861136f59c7012ffa336012ebf8",
+    "source-provenance.json": "61b49e46f32221ea5ed7a4ce8b77e5b8cd41e6b09d29aadf30909f718dd5b4be",
+    "mcp-wire-results.json": "72de5b3055e6c1be7754b5e123a3f910d4bdca18de2acf9c2870d4478adf6025",
+    "manager.log": "bd608cd9a335579abb924ddbbb8c20d393c63ad60301f051e433136bd427c2f2",
+    "browser.log": "04f48c21108d42c370c061b04c45bf7106704344c04a317c61e72190784de04c",
+    "browser-proof/results.json": "69e50fa5a875f6f194c83094e35d6b04891712507c4b129b71fe11dc12269874",
+    "browser-proof/window-engine-binding-inde-48641-removal-and-legacy-defaults-chromium-binding/observations.json": "467394c1264a1b1d94a5d1eb7c1286b79d022e7a679de4783091fc5901ed4ea4"
+  },
+  "limits": [
+    "Synthetic native workflow proof only; no production MQTT permission",
+    "Three pinned native runtimes, not five-voter parity",
+    "Fixture identities are not production identities",
+    "No external certification or full transport-probe admission",
+    "Historical published V0.0.3 remains unchanged"
+  ]
+}

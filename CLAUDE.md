@@ -14,6 +14,8 @@ open corrections issue for the next version (#1252).
 
 See `/Users/johnt/workspace/GitHub/CLAUDE.md` for the integrated application map. Update both this file and the root map when orchestration, instance registry, environment, or e2e responsibilities change.
 
+Manager per-window companion MCP profile and on-demand live lane: [docs/MANAGER_MCP.md](docs/MANAGER_MCP.md). Dedicated certificate-scoped mode, ACS admission and durable audit; legacy gateway mode remains separate.
+
 ## Role
 
 This repo is the integration and operations control plane for the RealityEngine universe. It owns native/Docker stack lifecycle, instance registry generation, CI integration config, and full-stack e2e entrypoints.

@@ -1,0 +1,872 @@
+{
+  "result": "PASS",
+  "instances": [
+    "cpp-1",
+    "lsp-1",
+    "scala-1"
+  ],
+  "requests": [
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engine/cpp-1/health",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/sources",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/mqtt/mappings",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/machine-graph",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/health",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/health",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/state",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engine/active",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engine/cpp-1/health",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/sources",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/mqtt/mappings",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/machine-graph",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/health",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/health",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/state",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engine/active",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engines",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/integrations/a2a/status",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/integrations/status",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/integrations/a2a/asks?status=pending",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engines",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engines",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/integrations/a2a/status",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/integrations/status",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/integrations/a2a/asks?status=pending",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engines",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/machines",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/machines",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/engine/lsp-1/health",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/pe/sources",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/pe/mqtt/mappings",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/machine-graph",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/health",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/pe/health",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/pe/state",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/engine/active",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/engine/lsp-1/health",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/pe/sources",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/pe/mqtt/mappings",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/machine-graph",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/health",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/pe/health",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/pe/state",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/engine/active",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/engines",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/pe/integrations/a2a/status",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/pe/integrations/status",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/pe/integrations/a2a/asks?status=pending",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/engines",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/engines",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/pe/integrations/a2a/status",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/pe/integrations/status",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/pe/integrations/a2a/asks?status=pending",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/engines",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/machines",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/machines",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/engine/cpp-1/health",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/pe/sources",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/pe/mqtt/mappings",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/machine-graph",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/health",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/pe/health",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/pe/state",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/engine/active",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/engine/cpp-1/health",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/pe/sources",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/pe/mqtt/mappings",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/machine-graph",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/health",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/pe/health",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/pe/state",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/engine/active",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/engines",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/pe/integrations/a2a/status",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/pe/integrations/status",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/pe/integrations/a2a/asks?status=pending",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/engines",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/engines",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/pe/integrations/a2a/status",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/pe/integrations/status",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/pe/integrations/a2a/asks?status=pending",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/engines",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/machines",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/machines",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engine/cpp-1/health",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engine/cpp-1/clock",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engine/lsp-1/health",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engine/lsp-1/clock",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engine/scala-1/health",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engine/scala-1/clock",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engine/cpp-1/health",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engine/cpp-1/clock",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engine/lsp-1/health",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engine/lsp-1/clock",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engine/scala-1/health",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engine/scala-1/clock",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/mqtt/mappings",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/machine-graph",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engine/scala-1/health",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/machine-graph",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/health",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/health",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/state",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engine/active",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/integrations/a2a/status",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/integrations/status",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/integrations/a2a/asks?status=pending",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/machines",
+      "instance": "scala-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/pe/state",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/machines",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/pe/state",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/machines",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engine/scala-1/health",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/sources",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/mqtt/mappings",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/machine-graph",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/health",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/health",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/state",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engine/active",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engine/scala-1/health",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/sources",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/mqtt/mappings",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/machine-graph",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/health",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/health",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/state",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engine/active",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engines",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/integrations/a2a/status",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/integrations/status",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/integrations/a2a/asks?status=pending",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engines",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engines",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/integrations/a2a/status",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/integrations/status",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/integrations/a2a/asks?status=pending",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engines",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/machines",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/machines",
+      "instance": "scala-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/pe/state",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/health",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/pe/health",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/pe/state",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "twin",
+      "url": "https://manager.fixture/api/engine/active",
+      "instance": "cpp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/health",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/health",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/state",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engine/active",
+      "instance": "scala-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/engines",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/engines",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engines",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engines",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engines",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engines",
+      "instance": "scala-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/pe/state",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engine/scala-1/health",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engines",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engines",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/health",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/health",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/pe/state",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engine/active",
+      "instance": "scala-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/engines",
+      "instance": "lsp-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engines",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engines",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engines",
+      "instance": "scala-1"
+    },
+    {
+      "window": "a",
+      "url": "https://manager.fixture/api/engines",
+      "instance": "scala-1"
+    },
+    {
+      "window": "b",
+      "url": "https://manager.fixture/api/pe/state",
+      "instance": "lsp-1"
+    }
+  ],
+  "frames": {
+    "a": [
+      "cpp-1",
+      "scala-1"
+    ],
+    "b": [
+      "lsp-1",
+      "lsp-1",
+      "lsp-1"
+    ],
+    "twin": [
+      "cpp-1"
+    ]
+  },
+  "globalDefaultUnchangedByWindowSwitch": true,
+  "lastViewerClosesUpstream": true,
+  "emptyRegistryContinuity": true
+}

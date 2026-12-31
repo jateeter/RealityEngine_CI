@@ -14,12 +14,15 @@
 // A plain GET /healthz is provided for liveness checks.
 
 import { randomUUID } from 'node:crypto';
+import { z } from 'zod';
+import { toolByName } from './tools.js';
 import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { createServer as createMcpServer } from './server.js';
 import { settings } from './config.js';
+import { withManagerContext, managerCaller, managerPreflight, auditManagerAdmission, initializeManagerBinding } from './manager-binding.js';
 import { createListener, insecureTlsAllowed } from './lane-tls.js';
 import { createAdmissionProxy } from './admission-proxy.js';
 import {
@@ -47,6 +50,7 @@ function sendJson(res, status, obj, extraHeaders = {}) {
 }
 
 function requestCaller(req) {
+  if (process.env.RE_MCP_MANAGER_POLICY) return managerCaller(req, { allowed: false }, {}).certificateSHA256 ?? '';
   const headers = req?.headers ?? {};
   const pick = (name) => {
     const val = headers[name];
@@ -81,6 +85,7 @@ export function createMcpHttpHandler({
     throw new Error('createMcpHttpHandler requires an admissionProxy');
   }
 
+  const sessionOwners = new Map();
   return async function handleMcpHttpRequest(req, res) {
     const url = new URL(req.url, 'https://mcp.invalid');
 
@@ -88,6 +93,7 @@ export function createMcpHttpHandler({
       return sendJson(res, 200, { status: 'ok', server: settings.serverName, version: settings.serverVersion });
     }
 
+    if (url.pathname === '/audit' && process.env.RE_MCP_MANAGER_POLICY) return sendJson(res, 403, { error: 'Use instance-scoped manager.observe audit' });
     if (url.pathname === '/audit') {
       return sendJson(res, 200, admissionProxy.auditBundle());
     }
@@ -183,7 +189,30 @@ export function createMcpHttpHandler({
     try {
       if (req.method === 'POST') {
         const body = await readBody(req);
-        const decision = await admissionProxy.evaluate(req, body);
+        const ownerMismatch = process.env.RE_MCP_MANAGER_POLICY && transport && sessionOwners.get(sessionId) !== requestCaller(req);
+        let preflight = ownerMismatch ? { allowed: false, code: -32008, reasonCode: 'manager_session_owner', reason: 'MCP session belongs to another certificate' } : managerPreflight(req, body);
+        if (!preflight && body?.method === 'tools/call' && String(body?.params?.name ?? '').startsWith('manager.')) {
+          const tool = toolByName(body.params.name);
+          if (!tool || !z.object(tool.input).strict().safeParse(body.params.arguments ?? {}).success) preflight = { allowed: false, code: -32602, reasonCode: 'manager_invalid_arguments', reason: 'Invalid Manager tool arguments' };
+        }
+        // In the Manager profile, ACS attribution and deferred ownership derive from TLS too.
+        if (process.env.RE_MCP_MANAGER_POLICY) {
+          req.headers['x-acs-agent-id'] = requestCaller(req);
+          delete req.headers['x-acs-caller'];
+        }
+        const decision = preflight ?? await admissionProxy.evaluate(req, body);
+        if (decision.allowed && process.env.RE_MCP_MANAGER_POLICY && body?.method === 'tools/call' && !String(body?.params?.name ?? '').startsWith('manager.')) {
+          decision.allowed = false; decision.code = -32008; decision.reasonCode = 'manager_tools_only'; decision.reason = 'Direct native tools are disabled by the Manager capability profile';
+        }
+        if (decision.allowed && body?.method === 'tools/call' && String(body?.params?.name ?? '').startsWith('manager.')) {
+          const tool = toolByName(body.params.name);
+          if (!tool || !z.object(tool.input).strict().safeParse(body.params.arguments ?? {}).success) {
+            decision.allowed = false; decision.code = -32602; decision.reasonCode = 'manager_invalid_arguments'; decision.reason = 'Invalid Manager tool arguments';
+          }
+        }
+        const managerContext = managerCaller(req, decision, body);
+        try { auditManagerAdmission(managerContext, decision, body); }
+        catch { return sendJson(res, 503, { error: 'Manager audit unavailable; no operation executed' }); }
         if (!decision.allowed) {
           // AAUTH-18 (AAUTH_PROFILE §6.1): an ACS `ask` maps to HTTP 202
           // Accepted with canonical AAuth-Requirement, Location, and Retry-After.
@@ -256,7 +285,7 @@ export function createMcpHttpHandler({
         }
 
         if (typeof onAdmittedPost === 'function') {
-          return await onAdmittedPost(req, res, body, decision);
+          return await withManagerContext(managerContext, () => onAdmittedPost(req, res, body, decision));
         }
 
         const isInit =
@@ -266,10 +295,10 @@ export function createMcpHttpHandler({
           // New session: spin up a fresh server + transport pair.
           transport = new StreamableHTTPServerTransport({
             sessionIdGenerator: () => randomUUID(),
-            onsessioninitialized: (id) => transports.set(id, transport),
+            onsessioninitialized: (id) => { transports.set(id, transport); if (process.env.RE_MCP_MANAGER_POLICY) sessionOwners.set(id, requestCaller(req)); },
           });
           transport.onclose = () => {
-            if (transport.sessionId) transports.delete(transport.sessionId);
+            if (transport.sessionId) { transports.delete(transport.sessionId); sessionOwners.delete(transport.sessionId); }
           };
           const mcp = createMcpServer();
           await mcp.connect(transport);
@@ -280,10 +309,18 @@ export function createMcpHttpHandler({
             id: null,
           });
         }
-        return transport.handleRequest(req, res, body);
+        return withManagerContext(managerContext, () => transport.handleRequest(req, res, body));
       }
 
       if (req.method === 'GET' || req.method === 'DELETE') {
+        if (process.env.RE_MCP_MANAGER_POLICY) {
+          const allowed = !!transport && sessionOwners.get(sessionId) === requestCaller(req);
+          const decision = { allowed, reasonCode: allowed ? 'manager_session_owner' : 'manager_session_denied' };
+          const body = { method: `session/${req.method.toLowerCase()}` };
+          try { auditManagerAdmission(managerCaller(req, decision, body), decision, body); }
+          catch { return sendJson(res, 503, { error: 'Manager audit unavailable; no operation executed' }); }
+          if (!allowed) return sendJson(res, 403, { error: 'MCP session certificate binding required' });
+        }
         if (!transport) {
           return sendJson(res, 400, { error: 'Unknown or missing mcp-session-id' });
         }
@@ -316,6 +353,7 @@ if (isMainModule()) {
 
   let admissionProxy;
   try {
+    initializeManagerBinding();
     admissionProxy = createAdmissionProxy();
   } catch (err) {
     process.stderr.write(`[realityengine-mcp:http] startup refused (fail-closed): ${err.message}\n`);

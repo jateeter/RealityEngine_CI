@@ -135,7 +135,8 @@ function parseArgs(argv) {
  */
 function readOnlyToolsFrom(manifest) {
   const tools = Array.isArray(manifest?.tools) ? manifest.tools : [];
-  const readOnly = tools.filter((t) => t && t.mutating === false).map((t) => t.name);
+  const managerConfigured = !!(process.env.RE_MCP_MANAGER_POLICY && process.env.RE_MCP_MANAGER_AUDIT_DIR);
+  const readOnly = tools.filter((t) => t && t.mutating === false && (t.target !== 'manager' || managerConfigured)).map((t) => t.name);
   return readOnly.length ? readOnly.sort() : [...READ_ONLY_SMOKE_TOOLS];
 }
 
@@ -484,7 +485,8 @@ async function main() {
   report.toolCoverage = {
     exercised: [...args.tools],
     advertised: [...available].sort(),
-    unexercised: [...available].filter((name) => !args.tools.includes(name)).sort()
+    unexercised: [...available].filter((name) => !args.tools.includes(name)).sort(),
+    excluded: manifestTools.filter(t => t.target === 'manager' && !args.tools.includes(t.name)).map(t => ({ name: t.name, reason: 'Manager capability/audit policy not configured for this native-engine smoke; dedicated Manager qualification required' }))
   };
 
   validateManifestAndProfile({
@@ -569,6 +571,8 @@ async function main() {
 
   const probeArgsFor = async (toolName, instance) => {
     const base = instance.id ? { instance: instance.id } : {};
+    if (toolName === 'manager.instances') return {};
+    if (toolName === 'manager.observe') return { ...base, operation: 'pe_state' };
     if (toolName === 're.read_machine') {
       const listed = await callTool('re.list_machines', base);
       const id = firstIdFrom(listed, 'machines');

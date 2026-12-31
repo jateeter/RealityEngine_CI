@@ -24,7 +24,7 @@ const descriptor = {
   displayName: 'RealityEngine MCP Gateway',
   version: settings.serverVersion,
   description:
-    'Model Context Protocol gateway packaging the RealityEngine Reality Engine (RE) and Perception Engine (PE) HTTP surfaces — CPP, LSP, and Scala runtimes — as MCP tools and resources.',
+    'Model Context Protocol gateway packaging the RealityEngine Reality Engine (RE) and Perception Engine (PE) HTTP surfaces — CPP, LSP, Scala, Rust and Go — plus explicitly scoped, governed Manager observations and controls as MCP tools and resources.',
   vendor: 'EnergyOS / RealityEngine',
   homepage: 'https://github.com/EnergyOS/RealityEngine_CI',
   license: 'UNLICENSED',
@@ -35,7 +35,7 @@ const descriptor = {
   discovery: {
     registry: 'RE_REGISTRY_URL',
     fallback: ['RE_URL', 'PE_URL'],
-    note: 'Registry-aware: multiple runtimes (cpp/lsp/scala) may be live; tools accept an optional `instance` arg (id or runtime).',
+    note: 'Instance-registry aware across five runtimes. Native tools retain optional selectors; Manager operations require an exact permitted instance ID and verified mTLS capability.',
   },
   policy: {
     readOnlyByDefault: true,

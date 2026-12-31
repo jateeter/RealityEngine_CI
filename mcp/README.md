@@ -1,5 +1,8 @@
 # RealityEngine MCP Gateway
 
+For certificate-scoped per-instance Manager observations/controls with durable audit,
+see [Manager MCP profile](../docs/MANAGER_MCP.md) (V0.0.4, opt-in dedicated mode).
+
 Packages the RealityEngine **Reality Engine (RE)** and **Perception Engine (PE)**
 HTTP surfaces — the CPP, LSP, and Scala runtimes — as [Model Context
 Protocol](https://modelcontextprotocol.io) tools and resources, for integration

@@ -1,0 +1,6 @@
+{
+  "kind": "MANAGER_MCP_POLICY_V1",
+  "enabled": false,
+  "managerUrl": "https://manager.internal:3001",
+  "principals": []
+}
