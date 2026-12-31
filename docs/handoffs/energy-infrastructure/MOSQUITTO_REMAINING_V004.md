@@ -1,3 +1,5 @@
+Current items 5/6 successor: [Mac Studio scoped inventory tooling and BACnet/MQTT/ChirpStack joins](MQTT_FLEET_BACNET_LORAWAN.md). The owner selected Mac Studio for off-host inventory; actual SSH collection is authentication-blocked. Bounded integration evidence does not close full LoRaWAN/deployment qualification. V0.0.3 CLOSED; production MQTT HOLD.
+
 # Remaining Mosquitto work (V0.0.4)
 
 This inventory summarizes the open integration/operating scope in

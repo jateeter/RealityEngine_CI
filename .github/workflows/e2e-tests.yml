@@ -547,6 +547,7 @@ jobs:
         working-directory: RealityEngine_CI
         run: |
           python3 scripts/tests/test-mosquitto-fleet.py
+          python3 scripts/tests/test-mosquitto-remote.py
           python3 scripts/tests/test-energy-mqtt-interop.py
           python3 scripts/tests/test-mqtt-publisher.py
 

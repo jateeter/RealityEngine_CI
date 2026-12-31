@@ -48,7 +48,7 @@ class WireWorker:
                     'ca':root+'/ca.crt','crl':root+'/ca.crl','cert':root+'/cert.pem','key':root+'/key.pem'}
         ready=self.request({'sender':spec('sender'),'receiver':spec('receiver')})
         if ready.get('ready') is not True:raise ValueError('Internal MQTT worker did not become ready')
-        self.tls=ready
+        self.tls=ready;fixture.tls_proofs.append({'role':role,**ready})
     def request(self,value):
         self.process.stdin.write(json.dumps(value)+'\n');self.process.stdin.flush()
         with selectors.DefaultSelector() as selector:
@@ -72,7 +72,7 @@ class WireWorker:
 
 class Fixture(base.Fixture):
     def __init__(self,args):
-        super().__init__(args.run_dir,args.machines,require_probe_image=False);self.args=args;self.native_report=None;self.transports=[]
+        super().__init__(args.run_dir,args.machines,require_probe_image=False);self.args=args;self.native_report=None;self.transports=[];self.tls_proofs=[]
     def setup(self):
         super().setup()
         self.command('cached-internal-python-client',['docker','image','inspect',self.args.client_image])
@@ -147,7 +147,7 @@ class Fixture(base.Fixture):
         value=json.loads((self.directory/'summary.json').read_text());value.update(kind='ACTUAL_BACNET_SC_MQTT_TEE_AND_SIMULATED_CHIRPSTACK_CORRELATION',
             nativeAssetReport=self.native_report,allEngineQualification=False,mqttToNativeSourceWriterQualified=False,
             chirpstackNetworkServerExecuted=False,lorawanJoinOrMICQualified=False,physicalRadioQualified=False,productionAuthorization=False,
-            tlsProbeImageExecuted=False,internalClientImage=self.args.client_image,nativeBuildReceiptSHA256=hashlib.sha256((self.args.build/'build-receipt.json').read_bytes()).hexdigest(),
+            mqttTLSProofs=self.tls_proofs,tlsProbeImageExecuted=False,internalClientImage=self.args.client_image,nativeBuildReceiptSHA256=hashlib.sha256((self.args.build/'build-receipt.json').read_bytes()).hexdigest(),
             executedInteropSHA256=hashlib.sha256((CI/'scripts/lib/energy_mqtt_interop.py').read_bytes()).hexdigest(),
             executedMQTTClientSHA256=hashlib.sha256((CI/'scripts/lib/energy_mqtt_subscription.py').read_bytes()).hexdigest(),
             executedHarnessSHA256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())

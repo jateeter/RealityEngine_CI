@@ -129,25 +129,9 @@ def deployments(approved):
         result.append(record)
     return result
 
-def main():
-    p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--binding',type=Path,default=ROOT/'config/energy-mosquitto-image.json')
-    p.add_argument('--workspace',type=Path,default=Path('/Users/johnt/workspace/GitHub'))
-    p.add_argument('--source-ref',default='HEAD')
-    p.add_argument('--out',type=Path)
-    p.add_argument('--print-image',action='store_true')
-    p.add_argument('--sources-only',action='store_true',help='Do not query Docker; runtime retirement stays unverified')
-    p.add_argument('--host-id',help='Exact owner-declared fleet host ID; does not authenticate this claim')
-    p.add_argument('--challenge',help='Fresh 64-hex fleet collection challenge')
-    args=p.parse_args();approved=binding(args.binding)
-    if bool(args.host_id)!=bool(args.challenge) or (args.host_id and (not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,127}',args.host_id) or not re.fullmatch(r'[0-9a-f]{64}',args.challenge))):
-        p.error('Supply both bounded --host-id and fresh 64-hex --challenge')
-    if args.print_image:
-        print(approved['image']);return 0
-    if args.out is None or args.out.exists() or args.out.is_symlink():
-        p.error('Fresh explicit --out file required')
-    contexts=[] if args.sources_only else deployments(approved)
-    refs=sources(args.workspace,args.source_ref,approved)
+def capture(approved,workspace,source_ref='HEAD',sources_only=False):
+    contexts=[] if sources_only else deployments(approved)
+    refs=sources(workspace,source_ref,approved)
     ps=call(['ps','-axo','pid=,comm='])
     native=[line.strip() for line in ps.stdout.splitlines() if line.strip() and Path(line.split(maxsplit=1)[-1]).name=='mosquitto']
     try:
@@ -169,13 +153,33 @@ def main():
             and listeners['status']=='READ_COMPLETE' and not listeners['listeners'],
         'scope':'Enumerated Docker contexts, host process names/common ports and recorded repository refs only',
         'remoteOrUnregisteredFleetRetirement':'OPEN_UNVERIFIED','servicesModified':False,'imagesDeleted':False,
-        'dockerInspectionDeferred':args.sources_only,
+        'dockerInspectionDeferred':sources_only,
         'historicalEvidence':'PRESERVED','v003':'CLOSED_UNCHANGED','milestone':'release-v0.0.4'}
+    return result
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--binding',type=Path,default=ROOT/'config/energy-mosquitto-image.json')
+    p.add_argument('--workspace',type=Path,default=Path('/Users/johnt/workspace/GitHub'))
+    p.add_argument('--source-ref',default='HEAD')
+    p.add_argument('--out',type=Path)
+    p.add_argument('--print-image',action='store_true')
+    p.add_argument('--sources-only',action='store_true',help='Do not query Docker; runtime retirement stays unverified')
+    p.add_argument('--host-id',help='Exact owner-declared fleet host ID; does not authenticate this claim')
+    p.add_argument('--challenge',help='Fresh 64-hex fleet collection challenge')
+    args=p.parse_args();approved=binding(args.binding)
+    if bool(args.host_id)!=bool(args.challenge) or (args.host_id and (not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,127}',args.host_id) or not re.fullmatch(r'[0-9a-f]{64}',args.challenge))):
+        p.error('Supply both bounded --host-id and fresh 64-hex --challenge')
+    if args.print_image:
+        print(approved['image']);return 0
+    if args.out is None or args.out.exists() or args.out.is_symlink():
+        p.error('Fresh explicit --out file required')
+    result=capture(approved,args.workspace,args.source_ref,args.sources_only)
     if args.host_id:result.update(hostId=args.host_id,collectionChallenge=args.challenge)
     fd=os.open(args.out,os.O_CREAT|os.O_EXCL|os.O_WRONLY|os.O_NOFOLLOW,0o600)
     with os.fdopen(fd,'w') as stream:json.dump(result,stream,indent=2);stream.write('\n')
-    print(json.dumps({'contexts':len(contexts),'unqualifiedRunningBrokers':len(set(old)),
-        'activeOldReferences':len(active_refs),'unreviewedImageReferences':len(active_other),'observedScopesClear':result['observedScopesClear']}))
+    print(json.dumps({'contexts':len(result['dockerContexts']),'unqualifiedRunningBrokers':len(set(result['unqualifiedRunningBrokerIds'])),
+        'activeOldReferences':len(result['activeOldBaseReferences']),'unreviewedImageReferences':len(result['unreviewedOtherImageReferences']),'observedScopesClear':result['observedScopesClear']}))
     return 0
 
 if __name__=='__main__':raise SystemExit(main())
