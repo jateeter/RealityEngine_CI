@@ -175,3 +175,23 @@ remain OPEN. Required next gates are:
    then update only the acceptance cases their evidence actually satisfies.
 
 Review tightening: malformed application/rxInfo objects are refused without consuming the pending transaction or counter. A separate regression uses a new gateway uplink with a reused application counter/deduplication ID. The opaque PHY hash commits only to simulated gateway/uplink provenance; it does not establish AppSKey decryption equivalence with application data. These post-live changes have unit evidence; the retained live packet remains pinned to its executed source.
+
+### Corrected receipt diagnostics and scope
+
+Following Claude's review, SSH client diagnostics use OpenSSH `-E` into a private
+local temporary log, separate from remote stderr. The host-key pin comes from
+anchored client records; every observed pin must agree. Remote stderr is hashed
+separately and cannot supply authentication or fingerprint evidence. Malformed
+inventory shapes produce OPEN per-host results rather than aborting aggregation.
+Eight collector and twelve signed-fleet tests pass, including forged remote
+stderr, conflicting client pins, null bindings and malformed containers. These
+are three additional regressions beyond the previous 88-test total.
+
+Earlier Studio receipts retain the original collector and mixed-transcript hash;
+they were not reissued or relabeled after this fix. A fresh corrected collector
+capture is pending an available read-only Studio slot; the current owner #916
+proof takes precedence. The default minimum required repository set is CI plus
+the five native voters. Manager and Machines are still inventoried when present,
+but are not required for this bounded engine-host scope; their absence is not
+proof of complete application-fleet retirement. The historical BACnet spelling
+alias is inspected for detection only, never selected as canonical.

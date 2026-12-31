@@ -86,6 +86,7 @@ def verify_signature(host, raw, signature, openssl):
 
 
 def disposition(report, policy, host, approved, now):
+    if not isinstance(report,dict) or not isinstance(report.get('binding'),dict):raise ValueError('Inventory and binding objects required')
     if (report.get('kind') != 'V004_SCOPED_MOSQUITTO_RETIREMENT_INVENTORY'
         or report.get('hostId') != host['id'] or report.get('collectionChallenge') != policy['challenge']
         or report.get('binding', {}).get('image') != approved['image']
@@ -107,6 +108,7 @@ def disposition(report, policy, host, approved, now):
             result[row[key]] = row
         return result
     by_context, by_repo = indexed(contexts,'context'), indexed(repos,'repo')
+    if not isinstance(report.get('commonBrokerListeners'),dict):raise ValueError('Listener inspection object required')
     incomplete = (report.get('dockerInspectionDeferred') is not False
         or report.get('hostProcessInspectionComplete') is not True
         or report.get('commonBrokerListeners',{}).get('status') != 'READ_COMPLETE'
@@ -124,6 +126,7 @@ def disposition(report, policy, host, approved, now):
     for context in contexts:
         if not isinstance(context.get('containers'),list): raise ValueError('Container details required')
         for container in context['containers']:
+            if not isinstance(container,dict):raise ValueError('Container object required')
             named = 'mosquitto' in str(container.get('imageReference','')).lower() or any(Path(p).name=='mosquitto' for p in container.get('processNames',[]))
             if container.get('classification') == 'UNQUALIFIED_RUNNING_BROKER' or (named and container.get('status')=='running' and container.get('imageID') not in {approved['imageID'],approved['image'].partition('@')[2]}): blockers = True
             if container.get('classification') == 'QUALIFIED_IMAGE' and container.get('imageID') not in {approved['imageID'],approved['image'].partition('@')[2]}: raise ValueError('Container qualified-image claim differs')
@@ -145,7 +148,7 @@ def aggregate(policy, receipts, approved, *, openssl='openssl', now=None):
                 raw = read_regular(inventory); report = strict_json(raw)
                 verify_signature(host, raw, signature, openssl)
                 row.update(status=disposition(report,policy,host,approved,now),inventorySHA256=hashlib.sha256(raw).hexdigest(),publicKeySHA256=host['publicKeySHA256'])
-            except (ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError):
+            except (ValueError,KeyError,TypeError,AttributeError,OSError,subprocess.SubprocessError):
                 row['status'] = 'OPEN_INVALID_OR_UNTRUSTED_INVENTORY'
         results.append(row)
     return {'kind':'V004_MOSQUITTO_DECLARED_FLEET_REVIEW','capturedAt':now.isoformat(),'authorizedBy':policy['authorizedBy'],

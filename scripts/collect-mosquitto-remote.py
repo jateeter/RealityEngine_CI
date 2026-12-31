@@ -16,6 +16,7 @@ import re
 import shlex
 import subprocess
 import sys
+import tempfile
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts/lib'))
 from mosquitto_fleet import strict_json,disposition
@@ -50,16 +51,22 @@ def collect(target,workspace,host_id,challenge,approved,*,ssh='ssh',timeout=240,
         'remoteFilesWritten':False,'trustEnrollmentPerformed':False,'status':'OPEN_COLLECTION_FAILED','observedHostScopeClear':False,
         'existingNamedIdentitySelected':identity is not None,'standaloneHostSignature':False,'unregisteredFleet':'OPEN_UNVERIFIED','productionAuthorization':False,'v003':'CLOSED_UNCHANGED','milestone':'release-v0.0.4'}
     try:
-        result=subprocess.run(command,input=json.dumps(payload),capture_output=True,text=True,timeout=timeout,env={**os.environ,'LC_ALL':'C'})
+        # OpenSSH's own diagnostic file is separate from remote-controlled stderr.
+        with tempfile.TemporaryDirectory(prefix='mqtt-ssh-diagnostics-') as directory:
+            log=Path(directory)/'client.log';log.touch(mode=0o600)
+            command[1:1]=['-E',str(log)]
+            result=subprocess.run(command,input=json.dumps(payload),capture_output=True,text=True,timeout=timeout,env={**os.environ,'LC_ALL':'C'})
+            client_trace=log.read_text()
     except subprocess.TimeoutExpired:
         receipt['status']='OPEN_SSH_OR_INVENTORY_TIMEOUT';return receipt
-    receipt.update(exitCode=result.returncode,sshTranscriptSHA256=hashlib.sha256(result.stderr.encode()).hexdigest())
-    pins=re.findall(r'Server host key: [^\s]+ (SHA256:[A-Za-z0-9+/=]+)',result.stderr)
-    if pins:receipt['verifiedSSHHostKey']=pins[-1]
+    receipt.update(exitCode=result.returncode,sshTranscriptSHA256=hashlib.sha256(client_trace.encode()).hexdigest(),
+        remoteStderrSHA256=hashlib.sha256(result.stderr.encode()).hexdigest(),sshDiagnosticsSource='LOCAL_OPENSSH_E_LOG')
+    pins=re.findall(r'^debug1: Server host key: [^\s]+ (SHA256:[A-Za-z0-9+/=]+)\s*$',client_trace,re.M)
     if result.returncode:
         receipt['status']='OPEN_SSH_AUTHENTICATION_OR_HOST_FAILURE';return receipt
-    if not pins or 'Authenticated to ' not in result.stderr:
+    if not pins or len(set(pins))!=1 or not re.search(r'^(?:debug1: )?Authenticated to ',client_trace,re.M):
         receipt['status']='OPEN_SSH_TRUST_EVIDENCE_INCOMPLETE';return receipt
+    receipt['verifiedSSHHostKey']=pins[0]
     try:
         if len(result.stdout.encode())>8*1024*1024:raise ValueError('Oversize remote inventory')
         report=strict_json(result.stdout)
@@ -68,7 +75,7 @@ def collect(target,workspace,host_id,challenge,approved,*,ssh='ssh',timeout=240,
         reviewed=disposition(report,{'challenge':challenge,'maxAgeSeconds':900},{'id':host_id,'requiredDockerContexts':['default'],'requiredRepositories':['RealityEngine_CI','RealityEngine_CPP','RealityEngine_LSP','RealityEngine_Scala','RealityEngine_Rust','RealityEngine_GO']},approved,datetime.now(timezone.utc))
         receipt.update(status='COLLECTED_OVER_EXISTING_SSH_TRUST',inventory=report,inventorySHA256=hashlib.sha256(result.stdout.encode()).hexdigest(),
             inspectionDisposition=reviewed,observedHostScopeClear=reviewed=='OBSERVED_DECLARED_HOST_SCOPE_CLEAR')
-    except (ValueError,KeyError,TypeError):receipt['status']='OPEN_REMOTE_INVENTORY_INVALID'
+    except (ValueError,KeyError,TypeError,AttributeError):receipt['status']='OPEN_REMOTE_INVENTORY_INVALID'
     return receipt
 
 

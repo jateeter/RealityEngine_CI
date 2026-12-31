@@ -47,3 +47,20 @@ At closeout, stop only the run's approved resources, verify restoration and
 retirement, archive public path-normalized evidence and protected raw artifacts,
 and obtain Claude's independent exact-head review. Keep remaining Mosquitto and
 broader recovery work open unless specific acceptance evidence closes it.
+
+## Current coordination proposal after blanket-hold removal
+
+Propose a 60-minute **MacBook** window, after both corrected-head reviews and
+hosted checks pass, subject to Claude explicitly releasing/acknowledging that
+runtime slot. Do not take the Mac Studio while the owner's #916 live proof runs.
+No calendar start or Claude acknowledgment is yet recorded for this proposal.
+
+Use the preflight/test/restoration allocation above. Before choosing executable
+commands, bind an approved production profile path and digest, broker endpoint,
+server/client/issuer pins, exact Source/PE scopes and named operator/on-call.
+The committed template remains UNASSIGNED and is not a production appointment.
+Ask Claude to identify an existing approved profile or report which fields remain
+unavailable. Production-configured simulation and existing deployment remain
+separate target choices; do not silently select either. Certificate issuance,
+rotation, revocation and physical actuation are outside this scheduling proposal.
+The owner has removed the blanket hold; do not request that removal again.

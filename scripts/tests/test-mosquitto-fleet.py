@@ -80,6 +80,15 @@ class FleetTests(unittest.TestCase):
         with self.assertRaises(ValueError):load_policy(p)
         p.chmod(0o600);self.policy['hosts']*=2;p.write_text(json.dumps(self.policy))
         with self.assertRaises(ValueError):load_policy(p)
+    def test_malformed_host_does_not_prevent_other_host_results(self):
+        second=dict(self.host,id='host-two');self.policy['hosts'].append(second)
+        for report in [[],dict(self.report,binding=None),dict(self.report,commonBrokerListeners=[]),
+                       dict(self.report,dockerContexts=[{'context':'desktop-linux','status':'READ_COMPLETE','containers':[None]}])]:
+            self.sign(report)
+            result=self.result()
+            self.assertEqual(result['hosts'][0]['status'],'OPEN_INVALID_OR_UNTRUSTED_INVENTORY')
+            self.assertEqual(result['hosts'][1]['status'],'OPEN_MISSING_SIGNED_INVENTORY')
+            self.assertFalse(result['declaredRosterObservedClear'])
     def test_missing_finding_lists_not_silently_clear(self):
         del self.report['hostNativeMosquittoProcesses'];self.sign();self.assertFalse(self.result()['declaredRosterObservedClear'])
 

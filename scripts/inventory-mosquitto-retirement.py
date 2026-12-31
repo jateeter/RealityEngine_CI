@@ -9,6 +9,8 @@ import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
+# Inspect the historical localBACnetSstack alias for obsolete references only;
+# localBACnetStack is the canonical repository name.
 REPOS = ('RealityEngine_CI','RealityEngine_Manager','RealityEngine_Machines','RealityEngine_CPP',
     'RealityEngine_LSP','RealityEngine_Scala','RealityEngine_Rust','RealityEngine_GO','localAIStack','localOpenClawStack',
     'localHealthkitBridge','localAssetStorageStack','localBACnetStack','localBACnetSstack')
