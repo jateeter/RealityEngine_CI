@@ -58,6 +58,14 @@ class Fixture:
                     if response.status==200:return
             except Exception:time.sleep(.2)
         raise TimeoutError(name+' health deadline')
+    def registry_ready(self,manager):
+        deadline=time.monotonic()+30
+        while time.monotonic()<deadline:
+            with urllib.request.urlopen(manager+'/api/engines',context=self.context,timeout=3) as response:
+                ids={i['id'] for i in json.load(response)['instances']}
+            if ids=={'cpp-1','lsp-1','scala-1'}:return
+            time.sleep(.2)
+        raise TimeoutError('Manager inventory has not synchronized; liveness is not routing readiness')
     def provenance(self):
         p=CI/'scripts/verify-build-provenance.py';s=importlib.util.spec_from_file_location('ui_provenance',p);m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
         records={}
@@ -133,7 +141,7 @@ class Fixture:
                 RE_RUNTIME_URL=self.instances[0]['re_url'],PE_RUNTIME_URL=self.instances[0]['pe_url'],ALLOWED_ORIGINS=','.join([manager,frontend]),
                 RE_ACS_MASTER_KEY_FILE=str(master),RE_ACS_POLICY_PATH=str(CI/'config/acs-mcp-policy.json'),RE_INSTANCE_STATE_DIR=str(self.root/'state'),
                 KLINE_PANEL_STATE=str(self.root/'kline-panel'),RE_ACS_VOTE_ORCHESTRATOR='off',INSTANTIATION_ENABLED='false',NODE_EXTRA_CA_CERTS=self.material('harness')['ca'])
-            mgr=self.start(['node','dist/server.js'],env,self.args.manager/'visualizer/backend','manager');self.healthy(manager,'Manager',mgr,path='/health')
+            mgr=self.start(['node','dist/server.js'],env,self.args.manager/'visualizer/backend','manager');self.healthy(manager,'Manager',mgr,path='/health');self.registry_ready(manager)
             front_env=dict(env,VIZ_BACKEND_URL=manager,VIZ_FRONTEND_PORT=str(frontend_port))
             front=self.start(['node','node_modules/vite/bin/vite.js'],front_env,self.args.manager/'visualizer/frontend','frontend');self.healthy(frontend,'Frontend',front,path='/')
             gateway_env=self.env('gateway');gateway_env.update(NODE_EXTRA_CA_CERTS=self.material('harness')['ca'],RE_MCP_HTTP_HOST='127.0.0.1',RE_MCP_HTTP_PORT=str(mcp_port),
