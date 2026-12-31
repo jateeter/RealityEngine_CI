@@ -150,6 +150,28 @@ No engine parity disagreement occurred between the lanes. Differences in
   five agreed on `mappingCount=13` and `enableAcceptedCount=13`); tracked for
   post-release follow-up.
 
+## Security gap found after release
+
+*Recorded 2026-12-30; patched in `release-v0.0.4` (`#1271`).*
+
+The `re-lsp` image (`RealityEngine_LSP` at `37e7414`) reads numbers from
+outside the process with the Lisp reader's evaluation switched on, so a
+`#.(form)` string is evaluated inside the engine (`RealityEngine_LSP#289`).
+The other four engines are not affected. LSP `main` fixes it in `#287`
+(`071b923`) and `#290` (`29d3e3a`); no release-v0.0.3 image carries the fix.
+
+| Entry point | Reachable in an install by |
+| --- | --- |
+| RE `GET /api/governance/route?values=` | With `--tls on` (the default): a holder of a lane client certificate. With `--tls off`: any client that can reach the RE's published port. |
+| PE Ollama/OpenAI dispatch, provider reply content | Whatever shapes the model's reply (a prompt-injected record, or a substituted provider). |
+| MQTT `raw`/`csv-float` extract | Not reachable: MQTT integrations are disabled in this release. |
+| CLI `parse-float` | Local command line only. |
+
+Until `release-v0.0.4`:
+- keep `--tls on`;
+- don't expose the engine host ports beyond the Mac;
+- dispatch only to the bundled local provider.
+
 ## Transport profile
 
 Certified under **`re-transport-2026.11`** (`check-transport-inventory.py --require-compliant`
