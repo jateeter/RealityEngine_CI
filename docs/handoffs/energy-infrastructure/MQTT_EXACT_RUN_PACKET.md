@@ -14,8 +14,8 @@ was confirmed cached as ARM64 at its exact digest; Docker had no running contain
 
 ## Proposed window and action
 
-**December 31, 07:00–08:00 UTC, MacBook**, pending Claude acknowledgment and owner
-approval of this exact packet at the reviewed head. The prior reservation was
+**December 31, 07:00–08:00 UTC, MacBook**, acknowledged by Claude; owner
+approval and final corrected-head review remain required. The prior reservation was
 preparation only; no runtime was started. If the start is missed or prerequisites
 are incomplete, agree a new slot rather than execute outside it.
 
@@ -62,3 +62,22 @@ obtain independent observation review. No state is restored by inventing receipt
 
 V0.0.3 remains closed; all work is V0.0.4. Historical packets and failed attempts
 are preserved. This packet has not been approved or executed.
+
+## Review disposition and source identity
+
+Claude approved `f2f0a55`, independently verified the issued public certificates
+and key metadata, and acknowledged the proposed window. His six non-blocking
+notes are resolved as follows: execution now verifies the exact five artifact
+hashes before reading material or accessing Docker; CA and CRL paths require
+owned regular single-link files; readiness requires a running container and an
+exact startup line; provenance labels distinguish the earlier profile-binding
+commit from the actual approved runner hashes. The verified artifact map is
+retained in run evidence. The latest code requires fresh exact-head review.
+
+Two limits are explicit continuing conditions: the broker does not configure the
+lifecycle signature-algorithm list via OPENSSL_CONF (no complete transport-profile
+conformance claim), and negative subscription-authorization controls are deferred.
+The owner is asked to accept these only for this isolated bound-wire component;
+publish denials do not prove subscription fencing. No certificate or runtime
+change occurred while addressing this review. Keep the approved execution
+checkout until the run, or repin the command and obtain approval again after cleanup.

@@ -5,12 +5,11 @@
   "milestone": "release-v0.0.4",
   "host": "MacBook",
   "target": "ISOLATED_PRODUCTION_CONFIGURED_SIMULATION",
-  "implementationBase": "09649e5d46ac15188789b723861c11b6aca1976f",
   "implementationPR": 1277,
   "window": {
     "start": "2026-12-31T07:00:00Z",
     "end": "2026-12-31T08:00:00Z",
-    "status": "PROPOSED_AWAITING_CLAUDE_ACK_AND_OWNER_APPROVAL",
+    "status": "ACKNOWLEDGED_BY_CLAUDE_PENDING_FINAL_HEAD_REVIEW_AND_OWNER_APPROVAL",
     "missedStartPolicy": "No automatic start outside the approved slot; re-coordinate"
   },
   "command": [
@@ -24,7 +23,9 @@
     "/Users/johnt/workspace/GitHub/.ei-task-runs/mqtt-production-profile-20261231/bound-wire-run-01",
     "--expected-profile-sha256",
     "807a26e5aedfc193d9d32175db955f934b5f61a6c46c34ab3118c547dc644089",
-    "--execute"
+    "--execute",
+    "--approval-packet",
+    "/Users/johnt/workspace/GitHub/.ei-task-runs/mqtt-production-profile-20261231/RealityEngine_CI/docs/handoffs/energy-infrastructure/production-mqtt-bindings-20261231/run-approval.json"
   ],
   "env": {
     "RE_FREE_PORTS": "true"
@@ -32,7 +33,7 @@
   "image": "ghcr.io/jateeter/ei-mosquitto@sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f",
   "profileCanonicalSHA256": "807a26e5aedfc193d9d32175db955f934b5f61a6c46c34ab3118c547dc644089",
   "artifactsSHA256": {
-    "scripts/run-energy-mqtt-bound.py": "548bc1c149c58134fed83895097d978989e44ececf0a6a6c42fc788c5f90e4b5",
+    "scripts/run-energy-mqtt-bound.py": "bb34fe3f5fc2e65454e0585150bc4d194b09b9cc01150302974465a8a0e26e78",
     "scripts/lib/energy_mqtt_operations.py": "840b598827b838c0f77b2764334f313866dd573bce7aa87456f5be03402ac45b",
     "scripts/lib/energy_mqtt_subscription.py": "45ce64290228f95c25581880e0cfad0fd4fe48032ea0baea003f1c606a86e294",
     "scripts/lib/energy_mqtt_receiver.py": "1c428f2cae31ef693b66d5e74b7c90a63a48ff89c2ee882fb5e60e89725fa39d",
@@ -74,7 +75,9 @@
     "observation payloads identify nominal Sources but are synthetic markers, not plantmeter values",
     "broker persistence disabled; ledger not brokerorSource durability proof",
     "no anonymous/expired/revokedlive qualification with these3leaves",
-    "ownedbridge permits Dockerdefault egress; no firewallqualification or externalservicecalls"
+    "ownedbridge permits Dockerdefault egress; no firewallqualification or externalservicecalls",
+    "broker does not explicitly set lifecycle signature-algorithm list through OPENSSL_CONF; this isolated loopback exception needs owner approval, with no full transport-profile conformance claim",
+    "negative subscribe controls are deferred; publish ACL denials do not qualify subscription fencing"
   ],
   "certificatePolicy": {
     "renewBeforeSeconds": 604800,
@@ -99,5 +102,21 @@
     "publicFollowup": "path-normalized evidence with commitments, reviewed separately"
   },
   "priorWindow": "06:15\u201307:15UTC used only for preparation; no runtime started",
-  "runtimeStarted": false
+  "runtimeStarted": false,
+  "profileBindingsCommit": "09649e5d46ac15188789b723861c11b6aca1976f",
+  "reviewedRunnerBaselineHead": "f2f0a555d839bd76cf0fd1b8a08c143ee9681f22",
+  "executionSourceAuthority": "Exact artifactsSHA256 verified before planning/execution and retained in evidence; profileBindingsCommit is historical profile provenance only",
+  "reviewDisposition": {
+    "f2f0a55": "Claude APPROVED at issuecomment8246685437;6nonblocking notes",
+    "resolved": [
+      "artifact hash validation before material/Docker access",
+      "profile provenance label clarified; source hashes authoritative",
+      "CA/CRL regular-owned-singlelink checks",
+      "readiness requires running container and exact startup line"
+    ],
+    "continuingLimits": [
+      "signature-algorithm list not explicitly configured",
+      "negative subscribe tests deferred"
+    ]
+  }
 }

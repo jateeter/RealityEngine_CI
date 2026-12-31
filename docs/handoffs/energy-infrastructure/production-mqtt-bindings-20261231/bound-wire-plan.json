@@ -59,21 +59,21 @@
     "certificates": {
       "server": {
         "certificateSHA256": "8dab31b568cc22e935576cd29d2909f6880e3a793202aa760f62514a6f3c27cc",
-        "secondsToExpiry": 2591044,
+        "secondsToExpiry": 2590308,
         "renewalRequired": false
       },
       "producer": {
         "certificateSHA256": "ba5b90e84db5d8680973496f7c2f80bcb60139b94c3299a0380c5a7ff9607d91",
-        "secondsToExpiry": 2591044,
+        "secondsToExpiry": 2590308,
         "renewalRequired": false
       },
       "collector": {
         "certificateSHA256": "83610c71195898b4a77dd41a4f6f74ceb41e6ab4acd6b2c860015b7cd09fc62d",
-        "secondsToExpiry": 2591045,
+        "secondsToExpiry": 2590309,
         "renewalRequired": false
       }
     },
-    "crlAgeSeconds": 955,
+    "crlAgeSeconds": 1691,
     "issuerInventorySHA256": "0eb13bc9b2ace4a4057374e4d86e8634cca1c36772f0bcfe6bf164092f9e2bc3",
     "runPermission": false,
     "productionQualified": false,
@@ -86,5 +86,16 @@
   "fiveVoterQualification": false,
   "productionQualified": false,
   "scope": "49 exact nominal Source-labelled synthetic MQTT observations only; no native PE delivery or BACnet readback",
-  "network": "owned bridge, loopback-only published port; no external service calls; bridge egress is not firewall-qualified"
+  "network": "owned bridge, loopback-only published port; no external service calls; bridge egress is not firewall-qualified",
+  "limits": [
+    "lifecycle signature-algorithm list is not explicitly enforced by broker OpenSSL configuration; isolated loopback exception requires packet approval",
+    "negative subscription authorization tests are deferred; publish denials do not qualify subscription fencing"
+  ],
+  "artifactsSHA256": {
+    "scripts/run-energy-mqtt-bound.py": "bb34fe3f5fc2e65454e0585150bc4d194b09b9cc01150302974465a8a0e26e78",
+    "scripts/lib/energy_mqtt_operations.py": "840b598827b838c0f77b2764334f313866dd573bce7aa87456f5be03402ac45b",
+    "scripts/lib/energy_mqtt_subscription.py": "45ce64290228f95c25581880e0cfad0fd4fe48032ea0baea003f1c606a86e294",
+    "scripts/lib/energy_mqtt_receiver.py": "1c428f2cae31ef693b66d5e74b7c90a63a48ff89c2ee882fb5e60e89725fa39d",
+    "config/transport-profile.json": "b65ade1b27d0c0314d16387e61cfb539562d12b7a8fb2a58e6e43c6f4f142384"
+  }
 }

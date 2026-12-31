@@ -13,9 +13,35 @@ spec=importlib.util.spec_from_file_location('bound_runner',ROOT/'scripts/run-ene
 
 class Guards(unittest.TestCase):
     def test_plan_is_default_and_cannot_start_docker(self):
-        args=['runner','--profile','/profile','--material','/material','--run-dir','/new-run','--expected-profile-sha256','a'*64]
-        with patch.object(sys,'argv',args),patch.object(m,'load_plan',return_value=({}, {}, None, {'planned':True})),patch.object(m,'execute') as execute,patch.object(m,'call') as docker:
+        args=['runner','--profile','/profile','--material','/material','--run-dir','/new-run','--expected-profile-sha256','a'*64,'--approval-packet','/packet']
+        with patch.object(sys,'argv',args),patch.object(m,'verify_artifacts',return_value={'artifactsSHA256':{}}),patch.object(m,'load_plan',return_value=({}, {}, None, {'planned':True})),patch.object(m,'execute') as execute,patch.object(m,'call') as docker:
             self.assertEqual(m.main(),0);execute.assert_not_called();docker.assert_not_called()
+    def test_not_running_log_and_exited_container_never_ready(self):
+        self.assertFalse(m.broker_ready({'State':{'Running':True}},'mosquitto version 2.0.22 not running'))
+        self.assertFalse(m.broker_ready({'State':{'Running':False}},'mosquitto version 2.0.22 running'))
+        self.assertTrue(m.broker_ready({'State':{'Running':True}},'1767139200: mosquitto version 2.0.22 running'))
+    def test_artifact_drift_refused_without_docker_access(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'approval.json'
+            hashes={name:hashlib.sha256((ROOT/name).read_bytes()).hexdigest() for name in m.ARTIFACTS}
+            approved={'profileCanonicalSHA256':'a'*64,'artifactsSHA256':hashes};path.write_text(json.dumps(approved))
+            with patch.object(m,'call') as docker:
+                m.verify_artifacts(path,'a'*64)
+                approved['artifactsSHA256'][m.ARTIFACTS[0]]='0'*64;path.write_text(json.dumps(approved))
+                with self.assertRaisesRegex(ValueError,'hash differs'):m.verify_artifacts(path,'a'*64)
+                docker.assert_not_called()
+    def test_ca_and_crl_symlinks_refused_before_certificate_parser(self):
+        profile_path=ROOT/'docs/handoffs/energy-infrastructure/production-mqtt-bindings-20261231/profile.BOUND.json'
+        profile=json.loads(profile_path.read_text());expected=m.checklist(profile)['profileSHA256']
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);regular=root/'public';regular.write_text('not-a-certificate');alias=root/'alias';alias.symlink_to(regular)
+            for field in ('ca','crl'):
+                material={'ca':str(regular),'crl':str(regular)};material[field]=str(alias)
+                path=root/'material.json';path.write_text(json.dumps(material))
+                with patch.object(m,'inspect_certificates') as parser:
+                    with self.assertRaisesRegex(ValueError,'regular'):m.load_plan(profile_path,path,expected)
+                    parser.assert_not_called()
     def test_hash_drift_refused_before_material_or_docker(self):
         profile=ROOT/'docs/handoffs/energy-infrastructure/production-mqtt-bindings-20261231/profile.BOUND.json'
         with patch.object(m,'call') as docker:
@@ -63,10 +89,10 @@ class Guards(unittest.TestCase):
                 return {'topic':t,'packetId':ident,'reasonCode':0}
         def docker(args,check=True):
             if args[1:3]==['container','inspect'] or (args[1]=='inspect'):
-                body=[{'Config':{'Labels':{m.LABEL:'mqtt-bound-fixture'}},'NetworkSettings':{'Ports':{'8883/tcp':[{'HostIp':'127.0.0.1','HostPort':'38883'}]}}}]
+                body=[{'Config':{'Labels':{m.LABEL:'mqtt-bound-fixture'}},'State':{'Running':True},'NetworkSettings':{'Ports':{'8883/tcp':[{'HostIp':'127.0.0.1','HostPort':'38883'}]}}}]
                 return subprocess.CompletedProcess([],0,json.dumps(body),'')
             if args[1:3]==['network','inspect']:return subprocess.CompletedProcess([],0,json.dumps([{'Labels':{m.LABEL:'mqtt-bound-fixture'}}]),'')
-            return subprocess.CompletedProcess([],0,'mosquitto running','')
+            return subprocess.CompletedProcess([],0,'1767139200: mosquitto version 2.0.22 running','')
         with tempfile.TemporaryDirectory() as d:
             run=Path(d)/'wire';self_test=self
             material={'ca':'/ca','crl':'/crl','server':'/server','clients':{'producer':'/producer/cert.pem','collector':'/collector/cert.pem'}}

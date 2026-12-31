@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import secrets
 import stat
@@ -35,10 +36,23 @@ def regular(path,key=False):
     if key and s.st_mode&0o077:raise ValueError('Owner-private key required')
     return p
 
+ARTIFACTS=('scripts/run-energy-mqtt-bound.py','scripts/lib/energy_mqtt_operations.py','scripts/lib/energy_mqtt_subscription.py','scripts/lib/energy_mqtt_receiver.py','config/transport-profile.json')
+
+def verify_artifacts(approval_path,expected):
+    approved=json.loads(regular(approval_path).read_text())
+    if approved.get('profileCanonicalSHA256')!=expected or set(approved.get('artifactsSHA256',{}))!=set(ARTIFACTS):raise ValueError('Exact approval artifact set/profile required')
+    for name in ARTIFACTS:
+        if hashlib.sha256((ROOT/name).read_bytes()).hexdigest()!=approved['artifactsSHA256'][name]:raise ValueError('Approved runner/dependency hash differs')
+    return approved
+
+def broker_ready(info,logs):
+    return info.get('State',{}).get('Running') is True and bool(re.search(r'(?m)^(?:[0-9]+: )?mosquitto version [^\s]+ running$',logs))
+
 def load_plan(profile_path,material_path,expected):
     profile=json.loads(regular(profile_path).read_text());validate(profile)
     if checklist(profile)['profileSHA256']!=expected:raise ValueError('Approved canonical profile hash differs')
     material=json.loads(regular(material_path).read_text())
+    regular(material['ca']);regular(material['crl'])
     preflight=inspect_certificates(profile,material,openssl='/opt/homebrew/opt/openssl@3.5/bin/openssl',now_ms=int(time.time()*1000))
     url=urlsplit(profile['broker']['url'])
     if url.hostname!='localhost' or url.port!=38883:raise ValueError('Only exact localhost:38883 approved target supported')
@@ -52,7 +66,8 @@ def load_plan(profile_path,material_path,expected):
         'certificatePreflight':preflight,'nativeSourceMutation':False,'physicalActuation':False,'certificateChanges':False,
         'brokerPersistenceQualified':False,'fiveVoterQualification':False,'productionQualified':False,
         'scope':'49 exact nominal Source-labelled synthetic MQTT observations only; no native PE delivery or BACnet readback',
-        'network':'owned bridge, loopback-only published port; no external service calls; bridge egress is not firewall-qualified'}
+        'network':'owned bridge, loopback-only published port; no external service calls; bridge egress is not firewall-qualified',
+        'limits':['lifecycle signature-algorithm list is not explicitly enforced by broker OpenSSL configuration; isolated loopback exception requires packet approval','negative subscription authorization tests are deferred; publish denials do not qualify subscription fencing']}
     if len(plan['topics'])!=49:raise ValueError('Pinned 49-Source scope required')
     return profile,material,server_key,plan
 
@@ -85,7 +100,8 @@ def execute(profile,material,server_key,plan,run_dir):
         deadline=time.monotonic()+15
         while True:
             logs=call(['docker','logs',broker],False)
-            if 'running' in logs.stdout+logs.stderr:break
+            info=json.loads(call(['docker','container','inspect',broker]).stdout)[0]
+            if broker_ready(info,logs.stdout+logs.stderr):break
             if time.monotonic()>deadline:raise ValueError('Broker readiness deadline')
             time.sleep(.2)
         info=json.loads(call(['docker','container','inspect',broker]).stdout)[0]
@@ -141,8 +157,10 @@ def execute(profile,material,server_key,plan,run_dir):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for n in ('profile','material','run-dir'):p.add_argument('--'+n,required=True,type=Path)
+    p.add_argument('--approval-packet',required=True,type=Path)
     p.add_argument('--expected-profile-sha256',required=True);p.add_argument('--execute',action='store_true')
-    a=p.parse_args();os.umask(0o077);profile,material,key,plan=load_plan(a.profile,a.material,a.expected_profile_sha256)
+    a=p.parse_args();os.umask(0o077);approved=verify_artifacts(a.approval_packet,a.expected_profile_sha256);profile,material,key,plan=load_plan(a.profile,a.material,a.expected_profile_sha256)
+    plan['artifactsSHA256']=approved['artifactsSHA256']
     if not a.execute:print(json.dumps(plan,indent=2));return 0
     execute(profile,material,key,plan,a.run_dir);print('BOUND_WIRE_COMPLETED_NOT_DOMAIN_ACCEPTANCE');return 0
 if __name__=='__main__':raise SystemExit(main())
