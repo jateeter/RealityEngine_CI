@@ -1,0 +1,30 @@
+1798700404: mosquitto version 2.1.4 starting
+1798700404: Config loaded from /bound/mosquitto.conf.
+1798700404: Bridge support available.
+1798700404: Persistence support available.
+1798700404: TLS support available.
+1798700404: TLS-PSK support available.
+1798700404: Websockets support available.
+1798700404: Plugin builtin-security has registered to receive 'acl-check' events.
+1798700404: Opening ipv4 listen socket on port 8883.
+1798700404: Opening ipv6 listen socket on port 8883.
+1798700404: mosquitto version 2.1.4 running
+1798700404: New connection from 172.18.0.1:61478 on port 8883.
+1798700404: New client connected from 172.18.0.1:61478 as mqtt-bound-b75c35059fc2-collector (p5, c1, k60, u'mqtt-collector-20261231').
+1798700404: Client mqtt-bound-b75c35059fc2-collector negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798700404: New connection from 172.18.0.1:61482 on port 8883.
+1798700404: New client connected from 172.18.0.1:61482 as mqtt-bound-b75c35059fc2-producer (p5, c1, k60, u'mqtt-producer-20261231').
+1798700404: Client mqtt-bound-b75c35059fc2-producer negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798700404: New connection from 172.18.0.1:61484 on port 8883.
+1798700404: Client mqtt-bound-b75c35059fc2-collector [172.18.0.1:61478] disconnected: session taken over.
+1798700404: New client connected from 172.18.0.1:61484 as mqtt-bound-b75c35059fc2-collector (p5, c1, k60, u'mqtt-collector-20261231').
+1798700404: Client mqtt-bound-b75c35059fc2-collector negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798700404: OpenSSL Error while trying to get the error[0]: error:0A000126:SSL routines::unexpected eof while reading
+1798700404: Client mqtt-bound-b75c35059fc2-collector [172.18.0.1:61484] disconnected: connection closed by client.
+1798700404: New connection from 172.18.0.1:61490 on port 8883.
+1798700404: Client mqtt-bound-b75c35059fc2-producer [172.18.0.1:61482] disconnected: session taken over.
+1798700404: New client connected from 172.18.0.1:61490 as mqtt-bound-b75c35059fc2-producer (p5, c1, k60, u'mqtt-producer-20261231').
+1798700404: Client mqtt-bound-b75c35059fc2-producer negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+1798700405: OpenSSL Error while trying to get the error[0]: error:0A000126:SSL routines::unexpected eof while reading
+1798700405: Client mqtt-bound-b75c35059fc2-producer [172.18.0.1:61490] disconnected: connection closed by client.
+1798700404: Info: running mosquitto as user id: 501.

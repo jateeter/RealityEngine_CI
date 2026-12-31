@@ -1,0 +1,18 @@
+{
+  "approvedBy": "owner",
+  "authorizationSource": "Direct user instruction in this chat",
+  "instruction": "Approve the frozen bound MQTT run packet and profile at b2c86f6 for the 07:00\u201308:00 UTC MacBook window. Execute the scoped run and obtain Claude\u2019s evidence review.",
+  "packetSHA256": "a7cc1111f05ab82266b6663963c442fe1c3a3ac57450a9753bb50c031d1b3438",
+  "profileCanonicalSHA256": "807a26e5aedfc193d9d32175db955f934b5f61a6c46c34ab3118c547dc644089",
+  "sourceHead": "b2c86f67bec803b8052ea5df10a5a68553b5b814",
+  "window": {
+    "start": "2026-12-31T07:00:00Z",
+    "end": "2026-12-31T08:00:00Z",
+    "status": "ACKNOWLEDGED_BY_CLAUDE_PENDING_FINAL_HEAD_REVIEW_AND_OWNER_APPROVAL",
+    "missedStartPolicy": "No automatic start outside the approved slot; re-coordinate"
+  },
+  "recordedAt": "2026-12-31T06:51:34.780172+00:00",
+  "runtimeStarted": false,
+  "rawSHA256": "83813d0b8ab552fc829cd65879926e2208db559078166ca1c1f01934ea8d6355",
+  "projectionOnly": true
+}
