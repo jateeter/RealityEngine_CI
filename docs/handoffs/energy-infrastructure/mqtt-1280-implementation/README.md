@@ -107,8 +107,72 @@ CI-owned `docker/energy-mosquitto` image and integrate a build-only compiler sta
 there. This follows the existing multi-stage pattern in localAIStack; Alpine
 is also already used by localAssetStorageStack. Match the pinned broker ABI and
 keep compilers out of the runtime image. No new repository or running service is
-needed. The revised Dockerfile/build packet still requires implementation, review
-and installation approval; this direction alone grants no build or live run.
+needed. The owner subsequently requested implementation and qualification of that
+existing image build. That work is completed within the image-only scope below;
+it does not authorize an operational MQTT run.
+
+## Integrated image build and loader qualification
+
+The existing `docker/energy-mosquitto/Dockerfile` now has a build-only compiler
+stage and a runtime stage. Both inherit the same previously qualified broker
+digest `9ed886a5…72da6f`, preserving the runtime's BusyBox/SQLite fixes. Only the
+plugin and build evidence enter the final image; runtime packages equal the base,
+compiler commands are absent, and actual UID/GID remain **1883/1883**.
+
+[Qualification](integrated-image-qualification.json) passes for the locally built
+image `sha256:8a44b4202bf873903c48f2d195fedd29f434ca15aec9f3e6edbd60d2b8e87da5`,
+built from `5af3dfa742471a70038216600d8e2b1edd8103b7`. The Linux ARM64/musl plugin
+SHA-256 is `d09bcc183a7e9cc12d9879c94a5277cd6bffacd8acd930a8d26c0271a60a3a26`.
+The actual Mosquitto 2.1.4 loader loads its symbols, then refuses missing private
+policy with exit 11 **before opening a listener**. Default startup also still
+refuses missing explicit configuration. Thirteen network-disabled, read-only
+qualification containers exited and were removed; no host ports, certificates,
+grants, production services or published image tags changed. This is component
+build/loader qualification, **not session-wire or production qualification**.
+
+[Fresh offline validation](integrated-offline-validation.json): **179 tests PASS**
+across 14 suites. Earlier 166-test and Darwin build reports remain historical.
+The [loader log](integrated-loader.log), [ELF details](integrated-elf.txt),
+[source hashes](integrated-source-sha256.txt), runtime/builder inventories and
+[raw build commitments](integrated-build-commitments.json) retain the evidence.
+The first build attempted disabled repository lookups and received DNS warnings;
+the successor explicitly uses `/dev/null` for package repositories and completes
+without those attempts. Both builds and their logs remain retained.
+
+Reproduce using a new task directory outside source repositories:
+
+```bash
+python3 scripts/prepare-mqtt-gate-build-inputs.py --output "$TASK_ROOT/inputs"
+docker build --pull=false --network=none --platform linux/arm64 \
+  --build-context "mqtt_gate_inputs=$TASK_ROOT/inputs" \
+  --build-arg "CI_REVISION=$(git rev-parse HEAD)" \
+  --iidfile "$TASK_ROOT/image-id.txt" -f docker/energy-mosquitto/Dockerfile .
+python3 scripts/qualify-mqtt-gate-image.py \
+  --image "$(cat "$TASK_ROOT/image-id.txt")" --out "$TASK_ROOT/qualification"
+```
+
+The preparation command downloads only public hash-locked inputs; optional
+`--apk-cache` and `--headers-cache` consume previously downloaded verified files.
+The build checks pinned manifest hashes, all package/header hashes and package
+signatures, with network disabled. Dockerfile-specific context exclusions prevent
+unrelated workspace state from entering the build. ARM64 scan/publication jobs
+stage these same inputs and retain qualification artifacts. No separate stack,
+helper image publication or additional repository is introduced.
+
+Current gates: Claude's corrected-head non-author review, GitGuardian checksum
+false-positive adjudication and hosted checks; then a separately reviewed frozen
+packet and explicit owner approval for session-wire qualification. No new local
+vulnerability rescan or GHCR publication is claimed by this image-only evidence.
+Existing other Mosquitto work remains open; V0.0.3 stays closed.
+
+[Hosted candidate evidence](hosted-candidate-validation.json) from run
+[53057818094](https://github.com/jateeter/RealityEngine_CI/actions/runs/53057818094)
+at `5af3dfa` separately passes the full package scan with zero reported findings,
+30 existing MQTT TLS checks and 19 synthetic ChirpStack MQTT checks. The downloaded
+scan report hash and exact image join were independently verified. Those checks
+apply to the **hosted candidate**, not the different local image, and use the
+existing fixtures without activating the session gate. They do not qualify its
+new session ownership, denial corroboration or teardown behavior on the wire.
 
 ## Superseded standalone build proposal (not executed)
 

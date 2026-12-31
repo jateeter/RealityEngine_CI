@@ -18,7 +18,7 @@ Manager per-window companion MCP profile and on-demand live lane: [docs/MANAGER_
 
 Mosquitto backlog 5/6: [scoped fleet receipts and BACnet/ChirpStack joins](docs/handoffs/energy-infrastructure/MQTT_FLEET_BACNET_LORAWAN.md). Mac Studio is the owner-selected off-host scope; authenticated read-only inspection found its declared scopes clear; full LoRaWAN network-server gates remain open.
 
-MQTT session ownership follow-up: [CI #1280 implementation and qualification gates](docs/handoffs/energy-infrastructure/mqtt-1280-implementation/README.md). CONNECT-time plugin, bounded durable grants, corroborated denials and clean client teardown; no Linux/live qualification claim yet.
+MQTT session ownership follow-up: [CI #1280 implementation and qualification gates](docs/handoffs/energy-infrastructure/mqtt-1280-implementation/README.md). CONNECT-time plugin, bounded durable grants, corroborated denials and clean client teardown; Linux image/plugin-loader qualification passes; operational session-wire qualification remains pending.
 
 ## Role
 

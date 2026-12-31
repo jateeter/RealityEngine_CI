@@ -1,0 +1,79 @@
+{
+  "kind": "MQTT_GATE_IMAGE_BUILD_QUALIFICATION",
+  "result": "PASS",
+  "image": "sha256:8a44b4202bf873903c48f2d195fedd29f434ca15aec9f3e6edbd60d2b8e87da5",
+  "imageConfigID": "sha256:8a44b4202bf873903c48f2d195fedd29f434ca15aec9f3e6edbd60d2b8e87da5",
+  "baseImage": "ghcr.io/jateeter/ei-mosquitto@sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f",
+  "sourceRevision": "5af3dfa742471a70038216600d8e2b1edd8103b7",
+  "pluginSHA256": "d09bcc183a7e9cc12d9879c94a5277cd6bffacd8acd930a8d26c0271a60a3a26",
+  "architecture": "linux/arm64-musl",
+  "actualUID": 1883,
+  "actualGID": 1883,
+  "runtimePackagesEqualBase": true,
+  "runtimeCompilerToolsAbsent": true,
+  "actualBrokerPluginLoad": "PASS_REFUSES_MISSING_POLICY",
+  "defaultWithoutConfig": "REFUSED",
+  "network": "none",
+  "hostPortsPublished": 0,
+  "ownedContainers": [
+    {
+      "container": "ei-gate-image-91fe72363141",
+      "exitCode": 0
+    },
+    {
+      "container": "ei-gate-image-507815594259",
+      "exitCode": 0
+    },
+    {
+      "container": "ei-gate-image-36677daa7fd0",
+      "exitCode": 0
+    },
+    {
+      "container": "ei-gate-image-71c094bb2c17",
+      "exitCode": 0
+    },
+    {
+      "container": "ei-gate-image-32e9e8e9e670",
+      "exitCode": 0
+    },
+    {
+      "container": "ei-gate-image-353fa7efab37",
+      "exitCode": 0
+    },
+    {
+      "container": "ei-gate-image-b605c1a1b69c",
+      "exitCode": 0
+    },
+    {
+      "container": "ei-gate-image-0b5f59877806",
+      "exitCode": 0
+    },
+    {
+      "container": "ei-gate-image-4131152055ef",
+      "exitCode": 0
+    },
+    {
+      "container": "ei-gate-image-4116aedd977c",
+      "exitCode": 0
+    },
+    {
+      "container": "ei-gate-image-b63ca9baeed1",
+      "exitCode": 0
+    },
+    {
+      "container": "ei-gate-image-aa2c3fa31f52",
+      "exitCode": 11
+    },
+    {
+      "container": "ei-gate-image-912b61be066b",
+      "exitCode": 3
+    }
+  ],
+  "ownedContainersRemaining": 0,
+  "sessionWireQualified": false,
+  "productionQualified": false,
+  "vulnerabilityRescanPerformed": false,
+  "historicalEvidenceChanged": false,
+  "v003": "CLOSED_UNCHANGED",
+  "releaseScope": "V0.0.4"
+}

@@ -74,6 +74,7 @@ jobs:
         with:
           name: mosquitto-build-${{ github.run_id }}
           path: |
+            ${{ runner.temp }}/mqtt-gate-image/
             ${{ runner.temp }}/broker-metadata.json
             ${{ runner.temp }}/local-image-id.txt
             ${{ runner.temp }}/broker-build/qualification.json

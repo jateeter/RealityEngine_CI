@@ -1,0 +1,8 @@
+{
+  "kind": "MQTT_GATE_BUILD_CONTEXT",
+  "architecture": "linux/arm64-musl",
+  "packageLockSHA256": "bc1c153b9126a565ae35fc438bda94be6b2fa3701cf41a31622eef04932d59f0",
+  "headerLockSHA256": "0c93f4fe08fe37247d73bbefaee8b36ef4dbd87e99e5ea4c48f709fad2451a6c",
+  "packageCount": 28,
+  "installationPerformed": false
+}

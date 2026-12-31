@@ -51,7 +51,7 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/energy-candidate"
           python3 scripts/prepare-mqtt-gate-build-inputs.py --output "$RUNNER_TEMP/mqtt-gate-inputs"
-          docker build --build-context "mqtt_gate_inputs=$RUNNER_TEMP/mqtt-gate-inputs" --network=none --iidfile "$RUNNER_TEMP/energy-candidate/image-id.txt" -f docker/energy-mosquitto/Dockerfile . 2>&1 | tee "$RUNNER_TEMP/energy-candidate/build.log"
+          docker build --build-context "mqtt_gate_inputs=$RUNNER_TEMP/mqtt-gate-inputs" --network=none --build-arg "CI_REVISION=$GITHUB_SHA" --iidfile "$RUNNER_TEMP/energy-candidate/image-id.txt" -f docker/energy-mosquitto/Dockerfile . 2>&1 | tee "$RUNNER_TEMP/energy-candidate/build.log"
           candidate=$(cat "$RUNNER_TEMP/energy-candidate/image-id.txt")
           echo "ENERGY_MQTT_IMAGE=$candidate" >> "$GITHUB_ENV"
           docker image inspect "$candidate" > "$RUNNER_TEMP/energy-candidate/image-inspect.json"
@@ -121,6 +121,7 @@ jobs:
           retention-days: 30
           if-no-files-found: warn
           path: |
+            ${{ runner.temp }}/mqtt-gate-image/
             ${{ runner.temp }}/energy-candidate/
             ${{ runner.temp }}/energy-mqtt-patched/summary.json
             ${{ runner.temp }}/energy-mqtt-patched/*.stderr
