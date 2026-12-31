@@ -504,6 +504,10 @@ jobs:
           python3 scripts/tests/test-shared-core-seed.py
           python3 scripts/tests/test-shared-core-readiness.py
 
+      - name: Run Reality Event utilization measurement unit tests
+        working-directory: RealityEngine_CI
+        run: python3 scripts/tests/test-reality-event-utilization.py
+
       - name: Run release-manifest unit tests
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-release-manifest.sh
