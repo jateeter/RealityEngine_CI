@@ -60,7 +60,8 @@ def run(args, *, timeout=30, check=True, env=None, input=None, encoding="utf-8")
 
 
 class Fixture:
-    def __init__(self, directory, machines):
+    def __init__(self, directory, machines, *, require_probe_image=True):
+        self.require_probe_image = require_probe_image
         self.directory = directory.resolve()
         self.machines = machines.resolve()
         self.ident = 'ei-mqtt-' + uuid.uuid4().hex[:12]
@@ -124,7 +125,7 @@ class Fixture:
         hashes = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in self.directory.iterdir()
                   if p.is_file() and p.name not in {'summary.json'} and p.suffix in {'.stdout','.stderr','.log','.json','.sarif'}}
         value = {'kind': 'OWNED_SYNTHETIC_MQTT_TLS_COMPONENT_EVIDENCE_NOT_DOMAIN_ACCEPTANCE',
-                 'image': IMAGE, 'tlsProbeImage': PROBE_IMAGE, 'fixtureId': self.ident, 'results': self.results, 'error': error,
+                 'image': IMAGE, 'tlsProbeImage': PROBE_IMAGE if self.require_probe_image else None, 'fixtureId': self.ident, 'results': self.results, 'error': error,
                  'commands': self.commands, 'rawLogSHA256': hashes,
                  'sourceSHA256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                  'machinesCommit': subprocess.check_output(['git','-C',str(self.machines),'rev-parse','HEAD'],text=True).strip(),
@@ -145,7 +146,7 @@ class Fixture:
         if (self.directory/'pki').exists() or (self.directory/'summary.json').exists():
             raise ValueError('Fresh run directory required')
         shutil.copyfile(Path(__file__), self.directory/'executed-runner.py')
-        self.command('probe-image-inspect', ['docker','image','inspect',PROBE_IMAGE])
+        if self.require_probe_image:self.command('probe-image-inspect', ['docker','image','inspect',PROBE_IMAGE])
         self.command('image-inspect', ['docker','image','inspect',IMAGE])
         inventory = self.command('installed-package-inventory', ['docker','run','--rm','--pull=never',
             '--network','none','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges',
@@ -248,6 +249,7 @@ connection_messages true
         return rows
 
     def tests(self):
+        if not self.require_probe_image:raise ValueError('Full transport suite requires its pinned probe image; cannot silently skip it')
         # Measured handshake stays inside the internal-only fixture network.
         name=self.ident+'-tls13'
         self.resources.append(name)

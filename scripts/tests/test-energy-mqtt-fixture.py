@@ -13,6 +13,10 @@ module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 
 
 class GuardTests(unittest.TestCase):
+    def test_full_transport_suite_cannot_silently_skip_missing_probe(self):
+        f=module.Fixture(Path('/unused-fixture'),Path('/unused-machines'),require_probe_image=False)
+        with self.assertRaisesRegex(ValueError,'requires its pinned probe image'):f.tests()
+
     def test_sqlite_security_revision_and_newer_versions(self):
         for value in ('3.54.1-r1', '3.54.1-r2', '3.54.2-r0'):
             self.assertEqual(module.fixed_sqlite_package('sqlite-libs-'+value+'\n'), {'sqlite-libs':value})
