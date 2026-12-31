@@ -26,7 +26,10 @@ profile directory, two internal-network port-publication refusals and intermedia
 passes remain historical. No failed run was relabeled. Existing supervised165 and
 native166 packets still verify unchanged; those counts are not new executions.
 
-Tests: 86 scoped/new-and-regression tests pass, plus 8 retained-evidence guards.
+Tests: 86 scoped/new-and-regression tests passed before post-live review tightening;
+the two additional malformed-envelope and independent application-replay regressions
+bring the total to 88, plus 8 retained-evidence guards. The live proof remains
+pinned to its original executed source; the two additional tests are unit evidence.
 No all-five new integration run, full transport-probe admission, arbitrary
 mapping migration, production operation, external certificate or domain admission
 is inferred. Review by Claude and Antigravity is requested, not assumed complete.
