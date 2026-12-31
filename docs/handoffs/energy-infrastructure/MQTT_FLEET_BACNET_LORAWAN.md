@@ -171,3 +171,5 @@ remain OPEN. Required next gates are:
    BACnet/plant readback. ACKs and observation delivery grant no control authority.
 5. Review actual deployment identities, checkpoint/restore and full transport probes,
    then update only the acceptance cases their evidence actually satisfies.
+
+Review tightening: malformed application/rxInfo objects are refused without consuming the pending transaction or counter. A separate regression uses a new gateway uplink with a reused application counter/deduplication ID. The opaque PHY hash commits only to simulated gateway/uplink provenance; it does not establish AppSKey decryption equivalence with application data. These post-live changes have unit evidence; the retained live packet remains pinned to its executed source.
