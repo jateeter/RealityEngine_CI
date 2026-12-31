@@ -313,10 +313,15 @@ def check_in_pe_commit(pe: str) -> dict[str, Any]:
     top-level `dispatchId`, and they all reported `causedBy: null`.
     """
     ledger = call("GET", f"{pe}/api/dispatch/ledger")
-    records = (ledger.body or {}).get("records") if isinstance(ledger.body, dict) else None
-    record = next((x for x in (records or []) if isinstance(x, dict) and isinstance(x.get("clock"), dict)), None)
+    records = ledger.body.get("records") if isinstance(ledger.body, dict) else None
+    if ledger.status != 200 or not isinstance(records, list):
+        # An unreadable ledger is the engine's failure, not an empty ledger: five
+        # engines failing it alike must not agree on "not evaluable".
+        return {"verdict": "fail", "routes": {r: "not-run" for r in IN_PE_ROUTES},
+                "detail": [f"GET /api/dispatch/ledger: HTTP {ledger.status}, records {type(records).__name__}"]}
+    record = next((x for x in records if isinstance(x, dict) and isinstance(x.get("clock"), dict)), None)
     if not record:
-        return {"pass": True, "verdict": "not-evaluable", "routes": {r: "not-evaluable" for r in IN_PE_ROUTES},
+        return {"verdict": "not-evaluable", "routes": {r: "not-evaluable" for r in IN_PE_ROUTES},
                 "detail": ["the ledger holds no record with a clock"]}
     rc = {"instance": record["clock"].get("instance"), "lamport": record["clock"].get("lamport")}
     problems: list[str] = []
@@ -354,8 +359,10 @@ def check_in_pe_commit(pe: str) -> dict[str, Any]:
             if isinstance(sensor, str) and sensor:
                 call("DELETE", f"{pe}/api/sources/{sensor}")
     evaluated = any(v == "evaluated" for v in routes.values())
+    # One verdict, no separate pass flag: a check that evaluated nothing is
+    # "not-evaluable", never also a pass.
     verdict = "fail" if problems else ("pass" if evaluated else "not-evaluable")
-    return {"pass": not problems, "verdict": verdict, "routes": routes, "detail": problems or notes}
+    return {"verdict": verdict, "routes": routes, "detail": problems or notes}
 
 
 def check_localai(base: str, voter_ids: dict[str, str]) -> dict[str, Any]:
@@ -449,7 +456,7 @@ def main() -> int:
             report["notEvaluable"].append(f"{rid} inPeCommit: {'; '.join(r['inPeCommit']['detail'])}")
         else:
             report["notEvaluable"] += [f"{rid} inPeCommit {d}" for d in r["inPeCommit"]["detail"]
-                                       if r["inPeCommit"]["pass"] and "unreachable" in d]
+                                       if r["inPeCommit"]["verdict"] == "pass" and "unreachable" in d]
 
     if args.localai_url:
         localai = check_localai(args.localai_url.rstrip("/"), {rt: by_runtime[rt]["id"] for rt in VOTERS})
@@ -464,7 +471,7 @@ def main() -> int:
     failures += [f"{rid} causedBy: {'; '.join(r['causedBy']['detail'])}"
                  for rid, r in report["runtimes"].items() if not r["causedBy"]["pass"]]
     failures += [f"{rid} inPeCommit: {'; '.join(r['inPeCommit']['detail'])}"
-                 for rid, r in report["runtimes"].items() if not r["inPeCommit"]["pass"]]
+                 for rid, r in report["runtimes"].items() if r["inPeCommit"]["verdict"] == "fail"]
     if report.get("localai", {}).get("verdict") == "fail":
         failures.append(f"localai: {'; '.join(report['localai']['detail'])}")
     report["signatures"] = signatures
