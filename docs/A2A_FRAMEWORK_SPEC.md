@@ -349,13 +349,12 @@ The field meanings and sources:
   including literal `"Bearer "` or `"sig=jwt;"` header snippets in string
   values) travel only in HTTP headers (or stay inside key custody) and must
   never appear in the extension, a log, a trace or the audit chain `[V-X2]`.
-  *Implementation status:* all five voters enforce `token`, `bearerToken`,
-  `accessToken`, and `authorization` today; per-engine receiver enforcement
-  for the additional AAuth leak classes (`aauthToken`, `aauthAccess`,
-  `signature-key`, `signature-input`, `privateKey`, JWK `kty`+`d`, and compact
-  JWT / header-snippet substrings) is **pending** (`RealityEngine_CPP#286`,
-  `RealityEngine_LSP#284`, `RealityEngine_Scala#299`,
-  `RealityEngine_Rust#151`, `RealityEngine_GO#100`).
+  *Case-folding rule (CI#1270):* V-X2 key comparisons and string-substring
+  scans (`"bearer "`, `"sig=jwt;"`) use **ASCII-only case folding** (`A`–`Z`
+  mapped to `a`–`z`; all non-ASCII code points such as `U+212A` KELVIN SIGN
+  and `U+0130` LATIN CAPITAL LETTER I WITH DOT ABOVE are left unchanged), and
+  the JWK private-key check matches exact lowercase `"kty"` + `"d"`. All five
+  voters and the conformance oracle implement this exact rule.
 - **`dispatch`:** copied from the ledger record and the instance clock. It
   never uses a wall-clock time `[V-X3]`.
 - **`context`:** the scope and id of § 4.5, and the instance-clock value at
@@ -874,7 +873,7 @@ Every rule in this specification maps to an executable fixture under
 | `V-X5` | `negative/V-X5-stale-generation.json` | Stale continuation generation triggers escape path |
 | `V-X6` | `negative/V-X6-changed-pin.json` | Document / upstream sha256 or revision mismatch triggers escape path |
 | `V-X4` | `negative/V-X4-echo-mismatch.json` | Tampered return `echo` triggers escape path |
-| `V-X2` | `negative/V-X2-token-in-extension.json` | Credential leaked in extension/log/audit refused (5 voters enforce `token`/`bearerToken`/`accessToken`/`authorization`; AAuth classes `aauthToken`/`aauthAccess`/`signature-key`/`signature-input`/JWK `d`/JWT receiver enforcement pending: `CPP#286`, `LSP#284`, `Scala#299`, `Rust#151`, `GO#100`) |
+| `V-X2` | `negative/V-X2-token-in-extension.json` | Credential leaked in extension/log/audit refused across all five voters (legacy Bearer/token keys, AAuth keys, JWK `kty`+`d`, compact JWT / `"Bearer "` / `"sig=jwt;"` substrings) using ASCII-only case folding (`allowedCases` pins non-ASCII `U+212A` / `U+0130`, `CI#1270`) |
 | `V-I1`, `V-I2` | `negative/V-I2-unauthenticated-caller.json` | Unauthenticated ingress caller refused before parsing; shared/missing `instanceUuid` on card refused |
 | `V-I3` | `negative/V-I3-bad-extension-version.json` | Missing/unknown extension URI or unsupported `A2A-Version` refused |
 | `V-G1` | `negative/V-G1-fail-closed.json` | Timeout, error, missing policy, or missing `default` resolves to `deny` / startup refuse |
