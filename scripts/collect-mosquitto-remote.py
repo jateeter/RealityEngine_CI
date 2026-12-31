@@ -30,7 +30,7 @@ report.update(hostId=value['hostId'],collectionChallenge=value['challenge'],coll
 print(json.dumps(report,separators=(',',':')))
 '''
 
-def collect(target,workspace,host_id,challenge,approved,*,ssh='ssh',timeout=240):
+def collect(target,workspace,host_id,challenge,approved,*,ssh='ssh',timeout=240,identity=None):
     if (not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.@-]{0,254}',target) or not workspace.startswith('/')
         or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,127}',host_id) or not re.fullmatch('[0-9a-f]{64}',challenge)):
         raise ValueError('Explicit bounded SSH target, absolute workspace, host ID and challenge required')
@@ -38,12 +38,17 @@ def collect(target,workspace,host_id,challenge,approved,*,ssh='ssh',timeout=240)
     payload={'source':source,'workspace':workspace,'hostId':host_id,'challenge':challenge,'binding':approved}
     # Remote shell sees only this fixed bootstrap; all owner-selected data travels as JSON stdin.
     command=[ssh,'-v','-o','BatchMode=yes','-o','StrictHostKeyChecking=yes','-o','ConnectTimeout=8',
-        '-o','ServerAliveInterval=10','-o','ServerAliveCountMax=2',target,
-        'env PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/Applications/Docker.app/Contents/Resources/bin python3 -c '+shlex.quote(BOOTSTRAP)]
-    receipt={'kind':'V004_MOSQUITTO_SSH_COLLECTION_RECEIPT','hostId':host_id,'sshTarget':target,'capturedAt':datetime.now(timezone.utc).isoformat(),
+        '-o','ServerAliveInterval=10','-o','ServerAliveCountMax=2']
+    if identity is not None:
+        identity=Path(identity);info=identity.lstat()
+        if not identity.is_absolute() or identity.is_symlink() or not identity.is_file() or info.st_uid!=os.getuid() or info.st_mode&0o077:raise ValueError('Existing absolute owner-private SSH identity required')
+        command+=['-o','IdentitiesOnly=yes','-i',str(identity)]
+    command+=[target,
+        'env PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/Applications/Docker.app/Contents/Resources/bin python3 -c '+shlex.quote(BOOTSTRAP)]
+    receipt={'kind':'V004_MOSQUITTO_SSH_COLLECTION_RECEIPT','hostId':host_id,'sshTarget':target,'sourceWorkspace':workspace,'capturedAt':datetime.now(timezone.utc).isoformat(),
         'challenge':challenge,'collectorSHA256':hashlib.sha256(source.encode()).hexdigest(),'remoteServicesModified':False,
         'remoteFilesWritten':False,'trustEnrollmentPerformed':False,'status':'OPEN_COLLECTION_FAILED','observedHostScopeClear':False,
-        'standaloneHostSignature':False,'unregisteredFleet':'OPEN_UNVERIFIED','productionAuthorization':False,'v003':'CLOSED_UNCHANGED','milestone':'release-v0.0.4'}
+        'existingNamedIdentitySelected':identity is not None,'standaloneHostSignature':False,'unregisteredFleet':'OPEN_UNVERIFIED','productionAuthorization':False,'v003':'CLOSED_UNCHANGED','milestone':'release-v0.0.4'}
     try:
         result=subprocess.run(command,input=json.dumps(payload),capture_output=True,text=True,timeout=timeout,env={**os.environ,'LC_ALL':'C'})
     except subprocess.TimeoutExpired:
@@ -60,7 +65,7 @@ def collect(target,workspace,host_id,challenge,approved,*,ssh='ssh',timeout=240)
         report=strict_json(result.stdout)
         if (report['hostId']!=host_id or report['collectionChallenge']!=challenge or report['collectorSHA256']!=receipt['collectorSHA256']
             or report['binding']!=approved or report['servicesModified'] is not False or report['imagesDeleted'] is not False):raise ValueError('Remote inventory binding differs')
-        reviewed=disposition(report,{'challenge':challenge,'maxAgeSeconds':900},{'id':host_id,'requiredDockerContexts':['default'],'requiredRepositories':['RealityEngine_CI']},approved,datetime.now(timezone.utc))
+        reviewed=disposition(report,{'challenge':challenge,'maxAgeSeconds':900},{'id':host_id,'requiredDockerContexts':['default'],'requiredRepositories':['RealityEngine_CI','RealityEngine_CPP','RealityEngine_LSP','RealityEngine_Scala','RealityEngine_Rust','RealityEngine_GO']},approved,datetime.now(timezone.utc))
         receipt.update(status='COLLECTED_OVER_EXISTING_SSH_TRUST',inventory=report,inventorySHA256=hashlib.sha256(result.stdout.encode()).hexdigest(),
             inspectionDisposition=reviewed,observedHostScopeClear=reviewed=='OBSERVED_DECLARED_HOST_SCOPE_CLEAR')
     except (ValueError,KeyError,TypeError):receipt['status']='OPEN_REMOTE_INVENTORY_INVALID'
@@ -70,8 +75,9 @@ def collect(target,workspace,host_id,challenge,approved,*,ssh='ssh',timeout=240)
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for name in ('target','workspace','host-id','challenge'):p.add_argument('--'+name,required=True)
+    p.add_argument('--identity',type=Path,help='Existing owner-private SSH key; never created, changed or added to an agent')
     p.add_argument('--binding',type=Path,default=ROOT/'config/energy-mosquitto-image.json');p.add_argument('--out',type=Path,required=True)
-    a=p.parse_args();value=collect(a.target,a.workspace,a.host_id,a.challenge,inventory.binding(a.binding))
+    a=p.parse_args();value=collect(a.target,a.workspace,a.host_id,a.challenge,inventory.binding(a.binding),identity=a.identity)
     fd=os.open(a.out,os.O_CREAT|os.O_EXCL|os.O_WRONLY|os.O_NOFOLLOW,0o600)
     with os.fdopen(fd,'w') as f:json.dump(value,f,indent=2);f.write('\n')
     print(json.dumps({k:value[k] for k in ('hostId','status','observedHostScopeClear')}))

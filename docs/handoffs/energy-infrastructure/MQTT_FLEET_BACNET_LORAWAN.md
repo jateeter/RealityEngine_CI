@@ -24,17 +24,36 @@ Example after the existing connection is available (coordinate with Claude):
 ```bash
 python3 scripts/collect-mosquitto-remote.py \
   --target johnt@Johns-Mac-Studio.local \
+  --identity /absolute/existing/owner-private-ssh-key \
   --workspace /Users/johnt/workspace/GitHub \
   --host-id mac-studio --challenge '<fresh 64 lowercase hex>' \
   --out /absolute/new/private/studio-collection.json
 ```
 
-The current default SSH authentication was refused; no bypass/enrollment was
-attempted. Claude has been asked for the established alias/identity or a collection
-from his authenticated session. **Actual Studio retirement is not yet verified.**
-The collector observes enumerated Docker contexts, process names/common ports and
-recorded repository refs. Additional installed workspaces, custom/embedded brokers
-and unregistered deployments need explicit coverage; absence is not inferred.
+The default SSH identity failed initially. Selecting the existing named identity
+resolved it without credential/trust changes. The first authenticated attempt
+correctly remained incomplete because the non-login PATH lacked macOS `lsof`;
+the process-local PATH was corrected, and Rust/Go refs were added explicitly.
+The canonical and nightly workspace collections both now report
+**OBSERVED_DECLARED_HOST_SCOPE_CLEAR**: two Docker contexts are aliases of the
+same 15 unique containers, no obsolete running broker/native process/common
+broker listener, and no active obsolete or unreviewed image refs. Thirteen and
+twelve recorded source repositories were read completely, respectively; absent
+BACnet alias/checkouts are disclosed, not invented. All five voters are covered.
+
+The exact seven Compose files advertised by those containers were independently
+read for image declarations only: 16 declarations, no candidate MQTT/Mosquitto
+image references. No .env files or credential fields were read. The known
+`~/RealityEngine` directory contains only install/uninstall logs at its root;
+those logs were not read. No obsolete instance was observed requiring replacement,
+so no service/image/configuration was changed or deleted.
+
+[Portable retirement proof](mqtt-fleet-interop-20261231/studio-retirement-proof.json)
+and [configuration proof](mqtt-fleet-interop-20261231/studio-install-config-proof.json)
+pin the raw receipts and executed checker. These are SSH-channel collection
+observations, not standalone host signatures or external certification. Additional
+unregistered workspaces, embedded/custom-port brokers and other hosts remain
+outside this bounded scope. Earlier failed/incomplete attempts are retained.
 
 For inventories transferred outside that authenticated collection, the separate
 `verify-mosquitto-fleet.py` verifies operator-signed report bytes. Copy
@@ -127,7 +146,7 @@ host broker port is published. It reads 49 actual SC properties across 16 model
 kinds into the existing isolated C++ Source fixture, then independently verifies
 the MQTT tee. The MQTT receiver itself does **not** write those Sources. Native
 asset checks and new checks are distinct component cases, not EI/AC dispositions.
-Source/binary hashes and fresh-run results accompany the portable evidence.
+[Final live proof](mqtt-fleet-interop-20261231/interop-proof.json) records 20 wire/ownership checks plus the separate seven-case native asset suite, exact source/binary/image hashes and actual TLS1.3/AES256-GCM peer metadata. Security refusals must match PUBACK135, revoked/unknown-CA TLS alerts or the exact pin mismatch; generic setup errors cannot pass as authentication proof. Earlier pass/failure packets remain scoped to their own revisions.
 
 Earlier startup failures are retained: missing task TLS-profile directory; Docker
 29 assigning no published host port to an internal network (both ephemeral and
@@ -136,11 +155,12 @@ internal and uses cached container clients. The optional old OpenSSL probe image
 is not pulled or silently described as exercised. The full prior transport suite
 still requires that probe; this new lane records its actual TLS checks separately.
 
-Items 5 and 6 remain OPEN. Required next gates are:
+Mac Studio observed-scope retirement is verified; broader item 5 and full item 6
+remain OPEN. Required next gates are:
 
-1. Collect actual Mac Studio inventory through its established authenticated path;
-   review every finding/scope. Obtain explicit production permission before any
-   replacement, and capture after-evidence before retiring a finding.
+1. Obtain review of the captured Mac Studio scope. No obsolete deployment was
+   found requiring replacement. If any future finding needs a production change,
+   obtain explicit permission and capture after-evidence before retiring it.
 2. Review the single-writer BACnet tee and per-property time/quality mappings with
    Antigravity; Claude independently reviews the corrected source/evidence heads.
 3. Select/source-pin a maintained device/MAC simulator and genuine upstream gateway

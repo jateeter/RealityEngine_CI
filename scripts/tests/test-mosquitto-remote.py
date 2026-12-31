@@ -18,7 +18,7 @@ class RemoteTests(unittest.TestCase):
             'capturedAt':datetime.now(timezone.utc).isoformat(),'binding':self.approved,'servicesModified':False,'imagesDeleted':False,'v003':'CLOSED_UNCHANGED','milestone':'release-v0.0.4',
             'dockerInspectionDeferred':False,'hostProcessInspectionComplete':True,'commonBrokerListeners':{'status':'READ_COMPLETE','listeners':[]},
             'hostNativeMosquittoProcesses':[],'unqualifiedRunningBrokerIds':[],'activeOldBaseReferences':[],'unreviewedOtherImageReferences':[],
-            'dockerContexts':[{'context':'default','status':'READ_COMPLETE','containers':[]}],'sourceRepositories':[{'repo':'RealityEngine_CI','status':'READ_COMPLETE'}],'observedScopesClear':True}
+            'dockerContexts':[{'context':'default','status':'READ_COMPLETE','containers':[]}],'sourceRepositories':[{'repo':r,'status':'READ_COMPLETE'} for r in ['RealityEngine_CI','RealityEngine_CPP','RealityEngine_LSP','RealityEngine_Scala','RealityEngine_Rust','RealityEngine_GO']],'observedScopesClear':True}
         self.trace='debug1: Server host key: ssh-ed25519 SHA256:FixturePublicHostKey\nAuthenticated to Johns-Mac-Studio.local using publickey.\n'
     def run_capture(self,stdout=None,stderr=None,code=0):
         with patch.object(m.subprocess,'run',return_value=subprocess.CompletedProcess([],code,stdout if stdout is not None else json.dumps(self.report),stderr if stderr is not None else self.trace)) as run:
@@ -38,6 +38,17 @@ class RemoteTests(unittest.TestCase):
         result,_=self.run_capture(stderr='');self.assertEqual(result['status'],'OPEN_SSH_TRUST_EVIDENCE_INCOMPLETE')
     def test_incomplete_detail_cannot_hide_behind_clear_boolean(self):
         self.report['dockerContexts']=[];result,_=self.run_capture();self.assertFalse(result['observedHostScopeClear']);self.assertEqual(result['inspectionDisposition'],'OPEN_INCOMPLETE_INSPECTION')
+    def test_existing_named_key_is_selected_without_credentials_in_receipt(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            identity=Path(directory)/'fixture-key';identity.write_text('fixture-not-a-real-key');identity.chmod(0o600)
+            with patch.object(m.subprocess,'run',return_value=subprocess.CompletedProcess([],255,'','Permission denied')) as run:
+                value=m.collect('studio','/workspace','mac-studio','a'*64,self.approved,identity=identity)
+                self.assertTrue(value['existingNamedIdentitySelected']);self.assertNotIn(str(identity),json.dumps(value));self.assertIn('IdentitiesOnly=yes',run.call_args.args[0])
+            identity.chmod(0o644)
+            with patch.object(m.subprocess,'run') as run:
+                with self.assertRaises(ValueError):m.collect('studio','/workspace','mac-studio','a'*64,self.approved,identity=identity)
+                run.assert_not_called()
     def test_target_option_injection_never_invokes_ssh(self):
         with patch.object(m.subprocess,'run') as run:
             for target in ['-oProxyCommand=evil','studio;touch bad','studio\nother']:
