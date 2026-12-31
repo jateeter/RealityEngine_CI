@@ -1,0 +1,70 @@
+{
+  "kind": "ENERGY_MQTT_BINDING_REVIEW_PACKET_V1",
+  "milestone": "release-v0.0.4",
+  "v003": "CLOSED_UNCHANGED",
+  "status": "DRAFT_BINDINGS_REQUIRED",
+  "blanketOwnerHoldRemoved": true,
+  "runnable": false,
+  "runStarted": false,
+  "servicesModified": false,
+  "certificatesIssued": false,
+  "profile": "profile.DRAFT.json",
+  "profileFileSHA256": "38af41047a7974544a13b1a86d23dccbf73daceacd697459086134da4234b694",
+  "mergedImplementation": {
+    "pr": 1268,
+    "commit": "0aead3d7b3694da5a60d7b5c96f201eca8121c0c",
+    "reviewedHead": "7ab89082cc01157dd85f99fe47b349ff0e85d99b"
+  },
+  "brokerImageCandidate": "ghcr.io/jateeter/ei-mosquitto@sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f",
+  "window": {
+    "host": "MacBook",
+    "start": "2026-12-31T06:15:00Z",
+    "end": "2026-12-31T07:15:00Z",
+    "availabilityAcknowledgedBy": "Claude",
+    "executionPrerequisitesComplete": false,
+    "ifIncomplete": "No runtime start; arrange later executable slot"
+  },
+  "ownerDecisionsRequired": [
+    "target.kind",
+    "target.endpointOwner",
+    "deploymentId",
+    "issuer.authorityId",
+    "issuer.caSHA256",
+    "appointments.identityAuthority",
+    "appointments.securityReviewer",
+    "appointments.operator",
+    "appointments.onCall",
+    "broker.url",
+    "broker.serverCertificateSHA256",
+    "principals.producer.cn",
+    "principals.producer.certificateSHA256",
+    "principals.producer.owner",
+    "principals.producer.session",
+    "principals.producer.sourceIds",
+    "principals.collector.cn",
+    "principals.collector.certificateSHA256",
+    "principals.collector.owner",
+    "principals.collector.session",
+    "principals.collector.sourceIds"
+  ],
+  "targetOptions": [
+    "ISOLATED_PRODUCTION_CONFIGURED_SIMULATION",
+    "NAMED_EXISTING_DEPLOYMENT"
+  ],
+  "publicEvidenceRequired": [
+    "accountable appointments and trust provenance",
+    "exact broker/CA/client certificate and fresh CRL evidence",
+    "unique active role CN issuer inventory",
+    "exact native Source/PE/owner/session joins and authority",
+    "reviewed topic ACL",
+    "monitoring/on-call acknowledgment and rollback plan"
+  ],
+  "secretsPolicy": "No private keys, credentials or raw private material in repository; approved material remains in owner-private paths",
+  "qualificationLimits": [
+    "historical synthetic fixtures are not production identities",
+    "same label does not establish non-author independence",
+    "no physical actuation",
+    "no automatic regrant/retry",
+    "no third-party plaintext broker substitution"
+  ]
+}
