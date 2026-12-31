@@ -748,6 +748,13 @@ jobs:
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-deploy-validate-launch-agent.sh
 
+      # The nightly long-run agent (owner, 2026-12-30): its plist runs bash 5
+      # directly from the nightly workspace's clone, and the wrapper refuses a
+      # workspace it did not create and records a paused night as a skip.
+      - name: Run nightly regression agent unit tests
+        working-directory: RealityEngine_CI
+        run: bash scripts/tests/test-nightly-regression.sh
+
       # An absent Loki plugin used to be read as $'\n'missing and skipped
       # silently, so services declaring driver: loki failed to create (#362).
       - name: Run isolated energy MQTT ownership and evidence guards

@@ -711,6 +711,75 @@ alone moves only a Dockerfile, so its node PR fails
 it. Merge the sibling PRs before CI's: the test checks every sibling checked
 out next to CI.
 
+## The nightly regression on the long-run Mac
+
+The long runs go to the more capable Mac (owner, 2026-12-30): the Mac Studio,
+where the test iPhone is attached, so the `healthkit-bridge` device leg runs
+there. Its v0.0.3 release install was retired the same day (volumes backed up
+under `~/.reality-engine/backups/v003-install-20261230/`; images and Ollama
+models kept) so the regression has the machine to itself.
+
+- `nightly-regression.sh` runs the full live regression of origin/main:
+  `RE_FREE_PORTS=true RE_TLS=on RE_ACS_VOTE_ORCHESTRATOR=on regression-test.sh
+  --execute --no-openclaw --keep-runs 2`, from a workspace of its own
+  (`RE_NIGHTLY_WORKSPACE`, default `~/workspace/re-nightly`). It clones and
+  resets every repository in `regression-test.sh`'s `REPOS` (read from the
+  script), so an operator's checkouts are never touched; a non-empty
+  directory without its `.re-nightly-workspace` marker is refused.
+- It skips, and records the skip, while `$RE_NIGHTLY_STATE/PAUSED` exists (the
+  file's text is the reason) or while anything else holds the machine: a
+  regression run, `startUniverse.sh`, or a held engine instance lock. **Pause it
+  for a certification window** (RELEASE.md E3 on that Mac).
+- The regression leaves its universe up when it exits, pass or fail. The
+  wrapper stops it afterwards with that run worktree's own `stopUniverse.sh
+  --stop-docker --keep-ollama`, and again before a run for one an interrupted
+  night left behind. An engine running from a nightly run worktree is the
+  nightly's own and never counts as the machine being busy; otherwise one
+  failed start (studio-20261230d) would skip every later night.
+- Results: `~/.reality-engine/nightly/latest.json`, `history.jsonl` (run id,
+  status, every pinned commit, stage counts, failed stages) and
+  `logs/<run-id>.log`; the run directory is the regression's own.
+- `install-nightly-regression-agent.sh` prints, and with `--execute` installs,
+  the LaunchAgent `org.energyos.realityengine.nightly-regression` (01:00 local
+  by default; `--hour`/`--minute`; `--remove --execute`). It runs bash 5
+  directly from the workspace's own clone, so each night runs that night's
+  main. On demand: `launchctl kickstart gui/$(id -u)/org.energyos.realityengine.nightly-regression`,
+  or run the wrapper with `--run-id` and `-- <regression args>`. A sleeping Mac
+  runs it on wake; waking it needs the owner's `sudo pmset repeat wakeorpoweron`,
+  which the installer prints and never runs.
+- The runtime has no login profile, so the wrapper also sets the Machines
+  semantic gates' tools when present: `~/.local/bin/robot` on PATH and
+  `PYSHACL_PYTHON`/`QUDT_PYTHON` from `~/.venvs/realityengine-semantics`.
+  Without them `validate-machines` stops the run (it did on the Studio's first
+  run, studio-20261230a). Likewise `DEVELOPER_DIR` is Xcode
+  (`RE_NIGHTLY_XCODE`) when `xcode-select` names the Command Line Tools,
+  which have no XCTest: the bridge's `swift test` stopped studio-20261230b.
+  And `RE_HOST_VENV` names `~/.reality-engine/venv-py315` when it exists: the
+  harness's `bash -lc` steps get path_helper's PATH, where `python3` was 3.10
+  on the Studio and the Ollama TLS front refused to start (studio-20261230c);
+  that Mac's `~/.bash_profile` puts the venv and Homebrew OpenSSL first when
+  the variable is set. The log records the login shell's `python3`.
+- `~/.reality-engine/nightly/nightly.env` (mode 600, `KEY=VALUE` lines, never
+  executed) holds that Mac's own settings, since the workspace clones carry no
+  `.env`: `DEVELOPMENT_TEAM` for the `healthkit-bridge` device leg (it skipped
+  without one, studio-20261230f). The log names each key it sets, never a value.
+- **Its own compose projects** (owner, 2026-12-30). Every stack's compose
+  file names its project `${RE_COMPOSE_PREFIX:-}<name>` (unset: today's name),
+  and the wrapper exports `RE_COMPOSE_PREFIX=nightly-`
+  (`RE_NIGHTLY_COMPOSE_PREFIX`), so the nightly's containers, volumes,
+  networks and built images are `nightly-…` and the Docker preflight's `down
+  --rmi local` never reaches an operator workspace on the same Mac. The first
+  Studio run, before this, removed that workspace's `localaistack-api` and
+  `local/openclaw-gateway` images. Fixed `container_name`s (`localai_*`,
+  `reality-engine-*`) are still global: the two workspaces never run at once.
+  Its stacks also take their own subnets, 10.211-10.215 (`RE_CI_SUBNET`,
+  `LOCALAI_SUBNET`, `LANGCHAIN_SUBNET`, `OPENCLAW_SUBNET`,
+  `RE_RELEASE_SUBNET`; #984 pins the defaults in 10.203-10.210), except the
+  fixed-name `reality-engine` network.
+- `tests/test-nightly-regression.sh` covers the plist, the `REPOS` read, the
+  workspace refusal, the paused run and the recorded status, writing only to
+  a scratch directory.
+
 ## Regression run history is bounded: two runs
 
 `regression-test.sh` keeps the **2** most recent run directories under

@@ -569,7 +569,7 @@ stop_ai_stack() {
 # (owner, 2026-12-25), as stop_langchain_stack does. Its containers stop; its
 # volumes stay, so a pod's documents, accounts and the lifecycle's frames
 # survive to the next universe, at the same addresses.
-ASSETS_PROJECT="${ASSETS_PROJECT:-localassetstoragestack}"
+ASSETS_PROJECT="${ASSETS_PROJECT:-${RE_COMPOSE_PREFIX:-}localassetstoragestack}"
 stop_asset_stack() {
   local stamp="$CI_DIR/.universe-assets" dir="" ids
   if [ -f "$stamp" ]; then
@@ -604,7 +604,7 @@ stop_langchain_stack() {
   dir="$LCS_DIR"
   if [ -f "$stamp" ]; then
     dir="$(cat "$stamp")"
-  elif [ -z "$(docker ps -q --filter label=com.docker.compose.project=locallangchainstack 2>/dev/null || true)" ]; then
+  elif [ -z "$(docker ps -q --filter "label=com.docker.compose.project=${RE_COMPOSE_PREFIX:-}locallangchainstack" 2>/dev/null || true)" ]; then
     return 0
   fi
   if [ -d "$dir" ] && [ -f "$dir/docker-compose.yml" ]; then

@@ -45,6 +45,11 @@ python3 scripts/sandbox.py export --registry "$(cat .universe-registry-url)" --f
 # Iteration n drives the engines with machines 1..n interned sequences merged.
 # See scripts/CLAUDE.md for what it measures and what a sweep costs.
 ./scripts/test-corpus-parity-loop.sh --stop-on-fail
+
+# The nightly full live regression of origin/main on the long-run Mac (owner,
+# 2026-12-30), from a workspace of its own; see scripts/CLAUDE.md.
+./scripts/install-nightly-regression-agent.sh            # print the plist; --execute installs
+./scripts/nightly-regression.sh --dry-run                # sync and preflight only
 ```
 
 ## Runtime Contract

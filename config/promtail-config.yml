@@ -118,7 +118,7 @@ scrape_configs:
   # Loki at all and the localAIStack Overview logs panel stayed empty. Docker
   # keeps a local copy of every container's log (dual logging), so this reads
   # it through the Docker API instead, whatever driver the container uses.
-  # `service` is <project>-<service>, e.g. localaistack-api, the label the
+  # `service` is <stack>-<service>, e.g. localaistack-api, the label the
   # dashboards query. This stack's own containers (project realityengine_ci)
   # are left to their Loki driver, which already reaches this Loki.
   #
@@ -133,15 +133,18 @@ scrape_configs:
         refresh_interval: 10s
         filters:
           - name: label
-            values: ["com.docker.compose.project=localaistack"]
+            values: ["org.realityengine.stack=localaistack"]
       - host: unix:///var/run/docker.sock
         refresh_interval: 10s
         filters:
           - name: label
-            values: ["com.docker.compose.project=localopenclawstack"]
+            values: ["org.realityengine.stack=localopenclawstack"]
     relabel_configs:
+      # By the stack label, not the compose project: a project can carry
+      # RE_COMPOSE_PREFIX (a second workspace on the same Docker), and the
+      # dashboards query service="localaistack-api" either way.
       - source_labels:
-          - __meta_docker_container_label_com_docker_compose_project
+          - __meta_docker_container_label_org_realityengine_stack
           - __meta_docker_container_label_com_docker_compose_service
         separator: "-"
         target_label: service

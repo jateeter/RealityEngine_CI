@@ -2339,8 +2339,12 @@ info "Checking for orphaned containers..."
 (cd "$CI_DIR" && docker compose rm -sf 2>/dev/null) || true
 (cd "$CI_DIR" && docker compose down --remove-orphans 2>/dev/null) || true
 
+# This stack's compose project: the checkout's name unless RE_COMPOSE_PREFIX
+# gives a second workspace its own (docker-compose.yml `name:`; the nightly
+# regression, owner 2026-12-30). Its images are <project>-<service>.
+CI_COMPOSE_PROJECT="${RE_COMPOSE_PREFIX:-}realityengine_ci"
 ORPHANS=$(docker ps -a --format "{{.ID}} {{.Image}}" 2>/dev/null \
-    | awk '/realityengine_ci-|realityengine-/{print $1}' || true)
+    | awk -v p="$CI_COMPOSE_PROJECT-" 'index($2, p) == 1 || /realityengine-/ {print $1}' || true)
 [ -n "$ORPHANS" ] && docker rm -f $ORPHANS > /dev/null 2>&1 || true
 
 docker rm -f \
@@ -2355,7 +2359,7 @@ docker rm -f \
     reality-engine-prometheus > /dev/null 2>&1 || true
 
 # Prune stopped CI containers to clear any stale container IDs
-docker container prune -f --filter "label=com.docker.compose.project=realityengine_ci" \
+docker container prune -f --filter "label=com.docker.compose.project=$CI_COMPOSE_PROJECT" \
     > /dev/null 2>&1 || true
 
 REMAINING=$(docker ps -a --format "{{.Names}}" 2>/dev/null \
@@ -3452,7 +3456,7 @@ if [ "$FRESH_START" = true ]; then
     docker builder prune -af > /dev/null 2>&1 || true
     info "Building RE images (no cache; serial remove → rebuild → verify per image)..."
     for _svc in $RE_BUILD_SERVICES; do
-        _img="realityengine_ci-${_svc}:latest"
+        _img="${CI_COMPOSE_PROJECT}-${_svc}:latest"
         info "  [$_svc] removing previous image..."
         docker image rm -f "$_img" > /dev/null 2>&1 || true
         info "  [$_svc] rebuilding (no cache)..."
@@ -3479,7 +3483,7 @@ else
     # Verify each image is present; rebuild individually if the parallel build
     # left one out (same staging race, just less likely without --no-cache).
     for _svc in $RE_BUILD_SERVICES; do
-        _img="realityengine_ci-${_svc}:latest"
+        _img="${CI_COMPOSE_PROJECT}-${_svc}:latest"
         docker image inspect "$_img" > /dev/null 2>&1 || {
             warn "Image $_img missing after build — rebuilding $_svc individually..."
             SCALA_DIR="$SCALA_DIR" MGR_DIR="$MGR_DIR" docker compose build "$_svc" || \
