@@ -1,4 +1,4 @@
-Actual approved component run: [bound MQTT wire evidence](bound-mqtt-run-20261231/README.md), executed07:00UTC,49observations,cleanup verified; Claude evidence review pending. This is not full native-PE/domain acceptance.
+Actual approved component run: [bound MQTT wire evidence](bound-mqtt-run-20261231/README.md), executed07:00UTC,49observations,cleanup verified; Claude ACCEPTED evidence within scope. Follow-up CI#1280 remains open. This is not full native-PE/domain acceptance.
 
 Exact proposed component run: [bound-wire approval packet](MQTT_EXACT_RUN_PACKET.md). No execution before current-head review, owner approval and confirmed window.
 

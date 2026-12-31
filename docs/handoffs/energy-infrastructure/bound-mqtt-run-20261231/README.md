@@ -1,3 +1,5 @@
+**Current evidence disposition: ACCEPTED within scope by Claude.** See [review record](review-disposition.json) and [V0.0.4 follow-up #1280](https://github.com/jateeter/RealityEngine_CI/issues/1280). Original result/proof files below remain unchanged, including their pre-review pending labels.
+
 # Actual bound MQTT wire run — 2026-12-31
 
 The owner-approved frozen command at `b2c86f6` executed **07:00:00.006042–07:00:05.384108 UTC**
