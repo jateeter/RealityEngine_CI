@@ -263,6 +263,11 @@ def ago(seconds: float) -> str:
     return f"{seconds // 3600}h{(seconds % 3600) // 60:02d}m"
 
 
+def current_sha(repo: Path) -> str:
+    code, sha = git(repo, "rev-parse", "--short=12", "HEAD")
+    return sha if code == 0 else "unknown HEAD"
+
+
 def check_repo(key: str, spec: dict, branch: str, fetch: bool, lane: str) -> list[str]:
     repo = WS / spec["dir"]
     failures: list[str] = []
@@ -318,7 +323,18 @@ def check_repo(key: str, spec: dict, branch: str, fetch: bool, lane: str) -> lis
         code, counts = git(repo, "rev-list", "--left-right", "--count", f"origin/{branch}...HEAD")
         if code == 0 and "\t" in counts:
             behind, ahead = (int(x) for x in counts.split("\t")[:2])
-            if behind:
+            if behind and lane == "hosted":
+                # A hosted job checks out every sibling at job start, so the run
+                # tests the commits it pinned then. Behind here can only mean a
+                # sibling merged while the job ran (LSP#290 landed six minutes
+                # into run 52906291145 and failed it). The pinned commit is the
+                # one tested; record the move and do not fail on it.
+                print(
+                    f"  note {key}: origin/{branch} moved {behind} commit(s) during the job;"
+                    f" testing the checkout's {current_sha(repo)}",
+                    file=sys.stderr,
+                )
+            elif behind:
                 failures.append(
                     f"{key}: {behind} commit(s) behind origin/{branch} — running the wrong code"
                 )
