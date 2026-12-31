@@ -7,6 +7,7 @@ from contextlib import closing
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import socket
 import sqlite3
@@ -179,9 +180,27 @@ def decode_publish(header,body,topics):
     return topic,payload,bool(header&1),ident
 
 
+def connect_body(spec):
+    username=spec.get('username')
+    if username is not None and (not isinstance(username,str) or not re.fullmatch(r'[A-Za-z0-9_.-]{1,80}',username)):raise ValueError('Bound CN username required')
+    return text('MQTT')+bytes([5,0x82 if username else 2])+struct.pack('!H',spec['keepAlive'])+b'\x00'+text(spec['clientId'])+(text(username) if username else b'')
+
+
+class MQTTConnectDenied(ValueError):
+    def __init__(self,receipt):
+        self.receipt=receipt
+        super().__init__(f"Broker denied connection (reason {receipt['reasonCode']})")
+
+
+class MQTTPublicationDenied(ValueError):
+    def __init__(self,receipt):
+        self.receipt=receipt
+        super().__init__(f"Broker denied publication (reason {receipt['reasonCode']})")
+
+
 class MQTTSubscriber:
     """Clean-session exact-topic subscriber. PUBACK follows application commit."""
-    def __init__(self,spec):self.spec=spec;self.sock=None;self.buffer=bytearray();self.ping_at=None
+    def __init__(self,spec):self.spec=spec;self.sock=None;self.buffer=bytearray();self.ping_at=None;self.mqtt_connected=False;self.tls_established=False;self.close_report=None
 
     def connect(self, *, subscribe=True):
         s=self.spec;url=urlsplit(s['url'])
@@ -192,23 +211,25 @@ class MQTTSubscriber:
         context.load_cert_chain(s['cert'],s['key']);context.load_verify_locations(cafile=s['crl'])
         context.verify_flags|=ssl.VERIFY_CRL_CHECK_LEAF
         raw=socket.create_connection((url.hostname,url.port or 8883),timeout=5)
-        try:self.sock=context.wrap_socket(raw,server_hostname=url.hostname)
+        try:self.sock=context.wrap_socket(raw,server_hostname=url.hostname);self.tls_established=True
         except BaseException:raw.close();raise
         try:
             pin=hashlib.sha256(self.sock.getpeercert(binary_form=True)).hexdigest()
             if pin!=s['peerSHA256']:raise ValueError('MQTT peer leaf differs')
             self.tls={'version':self.sock.version(),'cipher':self.sock.cipher()[0],'peerSHA256':pin}
-            self.sock.sendall(packet(0x10,text('MQTT')+bytes([5,2])+struct.pack('!H',s['keepAlive'])+b'\x00'+text(s['clientId'])))
+            self.sock.sendall(packet(0x10,connect_body(s)))
             kind,body=self.next_packet(5)
-            if kind!=0x20 or len(body)<3 or body[:2]!=b'\x00\x00':raise ValueError('Expected clean successful MQTT5 CONNACK')
+            if kind!=0x20 or len(body)<3 or body[0]!=0:raise ValueError('Expected clean MQTT5 CONNACK')
             properties,offset=decode_varint(body,2)
             if offset+properties!=len(body):raise ValueError('Invalid CONNACK properties')
+            if body[1]:raise MQTTConnectDenied({'clientId':s['clientId'],'reasonCode':body[1],'rawCONNACKBodyHex':body.hex()})
+            self.mqtt_connected=True
             if subscribe:
                 body=b'\x00\x01\x00'+b''.join(text(t)+b'\x09' for t in s['topics'])
                 self.sock.sendall(packet(0x82,body));kind,body=self.next_packet(5)
                 if kind!=0x90 or body!=b'\x00\x01\x00'+b'\x01'*len(s['topics']):raise ValueError('Exact QoS1 SUBACK required')
             self.last_io=time.monotonic();self.sock.settimeout(.2)
-        except BaseException:self.close();raise
+        except BaseException as error:self.close(graceful=isinstance(error,MQTTConnectDenied));raise
 
     def next_packet(self,timeout):
         deadline=time.monotonic()+timeout
@@ -245,12 +266,31 @@ class MQTTSubscriber:
 
     def acknowledge(self,ident):self.sock.sendall(packet(0x40,struct.pack('!H',ident)+b'\x00\x00'))
 
-    def close(self):
+    def close(self,*,graceful=True):
         sock,self.sock=self.sock,None
-        if sock:
-            try:sock.shutdown(socket.SHUT_RDWR)
-            except OSError:pass
-            sock.close()
+        if sock is None:return self.close_report
+        report={'mode':('graceful' if self.mqtt_connected else 'tls_only') if graceful and (self.mqtt_connected or self.tls_established) else 'abort','mqttDisconnectSent':False,'tlsCloseNotifyComplete':False,'errors':[]}
+        raw=None
+        try:
+            if graceful and (self.mqtt_connected or self.tls_established):
+                try:
+                    sock.settimeout(2)
+                    if self.mqtt_connected:
+                        sock.sendall(packet(0xe0,b'\x00\x00'))
+                        report['mqttDisconnectSent']=True
+                    raw=sock.unwrap()
+                    report['tlsCloseNotifyComplete']=True
+                except (OSError,ValueError) as e:report['errors'].append(type(e).__name__+': '+str(e))
+            else:
+                try:sock.shutdown(socket.SHUT_RDWR)
+                except OSError:pass
+        finally:
+            self.mqtt_connected=False;self.tls_established=False
+            for connection in ([raw] if raw is not None else [])+[sock]:
+                try:connection.close()
+                except OSError as e:report['errors'].append(type(e).__name__+': '+str(e))
+            self.close_report=report
+        return report
 
 
 class MQTTPublisher(MQTTSubscriber):
@@ -274,11 +314,13 @@ class MQTTPublisher(MQTTSubscriber):
             kind,body=self.next_packet(5)
             if kind!=0x40 or len(body)<2 or int.from_bytes(body[:2],'big')!=ident:raise ValueError('Exact PUBACK required')
             reason=body[2] if len(body)>=3 else 0
-            if reason not in (0,16):raise ValueError(f'Broker denied publication (reason {reason})')
             if len(body)>3:
                 properties,offset=decode_varint(body,3)
                 if properties or offset!=len(body):raise ValueError('Unsupported PUBACK properties')
+            receipt={'topic':topic,'packetId':ident,'reasonCode':reason}
+            if reason not in (0,16):
+                raise MQTTPublicationDenied(dict(receipt,clientId=self.spec.get('clientId'),rawPUBACKBodyHex=body.hex()))
             self.last_io=time.monotonic()
-            return {'topic':topic,'packetId':ident,'reasonCode':reason}
-        except BaseException:
-            self.close();raise
+            return receipt
+        except BaseException as error:
+            self.close(graceful=isinstance(error,MQTTPublicationDenied));raise

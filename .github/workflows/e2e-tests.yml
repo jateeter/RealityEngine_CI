@@ -554,6 +554,12 @@ jobs:
           python3 scripts/tests/test-mosquitto-remote.py
           python3 scripts/tests/test-energy-mqtt-interop.py
           python3 scripts/tests/test-energy-mqtt-bound.py
+          python3 scripts/tests/test-mqtt-session-gate.py
+          python3 scripts/tests/test-energy-mqtt-sessions.py
+          python3 scripts/tests/test-mqtt-clean-teardown.py
+          ei_gate_headers_root="$(mktemp -d)"
+          python3 scripts/fetch-mqtt-gate-headers.py --output "$ei_gate_headers_root/headers"
+          python3 scripts/tests/test-mqtt-session-adapter.py --mosquitto-source "$ei_gate_headers_root/headers/source" --cjson-include "$ei_gate_headers_root/headers" --openssl-prefix /usr
           python3 scripts/tests/test-mqtt-publisher.py
 
       - name: Run secure MQTT native-Source wire boundary guards

@@ -1,0 +1,36 @@
+{
+  "kind": "ISOLATED_MQTT_PLUGIN_BUILD_PROPOSAL",
+  "status": "OWNER_INSTALLATION_APPROVAL_REQUIRED",
+  "imageTag": "ei-mqtt-session-gate-builder:1280-20261231",
+  "baseImage": "ghcr.io/jateeter/ei-mosquitto@sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f",
+  "architecture": "linux/arm64-musl",
+  "packageCount": 28,
+  "packageBytes": 89178508,
+  "allPackageSignaturesVerified": true,
+  "packageLockSHA256": "bc1c153b9126a565ae35fc438bda94be6b2fa3701cf41a31622eef04932d59f0",
+  "sha256SumsFileSHA256": "f978f0f294d0cb88a0863b71ee6420ef7d8f7722d0f535ea742ad98775110205",
+  "dockerfileSHA256": "06c7275ea8c952cbf5b8f7988d2aef5599faf008ee04e2981e1fdfbc341976a9",
+  "buildCommand": [
+    "docker",
+    "build",
+    "--pull=false",
+    "--network=none",
+    "--tag",
+    "ei-mqtt-session-gate-builder:1280-20261231",
+    "--file",
+    "$TASK_ROOT/RealityEngine_CI/docker/energy-mqtt-session-gate-builder/Dockerfile",
+    "$TASK_ROOT/builder-apks"
+  ],
+  "changes": [
+    "new isolated local compiler image/build cache only",
+    "compile gate artifact with existing pinned Mosquitto headers in network-disabled builder container"
+  ],
+  "noChanges": [
+    "existing broker image/tag/container/volumes",
+    "PKI lanes/certificates/credentials/system trust",
+    "global host tool configuration",
+    "production runtime"
+  ],
+  "liveQualification": "Not authorized by build approval; requires new frozen packet/review/owner live-window approval",
+  "estimatedAdditionalDiskBudgetBytes": 1073741824
+}

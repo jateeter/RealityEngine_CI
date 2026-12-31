@@ -13,8 +13,8 @@ spec=importlib.util.spec_from_file_location('bound_runner',ROOT/'scripts/run-ene
 
 class Guards(unittest.TestCase):
     def test_plan_is_default_and_cannot_start_docker(self):
-        args=['runner','--profile','/profile','--material','/material','--run-dir','/new-run','--expected-profile-sha256','a'*64,'--approval-packet','/packet']
-        with patch.object(sys,'argv',args),patch.object(m,'verify_artifacts',return_value={'artifactsSHA256':{}}),patch.object(m,'load_plan',return_value=({}, {}, None, {'planned':True})),patch.object(m,'execute') as execute,patch.object(m,'call') as docker:
+        args=['runner','--profile','/profile','--material','/material','--run-dir','/new-run','--expected-profile-sha256','a'*64,'--approval-packet','/packet','--session-policy','/sessions','--session-plugin','/plugin']
+        with patch.object(sys,'argv',args),patch.object(m,'verify_artifacts',return_value={'artifactsSHA256':{}}),patch.object(m,'verify_bound_inputs'),patch.object(m,'load_plan',return_value=({}, {}, None, {'planned':True})),patch.object(m,'execute') as execute,patch.object(m,'call') as docker:
             self.assertEqual(m.main(),0);execute.assert_not_called();docker.assert_not_called()
     def test_not_running_log_and_exited_container_never_ready(self):
         self.assertFalse(m.broker_ready({'State':{'Running':True}},'mosquitto version 2.0.22 not running'))
@@ -42,6 +42,17 @@ class Guards(unittest.TestCase):
                 with patch.object(m,'inspect_certificates') as parser:
                     with self.assertRaisesRegex(ValueError,'regular'):m.load_plan(profile_path,path,expected)
                     parser.assert_not_called()
+    def test_host_and_glibc_plugin_formats_are_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'plugin'
+            for raw in [b'\xcf\xfa\xed\xfe'+b'\x00'*80,b'\x7fELF\x02\x01'+b'\x00'*10+b'\x03\x00\xb7\x00'+b'libc.so.6'+b'\x00'*80]:
+                path.write_bytes(raw)
+                with self.assertRaisesRegex(ValueError,'musl'):m.linux_plugin(path)
+    def test_historical_packet_cannot_authorize_new_session_runner(self):
+        path=ROOT/'docs/handoffs/energy-infrastructure/production-mqtt-bindings-20261231/run-approval.json'
+        with patch.object(m,'call') as docker:
+            with self.assertRaisesRegex(ValueError,'artifact set'):m.verify_artifacts(path,'807a26e5aedfc193d9d32175db955f934b5f61a6c46c34ab3118c547dc644089')
+            docker.assert_not_called()
     def test_hash_drift_refused_before_material_or_docker(self):
         profile=ROOT/'docs/handoffs/energy-infrastructure/production-mqtt-bindings-20261231/profile.BOUND.json'
         with patch.object(m,'call') as docker:
@@ -65,39 +76,57 @@ class Guards(unittest.TestCase):
                 if args[1:3]==['image','inspect']:raise ValueError('Approved image absent')
                 return subprocess.CompletedProcess([],1,'','Error: No such container: ours')
             with patch.object(m,'call',side_effect=fail):
-                with self.assertRaisesRegex(ValueError,'image absent'):m.execute({}, {}, None, {},run)
+                with self.assertRaisesRegex(ValueError,'image absent'):m.execute({}, {}, None, {},run,Path('/plugin.so'))
             result=json.loads((run/'summary.json').read_text())
             self.assertFalse(result['completed']);self.assertFalse(result['runtimeStarted']);self.assertTrue(result['cleanupVerified'])
             self.assertFalse(any('pull' in c or 'run' in c for c in calls))
-    def test_bound_wire_sequence_commits_49_before_ack_and_cleans_owned_resources(self):
-        import struct
+    def test_bound_wire_sequence_keeps_primaries_live_and_cleans_owned_resources(self):
+        import struct,time
         from energy_mqtt_subscription import text
+        from energy_mqtt_sessions import make_policy
         profile=json.loads((ROOT/'docs/handoffs/energy-infrastructure/production-mqtt-bindings-20261231/profile.BOUND.json').read_text())
-        topics=sorted(m.topic(profile['principals'][0],s) for s in profile['principals'][0]['sourceIds']);queue=[];acknowledged=[]
+        topics=sorted(m.topic(profile['principals'][0],s) for s in profile['principals'][0]['sourceIds']);queue=[];acknowledged=[];active={};used=set();logs=[];connect_counts={}
         class Reader:
-            def __init__(self,spec):self.spec=spec;self.tls={'version':'TLSv1.3','cipher':'TLS_AES_256_GCM_SHA384'}
-            def connect(self):pass
-            def close(self):pass
+            def __init__(self,spec):self.spec=spec;self.tls={'version':'TLSv1.3','cipher':'TLS_AES_256_GCM_SHA384'};self.connected=False;self.report=None;self.sent=0
+            def connect(self):
+                ident=self.spec['clientId'];username=self.spec['username']
+                if not ident.startswith(username+'.') or ident in active or ident in used:
+                    logs.append(f'EI_SESSION_AUTH_DENIED cn={username} client={ident}')
+                    raise m.MQTTConnectDenied({'clientId':ident,'reasonCode':135,'rawCONNACKBodyHex':'008700'})
+                active[ident]=self;self.connected=True;connect_counts[ident]=connect_counts.get(ident,0)+1
+            def close(self):
+                if self.report:return self.report
+                self.report={'mqttDisconnectSent':self.connected,'tlsCloseNotifyComplete':True,'errors':[]}
+                if self.connected:active.pop(self.spec['clientId']);used.add(self.spec['clientId']);self.connected=False
+                return self.report
             def next_packet(self,timeout):return queue.pop(0)
             def acknowledge(self,ident):
-                self_test.assertEqual(len((run/'observations.jsonl').read_text().splitlines()),len(acknowledged)+1)
+                if len(acknowledged)<49:self_test.assertEqual(len((run/'observations.jsonl').read_text().splitlines()),len(acknowledged)+1)
+                else:self_test.assertEqual(len((run/'continuity.jsonl').read_text().splitlines()),len(acknowledged)-48)
                 acknowledged.append(ident)
         class Writer(Reader):
             def publish_json(self,t,payload):
-                if self.spec['clientId'].endswith('collector') or t not in topics:raise ValueError('Broker denied publication (reason 135)')
-                ident=len(acknowledged)+1;queue.append((0x32,text(t)+struct.pack('!H',ident)+b'\x00'+json.dumps(payload).encode()))
-                return {'topic':t,'packetId':ident,'reasonCode':0}
+                self.sent+=1
+                if 'collector' in self.spec['username'] or t not in topics:
+                    logs.append(f"1700000000: Denied PUBLISH from {self.spec['clientId']} (d0, q1, r0, m{self.sent}, '{t}', ... (18 bytes))")
+                    receipt={'topic':t,'packetId':self.sent,'reasonCode':135,'clientId':self.spec['clientId'],'rawPUBACKBodyHex':'00018700'}
+                    self.close();raise m.MQTTPublicationDenied(receipt)
+                queue.append((0x32,text(t)+struct.pack('!H',self.sent)+b'\x00'+json.dumps(payload).encode()))
+                return {'topic':t,'packetId':self.sent,'reasonCode':0}
         def docker(args,check=True):
-            if args[1:3]==['container','inspect'] or (args[1]=='inspect'):
+            if args[1:3]==['container','inspect'] or args[1]=='inspect':
                 body=[{'Config':{'Labels':{m.LABEL:'mqtt-bound-fixture'}},'State':{'Running':True},'NetworkSettings':{'Ports':{'8883/tcp':[{'HostIp':'127.0.0.1','HostPort':'38883'}]}}}]
                 return subprocess.CompletedProcess([],0,json.dumps(body),'')
             if args[1:3]==['network','inspect']:return subprocess.CompletedProcess([],0,json.dumps([{'Labels':{m.LABEL:'mqtt-bound-fixture'}}]),'')
-            return subprocess.CompletedProcess([],0,'1767139200: mosquitto version 2.0.22 running','')
+            if args[1]=='logs':return subprocess.CompletedProcess([],0,'1700000000: mosquitto version 2.0.22 running\n'+'\n'.join(logs),'')
+            return subprocess.CompletedProcess([],0,'','')
         with tempfile.TemporaryDirectory() as d:
-            run=Path(d)/'wire';self_test=self
+            run=Path(d)/'wire';self_test=self;policy=make_policy(profile,expires_at=int(time.time())+600,operation_id='fixture-approval')
             material={'ca':'/ca','crl':'/crl','server':'/server','clients':{'producer':'/producer/cert.pem','collector':'/collector/cert.pem'}}
             with patch.object(m,'call',side_effect=docker),patch.object(m.secrets,'token_hex',return_value='fixture'),patch.object(m,'MQTTSubscriber',Reader),patch.object(m,'MQTTPublisher',Writer):
-                result=m.execute(profile,material,Path('/server/key.pem'),{'topics':topics},run)
-            self.assertTrue(result['completed']);self.assertTrue(result['cleanupVerified']);self.assertEqual(len(acknowledged),49)
-            self.assertEqual(len(result['observations']),49)
+                result=m.execute(profile,material,Path('/server/key.pem'),{'topics':topics,'sessionPolicy':policy},run,Path('/gate.so'))
+            self.assertTrue(result['completed']);self.assertTrue(result['cleanupVerified']);self.assertEqual(len(acknowledged),53)
+            self.assertEqual(len(result['observations']),49);self.assertEqual(len(result['continuity']),4);self.assertEqual(len(result['negativeReceipts']),2);self.assertEqual(len(result['connectDenials']),3)
+            self.assertTrue(all(n==1 for n in connect_counts.values()));self.assertEqual(active,{})
+            self.assertIn('use_identity_as_username false',(run/'mosquitto.conf').read_text());self.assertIn('log_type debug',(run/'mosquitto.conf').read_text())
 if __name__=='__main__':unittest.main()

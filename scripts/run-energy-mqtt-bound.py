@@ -18,7 +18,8 @@ from urllib.parse import urlsplit
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts/lib'))
 from energy_mqtt_operations import validate,acl,checklist,inspect_certificates,topic
-from energy_mqtt_subscription import MQTTSubscriber,MQTTPublisher
+from energy_mqtt_subscription import MQTTSubscriber,MQTTPublisher,MQTTPublicationDenied,MQTTConnectDenied,decode_publish
+from energy_mqtt_sessions import validate_policy,policy_text,binding,corroborate_denial
 
 IMAGE='ghcr.io/jateeter/ei-mosquitto@sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f'
 LABEL='org.realityengine.mqtt-bound-run'
@@ -36,7 +37,7 @@ def regular(path,key=False):
     if key and s.st_mode&0o077:raise ValueError('Owner-private key required')
     return p
 
-ARTIFACTS=('scripts/run-energy-mqtt-bound.py','scripts/lib/energy_mqtt_operations.py','scripts/lib/energy_mqtt_subscription.py','scripts/lib/energy_mqtt_receiver.py','config/transport-profile.json')
+ARTIFACTS=('scripts/run-energy-mqtt-bound.py','scripts/lib/energy_mqtt_operations.py','scripts/lib/energy_mqtt_subscription.py','scripts/lib/energy_mqtt_receiver.py','config/transport-profile.json','scripts/lib/energy_mqtt_sessions.py','plugins/mqtt-session-gate/plugin.c','plugins/mqtt-session-gate/session_gate.c','plugins/mqtt-session-gate/session_gate.h','plugins/mqtt-session-gate/build-inputs.json')
 
 def verify_artifacts(approval_path,expected):
     approved=json.loads(regular(approval_path).read_text())
@@ -45,15 +46,27 @@ def verify_artifacts(approval_path,expected):
         if hashlib.sha256((ROOT/name).read_bytes()).hexdigest()!=approved['artifactsSHA256'][name]:raise ValueError('Approved runner/dependency hash differs')
     return approved
 
+def verify_bound_inputs(approved,policy_path,plugin_path,material_path):
+    for key,path in [('sessionPolicySHA256',policy_path),('sessionPluginSHA256',plugin_path),('materialFileSHA256',material_path)]:
+        if hashlib.sha256(regular(path).read_bytes()).hexdigest()!=approved.get(key):raise ValueError('Approved session policy/plugin/material hash differs')
+
+def linux_plugin(path):
+    raw=regular(path).read_bytes()
+    if len(raw)<64 or raw[:6]!=b'\x7fELF\x02\x01' or int.from_bytes(raw[16:18],'little')!=3 or int.from_bytes(raw[18:20],'little')!=183 or b'libc.so.6' in raw or b'libc.musl-aarch64.so.1' not in raw:raise ValueError('Reviewed Linux ARM64 musl plugin required; host/API builds are not runnable')
+    return hashlib.sha256(raw).hexdigest()
+
 def broker_ready(info,logs):
     return info.get('State',{}).get('Running') is True and bool(re.search(r'(?m)^(?:[0-9]+: )?mosquitto version [^\s]+ running$',logs))
 
-def load_plan(profile_path,material_path,expected):
+def load_plan(profile_path,material_path,expected,session_policy_path=None,session_plugin_path=None):
     profile=json.loads(regular(profile_path).read_text());validate(profile)
     if checklist(profile)['profileSHA256']!=expected:raise ValueError('Approved canonical profile hash differs')
     material=json.loads(regular(material_path).read_text())
     regular(material['ca']);regular(material['crl'])
     preflight=inspect_certificates(profile,material,openssl='/opt/homebrew/opt/openssl@3.5/bin/openssl',now_ms=int(time.time()*1000))
+    if session_policy_path is None or session_plugin_path is None:raise ValueError('New session policy and compatible plugin required')
+    session_policy=json.loads(regular(session_policy_path).read_text());validate_policy(profile,session_policy)
+    plugin_hash=linux_plugin(session_plugin_path)
     url=urlsplit(profile['broker']['url'])
     if url.hostname!='localhost' or url.port!=38883:raise ValueError('Only exact localhost:38883 approved target supported')
     if len(profile['principals'])!=2 or {p['role'] for p in profile['principals']}!={'producer','collector'}:raise ValueError('One producer/collector pair required')
@@ -63,7 +76,7 @@ def load_plan(profile_path,material_path,expected):
         cert=regular(material['clients'][p['id']]);regular(cert.parent/'key.pem',True)
     plan={'kind':'BOUND_MQTT_WIRE_PLAN','profileCanonicalSHA256':expected,'image':IMAGE,'endpoint':profile['broker']['url'],
         'topics':sorted(topic(profile['principals'][0],s) for s in profile['principals'][0]['sourceIds']),
-        'certificatePreflight':preflight,'nativeSourceMutation':False,'physicalActuation':False,'certificateChanges':False,
+        'certificatePreflight':preflight,'sessionPolicy':session_policy,'sessionPolicySHA256':hashlib.sha256(Path(session_policy_path).read_bytes()).hexdigest(),'sessionPluginSHA256':plugin_hash,'nativeSourceMutation':False,'physicalActuation':False,'certificateChanges':False,
         'brokerPersistenceQualified':False,'fiveVoterQualification':False,'productionQualified':False,
         'scope':'49 exact nominal Source-labelled synthetic MQTT observations only; no native PE delivery or BACnet readback',
         'network':'owned bridge, loopback-only published port; no external service calls; bridge egress is not firewall-qualified',
@@ -80,22 +93,26 @@ def remove_owned(kind,name,ident):
     if labels.get(LABEL)!=ident:raise ValueError('Refusing cleanup of foreign resource')
     call(['docker',kind,'rm',*(['--force'] if kind=='container' else []),name])
 
-def execute(profile,material,server_key,plan,run_dir):
+def execute(profile,material,server_key,plan,run_dir,session_plugin_path=None):
     run_dir=Path(run_dir)
     if not run_dir.is_absolute() or any((p/'.git').exists() for p in [run_dir,*run_dir.parents]):raise ValueError('Fresh absolute run directory outside source repos required')
     run_dir.mkdir(mode=0o700,parents=False,exist_ok=False)
+    if session_plugin_path is None:raise ValueError('Explicit reviewed session plugin required')
     ident='mqtt-bound-'+secrets.token_hex(6);network=ident+'-net';broker=ident+'-broker';sub=pub=None
-    result={'plan':plan,'runId':ident,'observations':[],'checks':[],'completed':False,'runtimeStarted':False,'cleanupVerified':False}
+    result={'plan':plan,'runId':ident,'observations':[],'checks':[],'completed':False,'runtimeStarted':False,'cleanupVerified':False,'negativeReceipts':[],'connectDenials':[],'continuity':[],'teardowns':[]}
     def save():
         (run_dir/'summary.json').write_text(json.dumps(result,indent=2)+'\n')
     try:
         call(['docker','image','inspect',IMAGE])  # No pull, fallback, build or install.
         (run_dir/'acl').write_text(acl(profile))
-        (run_dir/'mosquitto.conf').write_text('listener 8883\nallow_anonymous false\nrequire_certificate true\nuse_identity_as_username true\ntls_version tlsv1.3\ncafile /bound/ca.crt\ncrlfile /bound/ca.crl\ncertfile /bound/server.crt\nkeyfile /bound/server.key\nacl_file /bound/acl\npersistence false\nlog_dest stdout\n')
+        (run_dir/'session-policy.tsv').write_text(policy_text(profile,plan['sessionPolicy']))
+        (run_dir/'state').mkdir(mode=0o700)
+        (run_dir/'mosquitto.conf').write_text('listener 8883\nallow_anonymous false\nrequire_certificate true\nuse_identity_as_username false\nplugin /bound/session-gate.so\nplugin_opt_policy /bound/session-policy.tsv\nplugin_opt_journal /bound/state/session.journal\nlog_type debug\nlog_type notice\nconnection_messages true\ntls_version tlsv1.3\ncafile /bound/ca.crt\ncrlfile /bound/ca.crl\ncertfile /bound/server.crt\nkeyfile /bound/server.key\nacl_file /bound/acl\npersistence false\nlog_dest stdout\n')
         call(['docker','network','create','--label',LABEL+'='+ident,network])
         command=['docker','run','--detach','--pull=never','--name',broker,'--label',LABEL+'='+ident,'--network',network,'--network-alias','broker','--memory','128m','--cpus','1','--pids-limit','64','--restart','no','--log-opt','max-size=5m','--log-opt','max-file=2','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--user',f'{os.getuid()}:{os.getgid()}','--publish','127.0.0.1:38883:8883','--tmpfs','/tmp:rw,noexec,nosuid,size=16m']
-        mounts={'ca.crt':material['ca'],'ca.crl':material['crl'],'server.crt':material['server'],'server.key':str(server_key),'acl':str(run_dir/'acl'),'mosquitto.conf':str(run_dir/'mosquitto.conf')}
+        mounts={'ca.crt':material['ca'],'ca.crl':material['crl'],'server.crt':material['server'],'server.key':str(server_key),'acl':str(run_dir/'acl'),'mosquitto.conf':str(run_dir/'mosquitto.conf'),'session-policy.tsv':str(run_dir/'session-policy.tsv'),'session-gate.so':str(session_plugin_path)}
         for name,path in mounts.items():command+=['--mount',f'type=bind,source={path},target=/bound/{name},readonly']
+        command+=['--mount',f'type=bind,source={run_dir/"state"},target=/bound/state']
         call(command+[IMAGE,'mosquitto','-c','/bound/mosquitto.conf']);result['runtimeStarted']=True
         deadline=time.monotonic()+15
         while True:
@@ -106,9 +123,9 @@ def execute(profile,material,server_key,plan,run_dir):
             time.sleep(.2)
         info=json.loads(call(['docker','container','inspect',broker]).stdout)[0]
         if info['NetworkSettings']['Ports'].get('8883/tcp')!=[{'HostIp':'127.0.0.1','HostPort':'38883'}]:raise ValueError('Loopback publication differs')
-        def spec(p,topics):
+        def spec(p,topics,purpose='primary'):
             cert=Path(material['clients'][p['id']])
-            return dict(url=profile['broker']['url'],ca=material['ca'],crl=material['crl'],cert=str(cert),key=str(cert.parent/'key.pem'),peerSHA256=profile['broker']['serverCertificateSHA256'],clientId=ident+'-'+p['role'],keepAlive=60,topics=topics)
+            return dict(url=profile['broker']['url'],ca=material['ca'],crl=material['crl'],cert=str(cert),key=str(cert.parent/'key.pem'),peerSHA256=profile['broker']['serverCertificateSHA256'],keepAlive=60,topics=topics,**binding(plan['sessionPolicy'],p,purpose))
         producer=next(p for p in profile['principals'] if p['role']=='producer');collector=next(p for p in profile['principals'] if p['role']=='collector')
         sub=MQTTSubscriber(spec(collector,plan['topics']));sub.connect();pub=MQTTPublisher(spec(producer,plan['topics']));pub.connect()
         allowed=json.loads((ROOT/'config/transport-profile.json').read_text())['tls']['cipherSuites']
@@ -125,21 +142,54 @@ def execute(profile,material,server_key,plan,run_dir):
                 row={'topic':t,'payloadSHA256':hashlib.sha256(json.dumps(value,sort_keys=True,separators=(',',':')).encode()).hexdigest(),'brokerReceipt':ack}
                 ledger.write(json.dumps(row)+'\n');ledger.flush();os.fsync(ledger.fileno());sub.acknowledge(packet_id)
                 result['observations'].append(row)
+        def continuity(label):
+            t=plan['topics'][0];payload={'kind':'BOUND_SESSION_CONTINUITY_PROBE','step':label,'synthetic':True,'nativeDeliveryVerified':False,'actuationAuthorized':False}
+            receipt=pub.publish_json(t,payload);observed,value,retained,mid=decode_publish(*sub.next_packet(5),plan['topics'])
+            if (observed,value,retained)!=(t,payload,False):raise ValueError('Primary session continuity failed')
+            row={'step':label,'topic':t,'receipt':receipt,'producerClientId':pub.spec['clientId'],'collectorClientId':sub.spec['clientId']}
+            with (run_dir/'continuity.jsonl').open('a') as out:out.write(json.dumps(row)+'\n');out.flush();os.fsync(out.fileno())
+            sub.acknowledge(mid);result['continuity'].append(row)
         for principal,t in [(collector,plan['topics'][0]),(producer,'re/energy/v004/unapproved/topic')]:
-            denied=MQTTPublisher(spec(principal,[t]))
+            denied=MQTTPublisher(spec(principal,[t],'negative'))
             try:
                 denied.connect()
                 try:denied.publish_json(t,{'synthetic':True})
-                except ValueError as e:
-                    if '135' not in str(e):raise
+                except MQTTPublicationDenied as error:
+                    if error.receipt['reasonCode']!=135:raise
+                    logs=call(['docker','logs',broker],False)
+                    result['negativeReceipts'].append(corroborate_denial(error.receipt,logs.stdout+logs.stderr))
                 else:raise ValueError('Unauthorized publication accepted')
-            finally:denied.close()
-        result['checks']=['49_EXACT_OBSERVATIONS','COLLECTOR_WRITE_PUBACK135','PRODUCER_FOREIGN_TOPIC_PUBACK135','ACTUAL_TLS13_CA_CRL_HOSTNAME_LEAF_PIN','NO_NATIVE_OR_ACTUATION'];result['completed']=True
+            finally:
+                report=denied.close();result['teardowns'].append(report)
+            if not report or not report['mqttDisconnectSent'] or not report['tlsCloseNotifyComplete'] or report['errors']:raise ValueError('Negative client teardown unqualified')
+            continuity(principal['role']+'-publication-denied')
+        def connect_denial(candidate,label):
+            client=MQTTPublisher(candidate)
+            try:
+                try:client.connect()
+                except MQTTConnectDenied as error:
+                    if error.receipt['reasonCode']!=135:raise
+                    logs=call(['docker','logs',broker],False)
+                    expected=f"EI_SESSION_AUTH_DENIED cn={candidate['username']} client={candidate['clientId']}"
+                    if not any(line.endswith(expected) for line in (logs.stdout+logs.stderr).splitlines()):raise ValueError('Broker auth denial corroboration missing')
+                    result['connectDenials'].append(dict(error.receipt,step=label))
+                else:raise ValueError('Duplicate/cross-principal session accepted')
+            finally:result['teardowns'].append(client.close())
+        cross=spec(producer,[plan['topics'][0]]);cross['clientId']=sub.spec['clientId']
+        connect_denial(cross,'cross-principal');continuity('cross-principal-connect-denied')
+        connect_denial(spec(producer,[plan['topics'][0]]),'same-principal-live-duplicate');continuity('duplicate-connect-denied')
+        report=pub.close();result['teardowns'].append(report)
+        if not report or not report['tlsCloseNotifyComplete'] or report['errors']:raise ValueError('Primary producer teardown unqualified')
+        connect_denial(spec(producer,[plan['topics'][0]]),'retired-grant-reuse')
+        result['checks']=['49_EXACT_OBSERVATIONS','2_CLIENT_BROKER_PUBACK135_JOINS','4_PRIMARY_SESSION_CONTINUITY_PROBES','CROSS_PRINCIPAL_CONNECT_DENIED','LIVE_DUPLICATE_CONNECT_DENIED','RETIRED_GRANT_REUSE_DENIED','PRIMARY_AND_PUBLISH_DENIAL_DISCONNECT_TLS_NOTIFY','ACTUAL_TLS13_CA_CRL_HOSTNAME_LEAF_PIN','NO_NATIVE_OR_ACTUATION'];result['completed']=True
+
     except BaseException as e:
         result['error']=str(e);raise
     finally:
         for client in (sub,pub):
-            if client:client.close()
+            if client:
+                report=client.close();result['teardowns'].append(report)
+                if result['completed'] and (not report or not report.get('tlsCloseNotifyComplete') or report.get('errors')):result['completed']=False;result['error']='Primary teardown unqualified'
         errors=[]
         try:
             logs=call(['docker','logs',broker],False)
@@ -156,11 +206,13 @@ def execute(profile,material,server_key,plan,run_dir):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    for n in ('profile','material','run-dir'):p.add_argument('--'+n,required=True,type=Path)
+    for n in ('profile','material','run-dir','session-policy','session-plugin'):p.add_argument('--'+n,required=True,type=Path)
     p.add_argument('--approval-packet',required=True,type=Path)
     p.add_argument('--expected-profile-sha256',required=True);p.add_argument('--execute',action='store_true')
-    a=p.parse_args();os.umask(0o077);approved=verify_artifacts(a.approval_packet,a.expected_profile_sha256);profile,material,key,plan=load_plan(a.profile,a.material,a.expected_profile_sha256)
+    a=p.parse_args();os.umask(0o077);approved=verify_artifacts(a.approval_packet,a.expected_profile_sha256);verify_bound_inputs(approved,a.session_policy,a.session_plugin,a.material);profile,material,key,plan=load_plan(a.profile,a.material,a.expected_profile_sha256,a.session_policy,a.session_plugin)
     plan['artifactsSHA256']=approved['artifactsSHA256']
     if not a.execute:print(json.dumps(plan,indent=2));return 0
-    execute(profile,material,key,plan,a.run_dir);print('BOUND_WIRE_COMPLETED_NOT_DOMAIN_ACCEPTANCE');return 0
+    result=execute(profile,material,key,plan,a.run_dir,a.session_plugin)
+    if not result['completed']:raise ValueError('Bound session qualification failed; see summary')
+    print('BOUND_WIRE_COMPLETED_NOT_DOMAIN_ACCEPTANCE');return 0
 if __name__=='__main__':raise SystemExit(main())
