@@ -1,3 +1,5 @@
+Current owner disposition: [production MQTT blanket hold removed](MQTT_PRODUCTION_AUTHORIZATION.md). Historical HOLD records remain preserved; exact-run readiness and coordination still apply. V0.0.3 remains closed.
+
 # Mosquitto backlog 5 and 6: scoped retirement and observation joins
 
 V0.0.4 only. V0.0.3 remains CLOSED. Production MQTT remains HOLD. The owner

@@ -1,7 +1,9 @@
-# Proposed MQTT production-run window — HOLD
+# Proposed MQTT production-run window — blanket hold removed
 
-Status: **HOLD — owner permission, target and Claude's window acknowledgment
-pending.** V0.0.4 only; V0.0.3 remains closed. A coordination-only hourly follow-up
+Status: **Blanket production MQTT hold removed by owner; exact target/run packet
+and coordinated window remain to be finalized.** See the current
+[owner disposition](MQTT_PRODUCTION_AUTHORIZATION.md). Historical prerequisites
+below are retained; they do not reinstate the blanket owner hold. V0.0.4 only; V0.0.3 remains closed. A coordination-only hourly follow-up
 is scheduled on this device; it cannot execute the production run. No confirmed
 calendar start is claimed. The proposed window is the next mutually agreed slot
 after Claude posts DONE for `v004-live-20261230g2` and its runtime is free.

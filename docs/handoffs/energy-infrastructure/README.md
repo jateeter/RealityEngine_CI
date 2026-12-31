@@ -1,3 +1,5 @@
+Current owner disposition: [production MQTT blanket hold removed](MQTT_PRODUCTION_AUTHORIZATION.md). Historical HOLD records remain preserved; exact-run readiness and coordination still apply. V0.0.3 remains closed.
+
 V0.0.4 Mosquitto steps 5/6: [scoped Mac Studio inventory and BACnet/ChirpStack observation joins](MQTT_FLEET_BACNET_LORAWAN.md). Additive tooling and bounded proof; off-host collection and full LoRaWAN network-server/MAC qualification remain open.
 
 V0.0.4 hosted follow-up: [secure MQTT/native BOM correction](MQTT_NATIVE_BOM_CORRECTION.md) preserves the failed transport-BOM check and regenerates serving-component coverage. Frozen wire/native results are unchanged; fresh corrected-head CI/review remain required. V0.0.3 stays CLOSED and remaining Mosquitto work stays OPEN.
