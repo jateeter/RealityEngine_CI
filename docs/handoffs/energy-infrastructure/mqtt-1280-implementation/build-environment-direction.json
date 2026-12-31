@@ -1,0 +1,19 @@
+{
+  "kind": "MQTT_BUILD_ENVIRONMENT_OWNER_DIRECTION",
+  "status": "STANDALONE_HELPER_PROPOSAL_SUPERSEDED_NOT_EXECUTED",
+  "ownerDirection": "Reuse existing local repository environments; no additional stack repository",
+  "priorProposal": "isolated-build-proposal.json",
+  "priorProposalSHA256": "b6f80b32dfd311ead04bdb69e68eb8b777a274f1a6abd7932b5580b724c7f5ca",
+  "existingEnvironments": {
+    "localAIStack": "Debian-based python slim with build-only wheels stage",
+    "localOpenClawStack": "Debian bookworm slim Node image",
+    "localAssetStorageStack": "Alpine Node lifecycle image",
+    "RealityEngine_CI": "Existing Alpine-based ei-mosquitto image"
+  },
+  "selectedApproach": "Keep ownership in RealityEngine_CI/docker/energy-mosquitto; integrate a build-only plugin compiler stage into the existing image build rather than publishing a separate helper image or creating a new runtime stack. Match the pinned broker Alpine/musl ABI; do not add compilers to runtime.",
+  "implementationStatus": "Design direction recorded; existing Dockerfile and qualified runtime digest unchanged. Compiler integration and exact updated build approval packet remain to implement.",
+  "installationAuthorized": false,
+  "liveExecutionAuthorized": false,
+  "historicalEvidenceUnmodified": true,
+  "releaseScope": "V0.0.4; V0.0.3 remains closed"
+}

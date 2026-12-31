@@ -97,7 +97,20 @@ headers). They are integrity checksums, not credentials. The checksum lock is
 unchanged; the findings require reviewer adjudication, and no scanner suppression
 or secret rotation has been performed.
 
-## Build approval still required
+## Build environment direction
+
+The owner directed reuse of existing local-repository environments rather than
+introducing another stack. The [recorded direction](build-environment-direction.json)
+supersedes the standalone compiler-helper proposal below, which remains retained
+as historical preparation and was never built. Keep Mosquitto in the existing
+CI-owned `docker/energy-mosquitto` image and integrate a build-only compiler stage
+there. This follows the existing multi-stage pattern in localAIStack; Alpine
+is also already used by localAssetStorageStack. Match the pinned broker ABI and
+keep compilers out of the runtime image. No new repository or running service is
+needed. The revised Dockerfile/build packet still requires implementation, review
+and installation approval; this direction alone grants no build or live run.
+
+## Superseded standalone build proposal (not executed)
 
 The broker is Linux ARM64/Alpine/musl; a macOS API library cannot load there.
 [Build proposal](isolated-build-proposal.json) defines a new local compiler helper
