@@ -16,7 +16,7 @@ See `/Users/johnt/workspace/GitHub/CLAUDE.md` for the integrated application map
 
 Manager per-window companion MCP profile and on-demand live lane: [docs/MANAGER_MCP.md](docs/MANAGER_MCP.md). Dedicated certificate-scoped mode, ACS admission and durable audit; legacy gateway mode remains separate.
 
-Mosquitto backlog 5/6: [scoped fleet receipts and BACnet/ChirpStack joins](docs/handoffs/energy-infrastructure/MQTT_FLEET_BACNET_LORAWAN.md). Mac Studio is the owner-selected off-host scope; SSH/authentication and full LoRaWAN network-server gates remain explicit.
+Mosquitto backlog 5/6: [scoped fleet receipts and BACnet/ChirpStack joins](docs/handoffs/energy-infrastructure/MQTT_FLEET_BACNET_LORAWAN.md). Mac Studio is the owner-selected off-host scope; authenticated read-only inspection found its declared scopes clear; full LoRaWAN network-server gates remain open.
 
 ## Role
 

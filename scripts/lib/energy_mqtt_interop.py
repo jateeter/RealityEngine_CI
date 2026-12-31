@@ -104,8 +104,10 @@ class ChirpStackGatewaySession:
                 'synthetic':True,'lorawanMICVerified':False,'physicalRadioQualified':False,'actuationAuthorized':False}
     def application(self,topic,event,*,received_at_ms,retained):
         with self.lock:
-            now=integer(received_at_ms);rx=event.get('rxInfo')
-            if not isinstance(rx,list) or len(rx)!=1 or rx[0].get('gatewayId')!=self.gateway or type(rx[0].get('uplinkId')) is not int:
+            now=integer(received_at_ms)
+            if not isinstance(event,dict):raise ValueError('Application event object required')
+            rx=event.get('rxInfo')
+            if not isinstance(rx,list) or len(rx)!=1 or not isinstance(rx[0],dict) or rx[0].get('gatewayId')!=self.gateway or type(rx[0].get('uplinkId')) is not int:
                 raise ValueError('Exact selected gateway uplink correlation required')
             ident=rx[0]['uplinkId'];pending=self.pending.get(ident)
             if not pending or not 0<=now-pending['capturedAtMs']<self.ttl:raise ValueError('Unknown/replayed/expired gateway transaction')

@@ -112,6 +112,20 @@ class GatewayTests(unittest.TestCase):
             event=self.event();event.update(change)
             with self.assertRaises(ValueError):self.accept(event)
         self.assertEqual(self.reader.last_counter,-1)
+    def test_malformed_application_objects_preserve_pending_and_counter(self):
+        for event in [None, [], 'invalid', {'rxInfo':[None]}, {'rxInfo':['invalid']}]:
+            with self.assertRaises(ValueError):
+                self.session.application(self.reader.topic,event,received_at_ms=100200,retained=False)
+            self.assertEqual(self.reader.last_counter,-1)
+            self.assertIn(1,self.session.pending)
+        self.accept()
+    def test_new_gateway_transaction_cannot_reuse_application_counter(self):
+        self.accept()
+        self.session.uplink(b'opaque-phy-not-a-MIC-proof',captured_at_ms=100100)
+        event=self.event();event['rxInfo'][0]['uplinkId']=2
+        with self.assertRaises(ValueError):self.accept(event)
+        self.assertIn(2,self.session.pending)
+        self.assertEqual(self.reader.last_counter,1)
     def test_pending_budget_is_bounded_not_auto_recovered(self):
         for _ in range(31):self.session.uplink(b'opaque-phy-not-a-MIC-proof',captured_at_ms=100000)
         with self.assertRaises(ValueError):self.session.uplink(b'opaque-phy-not-a-MIC-proof',captured_at_ms=100000)
