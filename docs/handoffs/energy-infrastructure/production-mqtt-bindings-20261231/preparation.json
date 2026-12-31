@@ -1,0 +1,25 @@
+{
+  "kind": "ENERGY_MQTT_PREPARATION_ONLY",
+  "deploymentId": "v004-mqtt-sim-20261231",
+  "profileSHA256": "807a26e5aedfc193d9d32175db955f934b5f61a6c46c34ab3118c547dc644089",
+  "runPermission": false,
+  "productionQualified": false,
+  "operationalAuthorityIssued": false,
+  "requiredBeforeRun": [
+    "owner approval of exact scope/window/heads/endpoints",
+    "Claude acknowledgment of free runtime window",
+    "appointed authority and non-author reviewer evidence",
+    "actual certificate/CA/CRL preflight",
+    "issuer inventory confirms unique active role CNs",
+    "reviewed exact-topic ACL and native Source authority",
+    "operator/on-call acknowledgment, monitoring and rollback plan"
+  ],
+  "requiredWireChecks": [
+    "wrong principal/topic and anonymous refusal",
+    "expired/revoked certificate refusal",
+    "disconnect old sessions on revocation; fresh-handshake proof",
+    "new-role rotation without auto regrant",
+    "native Source/readback and independent observed result",
+    "health alarms, cleanup and evidence retention"
+  ]
+}

@@ -1,4 +1,4 @@
-Current production-profile preparation: [binding packet and unresolved appointments](PRODUCTION_MQTT_BINDING_PACKET.md). PR #1268 merged; exact production bindings remain to be supplied.
+Current production-profile preparation: [bound profile and offline certificate evidence](PRODUCTION_MQTT_BINDING_PACKET.md). MQTT-only issuance and offline preflight are complete; current-material review and exact-run approval remain. PR #1268 is merged.
 
 Current owner disposition: [production MQTT blanket hold removed](MQTT_PRODUCTION_AUTHORIZATION.md). Historical HOLD records remain preserved; exact-run readiness and coordination still apply. V0.0.3 remains closed.
 

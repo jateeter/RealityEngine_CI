@@ -2,14 +2,14 @@
   "kind": "ENERGY_MQTT_BINDING_REVIEW_PACKET_V1",
   "milestone": "release-v0.0.4",
   "v003": "CLOSED_UNCHANGED",
-  "status": "DRAFT_CERTIFICATE_ISSUANCE_REQUIRES_DIRECT_OWNER_APPROVAL",
+  "status": "BOUND_OFFLINE_PREFLIGHT_PASS_RUN_APPROVAL_PENDING",
   "blanketOwnerHoldRemoved": true,
   "runnable": false,
   "runStarted": false,
   "servicesModified": false,
-  "certificatesIssued": false,
-  "profile": "profile.DRAFT.json",
-  "profileFileSHA256": "eafa0d25efb7282e7e1db2a5b509ac50753540b42a5c688ba99e2f43b62830b2",
+  "certificatesIssued": true,
+  "profile": "profile.BOUND.json",
+  "profileFileSHA256": "43464fafbd914c225c46115b20981e162dd1b53dfc485a108a6e3ec9d56598bf",
   "mergedImplementation": {
     "pr": 1268,
     "commit": "0aead3d7b3694da5a60d7b5c96f201eca8121c0c",
@@ -25,7 +25,7 @@
     "ifIncomplete": "No runtime start; arrange later executable slot"
   },
   "ownerDecisionsRequired": [
-    "direct approval of persistent MQTT-only CA/leaf issuance"
+    "owner approval of exact completed scope/policy/window packet before runtime execution"
   ],
   "targetOptions": [
     "ISOLATED_PRODUCTION_CONFIGURED_SIMULATION",
@@ -49,12 +49,7 @@
   ],
   "selectedTarget": "ISOLATED_PRODUCTION_CONFIGURED_SIMULATION",
   "ownerDecisionProvenance": "Claude coordination-board relay 2026-12-31T06:08:40Z; no cryptographic identity proof inferred",
-  "unresolvedCertificateBindings": [
-    "issuer.caSHA256",
-    "broker.serverCertificateSHA256",
-    "principals.producer.certificateSHA256",
-    "principals.collector.certificateSHA256"
-  ],
+  "unresolvedCertificateBindings": [],
   "sourceScope": {
     "sourceIds": [
       "synthetic.bacnet.allassets.battery.active_power_kw",
@@ -114,14 +109,29 @@
   },
   "brokerEndpointStatus": "Proposed loopback port38883; not reserved/listening, check availability and exact mapping in approved preflight",
   "issuance": {
-    "status": "BLOCKED_BY_AUTOMATIC_APPROVAL_REVIEW",
-    "created": false,
+    "status": "COMPLETED_UNDER_DIRECT_OWNER_APPROVAL",
+    "created": true,
     "lane": "mqtt",
     "reason": "Persistent CA/private-key creation requires direct owner approval; relay from Claude was insufficient",
     "intendedLeaves": [
       "mqtt-broker-20261231",
       "mqtt-producer-20261231",
       "mqtt-collector-20261231"
-    ]
-  }
+    ],
+    "previousRejectionPreserved": true,
+    "leafValidityDays": 30,
+    "keyAlgorithm": "ECDSA P-384",
+    "systemTrustModified": false
+  },
+  "profileCanonicalSHA256": "807a26e5aedfc193d9d32175db955f934b5f61a6c46c34ab3118c547dc644089",
+  "certificatePreflight": "certificate-preflight.json",
+  "runtimeStarted": false,
+  "remainingRunGates": [
+    "Claude exact-head/material review",
+    "owner exact-run packet approval including lifetime/monitoring policy",
+    "fresh runtime availability and loopback port check",
+    "record exact registry-backed native PE/Source/lease joins",
+    "verify runner consumes bound profile and approved material without fixture substitution",
+    "live TLS/topic/Source delivery/restart/readback observations and cleanup"
+  ]
 }
