@@ -17,9 +17,10 @@ FROM node:26.15-alpine
 
 WORKDIR /app
 
-# Install dependencies first for layer caching.
-COPY package.json ./
-RUN npm install --omit=dev --no-audit --no-fund
+# Install dependencies first for layer caching, exactly as package-lock.json
+# pins them, so a new upstream release never changes what the image ships.
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --no-audit --no-fund
 
 COPY bin ./bin
 COPY src ./src

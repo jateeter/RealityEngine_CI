@@ -51,7 +51,7 @@ MCP-native projection of those contracts.
 
 ```bash
 cd mcp
-npm install
+npm ci
 
 # stdio transport (local MCP clients)
 node bin/realityengine-mcp.js
