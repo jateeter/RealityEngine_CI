@@ -554,6 +554,7 @@ jobs:
           python3 scripts/tests/test-mosquitto-remote.py
           python3 scripts/tests/test-energy-mqtt-interop.py
           python3 scripts/tests/test-energy-mqtt-bound.py
+          python3 scripts/tests/test-mqtt-gate-build-inputs.py
           python3 scripts/tests/test-mqtt-session-gate.py
           python3 scripts/tests/test-energy-mqtt-sessions.py
           python3 scripts/tests/test-mqtt-clean-teardown.py

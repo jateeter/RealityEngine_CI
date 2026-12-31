@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/energy-mosquitto-publish.yml'
       - 'docker/energy-mosquitto/**'
+      - 'plugins/mqtt-session-gate/**'
+      - 'scripts/prepare-mqtt-gate-build-inputs.py'
       - 'docker/ei-energy/promote.py'
       - 'scripts/qualify-mosquitto-candidate.py'
   workflow_dispatch:
@@ -43,7 +45,8 @@ jobs:
       - name: Build and qualify exact broker
         run: |
           set -euo pipefail
-          docker buildx build --platform linux/arm64 --load --provenance=false --build-arg "CI_REVISION=$GITHUB_SHA" -f docker/energy-mosquitto/Dockerfile -t ei-mosquitto:test .
+          python3 scripts/prepare-mqtt-gate-build-inputs.py --output "$RUNNER_TEMP/mqtt-gate-inputs"
+          docker buildx build --build-context "mqtt_gate_inputs=$RUNNER_TEMP/mqtt-gate-inputs" --network=none --platform linux/arm64 --load --provenance=false --build-arg "CI_REVISION=$GITHUB_SHA" -f docker/energy-mosquitto/Dockerfile -t ei-mosquitto:test .
           docker image inspect ei-mosquitto:test --format '{{.Id}}' > "$RUNNER_TEMP/local-image-id.txt"
           ENERGY_MQTT_IMAGE=$(cat "$RUNNER_TEMP/local-image-id.txt")
           export ENERGY_MQTT_IMAGE
@@ -57,7 +60,7 @@ jobs:
         id: publish
         run: |
           set -euo pipefail
-          docker buildx build --platform linux/arm64 --push --provenance=mode=max --sbom=true --build-arg "CI_REVISION=$GITHUB_SHA" -f docker/energy-mosquitto/Dockerfile -t "ghcr.io/jateeter/ei-mosquitto:v0.0.4-build.$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT" --metadata-file "$RUNNER_TEMP/broker-metadata.json" .
+          docker buildx build --build-context "mqtt_gate_inputs=$RUNNER_TEMP/mqtt-gate-inputs" --network=none --platform linux/arm64 --push --provenance=mode=max --sbom=true --build-arg "CI_REVISION=$GITHUB_SHA" -f docker/energy-mosquitto/Dockerfile -t "ghcr.io/jateeter/ei-mosquitto:v0.0.4-build.$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT" --metadata-file "$RUNNER_TEMP/broker-metadata.json" .
           digest=$(jq -r '.["containerimage.digest"]' "$RUNNER_TEMP/broker-metadata.json")
           ref="ghcr.io/jateeter/ei-mosquitto@$digest"
           docker pull --platform linux/arm64 "$ref"
