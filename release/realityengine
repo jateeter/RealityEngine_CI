@@ -27,7 +27,7 @@
 #                                              do not mix); up and upgrade run it when needed
 #   realityengine sandbox export --from ID --out FILE
 #                                              an instance's near-miss K-lines, as a bundle (#605)
-#   realityengine sandbox up --from ID --bundle FILE [--name NAME] [--runtime cpp|lsp|scala] [--whole-corpus]
+#   realityengine sandbox up --from ID --bundle FILE [--name NAME] [--runtime cpp|lsp|scala|rust|go] [--whole-corpus]
 #                                              a replica of instance ID, seeded from the bundle,
 #                                              on a network of its own (TLS installs only)
 #   realityengine sandbox replay --name NAME [--kline ID] [--sample N] [--vary CELL=VALUE]

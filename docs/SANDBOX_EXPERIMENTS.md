@@ -12,7 +12,7 @@ its K-lines touched: each K-line's focal machine, its `scope` and its
 clone (`POST /api/engine/clone/machine/:id` with no asset and no envelope), and
 the replica is admitted only when its fingerprint equals that scoped corpus's
 (owner, 2026-11-30, #935). A replica can be of any voting runtime
-(`sandbox.py up --runtime cpp|lsp|scala`), so one bundle can seed all three.
+(`sandbox.py up --runtime cpp|lsp|scala|rust|go`), so one bundle can seed all five.
 Nothing a replica does reaches the instance it was copied from.
 
 The learning these experiments are meant to feed is RealityEngine_CI#562
