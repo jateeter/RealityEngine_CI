@@ -33,7 +33,7 @@ def cert_pin(path):return hashlib.sha256(ssl.PEM_cert_to_DER_cert(Path(path).rea
 
 class Fixture:
     def __init__(self,args):
-        self.args=args;self.root=args.output;self.root.mkdir(mode=0o700);self.children=[];self.instances=[];self.guard=threading.RLock()
+        self.args=args;self.root=args.output;self.root.mkdir(mode=0o700);self.children=[];self.instances=[];self.guard=threading.RLock();self.empty_snapshot=False;self.empty_registry_reads=0
         os.environ['RE_PKI_DIR']=str(self.root/'pki');re_pki.init()
         for name in ('harness','manager','gateway','observer','intruder','fixture'):
             re_pki.issue(name,'both',['localhost'],['127.0.0.1'],None)
@@ -105,9 +105,14 @@ class Fixture:
                 data=json.dumps(body).encode();self.send_response(code);self.send_header('Content-Type','application/json');self.end_headers();self.wfile.write(data)
             def do_GET(self):
                 if self.path!='/instance-registry':return self.answer(404,{})
-                with owner.guard:return self.answer(200,{'instances':owner.instances,'services':owner.services})
+                with owner.guard:
+                    if owner.empty_snapshot:owner.empty_registry_reads+=1
+                    return self.answer(200,{'instances':[] if owner.empty_snapshot else owner.instances,'services':owner.services})
             def do_POST(self):
                 if hashlib.sha256(self.connection.getpeercert(binary_form=True)).hexdigest()!=pin:return self.answer(403,{})
+                if self.path in ('/test/registry/empty','/test/registry/restore'):
+                    with owner.guard:owner.empty_snapshot=self.path.endswith('/empty')
+                    return self.answer(200,{'ok':True,'emptyPolls':owner.empty_registry_reads})
                 parts=self.path.split('/')
                 if len(parts)!=5 or parts[1:3]!=['test','instances'] or parts[3] not in owner.processes or parts[4] not in ('stop','remove'):return self.answer(400,{})
                 for process in owner.processes[parts[3]]:owner.stop(process)
@@ -160,6 +165,8 @@ class Fixture:
                 VIZ_FRONTEND_URL=frontend,MANAGER_BINDING_FIXTURE_URL=fixture,MANAGER_TEST_BROWSER_SPKI=base64.b64encode(hashlib.sha256(key_der).digest()).decode())
             result=subprocess.run(['node','node_modules/@playwright/test/cli.js','test','--config','playwright.binding.config.ts'],cwd=self.args.manager/'visualizer/frontend',env=browser_env,timeout=240,
                 stdout=(self.root/'browser.log').open('wb'),stderr=subprocess.STDOUT)
+            browser_proof=self.args.manager/'visualizer/frontend/output/playwright/window-binding'
+            if browser_proof.exists():shutil.copytree(browser_proof,self.root/'browser-proof')
             write(self.root/'playwright-result.json',{'exitCode':result.returncode});passed=result.returncode==0
         except Exception as exc:
             error=type(exc).__name__+': '+str(exc)
