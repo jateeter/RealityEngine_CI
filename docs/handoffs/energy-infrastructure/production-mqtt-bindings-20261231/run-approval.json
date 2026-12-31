@@ -1,0 +1,122 @@
+{
+  "kind": "BOUND_MQTT_WIRE_APPROVAL_REQUEST_V1",
+  "approval": "PENDING_OWNER_AND_CLAUDE_CURRENT_HEAD_REVIEW",
+  "v003": "CLOSED_UNCHANGED",
+  "milestone": "release-v0.0.4",
+  "host": "MacBook",
+  "target": "ISOLATED_PRODUCTION_CONFIGURED_SIMULATION",
+  "implementationPR": 1277,
+  "window": {
+    "start": "2026-12-31T07:00:00Z",
+    "end": "2026-12-31T08:00:00Z",
+    "status": "ACKNOWLEDGED_BY_CLAUDE_PENDING_FINAL_HEAD_REVIEW_AND_OWNER_APPROVAL",
+    "missedStartPolicy": "No automatic start outside the approved slot; re-coordinate"
+  },
+  "command": [
+    "/opt/homebrew/opt/python@3.15/bin/python3.15",
+    "/Users/johnt/workspace/GitHub/.ei-task-runs/mqtt-production-profile-20261231/RealityEngine_CI/scripts/run-energy-mqtt-bound.py",
+    "--profile",
+    "/Users/johnt/workspace/GitHub/.ei-task-runs/mqtt-production-profile-20261231/private-bindings/profile.json",
+    "--material",
+    "/Users/johnt/workspace/GitHub/.ei-task-runs/mqtt-production-profile-20261231/private-bindings/material.json",
+    "--run-dir",
+    "/Users/johnt/workspace/GitHub/.ei-task-runs/mqtt-production-profile-20261231/bound-wire-run-01",
+    "--expected-profile-sha256",
+    "807a26e5aedfc193d9d32175db955f934b5f61a6c46c34ab3118c547dc644089",
+    "--execute",
+    "--approval-packet",
+    "/Users/johnt/workspace/GitHub/.ei-task-runs/mqtt-production-profile-20261231/RealityEngine_CI/docs/handoffs/energy-infrastructure/production-mqtt-bindings-20261231/run-approval.json"
+  ],
+  "env": {
+    "RE_FREE_PORTS": "true"
+  },
+  "image": "ghcr.io/jateeter/ei-mosquitto@sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f",
+  "profileCanonicalSHA256": "807a26e5aedfc193d9d32175db955f934b5f61a6c46c34ab3118c547dc644089",
+  "artifactsSHA256": {
+    "scripts/run-energy-mqtt-bound.py": "bb34fe3f5fc2e65454e0585150bc4d194b09b9cc01150302974465a8a0e26e78",
+    "scripts/lib/energy_mqtt_operations.py": "840b598827b838c0f77b2764334f313866dd573bce7aa87456f5be03402ac45b",
+    "scripts/lib/energy_mqtt_subscription.py": "45ce64290228f95c25581880e0cfad0fd4fe48032ea0baea003f1c606a86e294",
+    "scripts/lib/energy_mqtt_receiver.py": "1c428f2cae31ef693b66d5e74b7c90a63a48ff89c2ee882fb5e60e89725fa39d",
+    "config/transport-profile.json": "b65ade1b27d0c0314d16387e61cfb539562d12b7a8fb2a58e6e43c6f4f142384"
+  },
+  "publicBoundProfileFileSHA256": "43464fafbd914c225c46115b20981e162dd1b53dfc485a108a6e3ec9d56598bf",
+  "appointments": {
+    "identityAuthority": "owner",
+    "securityReviewer": "claude",
+    "operator": "codex",
+    "onCall": "owner"
+  },
+  "allowedActions": [
+    "one task-labelled Mosquitto container and bridge",
+    "publish localhost:38883 to broker8883 only",
+    "read existing threeMQTT leaf keys and publicCA/CRL, mount only broker key into broker",
+    "49 exact Source-labelled synthetic QoS1/nonretained observations",
+    "collectorwrite and foreignproducer topic negative checks requiring PUBACK135",
+    "fsync local receipt ledger before collector ACK",
+    "owned label-checked container/network removal, preserve evidence"
+  ],
+  "notAuthorized": [
+    "CA/leaf issuance,renewal,revocation or trust changes",
+    "imagepull/build/install",
+    "externaldeployment or Studio access",
+    "nativePE/Source/lease mutation",
+    "BACnet actuation/readback",
+    "recovery/durability/five-voter qualification",
+    "global Docker stop/prune or foreign process cleanup"
+  ],
+  "successCriteria": [
+    "49 exacttopic/object/nonretained deliveries",
+    "actual TLS1.3 approvedcipher CA/CRL/hostname/peerpin checks",
+    "both topicnegative controls return reason135",
+    "owned container/network absent after cleanup",
+    "no native or physicalactuation claims"
+  ],
+  "limits": [
+    "observation payloads identify nominal Sources but are synthetic markers, not plantmeter values",
+    "broker persistence disabled; ledger not brokerorSource durability proof",
+    "no anonymous/expired/revokedlive qualification with these3leaves",
+    "ownedbridge permits Dockerdefault egress; no firewallqualification or externalservicecalls",
+    "broker does not explicitly set lifecycle signature-algorithm list through OPENSSL_CONF; this isolated loopback exception needs owner approval, with no full transport-profile conformance claim",
+    "negative subscribe controls are deferred; publish ACL denials do not qualify subscription fencing"
+  ],
+  "certificatePolicy": {
+    "renewBeforeSeconds": 604800,
+    "maxLeafLifetimeSeconds": 2592000,
+    "crlMaxAgeSeconds": 86400
+  },
+  "monitoringPolicy": {
+    "statusMaxAgeMs": 5000,
+    "futureClockToleranceMs": 100
+  },
+  "monitoring": "operator observes CLI/summary and deadlines; owner on-call; no deployed alerting qualification",
+  "failurePolicy": "fail closed on drift/bind/receipt/refusal errors; no replay/automatic permission; preserve error and perform only labelchecked cleanup",
+  "evidence": {
+    "privateDirectory": "/Users/johnt/workspace/GitHub/.ei-task-runs/mqtt-production-profile-20261231/bound-wire-run-01",
+    "artifacts": [
+      "summary.json",
+      "observations.jsonl",
+      "broker.log",
+      "acl",
+      "mosquitto.conf"
+    ],
+    "publicFollowup": "path-normalized evidence with commitments, reviewed separately"
+  },
+  "priorWindow": "06:15\u201307:15UTC used only for preparation; no runtime started",
+  "runtimeStarted": false,
+  "profileBindingsCommit": "09649e5d46ac15188789b723861c11b6aca1976f",
+  "reviewedRunnerBaselineHead": "f2f0a555d839bd76cf0fd1b8a08c143ee9681f22",
+  "executionSourceAuthority": "Exact artifactsSHA256 verified before planning/execution and retained in evidence; profileBindingsCommit is historical profile provenance only",
+  "reviewDisposition": {
+    "f2f0a55": "Claude APPROVED at issuecomment8246685437;6nonblocking notes",
+    "resolved": [
+      "artifact hash validation before material/Docker access",
+      "profile provenance label clarified; source hashes authoritative",
+      "CA/CRL regular-owned-singlelink checks",
+      "readiness requires running container and exact startup line"
+    ],
+    "continuingLimits": [
+      "signature-algorithm list not explicitly configured",
+      "negative subscribe tests deferred"
+    ]
+  }
+}

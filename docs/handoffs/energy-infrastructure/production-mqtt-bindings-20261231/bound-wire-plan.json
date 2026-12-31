@@ -1,0 +1,101 @@
+{
+  "kind": "BOUND_MQTT_WIRE_PLAN",
+  "profileCanonicalSHA256": "807a26e5aedfc193d9d32175db955f934b5f61a6c46c34ab3118c547dc644089",
+  "image": "ghcr.io/jateeter/ei-mosquitto@sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f",
+  "endpoint": "mqtts://localhost:38883",
+  "topics": [
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.battery.active_power_kw",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.battery.loss_kw",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.battery.soc_fraction",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.battery.stored_kwh",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.breaker.closed",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.clock.logical_time_s",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.controller.dispatch_sequence",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.controller.schedule_fraction",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.critical.active_power_kw",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.critical.loss_kw",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.ev.active_power_kw",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.ev.connected",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.ev.soc_fraction",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.ev.stored_kwh",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.evse.active_power_kw",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.evse.loss_kw",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.flexible.active_power_kw",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.flexible.loss_kw",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.hvac.active_power_kw",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.hvac.ambient_exchange_kw",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.hvac.loss_kw",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.hvac.temperature_degC",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.hvac.thermal_loss_kw",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.hvac.thermal_power_kw",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.inverter.active_power_kw",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.inverter.enabled",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.inverter.loss_kw",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.meter.export_kwh",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.meter.import_kwh",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.meter.net_import_kw",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.pcc.export_kwh",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.pcc.import_kwh",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.pcc.net_import_kw",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.pcc.unserved_kw",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.protection.tripped",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.pv.active_power_kw",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.pv.available_power_kw",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.pv.curtailed_kw",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.pv.limit_fraction",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.pv.loss_kw",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.thermal.active_power_kw",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.thermal.ambient_exchange_kw",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.thermal.loss_kw",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.thermal.soc_fraction",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.thermal.stored_kwh",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.thermal.thermal_loss_kw",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.thermal.thermal_power_kw",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.transformer.loss_kw",
+    "re/energy/v004/owner/v004-mqtt-sim-20261231/telemetry/synthetic.bacnet.allassets.transformer.net_import_kw"
+  ],
+  "certificatePreflight": {
+    "kind": "OFFLINE_CERTIFICATE_PREFLIGHT",
+    "certificates": {
+      "server": {
+        "certificateSHA256": "8dab31b568cc22e935576cd29d2909f6880e3a793202aa760f62514a6f3c27cc",
+        "secondsToExpiry": 2590308,
+        "renewalRequired": false
+      },
+      "producer": {
+        "certificateSHA256": "ba5b90e84db5d8680973496f7c2f80bcb60139b94c3299a0380c5a7ff9607d91",
+        "secondsToExpiry": 2590308,
+        "renewalRequired": false
+      },
+      "collector": {
+        "certificateSHA256": "83610c71195898b4a77dd41a4f6f74ceb41e6ab4acd6b2c860015b7cd09fc62d",
+        "secondsToExpiry": 2590309,
+        "renewalRequired": false
+      }
+    },
+    "crlAgeSeconds": 1691,
+    "issuerInventorySHA256": "0eb13bc9b2ace4a4057374e4d86e8634cca1c36772f0bcfe6bf164092f9e2bc3",
+    "runPermission": false,
+    "productionQualified": false,
+    "wireRevocationVerified": false
+  },
+  "nativeSourceMutation": false,
+  "physicalActuation": false,
+  "certificateChanges": false,
+  "brokerPersistenceQualified": false,
+  "fiveVoterQualification": false,
+  "productionQualified": false,
+  "scope": "49 exact nominal Source-labelled synthetic MQTT observations only; no native PE delivery or BACnet readback",
+  "network": "owned bridge, loopback-only published port; no external service calls; bridge egress is not firewall-qualified",
+  "limits": [
+    "lifecycle signature-algorithm list is not explicitly enforced by broker OpenSSL configuration; isolated loopback exception requires packet approval",
+    "negative subscription authorization tests are deferred; publish denials do not qualify subscription fencing"
+  ],
+  "artifactsSHA256": {
+    "scripts/run-energy-mqtt-bound.py": "bb34fe3f5fc2e65454e0585150bc4d194b09b9cc01150302974465a8a0e26e78",
+    "scripts/lib/energy_mqtt_operations.py": "840b598827b838c0f77b2764334f313866dd573bce7aa87456f5be03402ac45b",
+    "scripts/lib/energy_mqtt_subscription.py": "45ce64290228f95c25581880e0cfad0fd4fe48032ea0baea003f1c606a86e294",
+    "scripts/lib/energy_mqtt_receiver.py": "1c428f2cae31ef693b66d5e74b7c90a63a48ff89c2ee882fb5e60e89725fa39d",
+    "config/transport-profile.json": "b65ade1b27d0c0314d16387e61cfb539562d12b7a8fb2a58e6e43c6f4f142384"
+  }
+}

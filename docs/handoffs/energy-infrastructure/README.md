@@ -1,3 +1,7 @@
+Exact proposed component run: [bound-wire approval packet](MQTT_EXACT_RUN_PACKET.md). No execution before current-head review, owner approval and confirmed window.
+
+Current production-profile preparation: [bound profile and offline certificate evidence](PRODUCTION_MQTT_BINDING_PACKET.md). MQTT-only issuance and offline preflight are complete; current-material review and exact-run approval remain. PR #1268 is merged.
+
 Current owner disposition: [production MQTT blanket hold removed](MQTT_PRODUCTION_AUTHORIZATION.md). Historical HOLD records remain preserved; exact-run readiness and coordination still apply. V0.0.3 remains closed.
 
 V0.0.4 Mosquitto steps 5/6: [scoped Mac Studio inventory and BACnet/ChirpStack observation joins](MQTT_FLEET_BACNET_LORAWAN.md). Additive tooling and bounded proof; off-host collection and full LoRaWAN network-server/MAC qualification remain open.

@@ -1,0 +1,8 @@
+{
+  "otherLaneFilesChecked": 764,
+  "otherLaneContentUnchanged": true,
+  "privateKeysMode": "0600",
+  "systemTrustModified": false,
+  "issuedLeaves": 3,
+  "mqttLane": "$HOME/.reality-engine/pki/mqtt"
+}

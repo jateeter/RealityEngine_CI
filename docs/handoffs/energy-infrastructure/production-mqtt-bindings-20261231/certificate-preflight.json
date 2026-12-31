@@ -1,0 +1,25 @@
+{
+  "kind": "OFFLINE_CERTIFICATE_PREFLIGHT",
+  "certificates": {
+    "server": {
+      "certificateSHA256": "8dab31b568cc22e935576cd29d2909f6880e3a793202aa760f62514a6f3c27cc",
+      "secondsToExpiry": 2591962,
+      "renewalRequired": false
+    },
+    "producer": {
+      "certificateSHA256": "ba5b90e84db5d8680973496f7c2f80bcb60139b94c3299a0380c5a7ff9607d91",
+      "secondsToExpiry": 2591962,
+      "renewalRequired": false
+    },
+    "collector": {
+      "certificateSHA256": "83610c71195898b4a77dd41a4f6f74ceb41e6ab4acd6b2c860015b7cd09fc62d",
+      "secondsToExpiry": 2591963,
+      "renewalRequired": false
+    }
+  },
+  "crlAgeSeconds": 37,
+  "issuerInventorySHA256": "0eb13bc9b2ace4a4057374e4d86e8634cca1c36772f0bcfe6bf164092f9e2bc3",
+  "runPermission": false,
+  "productionQualified": false,
+  "wireRevocationVerified": false
+}
