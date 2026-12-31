@@ -1,7 +1,9 @@
-# Proposed MQTT production-run window — HOLD
+# Proposed MQTT production-run window — blanket hold removed
 
-Status: **HOLD — owner permission, target and Claude's window acknowledgment
-pending.** V0.0.4 only; V0.0.3 remains closed. A coordination-only hourly follow-up
+Status: **Blanket production MQTT hold removed by owner; exact target/run packet
+and coordinated window remain to be finalized.** See the current
+[owner disposition](MQTT_PRODUCTION_AUTHORIZATION.md). Historical prerequisites
+below are retained; they do not reinstate the blanket owner hold. V0.0.4 only; V0.0.3 remains closed. A coordination-only hourly follow-up
 is scheduled on this device; it cannot execute the production run. No confirmed
 calendar start is claimed. The proposed window is the next mutually agreed slot
 after Claude posts DONE for `v004-live-20261230g2` and its runtime is free.
@@ -45,3 +47,20 @@ At closeout, stop only the run's approved resources, verify restoration and
 retirement, archive public path-normalized evidence and protected raw artifacts,
 and obtain Claude's independent exact-head review. Keep remaining Mosquitto and
 broader recovery work open unless specific acceptance evidence closes it.
+
+## Current coordination proposal after blanket-hold removal
+
+Propose a 60-minute **MacBook** window, after both corrected-head reviews and
+hosted checks pass, subject to Claude explicitly releasing/acknowledging that
+runtime slot. Do not take the Mac Studio while the owner's #916 live proof runs.
+No calendar start or Claude acknowledgment is yet recorded for this proposal.
+
+Use the preflight/test/restoration allocation above. Before choosing executable
+commands, bind an approved production profile path and digest, broker endpoint,
+server/client/issuer pins, exact Source/PE scopes and named operator/on-call.
+The committed template remains UNASSIGNED and is not a production appointment.
+Ask Claude to identify an existing approved profile or report which fields remain
+unavailable. Production-configured simulation and existing deployment remain
+separate target choices; do not silently select either. Certificate issuance,
+rotation, revocation and physical actuation are outside this scheduling proposal.
+The owner has removed the blanket hold; do not request that removal again.

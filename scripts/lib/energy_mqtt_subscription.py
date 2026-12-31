@@ -183,7 +183,7 @@ class MQTTSubscriber:
     """Clean-session exact-topic subscriber. PUBACK follows application commit."""
     def __init__(self,spec):self.spec=spec;self.sock=None;self.buffer=bytearray();self.ping_at=None
 
-    def connect(self):
+    def connect(self, *, subscribe=True):
         s=self.spec;url=urlsplit(s['url'])
         if url.scheme!='mqtts' or not url.hostname or url.username or url.password or url.query or url.fragment or url.path not in ('','/'):
             raise ValueError('Verified mqtts endpoint required')
@@ -203,9 +203,10 @@ class MQTTSubscriber:
             if kind!=0x20 or len(body)<3 or body[:2]!=b'\x00\x00':raise ValueError('Expected clean successful MQTT5 CONNACK')
             properties,offset=decode_varint(body,2)
             if offset+properties!=len(body):raise ValueError('Invalid CONNACK properties')
-            body=b'\x00\x01\x00'+b''.join(text(t)+b'\x09' for t in s['topics'])
-            self.sock.sendall(packet(0x82,body));kind,body=self.next_packet(5)
-            if kind!=0x90 or body!=b'\x00\x01\x00'+b'\x01'*len(s['topics']):raise ValueError('Exact QoS1 SUBACK required')
+            if subscribe:
+                body=b'\x00\x01\x00'+b''.join(text(t)+b'\x09' for t in s['topics'])
+                self.sock.sendall(packet(0x82,body));kind,body=self.next_packet(5)
+                if kind!=0x90 or body!=b'\x00\x01\x00'+b'\x01'*len(s['topics']):raise ValueError('Exact QoS1 SUBACK required')
             self.last_io=time.monotonic();self.sock.settimeout(.2)
         except BaseException:self.close();raise
 
@@ -250,3 +251,34 @@ class MQTTSubscriber:
             try:sock.shutdown(socket.SHUT_RDWR)
             except OSError:pass
             sock.close()
+
+
+class MQTTPublisher(MQTTSubscriber):
+    """Exact-topic non-retained QoS1 producer; no retry, outbox or Source authority."""
+    def __init__(self,spec):
+        super().__init__(spec)
+        topics=spec.get('topics')
+        if (not isinstance(topics,list) or not 1<=len(topics)<=64 or len(set(topics))!=len(topics)
+            or any(not isinstance(t,str) or not t or len(t.encode())>192 or any(c in t for c in ('+','#','\x00','\n','\r',' ')) for t in topics)):
+            raise ValueError('Exact bounded producer topics required')
+        self.packet_id=0
+    def connect(self):
+        super().connect(subscribe=False)
+    def publish_json(self,topic,payload):
+        if not self.sock or topic not in self.spec['topics'] or not isinstance(payload,dict):raise ValueError('Connected exact-topic JSON producer required')
+        raw=json.dumps(payload,sort_keys=True,separators=(',',':'),allow_nan=False).encode()
+        if len(raw)>16384 or self.packet_id>=65535:raise ValueError('Bounded payload/session packet budget required')
+        self.packet_id+=1;ident=self.packet_id
+        try:
+            self.sock.sendall(packet(0x32,text(topic)+struct.pack('!H',ident)+b'\x00'+raw))
+            kind,body=self.next_packet(5)
+            if kind!=0x40 or len(body)<2 or int.from_bytes(body[:2],'big')!=ident:raise ValueError('Exact PUBACK required')
+            reason=body[2] if len(body)>=3 else 0
+            if reason not in (0,16):raise ValueError(f'Broker denied publication (reason {reason})')
+            if len(body)>3:
+                properties,offset=decode_varint(body,3)
+                if properties or offset!=len(body):raise ValueError('Unsupported PUBACK properties')
+            self.last_io=time.monotonic()
+            return {'topic':topic,'packetId':ident,'reasonCode':reason}
+        except BaseException:
+            self.close();raise

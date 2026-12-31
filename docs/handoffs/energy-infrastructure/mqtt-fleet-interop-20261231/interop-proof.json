@@ -1,0 +1,324 @@
+{
+  "kind": "ACTUAL_BACNET_SC_MQTT_TEE_AND_SIMULATED_CHIRPSTACK_CORRELATION",
+  "image": "ghcr.io/jateeter/ei-mosquitto@sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f",
+  "internalClientImage": "ei-energy-a2a@sha256:d8b4ad719ca6097e6a06d5809d09d1e4ce8c94eede774a7446c281caa4599c34",
+  "results": [
+    {
+      "name": "BUSYBOX_FIXED_PACKAGE_FLOOR",
+      "result": "PASS",
+      "details": {
+        "busybox": "1.37.0-r35",
+        "busybox-binsh": "1.37.0-r35",
+        "ssl_client": "1.37.0-r35"
+      }
+    },
+    {
+      "name": "SQLITE_FIXED_PACKAGE_FLOOR",
+      "result": "PASS",
+      "details": {
+        "sqlite-libs": "3.54.1-r1"
+      }
+    },
+    {
+      "name": "BROKER_EFFECTIVE_NONROOT_UID",
+      "result": "PASS",
+      "details": {
+        "brokerEffectiveUID": "501",
+        "assignedRuntimeUser": "501:20"
+      }
+    },
+    {
+      "name": "ACTUAL_SC_TO_MQTT_ALL_49_POINTS",
+      "result": "PASS",
+      "details": {
+        "modelKinds": 16,
+        "devices": 3
+      }
+    },
+    {
+      "name": "WIRE_UNITS_VALUES_SCALE_AND_SOURCE_MAPPING",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "EARLIEST_MEMBER_TTL_NOT_RENEWED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "ONE_SOURCE_WRITER_OBSERVATION_ONLY_TEE",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "ACTUAL_MQTT_DUPLICATE_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GATEWAY_JSON_BACKHAUL_EXACT_WIRE",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "GATEWAY_CANNOT_PUBLISH_APPLICATION_EVENTS",
+      "result": "PASS",
+      "details": {
+        "observedRefusal": "ValueError: Broker denied publication (reason 135)"
+      }
+    },
+    {
+      "name": "CORRELATED_APPLICATION_ENERGY_VALUES",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "SIMULATED_CAPTURE_TTL_AND_SESSION_PROVENANCE",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "WIRE_APPLICATION_REPLAY_REFUSED",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "NO_NETWORK_SERVER_MIC_RADIO_OR_ACTUATION_CLAIM",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "MQTT_INTRUDER_DENIED",
+      "result": "PASS",
+      "details": {
+        "observedRefusal": "ValueError: Broker denied publication (reason 135)"
+      }
+    },
+    {
+      "name": "MQTT_REVOKED_DENIED",
+      "result": "PASS",
+      "details": {
+        "observedRefusal": "SSLError: [SSL: SSLV3_ALERT_CERTIFICATE_REVOKED] ssl/tls alert certificate revoked (_ssl.c:3042)"
+      }
+    },
+    {
+      "name": "MQTT_WRONG_CA_DENIED",
+      "result": "PASS",
+      "details": {
+        "observedRefusal": "SSLError: [SSL: TLSV1_ALERT_UNKNOWN_CA] tlsv1 alert unknown ca (_ssl.c:3042)"
+      }
+    },
+    {
+      "name": "MQTT_WRONG_SERVER_PIN_REFUSED",
+      "result": "PASS",
+      "details": {
+        "observedRefusal": "ValueError: MQTT peer leaf differs"
+      }
+    },
+    {
+      "name": "OWNED_CONTAINERS_ABSENT",
+      "result": "PASS",
+      "details": null
+    },
+    {
+      "name": "OWNED_NETWORK_ABSENT",
+      "result": "PASS",
+      "details": null
+    }
+  ],
+  "nativeAssetReport": {
+    "kind": "ACTUAL_NATIVE_ALL_ASSET_NOMINAL_MODEL_COMPONENT",
+    "passed": true,
+    "results": [
+      {
+        "case": "ISOLATED_TLS13_MTLS_NATIVE_PE_128_CELLS",
+        "result": "PASS"
+      },
+      {
+        "case": "ALL_SIXTEEN_KINDS_ACTUAL_SC_RPM_AND_NATIVE_PE_SOURCES",
+        "result": "PASS",
+        "modelKinds": 16,
+        "points": 49,
+        "devices": 3
+      },
+      {
+        "case": "INDEPENDENT_COUPLED_INITIAL_PCC_ORACLE",
+        "result": "PASS",
+        "expectedKw": "8.276896"
+      },
+      {
+        "case": "SIGNED_MULTI_ASSET_EFFECTS_READ_BACK_OVER_NATIVE_SC",
+        "result": "PASS",
+        "expectedPccKw": "4.156724"
+      },
+      {
+        "case": "EV_SESSION_AND_INVERTER_DISABLE_READBACK",
+        "result": "PASS"
+      },
+      {
+        "case": "BREAKER_DISCONNECT_INVALIDATES_ALL_SOURCES_WITHOUT_STORAGE_DRAIN",
+        "result": "PASS"
+      },
+      {
+        "case": "EXACT_OWNED_SOURCE_RETIREMENT_PRESERVES_FOREIGN_FIXTURE",
+        "result": "PASS"
+      }
+    ],
+    "ciCommit": "0c7ddea1af1cc193a9426cca006291d53b064617",
+    "providerCommit": "f3863e7eb6fa3156d0034ba5b46c351f0d4b115a",
+    "nativePEBinarySHA256": "7075e8a57715107f28de1cd98d7448fb9a8d62643cacd0f0c47c7c7127db70b9",
+    "nativePEFreshSourceBuild": false,
+    "modelSourceSHA256": {
+      "btm_simulator.py": "9e705d6fbd858201297c811a2c6c8c49d692e066362cd75b6abb34122fbc7c3d",
+      "asset_models.py": "7c373218e4578344ae74e51b9cc2e5b3ab05f0c0dcffac047e1b2ee610070efb",
+      "durable_plant.py": "7ae0ed6e71f81928d52fc5747e04775a7b7be28a748d96b3ad09874ad93c3a31",
+      "provisioning.py": "59d79cb5ca64b3b5aed27588c8642413e14e2185c9ee8c85677c09d0ff9cfabd",
+      "all-assets-manifest.json": "5596a62c701bf563915aed34e7b330e02e9b4cc7a0a72d341c7808c8e67cf264",
+      "capability_policy.py": "67a7ea797045069f4bc4ed9371ca2593f61ad9bbb9f3b60943cdb8e733ca0eb7",
+      "specialist_adapter.py": "c1ab3266f2cb3480feda5d5ccd993e05a10474fdd8f4b28e841cc8eafec7bdea",
+      "source_control.py": "909b6578f9a18f7e38d4da8360f93a192630aecd77ec48023867516201133d90",
+      "readback_recovery.py": "8b406c4c0f5fc043491253f0764571c67a0ac85804c0aaa0495d4438a21edb8f",
+      "mcp_control.py": "524aaabcacec15714b76bd57a6f91b55dfdc74358041c00449d984e60a064ff7"
+    },
+    "agentType": "SIGNED_SCRIPTED_MODEL_HARNESS_NOT_LIVE_MCP_SPECIALIST",
+    "wireObjects": "READ_ONLY_ANALOG_INPUTS_WITH_EXPLICIT_SEMANTIC_MAPPING",
+    "allEngineQualification": false,
+    "fullStandardsClassQualification": false,
+    "domainAdmission": false
+  },
+  "mqttTLSProofs": [
+    {
+      "role": "producer",
+      "ready": true,
+      "senderTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "peerSHA256": "ee3588f15f5b2cad8224dc9b3432a12c902037661205252b0e39fdab0a12d6e9"
+      },
+      "receiverTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "peerSHA256": "ee3588f15f5b2cad8224dc9b3432a12c902037661205252b0e39fdab0a12d6e9"
+      }
+    },
+    {
+      "role": "gateway-sim",
+      "ready": true,
+      "senderTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "peerSHA256": "ee3588f15f5b2cad8224dc9b3432a12c902037661205252b0e39fdab0a12d6e9"
+      },
+      "receiverTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "peerSHA256": "ee3588f15f5b2cad8224dc9b3432a12c902037661205252b0e39fdab0a12d6e9"
+      }
+    },
+    {
+      "role": "gateway-sim",
+      "ready": true,
+      "senderTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "peerSHA256": "ee3588f15f5b2cad8224dc9b3432a12c902037661205252b0e39fdab0a12d6e9"
+      },
+      "receiverTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "peerSHA256": "ee3588f15f5b2cad8224dc9b3432a12c902037661205252b0e39fdab0a12d6e9"
+      }
+    },
+    {
+      "role": "network-sim",
+      "ready": true,
+      "senderTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "peerSHA256": "ee3588f15f5b2cad8224dc9b3432a12c902037661205252b0e39fdab0a12d6e9"
+      },
+      "receiverTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "peerSHA256": "ee3588f15f5b2cad8224dc9b3432a12c902037661205252b0e39fdab0a12d6e9"
+      }
+    },
+    {
+      "role": "intruder",
+      "ready": true,
+      "senderTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "peerSHA256": "ee3588f15f5b2cad8224dc9b3432a12c902037661205252b0e39fdab0a12d6e9"
+      },
+      "receiverTLS": {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "peerSHA256": "ee3588f15f5b2cad8224dc9b3432a12c902037661205252b0e39fdab0a12d6e9"
+      }
+    }
+  ],
+  "executedInteropSHA256": "1eff503f1f3ee342a35bafff56b3daf0ac9d17210f80fc5c08e78fcda8cb579e",
+  "executedMQTTClientSHA256": "45ce64290228f95c25581880e0cfad0fd4fe48032ea0baea003f1c606a86e294",
+  "executedHarnessSHA256": "448800d814073575181ad1bda0abab9550d676007da3770357493b20e476842d",
+  "nativeBuildReceiptSHA256": "cb538326c38055a56dd4b30073119cdb836f9e88952db341c059af6186c3bc0e",
+  "chirpstackNetworkServerExecuted": false,
+  "lorawanJoinOrMICQualified": false,
+  "physicalRadioQualified": false,
+  "productionAuthorization": false,
+  "mqttToNativeSourceWriterQualified": false,
+  "allEngineQualification": false,
+  "tlsProbeImageExecuted": false,
+  "runtimeSourceCommit": "0c7ddea",
+  "workerSHA256": "eb8349ff89d6bc45a0f6e92a7862d1805ddb8a802bf5434162426a3e9cade545",
+  "rawSummarySHA256": "67509a9b563939395d0f089cc619a528f0e74d10549bf003b09679a37c21b640",
+  "otherRawProofs": {
+    "bacnet-mqtt-receipts.json": "d5e83c2a6b401d2cfa3dbe9cf3ae39e7002634c2f8b6c33d8ed00065090a6001",
+    "gateway-application-metrics.json": "1b22a512b1c09b69f2c7c782d389c20ef9874a12d0e0b7190dcc91fee8ce04e1",
+    "broker.log": "1e1452c9a8938d977cdefc45a32225c4095e8af852084b21ad1405490897c1f1",
+    "native-assets/asset-model-report.json": "a38c9c7da673a5c70a22c9f7fb0437484b3a58ad788eb3c8b569e83d133fb9bf"
+  },
+  "sourceHeads": {
+    "RealityEngine_Machines": "52893f29532459e3841ca9b86da8bf8675a858a0",
+    "localBACnetStack": "f3863e7eb6fa3156d0034ba5b46c351f0d4b115a",
+    "RealityEngine_CPP": "57112be4c9571d25f3bf2c244e0e2028c9496125"
+  },
+  "limits": [
+    "Observation tee is not a second native Source writer",
+    "Gateway/application correlation publisher is scripted, not an upstream LoRaWAN network server",
+    "Opaque PHY input: MIC/OTAA/session keys/radio unqualified",
+    "Native C++ binary reused, not freshly source-built; not five-voter agreement",
+    "No external certificate, production authority or full transport-probe admission"
+  ],
+  "retainedAttempts": [
+    {
+      "run": "interop-live-01",
+      "status": "PREPARE_FAILED_NO_RUNTIME",
+      "launchLogSHA256": "518f43c1ec3736e8df78e6227112f007cebef6f7590d7dcd75937966accffe5b"
+    },
+    {
+      "run": "interop-live-02",
+      "summarySHA256": "5908578c4eca9eae95cf38253a55a7ef2df3e911804fd9c38e84159cd615fad9",
+      "error": "ValueError: Only fixture loopback publication allowed",
+      "scope": "Historical own revision; not relabeled as final exact-reason security qualification"
+    },
+    {
+      "run": "interop-live-03",
+      "summarySHA256": "2a027792d3cd699565ffe63bef2b294edde843a0f1f4539af03e577b9fdb148e",
+      "error": "ValueError: Only fixture loopback publication allowed",
+      "scope": "Historical own revision; not relabeled as final exact-reason security qualification"
+    },
+    {
+      "run": "interop-live-04",
+      "summarySHA256": "419776fb196860dc27a5be2b1a757348e503cb9dbfefa4cc255c5c4b2bce6d0b",
+      "error": null,
+      "scope": "Historical own revision; not relabeled as final exact-reason security qualification"
+    },
+    {
+      "run": "interop-live-05",
+      "summarySHA256": "d796e3c1e43ed4d78e38e34420ec2cb160f3ad166a1ee20427bf64e82e65df0d",
+      "error": null,
+      "scope": "Historical own revision; not relabeled as final exact-reason security qualification"
+    }
+  ]
+}

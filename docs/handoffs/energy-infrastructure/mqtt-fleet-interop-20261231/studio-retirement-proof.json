@@ -1,0 +1,2274 @@
+{
+  "kind": "MAC_STUDIO_SCOPED_RETIREMENT_PROOF_V1",
+  "ownerScope": "Mac Studio only",
+  "collections": [
+    {
+      "collection": "studio-canonical-final",
+      "receiptSHA256": "b40117bb9badfe084d01d5a632d68cff4f14b7ba286dc9e525d4a7734d0f5b80",
+      "capturedAt": "2026-12-31T04:13:50.148401+00:00",
+      "hostId": "mac-studio",
+      "sourceWorkspace": "$STUDIO_HOME/workspace/GitHub",
+      "status": "COLLECTED_OVER_EXISTING_SSH_TRUST",
+      "inspectionDisposition": "OBSERVED_DECLARED_HOST_SCOPE_CLEAR",
+      "observedHostScopeClear": true,
+      "existingNamedIdentitySelected": true,
+      "verifiedSSHHostKey": "SHA256:C5cpAA6s09Dc1GNjwewihhCTuShm0fgJKwv0D4Bsq50",
+      "collectorSHA256": "328ffc1790c290344c4e76d88ac5ded5e5108a2e947a3550fcc45d6f3e3db50d",
+      "inventorySHA256": "fd8602ee26222891d99dab0a682622d5067161f7ce25792888c110be993893ac",
+      "sshTranscriptSHA256": "9770be2c9985a07fe5b26154973cbfa42d4af02a0f8089de257da54db8f2cbb4",
+      "dockerContexts": [
+        {
+          "context": "default",
+          "status": "READ_COMPLETE",
+          "containerIds": [
+            "2c0b21707348ba322df0c7fc484cb3ac4e35e6127ccd17ab360ac21559f44057",
+            "6c33a021ac9c2343b7b1d61584631e69b426e94ebf8906d88e35cefa363c8563",
+            "6da390a0f5dbfc49c658693e9713d6dd0870e8507764b85588c9a9825247a6d3",
+            "973f70a481e12f1fab4a6c30aea4bc9ca25971d43f4165e7f91e96aa65e03bec",
+            "3d50b5692195ed2071cb2762906a7da1dc8e742c3da02df3c98467da6e127d8e",
+            "8e822a6ec92b33961e9032ccf984318972a103e83540f742cc17008bfe1e7f1a",
+            "f66b2aefb51e9e3b68600bf292ea8412d4f97e4ee049d9ff4ad0fc4a2461042d",
+            "d18af8a16010c11260f2309ab5fa0226b8fc01774c888f98ea0dcc4d6a88dee3",
+            "d46ff59304bdae6039e8881f969424b26770df798f931aa0aa24cb320884a846",
+            "1a92ea6cf78daf0a65b9aee6d5dcb9c4dfad346db94ccd556cba41a469905c37",
+            "88ccd33f19472a26ac2e3197a658cfb8ba702e781f32de8d73ca0996a72fc265",
+            "a96f0125683a7dba4712d93c0ff689e7ce01b0be4132c29df2c44cd1c63054f4",
+            "564ee96fe2710fed420ea1f6a1bd47d959789215446d84752edae0b3b682acc3",
+            "04afa743dccafab23b39bae159be8392f8f4175af1cd2740b595dc91979ba2d9",
+            "ca0463fa2c1e7b8bd6bf23a6ac1f111e2fc243d427233da5de5609e135232f81"
+          ]
+        },
+        {
+          "context": "desktop-linux",
+          "status": "READ_COMPLETE",
+          "containerIds": [
+            "2c0b21707348ba322df0c7fc484cb3ac4e35e6127ccd17ab360ac21559f44057",
+            "6c33a021ac9c2343b7b1d61584631e69b426e94ebf8906d88e35cefa363c8563",
+            "6da390a0f5dbfc49c658693e9713d6dd0870e8507764b85588c9a9825247a6d3",
+            "973f70a481e12f1fab4a6c30aea4bc9ca25971d43f4165e7f91e96aa65e03bec",
+            "3d50b5692195ed2071cb2762906a7da1dc8e742c3da02df3c98467da6e127d8e",
+            "8e822a6ec92b33961e9032ccf984318972a103e83540f742cc17008bfe1e7f1a",
+            "f66b2aefb51e9e3b68600bf292ea8412d4f97e4ee049d9ff4ad0fc4a2461042d",
+            "d18af8a16010c11260f2309ab5fa0226b8fc01774c888f98ea0dcc4d6a88dee3",
+            "d46ff59304bdae6039e8881f969424b26770df798f931aa0aa24cb320884a846",
+            "1a92ea6cf78daf0a65b9aee6d5dcb9c4dfad346db94ccd556cba41a469905c37",
+            "88ccd33f19472a26ac2e3197a658cfb8ba702e781f32de8d73ca0996a72fc265",
+            "a96f0125683a7dba4712d93c0ff689e7ce01b0be4132c29df2c44cd1c63054f4",
+            "564ee96fe2710fed420ea1f6a1bd47d959789215446d84752edae0b3b682acc3",
+            "04afa743dccafab23b39bae159be8392f8f4175af1cd2740b595dc91979ba2d9",
+            "ca0463fa2c1e7b8bd6bf23a6ac1f111e2fc243d427233da5de5609e135232f81"
+          ]
+        }
+      ],
+      "uniqueContainers": [
+        {
+          "id": "2c0b21707348ba322df0c7fc484cb3ac4e35e6127ccd17ab360ac21559f44057",
+          "name": "/localai_api",
+          "imageID": "sha256:39e59d97130ac7f13a9de7b10b7fe9b15b593f1743a0c7677d7c360976564a0d",
+          "imageReference": "nightly-localaistack-api",
+          "status": "running",
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "6c33a021ac9c2343b7b1d61584631e69b426e94ebf8906d88e35cefa363c8563",
+          "name": "/reality-engine-grafana",
+          "imageID": "sha256:52c3e20686b860c6dc1f623811565773cf51eefa378817a4896dfc863c3c82c8",
+          "imageReference": "grafana/grafana:11.6.1",
+          "status": "running",
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "6da390a0f5dbfc49c658693e9713d6dd0870e8507764b85588c9a9825247a6d3",
+          "name": "/reality-engine-prometheus",
+          "imageID": "sha256:fa3302279710be2f21a8301ec17a8b4f2301fd829bd113839b3b6b02b6f191a2",
+          "imageReference": "prom/prometheus:v3.15.1",
+          "status": "running",
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "973f70a481e12f1fab4a6c30aea4bc9ca25971d43f4165e7f91e96aa65e03bec",
+          "name": "/nightly-realityengine_ci-grafana-front-1",
+          "imageID": "sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "imageReference": "nginx:1.30-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "status": "running",
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "3d50b5692195ed2071cb2762906a7da1dc8e742c3da02df3c98467da6e127d8e",
+          "name": "/nightly-realityengine_ci-prometheus-front-1",
+          "imageID": "sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "imageReference": "nginx:1.30-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "status": "running",
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "8e822a6ec92b33961e9032ccf984318972a103e83540f742cc17008bfe1e7f1a",
+          "name": "/reality-engine-promtail",
+          "imageID": "sha256:6c4e4dc1ecf78e1e0099507509dd7b420a06a0e2ca5792dc452d4938a052e8e3",
+          "imageReference": "grafana/promtail:3.5.10",
+          "status": "running",
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "f66b2aefb51e9e3b68600bf292ea8412d4f97e4ee049d9ff4ad0fc4a2461042d",
+          "name": "/nightly-locallangchainstack-langgraph-agent-1",
+          "imageID": "sha256:8c0fca33ec6a07a447cf5318de5b1e9558c4eebcbe6873885bf61230e269026a",
+          "imageReference": "nightly-locallangchainstack-langgraph-agent",
+          "status": "running",
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "d18af8a16010c11260f2309ab5fa0226b8fc01774c888f98ea0dcc4d6a88dee3",
+          "name": "/nightly-localassetstoragestack-lifecycle-1",
+          "imageID": "sha256:7198ac89f4725ad5efb2965f9643f900f8515eacbbe1a20850ebfcb307d11c34",
+          "imageReference": "nightly-localassetstoragestack-lifecycle",
+          "status": "running",
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "d46ff59304bdae6039e8881f969424b26770df798f931aa0aa24cb320884a846",
+          "name": "/nightly-localassetstoragestack-assets-css-1",
+          "imageID": "sha256:93a1c84f40c8e6091cf4a845f9ed1929db95b416783530c9c0ac86f998f8ea84",
+          "imageReference": "solidproject/community-server:7.3.1",
+          "status": "running",
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "1a92ea6cf78daf0a65b9aee6d5dcb9c4dfad346db94ccd556cba41a469905c37",
+          "name": "/nightly-localassetstoragestack-assets-dokieli-1",
+          "imageID": "sha256:059724b84d5f47a592f3dc97f99eb1d97c1301aadbcc8b7915ee9f84fecde96d",
+          "imageReference": "nightly-localassetstoragestack-assets-dokieli",
+          "status": "running",
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "88ccd33f19472a26ac2e3197a658cfb8ba702e781f32de8d73ca0996a72fc265",
+          "name": "/localai_qdrant",
+          "imageID": "sha256:9bfc89f9914fc14876a88c05270685921a55b8877b254a98bcc1cc2f0a424cd2",
+          "imageReference": "qdrant/qdrant:v1.20.0",
+          "status": "running",
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "a96f0125683a7dba4712d93c0ff689e7ce01b0be4132c29df2c44cd1c63054f4",
+          "name": "/localai_qdrant_front",
+          "imageID": "sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "imageReference": "nginx:1.30-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "status": "running",
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "564ee96fe2710fed420ea1f6a1bd47d959789215446d84752edae0b3b682acc3",
+          "name": "/localai_redis",
+          "imageID": "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+          "imageReference": "redis:7.4-alpine",
+          "status": "running",
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "04afa743dccafab23b39bae159be8392f8f4175af1cd2740b595dc91979ba2d9",
+          "name": "/reality-engine-loki",
+          "imageID": "sha256:38f083d60b5fe84d79af9521ff5ee6ef0ab7bba429faddf6ad13bafd01fb43b8",
+          "imageReference": "grafana/loki:3.5.10",
+          "status": "running",
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "ca0463fa2c1e7b8bd6bf23a6ac1f111e2fc243d427233da5de5609e135232f81",
+          "name": "/nightly-realityengine_ci-loki-front-1",
+          "imageID": "sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "imageReference": "nginx:1.30-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "status": "running",
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        }
+      ],
+      "sources": [
+        {
+          "repo": "RealityEngine_CI",
+          "ref": "origin/main",
+          "commit": "bc177b128d9a79c9650e008efd402394e17eb5f8",
+          "status": "READ_COMPLETE",
+          "oldBaseReferences": [
+            {
+              "path": ".github/workflows/energy-image-scan.yml",
+              "line": 38,
+              "kind": "BUILD_INPUT_PATCHED_BY_REVIEWED_RECIPE"
+            },
+            {
+              "path": "docker/energy-mosquitto/Dockerfile",
+              "line": 1,
+              "kind": "BUILD_INPUT_PATCHED_BY_REVIEWED_RECIPE"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/chirpstack-runtime-approved-recovery.json",
+              "line": 19,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/chirpstack-runtime-failed-sources/mosquitto-scan-ram.py.txt",
+              "line": 14,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/chirpstack-runtime-failed-sources/mosquitto-scan-v2.py.txt",
+              "line": 14,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/chirpstack-runtime-failed-sources/mosquitto-scan-v3.py.txt",
+              "line": 14,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/chirpstack-runtime-failed-sources/mosquitto-scan.py.txt",
+              "line": 14,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/container-historical-sources/mosquitto-Dockerfile-before-nonroot.txt",
+              "line": 1,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/executed-sources/test-energy-mqtt-tls-58ea503ae040cfa701c634b9a9214d477579723de2b5b18e3fc2557701820fc5.py.txt",
+              "line": 20,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 25,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 38,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 51,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 64,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 77,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 90,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 103,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 116,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 129,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 142,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 155,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 168,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 181,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 194,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 207,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 220,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 233,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 246,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 259,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 272,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 285,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 298,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 311,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 324,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 337,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 350,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 363,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 376,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 389,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 402,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 415,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 428,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 441,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 454,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 467,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 480,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 493,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 506,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 519,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 532,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 545,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 558,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 571,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 584,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 597,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 610,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 623,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 636,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 649,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 662,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 675,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 688,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 701,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 714,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 727,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 740,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-hosted-scan-findings.json",
+              "line": 4,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-local-resume-evidence/executed-scripts_inventory-mosquitto-retirement.py.txt",
+              "line": 14,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/executed-docker_energy-mosquitto_Dockerfile.txt",
+              "line": 1,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/executed-scripts_test-energy-image-scan.py.txt",
+              "line": 15,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-v004-chirpstack-evidence.json",
+              "line": 3,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-v004-component-evidence.json",
+              "line": 3,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "scripts/inventory-mosquitto-retirement.py",
+              "line": 14,
+              "kind": "READ_ONLY_AUDIT_RULE"
+            }
+          ],
+          "otherMosquittoImageReferences": [
+            {
+              "path": ".github/workflows/energy-mosquitto-publish.yml",
+              "line": 60,
+              "kind": "QUALIFIED_PUBLICATION_CONTROL"
+            },
+            {
+              "path": ".github/workflows/energy-mosquitto-publish.yml",
+              "line": 62,
+              "kind": "QUALIFIED_PUBLICATION_CONTROL"
+            },
+            {
+              "path": ".github/workflows/energy-mosquitto-publish.yml",
+              "line": 108,
+              "kind": "QUALIFIED_PUBLICATION_CONTROL"
+            },
+            {
+              "path": ".github/workflows/energy-mosquitto-publish.yml",
+              "line": 117,
+              "kind": "QUALIFIED_PUBLICATION_CONTROL"
+            },
+            {
+              "path": ".github/workflows/energy-mosquitto-publish.yml",
+              "line": 118,
+              "kind": "QUALIFIED_PUBLICATION_CONTROL"
+            },
+            {
+              "path": ".github/workflows/energy-mosquitto-publish.yml",
+              "line": 119,
+              "kind": "QUALIFIED_PUBLICATION_CONTROL"
+            },
+            {
+              "path": ".github/workflows/energy-mosquitto-publish.yml",
+              "line": 120,
+              "kind": "QUALIFIED_PUBLICATION_CONTROL"
+            },
+            {
+              "path": ".github/workflows/energy-mosquitto-recovery.yml",
+              "line": 19,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": ".github/workflows/energy-mqtt-receiver.yml",
+              "line": 25,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "config/energy-mosquitto-image.json",
+              "line": 6,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docker/ei-energy/promote.py",
+              "line": 15,
+              "kind": "QUALIFIED_PUBLICATION_CONTROL"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/MOSQUITTO_PUBLICATION_RETIREMENT.md",
+              "line": 5,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/MOSQUITTO_PUBLICATION_RETIREMENT.md",
+              "line": 9,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/MOSQUITTO_RECOVERY_QUALIFICATION.md",
+              "line": 39,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/MQTT_RECEIVER_RECONCILIATION.md",
+              "line": 44,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-local-resume-evidence/chirpstack-summary.json",
+              "line": 3,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-local-resume-evidence/executed-scripts_inventory-mosquitto-retirement.py.txt",
+              "line": 23,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-local-resume-evidence/executed-scripts_inventory-mosquitto-retirement.py.txt",
+              "line": 68,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-local-resume-evidence/executed-verify-local-image.py.txt",
+              "line": 6,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-local-resume-evidence/mqtt-summary.json",
+              "line": 3,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-local-resume-evidence/pull-run.json",
+              "line": 3,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-local-resume-evidence/retirement-after.json",
+              "line": 9,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-local-resume-evidence/retirement-before.json",
+              "line": 9,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-local-resume-evidence/retirement-final.json",
+              "line": 9,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-local-resume.json",
+              "line": 5,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/executed-.github_workflows_energy-mosquitto-publish.yml.txt",
+              "line": 60,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/executed-.github_workflows_energy-mosquitto-publish.yml.txt",
+              "line": 62,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/executed-.github_workflows_energy-mosquitto-publish.yml.txt",
+              "line": 108,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/executed-.github_workflows_energy-mosquitto-publish.yml.txt",
+              "line": 117,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/executed-.github_workflows_energy-mosquitto-publish.yml.txt",
+              "line": 118,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/executed-.github_workflows_energy-mosquitto-publish.yml.txt",
+              "line": 119,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/executed-.github_workflows_energy-mosquitto-publish.yml.txt",
+              "line": 120,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/executed-docker_ei-energy_promote.py.txt",
+              "line": 15,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/registry-qualification.json",
+              "line": 3,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/retirement-before.json",
+              "line": 9,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/retirement-source-after.json",
+              "line": 9,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-retirement.json",
+              "line": 8,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-retirement.json",
+              "line": 48,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-recovery-evidence/after.json",
+              "line": 9,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-recovery-evidence/before.json",
+              "line": 9,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-recovery-evidence/executed-.github_workflows_energy-mosquitto-recovery.yml.txt",
+              "line": 19,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-recovery-evidence/run-01-development-summary.json",
+              "line": 3,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-recovery-evidence/run-02-development-summary.json",
+              "line": 3,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-recovery-evidence/summary.json",
+              "line": 3,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-recovery-qualification.json",
+              "line": 5,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/evidence.json",
+              "line": 8,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/fresh-run/broker/summary.json",
+              "line": 2,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/fresh-run/broker/summary.json",
+              "line": 11,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/fresh-run/wire-summary.json",
+              "line": 7,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/fresh-run/wire-summary.json",
+              "line": 118,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/retained-failures/attempt-02/summary.json",
+              "line": 2,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/retained-failures/attempt-02/wire-summary.json",
+              "line": 7,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/retained-failures/attempt-03/summary.json",
+              "line": 2,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/retained-failures/attempt-03/summary.json",
+              "line": 11,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/retained-failures/attempt-03/wire-summary.json",
+              "line": 7,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/retained-failures/attempt-03/wire-summary.json",
+              "line": 17,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/retained-failures/attempt-04/summary.json",
+              "line": 2,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/retained-failures/attempt-04/summary.json",
+              "line": 11,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/retained-failures/attempt-04/wire-summary.json",
+              "line": 7,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/retained-failures/attempt-04/wire-summary.json",
+              "line": 17,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-receiver-reconciliation-evidence/after.json",
+              "line": 9,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-receiver-reconciliation-evidence/before.json",
+              "line": 9,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-receiver-reconciliation-evidence/executed-.github_workflows_energy-mqtt-receiver.yml.txt",
+              "line": 22,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-receiver-reconciliation-evidence/final-after.json",
+              "line": 9,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-receiver-reconciliation-evidence/run-01-development-summary.json",
+              "line": 3,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-receiver-reconciliation-evidence/run-02-development-summary.json",
+              "line": 3,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-receiver-reconciliation-evidence/summary.json",
+              "line": 3,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-receiver-reconciliation.json",
+              "line": 5,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-source-transport-evidence/executed-workflow.txt",
+              "line": 25,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-source-transport-evidence/failed-client-probe-summary.json",
+              "line": 3,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-source-transport-evidence/summary.json",
+              "line": 3,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-supervised-qualification-20261229/corrected-live-run/broker/summary.json",
+              "line": 2,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-supervised-qualification-20261229/corrected-live-run/broker/summary.json",
+              "line": 11,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-supervised-qualification-20261229/fresh-run/broker/summary.json",
+              "line": 2,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-supervised-qualification-20261229/fresh-run/broker/summary.json",
+              "line": 11,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-supervised-qualification-20261229/review-corrections/blocked-live-run/failure.txt",
+              "line": 33,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-supervised-qualification-20261229/review-corrections/blocked-live-run/summary.json",
+              "line": 3,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "scripts/inventory-mosquitto-retirement.py",
+              "line": 23,
+              "kind": "READ_ONLY_AUDIT_RULE"
+            },
+            {
+              "path": "scripts/inventory-mosquitto-retirement.py",
+              "line": 68,
+              "kind": "READ_ONLY_AUDIT_RULE"
+            },
+            {
+              "path": "scripts/tests/test-ei-energy-image.py",
+              "line": 43,
+              "kind": "TEST_REFERENCE_PRESERVED"
+            },
+            {
+              "path": "scripts/tests/test-ei-energy-image.py",
+              "line": 45,
+              "kind": "TEST_REFERENCE_PRESERVED"
+            },
+            {
+              "path": "scripts/tests/test-ei-energy-image.py",
+              "line": 46,
+              "kind": "TEST_REFERENCE_PRESERVED"
+            },
+            {
+              "path": "scripts/tests/test-mosquitto-retirement.py",
+              "line": 17,
+              "kind": "TEST_REFERENCE_PRESERVED"
+            },
+            {
+              "path": "scripts/tests/test-mosquitto-retirement.py",
+              "line": 21,
+              "kind": "TEST_REFERENCE_PRESERVED"
+            },
+            {
+              "path": "scripts/tests/test-mosquitto-retirement.py",
+              "line": 36,
+              "kind": "TEST_REFERENCE_PRESERVED"
+            },
+            {
+              "path": "scripts/tests/test-mosquitto-retirement.py",
+              "line": 45,
+              "kind": "TEST_REFERENCE_PRESERVED"
+            },
+            {
+              "path": "scripts/tests/test-mosquitto-retirement.py",
+              "line": 70,
+              "kind": "TEST_REFERENCE_PRESERVED"
+            }
+          ]
+        },
+        {
+          "repo": "RealityEngine_Manager",
+          "ref": "origin/main",
+          "commit": "c71774c13d43d18b79fcca8910cdd9a5ac0f5ca2",
+          "status": "READ_COMPLETE",
+          "oldBaseReferences": [],
+          "otherMosquittoImageReferences": []
+        },
+        {
+          "repo": "RealityEngine_Machines",
+          "ref": "origin/main",
+          "commit": "52893f29532459e3841ca9b86da8bf8675a858a0",
+          "status": "READ_COMPLETE",
+          "oldBaseReferences": [
+            {
+              "path": "docs/handoffs/energy-infrastructure-v004/mqtt-service-approval.json",
+              "line": 5,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure-v004/mqtt-service-plan.json",
+              "line": 10,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure-v004/mqtt-service-plan.json",
+              "line": 18,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            }
+          ],
+          "otherMosquittoImageReferences": []
+        },
+        {
+          "repo": "RealityEngine_CPP",
+          "ref": "origin/main",
+          "commit": "57112be4c9571d25f3bf2c244e0e2028c9496125",
+          "status": "READ_COMPLETE",
+          "oldBaseReferences": [],
+          "otherMosquittoImageReferences": []
+        },
+        {
+          "repo": "RealityEngine_LSP",
+          "ref": "origin/main",
+          "commit": "198eb828516d029f03ca1f8dda68aa3af95df3fd",
+          "status": "READ_COMPLETE",
+          "oldBaseReferences": [],
+          "otherMosquittoImageReferences": []
+        },
+        {
+          "repo": "RealityEngine_Scala",
+          "ref": "origin/main",
+          "commit": "e0dc171d87f92bd94ffce8b0012650a002d23d4d",
+          "status": "READ_COMPLETE",
+          "oldBaseReferences": [],
+          "otherMosquittoImageReferences": []
+        },
+        {
+          "repo": "RealityEngine_Rust",
+          "ref": "origin/main",
+          "commit": "b2fd05ef1175ef6f83258716488af3bdd0f481cc",
+          "status": "READ_COMPLETE",
+          "oldBaseReferences": [],
+          "otherMosquittoImageReferences": []
+        },
+        {
+          "repo": "RealityEngine_GO",
+          "ref": "origin/main",
+          "commit": "9d1c41e00c616ffdac43a71390073e36e2bbb2b5",
+          "status": "READ_COMPLETE",
+          "oldBaseReferences": [],
+          "otherMosquittoImageReferences": []
+        },
+        {
+          "repo": "localAIStack",
+          "ref": "origin/main",
+          "commit": "38bd5aedae21d5660954f8c874d0fd90c7993a0d",
+          "status": "READ_COMPLETE",
+          "oldBaseReferences": [],
+          "otherMosquittoImageReferences": []
+        },
+        {
+          "repo": "localOpenClawStack",
+          "ref": "origin/main",
+          "commit": "4e83e805572701a06670a57c0684a28fab3e1aed",
+          "status": "READ_COMPLETE",
+          "oldBaseReferences": [],
+          "otherMosquittoImageReferences": []
+        },
+        {
+          "repo": "localHealthkitBridge",
+          "ref": "origin/main",
+          "commit": "53adb962ce3bf77a782793a3c77e9aac51b180ad",
+          "status": "READ_COMPLETE",
+          "oldBaseReferences": [],
+          "otherMosquittoImageReferences": []
+        },
+        {
+          "repo": "localAssetStorageStack",
+          "ref": "origin/main",
+          "commit": "e141e846591d9a3e2393fa0ad6432a9b0ff54170",
+          "status": "READ_COMPLETE",
+          "oldBaseReferences": [],
+          "otherMosquittoImageReferences": []
+        },
+        {
+          "repo": "localBACnetStack",
+          "ref": "origin/main",
+          "commit": "47168a66a028d4ccbec5c7f57b41e2047b510776",
+          "status": "READ_COMPLETE",
+          "oldBaseReferences": [],
+          "otherMosquittoImageReferences": []
+        },
+        {
+          "repo": "localBACnetSstack",
+          "status": "NOT_CHECKED_OUT"
+        }
+      ],
+      "hostNativeMosquittoProcesses": [],
+      "commonBrokerListeners": {
+        "status": "READ_COMPLETE",
+        "listeners": []
+      },
+      "unqualifiedRunningBrokerIds": [],
+      "activeOldBaseReferences": [],
+      "unreviewedOtherImageReferences": [],
+      "standaloneHostSignature": false,
+      "portableProjectionNotSignatureInput": true,
+      "servicesModified": false,
+      "remoteFilesWritten": false,
+      "imagesDeleted": false
+    },
+    {
+      "collection": "studio-nightly-final",
+      "receiptSHA256": "cfc40f446b2e7907c84cf66af395cda4bfa62cee859d65dd882c300809a6c614",
+      "capturedAt": "2026-12-31T04:13:55.547506+00:00",
+      "hostId": "mac-studio",
+      "sourceWorkspace": "$STUDIO_HOME/workspace/re-nightly",
+      "status": "COLLECTED_OVER_EXISTING_SSH_TRUST",
+      "inspectionDisposition": "OBSERVED_DECLARED_HOST_SCOPE_CLEAR",
+      "observedHostScopeClear": true,
+      "existingNamedIdentitySelected": true,
+      "verifiedSSHHostKey": "SHA256:C5cpAA6s09Dc1GNjwewihhCTuShm0fgJKwv0D4Bsq50",
+      "collectorSHA256": "328ffc1790c290344c4e76d88ac5ded5e5108a2e947a3550fcc45d6f3e3db50d",
+      "inventorySHA256": "c9f39ae365ce206b75faa2c15b6d9278b0fac6ee6055dcdfeb53b58fe7b1ad62",
+      "sshTranscriptSHA256": "14740d7cc2de8f4d52c01651eeed14b0cc9d113f16b081ab94c2ac68e7f64f64",
+      "dockerContexts": [
+        {
+          "context": "default",
+          "status": "READ_COMPLETE",
+          "containerIds": [
+            "2c0b21707348ba322df0c7fc484cb3ac4e35e6127ccd17ab360ac21559f44057",
+            "6c33a021ac9c2343b7b1d61584631e69b426e94ebf8906d88e35cefa363c8563",
+            "6da390a0f5dbfc49c658693e9713d6dd0870e8507764b85588c9a9825247a6d3",
+            "973f70a481e12f1fab4a6c30aea4bc9ca25971d43f4165e7f91e96aa65e03bec",
+            "3d50b5692195ed2071cb2762906a7da1dc8e742c3da02df3c98467da6e127d8e",
+            "8e822a6ec92b33961e9032ccf984318972a103e83540f742cc17008bfe1e7f1a",
+            "f66b2aefb51e9e3b68600bf292ea8412d4f97e4ee049d9ff4ad0fc4a2461042d",
+            "d18af8a16010c11260f2309ab5fa0226b8fc01774c888f98ea0dcc4d6a88dee3",
+            "d46ff59304bdae6039e8881f969424b26770df798f931aa0aa24cb320884a846",
+            "1a92ea6cf78daf0a65b9aee6d5dcb9c4dfad346db94ccd556cba41a469905c37",
+            "88ccd33f19472a26ac2e3197a658cfb8ba702e781f32de8d73ca0996a72fc265",
+            "a96f0125683a7dba4712d93c0ff689e7ce01b0be4132c29df2c44cd1c63054f4",
+            "564ee96fe2710fed420ea1f6a1bd47d959789215446d84752edae0b3b682acc3",
+            "04afa743dccafab23b39bae159be8392f8f4175af1cd2740b595dc91979ba2d9",
+            "ca0463fa2c1e7b8bd6bf23a6ac1f111e2fc243d427233da5de5609e135232f81"
+          ]
+        },
+        {
+          "context": "desktop-linux",
+          "status": "READ_COMPLETE",
+          "containerIds": [
+            "2c0b21707348ba322df0c7fc484cb3ac4e35e6127ccd17ab360ac21559f44057",
+            "6c33a021ac9c2343b7b1d61584631e69b426e94ebf8906d88e35cefa363c8563",
+            "6da390a0f5dbfc49c658693e9713d6dd0870e8507764b85588c9a9825247a6d3",
+            "973f70a481e12f1fab4a6c30aea4bc9ca25971d43f4165e7f91e96aa65e03bec",
+            "3d50b5692195ed2071cb2762906a7da1dc8e742c3da02df3c98467da6e127d8e",
+            "8e822a6ec92b33961e9032ccf984318972a103e83540f742cc17008bfe1e7f1a",
+            "f66b2aefb51e9e3b68600bf292ea8412d4f97e4ee049d9ff4ad0fc4a2461042d",
+            "d18af8a16010c11260f2309ab5fa0226b8fc01774c888f98ea0dcc4d6a88dee3",
+            "d46ff59304bdae6039e8881f969424b26770df798f931aa0aa24cb320884a846",
+            "1a92ea6cf78daf0a65b9aee6d5dcb9c4dfad346db94ccd556cba41a469905c37",
+            "88ccd33f19472a26ac2e3197a658cfb8ba702e781f32de8d73ca0996a72fc265",
+            "a96f0125683a7dba4712d93c0ff689e7ce01b0be4132c29df2c44cd1c63054f4",
+            "564ee96fe2710fed420ea1f6a1bd47d959789215446d84752edae0b3b682acc3",
+            "04afa743dccafab23b39bae159be8392f8f4175af1cd2740b595dc91979ba2d9",
+            "ca0463fa2c1e7b8bd6bf23a6ac1f111e2fc243d427233da5de5609e135232f81"
+          ]
+        }
+      ],
+      "uniqueContainers": [
+        {
+          "id": "2c0b21707348ba322df0c7fc484cb3ac4e35e6127ccd17ab360ac21559f44057",
+          "name": "/localai_api",
+          "imageID": "sha256:39e59d97130ac7f13a9de7b10b7fe9b15b593f1743a0c7677d7c360976564a0d",
+          "imageReference": "nightly-localaistack-api",
+          "status": "running",
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "6c33a021ac9c2343b7b1d61584631e69b426e94ebf8906d88e35cefa363c8563",
+          "name": "/reality-engine-grafana",
+          "imageID": "sha256:52c3e20686b860c6dc1f623811565773cf51eefa378817a4896dfc863c3c82c8",
+          "imageReference": "grafana/grafana:11.6.1",
+          "status": "running",
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "6da390a0f5dbfc49c658693e9713d6dd0870e8507764b85588c9a9825247a6d3",
+          "name": "/reality-engine-prometheus",
+          "imageID": "sha256:fa3302279710be2f21a8301ec17a8b4f2301fd829bd113839b3b6b02b6f191a2",
+          "imageReference": "prom/prometheus:v3.15.1",
+          "status": "running",
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "973f70a481e12f1fab4a6c30aea4bc9ca25971d43f4165e7f91e96aa65e03bec",
+          "name": "/nightly-realityengine_ci-grafana-front-1",
+          "imageID": "sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "imageReference": "nginx:1.30-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "status": "running",
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "3d50b5692195ed2071cb2762906a7da1dc8e742c3da02df3c98467da6e127d8e",
+          "name": "/nightly-realityengine_ci-prometheus-front-1",
+          "imageID": "sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "imageReference": "nginx:1.30-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "status": "running",
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "8e822a6ec92b33961e9032ccf984318972a103e83540f742cc17008bfe1e7f1a",
+          "name": "/reality-engine-promtail",
+          "imageID": "sha256:6c4e4dc1ecf78e1e0099507509dd7b420a06a0e2ca5792dc452d4938a052e8e3",
+          "imageReference": "grafana/promtail:3.5.10",
+          "status": "running",
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "f66b2aefb51e9e3b68600bf292ea8412d4f97e4ee049d9ff4ad0fc4a2461042d",
+          "name": "/nightly-locallangchainstack-langgraph-agent-1",
+          "imageID": "sha256:8c0fca33ec6a07a447cf5318de5b1e9558c4eebcbe6873885bf61230e269026a",
+          "imageReference": "nightly-locallangchainstack-langgraph-agent",
+          "status": "running",
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "d18af8a16010c11260f2309ab5fa0226b8fc01774c888f98ea0dcc4d6a88dee3",
+          "name": "/nightly-localassetstoragestack-lifecycle-1",
+          "imageID": "sha256:7198ac89f4725ad5efb2965f9643f900f8515eacbbe1a20850ebfcb307d11c34",
+          "imageReference": "nightly-localassetstoragestack-lifecycle",
+          "status": "running",
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "d46ff59304bdae6039e8881f969424b26770df798f931aa0aa24cb320884a846",
+          "name": "/nightly-localassetstoragestack-assets-css-1",
+          "imageID": "sha256:93a1c84f40c8e6091cf4a845f9ed1929db95b416783530c9c0ac86f998f8ea84",
+          "imageReference": "solidproject/community-server:7.3.1",
+          "status": "running",
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "1a92ea6cf78daf0a65b9aee6d5dcb9c4dfad346db94ccd556cba41a469905c37",
+          "name": "/nightly-localassetstoragestack-assets-dokieli-1",
+          "imageID": "sha256:059724b84d5f47a592f3dc97f99eb1d97c1301aadbcc8b7915ee9f84fecde96d",
+          "imageReference": "nightly-localassetstoragestack-assets-dokieli",
+          "status": "running",
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "88ccd33f19472a26ac2e3197a658cfb8ba702e781f32de8d73ca0996a72fc265",
+          "name": "/localai_qdrant",
+          "imageID": "sha256:9bfc89f9914fc14876a88c05270685921a55b8877b254a98bcc1cc2f0a424cd2",
+          "imageReference": "qdrant/qdrant:v1.20.0",
+          "status": "running",
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "a96f0125683a7dba4712d93c0ff689e7ce01b0be4132c29df2c44cd1c63054f4",
+          "name": "/localai_qdrant_front",
+          "imageID": "sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "imageReference": "nginx:1.30-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "status": "running",
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "564ee96fe2710fed420ea1f6a1bd47d959789215446d84752edae0b3b682acc3",
+          "name": "/localai_redis",
+          "imageID": "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+          "imageReference": "redis:7.4-alpine",
+          "status": "running",
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "04afa743dccafab23b39bae159be8392f8f4175af1cd2740b595dc91979ba2d9",
+          "name": "/reality-engine-loki",
+          "imageID": "sha256:38f083d60b5fe84d79af9521ff5ee6ef0ab7bba429faddf6ad13bafd01fb43b8",
+          "imageReference": "grafana/loki:3.5.10",
+          "status": "running",
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        },
+        {
+          "id": "ca0463fa2c1e7b8bd6bf23a6ac1f111e2fc243d427233da5de5609e135232f81",
+          "name": "/nightly-realityengine_ci-loki-front-1",
+          "imageID": "sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "imageReference": "nginx:1.30-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "status": "running",
+          "classification": "NOT_IDENTIFIED_AS_MOSQUITTO"
+        }
+      ],
+      "sources": [
+        {
+          "repo": "RealityEngine_CI",
+          "ref": "origin/main",
+          "commit": "c34373e9f4363d8cb85024ca6f67d3ee29b2d44f",
+          "status": "READ_COMPLETE",
+          "oldBaseReferences": [
+            {
+              "path": ".github/workflows/energy-image-scan.yml",
+              "line": 38,
+              "kind": "BUILD_INPUT_PATCHED_BY_REVIEWED_RECIPE"
+            },
+            {
+              "path": "docker/energy-mosquitto/Dockerfile",
+              "line": 1,
+              "kind": "BUILD_INPUT_PATCHED_BY_REVIEWED_RECIPE"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/chirpstack-runtime-approved-recovery.json",
+              "line": 19,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/chirpstack-runtime-failed-sources/mosquitto-scan-ram.py.txt",
+              "line": 14,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/chirpstack-runtime-failed-sources/mosquitto-scan-v2.py.txt",
+              "line": 14,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/chirpstack-runtime-failed-sources/mosquitto-scan-v3.py.txt",
+              "line": 14,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/chirpstack-runtime-failed-sources/mosquitto-scan.py.txt",
+              "line": 14,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/container-historical-sources/mosquitto-Dockerfile-before-nonroot.txt",
+              "line": 1,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/executed-sources/test-energy-mqtt-tls-58ea503ae040cfa701c634b9a9214d477579723de2b5b18e3fc2557701820fc5.py.txt",
+              "line": 20,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 25,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 38,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 51,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 64,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 77,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 90,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 103,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 116,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 129,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 142,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 155,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 168,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 181,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 194,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 207,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 220,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 233,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 246,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 259,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 272,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 285,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 298,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 311,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 324,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 337,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 350,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 363,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 376,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 389,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 402,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 415,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 428,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 441,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 454,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 467,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 480,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 493,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 506,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 519,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 532,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 545,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 558,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 571,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 584,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 597,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 610,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 623,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 636,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 649,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 662,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 675,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 688,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 701,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 714,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 727,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-finding-dispositions.json",
+              "line": 740,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-hosted-scan-findings.json",
+              "line": 4,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-local-resume-evidence/executed-scripts_inventory-mosquitto-retirement.py.txt",
+              "line": 14,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/executed-docker_energy-mosquitto_Dockerfile.txt",
+              "line": 1,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/executed-scripts_test-energy-image-scan.py.txt",
+              "line": 15,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-v004-chirpstack-evidence.json",
+              "line": 3,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-v004-component-evidence.json",
+              "line": 3,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "scripts/inventory-mosquitto-retirement.py",
+              "line": 14,
+              "kind": "READ_ONLY_AUDIT_RULE"
+            }
+          ],
+          "otherMosquittoImageReferences": [
+            {
+              "path": ".github/workflows/energy-mosquitto-publish.yml",
+              "line": 60,
+              "kind": "QUALIFIED_PUBLICATION_CONTROL"
+            },
+            {
+              "path": ".github/workflows/energy-mosquitto-publish.yml",
+              "line": 62,
+              "kind": "QUALIFIED_PUBLICATION_CONTROL"
+            },
+            {
+              "path": ".github/workflows/energy-mosquitto-publish.yml",
+              "line": 108,
+              "kind": "QUALIFIED_PUBLICATION_CONTROL"
+            },
+            {
+              "path": ".github/workflows/energy-mosquitto-publish.yml",
+              "line": 117,
+              "kind": "QUALIFIED_PUBLICATION_CONTROL"
+            },
+            {
+              "path": ".github/workflows/energy-mosquitto-publish.yml",
+              "line": 118,
+              "kind": "QUALIFIED_PUBLICATION_CONTROL"
+            },
+            {
+              "path": ".github/workflows/energy-mosquitto-publish.yml",
+              "line": 119,
+              "kind": "QUALIFIED_PUBLICATION_CONTROL"
+            },
+            {
+              "path": ".github/workflows/energy-mosquitto-publish.yml",
+              "line": 120,
+              "kind": "QUALIFIED_PUBLICATION_CONTROL"
+            },
+            {
+              "path": ".github/workflows/energy-mosquitto-recovery.yml",
+              "line": 19,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": ".github/workflows/energy-mqtt-receiver.yml",
+              "line": 25,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "config/energy-mosquitto-image.json",
+              "line": 6,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docker/ei-energy/promote.py",
+              "line": 15,
+              "kind": "QUALIFIED_PUBLICATION_CONTROL"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/MOSQUITTO_PUBLICATION_RETIREMENT.md",
+              "line": 5,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/MOSQUITTO_PUBLICATION_RETIREMENT.md",
+              "line": 9,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/MOSQUITTO_RECOVERY_QUALIFICATION.md",
+              "line": 39,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/MQTT_RECEIVER_RECONCILIATION.md",
+              "line": 44,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-local-resume-evidence/chirpstack-summary.json",
+              "line": 3,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-local-resume-evidence/executed-scripts_inventory-mosquitto-retirement.py.txt",
+              "line": 23,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-local-resume-evidence/executed-scripts_inventory-mosquitto-retirement.py.txt",
+              "line": 68,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-local-resume-evidence/executed-verify-local-image.py.txt",
+              "line": 6,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-local-resume-evidence/mqtt-summary.json",
+              "line": 3,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-local-resume-evidence/pull-run.json",
+              "line": 3,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-local-resume-evidence/retirement-after.json",
+              "line": 9,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-local-resume-evidence/retirement-before.json",
+              "line": 9,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-local-resume-evidence/retirement-final.json",
+              "line": 9,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-local-resume.json",
+              "line": 5,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/executed-.github_workflows_energy-mosquitto-publish.yml.txt",
+              "line": 60,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/executed-.github_workflows_energy-mosquitto-publish.yml.txt",
+              "line": 62,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/executed-.github_workflows_energy-mosquitto-publish.yml.txt",
+              "line": 108,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/executed-.github_workflows_energy-mosquitto-publish.yml.txt",
+              "line": 117,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/executed-.github_workflows_energy-mosquitto-publish.yml.txt",
+              "line": 118,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/executed-.github_workflows_energy-mosquitto-publish.yml.txt",
+              "line": 119,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/executed-.github_workflows_energy-mosquitto-publish.yml.txt",
+              "line": 120,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/executed-docker_ei-energy_promote.py.txt",
+              "line": 15,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/registry-qualification.json",
+              "line": 3,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/retirement-before.json",
+              "line": 9,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-evidence/retirement-source-after.json",
+              "line": 9,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-retirement.json",
+              "line": 8,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-publication-retirement.json",
+              "line": 48,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-recovery-evidence/after.json",
+              "line": 9,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-recovery-evidence/before.json",
+              "line": 9,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-recovery-evidence/executed-.github_workflows_energy-mosquitto-recovery.yml.txt",
+              "line": 19,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-recovery-evidence/run-01-development-summary.json",
+              "line": 3,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-recovery-evidence/run-02-development-summary.json",
+              "line": 3,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-recovery-evidence/summary.json",
+              "line": 3,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mosquitto-recovery-qualification.json",
+              "line": 5,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/evidence.json",
+              "line": 8,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/fresh-run/broker/summary.json",
+              "line": 2,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/fresh-run/broker/summary.json",
+              "line": 11,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/fresh-run/wire-summary.json",
+              "line": 7,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/fresh-run/wire-summary.json",
+              "line": 118,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/retained-failures/attempt-02/summary.json",
+              "line": 2,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/retained-failures/attempt-02/wire-summary.json",
+              "line": 7,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/retained-failures/attempt-03/summary.json",
+              "line": 2,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/retained-failures/attempt-03/summary.json",
+              "line": 11,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/retained-failures/attempt-03/wire-summary.json",
+              "line": 7,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/retained-failures/attempt-03/wire-summary.json",
+              "line": 17,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/retained-failures/attempt-04/summary.json",
+              "line": 2,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/retained-failures/attempt-04/summary.json",
+              "line": 11,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/retained-failures/attempt-04/wire-summary.json",
+              "line": 7,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-native-shared-qualification-20261229/retained-failures/attempt-04/wire-summary.json",
+              "line": 17,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-receiver-reconciliation-evidence/after.json",
+              "line": 9,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-receiver-reconciliation-evidence/before.json",
+              "line": 9,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-receiver-reconciliation-evidence/executed-.github_workflows_energy-mqtt-receiver.yml.txt",
+              "line": 22,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-receiver-reconciliation-evidence/final-after.json",
+              "line": 9,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-receiver-reconciliation-evidence/run-01-development-summary.json",
+              "line": 3,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-receiver-reconciliation-evidence/run-02-development-summary.json",
+              "line": 3,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-receiver-reconciliation-evidence/summary.json",
+              "line": 3,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-receiver-reconciliation.json",
+              "line": 5,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-source-transport-evidence/executed-workflow.txt",
+              "line": 25,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-source-transport-evidence/failed-client-probe-summary.json",
+              "line": 3,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-source-transport-evidence/summary.json",
+              "line": 3,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-supervised-qualification-20261229/corrected-live-run/broker/summary.json",
+              "line": 2,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-supervised-qualification-20261229/corrected-live-run/broker/summary.json",
+              "line": 11,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-supervised-qualification-20261229/fresh-run/broker/summary.json",
+              "line": 2,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-supervised-qualification-20261229/fresh-run/broker/summary.json",
+              "line": 11,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-supervised-qualification-20261229/review-corrections/blocked-live-run/failure.txt",
+              "line": 33,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure/mqtt-supervised-qualification-20261229/review-corrections/blocked-live-run/summary.json",
+              "line": 3,
+              "kind": "QUALIFIED_RUNTIME_BINDING"
+            },
+            {
+              "path": "scripts/inventory-mosquitto-retirement.py",
+              "line": 23,
+              "kind": "READ_ONLY_AUDIT_RULE"
+            },
+            {
+              "path": "scripts/inventory-mosquitto-retirement.py",
+              "line": 68,
+              "kind": "READ_ONLY_AUDIT_RULE"
+            },
+            {
+              "path": "scripts/tests/test-ei-energy-image.py",
+              "line": 43,
+              "kind": "TEST_REFERENCE_PRESERVED"
+            },
+            {
+              "path": "scripts/tests/test-ei-energy-image.py",
+              "line": 45,
+              "kind": "TEST_REFERENCE_PRESERVED"
+            },
+            {
+              "path": "scripts/tests/test-ei-energy-image.py",
+              "line": 46,
+              "kind": "TEST_REFERENCE_PRESERVED"
+            },
+            {
+              "path": "scripts/tests/test-mosquitto-retirement.py",
+              "line": 17,
+              "kind": "TEST_REFERENCE_PRESERVED"
+            },
+            {
+              "path": "scripts/tests/test-mosquitto-retirement.py",
+              "line": 21,
+              "kind": "TEST_REFERENCE_PRESERVED"
+            },
+            {
+              "path": "scripts/tests/test-mosquitto-retirement.py",
+              "line": 36,
+              "kind": "TEST_REFERENCE_PRESERVED"
+            },
+            {
+              "path": "scripts/tests/test-mosquitto-retirement.py",
+              "line": 45,
+              "kind": "TEST_REFERENCE_PRESERVED"
+            },
+            {
+              "path": "scripts/tests/test-mosquitto-retirement.py",
+              "line": 70,
+              "kind": "TEST_REFERENCE_PRESERVED"
+            }
+          ]
+        },
+        {
+          "repo": "RealityEngine_Manager",
+          "ref": "origin/main",
+          "commit": "df7247823e0fc9201e308c09215f36f6d529f31a",
+          "status": "READ_COMPLETE",
+          "oldBaseReferences": [],
+          "otherMosquittoImageReferences": []
+        },
+        {
+          "repo": "RealityEngine_Machines",
+          "ref": "origin/main",
+          "commit": "52893f29532459e3841ca9b86da8bf8675a858a0",
+          "status": "READ_COMPLETE",
+          "oldBaseReferences": [
+            {
+              "path": "docs/handoffs/energy-infrastructure-v004/mqtt-service-approval.json",
+              "line": 5,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure-v004/mqtt-service-plan.json",
+              "line": 10,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            },
+            {
+              "path": "docs/handoffs/energy-infrastructure-v004/mqtt-service-plan.json",
+              "line": 18,
+              "kind": "HISTORICAL_OR_DOCUMENTARY_PRESERVED"
+            }
+          ],
+          "otherMosquittoImageReferences": []
+        },
+        {
+          "repo": "RealityEngine_CPP",
+          "ref": "origin/main",
+          "commit": "823805b4d6e4a69b2aacfdc5cbd827eeb5e8c270",
+          "status": "READ_COMPLETE",
+          "oldBaseReferences": [],
+          "otherMosquittoImageReferences": []
+        },
+        {
+          "repo": "RealityEngine_LSP",
+          "ref": "origin/main",
+          "commit": "216cd1609aa529978bd6f307561089c1f4769f58",
+          "status": "READ_COMPLETE",
+          "oldBaseReferences": [],
+          "otherMosquittoImageReferences": []
+        },
+        {
+          "repo": "RealityEngine_Scala",
+          "ref": "origin/main",
+          "commit": "c25cb31551fcb0e4d36f63579c1415153e02cb90",
+          "status": "READ_COMPLETE",
+          "oldBaseReferences": [],
+          "otherMosquittoImageReferences": []
+        },
+        {
+          "repo": "RealityEngine_Rust",
+          "ref": "origin/main",
+          "commit": "dea414b3a3a250312b6762a4a676884b8de1ec70",
+          "status": "READ_COMPLETE",
+          "oldBaseReferences": [],
+          "otherMosquittoImageReferences": []
+        },
+        {
+          "repo": "RealityEngine_GO",
+          "ref": "origin/main",
+          "commit": "b16931877f49b97c132f6fbecff51afd9e290355",
+          "status": "READ_COMPLETE",
+          "oldBaseReferences": [],
+          "otherMosquittoImageReferences": []
+        },
+        {
+          "repo": "localAIStack",
+          "ref": "origin/main",
+          "commit": "a1e0129abc34510ffcd11e071a3a72d6ba19174e",
+          "status": "READ_COMPLETE",
+          "oldBaseReferences": [],
+          "otherMosquittoImageReferences": []
+        },
+        {
+          "repo": "localOpenClawStack",
+          "ref": "origin/main",
+          "commit": "615b8e483d0f03d6fd245eb825bf4a9abc7cc3b6",
+          "status": "READ_COMPLETE",
+          "oldBaseReferences": [],
+          "otherMosquittoImageReferences": []
+        },
+        {
+          "repo": "localHealthkitBridge",
+          "ref": "origin/main",
+          "commit": "53adb962ce3bf77a782793a3c77e9aac51b180ad",
+          "status": "READ_COMPLETE",
+          "oldBaseReferences": [],
+          "otherMosquittoImageReferences": []
+        },
+        {
+          "repo": "localAssetStorageStack",
+          "ref": "origin/main",
+          "commit": "e141e846591d9a3e2393fa0ad6432a9b0ff54170",
+          "status": "READ_COMPLETE",
+          "oldBaseReferences": [],
+          "otherMosquittoImageReferences": []
+        },
+        {
+          "repo": "localBACnetStack",
+          "status": "NOT_CHECKED_OUT"
+        },
+        {
+          "repo": "localBACnetSstack",
+          "status": "NOT_CHECKED_OUT"
+        }
+      ],
+      "hostNativeMosquittoProcesses": [],
+      "commonBrokerListeners": {
+        "status": "READ_COMPLETE",
+        "listeners": []
+      },
+      "unqualifiedRunningBrokerIds": [],
+      "activeOldBaseReferences": [],
+      "unreviewedOtherImageReferences": [],
+      "standaloneHostSignature": false,
+      "portableProjectionNotSignatureInput": true,
+      "servicesModified": false,
+      "remoteFilesWritten": false,
+      "imagesDeleted": false
+    }
+  ],
+  "uniqueContainersAcrossContextAliasesAndWorkspaces": 15,
+  "disposition": "OBSERVED_DECLARED_STUDIO_SCOPES_CLEAR_NO_REPLACEMENT_REQUIRED",
+  "unregisteredOrUndeclaredFleet": "OPEN_UNVERIFIED",
+  "otherInstalledConfigurationScopes": "Observed containers advertised seven Compose files under the enumerated nightly root; all read complete,16 image declarations, no candidate MQTT/Mosquitto image references. Other unknown configurations/embedded/custom-port deployments remain outside scope.",
+  "earlierAttempts": [
+    {
+      "name": "studio-discovery.json",
+      "sha256": "24c29dfcf520c243f1496e5a9912f64527951606abc3233c64135f9a732456eb",
+      "result": "DEFAULT_IDENTITY_AUTH_REFUSED"
+    },
+    {
+      "name": "studio-scoped-collection-01.json",
+      "sha256": "7de6e1d9b642dd22963f1b6de6646cd1bd694ea6729c49a34a9cb9c262e77047",
+      "result": "DEFAULT_IDENTITY_AUTH_REFUSED"
+    },
+    {
+      "name": "studio-scoped-collection-02.json",
+      "sha256": "4ff54d225015522c5b973e8464689bffce20f207691063a6595fba028bf1cd73",
+      "result": "AUTHENTICATED_BUT_MACOS_LSOF_PATH_INCOMPLETE"
+    },
+    {
+      "name": "studio-scoped-collection-03.json",
+      "sha256": "ca5200e42591bfdac964da4eacea8fd2305dd9350a3e82484c6b0acac063c5cc",
+      "result": "OBSERVED_SCOPE_CLEAR"
+    }
+  ],
+  "v003": "CLOSED_UNCHANGED",
+  "milestone": "release-v0.0.4",
+  "productionMQTT": "HOLD",
+  "knownInstallationRoot": {
+    "path": "$STUDIO_HOME/RealityEngine",
+    "observedTopLevelEntries": [
+      "install.log",
+      "uninstall.log"
+    ],
+    "sourceDiscoverySHA256": "d52b22288329dee446c3ae72335877f931311b438b2db8acd12d0142476868b1"
+  },
+  "configurationProof": "studio-install-config-proof.json"
+}

@@ -1,0 +1,26 @@
+{
+  "kind": "MOSQUITTO_FLEET_SCOPE_V1",
+  "enabled": false,
+  "authorizedBy": "OWNER_REVIEW_REQUIRED",
+  "challenge": "0000000000000000000000000000000000000000000000000000000000000000",
+  "maxAgeSeconds": 900,
+  "hosts": [
+    {
+      "id": "mac-studio",
+      "owner": "OWNER_REVIEW_REQUIRED",
+      "publicKey": "/owner-provided/mac-studio-inventory-public.pem",
+      "publicKeySHA256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "requiredDockerContexts": [
+        "default"
+      ],
+      "requiredRepositories": [
+        "RealityEngine_CI",
+        "RealityEngine_CPP",
+        "RealityEngine_LSP",
+        "RealityEngine_Scala",
+        "RealityEngine_Rust",
+        "RealityEngine_GO"
+      ]
+    }
+  ]
+}

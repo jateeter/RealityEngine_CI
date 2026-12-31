@@ -1,0 +1,62 @@
+{
+  "kind": "STUDIO_OBSERVED_COMPOSE_IMAGE_SCOPE",
+  "files": [
+    {
+      "path": "$STUDIO_HOME/workspace/re-nightly/RealityEngine_CI/.regression-tests/runs/nightly-20261231T035449Z/worktrees/RealityEngine_CI/docker-compose.observability-tls.yml",
+      "status": "READ_COMPLETE",
+      "imageDeclarations": 3,
+      "imageLineCommitment": "7016630739d2d147880aaa5870f846e5e33ac5afed67d3ff018fa3679206365a",
+      "possibleBrokerImageReferences": []
+    },
+    {
+      "path": "$STUDIO_HOME/workspace/re-nightly/RealityEngine_CI/.regression-tests/runs/nightly-20261231T035449Z/worktrees/RealityEngine_CI/docker-compose.yml",
+      "status": "READ_COMPLETE",
+      "imageDeclarations": 5,
+      "imageLineCommitment": "7780528f5e00d91af7c661058bcea678b46e59121600729fd9e24459ca120579",
+      "possibleBrokerImageReferences": []
+    },
+    {
+      "path": "$STUDIO_HOME/workspace/re-nightly/RealityEngine_CI/.regression-tests/runs/nightly-20261231T035449Z/worktrees/localAIStack/docker-compose.tls.yml",
+      "status": "READ_COMPLETE",
+      "imageDeclarations": 1,
+      "imageLineCommitment": "8152ff556f23a268b50627eccec383ab876b7cc5c75703be52f42949f5f97c24",
+      "possibleBrokerImageReferences": []
+    },
+    {
+      "path": "$STUDIO_HOME/workspace/re-nightly/RealityEngine_CI/.regression-tests/runs/nightly-20261231T035449Z/worktrees/localAIStack/docker-compose.yml",
+      "status": "READ_COMPLETE",
+      "imageDeclarations": 6,
+      "imageLineCommitment": "afa856baaa9be56521051c6a47b5062a73326eb9165ef3ba8110acdb3e0d7afa",
+      "possibleBrokerImageReferences": []
+    },
+    {
+      "path": "$STUDIO_HOME/workspace/re-nightly/RealityEngine_CI/.regression-tests/runs/nightly-20261231T035449Z/worktrees/localAssetStorageStack/docker-compose.yml",
+      "status": "READ_COMPLETE",
+      "imageDeclarations": 1,
+      "imageLineCommitment": "a7cb4e3382fa3c293df8a4680430a8f1e90c5cca08427eeb2fec15fc0cba3ba6",
+      "possibleBrokerImageReferences": []
+    },
+    {
+      "path": "$STUDIO_HOME/workspace/re-nightly/RealityEngine_CI/.regression-tests/runs/nightly-20261231T035449Z/worktrees/localLangChainStack/docker-compose.tls.yml",
+      "status": "READ_COMPLETE",
+      "imageDeclarations": 0,
+      "imageLineCommitment": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "possibleBrokerImageReferences": []
+    },
+    {
+      "path": "$STUDIO_HOME/workspace/re-nightly/RealityEngine_CI/.regression-tests/runs/nightly-20261231T035449Z/worktrees/localLangChainStack/docker-compose.yml",
+      "status": "READ_COMPLETE",
+      "imageDeclarations": 0,
+      "imageLineCommitment": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "possibleBrokerImageReferences": []
+    }
+  ],
+  "listedConfigurationScopesClear": true,
+  "environmentFilesRead": false,
+  "filesWritten": false,
+  "servicesModified": false,
+  "executedScriptSHA256": "d26921dbdddbea1d18e5995639debb03d3412378253d857549a10613eea1a5d5",
+  "rawOutputSHA256": "4e4ffd17b8e45886770963992ef38de7da5f829111bcc9871fea65cff641fb4c",
+  "standaloneHostSignature": false,
+  "portableProjectionNotSignatureInput": true
+}

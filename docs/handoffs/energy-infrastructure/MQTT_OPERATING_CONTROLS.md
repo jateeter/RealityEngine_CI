@@ -1,3 +1,5 @@
+Current owner disposition: [production MQTT blanket hold removed](MQTT_PRODUCTION_AUTHORIZATION.md). Historical HOLD records remain preserved; exact-run readiness and coordination still apply. V0.0.3 remains closed.
+
 # MQTT production identity and operating controls — V0.0.4
 
 Item #2 now has offline preparation tools and regression tests. It remains OPEN
