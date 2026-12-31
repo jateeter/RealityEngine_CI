@@ -40,6 +40,8 @@ def stub(mode):
                 return CC.Reply(500, {"error": "boom"}, None)
             if mode == "ledger-malformed":
                 return CC.Reply(200, {"entries": []}, None)
+            if mode == "ledger-clockless":
+                return CC.Reply(200, {"records": [{"id": "dispatch-1"}]}, None)
             records = [] if mode == "empty" else [{"id": "dispatch-1", "clock": RECORD_CLOCK}]
             return CC.Reply(200, {"records": records}, None)
         if method == "GET" and path.endswith("/status"):
@@ -103,7 +105,7 @@ class InPeCommit(unittest.TestCase):
         self.assertNotIn("pass", r)
 
     def test_an_unreadable_ledger_fails(self):
-        for mode in ("ledger-500", "ledger-malformed"):
+        for mode in ("ledger-500", "ledger-malformed", "ledger-clockless"):
             r, seen = self.run_mode(mode)
             self.assertEqual(r["verdict"], "fail", mode)
             self.assertFalse(any(m == "POST" for m, _ in seen), mode)

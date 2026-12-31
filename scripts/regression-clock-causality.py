@@ -319,10 +319,14 @@ def check_in_pe_commit(pe: str) -> dict[str, Any]:
         # engines failing it alike must not agree on "not evaluable".
         return {"verdict": "fail", "routes": {r: "not-run" for r in IN_PE_ROUTES},
                 "detail": [f"GET /api/dispatch/ledger: HTTP {ledger.status}, records {type(records).__name__}"]}
+    if not records:
+        return {"verdict": "not-evaluable", "routes": {r: "not-evaluable" for r in IN_PE_ROUTES},
+                "detail": ["the ledger is empty"]}
     record = next((x for x in records if isinstance(x, dict) and isinstance(x.get("clock"), dict)), None)
     if not record:
-        return {"verdict": "not-evaluable", "routes": {r: "not-evaluable" for r in IN_PE_ROUTES},
-                "detail": ["the ledger holds no record with a clock"]}
+        # Records without clocks are a #600 defect, not an empty ledger.
+        return {"verdict": "fail", "routes": {r: "not-run" for r in IN_PE_ROUTES},
+                "detail": [f"none of the ledger's {len(records)} records carries a clock"]}
     rc = {"instance": record["clock"].get("instance"), "lamport": record["clock"].get("lamport")}
     problems: list[str] = []
     notes: list[str] = []
