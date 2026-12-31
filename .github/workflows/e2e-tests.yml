@@ -508,6 +508,10 @@ jobs:
         working-directory: RealityEngine_CI
         run: python3 scripts/tests/test-reality-event-utilization.py
 
+      - name: Run dynamic allocator reference oracle unit tests (CI#1267 draft)
+        working-directory: RealityEngine_CI
+        run: python3 scripts/tests/test-dynamic-allocator.py
+
       - name: Run release-manifest unit tests
         working-directory: RealityEngine_CI
         run: bash scripts/tests/test-release-manifest.sh
