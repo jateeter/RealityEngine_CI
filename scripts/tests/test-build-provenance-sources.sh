@@ -137,5 +137,30 @@ PYEOF
 assert_eq "$(cat "$TMP/git-scope.out")" "PASS" \
   "Git commit deadlines exclude generated headers, include real headers and preserve recursive source matching"
 
+# A hosted job checks out every sibling at job start. A sibling that merges
+# while the job runs leaves the checkout behind origin; the run still tests the
+# commit it pinned, so that is a note on the hosted lane and a failure locally
+# (run 52906291145: LSP#290 merged six minutes in and failed provenance).
+python3 - "$TOOL" "$TMP" > "$TMP/hosted-behind.out" <<'PYEOF'
+import importlib.util, subprocess, sys
+from pathlib import Path
+tool, tmp = sys.argv[1], Path(sys.argv[2])
+spec = importlib.util.spec_from_file_location("prov", tool); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+def g(*a, cwd): subprocess.run(["git", *a], cwd=cwd, check=True, capture_output=True)
+origin = tmp / "behind-origin"; origin.mkdir()
+g("init", "-q", "-b", "main", cwd=origin); g("config", "user.email", "t@example.invalid", cwd=origin); g("config", "user.name", "t", cwd=origin)
+(origin / "a.txt").write_text("1"); g("add", ".", cwd=origin); g("commit", "-qm", "1", cwd=origin)
+ws = tmp / "behind-ws"; ws.mkdir()
+g("clone", "-q", str(origin), str(ws / "Repo"), cwd=tmp)
+(origin / "a.txt").write_text("2"); g("commit", "-qam", "2", cwd=origin)   # merged while the job runs
+m.WS = ws
+spec_ = {"dir": "Repo", "artifacts": []}
+hosted = m.check_repo("repo", spec_, "main", True, "hosted")
+local = m.check_repo("repo", spec_, "main", True, "local")
+print("PASS" if hosted == [] and any("behind origin/main" in f for f in local) else f"FAIL hosted={hosted} local={local}")
+PYEOF
+assert_eq "$(tail -1 "$TMP/hosted-behind.out")" "PASS" \
+  "A sibling merged mid-job is a note on the hosted lane and a failure on the local lane"
+
 echo "Totals: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]
