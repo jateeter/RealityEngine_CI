@@ -79,6 +79,24 @@ other saved packets are checked for consistency, not rerun or promoted.
 CI includes the new offline guards and exact-header adapter test. The header
 fetcher downloads only checksum-verified public declarations and installs nothing.
 
+### First hosted correction
+
+Hosted run [53053866547](https://github.com/jateeter/RealityEngine_CI/actions/runs/53053866547)
+failed before gate tests executed: GCC rejected a compact early-return line as
+misleading indentation. The corrected guard uses explicit braces. A new regression
+checks that null, zero-token and foreign-token retirements cannot release the live
+owner. All **21 gate tests** and the adapter ASAN/UBSAN check pass locally.
+[Correction record](hosted-correction-01.json) preserves this failed-run context;
+[successor host build](host-api-build-correction-01.json) records the corrected
+Darwin API artifact without replacing the previous build metadata. This is still
+not a Linux broker test.
+
+GitGuardian incidents 46003318 and 46003319 identify public upstream header
+SHA-256 values in `build-inputs.json` (the password and connect declaration
+headers). They are integrity checksums, not credentials. The checksum lock is
+unchanged; the findings require reviewer adjudication, and no scanner suppression
+or secret rotation has been performed.
+
 ## Build approval still required
 
 The broker is Linux ARM64/Alpine/musl; a macOS API library cannot load there.

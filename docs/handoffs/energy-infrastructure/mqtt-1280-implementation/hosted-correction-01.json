@@ -1,0 +1,24 @@
+{
+  "kind": "MQTT_1280_HOSTED_CORRECTION",
+  "priorHead": "76283224fb0f198d2318c5ca69b43f72d90b8acb",
+  "hostedRun": 53053866547,
+  "failure": "GCC -Werror=misleading-indentation in sg_release prevented gate tests from executing",
+  "change": "Explicitly brace null/zero-token early return and separate mutex acquisition; preserve behavior",
+  "localRegression": {
+    "gateTests": 21,
+    "result": "PASS",
+    "adapterASANUBSAN": "PASS"
+  },
+  "brokerLiveRunPerformed": false,
+  "compilerPackagesInstalled": false,
+  "gitGuardian": {
+    "disposition": "FALSE_POSITIVE_REVIEW_REQUESTED_NOT_DISMISSED",
+    "incidents": [
+      46003318,
+      46003319
+    ],
+    "values": "Public upstream header SHA-256 integrity checksums for libcommon_password.h and libmosquitto_connect.h; no credentials",
+    "checksumLockUnmodified": true
+  },
+  "scope": "V0.0.4 only; V0.0.3 closed; historical evidence unchanged"
+}

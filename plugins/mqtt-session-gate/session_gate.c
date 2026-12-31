@@ -138,7 +138,11 @@ int sg_admit(session_gate*g,const char*cn,const char*pin,const char*id,uintptr_t
  pthread_mutex_unlock(&g->mutex);return result;
 }
 int sg_release(session_gate*g,uintptr_t token,int clean){
- if(!g||!token)return -1;pthread_mutex_lock(&g->mutex);int result=-1;
+ if(!g||!token){
+  return -1;
+ }
+ pthread_mutex_lock(&g->mutex);
+ int result=-1;
  for(size_t i=0;i<g->count;i++)if(g->rows[i].token==token){
   if(!g->poisoned&&!event(g,&g->rows[i],clean?"CLEAN":"ABORT")){g->rows[i].token=0;result=0;}break;
  }

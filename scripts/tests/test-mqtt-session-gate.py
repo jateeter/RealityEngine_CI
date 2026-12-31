@@ -40,6 +40,13 @@ class Gate(unittest.TestCase):
         self.open();self.admit();self.assertEqual(self.admit(token=200),-1);self.assertEqual(self.lib.sg_active(self.g,100),0)
     def test_clean_retirement_is_not_regrant(self):
         self.open();self.admit();self.assertEqual(self.lib.sg_release(self.g,100,1),0);self.assertEqual(self.admit(token=200),-1);self.assertEqual(self.lib.sg_release(self.g,100,1),-1)
+    def test_invalid_retirement_cannot_release_live_owner(self):
+        self.assertEqual(self.lib.sg_release(None,100,1),-1)
+        self.open();self.assertEqual(self.admit(),0)
+        for token in (0,200):
+            self.assertEqual(self.lib.sg_release(self.g,token,1),-1)
+            self.assertEqual(self.lib.sg_active(self.g,100),0)
+        self.assertNotIn('CLEAN',self.journal.read_text())
     def test_unclean_disconnect_and_restart_remain_blocked(self):
         self.open();self.admit();self.lib.sg_release(self.g,100,0);self.close();self.open();self.assertEqual(self.admit(),-1);self.assertIn('ABORT',self.journal.read_text())
     def test_crash_residue_requires_new_exact_generation_operation(self):

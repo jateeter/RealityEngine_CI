@@ -1,0 +1,18 @@
+{
+  "kind": "MQTT_SESSION_GATE_NATIVE_BUILD",
+  "system": "Darwin",
+  "machine": "arm64",
+  "libc": [
+    "",
+    ""
+  ],
+  "artifactSHA256": "13be0dafe99b0997b0f4b199c4b1c1533256c1a6bb7002e4b089fb8fae2ba500",
+  "sourceSHA256": {
+    "plugin.c": "be788a0ee15d13707e5b9026bb28ff2b08e723412b1ca658932daeed119d9fa2",
+    "session_gate.c": "d2f948c7180df1ca349ea200e97e415e85279d1f2576cc2df6468e9f7c751a95",
+    "session_gate.h": "1f5761697b98952dde1e21e03bda09363e74bc28ac7cd48c3a6b4483cdb4a0d1"
+  },
+  "buildInputsSHA256": "0c93f4fe08fe37247d73bbefaee8b36ef4dbd87e99e5ea4c48f709fad2451a6c",
+  "linuxBrokerQualified": false,
+  "scope": "Native API compilation only; runtime platform/loader/broker qualification requires approved live packet"
+}
