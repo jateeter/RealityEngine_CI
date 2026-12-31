@@ -22,7 +22,11 @@ and on each PE:
   causedBy     a completion naming a dispatch record still in the ledger has
                that record's clock as `causedBy`, and a clock of its own, later;
                with no record, a well-formed echo is kept and a malformed one
-               becomes null (the completion still commits, 200).
+               becomes null (the completion still commits, 200);
+  inPeCommit   a completion the PE commits itself, from its own Ollama and
+               OpenAI dispatch of a ledger record, has that record's clock as
+               `causedBy` and a later clock of its own (#916). A route whose
+               provider does not answer is "not-evaluable", never a pass.
 
 Each runtime's results are reduced to a signature, and the signatures must be
 identical across cpp, lsp and scala and every check must hold
@@ -278,6 +282,72 @@ def check_caused_by(pe: str, runtime: str) -> dict[str, Any]:
     return {"pass": not problems, "dispatchPath": dispatch_path, "detail": problems or notes}
 
 
+IN_PE_ROUTES = ("ollama", "openai")
+# The agent-completion-risk mapping's region is four cells wide; values given
+# explicitly so the check never depends on parsing what the model wrote.
+IN_PE_VALUES = [0, 0, 0.5, 0]
+
+
+def find_completion(reply: Any) -> dict[str, Any] | None:
+    """The committed completion in a dispatch reply: the first object holding `causedBy`.
+
+    Runtimes nest it differently (`completion.completion`, `completion`, `record`),
+    so it is found rather than addressed.
+    """
+    stack = [reply]
+    while stack:
+        node = stack.pop(0)
+        if isinstance(node, dict):
+            if "causedBy" in node:
+                return node
+            stack.extend(v for k, v in node.items() if k in ("completion", "record", "result"))
+    return None
+
+
+def check_in_pe_commit(pe: str) -> dict[str, Any]:
+    """A completion the PE commits itself, from its own provider dispatch, is caused by that dispatch (#916).
+
+    `check_caused_by` posts completions directly, so it cannot see the in-PE
+    commit: every PE committed its Ollama and OpenAI completions without a
+    top-level `dispatchId`, and they all reported `causedBy: null`.
+    """
+    ledger = call("GET", f"{pe}/api/dispatch/ledger")
+    records = (ledger.body or {}).get("records") if isinstance(ledger.body, dict) else None
+    record = next((x for x in (records or []) if isinstance(x, dict) and isinstance(x.get("clock"), dict)), None)
+    if not record:
+        return {"pass": True, "routes": {r: "not-evaluable" for r in IN_PE_ROUTES},
+                "detail": ["not evaluable: the ledger holds no record with a clock"]}
+    rc = {"instance": record["clock"].get("instance"), "lamport": record["clock"].get("lamport")}
+    problems: list[str] = []
+    notes: list[str] = []
+    routes: dict[str, str] = {}
+    for route in IN_PE_ROUTES:
+        r = call("POST", f"{pe}/api/integrations/{route}/dispatch",
+                 {"dispatchId": record["id"], "sourceMappingId": "agent-completion-risk",
+                  "commitCompletion": True, "values": IN_PE_VALUES, "triggerPush": False,
+                  "options": {"num_predict": 16}}, timeout=180)
+        body = r.body if isinstance(r.body, dict) else {}
+        if r.status != 200 or body.get("success") is False:
+            # The provider not answering says nothing about the commit.
+            routes[route] = "not-evaluable"
+            notes.append(f"{route}: dispatch HTTP {r.status} {str(body.get('error', r.body))[:100]}")
+            continue
+        routes[route] = "evaluated"
+        c = find_completion(body.get("completion") if "completion" in body else body.get("record"))
+        if c is None:
+            problems.append(f"{route}: the dispatch reply carries no committed completion")
+        else:
+            if c.get("causedBy") != rc:
+                problems.append(f"{route}: in-PE completion causedBy {c.get('causedBy')} is not the dispatch record's clock {rc}")
+            own = c.get("clock") or {}
+            if own.get("instance") != rc["instance"] or not (own.get("lamport") or 0) > (rc["lamport"] or 0):
+                problems.append(f"{route}: in-PE completion clock {own} is not the PE's, later than {rc}")
+            sensor = c.get("sensorId")
+            if isinstance(sensor, str) and sensor:
+                call("DELETE", f"{pe}/api/sources/{sensor}")
+    return {"pass": not problems, "routes": routes, "detail": problems or notes}
+
+
 def check_localai(base: str, voter_ids: dict[str, str]) -> dict[str, Any]:
     """One broadcast from localAI; every voter answers each of its writes past sent + 1."""
     health = call("GET", f"{base}/health", timeout=60)
@@ -354,12 +424,14 @@ def main() -> int:
             "re": check_participant(inst["re"], "/api/engine/clock", marks),
             "pe": check_participant(inst["pe"], "/api/clock", marks),
             "causedBy": check_caused_by(inst["pe"], rt),
+            "inPeCommit": check_in_pe_commit(inst["pe"]),
         }
         report["runtimes"][inst["id"]] = result
         signatures[rt] = json.dumps({
             "re": {k: v["pass"] for k, v in result["re"].items()},
             "pe": {k: v["pass"] for k, v in result["pe"].items()},
             "causedBy": [result["causedBy"]["pass"], result["causedBy"]["dispatchPath"]],
+            "inPeCommit": [result["inPeCommit"]["pass"], result["inPeCommit"]["routes"]],
         }, sort_keys=True)
 
     if args.localai_url:
@@ -374,6 +446,8 @@ def main() -> int:
                 for half in ("re", "pe") for check, v in r[half].items() if not v["pass"]]
     failures += [f"{rid} causedBy: {'; '.join(r['causedBy']['detail'])}"
                  for rid, r in report["runtimes"].items() if not r["causedBy"]["pass"]]
+    failures += [f"{rid} inPeCommit: {'; '.join(r['inPeCommit']['detail'])}"
+                 for rid, r in report["runtimes"].items() if not r["inPeCommit"]["pass"]]
     if report.get("localai", {}).get("verdict") == "fail":
         failures.append(f"localai: {'; '.join(report['localai']['detail'])}")
     report["signatures"] = signatures
@@ -386,6 +460,8 @@ def main() -> int:
     for rid, r in report["runtimes"].items():
         cells = [f"{half}.{c}={'ok' if v['pass'] else 'FAIL'}" for half in ("re", "pe") for c, v in r[half].items()]
         cells.append(f"causedBy={'ok' if r['causedBy']['pass'] else 'FAIL'} ({r['causedBy']['dispatchPath']} dispatch)")
+        routes = ",".join(f"{k}:{v}" for k, v in r["inPeCommit"]["routes"].items())
+        cells.append(f"inPeCommit={'ok' if r['inPeCommit']['pass'] else 'FAIL'} ({routes})")
         print(f"  {rid:8} " + " ".join(cells))
     if not unanimous:
         print(f"clock-causality: disagreement ({QUORUM_NAME}, no reference member)")

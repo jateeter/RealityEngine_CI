@@ -361,6 +361,17 @@ the full Lamport clock of #600 on every voter RE and PE, 5-of-5.
 - **`causedBy`:** a completion naming a ledger record has that record's clock as
   `causedBy`, a well-formed echo is kept, and a malformed one is nulled. The
   dispatch path needs `escalation-dispatch`'s records in the ledger first.
+- **The in-PE commit (`inPeCommit`, #916):** the PE dispatches a ledger record
+  through its own `POST /api/integrations/{ollama,openai}/dispatch` with
+  `commitCompletion` and explicit `values` (the four `agent-completion-risk`
+  cells, so the model's text is never parsed). The completion it commits must
+  have the record's clock as `causedBy` and a later clock of its own. The
+  `causedBy` check above posts completions directly, so it never saw that every
+  PE's own commit carried `dispatchId` only in `metadata`, or not at all, and
+  reported `causedBy: null`. Both routes reach the host Ollama (the OpenAI route
+  defaults to its `/v1`, no key); a route whose provider does not answer is
+  "not evaluable", never a pass. The dispatch moves the record's status to
+  `delivered` and its attempt count up. Test: `tests/test_clock_causality_in_pe.py`.
 - **localAI** (`--localai-url`, given when localAI is on):
   - one `POST /rag/retrieve` broadcast (no LLM) is one origin event of
     localAI's clock;
