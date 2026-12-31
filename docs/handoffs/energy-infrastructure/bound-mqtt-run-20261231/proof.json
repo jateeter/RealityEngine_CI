@@ -1,0 +1,70 @@
+{
+  "kind": "BOUND_MQTT_COMPONENT_RUN_PROOF",
+  "runId": "mqtt-bound-b75c35059fc2",
+  "sourceHead": "b2c86f67bec803b8052ea5df10a5a68553b5b814",
+  "mergedImplementation": "9ac881c",
+  "packetSHA256": "a7cc1111f05ab82266b6663963c442fe1c3a3ac57450a9753bb50c031d1b3438",
+  "profileCanonicalSHA256": "807a26e5aedfc193d9d32175db955f934b5f61a6c46c34ab3118c547dc644089",
+  "image": "ghcr.io/jateeter/ei-mosquitto@sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f",
+  "startedAt": "2026-12-31T07:00:00.006042+00:00",
+  "endedAt": "2026-12-31T07:00:05.384108+00:00",
+  "exitCode": 0,
+  "observationCount": 49,
+  "independentExpectedMarkerHashesMatch": true,
+  "checks": [
+    "49_EXACT_OBSERVATIONS",
+    "COLLECTOR_WRITE_PUBACK135",
+    "PRODUCER_FOREIGN_TOPIC_PUBACK135",
+    "ACTUAL_TLS13_CA_CRL_HOSTNAME_LEAF_PIN",
+    "NO_NATIVE_OR_ACTUATION"
+  ],
+  "tls": {
+    "collector": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "peerSHA256": "8dab31b568cc22e935576cd29d2909f6880e3a793202aa760f62514a6f3c27cc"
+    },
+    "producer": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "peerSHA256": "8dab31b568cc22e935576cd29d2909f6880e3a793202aa760f62514a6f3c27cc"
+    }
+  },
+  "cleanupVerified": true,
+  "scope": "Bound-wire component only, synthetic Source-labelled markers, no nativePE/BACnet/physical control",
+  "limits": [
+    "lifecycle signature-algorithm list is not explicitly enforced by broker OpenSSL configuration; isolated loopback exception requires packet approval",
+    "negative subscription authorization tests are deferred; publish denials do not qualify subscription fencing"
+  ],
+  "logDisclosures": [
+    "negative-control connections reuse the positive client IDs, causing session takeover after all49observations",
+    "negative-control socket closes produce unexpected EOF log messages",
+    "no raw negative PUBACK packet capture; approved runner requires reason135 before recording success"
+  ],
+  "qualified": {
+    "nativeSourceIngress": false,
+    "fiveVoters": false,
+    "recovery": false,
+    "brokerPersistence": false,
+    "wireRevocation": false,
+    "subscriptionFencing": false,
+    "fullTransportSignatureProfile": false,
+    "physicalRadio": false,
+    "bacnetReadback": false,
+    "domainAdmission": false,
+    "productionSecurityCertification": false
+  },
+  "rawCommitments": {
+    "bound-wire-run-01/summary.json": "4883dfed6f632b23e0b4c8d60c828ca9d36b6b0cd535aeb0f9ae97761f0e8b42",
+    "bound-wire-run-01/observations.jsonl": "379bd020d69a60f4b39b361e3758da7156a1a2d584bd5b2e07534124a206b732",
+    "bound-wire-run-01/broker.log": "b17b73b09912fa3fcc14f98728d92a412ab83b46b85a032feaae1677d3098699",
+    "execution-receipt.json": "39cdb001946fce7f2438fb03f38459be94bd7f54389ffbb2f5d217ba14a3cf16",
+    "direct-owner-run-authorization.json": "83813d0b8ab552fc829cd65879926e2208db559078166ca1c1f01934ea8d6355",
+    "post-run-independent-check.json": "15cb05b8489b8d927a3032964201e1ac7c9dcf3665c6288154ea700e8aa2c2c6",
+    "bound-wire-launch.stdout": "3ff87938dfcc65d9e355471f403bfbdc891978d9dbebfa053e4ac52d2ad04cc1",
+    "bound-wire-launch.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "independentEvidenceReview": "CLAUDE_PENDING",
+  "v003": "CLOSED_UNCHANGED",
+  "milestone": "release-v0.0.4"
+}

@@ -1,0 +1,28 @@
+{
+  "packetSHA256": "a7cc1111f05ab82266b6663963c442fe1c3a3ac57450a9753bb50c031d1b3438",
+  "profileCanonicalSHA256": "807a26e5aedfc193d9d32175db955f934b5f61a6c46c34ab3118c547dc644089",
+  "sourceHead": "b2c86f67bec803b8052ea5df10a5a68553b5b814",
+  "command": [
+    "/opt/homebrew/opt/python@3.15/bin/python3.15",
+    "$HOME/workspace/GitHub/.ei-task-runs/mqtt-production-profile-20261231/RealityEngine_CI/scripts/run-energy-mqtt-bound.py",
+    "--profile",
+    "$HOME/workspace/GitHub/.ei-task-runs/mqtt-production-profile-20261231/private-bindings/profile.json",
+    "--material",
+    "$HOME/workspace/GitHub/.ei-task-runs/mqtt-production-profile-20261231/private-bindings/material.json",
+    "--run-dir",
+    "$HOME/workspace/GitHub/.ei-task-runs/mqtt-production-profile-20261231/bound-wire-run-01",
+    "--expected-profile-sha256",
+    "807a26e5aedfc193d9d32175db955f934b5f61a6c46c34ab3118c547dc644089",
+    "--execute",
+    "--approval-packet",
+    "$HOME/workspace/GitHub/.ei-task-runs/mqtt-production-profile-20261231/RealityEngine_CI/docs/handoffs/energy-infrastructure/production-mqtt-bindings-20261231/run-approval.json"
+  ],
+  "ownerApproved": true,
+  "startedAt": "2026-12-31T07:00:00.006042+00:00",
+  "v003": "CLOSED_UNCHANGED",
+  "milestone": "release-v0.0.4",
+  "endedAt": "2026-12-31T07:00:05.384108+00:00",
+  "exitCode": 0,
+  "rawSHA256": "39cdb001946fce7f2438fb03f38459be94bd7f54389ffbb2f5d217ba14a3cf16",
+  "projectionOnly": true
+}
