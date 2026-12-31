@@ -274,10 +274,10 @@ class MQTTPublisher(MQTTSubscriber):
             kind,body=self.next_packet(5)
             if kind!=0x40 or len(body)<2 or int.from_bytes(body[:2],'big')!=ident:raise ValueError('Exact PUBACK required')
             reason=body[2] if len(body)>=3 else 0
+            if reason not in (0,16):raise ValueError(f'Broker denied publication (reason {reason})')
             if len(body)>3:
                 properties,offset=decode_varint(body,3)
                 if properties or offset!=len(body):raise ValueError('Unsupported PUBACK properties')
-            if reason not in (0,16):raise ValueError('Broker denied publication')
             self.last_io=time.monotonic()
             return {'topic':topic,'packetId':ident,'reasonCode':reason}
         except BaseException:

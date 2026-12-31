@@ -124,7 +124,7 @@ class Fixture(base.Fixture):
         event={'deduplicationId':str(uuid.uuid4()),'time':datetime.now(timezone.utc).isoformat().replace('+00:00','Z'),
             'deviceInfo':{'applicationId':self.application,'devEui':self.device},'devAddr':'00112233','fPort':10,'fCnt':1,
             'data':base64.b64encode(struct.pack('>BiI',1,8277,12345)).decode(),'rxInfo':[{'gatewayId':self.gateway,'uplinkId':1,'rssi':-40,'snr':8.5}], 'regionConfigId':'synthetic-only'}
-        self.check('GATEWAY_CANNOT_PUBLISH_APPLICATION_EVENTS',self.refused(lambda:wrong.exchange(self.app_topic,event)))
+        self.expect_refusal('GATEWAY_CANNOT_PUBLISH_APPLICATION_EVENTS',lambda:wrong.exchange(self.app_topic,event),('broker denied publication (reason 135)',))
         received=network.exchange(self.app_topic,event)
         topic,actual,retained,ident=(received[k] for k in ('topic','payload','retained','packetId'));metrics=session.application(topic,actual,received_at_ms=time.time_ns()//1000000,retained=retained);network.acknowledge(ident)
         self.check('CORRELATED_APPLICATION_ENERGY_VALUES',[(m['value'],m['unit']) for m in metrics]==[('8.277','kW'),('12.345','kWh')])
@@ -133,12 +133,19 @@ class Fixture(base.Fixture):
         self.check('WIRE_APPLICATION_REPLAY_REFUSED',self.refused(lambda:session.application(topic,actual,received_at_ms=time.time_ns()//1000000,retained=retained)));network.acknowledge(ident)
         (self.directory/'gateway-application-metrics.json').write_text(json.dumps(metrics,indent=2)+'\n')
         self.check('NO_NETWORK_SERVER_MIC_RADIO_OR_ACTUATION_CLAIM',all(m['lorawanMICVerified'] is False and m['physicalRadioQualified'] is False and m['controlAction']=='DENY' for m in metrics))
+    def expect_refusal(self,name,operation,markers):
+        try:operation()
+        except (ValueError,ConnectionError,OSError) as exc:
+            reason=str(exc)
+            if not any(marker in reason.lower() for marker in markers):raise AssertionError(name+' failed for an unrelated reason: '+reason) from exc
+            self.check(name,True,{'observedRefusal':reason[:240]});return
+        raise AssertionError(name+' was not refused')
     def tests(self):
         self.native_report=assets.run(self.args.bacnet,self.args.build,self.directory/'native-assets',self.args.cpp,additional_flow=self.native_flow)
         self.gateway_flow()
-        for role in ('intruder','revoked','wrong-ca'):
-            self.check('MQTT_'+role.upper().replace('-','_')+'_DENIED',self.refused(lambda:WireWorker(self,role,[self.topic]).exchange(self.topic,{})))
-        self.check('MQTT_WRONG_SERVER_PIN_REFUSED',self.refused(lambda:WireWorker(self,'producer',[self.topic],wrong_pin=True)))
+        for role,markers in [('intruder',('broker denied publication (reason 135)',)),('revoked',('certificate revoked','certificate_revoked')),('wrong-ca',('unknown ca','unknown_ca'))]:
+            self.expect_refusal('MQTT_'+role.upper().replace('-','_')+'_DENIED',lambda role=role:WireWorker(self,role,[self.topic]).exchange(self.topic,{}),markers)
+        self.expect_refusal('MQTT_WRONG_SERVER_PIN_REFUSED',lambda:WireWorker(self,'producer',[self.topic],wrong_pin=True),('mqtt peer leaf differs',))
     def cleanup(self):
         for client in self.transports:client.close()
         super().cleanup()
