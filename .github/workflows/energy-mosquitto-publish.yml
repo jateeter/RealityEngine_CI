@@ -7,6 +7,7 @@ on:
       - 'docker/energy-mosquitto/**'
       - 'plugins/mqtt-session-gate/**'
       - 'scripts/prepare-mqtt-gate-build-inputs.py'
+      - 'scripts/qualify-mqtt-gate-image.py'
       - 'docker/ei-energy/promote.py'
       - 'scripts/qualify-mosquitto-candidate.py'
   workflow_dispatch:
@@ -38,6 +39,7 @@ jobs:
       - name: Test guards and pull approved fixtures
         run: |
           set -euo pipefail
+          docker pull --platform linux/arm64 ghcr.io/jateeter/ei-mosquitto@sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f
           python3 scripts/tests/test-ei-energy-image.py
           python3 scripts/tests/test-energy-mqtt-fixture.py
           docker pull --platform linux/arm64 ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
@@ -50,6 +52,7 @@ jobs:
           docker image inspect ei-mosquitto:test --format '{{.Id}}' > "$RUNNER_TEMP/local-image-id.txt"
           ENERGY_MQTT_IMAGE=$(cat "$RUNNER_TEMP/local-image-id.txt")
           export ENERGY_MQTT_IMAGE
+          python3 scripts/qualify-mqtt-gate-image.py --image "$ENERGY_MQTT_IMAGE" --out "$RUNNER_TEMP/mqtt-gate-image"
           python3 scripts/qualify-mosquitto-candidate.py --out "$RUNNER_TEMP/broker-build" --machines "$GITHUB_WORKSPACE/machines"
       - uses: docker/login-action@v4
         with:

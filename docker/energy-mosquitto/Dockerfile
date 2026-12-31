@@ -10,7 +10,7 @@ RUN --mount=type=bind,from=mqtt_gate_inputs,target=/inputs,readonly \
     && cd /inputs/apks \
     && sha256sum -c SHA256SUMS \
     && test "$(find . -maxdepth 1 -name '*.apk' -type f | wc -l)" -eq "$(wc -l < SHA256SUMS)" \
-    && apk add --no-cache --no-network ./*.apk \
+    && apk --repositories-file /dev/null add --no-cache --no-network ./*.apk \
     && echo "7d658882e6aa7ec3fa10929546cf09352c30ca3611121d32427c62f768ec96ca  /inputs/headers/SHA256SUMS" | sha256sum -c - \
     && cd /inputs/headers \
     && test "$(find . -type f | wc -l)" -eq 40 \

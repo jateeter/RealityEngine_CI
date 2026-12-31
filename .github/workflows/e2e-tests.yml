@@ -103,7 +103,7 @@ jobs:
           dockerfiles=()
           while IFS= read -r f; do
             dockerfiles+=("/repo/${f#"$REPO_DIR/"}")
-          done < <(find "$REPO_DIR/docker" "$REPO_DIR/release" -name 'Dockerfile*' 2>/dev/null)
+          done < <(find "$REPO_DIR/docker" "$REPO_DIR/release" -name 'Dockerfile*' ! -name '*.dockerignore' 2>/dev/null)
           if [ ${#dockerfiles[@]} -eq 0 ]; then
             echo "No Dockerfiles found in docker/ directory, skipping."
             exit 0
@@ -554,6 +554,7 @@ jobs:
           python3 scripts/tests/test-mosquitto-remote.py
           python3 scripts/tests/test-energy-mqtt-interop.py
           python3 scripts/tests/test-energy-mqtt-bound.py
+          python3 scripts/tests/test-mqtt-gate-image.py
           python3 scripts/tests/test-mqtt-gate-build-inputs.py
           python3 scripts/tests/test-mqtt-session-gate.py
           python3 scripts/tests/test-energy-mqtt-sessions.py
