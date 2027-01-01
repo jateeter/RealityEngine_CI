@@ -1,0 +1,98 @@
+{
+  "kind": "MQTT_SESSION_WIRE_EXECUTION_PACKET_V2",
+  "preparationStatus": "FROZEN_REQUEST_PENDING_CLAUDE_REVIEW_AND_WINDOW_ACK",
+  "ownerRunAuthorization": "Owner explicitly authorized isolated MacBook session-wire qualification in this conversation; not a signed certification",
+  "implementationCommit": "8e929cd1f6a83c74ceb29825b206297bd1796488",
+  "mergedImplementationPR": 1282,
+  "mergedImplementationHead": "3235135b7f20fc1b6b1e10244433131e85492960",
+  "target": "ISOLATED_PRODUCTION_CONFIGURED_SIMULATION",
+  "host": "MacBook",
+  "milestone": "release-v0.0.4",
+  "v003": "CLOSED_UNCHANGED",
+  "window": {
+    "start": "2027-01-01T05:15:00Z",
+    "end": "2027-01-01T05:45:00Z"
+  },
+  "maxDurationSeconds": 300,
+  "cleanupMarginSeconds": 60,
+  "runDirectory": "/Users/johnt/workspace/GitHub/.ei-task-runs/mqtt-wire-packet-20270101/session-wire-run-01",
+  "command": [
+    "/opt/homebrew/opt/python@3.15/bin/python3.15",
+    "/Users/johnt/workspace/GitHub/.ei-task-runs/mqtt-wire-packet-20270101/RealityEngine_CI/scripts/run-energy-mqtt-bound.py",
+    "--profile",
+    "/Users/johnt/workspace/GitHub/.ei-task-runs/mqtt-wire-packet-20270101/private-bindings/profile.json",
+    "--material",
+    "/Users/johnt/workspace/GitHub/.ei-task-runs/mqtt-wire-packet-20270101/private-bindings/material.json",
+    "--run-dir",
+    "/Users/johnt/workspace/GitHub/.ei-task-runs/mqtt-wire-packet-20270101/session-wire-run-01",
+    "--expected-profile-sha256",
+    "807a26e5aedfc193d9d32175db955f934b5f61a6c46c34ab3118c547dc644089",
+    "--session-policy",
+    "/Users/johnt/workspace/GitHub/.ei-task-runs/mqtt-wire-packet-20270101/private-bindings/sessions/session-policy.json",
+    "--session-plugin",
+    "/Users/johnt/workspace/GitHub/.ei-task-runs/mqtt-wire-packet-20270101/private-bindings/session-gate.so",
+    "--broker-image",
+    "sha256:8a44b4202bf873903c48f2d195fedd29f434ca15aec9f3e6edbd60d2b8e87da5",
+    "--approval-packet",
+    "/Users/johnt/workspace/GitHub/.ei-task-runs/mqtt-wire-packet-20270101/RealityEngine_CI/docs/handoffs/energy-infrastructure/session-wire-20270101/run-packet.json",
+    "--execute"
+  ],
+  "commandCompletion": "Append --expected-packet-sha256 SHA256_OF_THIS_FILE; no other argv changes",
+  "env": {
+    "RE_FREE_PORTS": "true"
+  },
+  "image": "sha256:8a44b4202bf873903c48f2d195fedd29f434ca15aec9f3e6edbd60d2b8e87da5",
+  "imageSourceRevision": "5af3dfa742471a70038216600d8e2b1edd8103b7",
+  "profileCanonicalSHA256": "807a26e5aedfc193d9d32175db955f934b5f61a6c46c34ab3118c547dc644089",
+  "profileFileSHA256": "43464fafbd914c225c46115b20981e162dd1b53dfc485a108a6e3ec9d56598bf",
+  "materialFileSHA256": "9b4b6d7b083ab7c354d0d0d3b45d5552f38f0cc475999665042b0759072a323b",
+  "sessionPolicySHA256": "11c43addd7d4be4ad11ec4402833a61e94442fae4b435af454a956fcfd0c98fc",
+  "sessionPluginSHA256": "d09bcc183a7e9cc12d9879c94a5277cd6bffacd8acd930a8d26c0271a60a3a26",
+  "sessionPolicyExpiresAtUnixSeconds": 1798782900,
+  "artifactsSHA256": {
+    "scripts/run-energy-mqtt-bound.py": "e34ff259cacdc7ee096b0ff1d5820696212b2b56dc2328e69649648507093c2e",
+    "scripts/lib/energy_mqtt_operations.py": "840b598827b838c0f77b2764334f313866dd573bce7aa87456f5be03402ac45b",
+    "scripts/lib/energy_mqtt_subscription.py": "de24481f1837d3be6cecd12960cc1d27a59714dc562c31d3971f9e46e9ea073f",
+    "scripts/lib/energy_mqtt_receiver.py": "1c428f2cae31ef693b66d5e74b7c90a63a48ff89c2ee882fb5e60e89725fa39d",
+    "config/transport-profile.json": "b65ade1b27d0c0314d16387e61cfb539562d12b7a8fb2a58e6e43c6f4f142384",
+    "scripts/lib/energy_mqtt_sessions.py": "e2086465c3c20247537d7a6de497eca0481d88aeaae2cdaefcff95d12386b8f9",
+    "plugins/mqtt-session-gate/plugin.c": "be788a0ee15d13707e5b9026bb28ff2b08e723412b1ca658932daeed119d9fa2",
+    "plugins/mqtt-session-gate/session_gate.c": "d2f948c7180df1ca349ea200e97e415e85279d1f2576cc2df6468e9f7c751a95",
+    "plugins/mqtt-session-gate/session_gate.h": "1f5761697b98952dde1e21e03bda09363e74bc28ac7cd48c3a6b4483cdb4a0d1",
+    "plugins/mqtt-session-gate/build-inputs.json": "0c93f4fe08fe37247d73bbefaee8b36ef4dbd87e99e5ea4c48f709fad2451a6c"
+  },
+  "appointments": {
+    "identityAuthority": "owner",
+    "operator": "codex",
+    "securityReviewer": "claude",
+    "onCall": "owner"
+  },
+  "expectedEvidence": {
+    "observations": 49,
+    "publicationDenialJoins": 2,
+    "primaryContinuityProbes": 4,
+    "connectRefusals": 3,
+    "cleanMQTTDisconnectAndTLSCloseNotify": true,
+    "journalReadback": "Four distinct grants, generation1/previous0; primary and negative ADMIT/retirement evidence; no automatic regrant",
+    "ownedCleanup": "No run-labelled broker/image-probe containers, bridge or localhost38883 listener remain"
+  },
+  "callerProfile": {
+    "mqttVersion": 5,
+    "cleanStart": true,
+    "sessionExpirySeconds": 0,
+    "automaticReconnect": false
+  },
+  "carryForwardLimits": [
+    "Persistent MQTT3/non-clean or MQTT5 nonzero session expiry is not qualified; exact clients request clean-start/expiry0 only",
+    "sg_expire failed ABORT journaling remains unqualified; no expiry fault injection in this run",
+    "Broker lifecycle signature-algorithm list is not explicitly configured; scoped isolated-loopback exception and actual negotiated TLS evidence retained",
+    "Negative subscription authorization, radio ingress, native PE delivery, BACnet actuation/readback, five-voter parity, recovery and domain admission remain separate"
+  ],
+  "prohibitedChanges": [
+    "PKI issuance/revocation, private-key or trust-store changes",
+    "existing services, container images/tags or volumes",
+    "image pull/build/installation",
+    "native PE mutation, physical actuation or production deployment"
+  ],
+  "historicalFrozenPacketSHA256": "a7cc1111f05ab82266b6663963c442fe1c3a3ac57450a9753bb50c031d1b3438"
+}
