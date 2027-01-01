@@ -41,6 +41,14 @@ Still undecided (PROPOSALS, raised on CI#1267, not rulings):
   P-3  A Source has one port, `value`; a Source's legacy region is its offset and
        length in today's ISRE.
   P-4  Offsets start at 0 on each side, in packing order, with no gaps or alignment.
+  P-5  TopK candidates mixing string and integer nodeIds: §6.1(2) orders each kind, not
+       a mix, so topk() refuses the set.
+  P-6  Duplicate TopK nodeIds: the tie-break is undefined, so topk() refuses the set.
+  P-7  §6.1(2) "ascending integer index when numeric" is read as the numeric nodeId's
+       own value (which is then the vocabulary index), not nodeIndex.
+  P-8  K = 0 is refused (a TopK node with no lanes reserves nothing); nodeIndex is
+       bounded by 2**53 - 1 so float64 packing is exact (the TypeScript PE's
+       MAX_SAFE_INTEGER).
 """
 
 from __future__ import annotations
@@ -405,7 +413,7 @@ def golden(machines_dir: Path, manifest: Path | None, extra: list[Path],
     layout = pack(res)
     by_kind = {k: sum(1 for e in edges if e.kind == k) for k in EDGE_KINDS}
     return {"format": "re-dynamic-layout-oracle/2",
-            "spec": "CI#1267 allocator v3 + owner rulings D1-D7 (2026-12-31); proposals P-1..P-4",
+            "spec": "CI#1267 allocator v3 + owner rulings D1-D7 (2026-12-31); proposals P-1..P-8",
             "corpus": str(manifest.name) if manifest else "full",
             "machines": len(machines), "sources": len(sources or ()), "skipped": skipped,
             **cell_counts(layout),
