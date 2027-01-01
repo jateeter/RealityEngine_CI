@@ -195,6 +195,36 @@ class TopK(unittest.TestCase):
         with self.assertRaises(ValueError):
             A.topk(cands, k=2, vocab_size=0)
 
+    # Codex re-review of 85694a1: the float64 boundary.
+    def test_node_index_must_survive_float64_packing_exactly(self):
+        top = A.MAX_EXACT_INDEX  # 2**53 - 1
+        cells, chosen, rejected = A.topk([{"nodeId": "edge", "nodeIndex": top, "score": 1.0}], k=1)
+        self.assertEqual(rejected, [])
+        self.assertEqual(int(cells[0]), chosen[0]["nodeIndex"])
+        for index in (2**53, 2**53 + 1, 10**400):
+            cells, chosen, rejected = A.topk([{"nodeId": "big", "nodeIndex": index, "score": 1.0}], k=1)
+            self.assertEqual((cells, chosen, rejected), ([-1.0, 0.0], [], ["big"]), index)
+        # Codex reproduction: admitted 2**53+1 used to pack as 2**53.
+        cells, chosen, rejected = A.topk([{"nodeId": "large", "nodeIndex": 2**53 + 1, "score": 1}],
+                                         1, vocab_size=2**53)
+        self.assertEqual(rejected, ["large"])
+        for bad in (2**53 + 1, 2**53 + 2):
+            with self.assertRaises(ValueError):
+                A.topk([], 1, vocab_size=bad)
+        self.assertEqual(A.topk([], 1, vocab_size=2**53)[0], [-1.0, 0.0])
+
+    def test_scores_and_thresholds_beyond_float64_are_refused_not_raised(self):
+        cells, chosen, rejected = A.topk([{"nodeId": "huge", "nodeIndex": 1, "score": 10**400},
+                                          {"nodeId": "ok", "nodeIndex": 2, "score": 2**60}], k=1)
+        self.assertEqual(rejected, ["huge"])
+        self.assertEqual(cells, [2.0, float(2**60)])  # a large but representable score is normalized
+        with self.assertRaises(ValueError):
+            A.topk([], 1, min_score=10**400)
+        self.assertEqual(A.topk([{"nodeId": "a", "nodeIndex": 0, "score": 5.0}], 1, min_score=float("inf"))[1], [])
+        self.assertEqual(len(A.topk([{"nodeId": "a", "nodeIndex": 0, "score": -5.0}], 1,
+                                    min_score=float("-inf"))[1]), 1)
+        self.assertEqual(len(A.topk([{"nodeId": "a", "nodeIndex": 0, "score": 3}], 1, min_score=2)[1]), 1)
+
 
 class Corpus(unittest.TestCase):
     def test_overlap_edges_are_per_overlapping_run(self):  # §3 load rule

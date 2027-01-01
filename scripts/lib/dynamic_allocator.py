@@ -220,6 +220,22 @@ def _is_int(v: Any) -> bool:
     return isinstance(v, int) and not isinstance(v, bool)
 
 
+# The largest bound under which every integer survives float64 packing exactly
+# (2**53 - 1, JavaScript's Number.MAX_SAFE_INTEGER, so the TypeScript PE agrees).
+MAX_EXACT_INDEX = 2**53 - 1
+
+
+def _float64(v: Any) -> float:
+    """v as an IEEE-754 float64, or NaN when it is not a number (bool and text that is
+    not a number included) or does not fit (OverflowError on a huge integer)."""
+    if isinstance(v, bool):
+        return math.nan
+    try:
+        return float(v)
+    except (TypeError, ValueError, OverflowError):
+        return math.nan
+
+
 def topk(candidates: Iterable[dict[str, Any]], k: int, min_score: float | None = 0.0,
          sentinel: float = -1.0, vocab_size: int | None = None,
          ) -> tuple[list[float], list[dict[str, Any]], list[Any]]:
@@ -228,14 +244,17 @@ def topk(candidates: Iterable[dict[str, Any]], k: int, min_score: float | None =
     Configuration errors raise ValueError, so no wrong-width frame is ever emitted:
     - K is an integer >= 1 (bool excluded). The frame is 2K cells; a TopK node with no
       lanes would reserve nothing, so K = 0 is refused rather than given a meaning.
-    - min_score is a number other than NaN, or None for the spec's "unconfigured" -inf.
-    - vocab_size, when given, is an integer >= 1 bounding nodeIndex.
+    - min_score is a number representable as a float64 other than NaN (+-inf allowed),
+      or None for the spec's "unconfigured" -inf.
+    - vocab_size, when given, is an integer in [1, 2**53] bounding nodeIndex.
 
     Ingress refusal (the candidate is dropped and its nodeId returned in `rejected`):
-    - a score that is not a finite number (NaN, inf, or a string that parses to one);
-    - a nodeIndex that is not an integer (bool and fractional refused), is negative, or is
-      >= vocab_size. Indices are vocabulary positions, so the -1.0 padding sentinel can
-      never be a valid index;
+    - a score that is not a finite float64 (NaN, inf, a string that parses to one, or
+      an integer too large for a float64);
+    - a nodeIndex that is not an integer (bool and fractional refused), is negative, is
+      >= vocab_size, or exceeds MAX_EXACT_INDEX (2**53 - 1), above which float64 packing
+      would emit a different integer than the one selected. Indices are vocabulary
+      positions, so the -1.0 padding sentinel can never be a valid index;
     - a nodeId that is neither a string nor an integer.
 
     Ordering (§6.1(2)): score DESC, then ascending byte-wise nodeId, or ascending integer
@@ -246,27 +265,26 @@ def topk(candidates: Iterable[dict[str, Any]], k: int, min_score: float | None =
     if not _is_int(k) or k < 1:
         raise ValueError(f"TopK K must be an integer >= 1, got {k!r}")
     if min_score is None:
-        min_score = -math.inf
-    elif isinstance(min_score, bool) or not isinstance(min_score, (int, float)) or math.isnan(min_score):
-        raise ValueError(f"TopK minScore must be a number or None, got {min_score!r}")
-    if vocab_size is not None and (not _is_int(vocab_size) or vocab_size < 1):
-        raise ValueError(f"TopK vocabulary size must be an integer >= 1, got {vocab_size!r}")
+        threshold = -math.inf
+    else:
+        threshold = _float64(min_score) if isinstance(min_score, (int, float)) else math.nan
+        if math.isnan(threshold):
+            raise ValueError(f"TopK minScore must be a float64 number or None, got {min_score!r}")
+    if vocab_size is not None and (not _is_int(vocab_size) or not 1 <= vocab_size <= MAX_EXACT_INDEX + 1):
+        raise ValueError(f"TopK vocabulary size must be an integer in [1, 2**53], got {vocab_size!r}")
     kept: list[dict[str, Any]] = []
     rejected: list[Any] = []
     for c in candidates:
         node_id, index = c.get("nodeId"), c.get("nodeIndex")
-        try:
-            s = float(c.get("score"))  # "NaN" and "inf" strings parse to non-finite
-        except (TypeError, ValueError):
-            s = math.nan
-        if (not math.isfinite(s) or isinstance(c.get("score"), bool)
+        s = _float64(c.get("score"))  # "NaN"/"inf" strings parse to non-finite
+        if (not math.isfinite(s)
                 or not (isinstance(node_id, str) or _is_int(node_id))
-                or not _is_int(index) or index < 0
+                or not _is_int(index) or not 0 <= index <= MAX_EXACT_INDEX
                 or (vocab_size is not None and index >= vocab_size)):
             rejected.append(node_id)
             continue
         s = 0.0 if s == 0.0 else s  # -0.0 -> +0.0
-        if s >= min_score:
+        if s >= threshold:
             kept.append({"nodeId": node_id, "nodeIndex": index, "score": s})
     numeric = {_is_int(c["nodeId"]) for c in kept}
     if len(numeric) > 1:
@@ -281,7 +299,9 @@ def topk(candidates: Iterable[dict[str, Any]], k: int, min_score: float | None =
     chosen = kept[:k]
     cells: list[float] = []
     for c in chosen:
-        cells += [float(c["nodeIndex"]), c["score"]]
+        packed = float(c["nodeIndex"])
+        assert int(packed) == c["nodeIndex"]  # exact by MAX_EXACT_INDEX
+        cells += [packed, c["score"]]
     cells += [sentinel, 0.0] * (k - len(chosen))
     assert len(cells) == 2 * k
     return cells, chosen, rejected
