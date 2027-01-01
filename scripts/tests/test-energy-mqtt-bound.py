@@ -13,7 +13,7 @@ spec=importlib.util.spec_from_file_location('bound_runner',ROOT/'scripts/run-ene
 
 class Guards(unittest.TestCase):
     def test_plan_is_default_and_cannot_start_docker(self):
-        args=['runner','--profile','/profile','--material','/material','--run-dir','/new-run','--expected-profile-sha256','a'*64,'--approval-packet','/packet','--session-policy','/sessions','--session-plugin','/plugin']
+        args=['runner','--profile','/profile','--material','/material','--run-dir','/new-run','--expected-profile-sha256','a'*64,'--approval-packet','/packet','--session-policy','/sessions','--session-plugin','/plugin','--broker-image','sha256:'+'e'*64]
         with patch.object(sys,'argv',args),patch.object(m,'verify_artifacts',return_value={'artifactsSHA256':{}}),patch.object(m,'verify_bound_inputs'),patch.object(m,'load_plan',return_value=({}, {}, None, {'planned':True})),patch.object(m,'execute') as execute,patch.object(m,'call') as docker:
             self.assertEqual(m.main(),0);execute.assert_not_called();docker.assert_not_called()
     def test_not_running_log_and_exited_container_never_ready(self):
@@ -76,7 +76,7 @@ class Guards(unittest.TestCase):
                 if args[1:3]==['image','inspect']:raise ValueError('Approved image absent')
                 return subprocess.CompletedProcess([],1,'','Error: No such container: ours')
             with patch.object(m,'call',side_effect=fail):
-                with self.assertRaisesRegex(ValueError,'image absent'):m.execute({}, {}, None, {},run,Path('/plugin.so'))
+                with self.assertRaisesRegex(ValueError,'image absent'):m.execute({}, {}, None, {'image':'sha256:'+'e'*64,'sessionPluginSHA256':'a'*64},run,Path('/plugin.so'))
             result=json.loads((run/'summary.json').read_text())
             self.assertFalse(result['completed']);self.assertFalse(result['runtimeStarted']);self.assertTrue(result['cleanupVerified'])
             self.assertFalse(any('pull' in c or 'run' in c for c in calls))
@@ -114,6 +114,8 @@ class Guards(unittest.TestCase):
                 queue.append((0x32,text(t)+struct.pack('!H',self.sent)+b'\x00'+json.dumps(payload).encode()))
                 return {'topic':t,'packetId':self.sent,'reasonCode':0}
         def docker(args,check=True):
+            if args[1]=='run' and args[-1]=='sha256sum /usr/lib/mosquitto/session-gate.so':
+                return subprocess.CompletedProcess([],0,'a'*64+'  /usr/lib/mosquitto/session-gate.so\n','')
             if args[1:3]==['container','inspect'] or args[1]=='inspect':
                 body=[{'Config':{'Labels':{m.LABEL:'mqtt-bound-fixture'}},'State':{'Running':True},'NetworkSettings':{'Ports':{'8883/tcp':[{'HostIp':'127.0.0.1','HostPort':'38883'}]}}}]
                 return subprocess.CompletedProcess([],0,json.dumps(body),'')
@@ -124,9 +126,38 @@ class Guards(unittest.TestCase):
             run=Path(d)/'wire';self_test=self;policy=make_policy(profile,expires_at=int(time.time())+600,operation_id='fixture-approval')
             material={'ca':'/ca','crl':'/crl','server':'/server','clients':{'producer':'/producer/cert.pem','collector':'/collector/cert.pem'}}
             with patch.object(m,'call',side_effect=docker),patch.object(m.secrets,'token_hex',return_value='fixture'),patch.object(m,'MQTTSubscriber',Reader),patch.object(m,'MQTTPublisher',Writer):
-                result=m.execute(profile,material,Path('/server/key.pem'),{'topics':topics,'sessionPolicy':policy},run,Path('/gate.so'))
+                result=m.execute(profile,material,Path('/server/key.pem'),{'topics':topics,'sessionPolicy':policy,'image':'sha256:'+'e'*64,'sessionPluginSHA256':'a'*64},run,Path('/gate.so'))
             self.assertTrue(result['completed']);self.assertTrue(result['cleanupVerified']);self.assertEqual(len(acknowledged),53)
             self.assertEqual(len(result['observations']),49);self.assertEqual(len(result['continuity']),4);self.assertEqual(len(result['negativeReceipts']),2);self.assertEqual(len(result['connectDenials']),3)
             self.assertTrue(all(n==1 for n in connect_counts.values()));self.assertEqual(active,{})
             self.assertIn('use_identity_as_username false',(run/'mosquitto.conf').read_text());self.assertIn('log_type debug',(run/'mosquitto.conf').read_text())
+            self.assertIn('plugin /usr/lib/mosquitto/session-gate.so',(run/'mosquitto.conf').read_text())
+            self.assertIn('log_type information',(run/'mosquitto.conf').read_text())
+
+    def test_execution_requires_packet_hash_exact_directory_and_live_window(self):
+        import hashlib
+        from datetime import datetime
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'packet';run=Path(d)/'run'
+            packet={'kind':'MQTT_SESSION_WIRE_EXECUTION_PACKET_V2','runDirectory':str(run),'maxDurationSeconds':300,'window':{'start':'2027-01-01T06:00:00Z','end':'2027-01-01T07:00:00Z'}}
+            path.write_text(json.dumps(packet));digest=hashlib.sha256(path.read_bytes()).hexdigest()
+            stamp=lambda s:datetime.fromisoformat(s.replace('Z','+00:00')).timestamp()
+            self.assertEqual(m.execution_gate(packet,path,digest,run,now=stamp('2027-01-01T06:00:00Z')),300)
+            for now in ('2027-01-01T05:59:59Z','2027-01-01T06:55:00Z','2027-01-01T07:00:00Z'):
+                with self.assertRaisesRegex(ValueError,'window'):m.execution_gate(packet,path,digest,run,now=stamp(now))
+            for bad in (None,'f'*64):
+                with self.assertRaisesRegex(ValueError,'packet hash'):m.execution_gate(packet,path,bad,run,now=stamp('2027-01-01T06:00:00Z'))
+            with self.assertRaisesRegex(ValueError,'directory'):m.execution_gate(packet,path,digest,Path(d)/'other',now=stamp('2027-01-01T06:00:00Z'))
+
+    def test_image_binding_refuses_unapproved_or_mutable_image_before_material(self):
+        for image in ('image:latest','sha256:'+'b'*64):
+            with self.assertRaisesRegex(ValueError,'image ID'):
+                m.verify_bound_inputs({'image':'sha256:'+'a'*64},'/missing','/missing','/missing',image)
+
+    def test_packaged_plugin_hash_mismatch_never_loads_or_pulls(self):
+        replies=[subprocess.CompletedProcess([],0,'',''),subprocess.CompletedProcess([],0,'b'*64+' /usr/lib/mosquitto/session-gate.so','')]
+        with patch.object(m,'call',side_effect=replies) as call:
+            with self.assertRaisesRegex(ValueError,'Packaged plugin'):m.verify_image_plugin('sha256:'+'e'*64,'a'*64,'owned')
+            args=call.call_args_list[1].args[0]
+            self.assertIn('--pull=never',args);self.assertIn('none',args);self.assertNotIn('--publish',args)
 if __name__=='__main__':unittest.main()

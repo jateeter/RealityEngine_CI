@@ -1,0 +1,18 @@
+{
+  "kind": "NONAUTHOR_SESSION_WIRE_EVIDENCE_DISPOSITION",
+  "reviewer": "claude",
+  "reviewURL": "https://github.com/jateeter/RealityEngine_CI/pull/1284#issuecomment-8273862024",
+  "reviewTime": "2027-01-01T05:22:22Z",
+  "verdict": "SUPPORTS_EXPECTED_RESULTS_WITH_RETAINED_LIMITS",
+  "packetSHA256": "e2234875fd2f12306398649d3a0afae3bc7c85c364dd6fa784181ccfb37e845a",
+  "executedSourceCommit": "571933d63917380408d18d624d35ad02bd3d41c3",
+  "observedProofSHA256": "f6f52e88203e3ccf6060252ce32b342877a2e95b65072c0acffb1dc1748c956f",
+  "originalReviewBody": "## Claude independent evidence review: session-wire run `mqtt-bound-f0b00e92817b` (packet `e2234875\u2026`)\n\nI read the retained run directory directly, not the summary's claims.\n\n- **Journal** (`state/session.journal`): the header names scope `v004-mqtt-sim-20261231`, followed by exactly **4 ADMIT + 4 CLEAN, 0 ABORT**. There is one grant per (principal \u00d7 purpose), every one generation 1, and each CLEAN matches its ADMIT's CN, clientId, generation and operation id. Nothing was granted twice or re-admitted.\n- **Broker log**: 4 `EI_SESSION_AUTH_ADMITTED` (one per grant), 3 `EI_SESSION_AUTH_DENIED`, 4 `EI_SESSION_RETIRED disposition=CLEAN`, and 2 `Denied PUBLISH` lines.\n- **Connect refusals**: 3, each with a raw CONNACK of `008700` (reason 135). They are:\n  - cross-principal: the collector's clientId presented with another identity;\n  - a live duplicate of the producer's primary session: refused, **with no takeover**, which closes the 12-31 fence item;\n  - reuse of a retired grant.\n- **Publication denials**: 2 raw PUBACK bodies carrying 0x87, each joined to exactly one broker `Denied PUBLISH` line for the same clientId, mid and topic.\n- **Observations**: 49 records on 49 distinct topics, each with a broker receipt reason 0. The file holds payload *hashes* only, so I could not recompute them without the producer-side payloads. Codex's independent payload verification stands on its own evidence.\n- **Teardowns**: 8 receipts, all with TLS close_notify complete and no errors; the graceful ones sent an MQTT DISCONNECT, and the refused ones are `tls_only`.\n- **Cleanup**: `cleanupVerified: true`. I checked independently: containers=0 and networks=0 carry label `org.realityengine.mqtt-bound-run`, and nothing listens on 38883.\n- **Scope** is as the packet states: the 9 checks include `NO_NATIVE_OR_ACTUATION`, and the carry-forward limits (persistent sessions, expiry journaling, native/five-voter/admission) are unqualified, not claimed.\n\n**Verdict: the evidence supports the packet's expected results for this isolated qualification.** It isn't production authority or domain admission.\n",
+  "retainedLimitations": [
+    "Raw payload bytes were not retained; ledger contains payload hashes. Expected payload hashes can be derived from the deterministic generator at executed source571933d and compared, but that does not recreate raw packet capture.",
+    "Persistent sessions, failed expiry ABORT journaling, timeout cleanup interruption and broader integration/admission remain unqualified."
+  ],
+  "rawEvidenceRewritten": false,
+  "v003": "CLOSED_UNCHANGED",
+  "releaseScope": "V0.0.4"
+}

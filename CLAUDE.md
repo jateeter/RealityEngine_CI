@@ -20,6 +20,8 @@ Mosquitto backlog 5/6: [scoped fleet receipts and BACnet/ChirpStack joins](docs/
 
 MQTT session ownership follow-up: [CI #1280 implementation and qualification gates](docs/handoffs/energy-infrastructure/mqtt-1280-implementation/README.md). CONNECT-time plugin, bounded durable grants, corroborated denials and clean client teardown; Linux image/plugin-loader qualification passes; operational session-wire qualification remains pending.
 
+Session-wire packet and execution gates: [2027-01-01 qualification](docs/handoffs/energy-infrastructure/session-wire-20270101/README.md). Integrated image/plugin and exact packet/window binding; owner-authorized isolated simulation pending Claude packet review.
+
 ## Role
 
 This repo is the integration and operations control plane for the RealityEngine universe. It owns native/Docker stack lifecycle, instance registry generation, CI integration config, and full-stack e2e entrypoints.

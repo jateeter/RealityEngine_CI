@@ -1,0 +1,52 @@
+{
+  "kind": "V004_SCOPED_SESSION_WIRE_OBSERVATION",
+  "status": "OBSERVED_PASS_PENDING_CLAUDE_EVIDENCE_REVIEW",
+  "packetSHA256": "e2234875fd2f12306398649d3a0afae3bc7c85c364dd6fa784181ccfb37e845a",
+  "executedSourceCommit": "571933d63917380408d18d624d35ad02bd3d41c3",
+  "runId": "mqtt-bound-f0b00e92817b",
+  "image": "sha256:8a44b4202bf873903c48f2d195fedd29f434ca15aec9f3e6edbd60d2b8e87da5",
+  "pluginSHA256": "d09bcc183a7e9cc12d9879c94a5277cd6bffacd8acd930a8d26c0271a60a3a26",
+  "window": {
+    "start": "2027-01-01T05:15:00Z",
+    "end": "2027-01-01T05:45:00Z"
+  },
+  "startUTC": "2027-01-01T05:16:25.959307+00:00",
+  "endUTC": "2027-01-01T05:16:32.163592+00:00",
+  "elapsedSeconds": 6.204,
+  "exitCode": 0,
+  "checks": {
+    "exactObservations": 49,
+    "PUBACKBrokerDenialJoins": 2,
+    "CONNECTRefusals": 3,
+    "continuityProbes": 4,
+    "cleanTLSClosures": 8,
+    "journalADMIT": 4,
+    "journalCLEAN": 4,
+    "journalABORT": 0,
+    "containersRemaining": 0,
+    "networksRemaining": 0,
+    "listenerRemaining": false,
+    "PKIUnchanged": true
+  },
+  "rawCommitments": {
+    "session-wire-run-01/summary.json": "ce0339e82c17af27410e8bc0ad85fdb62ffc950cf79686a9358a9f874ac3c6e5",
+    "session-wire-run-01/state/session.journal": "fdb78763c2ecacd3017b5fd928ad3dde558ef4f15305a2a86f7e95addce43fd6",
+    "session-wire-run-01/session-policy.tsv": "99299be7c49a837c4539924980c64748a513a9ec84e6712e3cc17c05386520a7",
+    "session-wire-run-01/broker.log": "724083fd7a99b8fab5c15d2f44ebbd262fa49a5363cfe23cfb4a90d74c879d9d",
+    "session-wire-run-01/observations.jsonl": "379bd020d69a60f4b39b361e3758da7156a1a2d584bd5b2e07534124a206b732",
+    "session-wire-run-01/continuity.jsonl": "f8b78194c2f52c816a204660123c54aa91717650acc0c4f48724f8dd8bce488d",
+    "execution-receipt.json": "55b3ceb48774c9cb0619c51a63b17c945d53e124421221d4acc0f0a29a74813c",
+    "live-run.stdout": "3ff87938dfcc65d9e355471f403bfbdc891978d9dbebfa053e4ac52d2ad04cc1",
+    "live-run.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "post-run-independent-check.json": "aaa5fbea8ab01824b1e30ad39413ac3bf13503bebddfa62f8ce4572308c0beb9",
+    "security-review.json": "dc18f9a15956ab426ac398d82efc390673b2cd528b54c92b3ef46646ade402f3",
+    "owner-run-authorization.json": "7bcfa58e41694c2a56353b8b5ab72955c830e37e968f2428a68fa8ca643f0430"
+  },
+  "protectedRawAccess": "Owner-controlled task directory .ei-task-runs/mqtt-wire-packet-20270101; raw summary and journal contain protected grant rows and are not published. Hashes alone do not make raw evidence portable.",
+  "historicalPacketUnchanged": "a7cc1111f05ab82266b6663963c442fe1c3a3ac57450a9753bb50c031d1b3438",
+  "productionQualified": false,
+  "nativePEDeliveryQualified": false,
+  "domainAdmission": false,
+  "v003": "CLOSED_UNCHANGED",
+  "scope": "V0.0.4 isolated synthetic session-wire only"
+}

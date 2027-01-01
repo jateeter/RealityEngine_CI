@@ -1,0 +1,79 @@
+{
+  "kind": "SESSION_WIRE_PACKET_OFFLINE_TESTS",
+  "commands": [
+    {
+      "script": "test-mqtt-session-gate.py",
+      "exitCode": 0,
+      "tests": 21
+    },
+    {
+      "script": "test-energy-mqtt-sessions.py",
+      "exitCode": 0,
+      "tests": 8
+    },
+    {
+      "script": "test-mqtt-clean-teardown.py",
+      "exitCode": 0,
+      "tests": 7
+    },
+    {
+      "script": "test-mqtt-publisher.py",
+      "exitCode": 0,
+      "tests": 5
+    },
+    {
+      "script": "test-energy-mqtt-supervisor.py",
+      "exitCode": 0,
+      "tests": 30
+    },
+    {
+      "script": "test-energy-mqtt-bound.py",
+      "exitCode": 0,
+      "tests": 13
+    },
+    {
+      "script": "test-energy-mqtt-operations.py",
+      "exitCode": 0,
+      "tests": 20
+    },
+    {
+      "script": "test-mqtt-receiver-reconciliation.py",
+      "exitCode": 0,
+      "tests": 22
+    },
+    {
+      "script": "test-energy-mqtt-supervised-evidence.py",
+      "exitCode": 0,
+      "tests": 8
+    },
+    {
+      "script": "test-energy-mqtt-native-shared.py",
+      "exitCode": 0,
+      "tests": 8
+    },
+    {
+      "script": "test-energy-mqtt-fixture.py",
+      "exitCode": 0,
+      "tests": 12
+    },
+    {
+      "script": "test-energy-mqtt-interop.py",
+      "exitCode": 0,
+      "tests": 16
+    },
+    {
+      "script": "test-mqtt-gate-build-inputs.py",
+      "exitCode": 0,
+      "tests": 7
+    },
+    {
+      "script": "test-mqtt-gate-image.py",
+      "exitCode": 0,
+      "tests": 5
+    }
+  ],
+  "totalTests": 182,
+  "result": "PASS",
+  "liveRunPerformed": false,
+  "priorAttempt": "Retained validation/: interop refused missing sibling checkout; read-only sibling links restored workspace context."
+}
