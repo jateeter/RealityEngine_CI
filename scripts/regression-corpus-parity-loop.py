@@ -928,7 +928,12 @@ def run_iteration(instances: list[dict[str, Any]], machines_root: Path, rel: str
 # ── driver ────────────────────────────────────────────────────────────────────
 
 def completed_indices(path: Path) -> set[int]:
-    """Indices already recorded, for --resume."""
+    """Indices already recorded, for --resume.
+
+    A `non-binary` row, written by runs before 2027-01-01, recorded a
+    multi-valued machine that was set aside and never tested, so it is not
+    complete: resuming such a run tests it now.
+    """
     done: set[int] = set()
     if not path.exists():
         return done
@@ -937,10 +942,38 @@ def completed_indices(path: Path) -> set[int]:
         if not line:
             continue
         try:
-            done.add(int(json.loads(line)["index"]))
-        except (json.JSONDecodeError, KeyError, TypeError, ValueError):
+            row = json.loads(line)
+            if row.get("status") == "non-binary":
+                continue
+            done.add(int(row["index"]))
+        except (json.JSONDecodeError, KeyError, TypeError, ValueError, AttributeError):
             continue
     return done
+
+
+def multi_valued_listing(path: Path) -> list[dict[str, Any]]:
+    """Every tested multi-valued machine in the results file, latest verdict per index.
+
+    Built from the accumulated results rather than one invocation, so a resumed
+    run's listing agrees with its JSONL history.
+    """
+    latest: dict[int, dict[str, Any]] = {}
+    if not path.exists():
+        return []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            row = json.loads(line)
+            index = int(row["index"])
+        except (json.JSONDecodeError, KeyError, TypeError, ValueError):
+            continue
+        if not isinstance(row, dict) or not row.get("multiValued"):
+            continue
+        latest[index] = {"index": index,
+                         "machineFile": row.get("machineFile"),
+                         "machineName": row.get("machineName"),
+                         "alphabet": row["multiValued"],
+                         "status": row.get("status")}
+    return [latest[i] for i in sorted(latest)]
 
 
 def main() -> int:
@@ -1042,7 +1075,6 @@ def main() -> int:
 
     tally = {"pass": 0, "fail": 0, "error": 0, "skipped": 0, "capacity": 0,
              "guardrail": 0}
-    multi_valued: list[dict[str, Any]] = []
     # Regions of every machine loaded so far, so a machine closing a
     # response -> stimulus cycle is caught as it is added.
     loaded_regions: dict[str, tuple] = {}
@@ -1080,12 +1112,6 @@ def main() -> int:
             sink.flush()
 
             tally[record["status"]] = tally.get(record["status"], 0) + 1
-            if record.get("multiValued"):
-                multi_valued.append({"index": record["index"],
-                                     "machineFile": record["machineFile"],
-                                     "machineName": record.get("machineName"),
-                                     "alphabet": record["multiValued"],
-                                     "status": record["status"]})
             activated = record["sourceParity"].get("reactivatedByReset") or {}
             if len(set(activated.values())) > 1:
                 reset_drift["iterations"] += 1
@@ -1190,6 +1216,7 @@ def main() -> int:
                     print("\nHalting at first parity break (--stop-on-fail)")
                     break
 
+    multi_valued = multi_valued_listing(results_path)
     summary = {
         "runId": args.run_id,
         "mode": args.mode,
@@ -1210,8 +1237,10 @@ def main() -> int:
     summary_path.write_text(json.dumps(summary, indent=2, sort_keys=True), encoding="utf-8")
 
     print()
+    listing = args.out / "multi-valued-machines.json"
+    if not multi_valued and listing.exists():
+        listing.unlink()
     if multi_valued:
-        listing = args.out / "multi-valued-machines.json"
         listing.write_text(json.dumps(multi_valued, indent=2, sort_keys=True), encoding="utf-8")
         mv_pass = sum(1 for m in multi_valued if m["status"] == "pass")
         print(f"\ntested {len(multi_valued)} multi-valued machine(s), {mv_pass} pass -> {listing}")
