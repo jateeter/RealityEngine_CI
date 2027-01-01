@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Unit tests for non_binary_reason in scripts/regression-corpus-parity-loop.py.
 #
-# The sweep sets a machine aside when it declares bitsPerElement > 1 and says
-# why. Until RealityEngine_Machines#603 the reason counted only values above 1,
+# The sweep labels a machine that declares bitsPerElement > 1 with what its
+# alphabet is (it is tested like any other since 2027-01-01). Until RealityEngine_Machines#603 the reason counted only values above 1,
 # so a scalar machine (thresholds such as 0.45005) or IFRS's ternary {0, 0.5, 1}
 # was reported as "all declared values 0/1" — Boolean in use — and an issue was
 # filed proposing to re-declare 294 such machines as 1-bit. These pin the three

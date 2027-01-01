@@ -29,6 +29,7 @@
 #   --step-window-ms N      Wait up to N ms for each step's (ISRE, OSRE) pair at its
 #                           completion point (default: 5000; RealityEngine_CI#375)
 #   --stop-on-fail          Halt at the first machine that breaks parity
+#   --multi-valued-only     Walk only the machines declaring bitsPerElement > 1
 #   --quarantine-failures   Queue each machine that fails (with its record and
 #                           context) in defects-queue.jsonl, unload it from every
 #                           runtime and keep walking the corpus
@@ -100,6 +101,7 @@ START_INDEX=0
 STEPS=0
 STEP_WINDOW_MS=5000
 STOP_ON_FAIL=false
+MV_ONLY=false
 QUARANTINE=false
 RESUME=false
 SKIP_START=false
@@ -125,6 +127,7 @@ while [[ $# -gt 0 ]]; do
     --step-window-ms=*) STEP_WINDOW_MS="${1#*=}"; shift ;;
     --step-window-ms)  STEP_WINDOW_MS="$2"; shift 2 ;;
     --stop-on-fail)    STOP_ON_FAIL=true; shift ;;
+    --multi-valued-only) MV_ONLY=true; shift ;;
     --step-ratio-ceiling=*|--step-ratio-floor-ms=*|--step-ratio-window=*)
                        STEP_RATIO_ARGS+=("$1"); shift ;;
     --step-ratio-ceiling|--step-ratio-floor-ms|--step-ratio-window)
@@ -403,6 +406,7 @@ LOOP_ARGS=(
 )
 [ "$STOP_ON_FAIL" = true ] && LOOP_ARGS+=(--stop-on-fail)
 [ "$QUARANTINE" = true ]   && LOOP_ARGS+=(--quarantine-failures)
+[ "$MV_ONLY" = true ]      && LOOP_ARGS+=(--multi-valued-only)
 [ "$RESUME" = true ]       && LOOP_ARGS+=(--resume)
 [ "${#STEP_RATIO_ARGS[@]}" -gt 0 ] && LOOP_ARGS+=("${STEP_RATIO_ARGS[@]}")
 

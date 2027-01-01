@@ -526,13 +526,12 @@ def check_availability(instances: list[dict[str, Any]]) -> list[str]:
 
 
 def select_corpus(machines_root: Path, wanted: int, width: int | None) -> list[dict[str, Any]]:
-    """A known corpus subset: the first `wanted` binary machines that fit.
+    """A known corpus subset: the first `wanted` machines that fit.
 
-    Multi-valued machines are excluded on the same grounds the corpus sweep
-    excludes them — the fold, the comparators and the gate semantics are stated
-    over Boolean cells, so these engines do not currently claim to agree about a
-    multi-valued machine (#158). A machine mapping outside the perceptual space
-    is a capacity limit and is skipped rather than loaded and failed.
+    Multi-valued machines are included, as they are in the corpus sweep: every
+    engine folds over the declared output alphabet, so parity is claimed for
+    them too. A machine mapping outside the perceptual space is a capacity limit
+    and is skipped rather than loaded and failed.
     """
     chosen: list[dict[str, Any]] = []
     for rel in CL.corpus_entries(machines_root):
@@ -542,8 +541,6 @@ def select_corpus(machines_root: Path, wanted: int, width: int | None) -> list[d
         if parsed is None:
             continue
         wrapper, machine = parsed
-        if CL.non_binary_reason(machine) is not None:
-            continue
         region = CL.input_region(machine)
         if region is None:
             continue
