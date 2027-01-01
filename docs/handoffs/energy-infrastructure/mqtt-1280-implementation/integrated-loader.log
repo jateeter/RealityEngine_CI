@@ -1,0 +1,11 @@
+1798760993: mosquitto version 2.1.4 starting
+1798760993: Config loaded from /loader.conf.
+1798760993: Bridge support available.
+1798760993: Persistence support available.
+1798760993: TLS support available.
+1798760993: TLS-PSK support available.
+1798760993: Websockets support available.
+1798760993: Loading plugin: /usr/lib/mosquitto/session-gate.so
+1798760993: Error: Plugin returned 11 when initialising.
+1798760993: mosquitto version 2.1.4 terminating
+1798760993: Info: running mosquitto as user: mosquitto.

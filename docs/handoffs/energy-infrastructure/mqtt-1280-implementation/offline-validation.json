@@ -1,0 +1,82 @@
+{
+  "kind": "MQTT_1280_OFFLINE_VALIDATION",
+  "commands": [
+    {
+      "name": "gate",
+      "exitCode": 0,
+      "unitTests": 20,
+      "seconds": 0.544
+    },
+    {
+      "name": "sessions",
+      "exitCode": 0,
+      "unitTests": 8,
+      "seconds": 0.15
+    },
+    {
+      "name": "teardown",
+      "exitCode": 0,
+      "unitTests": 7,
+      "seconds": 0.104
+    },
+    {
+      "name": "publisher",
+      "exitCode": 0,
+      "unitTests": 5,
+      "seconds": 0.107
+    },
+    {
+      "name": "supervisor",
+      "exitCode": 0,
+      "unitTests": 30,
+      "seconds": 0.467
+    },
+    {
+      "name": "bound",
+      "exitCode": 0,
+      "unitTests": 10,
+      "seconds": 0.134
+    },
+    {
+      "name": "operations",
+      "exitCode": 0,
+      "unitTests": 20,
+      "seconds": 1.814
+    },
+    {
+      "name": "receiver",
+      "exitCode": 0,
+      "unitTests": 22,
+      "seconds": 1.376
+    },
+    {
+      "name": "retained-supervised",
+      "exitCode": 0,
+      "unitTests": 8,
+      "seconds": 0.285
+    },
+    {
+      "name": "native-shared-unit",
+      "exitCode": 0,
+      "unitTests": 8,
+      "seconds": 0.125
+    },
+    {
+      "name": "fixture-unit",
+      "exitCode": 0,
+      "unitTests": 12,
+      "seconds": 0.112
+    },
+    {
+      "name": "interop-unit",
+      "exitCode": 0,
+      "unitTests": 16,
+      "seconds": 0.122
+    }
+  ],
+  "brokerLiveRunPerformed": false,
+  "compilerPackagesInstalled": false,
+  "historicalEvidenceUnmodified": true,
+  "totalUnitTests": 166,
+  "result": "PASS"
+}

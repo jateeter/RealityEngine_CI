@@ -1,0 +1,6 @@
+**
+!plugins/
+!plugins/mqtt-session-gate/
+!plugins/mqtt-session-gate/session_gate.c
+!plugins/mqtt-session-gate/session_gate.h
+!plugins/mqtt-session-gate/plugin.c

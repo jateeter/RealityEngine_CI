@@ -1,0 +1,19 @@
+{
+  "kind": "MQTT_GATE_HOSTED_CANDIDATE_SCAN_AND_EXISTING_COMPONENT_REGRESSIONS",
+  "runURL": "https://github.com/jateeter/RealityEngine_CI/actions/runs/53057818094",
+  "sourceRevision": "5af3dfa742471a70038216600d8e2b1edd8103b7",
+  "artifact": "energy-mosquitto-arm64-scan-53057818094",
+  "hostedCandidateImage": "sha256:cbf1681d302e29c9d896e5158166335efb6547e32ccf372cbef2cd6d39ea6bf6",
+  "localCandidateIsDifferentImage": true,
+  "scanResult": "COMPLETE",
+  "findings": [],
+  "scanReportSHA256": "1adfc4e6e1f9b02cb312f9dd57a1dc352fe122cc029d6c5ce12ce903de8a2bfa",
+  "existingComponentCases": {
+    "energy-mqtt-patched": 30,
+    "energy-chirpstack-patched": 19
+  },
+  "sessionGateOperationalWireQualified": false,
+  "limits": "Hosted component tests use their existing TLS/topic fixtures and do not activate the new session gate. This scan applies to the hosted candidate, not the separately built local image.",
+  "v003": "CLOSED_UNCHANGED",
+  "scope": "V0.0.4"
+}

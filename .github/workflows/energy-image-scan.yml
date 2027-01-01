@@ -9,6 +9,9 @@ on:
       - 'scripts/test-energy-mqtt-tls.py'
       - 'scripts/tests/test-energy-mqtt-fixture.py'
       - 'docker/energy-mosquitto/**'
+      - 'plugins/mqtt-session-gate/**'
+      - 'scripts/prepare-mqtt-gate-build-inputs.py'
+      - 'scripts/qualify-mqtt-gate-image.py'
   workflow_dispatch:
 
 permissions:
@@ -35,7 +38,7 @@ jobs:
           python3 scripts/tests/test-energy-mqtt-fixture.py
           test "$(uname -m)" = aarch64
           python3 -c 'import shutil; assert shutil.disk_usage(".").free >= 4.25*2**30'
-          docker pull --platform linux/arm64 docker.io/library/eclipse-mosquitto@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4
+          docker pull --platform linux/arm64 ghcr.io/jateeter/ei-mosquitto@sha256:9ed886a56cea251900e5e5b3b495a5127d98c6b592502b19a293a2c7d872da6f
           docker pull --platform linux/arm64 ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
       - uses: actions/checkout@v7
         with:
@@ -47,10 +50,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/energy-candidate"
-          docker build --iidfile "$RUNNER_TEMP/energy-candidate/image-id.txt" -f docker/energy-mosquitto/Dockerfile . 2>&1 | tee "$RUNNER_TEMP/energy-candidate/build.log"
+          python3 scripts/prepare-mqtt-gate-build-inputs.py --output "$RUNNER_TEMP/mqtt-gate-inputs"
+          docker build --build-context "mqtt_gate_inputs=$RUNNER_TEMP/mqtt-gate-inputs" --network=none --build-arg "CI_REVISION=$GITHUB_SHA" --iidfile "$RUNNER_TEMP/energy-candidate/image-id.txt" -f docker/energy-mosquitto/Dockerfile . 2>&1 | tee "$RUNNER_TEMP/energy-candidate/build.log"
           candidate=$(cat "$RUNNER_TEMP/energy-candidate/image-id.txt")
           echo "ENERGY_MQTT_IMAGE=$candidate" >> "$GITHUB_ENV"
           docker image inspect "$candidate" > "$RUNNER_TEMP/energy-candidate/image-inspect.json"
+          python3 scripts/qualify-mqtt-gate-image.py --image "$candidate" --out "$RUNNER_TEMP/mqtt-gate-image"
           docker run --rm --network none --entrypoint cat "$candidate" /usr/share/realityengine/apk-inventory.txt > "$RUNNER_TEMP/energy-candidate/apk-inventory.txt"
           docker pull --platform linux/arm64 alpine/openssl@sha256:5a8034c63380257ea9aa9b7e3f34a0c3a454103cadc1ac5f401a11ead041736c
       - name: Qualify default non-root Mosquitto identity
@@ -116,6 +121,7 @@ jobs:
           retention-days: 30
           if-no-files-found: warn
           path: |
+            ${{ runner.temp }}/mqtt-gate-image/
             ${{ runner.temp }}/energy-candidate/
             ${{ runner.temp }}/energy-mqtt-patched/summary.json
             ${{ runner.temp }}/energy-mqtt-patched/*.stderr

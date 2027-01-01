@@ -1,0 +1,14 @@
+{
+  "kind": "MQTT_GATE_INTEGRATED_BUILD_COMMITMENTS",
+  "rawFilesSHA256": {
+    "integrated-image-build-01/build.log": "dc9aaa7e84a06e56694cde268c651d813d6905807bc933e734c53519ba4a4d5f",
+    "integrated-image-build-02/build.log": "84bfe651701cb6940743648cccf5bc28aba4e19e88ce1d4619d8b4a35c807ee5",
+    "integrated-image-qualification-01/summary.json": "84eb0352fc1bb992b6e85c3ba6c6ebbee68c51fe6c30997450b7db6c5bdfa9f8",
+    "integrated-image-qualification-02/summary.json": "1d702309dd72fcb886ae70b7cd80b6d57d241814fc2dffa7367cf8b9c8d751e1"
+  },
+  "historicalFrozenPacketSHA256": "a7cc1111f05ab82266b6663963c442fe1c3a3ac57450a9753bb50c031d1b3438",
+  "retainedLocalTaskDirectory": "mqtt-1280-20261231",
+  "publicQualification": "integrated-image-qualification.json",
+  "binaryPublication": "Local content-addressed image only; no GHCR push. Hosted scan/build workflow uploads plugin qualification evidence on execution.",
+  "scope": "V0.0.4; prior run and proposals preserved"
+}

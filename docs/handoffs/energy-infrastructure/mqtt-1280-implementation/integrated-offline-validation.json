@@ -1,0 +1,92 @@
+{
+  "kind": "MQTT_1280_INTEGRATED_BUILD_OFFLINE_VALIDATION",
+  "commands": [
+    {
+      "script": "test-mqtt-session-gate.py",
+      "exitCode": 0,
+      "unitTests": 21,
+      "seconds": 1.293
+    },
+    {
+      "script": "test-energy-mqtt-sessions.py",
+      "exitCode": 0,
+      "unitTests": 8,
+      "seconds": 0.185
+    },
+    {
+      "script": "test-mqtt-clean-teardown.py",
+      "exitCode": 0,
+      "unitTests": 7,
+      "seconds": 0.119
+    },
+    {
+      "script": "test-mqtt-publisher.py",
+      "exitCode": 0,
+      "unitTests": 5,
+      "seconds": 0.116
+    },
+    {
+      "script": "test-energy-mqtt-supervisor.py",
+      "exitCode": 0,
+      "unitTests": 30,
+      "seconds": 0.524
+    },
+    {
+      "script": "test-energy-mqtt-bound.py",
+      "exitCode": 0,
+      "unitTests": 10,
+      "seconds": 0.155
+    },
+    {
+      "script": "test-energy-mqtt-operations.py",
+      "exitCode": 0,
+      "unitTests": 20,
+      "seconds": 1.769
+    },
+    {
+      "script": "test-mqtt-receiver-reconciliation.py",
+      "exitCode": 0,
+      "unitTests": 22,
+      "seconds": 1.241
+    },
+    {
+      "script": "test-energy-mqtt-supervised-evidence.py",
+      "exitCode": 0,
+      "unitTests": 8,
+      "seconds": 0.279
+    },
+    {
+      "script": "test-energy-mqtt-native-shared.py",
+      "exitCode": 0,
+      "unitTests": 8,
+      "seconds": 0.121
+    },
+    {
+      "script": "test-energy-mqtt-fixture.py",
+      "exitCode": 0,
+      "unitTests": 12,
+      "seconds": 0.102
+    },
+    {
+      "script": "test-energy-mqtt-interop.py",
+      "exitCode": 0,
+      "unitTests": 16,
+      "seconds": 0.115
+    },
+    {
+      "script": "test-mqtt-gate-build-inputs.py",
+      "exitCode": 0,
+      "unitTests": 7,
+      "seconds": 0.095
+    },
+    {
+      "script": "test-mqtt-gate-image.py",
+      "exitCode": 0,
+      "unitTests": 5,
+      "seconds": 0.072
+    }
+  ],
+  "totalUnitTests": 179,
+  "result": "PASS",
+  "brokerSessionWireRunPerformed": false
+}
