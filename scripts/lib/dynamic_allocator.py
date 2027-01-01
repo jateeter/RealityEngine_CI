@@ -216,28 +216,74 @@ def scatter(layout: dict[str, list[Slot]], edges: Iterable[Edge], isre: list[flo
     return nxt
 
 
-def topk(candidates: Iterable[dict[str, Any]], k: int, min_score: float = 0.0,
-         sentinel: float = -1.0) -> tuple[list[float], list[dict[str, Any]], list[str]]:
-    """§6.1. Returns (2K packed cells, selected pairs in order, rejected nodeIds).
+def _is_int(v: Any) -> bool:
+    return isinstance(v, int) and not isinstance(v, bool)
 
-    NaN/non-finite scores are rejected at ingress; -0.0 becomes +0.0; order is score
-    DESC then nodeId ASC (byte-wise); threshold is score >= min_score; unused slots
-    are padded with (sentinel, 0.0)."""
-    kept, rejected = [], []
+
+def topk(candidates: Iterable[dict[str, Any]], k: int, min_score: float | None = 0.0,
+         sentinel: float = -1.0, vocab_size: int | None = None,
+         ) -> tuple[list[float], list[dict[str, Any]], list[Any]]:
+    """§6.1. Returns (2K packed cells, selected candidates in order, rejected nodeIds).
+
+    Configuration errors raise ValueError, so no wrong-width frame is ever emitted:
+    - K is an integer >= 1 (bool excluded). The frame is 2K cells; a TopK node with no
+      lanes would reserve nothing, so K = 0 is refused rather than given a meaning.
+    - min_score is a number other than NaN, or None for the spec's "unconfigured" -inf.
+    - vocab_size, when given, is an integer >= 1 bounding nodeIndex.
+
+    Ingress refusal (the candidate is dropped and its nodeId returned in `rejected`):
+    - a score that is not a finite number (NaN, inf, or a string that parses to one);
+    - a nodeIndex that is not an integer (bool and fractional refused), is negative, or is
+      >= vocab_size. Indices are vocabulary positions, so the -1.0 padding sentinel can
+      never be a valid index;
+    - a nodeId that is neither a string nor an integer.
+
+    Ordering (§6.1(2)): score DESC, then ascending byte-wise nodeId, or ascending integer
+    when the nodeIds are numeric. The spec defines each ordering but not a mix of the two,
+    so a candidate set mixing string and integer nodeIds raises, as does a duplicate nodeId
+    (its tie-break would be undefined). -0.0 becomes +0.0; the threshold is
+    score >= min_score; unused slots are padded (sentinel, 0.0)."""
+    if not _is_int(k) or k < 1:
+        raise ValueError(f"TopK K must be an integer >= 1, got {k!r}")
+    if min_score is None:
+        min_score = -math.inf
+    elif isinstance(min_score, bool) or not isinstance(min_score, (int, float)) or math.isnan(min_score):
+        raise ValueError(f"TopK minScore must be a number or None, got {min_score!r}")
+    if vocab_size is not None and (not _is_int(vocab_size) or vocab_size < 1):
+        raise ValueError(f"TopK vocabulary size must be an integer >= 1, got {vocab_size!r}")
+    kept: list[dict[str, Any]] = []
+    rejected: list[Any] = []
     for c in candidates:
-        s = float(c["score"])  # "NaN" and "inf" strings parse to non-finite and are rejected
-        if not math.isfinite(s):
-            rejected.append(c["nodeId"])
+        node_id, index = c.get("nodeId"), c.get("nodeIndex")
+        try:
+            s = float(c.get("score"))  # "NaN" and "inf" strings parse to non-finite
+        except (TypeError, ValueError):
+            s = math.nan
+        if (not math.isfinite(s) or isinstance(c.get("score"), bool)
+                or not (isinstance(node_id, str) or _is_int(node_id))
+                or not _is_int(index) or index < 0
+                or (vocab_size is not None and index >= vocab_size)):
+            rejected.append(node_id)
             continue
         s = 0.0 if s == 0.0 else s  # -0.0 -> +0.0
         if s >= min_score:
-            kept.append({"nodeId": c["nodeId"], "nodeIndex": c["nodeIndex"], "score": s})
-    kept.sort(key=lambda c: (-c["score"], _b(c["nodeId"])))
+            kept.append({"nodeId": node_id, "nodeIndex": index, "score": s})
+    numeric = {_is_int(c["nodeId"]) for c in kept}
+    if len(numeric) > 1:
+        raise ValueError("TopK candidates mix string and integer nodeIds; §6.1(2) orders each, not a mix")
+    ids = [c["nodeId"] for c in kept]
+    if len(ids) != len(set(ids)):
+        raise ValueError(f"TopK nodeIds must be unique: {sorted({i for i in ids if ids.count(i) > 1}, key=str)}")
+    if numeric == {True}:
+        kept.sort(key=lambda c: (-c["score"], c["nodeId"]))
+    else:
+        kept.sort(key=lambda c: (-c["score"], _b(c["nodeId"])))
     chosen = kept[:k]
     cells: list[float] = []
     for c in chosen:
         cells += [float(c["nodeIndex"]), c["score"]]
     cells += [sentinel, 0.0] * (k - len(chosen))
+    assert len(cells) == 2 * k
     return cells, chosen, rejected
 
 

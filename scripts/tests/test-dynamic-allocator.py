@@ -127,6 +127,75 @@ class Fixtures(unittest.TestCase):
         self.assertEqual(cells, [7.0, 0.75, 12.0, 0.75, 3.0, 0.0, -1.0, 0.0])  # expectedPaddingSlot4
 
 
+class TopK(unittest.TestCase):
+    """§6.1 ingress and configuration refusals (Codex review of d0e6dda, CI#1278)."""
+
+    def test_numeric_node_ids_tie_break_by_ascending_integer(self):  # §6.1(2)
+        cells, chosen, rejected = A.topk([
+            {"nodeId": 10, "nodeIndex": 10, "score": 0.5},
+            {"nodeId": 2, "nodeIndex": 2, "score": 0.5},
+        ], k=2)
+        self.assertEqual(rejected, [])
+        self.assertEqual([c["nodeId"] for c in chosen], [2, 10])  # integer order, not "10" < "2"
+        self.assertEqual(cells, [2.0, 0.5, 10.0, 0.5])
+
+    def test_string_node_ids_stay_bytewise(self):
+        _, chosen, _ = A.topk([{"nodeId": "10", "nodeIndex": 1, "score": 0.5},
+                               {"nodeId": "2", "nodeIndex": 0, "score": 0.5}], k=2)
+        self.assertEqual([c["nodeId"] for c in chosen], ["10", "2"])
+
+    def test_invalid_node_index_is_refused_at_ingress(self):
+        bad = [float("nan"), float("inf"), -1, -3, 2.5, 7.0, True, "7", None]
+        cands = [{"nodeId": f"bad{i}", "nodeIndex": v, "score": 1.0} for i, v in enumerate(bad)]
+        cands.append({"nodeId": "ok", "nodeIndex": 0, "score": 0.25})
+        cells, chosen, rejected = A.topk(cands, k=2)
+        self.assertEqual(rejected, [f"bad{i}" for i in range(len(bad))])
+        self.assertEqual(cells, [0.0, 0.25, -1.0, 0.0])  # index 0 valid, the sentinel never emitted as data
+        for v in cells[0::2]:
+            self.assertTrue(v == -1.0 or (v >= 0 and float(v).is_integer()))
+
+    def test_node_index_outside_the_vocabulary_is_refused(self):  # §6.1(4)
+        _, chosen, rejected = A.topk([{"nodeId": "in", "nodeIndex": 3, "score": 1.0},
+                                      {"nodeId": "out", "nodeIndex": 4, "score": 1.0}], k=1, vocab_size=4)
+        self.assertEqual(rejected, ["out"])
+        self.assertEqual([c["nodeId"] for c in chosen], ["in"])
+
+    def test_invalid_scores_and_ids_are_refused(self):
+        _, _, rejected = A.topk([
+            {"nodeId": "s_nan", "nodeIndex": 1, "score": float("nan")},
+            {"nodeId": "s_inf", "nodeIndex": 1, "score": "inf"},
+            {"nodeId": "s_text", "nodeIndex": 1, "score": "high"},
+            {"nodeId": "s_bool", "nodeIndex": 1, "score": True},
+            {"nodeId": 1.5, "nodeIndex": 1, "score": 1.0},
+            {"nodeId": True, "nodeIndex": 1, "score": 1.0},
+        ], k=1)
+        self.assertEqual(rejected, ["s_nan", "s_inf", "s_text", "s_bool", 1.5, True])
+
+    def test_invalid_k_is_a_configuration_error_never_a_wrong_width_frame(self):
+        cands = [{"nodeId": "a", "nodeIndex": 0, "score": 1.0}, {"nodeId": "b", "nodeIndex": 1, "score": 0.5}]
+        for k in (-1, 0, True, False, 1.5, "2", None):
+            with self.assertRaises(ValueError, msg=repr(k)):
+                A.topk(cands, k=k)
+        for k in (1, 2, 5):
+            self.assertEqual(len(A.topk(cands, k=k)[0]), 2 * k)
+
+    def test_mixed_id_kinds_and_duplicates_are_refused(self):  # not defined by §6.1(2)
+        with self.assertRaises(ValueError):
+            A.topk([{"nodeId": "a", "nodeIndex": 0, "score": 1.0}, {"nodeId": 1, "nodeIndex": 1, "score": 1.0}], k=2)
+        with self.assertRaises(ValueError):
+            A.topk([{"nodeId": "a", "nodeIndex": 0, "score": 1.0}, {"nodeId": "a", "nodeIndex": 1, "score": 0.5}], k=2)
+
+    def test_min_score(self):  # §6.1(3): default 0.0, unconfigured -inf
+        cands = [{"nodeId": "neg", "nodeIndex": 0, "score": -0.5}, {"nodeId": "pos", "nodeIndex": 1, "score": 0.5}]
+        self.assertEqual([c["nodeId"] for c in A.topk(cands, k=2)[1]], ["pos"])
+        self.assertEqual([c["nodeId"] for c in A.topk(cands, k=2, min_score=None)[1]], ["pos", "neg"])
+        for bad in (float("nan"), "0", True):
+            with self.assertRaises(ValueError):
+                A.topk(cands, k=2, min_score=bad)
+        with self.assertRaises(ValueError):
+            A.topk(cands, k=2, vocab_size=0)
+
+
 class Corpus(unittest.TestCase):
     def test_overlap_edges_are_per_overlapping_run(self):  # §3 load rule
         p, c = machine("p", None, (100, 4)), machine("c", (102, 4))
