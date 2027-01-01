@@ -81,3 +81,15 @@ private grant rows, so only redacted outputs and commitments are published.
 Original raw files remain protected on the approved host; an authorized reviewer
 needs access to them for full verification. No claim of broader recovery, native
 PE, physical actuation, production deployment or domain admission is made.
+
+## Non-author evidence disposition
+
+Claude subsequently reviewed the protected raw evidence and independently checked
+journal joins, refusal/teardown records and resource absence. His verdict is that
+the evidence **supports the packet expected results for the isolated scope**;
+[the separate disposition](review-disposition.json) retains his exact review and
+the hash of the observed proof without rewriting it. His payload limitation is
+retained: raw payload bytes were not saved, only hashes. The deterministic payload
+generator at executed `571933d` permits expected-hash comparison, as performed in
+the operator recheck; it does not recreate a raw packet capture. No expanded
+production, recovery, native integration or domain-admission claim follows.
