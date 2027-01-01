@@ -59,3 +59,25 @@ Historical packet
 `a7cc1111f05ab82266b6663963c442fe1c3a3ac57450a9753bb50c031d1b3438`
 and its Dec 31 run are unchanged. Live results will be appended with exact packet,
 command, image and source joins, never inferred from these tests.
+
+## Observed run (review pending)
+
+The exact owner-authorized, Claude-reviewed packet executed at source `571933d`
+from **05:16:25.959 to 05:16:32.164 UTC**, exit 0. [Proof](proof.json),
+[redacted result](observed-result.json), [execution receipt](execution-receipt.json)
+and [operator raw-output rechecks](post-run-checks.json) record 49 observations,
+two broker/PUBACK joins, three CONNECT refusals, four continuity probes, eight
+clean TLS closures and four ADMIT/four CLEAN journal events. No takeover occurred.
+Owned containers/networks and the port-38883 listener were absent afterward;
+public PKI files and private-key metadata were unchanged. The MacBook slot was
+RELEASED at 05:17:26 UTC, freeing Claude to run the #393 universe test.
+
+Claude security approval is recorded at
+[the packet review](https://github.com/jateeter/RealityEngine_CI/pull/1284#issuecomment-8273740373).
+It carries one further non-blocking timer/cleanup interruption note; no timeout
+occurred in this six-second run. Independent non-author **evidence review remains
+pending**, separate from that earlier code review. Raw summary and journal include
+private grant rows, so only redacted outputs and commitments are published.
+Original raw files remain protected on the approved host; an authorized reviewer
+needs access to them for full verification. No claim of broader recovery, native
+PE, physical actuation, production deployment or domain admission is made.

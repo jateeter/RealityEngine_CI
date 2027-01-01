@@ -1,0 +1,36 @@
+{
+  "kind": "SESSION_WIRE_INDEPENDENT_POSTRUN_CHECK",
+  "result": "PASS",
+  "runId": "mqtt-bound-f0b00e92817b",
+  "packetSHA256": "e2234875fd2f12306398649d3a0afae3bc7c85c364dd6fa784181ccfb37e845a",
+  "observationsPayloadHashesVerified": 49,
+  "publicationDenialJoinsVerified": 2,
+  "connectRefusalsVerified": 3,
+  "continuityProbes": 4,
+  "TLSCloseNotifyReceipts": 8,
+  "journalAdmissions": 4,
+  "journalCleanRetirements": 4,
+  "journalAborts": 0,
+  "PKIPublicFilesUnchanged": true,
+  "privateKeyMetadataUnchanged": true,
+  "ownedContainersRemaining": 0,
+  "ownedNetworksRemaining": 0,
+  "port38883Absent": true,
+  "sessionTakeoverObserved": false,
+  "tls": {
+    "collector": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "peerSHA256": "8dab31b568cc22e935576cd29d2909f6880e3a793202aa760f62514a6f3c27cc"
+    },
+    "producer": {
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "peerSHA256": "8dab31b568cc22e935576cd29d2909f6880e3a793202aa760f62514a6f3c27cc"
+    }
+  },
+  "timeUTC": "2027-01-01T05:17:26.690872+00:00",
+  "scope": "Isolated synthetic session-wire only; not native PE/domain acceptance",
+  "performedBy": "codex",
+  "verificationLimit": "Separate operator recheck of raw output; not independent organizational certification"
+}
