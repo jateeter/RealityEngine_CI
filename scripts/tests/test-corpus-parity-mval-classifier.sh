@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Unit tests for non_binary_reason in scripts/regression-corpus-parity-loop.py.
 #
-# The sweep sets a machine aside when it declares bitsPerElement > 1 and says
-# why. Until RealityEngine_Machines#603 the reason counted only values above 1,
+# The sweep labels a machine that declares bitsPerElement > 1 with what its
+# alphabet is (it is tested like any other since 2027-01-01). Until RealityEngine_Machines#603 the reason counted only values above 1,
 # so a scalar machine (thresholds such as 0.45005) or IFRS's ternary {0, 0.5, 1}
 # was reported as "all declared values 0/1" — Boolean in use — and an issue was
 # filed proposing to re-declare 294 such machines as 1-bit. These pin the three
@@ -51,6 +51,34 @@ for name, m, want in cases:
     ok = got == want
     fail += not ok
     print(f"  {'PASS' if ok else 'FAIL'}: {name}" + ("" if ok else f"\n        expected: {want}\n        actual:   {got}"))
-print(f"\n{len(cases) - fail} passed, {fail} failed")
+
+# Resume over a results file mixing a pre-2027-01-01 `non-binary` row (set aside,
+# never tested) with current verdicts: the set-aside machine is not complete,
+# and the listing is the latest verdict per tested multi-valued index.
+import json, tempfile, pathlib
+with tempfile.TemporaryDirectory() as d:
+    results = pathlib.Path(d) / "corpus-parity-loop.jsonl"
+    rows = [{"index": 1, "status": "pass"},
+            {"index": 2, "status": "non-binary", "nonBinary": "bitsPerElement=8, ..."},
+            {"index": 3, "status": "fail", "multiValued": "bitsPerElement=8, fractional",
+             "machineFile": "a.json"},
+            {"index": 3, "status": "pass", "multiValued": "bitsPerElement=8, fractional",
+             "machineFile": "a.json"},
+            {"index": 4, "status": "pass", "multiValued": "bitsPerElement=4, above 1",
+             "machineFile": "b.json"}]
+    results.write_text("".join(json.dumps(r) + "\n" for r in rows) + "not json\n")
+    resume_cases = [
+        ("legacy non-binary row is not complete on resume",
+         loop.completed_indices(results), {1, 3, 4}),
+        ("listing is latest verdict per tested multi-valued index",
+         [(m["index"], m["status"]) for m in loop.multi_valued_listing(results)],
+         [(3, "pass"), (4, "pass")]),
+    ]
+for name, got, want in resume_cases:
+    ok = got == want
+    fail += not ok
+    print(f"  {'PASS' if ok else 'FAIL'}: {name}" + ("" if ok else f"\n        expected: {want}\n        actual:   {got}"))
+total = len(cases) + len(resume_cases)
+print(f"\n{total - fail} passed, {fail} failed")
 sys.exit(1 if fail else 0)
 PYEOF

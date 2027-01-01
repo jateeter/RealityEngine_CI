@@ -52,7 +52,8 @@ import sys
 from typing import Any
 
 # Statuses where the machine was loaded and stayed loaded. `skipped`,
-# `non-binary` and `guardrail` iterations return before the load, and including
+# `guardrail` and (in runs before 2027-01-01) `non-binary` iterations return
+# before the load, and including
 # them would manufacture a corpus the run never had — the failure this tool
 # exists to avoid, one level down. `capacity` is decided after the load, so the
 # machine is resident. A record marked `quarantined` (--quarantine-failures)

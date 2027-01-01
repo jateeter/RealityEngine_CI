@@ -171,13 +171,18 @@ notes are in `docs/CES_CONTRACT_RETIRED_RECORDER.md`.
   1..n interned and activating all of them applies the merged set: one push
   advances every machine's sequence a step at once. There is no synthetic seed.
 
-  A machine declaring `bitsPerElement > 1` is set aside (`non-binary`, `MVAL`)
-  by its declaration, never by its values. The reason in
-  `non-binary-machines.json` says what the declared values show: values above
-  1, fractional values in (0,1) (a scalar or ternary alphabet), or all 0/1 —
-  only that last class is wide on paper alone. On the 2026-12-26 corpus it is
-  empty: 294 of the 296 wide machines are fractional (all of IFRS's ternary
-  `{0, 0.5, 1}` among them) and 2 exceed 1 (RealityEngine_Machines#603).
+  A machine declaring `bitsPerElement > 1` is multi-valued and is **tested
+  like any other**. Every engine folds a machine's outputs over its declared
+  output alphabet, so parity at the machine level is claimed for it. Until
+  2027-01-01 the sweep set these aside (`non-binary`, `MVAL`) on the grounds of
+  #158, written when the fold was still Boolean; that left 296 machines, all of
+  ifrs-accounting among them, without corpus parity coverage. The record keeps
+  a `multiValued` label saying what the declared values show: values above 1,
+  fractional values in (0,1) (a scalar or ternary alphabet), or all 0/1. On the
+  2026-12-26 corpus 294 are fractional (IFRS's ternary `{0, 0.5, 1}` among
+  them) and 2 exceed 1 (RealityEngine_Machines#603). They are listed with their
+  verdicts in `multi-valued-machines.json`; `--multi-valued-only` walks just
+  them.
 
   Each iteration records wall-clock per phase under `timings` and prints it
   beneath the verdict line, because a 1328-iteration sweep is long enough that
@@ -242,8 +247,8 @@ notes are in `docs/CES_CONTRACT_RETIRED_RECORDER.md`.
   the walk continues without it. The walk halts only when an RE or PE half
   stops answering `/api/health`. An unloaded machine's record carries
   `quarantined: true`, and `corpus-parity-checkpoint.py` leaves it out of the
-  resident set, along with the `non-binary`, `guardrail` and `skipped`
-  iterations, none of which load their machine. Only a machine about to be
+  resident set, along with the `guardrail` and `skipped` iterations (and the
+  `non-binary` ones of older runs), none of which load their machine. Only a machine about to be
   loaded is registered for the cycle guardrail, so later machines are never
   refused over a cycle with one the engines do not hold. Every iteration prints
   `Machine #<n>: <name>` (1-based corpus position) before it runs, so a tailed

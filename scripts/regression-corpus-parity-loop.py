@@ -125,7 +125,7 @@ def read_machine(machines_root: Path, rel: str) -> tuple[dict[str, Any], dict[st
 
 
 def non_binary_reason(machine: dict[str, Any]) -> str | None:
-    """Why this machine is multi-valued, or None if it is binary.
+    """What this machine's multi-valued alphabet is, or None if it is binary.
 
     A machine's `perceptualMapping.bitsPerElement` declares the width of an
     element, and so the alphabet its cells range over. One bit is a Boolean
@@ -143,11 +143,16 @@ def non_binary_reason(machine: dict[str, Any]) -> str | None:
     FallDetection was reached at machine #691 after 691 apparently clean
     passes.
 
-    Multi-valued machines are out of scope for this sweep and are collected for
-    separate study rather than tested and failed: the merge fold, the arbiter's
-    comparators and the ontology's gate semantics are all stated over Boolean
-    cells, so a multi-valued machine is not something these engines currently
-    claim to agree about (RealityEngine_CI#158).
+    The answer labels a machine; it does not decide whether it is tested. A
+    multi-valued machine is loaded, driven and compared like any other. Every
+    engine folds a machine's outputs over its declared output alphabet (the
+    multi-valued fold over the chain {0..k}, RealityEngine_CPP#250 and its
+    counterparts), so parity at the machine level is claimed for these machines
+    too. Until 2027-01-01 this sweep set them aside on the grounds of
+    RealityEngine_CI#158, when the fold was still Boolean; that left 296
+    machines, every IFRS machine among them, with no corpus parity coverage.
+    The label is kept on the record (`multiValued`) so a divergence on one of
+    them can be read against its alphabet.
 
     The reason names what the machine's declared values show, because that is
     what decides whether it is wide only on paper. A value is read from every
@@ -684,16 +689,11 @@ def run_iteration(instances: list[dict[str, Any]], machines_root: Path, rel: str
     wrapper, machine = parsed
     record["machineName"] = machine.get("name")
 
-    # Multi-valued machines are set aside, not loaded and not tested. The sweep
-    # validates the binary corpus and collects the rest for separate study; the
-    # fold, the comparators and the ontology's gate semantics are all stated
-    # over Boolean cells, so these engines do not currently claim to agree about
-    # a multi-valued machine (#158).
+    # A multi-valued machine is tested like any other; the label only says what
+    # its alphabet is, so a divergence on it can be read against that.
     reason = non_binary_reason(machine)
     if reason is not None:
-        record["nonBinary"] = reason
-        record["status"] = "non-binary"
-        return record
+        record["multiValued"] = reason
 
     # Checked before the machine is loaded: a machine that closes a
     # response -> stimulus cycle with something already loaded is a corpus
@@ -928,7 +928,12 @@ def run_iteration(instances: list[dict[str, Any]], machines_root: Path, rel: str
 # ── driver ────────────────────────────────────────────────────────────────────
 
 def completed_indices(path: Path) -> set[int]:
-    """Indices already recorded, for --resume."""
+    """Indices already recorded, for --resume.
+
+    A `non-binary` row, written by runs before 2027-01-01, recorded a
+    multi-valued machine that was set aside and never tested, so it is not
+    complete: resuming such a run tests it now.
+    """
     done: set[int] = set()
     if not path.exists():
         return done
@@ -937,10 +942,38 @@ def completed_indices(path: Path) -> set[int]:
         if not line:
             continue
         try:
-            done.add(int(json.loads(line)["index"]))
-        except (json.JSONDecodeError, KeyError, TypeError, ValueError):
+            row = json.loads(line)
+            if row.get("status") == "non-binary":
+                continue
+            done.add(int(row["index"]))
+        except (json.JSONDecodeError, KeyError, TypeError, ValueError, AttributeError):
             continue
     return done
+
+
+def multi_valued_listing(path: Path) -> list[dict[str, Any]]:
+    """Every tested multi-valued machine in the results file, latest verdict per index.
+
+    Built from the accumulated results rather than one invocation, so a resumed
+    run's listing agrees with its JSONL history.
+    """
+    latest: dict[int, dict[str, Any]] = {}
+    if not path.exists():
+        return []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            row = json.loads(line)
+            index = int(row["index"])
+        except (json.JSONDecodeError, KeyError, TypeError, ValueError):
+            continue
+        if not isinstance(row, dict) or not row.get("multiValued"):
+            continue
+        latest[index] = {"index": index,
+                         "machineFile": row.get("machineFile"),
+                         "machineName": row.get("machineName"),
+                         "alphabet": row["multiValued"],
+                         "status": row.get("status")}
+    return [latest[i] for i in sorted(latest)]
 
 
 def main() -> int:
@@ -965,6 +998,8 @@ def main() -> int:
     parser.add_argument("--skip", action="append", default=[],
                         help="corpus-relative path to skip; repeatable. Use for the machine the "
                              "universe already booted with")
+    parser.add_argument("--multi-valued-only", action="store_true",
+                        help="walk only the machines declaring bitsPerElement > 1")
     parser.add_argument("--resume", action="store_true",
                         help="append to an existing results file, skipping recorded indices")
     parser.add_argument("--stop-on-fail", action="store_true",
@@ -1009,6 +1044,11 @@ def main() -> int:
 
     selected = [(i, rel) for i, rel in enumerate(entries)
                 if i >= args.start_index and rel not in skip and i not in already]
+    if args.multi_valued_only:
+        def multi_valued(rel: str) -> bool:
+            parsed = read_machine(args.machines_root, rel)
+            return parsed is not None and non_binary_reason(parsed[1]) is not None
+        selected = [(i, rel) for i, rel in selected if multi_valued(rel)]
     if args.limit > 0:
         selected = selected[:args.limit]
 
@@ -1034,8 +1074,7 @@ def main() -> int:
     print()
 
     tally = {"pass": 0, "fail": 0, "error": 0, "skipped": 0, "capacity": 0,
-             "guardrail": 0, "non-binary": 0}
-    non_binary: list[dict[str, Any]] = []
+             "guardrail": 0}
     # Regions of every machine loaded so far, so a machine closing a
     # response -> stimulus cycle is caught as it is added.
     loaded_regions: dict[str, tuple] = {}
@@ -1073,20 +1112,15 @@ def main() -> int:
             sink.flush()
 
             tally[record["status"]] = tally.get(record["status"], 0) + 1
-            if record["status"] == "non-binary":
-                non_binary.append({"index": record["index"],
-                                   "machineFile": record["machineFile"],
-                                   "machineName": record.get("machineName"),
-                                   "reason": record["nonBinary"]})
             activated = record["sourceParity"].get("reactivatedByReset") or {}
             if len(set(activated.values())) > 1:
                 reset_drift["iterations"] += 1
                 for name, count in activated.items():
                     reset_drift["byRuntime"][name] = reset_drift["byRuntime"].get(name, 0) + count
             marker = {"pass": "PASS", "fail": "FAIL", "error": "ERR ",
-                      "skipped": "SKIP", "capacity": "CAP ", "guardrail": "LOOP",
-                      "non-binary": "MVAL"}[record["status"]]
-            print(f"[{position}/{len(selected)}] {marker} {rel}")
+                      "skipped": "SKIP", "capacity": "CAP ", "guardrail": "LOOP"}[record["status"]]
+            mv = " (multi-valued)" if record.get("multiValued") else ""
+            print(f"[{position}/{len(selected)}] {marker} {rel}{mv}")
             # Where the time went. A sweep this long needs the slow phase named
             # per iteration, not inferred from a total at the end.
             tm = record.get("timings") or {}
@@ -1182,6 +1216,7 @@ def main() -> int:
                     print("\nHalting at first parity break (--stop-on-fail)")
                     break
 
+    multi_valued = multi_valued_listing(results_path)
     summary = {
         "runId": args.run_id,
         "mode": args.mode,
@@ -1191,7 +1226,7 @@ def main() -> int:
         "tally": tally,
         "firstFailure": first_failure,
         "resetSemanticsDrift": reset_drift,
-        "nonBinaryMachines": non_binary,
+        "multiValuedMachines": multi_valued,
         "quarantined": quarantined,
         "haltedReason": halted_reason,
         "defectsQueue": str(defects_path) if args.quarantine_failures else None,
@@ -1202,12 +1237,15 @@ def main() -> int:
     summary_path.write_text(json.dumps(summary, indent=2, sort_keys=True), encoding="utf-8")
 
     print()
-    if non_binary:
-        listing = args.out / "non-binary-machines.json"
-        listing.write_text(json.dumps(non_binary, indent=2, sort_keys=True), encoding="utf-8")
-        print(f"\nset aside {len(non_binary)} multi-valued machine(s) -> {listing}")
+    listing = args.out / "multi-valued-machines.json"
+    if not multi_valued and listing.exists():
+        listing.unlink()
+    if multi_valued:
+        listing.write_text(json.dumps(multi_valued, indent=2, sort_keys=True), encoding="utf-8")
+        mv_pass = sum(1 for m in multi_valued if m["status"] == "pass")
+        print(f"\ntested {len(multi_valued)} multi-valued machine(s), {mv_pass} pass -> {listing}")
     print(f"pass {tally['pass']}  fail {tally['fail']}  error {tally['error']}  "
-          f"capacity {tally['capacity']}  non-binary {tally['non-binary']}  "
+          f"capacity {tally['capacity']}  guardrail {tally['guardrail']}  "
           f"skipped {tally['skipped']}  "
           f"({summary['elapsedSeconds']}s)")
     print(summary_path)
