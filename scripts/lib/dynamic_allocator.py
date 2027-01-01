@@ -30,7 +30,8 @@ Owner rulings, 2026-12-31 (CI#1267, the answers to determinism findings D1-D7):
       reading window in Stage 4.
   D7  The edge tables are part of layoutChecksum.
 
-Still undecided (PROPOSALS, raised on CI#1267, not rulings):
+Owner rulings P-1..P-8 (2027-01-01, adopted as proposed on CI#1267; the spec text is
+the owner's to write before the 2027-01-08 freeze):
 
   P-1  The document's shape: {"edges": [...], "isre": [...], "osre": [...]}, each
        reservation {ownerKind, ownerId, portId, offset, length}, each edge
@@ -413,7 +414,7 @@ def golden(machines_dir: Path, manifest: Path | None, extra: list[Path],
     layout = pack(res)
     by_kind = {k: sum(1 for e in edges if e.kind == k) for k in EDGE_KINDS}
     return {"format": "re-dynamic-layout-oracle/2",
-            "spec": "CI#1267 allocator v3 + owner rulings D1-D7 (2026-12-31); proposals P-1..P-8",
+            "spec": "CI#1267 allocator v3 + owner rulings D1-D7 (2026-12-31) and P-1..P-8 (2027-01-01)",
             "corpus": str(manifest.name) if manifest else "full",
             "machines": len(machines), "sources": len(sources or ()), "skipped": skipped,
             **cell_counts(layout),
