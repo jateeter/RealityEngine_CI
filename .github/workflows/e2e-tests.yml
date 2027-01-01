@@ -1609,6 +1609,9 @@ jobs:
             RealityEngine_Manager/.manager-logs/
             /tmp/re-*.log
             /tmp/pe-*.log
+            /tmp/engine-instance-*.log
+            /tmp/rust-*.log
+            /tmp/go-*.log
             /tmp/manager_universe.log
           retention-days: 14
 
@@ -1626,6 +1629,14 @@ jobs:
           done
           for f in /tmp/re-*.log /tmp/pe-*.log; do
             [ -f "$f" ] && { echo "--- $f ---"; tail -60 "$f"; } || true
+          done
+          # Rust and Go start through scripts/engine-instance.sh, whose
+          # stderr is /tmp/engine-instance-<runtime>.log and whose engine logs
+          # are /tmp/<id>.log and /tmp/<id>-pe.log (RE_FOLLOWER_LOG_DIR).
+          # Neither matched the globs above, so a failed start left nothing.
+          echo "=== Rust / Go launcher and engine logs ==="
+          for f in /tmp/engine-instance-*.log /tmp/rust-*.log /tmp/go-*.log; do
+            [ -f "$f" ] && { echo "--- $f ---"; tail -80 "$f"; } || true
           done
           echo "=== Scala engine logs ==="
           for f in RealityEngine_Scala/logs/*.log; do
