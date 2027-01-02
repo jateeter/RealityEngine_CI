@@ -1,0 +1,22 @@
+{
+  "runtime": "rust-1",
+  "measurement": "STRUCTURAL_FULL_CORPUS_LOADED_SET",
+  "loadedMachines": 1605,
+  "canonicalDomains": 15,
+  "canonicalDefinitions": 1582,
+  "localAIDefinitions": 21,
+  "preservedExtraMachines": [
+    "localai/agent_topology",
+    "localai/rag_topology"
+  ],
+  "dimension": 20212,
+  "mappingHighWater": 20206,
+  "inputCoverage": 9838,
+  "outputCoverage": 5872,
+  "combinedCoverage": 12880,
+  "combinedGaps": 7332,
+  "combinedGapPercent": 36.27547991292302,
+  "unmappedAllocatedTailCells": 6,
+  "nativePELoopQualified": false,
+  "reason": "Shared scheduled deployment validator reset the runtime; clean exclusive window required."
+}

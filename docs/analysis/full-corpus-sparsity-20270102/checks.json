@@ -1,0 +1,13 @@
+{
+  "staticIntervalSweep": "PASS: all six canonical/canonical-plus-localAI input/output/combined totals",
+  "tinyOverlapAndZeroOutputFixture": "PASS",
+  "sharedCoordinateMapContiguity": "PASS for every declared measured window",
+  "savedPairedObservationRecalculation": "PASS: 79 samples, steps31-109, change/nonzero totals",
+  "fullRuntimeCoverage": "PASS: all1603expectednames+2preservedextras",
+  "runtimeInputMappingComparison": "PASS for all1603file-backed definitions",
+  "ownerHeldSpecAndYAML": "UNCHANGED against pre-study SHA256 baseline",
+  "liveGoBuildAttestation": "NOT_VERIFIED",
+  "fiveVoterParity": "NOT_RUN; owner requested go-1 only",
+  "safeCellRemoval": "NOT_AUTHORIZED",
+  "rawObservationsPortable": "NO; retained locally, published aggregates and commitments only"
+}
