@@ -34,7 +34,8 @@
     "re-api-engine-stats.json": "2b38475324caa1fd56202cedc1ac8fe44bfe2fa1aebe8a3a7f8e0c7806c3b7d9",
     "re-api-health.json": "f25c83cb6512be808c7c86b7ac3f47a5f2f1cf130e640048267b3db1b1779912",
     "static-coverage.json": "204356fb67eab0bff21f47a42d87f4dfd17bdd0647e15c6a382a7fc5fe92d153",
-    "static-measurement.log": "17c66b206b764b928bc929fa1f732f013baa633e1cb2b3139e1b9bc2704eefe2"
+    "static-measurement.log": "17c66b206b764b928bc929fa1f732f013baa633e1cb2b3139e1b9bc2704eefe2",
+    "pe-final-state-receipt.json": "8ccb482fe94ba2766fe57310d2b831d126b08273f42644d48d5e3c24ada40dca"
   },
   "ownerSpecificationHead": "89175bd2ca6ded6d294f3c8bc3393e0866e73224",
   "ownerSpecificationAndYAMLByteComparison": "UNCHANGED",

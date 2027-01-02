@@ -47,6 +47,8 @@ OSRE `-1` appeared at 4,981 distinct coordinates. It is a legal unlatching/read-
 
 **“No change observed” is not “never mutated.”** The first sample is not compared with an assumed zero baseline. This is 78 observed transitions, not lifetime telemetry. Constant inputs, held state, initial conditions, zero assertions and paths not exercised by this short composite workload may all be necessary. No cell is authorized for removal from these observations.
 
+**Final PE cross-check:** its automatic loop remained stopped, but its dimension was still **16,944**, and its Source inventory changed from 55 to 73 between the preflight and final reads. The study issued no PE write calls; the cause of that inventory change was not traced. The 79-step sampler targeted the RE directly with full-width inputs. This report therefore establishes full-corpus **RE** observations, not qualification of full-corpus PE assembly, provider isolation or an end-to-end RE/PE loop.
+
 ## Potential static pre-packaging savings
 
 Use one order-preserving map for both sides, preserving every retained coordinate and its original overlaps. The analyzer verified that every declared input/output window remains contiguous and retains its length under this hypothetical map. It did not rewrite the corpus, external providers, histories or engine implementation.

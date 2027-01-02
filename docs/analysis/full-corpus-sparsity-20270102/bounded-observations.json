@@ -725,5 +725,17 @@
     "elapsedSeconds": 9.414079166017473,
     "otherEnginesModified": false,
     "existingMachinesReplaced": false
+  },
+  "finalPERead": {
+    "auto": {
+      "intervalMs": 1000,
+      "running": false
+    },
+    "globalStep": 31,
+    "perceptionDimension": 16944,
+    "sourceCount": 73,
+    "noSourceActivationByStudy": true,
+    "initialSourceCount": 55,
+    "limitation": "RE-only synthetic measurement; PE remains at16944 and Source inventory change was not causally traced."
   }
 }
