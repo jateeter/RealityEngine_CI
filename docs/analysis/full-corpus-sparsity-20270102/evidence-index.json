@@ -1,0 +1,43 @@
+{
+  "sourceRevisions": {
+    "RealityEngine_Machines": "52893f29532459e3841ca9b86da8bf8675a858a0",
+    "localAIStack": "a1e0129abc34510ffcd11e071a3a72d6ba19174e",
+    "RealityEngine_GO": "9d1c41e00c616ffdac43a71390073e36e2bbb2b5"
+  },
+  "liveBinaryProvenance": "Not independently build-attested; the inspected Go checkout revision is not a live binary attestation.",
+  "rawEvidenceDisposition": "Retained locally in .ei-task-runs/full-corpus-sparsity-20270102; raw runtime state has not been published. These hashes commit to local bytes but do not provide remote access to them. Aggregate findings and source manifest are portable in this report.",
+  "historicalRawEvidenceSHA256": {
+    "after-load-clock.json": "38cb37819608f20ee02adc205478b8974bd0c3aa1ef319c2d41de9a52dff9253",
+    "after-load-isre-history.json": "f48a59a615af8bfadbb3c5d77eea1bfe9bf6c3b1b23c61f6068f8f97bb6275b4",
+    "after-load-osre-history.json": "ea2b234fee23aa137a4a94bac6d0d1b48514e31e26e116faa674970156becef5",
+    "extra-region-reference-audit.json": "9ec55e81aaeff8c2a6e57ff7c81a0d14bcfa6bdcc10d0ba2b1466f45a6e43594",
+    "go1-isre-before.json": "4f669f6128d6e649db30b39ef2ecfd2258e8d7d85958667cde79ebfe0a0fa335",
+    "go1-loaded-window-coverage.json": "fe5657cb233a08b4f32ce8da2301572a3f65bd2cc9dc040beaeac1df94d3f94e",
+    "go1-machine-exports-before.json": "33ca82bcafe1380ffbe9348055f3494aafe0a14e5692527f25959463bf62399b",
+    "go1-machines-after.json": "566b7bcf0c4f20677cbd9c0667a8867c0b49cd10e2f978d244d244ee5639fb4b",
+    "go1-machines-before.json": "cf35d44a2d143fa150d7093ab9d7443aeabf86edc8f9fd3f8a7fa30e0051b000",
+    "go1-observation-summary.json": "f95eca47cdedf06f30d63f3cc53b6abb7ee6f9c63d3d4b6008f43257f2c015b5",
+    "go1-osre-before.json": "555d9e232e6880355f12baa8bc96cf9ec565074add3017feb2dc738cbc20ff5d",
+    "go1-stats-after.json": "e15b9780f50fb64f333460d3eb739199947cc5ec05b0da8d72d5e53203b16010",
+    "go1-synthetic-observations.jsonl.gz": "748b8decfbd84a1c155bcaaa3cfd218ee3a12d7a8f193e4e02336a4ed09f64c4",
+    "independent-observation-check.json": "bdaf8c6e5c17804474f03e58b971d67f51ea8ff7bc320b529fadaa9a262501ea",
+    "instance-discovery.json": "c6cbd212db3f2af805842f918f425c335e519c3bd03a38e966200d8b3955e3a7",
+    "load-go1.py": "9e70f8edc9f106efc5090e159b1c887ca3395dd00315dd44dc44539efa377af5",
+    "load-log.jsonl": "1bfa84c4465431c826163a41c4f094ff9af7db2df1212b79fb13b53e853d7fee",
+    "load-receipt.json": "9579900254f7a8001b79274d9829c56b180d0ea889e2e5722bc08c56dca41065",
+    "observe-go1.py": "a901e9683a3c193112c4a78c65904a7c94047245b229af4b891a30ae5e7702d4",
+    "observer-cli-check.log": "5401bc11f96e3f1abfe94f1d6b400cc922eac6b168565e8a3fb2c6d2a358655e",
+    "pe-api-state.json": "9e02ea07f2dc9dd1efce85be53b018cdc3794b423924f421164185a7cc4dc27d",
+    "re-api-engine-active.json": "53df74b1741e7fa53021a51c757184a8c4e8f3953da0e3590882ea9cea40cd4f",
+    "re-api-engine-clock.json": "0c2c2731b94dbabcda1c2f41d4f1d3fa17945e199ceccea4af6216ab1533c918",
+    "re-api-engine-clones.json": "9f218d05f946731880b198ca44e48f590a2cf77058adf0300dbafed3ea7c7e71",
+    "re-api-engine-stats.json": "2b38475324caa1fd56202cedc1ac8fe44bfe2fa1aebe8a3a7f8e0c7806c3b7d9",
+    "re-api-health.json": "f25c83cb6512be808c7c86b7ac3f47a5f2f1cf130e640048267b3db1b1779912",
+    "static-coverage.json": "204356fb67eab0bff21f47a42d87f4dfd17bdd0647e15c6a382a7fc5fe92d153",
+    "static-measurement.log": "17c66b206b764b928bc929fa1f732f013baa633e1cb2b3139e1b9bc2704eefe2"
+  },
+  "ownerSpecificationHead": "89175bd2ca6ded6d294f3c8bc3393e0866e73224",
+  "ownerSpecificationAndYAMLByteComparison": "UNCHANGED",
+  "holdStatus": "CI #1267 ON HOLD; ten findings open",
+  "releaseScope": "V0.0.4 only; V0.0.3 closed"
+}

@@ -1,3 +1,5 @@
+V0.0.4 initial full-corpus study: [go-1-only ISRE/OSRE sparsity and conditional static packaging savings](../../analysis/full-corpus-sparsity-20270102/README.md). CI #1267 remains ON HOLD; the owner-held spec and ten open findings are unchanged. V0.0.3 stays CLOSED.
+
 Current follow-up implementation: [CI #1280 session ownership, denial logging and teardown](mqtt-1280-implementation/README.md). Offline tests pass; Linux build/approved live qualification remain pending.
 
 

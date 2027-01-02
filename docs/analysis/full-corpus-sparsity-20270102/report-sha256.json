@@ -1,0 +1,9 @@
+{
+  "docs/analysis/full-corpus-sparsity-20270102/evidence-index.json": "5891aaf99511a5d0f841db71e8e8f1d2509d5d085c25d9d6eafbed0794714701",
+  "docs/analysis/full-corpus-sparsity-20270102/bounded-observations.json": "a20c06d0f1bd0037e258410d0fd8a01a87ad5ce536a38a153562f7920e134e5a",
+  "docs/analysis/full-corpus-sparsity-20270102/checks.json": "32634716c22614bea15e3eb5c95bdbaf91cb85769c1925b65356bf4f91f08473",
+  "docs/analysis/full-corpus-sparsity-20270102/README.md": "ffcd520f8cbc5212a83e5b37c9cee377600bdabf1ddef18aa58fac4884be5af8",
+  "docs/analysis/full-corpus-sparsity-20270102/declared-coverage.json": "204356fb67eab0bff21f47a42d87f4dfd17bdd0647e15c6a382a7fc5fe92d153",
+  "scripts/analysis/corpus-sparsity.py": "03d2af9a90d5b0d0d0a0a1412a1b2d9adb165f6ba7727cca799047680bb5e927",
+  "scripts/analysis/observe-go1-sparsity.py": "22388a80ca33239ba1e8b48c4e0e68bd9a6e59cda059a2076a16ebb0aac20746"
+}

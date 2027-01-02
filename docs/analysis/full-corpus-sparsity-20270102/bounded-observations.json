@@ -1,0 +1,729 @@
+{
+  "measurement": "BOUNDED_SYNTHETIC_FULL_CORPUS_SINGLE_ENGINE",
+  "runtime": "go-1",
+  "dimension": 20206,
+  "loadedMachines": 1605,
+  "inputPlanMachines": 1603,
+  "samples": 79,
+  "elapsedSeconds": 11.900061334017664,
+  "stepsContiguous": true,
+  "nonzeroUnionCells": {
+    "isre": 5908,
+    "osre": 5693
+  },
+  "nonzeroPeakCells": {
+    "isre": 3849,
+    "osre": 5082
+  },
+  "observedValueChangedCells": {
+    "isre": 5907,
+    "osre": 5691
+  },
+  "unobservedChangeCells": {
+    "isre": 14299,
+    "osre": 14515
+  },
+  "osreMinusOneCells": 4981,
+  "mergedWriterNames": 1566,
+  "declaredOutputCellsOfMergedWriters": 5806,
+  "conflictingInputCells": 150,
+  "inputPolicy": "Concatenate each machine inputSequences, align by tick, first canonical-path/localAI-path writer wins input overlap; unused windows zero. Conflicts are explicit, not a conformance oracle.",
+  "limitations": [
+    "Synthetic bounded observation; not all scenarios or states exercised.",
+    "Value-change counters distinguish transitions from nonzero presence, but not lifetime write counts.",
+    "Merged writer footprint is declaration-based; it is not a per-cell assertion mask.",
+    "OSRE -1 is retained as a legal unlatching state and counts as nonzero, not automatically as useful signal.",
+    "Existing machines and initial states retained; no reset.",
+    "No PE pushes, Source activation or agent dispatch API called by the measurement.",
+    "Only go-1 receives requests; no five-voter conformance claim."
+  ],
+  "safeRemovalAuthorization": false,
+  "finishedAt": "2027-01-02T00:17:39.301814+00:00",
+  "samplesSummary": [
+    {
+      "sample": 0,
+      "stepNumber": 31,
+      "isreNonZero": 3849,
+      "osreNonZero": 510,
+      "mergeBatchCount": 478,
+      "conflictingInputCells": 89
+    },
+    {
+      "sample": 1,
+      "stepNumber": 32,
+      "isreNonZero": 3039,
+      "osreNonZero": 1042,
+      "mergeBatchCount": 977,
+      "conflictingInputCells": 101
+    },
+    {
+      "sample": 2,
+      "stepNumber": 33,
+      "isreNonZero": 2198,
+      "osreNonZero": 1951,
+      "mergeBatchCount": 960,
+      "conflictingInputCells": 100
+    },
+    {
+      "sample": 3,
+      "stepNumber": 34,
+      "isreNonZero": 2307,
+      "osreNonZero": 1719,
+      "mergeBatchCount": 1331,
+      "conflictingInputCells": 78
+    },
+    {
+      "sample": 4,
+      "stepNumber": 35,
+      "isreNonZero": 2160,
+      "osreNonZero": 2829,
+      "mergeBatchCount": 1069,
+      "conflictingInputCells": 59
+    },
+    {
+      "sample": 5,
+      "stepNumber": 36,
+      "isreNonZero": 2708,
+      "osreNonZero": 4426,
+      "mergeBatchCount": 412,
+      "conflictingInputCells": 53
+    },
+    {
+      "sample": 6,
+      "stepNumber": 37,
+      "isreNonZero": 1532,
+      "osreNonZero": 4623,
+      "mergeBatchCount": 346,
+      "conflictingInputCells": 13
+    },
+    {
+      "sample": 7,
+      "stepNumber": 38,
+      "isreNonZero": 1337,
+      "osreNonZero": 4138,
+      "mergeBatchCount": 515,
+      "conflictingInputCells": 13
+    },
+    {
+      "sample": 8,
+      "stepNumber": 39,
+      "isreNonZero": 1422,
+      "osreNonZero": 4488,
+      "mergeBatchCount": 398,
+      "conflictingInputCells": 14
+    },
+    {
+      "sample": 9,
+      "stepNumber": 40,
+      "isreNonZero": 1129,
+      "osreNonZero": 5082,
+      "mergeBatchCount": 197,
+      "conflictingInputCells": 14
+    },
+    {
+      "sample": 10,
+      "stepNumber": 41,
+      "isreNonZero": 293,
+      "osreNonZero": 5067,
+      "mergeBatchCount": 197,
+      "conflictingInputCells": 14
+    },
+    {
+      "sample": 11,
+      "stepNumber": 42,
+      "isreNonZero": 282,
+      "osreNonZero": 4586,
+      "mergeBatchCount": 359,
+      "conflictingInputCells": 14
+    },
+    {
+      "sample": 12,
+      "stepNumber": 43,
+      "isreNonZero": 567,
+      "osreNonZero": 5077,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 4
+    },
+    {
+      "sample": 13,
+      "stepNumber": 44,
+      "isreNonZero": 399,
+      "osreNonZero": 5059,
+      "mergeBatchCount": 195,
+      "conflictingInputCells": 4
+    },
+    {
+      "sample": 14,
+      "stepNumber": 45,
+      "isreNonZero": 550,
+      "osreNonZero": 5063,
+      "mergeBatchCount": 197,
+      "conflictingInputCells": 4
+    },
+    {
+      "sample": 15,
+      "stepNumber": 46,
+      "isreNonZero": 701,
+      "osreNonZero": 4594,
+      "mergeBatchCount": 355,
+      "conflictingInputCells": 4
+    },
+    {
+      "sample": 16,
+      "stepNumber": 47,
+      "isreNonZero": 65,
+      "osreNonZero": 5059,
+      "mergeBatchCount": 197,
+      "conflictingInputCells": 4
+    },
+    {
+      "sample": 17,
+      "stepNumber": 48,
+      "isreNonZero": 66,
+      "osreNonZero": 5059,
+      "mergeBatchCount": 195,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 18,
+      "stepNumber": 49,
+      "isreNonZero": 65,
+      "osreNonZero": 5075,
+      "mergeBatchCount": 193,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 19,
+      "stepNumber": 50,
+      "isreNonZero": 70,
+      "osreNonZero": 5065,
+      "mergeBatchCount": 195,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 20,
+      "stepNumber": 51,
+      "isreNonZero": 67,
+      "osreNonZero": 5056,
+      "mergeBatchCount": 198,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 21,
+      "stepNumber": 52,
+      "isreNonZero": 63,
+      "osreNonZero": 5078,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 22,
+      "stepNumber": 53,
+      "isreNonZero": 64,
+      "osreNonZero": 5064,
+      "mergeBatchCount": 197,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 23,
+      "stepNumber": 54,
+      "isreNonZero": 62,
+      "osreNonZero": 5066,
+      "mergeBatchCount": 197,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 24,
+      "stepNumber": 55,
+      "isreNonZero": 55,
+      "osreNonZero": 5065,
+      "mergeBatchCount": 195,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 25,
+      "stepNumber": 56,
+      "isreNonZero": 53,
+      "osreNonZero": 5070,
+      "mergeBatchCount": 195,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 26,
+      "stepNumber": 57,
+      "isreNonZero": 53,
+      "osreNonZero": 5079,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 27,
+      "stepNumber": 58,
+      "isreNonZero": 54,
+      "osreNonZero": 5065,
+      "mergeBatchCount": 196,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 28,
+      "stepNumber": 59,
+      "isreNonZero": 52,
+      "osreNonZero": 5070,
+      "mergeBatchCount": 195,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 29,
+      "stepNumber": 60,
+      "isreNonZero": 45,
+      "osreNonZero": 5063,
+      "mergeBatchCount": 196,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 30,
+      "stepNumber": 61,
+      "isreNonZero": 37,
+      "osreNonZero": 5077,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 31,
+      "stepNumber": 62,
+      "isreNonZero": 37,
+      "osreNonZero": 5072,
+      "mergeBatchCount": 195,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 32,
+      "stepNumber": 63,
+      "isreNonZero": 36,
+      "osreNonZero": 5075,
+      "mergeBatchCount": 195,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 33,
+      "stepNumber": 64,
+      "isreNonZero": 37,
+      "osreNonZero": 5072,
+      "mergeBatchCount": 195,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 34,
+      "stepNumber": 65,
+      "isreNonZero": 34,
+      "osreNonZero": 5073,
+      "mergeBatchCount": 195,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 35,
+      "stepNumber": 66,
+      "isreNonZero": 35,
+      "osreNonZero": 5079,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 36,
+      "stepNumber": 67,
+      "isreNonZero": 34,
+      "osreNonZero": 5079,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 37,
+      "stepNumber": 68,
+      "isreNonZero": 34,
+      "osreNonZero": 5067,
+      "mergeBatchCount": 196,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 38,
+      "stepNumber": 69,
+      "isreNonZero": 26,
+      "osreNonZero": 5066,
+      "mergeBatchCount": 196,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 39,
+      "stepNumber": 70,
+      "isreNonZero": 20,
+      "osreNonZero": 5079,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 40,
+      "stepNumber": 71,
+      "isreNonZero": 18,
+      "osreNonZero": 5072,
+      "mergeBatchCount": 195,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 41,
+      "stepNumber": 72,
+      "isreNonZero": 18,
+      "osreNonZero": 5079,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 42,
+      "stepNumber": 73,
+      "isreNonZero": 18,
+      "osreNonZero": 5075,
+      "mergeBatchCount": 195,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 43,
+      "stepNumber": 74,
+      "isreNonZero": 20,
+      "osreNonZero": 5079,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 44,
+      "stepNumber": 75,
+      "isreNonZero": 18,
+      "osreNonZero": 5079,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 45,
+      "stepNumber": 76,
+      "isreNonZero": 18,
+      "osreNonZero": 5079,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 46,
+      "stepNumber": 77,
+      "isreNonZero": 18,
+      "osreNonZero": 5080,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 47,
+      "stepNumber": 78,
+      "isreNonZero": 20,
+      "osreNonZero": 5078,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 48,
+      "stepNumber": 79,
+      "isreNonZero": 17,
+      "osreNonZero": 5065,
+      "mergeBatchCount": 196,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 49,
+      "stepNumber": 80,
+      "isreNonZero": 10,
+      "osreNonZero": 5077,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 50,
+      "stepNumber": 81,
+      "isreNonZero": 8,
+      "osreNonZero": 5077,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 51,
+      "stepNumber": 82,
+      "isreNonZero": 8,
+      "osreNonZero": 5072,
+      "mergeBatchCount": 195,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 52,
+      "stepNumber": 83,
+      "isreNonZero": 8,
+      "osreNonZero": 5077,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 53,
+      "stepNumber": 84,
+      "isreNonZero": 8,
+      "osreNonZero": 5077,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 54,
+      "stepNumber": 85,
+      "isreNonZero": 8,
+      "osreNonZero": 5077,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 55,
+      "stepNumber": 86,
+      "isreNonZero": 8,
+      "osreNonZero": 5077,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 56,
+      "stepNumber": 87,
+      "isreNonZero": 8,
+      "osreNonZero": 5077,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 57,
+      "stepNumber": 88,
+      "isreNonZero": 8,
+      "osreNonZero": 5077,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 58,
+      "stepNumber": 89,
+      "isreNonZero": 8,
+      "osreNonZero": 5072,
+      "mergeBatchCount": 195,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 59,
+      "stepNumber": 90,
+      "isreNonZero": 8,
+      "osreNonZero": 5077,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 60,
+      "stepNumber": 91,
+      "isreNonZero": 8,
+      "osreNonZero": 5077,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 61,
+      "stepNumber": 92,
+      "isreNonZero": 8,
+      "osreNonZero": 5077,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 62,
+      "stepNumber": 93,
+      "isreNonZero": 8,
+      "osreNonZero": 5077,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 63,
+      "stepNumber": 94,
+      "isreNonZero": 8,
+      "osreNonZero": 5077,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 64,
+      "stepNumber": 95,
+      "isreNonZero": 8,
+      "osreNonZero": 5077,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 65,
+      "stepNumber": 96,
+      "isreNonZero": 8,
+      "osreNonZero": 5072,
+      "mergeBatchCount": 195,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 66,
+      "stepNumber": 97,
+      "isreNonZero": 8,
+      "osreNonZero": 5077,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 67,
+      "stepNumber": 98,
+      "isreNonZero": 8,
+      "osreNonZero": 5077,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 68,
+      "stepNumber": 99,
+      "isreNonZero": 8,
+      "osreNonZero": 5077,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 69,
+      "stepNumber": 100,
+      "isreNonZero": 8,
+      "osreNonZero": 5072,
+      "mergeBatchCount": 195,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 70,
+      "stepNumber": 101,
+      "isreNonZero": 8,
+      "osreNonZero": 5077,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 71,
+      "stepNumber": 102,
+      "isreNonZero": 8,
+      "osreNonZero": 5077,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 72,
+      "stepNumber": 103,
+      "isreNonZero": 8,
+      "osreNonZero": 5077,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 73,
+      "stepNumber": 104,
+      "isreNonZero": 8,
+      "osreNonZero": 5072,
+      "mergeBatchCount": 195,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 74,
+      "stepNumber": 105,
+      "isreNonZero": 8,
+      "osreNonZero": 5077,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 75,
+      "stepNumber": 106,
+      "isreNonZero": 8,
+      "osreNonZero": 5077,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 76,
+      "stepNumber": 107,
+      "isreNonZero": 8,
+      "osreNonZero": 5077,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 77,
+      "stepNumber": 108,
+      "isreNonZero": 8,
+      "osreNonZero": 5077,
+      "mergeBatchCount": 194,
+      "conflictingInputCells": 0
+    },
+    {
+      "sample": 78,
+      "stepNumber": 109,
+      "isreNonZero": 8,
+      "osreNonZero": 5072,
+      "mergeBatchCount": 195,
+      "conflictingInputCells": 0
+    }
+  ],
+  "stepRange": [
+    31,
+    109
+  ],
+  "independentCheck": {
+    "independentReplayOfSavedObservations": "PASS",
+    "samples": 79,
+    "stepRange": [
+      31,
+      109
+    ],
+    "nonzeroCellsExcludingMinusOneUnion": {
+      "isre": 5908,
+      "osre": 5001
+    },
+    "nonzeroCellsExcludingMinusOnePeak": {
+      "isre": 3849,
+      "osre": 1446
+    },
+    "explicitMergedWriteCellsIncludingZero": 5806,
+    "mergedWriteEventsPerCellMax": 79,
+    "observedNonzeroOutsideStaticSideWindows": {
+      "isre": 0,
+      "osre": 4
+    },
+    "limitations": "Nonzero outside input windows includes retained OSRE/latched contributions; do not prune these from ISRE merely because no input window references them. Explicit merged writes are not post-arbitration winning assertions."
+  },
+  "loadedWindowCoverage": {
+    "loadedMachines": 1605,
+    "dimension": 20206,
+    "inputCoverage": 9838,
+    "outputCoverage": 5872,
+    "combinedCoverage": 12880,
+    "combinedHoles": 7326,
+    "combinedSavingsPercent": 36.25655745818074
+  },
+  "loadSummary": {
+    "startedWithMachines": 49,
+    "expectedCanonicalAndLocalAINames": 1603,
+    "loadedNames": 1605,
+    "missing": [],
+    "extra": [
+      "localai/agent_topology",
+      "localai/rag_topology"
+    ],
+    "statuses": {
+      "EXISTING_NOT_REPLACED": 47,
+      "LOADED": 1556
+    },
+    "elapsedSeconds": 9.414079166017473,
+    "otherEnginesModified": false,
+    "existingMachinesReplaced": false
+  }
+}
