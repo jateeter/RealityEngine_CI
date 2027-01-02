@@ -24,7 +24,8 @@ Owner rulings, 2026-12-31 (CI#1267, the answers to determinism findings D1-D7):
   D4  The layout is serialized with RFC 8785 JCS (lib/jcs.py) and hashed with
       SHA-256; the line format is gone.
   D5  A port whose length changes between epochs copies the overlap (the leading
-      min(old, new) cells); new cells zero-fill.
+      min(old, new) cells); new cells zero-fill. (The zero-fill is superseded by the
+      -1 seed below; the overlap copy stands.)
   D6  Explicit Source->ISRE scatter edges, derived at load from the legacy overlap
       the same way OSRE->ISRE edges are; the PE scatters each Source value to every
       reading window in Stage 4.
@@ -50,6 +51,11 @@ the owner's to write before the 2027-01-08 freeze):
   P-8  K = 0 is refused (a TopK node with no lanes reserves nothing); nodeIndex is
        bounded by 2**53 - 1 so float64 packing is exact (the TypeScript PE's
        MAX_SAFE_INTEGER).
+
+Owner ruling, 2027-01-01 (CI#1289; spec §3 "Unasserted Cells"): a cell nothing
+asserts holds -1 (UNASSERTED), not 0. Newly allocated and resize-grown cells are
+-1, empty TopK slots are (-1, -1), and a frame has one canonical run-length form
+(rle_encode / rle_decode): maximal, sorted, non-touching runs of asserted cells.
 """
 
 from __future__ import annotations
@@ -187,7 +193,7 @@ def layout_checksum(layout: dict[str, list[Slot]], edges: Iterable[Edge] = ()) -
 def migration(old: dict[str, list[Slot]], new: dict[str, list[Slot]]) -> dict[str, list[tuple[int, int, int]]]:
     """§4.2 Migrate[N -> N+1]: per side, (oldOffset, newOffset, length) for every key
     owned in both epochs, copying min(old, new) leading cells (D5). Everything else in
-    `new` zero-fills; everything only in `old` is dropped."""
+    `new` is unasserted (-1, CI#1289); everything only in `old` is dropped."""
     out: dict[str, list[tuple[int, int, int]]] = {}
     for side in SIDES:
         before = {s.reservation.key: s for s in old[side]}
@@ -201,7 +207,7 @@ def migration(old: dict[str, list[Slot]], new: dict[str, list[Slot]]) -> dict[st
 
 
 def apply_migration(vector: list[float], moves: list[tuple[int, int, int]], new_size: int) -> list[float]:
-    nxt = [0.0] * new_size  # §4.2 zero-fill invariant
+    nxt = [UNASSERTED] * new_size  # §4.2: new cells start unasserted (CI#1289)
     for src, dst, n in moves:
         nxt[dst:dst + n] = vector[src:src + n]
     return nxt
@@ -233,6 +239,9 @@ def _is_int(v: Any) -> bool:
 # (2**53 - 1, JavaScript's Number.MAX_SAFE_INTEGER, so the TypeScript PE agrees).
 MAX_EXACT_INDEX = 2**53 - 1
 
+#: The value of a cell nothing asserts (CI#1289). Never a letter or an output value.
+UNASSERTED = -1.0
+
 
 def _float64(v: Any) -> float:
     """v as an IEEE-754 float64, or NaN when it is not a number (bool and text that is
@@ -246,7 +255,7 @@ def _float64(v: Any) -> float:
 
 
 def topk(candidates: Iterable[dict[str, Any]], k: int, min_score: float | None = 0.0,
-         sentinel: float = -1.0, vocab_size: int | None = None,
+         sentinel: float = UNASSERTED, vocab_size: int | None = None,
          ) -> tuple[list[float], list[dict[str, Any]], list[Any]]:
     """§6.1. Returns (2K packed cells, selected candidates in order, rejected nodeIds).
 
@@ -270,7 +279,8 @@ def topk(candidates: Iterable[dict[str, Any]], k: int, min_score: float | None =
     when the nodeIds are numeric. The spec defines each ordering but not a mix of the two,
     so a candidate set mixing string and integer nodeIds raises, as does a duplicate nodeId
     (its tie-break would be undefined). -0.0 becomes +0.0; the threshold is
-    score >= min_score; unused slots are padded (sentinel, 0.0)."""
+    score >= min_score; unused slots are unasserted: (sentinel, -1.0), both -1 by
+    default (CI#1289), so no CES letter can match an empty rank."""
     if not _is_int(k) or k < 1:
         raise ValueError(f"TopK K must be an integer >= 1, got {k!r}")
     if min_score is None:
@@ -311,9 +321,49 @@ def topk(candidates: Iterable[dict[str, Any]], k: int, min_score: float | None =
         packed = float(c["nodeIndex"])
         assert int(packed) == c["nodeIndex"]  # exact by MAX_EXACT_INDEX
         cells += [packed, c["score"]]
-    cells += [sentinel, 0.0] * (k - len(chosen))
+    cells += [sentinel, UNASSERTED] * (k - len(chosen))
     assert len(cells) == 2 * k
     return cells, chosen, rejected
+
+
+# ── run-length form (CI#1289; spec §3 "Unasserted Cells") ──────────────────
+
+def rle_encode(dense: list[float]) -> list[dict[str, Any]]:
+    """The canonical run-length form of a frame: maximal runs of consecutive asserted
+    (not -1) cells, sorted by offset. Every cell outside a run is -1."""
+    runs: list[dict[str, Any]] = []
+    for i, v in enumerate(dense):
+        if v == UNASSERTED:
+            continue
+        if runs and runs[-1]["offset"] + len(runs[-1]["values"]) == i:
+            runs[-1]["values"].append(v)
+        else:
+            runs.append({"offset": i, "values": [v]})
+    return runs
+
+
+def rle_decode(runs: Iterable[dict[str, Any]], size: int) -> list[float]:
+    """Expand a run-length frame of `size` cells. Refuses a non-canonical form (unsorted,
+    touching or overlapping runs, an empty run, -1 inside a run, or a run past the end), so
+    one frame has exactly one accepted encoding."""
+    if not _is_int(size) or size < 0:
+        raise ValueError(f"frame size must be an integer >= 0, got {size!r}")
+    dense = [UNASSERTED] * size
+    end = -1  # the first cell after the previous run; a new run must start after it
+    for r in runs:
+        off, vals = r.get("offset"), r.get("values")
+        if not _is_int(off) or off < 0 or not isinstance(vals, list) or not vals:
+            raise ValueError(f"malformed run {r!r}")
+        if off <= end:
+            raise ValueError(f"run at {off} is unsorted, overlaps or touches the previous run (non-canonical)")
+        if off + len(vals) > size:
+            raise ValueError(f"run at {off} of {len(vals)} cells passes the frame end {size}")
+        for v in vals:
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v == UNASSERTED:
+                raise ValueError(f"run at {off} holds {v!r}; a run holds only asserted finite values")
+        dense[off:off + len(vals)] = [float(v) for v in vals]
+        end = off + len(vals)
+    return dense
 
 
 # ── corpus ──────────────────────────────────────────────────────────────────

@@ -93,7 +93,7 @@ class Fixtures(unittest.TestCase):
         by = {s.reservation.owner_id: out[s.offset:s.offset + s.reservation.length] for s in n1["ISRE"]}
         self.assertEqual(by["upstream_compose_a"], [7.0])
         self.assertEqual(by["downstream_compose_b"], [7.0])
-        self.assertEqual(by["fresh_zero_machine_c"], [0.0, 0.0])  # newlyAllocatedDefaultValue
+        self.assertEqual(by["fresh_zero_machine_c"], [-1.0, -1.0])  # newlyAllocatedDefaultValue (CI#1289)
         self.assertNotIn("spacer_x", by)  # unloadedCellsPresent: false
         # The compose edge survives the repack, and Stage 4 delivers OSRE(N) into the
         # downstream window of epoch N+1 (composeDeliveryTick).
@@ -109,7 +109,7 @@ class Fixtures(unittest.TestCase):
     def test_length_change_copies_the_overlap(self):  # D5
         n, n1 = layout_of([machine("a", (0, 3))]), layout_of([machine("a", (0, 5))])
         self.assertEqual(A.migration(n, n1)["ISRE"], [(0, 0, 3)])
-        self.assertEqual(A.apply_migration([1.0, 2.0, 3.0], A.migration(n, n1)["ISRE"], 5), [1.0, 2.0, 3.0, 0.0, 0.0])
+        self.assertEqual(A.apply_migration([1.0, 2.0, 3.0], A.migration(n, n1)["ISRE"], 5), [1.0, 2.0, 3.0, -1.0, -1.0])
         shrunk = layout_of([machine("a", (0, 2))])
         self.assertEqual(A.apply_migration([1.0, 2.0, 3.0], A.migration(n, shrunk)["ISRE"], 2), [1.0, 2.0])
 
@@ -124,7 +124,7 @@ class Fixtures(unittest.TestCase):
         self.assertEqual([(c["nodeId"], c["nodeIndex"], c["score"]) for c in chosen],
                          [("tok_a", 7, 0.75), ("tok_b", 12, 0.75), ("tok_negzero", 3, 0.0)])
         self.assertEqual(str(chosen[2]["score"]), "0.0")  # +0.0, not -0.0
-        self.assertEqual(cells, [7.0, 0.75, 12.0, 0.75, 3.0, 0.0, -1.0, 0.0])  # expectedPaddingSlot4
+        self.assertEqual(cells, [7.0, 0.75, 12.0, 0.75, 3.0, 0.0, -1.0, -1.0])  # expectedPaddingSlot4 (CI#1289)
 
 
 class TopK(unittest.TestCase):
@@ -150,7 +150,7 @@ class TopK(unittest.TestCase):
         cands.append({"nodeId": "ok", "nodeIndex": 0, "score": 0.25})
         cells, chosen, rejected = A.topk(cands, k=2)
         self.assertEqual(rejected, [f"bad{i}" for i in range(len(bad))])
-        self.assertEqual(cells, [0.0, 0.25, -1.0, 0.0])  # index 0 valid, the sentinel never emitted as data
+        self.assertEqual(cells, [0.0, 0.25, -1.0, -1.0])  # index 0 valid, the sentinel never emitted as data
         for v in cells[0::2]:
             self.assertTrue(v == -1.0 or (v >= 0 and float(v).is_integer()))
 
@@ -203,7 +203,7 @@ class TopK(unittest.TestCase):
         self.assertEqual(int(cells[0]), chosen[0]["nodeIndex"])
         for index in (2**53, 2**53 + 1, 10**400):
             cells, chosen, rejected = A.topk([{"nodeId": "big", "nodeIndex": index, "score": 1.0}], k=1)
-            self.assertEqual((cells, chosen, rejected), ([-1.0, 0.0], [], ["big"]), index)
+            self.assertEqual((cells, chosen, rejected), ([-1.0, -1.0], [], ["big"]), index)
         # Codex reproduction: admitted 2**53+1 used to pack as 2**53.
         cells, chosen, rejected = A.topk([{"nodeId": "large", "nodeIndex": 2**53 + 1, "score": 1}],
                                          1, vocab_size=2**53)
@@ -211,7 +211,7 @@ class TopK(unittest.TestCase):
         for bad in (2**53 + 1, 2**53 + 2):
             with self.assertRaises(ValueError):
                 A.topk([], 1, vocab_size=bad)
-        self.assertEqual(A.topk([], 1, vocab_size=2**53)[0], [-1.0, 0.0])
+        self.assertEqual(A.topk([], 1, vocab_size=2**53)[0], [-1.0, -1.0])
 
     def test_scores_and_thresholds_beyond_float64_are_refused_not_raised(self):
         cells, chosen, rejected = A.topk([{"nodeId": "huge", "nodeIndex": 1, "score": 10**400},
@@ -224,6 +224,41 @@ class TopK(unittest.TestCase):
         self.assertEqual(len(A.topk([{"nodeId": "a", "nodeIndex": 0, "score": -5.0}], 1,
                                     min_score=float("-inf"))[1]), 1)
         self.assertEqual(len(A.topk([{"nodeId": "a", "nodeIndex": 0, "score": 3}], 1, min_score=2)[1]), 1)
+
+
+class UnassertedSeed(unittest.TestCase):  # CI#1289, spec §3 "Unasserted Cells", DYN-10
+    def test_a_grown_port_keeps_its_overlap_and_the_rest_is_unasserted(self):
+        self.assertEqual(A.UNASSERTED, -1.0)
+        self.assertEqual(A.apply_migration([0.0, 1.0], [(0, 0, 2)], 4), [0.0, 1.0, -1.0, -1.0])
+        self.assertEqual(A.apply_migration([], [], 3), [-1.0, -1.0, -1.0])  # a new space: all unasserted
+
+    def test_dyn10_run_length_round_trip(self):
+        dense = [1.0, 0.0, -1.0, -1.0, -1.0, 1.0]
+        runs = [{"offset": 0, "values": [1.0, 0.0]}, {"offset": 5, "values": [1.0]}]
+        self.assertEqual(A.rle_encode(dense), runs)
+        self.assertEqual(A.rle_decode(runs, len(dense)), dense)
+        self.assertEqual(A.rle_encode([-1.0, -1.0, -1.0]), [])  # nothing asserted
+        self.assertEqual(A.rle_encode([0.0, -1.0, -1.0]), [{"offset": 0, "values": [0.0]}])  # 0 is asserted
+
+    def test_encode_is_the_one_canonical_form(self):
+        for dense in ([], [0.0], [-1.0], [0.0, 0.0, 0.0], [1.0, -1.0, 1.0], [-1.0, 0.5, 0.25, -1.0, 2.0]):
+            self.assertEqual(A.rle_decode(A.rle_encode(dense), len(dense)), dense, dense)
+
+    def test_non_canonical_runs_are_refused(self):
+        bad = {
+            "touching": [{"offset": 0, "values": [1.0]}, {"offset": 1, "values": [0.0]}],
+            "overlapping": [{"offset": 0, "values": [1.0, 1.0]}, {"offset": 1, "values": [0.0]}],
+            "unsorted": [{"offset": 3, "values": [1.0]}, {"offset": 0, "values": [1.0]}],
+            "empty run": [{"offset": 0, "values": []}],
+            "-1 inside a run": [{"offset": 0, "values": [1.0, -1.0, 1.0]}],
+            "past the end": [{"offset": 4, "values": [1.0, 1.0]}],
+            "NaN": [{"offset": 0, "values": [float("nan")]}],
+            "bool": [{"offset": 0, "values": [True]}],
+            "negative offset": [{"offset": -1, "values": [1.0]}],
+        }
+        for name, runs in bad.items():
+            with self.assertRaises(ValueError, msg=name):
+                A.rle_decode(runs, 5)
 
 
 class Corpus(unittest.TestCase):
