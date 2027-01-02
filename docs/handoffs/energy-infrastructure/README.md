@@ -1,3 +1,5 @@
+V0.0.4 follow-up: [Rust all-domain load and interrupted native Go PE-loop measurement](../../analysis/full-corpus-pe-loop-20270102/README.md). Scheduled deployment validation overlaps the live universe; fresh exclusive-window Go/Rust loop execution remains OPEN. #1267 remains ON HOLD and V0.0.3 CLOSED.
+
 V0.0.4 initial full-corpus study: [go-1-only ISRE/OSRE sparsity and conditional static packaging savings](../../analysis/full-corpus-sparsity-20270102/README.md). CI #1267 remains ON HOLD; the owner-held spec and ten open findings are unchanged. V0.0.3 stays CLOSED.
 
 Current follow-up implementation: [CI #1280 session ownership, denial logging and teardown](mqtt-1280-implementation/README.md). Offline tests pass; Linux build/approved live qualification remain pending.

@@ -1,0 +1,13 @@
+{
+  "RustAllExpectedNamesLoaded": "PASS at load snapshot:1603 expected+2 retained",
+  "RustSourceBootstrapAndPELoop": "NOT_RUN; exclusive window blocked",
+  "GoPEDimensionAligned": "PASS during23 saved observations; later external reset invalidated current full-corpus state",
+  "GoPlanned79SampleRun": "INTERRUPTED after23 complete pairs",
+  "GoSavedPairAndMatchRecalculation": "PARTIAL_RECORDS_VERIFIED",
+  "CollectorResetGuardRegression": "PASS",
+  "CollectorReceiptJournalNoReplayRegression": "PASS",
+  "SuccessorCollectorLiveRerun": "NOT_RUN",
+  "HostedScripts": "FAIL: sibling Manager Ladybird plaintext URL count; no waiver added",
+  "FiveVoterOrNewSeedConformance": "NOT_RUN",
+  "OwnerHeldSpecAndYAML": "UNCHANGED"
+}

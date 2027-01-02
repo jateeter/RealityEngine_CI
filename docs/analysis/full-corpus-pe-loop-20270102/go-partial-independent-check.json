@@ -1,0 +1,17 @@
+{
+  "status": "PARTIAL_RECORDS_VERIFIED",
+  "samples": 23,
+  "pairedDimensions": [
+    20206
+  ],
+  "allResidentMachinesObservedPerSavedStep": true,
+  "valueChangeTotalsRecalculated": true,
+  "nonzeroUnionsRecalculated": true,
+  "matchTotalsRecalculated": true,
+  "stepRange": [
+    112,
+    134
+  ],
+  "cleanRunCompleted": false,
+  "KlineCaptureQualified": false
+}

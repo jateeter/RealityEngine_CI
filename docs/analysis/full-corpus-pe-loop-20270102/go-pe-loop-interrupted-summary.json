@@ -1,0 +1,60 @@
+{
+  "runtime": "go-1",
+  "measurement": "INTERRUPTED_FULL_CORPUS_NATIVE_PE_LOOP_ZERO_SEED_BASELINE",
+  "completeSamples": 23,
+  "plannedSamples": 79,
+  "stepRange": [
+    112,
+    134
+  ],
+  "loadedMachinesDuringSavedSamples": 1605,
+  "dimension": 20206,
+  "allMachinesObservedEachSavedStep": true,
+  "observedValueChangedCells": {
+    "isre": 8036,
+    "osre": 5515
+  },
+  "nonzeroUnionCells": {
+    "isre": 8145,
+    "osre": 5583
+  },
+  "nonzeroPeakCells": {
+    "isre": 4598,
+    "osre": 4565
+  },
+  "nonzeroPeakExcludingMinusOne": {
+    "isre": 4598,
+    "osre": 1343
+  },
+  "matchedEventOccurrences": 34488,
+  "machinesWithMatch": 1584,
+  "KlineFactsPerSavedStep": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "KlineCaptureEnabled": false,
+  "status": "INTERRUPTED_BY_SHARED_DEPLOYMENT_VALIDATION",
+  "cleanRunCompleted": false,
+  "lastSuccessfulPushWithUnretrievedPair": "Result not durably journaled by original collector; no invented pair or automatic command replay."
+}
