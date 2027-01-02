@@ -125,7 +125,7 @@ fixtures:
 
   - id: "DYN-04"
     category: "compose-and-latched-bit-migration"
-    description: "Preserve OSRE(N) compose writes, latched bits, and zero-fill new cells across Stage 3 compaction."
+    description: "Preserve OSRE(N) compose writes and latched bits across Stage 3 compaction; new cells start unasserted (-1, #1289)."
     env:
       RE_DYNAMIC_PACKING: "on"
     initialCorpus:
@@ -147,7 +147,7 @@ fixtures:
       composeDeliveryTick: 4
       downstreamFired: "downstream_compose_b"
       unloadedCellsPresent: false
-      newlyAllocatedDefaultValue: 0.0
+      newlyAllocatedDefaultValue: -1.0
       parity:
         voters: "5-of-5"
 
@@ -233,7 +233,7 @@ fixtures:
 
   - id: "DYN-07"
     category: "topk-tie-breaking-and-float-canonicalization"
-    description: "Verify NaN rejection, -0.0 canonicalization, deterministic (score DESC, nodeId ASC) tie-break, -1.0 sentinel padding, and modelId epoch bump."
+    description: "Verify NaN rejection, -0.0 canonicalization, deterministic (score DESC, nodeId ASC) tie-break, unasserted (-1, -1) padding (#1289), and modelId epoch bump."
     env:
       RE_DYNAMIC_PACKING: "on"
     initialCorpus:
@@ -243,6 +243,7 @@ fixtures:
       k: 4
       minScore: 0.0
       paddingNodeIndexSentinel: -1.0
+      paddingScore: -1.0
       modelId: "embeddinggemma-2:270m"
       vocabularyVersion: "v1"
     stimulus:
@@ -266,7 +267,7 @@ fixtures:
         - { nodeId: "tok_negzero", nodeIndex: 3, score: 0.0 }
       expectedPaddingSlot4:
         nodeIndex: -1.0
-        score: 0.0
+        score: -1.0
       negativeZeroCanonicalizedToPositive: true
       modelBumpTriggeredEpochAtTick: 3
       parity:
@@ -317,3 +318,57 @@ fixtures:
       legacyDenseProjectionLength: 7680
       parity:
         voters: "5-of-5"
+
+  - id: "DYN-10"
+    category: "unasserted-seed-and-run-length-form"
+    description: "The -1 seed (owner 2027-01-01, #1289): unasserted cells present -1, match only a don't-care element, are never read as 0, and frames round-trip through the canonical run-length form."
+    env:
+      RE_DYNAMIC_PACKING: "on"
+    definitions:
+      # Inline, in the machine schema's shape, so the fixture needs no corpus
+      # file: one machine, 3 input cells, two single-event CESs whose one event
+      # is initial and final (it presents an output).
+      seed_probe_01:
+        name: "seed_probe_01"
+        perceptualMapping: { input: { offset: 0, length: 3 }, output: { offset: 0, length: 2 } }
+        sequences:
+          - id: "ces_off_needed"
+            events:
+              - { id: "e_off", isInitial: true, elements: [ { value: 0, comparatorType: "equals" }, { value: -1 }, { value: -1 } ], outputEvents: [ { vector: [1, 0] } ] }
+          - id: "ces_any"
+            events:
+              - { id: "e_any", isInitial: true, elements: [ { value: -1 }, { value: -1 }, { value: -1 } ], outputEvents: [ { vector: [0, 1] } ] }
+    initialCorpus:
+      machines: ["seed_probe_01"]
+    stimulus:
+      - tick: 1
+        action: "perceive_push"
+        frameFormat: "packed-isre-v1"
+        ports: []                       # nothing asserted
+      - tick: 2
+        action: "perceive_push"
+        frameFormat: "packed-isre-rle-v1"
+        runs: [ { offset: 0, values: [0] } ]   # cell 0 asserted off
+      - tick: 3
+        action: "step_without_new_isre"
+    assertions:
+      isreAtBoot: [-1.0, -1.0, -1.0]
+      tick1:
+        isre: [-1.0, -1.0, -1.0]
+        matched: ["e_any"]              # e_off fails: a presented -1 never matches the letter 0
+        isreRle: []
+      tick2:
+        isre: [0.0, -1.0, -1.0]
+        matched: ["e_any", "e_off"]
+        isreRle: [ { offset: 0, values: [0.0] } ]
+      tick3:
+        # The unasserted cells stay -1; the RE never reads them as 0.
+        isreUnassertedCellsReadAsZero: false
+      rleRoundTrip:
+        dense: [1.0, 0.0, -1.0, -1.0, -1.0, 1.0]
+        runs: [ { offset: 0, values: [1.0, 0.0] }, { offset: 5, values: [1.0] } ]
+        canonical: true                 # maximal, sorted, non-touching runs; no -1 inside a run
+      layoutChecksumUnchangedBySeed: true
+      parity:
+        voters: "5-of-5"
+        includeFollowers: true
